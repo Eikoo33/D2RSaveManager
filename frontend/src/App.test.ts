@@ -563,7 +563,7 @@ describe('reload of the saves', () => {
     await flushPromises()
     expect(scans.runs.page).toBe(0)
     expect(read.mock.calls.slice(2)).toEqual([
-      [0, 20],
+      [0, 20, false],
       [0, 1],
     ])
   })

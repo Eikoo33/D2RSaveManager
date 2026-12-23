@@ -24,7 +24,7 @@ use crate::inbound::{
     Application, BackupCommands, CollectionCommands, DataCommands, Job, Jobs, RestoreCommands,
 };
 use crate::scan::library::ScanTrigger;
-use crate::scan::scan_history::ScanHistoryData;
+use crate::scan::scan_history::{ScanFilter, ScanHistoryData};
 use crate::settings::settings_store::StoredSettings;
 use crate::testing::bounded_wait::received;
 use crate::testing::data_folder::FakeDataFolder;
@@ -164,7 +164,7 @@ fn an_import_replaces_the_files_then_the_settings_the_histories_and_the_collecti
     assert_ne!(facade.next_at(Job::DailyBackup), next_daily);
     // the histories: the one of the scans imported empty, then the scan after the import
     let size = HistoryPageSize::new(20).expect("a page size");
-    assert_eq!(facade.scan_page(0, size).total, 1);
+    assert_eq!(facade.scan_page(ScanFilter::All, 0, size).total, 1);
     assert_eq!(facade.last_backup().map(|record| record.id), Some(41));
     // the collection of the mode shown
     let collection = facade.collection();
@@ -192,12 +192,12 @@ fn every_import_scans_the_saves_once_the_files_are_read_again() {
     let fixture = importing(Fixture::new());
     let facade = fixture.facade();
     let size = HistoryPageSize::new(20).expect("a page size");
-    let before = facade.scan_page(0, size).total;
+    let before = facade.scan_page(ScanFilter::All, 0, size).total;
 
     let imported = facade.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]), None);
 
     assert!(imported.is_ok(), "{imported:?}");
-    let scans = facade.scan_page(0, size);
+    let scans = facade.scan_page(ScanFilter::All, 0, size);
     assert_eq!(scans.total, before + 1);
     assert_eq!(scans.items[0].trigger, ScanTrigger::Change);
 }
@@ -237,7 +237,7 @@ fn a_write_that_fails_midway_reloads_what_was_written() {
     assert_eq!(facade.versioned_settings().version, version + 1);
     // the scans imported, then the scan after the import, started even so
     let size = HistoryPageSize::new(20).expect("a page size");
-    let scans = facade.scan_page(0, size);
+    let scans = facade.scan_page(ScanFilter::All, 0, size);
     assert_eq!(scans.total, 1);
     assert_eq!(scans.items[0].trigger, ScanTrigger::Change);
     assert_eq!(facade.collection().state, CollectionState::Started);

@@ -2174,7 +2174,7 @@ The tab is one screen. It shows two windows side by side. Each one has the full 
 - The same gap (`--window-gap`) surrounds the windows and separates them.
 - The settings column is 300 px wide. The main window takes the rest.
 - **Narrow page.** In a page of 1300 px or less, the settings column is 264 px wide.
-- In the main window, only the list of the scans scrolls. The state, the title of the history, the headers and the pager stay visible. The page never scrolls.
+- In the main window, only the list of the scans scrolls. The state, the title of the history, the box of its filter, the hint on the counts, the headers and the pager stay visible. The page never scrolls.
 
 #### State of the scans
 
@@ -2197,10 +2197,13 @@ On the right, **Scan now** (`primary`), then its hint, centred under it.
 Top → bottom:
 
 1. the section title "Scan history" (`.section-title`);
-2. a hint: what the counts cover;
-3. the headers of the columns (12 px, muted);
-4. the list;
-5. the pager.
+2. the box "Hide the unchanged scans";
+3. a hint: what the counts cover;
+4. the headers of the columns (12 px, muted);
+5. the list;
+6. the pager.
+
+**Box of the filter.** It is a 15 px checkbox (gold `accent-color`), then its label, 8 px apart. Its hint follows on the same line, 14 px further. The hint goes under the box when the window is too narrow. The box stays in place when the list is empty. It is the only way back to the hidden scans.
 
 **Day.** A line names the day, above the scans of that day. It is 12.5 px, `--muted`, on a `--panel` background.
 

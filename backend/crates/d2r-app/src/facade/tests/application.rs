@@ -11,6 +11,7 @@ use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, Jobs, SettingsCommands, TrayFacade,
 };
 use crate::scan::library::ScanTrigger;
+use crate::scan::scan_history::ScanFilter;
 use crate::time::timestamp::Timestamp;
 
 use super::{Fixture, LYDIA, SAVES, T0, scan_settings, with_backups, with_lydia};
@@ -32,7 +33,11 @@ fn the_first_snapshot_scans_and_is_recorded_in_the_history_of_the_scans() {
     assert_eq!(facade.last_scan_trigger(), None);
     assert_eq!(
         facade
-            .scan_page(0, HistoryPageSize::new(10).expect("a page size"))
+            .scan_page(
+                ScanFilter::All,
+                0,
+                HistoryPageSize::new(10).expect("a page size")
+            )
             .total,
         0
     );
@@ -42,7 +47,11 @@ fn the_first_snapshot_scans_and_is_recorded_in_the_history_of_the_scans() {
     assert!(snapshot.root_exists);
     assert_eq!(snapshot.root, PathBuf::from(SAVES));
     assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Startup));
-    let page = facade.scan_page(0, HistoryPageSize::new(10).expect("a page size"));
+    let page = facade.scan_page(
+        ScanFilter::All,
+        0,
+        HistoryPageSize::new(10).expect("a page size"),
+    );
     assert_eq!(page.total, 1);
     assert_eq!(page.items[0].trigger, ScanTrigger::Startup);
     assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);

@@ -121,6 +121,22 @@ pub struct ScanBase {
     pub build: String,
 }
 
+/// Which scans of the history a page shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScanFilter {
+    /// Every scan.
+    All,
+    /// Without the scans that changed nothing, unless they had saves that cannot be read.
+    HideUnchanged,
+}
+
+impl ScanFilter {
+    /// Whether a page shows the scan `run`.
+    pub fn shows(self, run: &ScanRecord) -> bool {
+        self == ScanFilter::All || run.changed || run.error_count > 0
+    }
+}
+
 /// The content of the file of the history of the scans.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -231,9 +247,16 @@ impl<H: HistoryStore<ScanHistoryData>> ScanHistory<H> {
         self.data.reload(self.store.load(), "scans");
     }
 
-    /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
-    pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
-        page_of(&self.data.lock().runs, page, size)
+    /// The page `page` of `size` scans among those `filter` shows, the most recent first
+    /// (`GET /api/scans`); the total counts these scans only.
+    pub fn page(
+        &self,
+        filter: ScanFilter,
+        page: u32,
+        size: HistoryPageSize,
+    ) -> RunPage<ScanRecord> {
+        let data = self.data.lock();
+        page_of(data.runs.iter().filter(|run| filter.shows(run)), page, size)
     }
 }
 
@@ -258,7 +281,8 @@ mod tests {
     use tracing::Level;
 
     use super::{
-        BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
+        BUILD, FileChange, ScanBase, ScanDetail, ScanFilter, ScanHistory, ScanHistoryData,
+        ScanRecord,
     };
     use crate::history::history_store::HistoryPageSize;
     use crate::save_store::{SaveError, SaveStoreError};
@@ -329,7 +353,11 @@ mod tests {
     fn record(history: &ScanHistory<FakeHistoryStore>, snapshot: &Arc<Snapshot>) -> ScanRecord {
         history.record(&run_of(ScanTrigger::Scheduled, snapshot));
         history
-            .page(0, HistoryPageSize::new(1).expect("a page size"))
+            .page(
+                ScanFilter::All,
+                0,
+                HistoryPageSize::new(1).expect("a page size"),
+            )
             .items
             .remove(0)
     }
@@ -420,7 +448,13 @@ mod tests {
         let _ = record(&history, &snapshot);
         let _ = store.with_scans(ScanHistoryData::default());
         history.reload();
-        let page = || history.page(0, HistoryPageSize::new(20).expect("a page size"));
+        let page = || {
+            history.page(
+                ScanFilter::All,
+                0,
+                HistoryPageSize::new(20).expect("a page size"),
+            )
+        };
         assert_eq!(page().total, 0);
         // the next scan rewrites every save, as after a history without its last base
         let again = record(&history, &snapshot);
@@ -592,7 +626,11 @@ mod tests {
         assert_eq!(record(&history, &snapshot).id, 2001);
         assert_eq!(
             history
-                .page(0, HistoryPageSize::new(1).expect("a page size"))
+                .page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(1).expect("a page size")
+                )
                 .total,
             2000
         );
@@ -600,14 +638,22 @@ mod tests {
         record(&history, &snapshot);
         assert_eq!(
             history
-                .page(0, HistoryPageSize::new(1).expect("a page size"))
+                .page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(1).expect("a page size")
+                )
                 .total,
             2001
         );
         record(&history, &snapshot);
         assert_eq!(
             history
-                .page(0, HistoryPageSize::new(1).expect("a page size"))
+                .page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(1).expect("a page size")
+                )
                 .total,
             2001
         );
@@ -667,7 +713,11 @@ mod tests {
         );
         assert_eq!(
             history
-                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(20).expect("a page size")
+                )
                 .total,
             0
         );
@@ -685,7 +735,11 @@ mod tests {
             (
                 logs,
                 history
-                    .page(0, HistoryPageSize::new(20).expect("a page size"))
+                    .page(
+                        ScanFilter::All,
+                        0,
+                        HistoryPageSize::new(20).expect("a page size")
+                    )
                     .total
             ),
             (Vec::new(), 0)
@@ -723,7 +777,11 @@ mod tests {
         (0..3).for_each(|_| {
             record(&history, &snapshot);
         });
-        let page = history.page(0, HistoryPageSize::new(2).expect("a page size"));
+        let page = history.page(
+            ScanFilter::All,
+            0,
+            HistoryPageSize::new(2).expect("a page size"),
+        );
         assert_eq!(
             (
                 page.items.iter().map(|r| r.id).collect::<Vec<_>>(),
@@ -731,6 +789,29 @@ mod tests {
             ),
             (vec![3, 2], 3)
         );
+    }
+
+    #[test]
+    fn the_hidden_unchanged_scans_leave_those_with_unreadable_files_and_the_total() {
+        let history = history_of(FakeHistoryStore::default());
+        let readable = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
+        let unreadable = first_saves().with_file("Bad.d2s", Ok(vec![0]), 5);
+        let unreadable = scanned(&unreadable, Path::new(SAVES), ENGLISH);
+        let recorded = [&readable, &readable, &unreadable, &unreadable].map(|snapshot| {
+            let record = record(&history, snapshot);
+            (record.changed, record.error_count)
+        });
+        assert_eq!(recorded, [(true, 0), (false, 0), (true, 1), (false, 1)]);
+        let page = |filter, page, size| {
+            let size = HistoryPageSize::new(size).expect("a page size");
+            let page = history.page(filter, page, size);
+            let ids: Vec<_> = page.items.iter().map(|run| run.id).collect();
+            (ids, page.total)
+        };
+        assert_eq!(page(ScanFilter::All, 0, 20), (vec![4, 3, 2, 1], 4));
+        assert_eq!(page(ScanFilter::HideUnchanged, 0, 20), (vec![4, 3, 1], 3));
+        assert_eq!(page(ScanFilter::HideUnchanged, 0, 2), (vec![4, 3], 3));
+        assert_eq!(page(ScanFilter::HideUnchanged, 1, 2), (vec![1], 3));
     }
 
     #[test]
@@ -756,7 +837,11 @@ mod tests {
         );
         assert_eq!(
             history
-                .page(0, HistoryPageSize::new(1).expect("a page size"))
+                .page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(1).expect("a page size")
+                )
                 .items[0]
                 .trigger,
             ScanTrigger::Manual

@@ -119,6 +119,8 @@ The interface is a web application, served on the user's machine by the backend,
 
   So a scan can report more changed saves than characters and stashes read. A note above the rows of the history says so.
 
+  A box of the Scans tab hides the unchanged scans of the history ([EF-SCAN-09](#ef-scan-09)). An unchanged scan with unreadable files is still shown. The pages then count only the scans shown.
+
 - <a id="ef-scan-09"></a>**EF-SCAN-09** The Scans tab is one screen. It shows two windows together:
 
   | Window (en / fr) | Content |
@@ -139,6 +141,20 @@ The interface is a web application, served on the user's machine by the backend,
     - the result: the saves changed and removed, or "unchanged". The unreadable files follow, if any;
     - the content read;
     - the duration.
+  - **Filter of the history.** The box "Hide the unchanged scans" / « Masquer les scans inchangés » stands above the list. It follows the rule of [EF-SCAN-08](#ef-scan-08).
+    - It is not ticked at the first opening. The browser then remembers the choice of the user.
+    - A note beside it says that a scan with unreadable files stays in the list.
+    - When the user ticks or unticks it, the history goes back to the first page.
+    - The pager counts only the scans shown. The tab does not give the number of hidden scans.
+    - The box stays visible above an empty list. The text of the empty list depends on the box only:
+
+      | Box | Text (en / fr) |
+      |---|---|
+      | not ticked | "No scan recorded." / « Aucun scan enregistré. » |
+      | ticked | "No recorded scan has a change." / « Aucun scan enregistré ne contient de changement. » |
+
+      So the second text also shows when no scan was ever recorded. The list is empty too until the history is read for the first time.
+    - The box does not change the state above the history. The state always shows the last scan, even a hidden one.
   - **Detail of a scan.** A click on a row opens it. The unreadable saves come first, each with its reason. The other saves follow.
     - When the scan has neither, the detail says "No save added, modified or removed." / « Aucune sauvegarde ajoutée, modifiée ou retirée. »
     - The last line gives the number of saves read from disk, the number taken from the cache, and the saves folder. It also says "Every save was counted again" / « Toutes les sauvegardes ont été recomptées » when it is the case ([RG-LANG-01](#rg-lang-01)).
@@ -3237,6 +3253,8 @@ The histories of the Backups and Scans tabs:
 
 - are paginated: 20, 50 or 100 per page, size remembered;
 - refresh every 5 s as long as the tab is displayed.
+
+The history of the Scans tab can also hide the unchanged scans ([EF-SCAN-09](#ef-scan-09)).
 
 API errors are rendered in the interface language.
 

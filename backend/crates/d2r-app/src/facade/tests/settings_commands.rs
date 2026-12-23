@@ -5,6 +5,7 @@ use d2r_core::game_mode::{GameKind, GameMode};
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{Application, SettingsCommands};
 use crate::scan::library::ScanTrigger;
+use crate::scan::scan_history::ScanFilter;
 use crate::settings::log_level::LogLevel;
 use crate::settings::settings_store::StoredSettings;
 use crate::settings::{SettingsError, SettingsUpdate};
@@ -137,7 +138,11 @@ fn a_rescan_scans_with_the_manual_trigger() {
     assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
     assert_eq!(
         facade
-            .scan_page(0, HistoryPageSize::new(10).expect("a page size"))
+            .scan_page(
+                ScanFilter::All,
+                0,
+                HistoryPageSize::new(10).expect("a page size")
+            )
             .total,
         2
     );

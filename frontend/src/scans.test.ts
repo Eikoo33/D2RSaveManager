@@ -1,6 +1,7 @@
+import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type CharacterInfo, type StashInfo, type Status } from './api'
-import { newScans, readOwners, readScans, refreshScans, scanNow, scans } from './scans'
+import { newScans, readOwners, readScans, refreshScans, scanNow, scans, setHideUnchanged } from './scans'
 import { scanPage, scanRun } from './scans.fixture'
 import { store } from './store'
 
@@ -28,10 +29,10 @@ describe('history of the scans', () => {
     }
     reload('50')
     await refreshScans()
-    expect(read).toHaveBeenCalledWith(0, 50)
+    expect(read).toHaveBeenCalledWith(0, 50, false)
     reload('abc')
     await refreshScans()
-    expect(read).toHaveBeenCalledWith(0, 20)
+    expect(read).toHaveBeenCalledWith(0, 20, false)
   })
 
   it('reads its current page again', async () => {
@@ -39,7 +40,7 @@ describe('history of the scans', () => {
     const read = vi.spyOn(api, 'scans').mockResolvedValue(page)
     scans.runs.page = 2
     await refreshScans()
-    expect(read).toHaveBeenCalledWith(2, 20)
+    expect(read).toHaveBeenCalledWith(2, 20, false)
     expect(scans.runs.history).toEqual(page)
   })
 
@@ -50,6 +51,49 @@ describe('history of the scans', () => {
     await refreshScans()
     expect(scans.runs.history).toEqual(scanPage([scanRun(1)]))
     expect(scans.last).toEqual(scanRun(1))
+  })
+})
+
+describe('filter that hides the unchanged scans', () => {
+  /** the interface loaded again in the same browser */
+  const reload = () => Object.assign(scans, newScans())
+
+  it('is off at the first opening, and on a value it did not write', () => {
+    expect(scans.hideUnchanged).toBe(false)
+    localStorage.setItem('d2r.scanHideUnchanged', 'abc')
+    reload()
+    expect(scans.hideUnchanged).toBe(false)
+  })
+
+  it('reads the first page again when it is turned on or off, and is remembered by the browser', async () => {
+    const read = vi.spyOn(api, 'scans').mockResolvedValue(scanPage([scanRun(1)], 45))
+    scans.runs.page = 2
+    setHideUnchanged(true)
+    await flushPromises()
+    expect(read.mock.calls).toEqual([[0, 20, true]])
+    reload()
+    expect(scans.hideUnchanged).toBe(true)
+    scans.runs.page = 2
+    setHideUnchanged(false)
+    await flushPromises()
+    expect(read).toHaveBeenLastCalledWith(0, 20, false)
+    reload()
+    expect(scans.hideUnchanged).toBe(false)
+  })
+
+  it('leaves the last scan alone: it is read among all the scans', async () => {
+    localStorage.setItem('d2r.scanHideUnchanged', 'true')
+    reload()
+    const read = vi.spyOn(api, 'scans').mockImplementation(async (_page, _size, hidden) =>
+      hidden ? scanPage([scanRun(40, { changed: true })]) : scanPage([scanRun(45)]),
+    )
+    await readScans()
+    expect(scans.runs.history?.items).toEqual([scanRun(40, { changed: true })])
+    expect(scans.last).toEqual(scanRun(45))
+    expect(read.mock.calls).toEqual([
+      [0, 20, true],
+      [0, 1],
+    ])
   })
 })
 
@@ -116,7 +160,7 @@ describe('immediate scan', () => {
     await scanNow()
     expect(store.revision).toBe(1)
     expect(read.mock.calls).toEqual([
-      [0, 20],
+      [0, 20, false],
       [0, 1],
     ])
   })
