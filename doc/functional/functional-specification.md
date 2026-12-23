@@ -640,7 +640,15 @@ The interface is a web application, served on the user's machine by the backend,
     - Each shows its icon, level square and name.
     - Only those with a level for the weapon set displayed. The frame is hidden when none has one.
     - An aura given by an item ("Level 1 Fanaticism Aura When Equipped") is shown there too, at the level written on the item, with the mention "Aura" under its name.
-  - **Composition of a level**: a click on the skill shows it in the side window ([`RG-SKL-03`](#rg-skl-03)).
+  - **Composition of a level** ([`RG-SKL-02`](#rg-skl-02)): it is given for the weapon set displayed, for a skill of a tree and for a skill or an aura from items.
+
+    | The user | What happens |
+    |---|---|
+    | puts the pointer on the level | a bubble shows the composition. It leaves with the pointer. It holds no link |
+    | puts the pointer on a level without a source | no bubble |
+    | clicks the level or the icon | the side window shows the same composition, with its links ([`RG-SKL-03`](#rg-skl-03)) |
+
+    The bubble opens beside the level. It stays whole in the visible part of the sheet.
   - **Languages of the tab**:
 
     | Language | Texts |
@@ -672,7 +680,7 @@ The interface is a web application, served on the user's machine by the backend,
     - an item aura is worded as in the game: "Level 1 Fanaticism Aura When Equipped";
     - a bonus is listed even when no point is invested in the skills it would raise;
     - the line of a bonus given by a charm is coloured as in the detail of a statistic ([`RG-PERS-05`](#rg-pers-05)). An own set bonus is in set green, a whole set in the game's gold.
-  - **Detail**: a click on a skill icon (or Enter / Space) shows there:
+  - **Detail**: a click on a skill icon or on its level (or Enter / Space on the icon) shows there:
     - icon, name and tree, or "Given by items", or "Aura given by an item" for an item aura (without points invested);
     - its type: the element of its damage (fire, cold, lightning, poison or magic), in the game colour of that damage. No type for a skill without such damage;
     - required level and prerequisites;

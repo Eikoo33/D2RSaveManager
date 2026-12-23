@@ -783,7 +783,22 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 In the frame of skills from items, the level sits in the same small square, dashed and always `--blue` (see "Skills from items" below).
 
-The level has no detail of its own. A click on it chooses the skill, like a click on the icon. The composition of the level is in the side window.
+**Composition of the level**, under the pointer:
+
+- The block is the one of the [detail of a value](#detail-of-a-value), without links. A level without a source has none.
+- It opens on the right of the square, 4 px from it, level with its top. It opens on the left when the right has no room. It goes up near the bottom of the sheet.
+- It stays 12 px inside the edges of the visible part of the sheet. It covers the frames of the trees.
+- It leaves with the pointer. It lets the pointer through.
+
+The square differs from the other values that have a detail:
+
+| Subject | Other values | Level of a skill | Why |
+|---|---|---|---|
+| underline | muted dots | none | the square of 16 px has no room for it |
+| cursor | `help` | the pointer cursor, like the icon | a click chooses the skill |
+| click | pins the detail | chooses the skill. The side window shows the same composition | the side window is the lasting detail |
+
+The frame of the icon turns `--gold-dim` when the pointer is on the level too.
 
 ### Skills from items
 

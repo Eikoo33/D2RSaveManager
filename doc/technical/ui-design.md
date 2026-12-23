@@ -1210,6 +1210,7 @@ All are files of `frontend/src/components/`.
 | `MercenaryAuras` | the Auras panel, in the side window of the Mercenary tab |
 | `SkillTreesPanel` | the Skills tab: the three trees and the skills from items |
 | `SkillArrows` | the arrows of a skill tree |
+| `SkillLevel` | the level of a skill, and its composition under the pointer |
 | `SkillDetails`, `SkillsSummary` | the side window of the Skills tab: detail of a skill, summary. `SkillDetails` also serves an aura of the mercenary |
 | `QuestsPanel` | the Quests and Waypoints tab: the choice of the view, one block per act |
 | `QuestDetails` | the side window of the Quests tab: summary, detail, legend |

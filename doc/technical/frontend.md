@@ -3182,6 +3182,7 @@ The module also exports two functions, shared with `floatingPlace.ts`:
 | `raisedPlace(place, { card, room, ceiling })` | gives the place of an open card whose height has changed: the same `left`, and the same `top` or a higher one |
 | `measureFloating(card, anchor, origin, bar)` | measures the anchor, the card, the room and the ceiling in the page |
 
+- `SkillLevel` also uses `floatingPlace` and `measureFloating`, for its bubble. See [Level square](frontend-character-sheet.md#level-square).
 - The first two functions read no element of the page.
 - The measures are in pixels before the zoom. They count from `origin`, the element that places the card.
 
