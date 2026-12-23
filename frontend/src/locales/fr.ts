@@ -707,6 +707,8 @@ const messages: Record<Key, string> = {
   'stash.overview': "Vue d'ensemble",
   'stash.freeCells': '{n} libres',
   'stash.freeCellsOne': '{n} libre',
+  'stash.found': '{n} objets trouvés : {places}. Les autres sont atténués.',
+  'stash.foundOne': '{n} objet trouvé : {places}. Les autres sont atténués.',
   'stash.runes': 'Runes',
   'stash.gems': 'Gemmes',
   'stash.materials': 'Matériaux',

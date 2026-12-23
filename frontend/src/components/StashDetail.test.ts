@@ -215,6 +215,105 @@ describe('sheet of the shared stash', () => {
     })
   })
 
+  describe('item card, floating beside the grids of the Overview', () => {
+    const LOST = rec('Lost', 'stash-unknown')
+    /** what a browser would measure: the first grid with room on its right, the second one without */
+    function rect(this: Element) {
+      if (this.matches('.card-column')) return new DOMRect(0, 0, 300, 400)
+      if (this.matches('.subtabs')) return new DOMRect(540, 220, 860, 40)
+      if (this.matches('.body')) return new DOMRect(540, 260, 860, 600)
+      if (this.matches('[role="tabpanel"]')) return new DOMRect(540, 260, 500, 600)
+      if (this.matches('.grid')) {
+        const first = this === document.querySelector('.grid')
+        return new DOMRect(first ? 540 : 880, 350, 280, 280)
+      }
+      return new DOMRect()
+    }
+    const RING = rec('Ring', 'stash-tab-2', {}, { x: 5, y: 5 })
+
+    beforeEach(() => {
+      vi.stubGlobal('innerWidth', 1440)
+      vi.stubGlobal('innerHeight', 900)
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(rect)
+      vi.mocked(api.stash).mockResolvedValue(stashOf([...ITEMS, RING, LOST]))
+    })
+    afterEach(() => {
+      vi.mocked(Element.prototype.getBoundingClientRect).mockRestore()
+      vi.unstubAllGlobals()
+      document.body.replaceChildren()
+    })
+
+    const overview = () => sheet(MODERN, 'Overview', { attachTo: document.body, real: ['ItemGrid'] })
+    const tile = (w: W, name: string) => w.get<HTMLElement>(`.tile[title="${name}"]`)
+    const cards = (w: W) => w.findAll<HTMLElement>('.body > .item-cards > .item-card')
+    const shown = (w: W) => w.findAllComponents({ name: 'ItemTooltip' }).map((c) => c.props('item').name)
+    const place = (w: W) => {
+      const { left, top } = cards(w)[0].element.style
+      return { left, top }
+    }
+    const pin = (w: W) => w.getComponent({ name: 'ItemCardColumn' }).vm.$emit('pin')
+
+    it('opens 10 px beside the grid of the item, with its owner and its place', async () => {
+      const w = await overview()
+      expect(cards(w)).toHaveLength(0)
+      await tile(w, 'Shako').trigger('click')
+      expect(place(w)).toEqual({ left: '290px', top: '90px' })
+      expect(cards(w)[0].classes()).toContain('floating')
+      expect(w.get('.where').text()).toContain('Tab 1')
+      // no room on the right of the second grid
+      await tile(w, 'Ring').trigger('click')
+      expect(shown(w)).toEqual(['Ring'])
+      expect(place(w)).toEqual({ left: '30px', top: '90px' })
+    })
+
+    it('opens beside the whole tab for an item that no grid draws, chosen in the Items tab', async () => {
+      const w = await overview()
+      await openTab(w, 'Items')
+      await w.findAll('.list .item').find((row) => row.text().includes('Lost'))!.trigger('click')
+      await openTab(w, 'Overview')
+      expect(shown(w)).toEqual(['Lost'])
+      expect(place(w)).toEqual({ left: '510px', top: '0px' })
+    })
+
+    it('stays when pinned, beside the card of the next item, and when the stash is read again', async () => {
+      const w = await overview()
+      await tile(w, 'Shako').trigger('click')
+      pin(w)
+      await tile(w, 'Ring').trigger('click')
+      expect(shown(w)).toEqual(['Shako', 'Ring'])
+      vi.mocked(api.stash).mockResolvedValue(stashOf(ITEMS))
+      await w.setProps({ stash: { ...MODERN } })
+      await flushPromises()
+      expect(shown(w)).toEqual(['Shako'])
+    })
+
+    it('gives way to the docked card on the Items tab, whose cross closes it', async () => {
+      const w = await overview()
+      await tile(w, 'Shako').trigger('click')
+      await openTab(w, 'Items')
+      expect(cards(w)).toHaveLength(0)
+      expect(shown(w)).toEqual(['Shako'])
+      await w.get('.where button.close').trigger('click')
+      expect(shown(w)).toEqual([])
+      await openTab(w, 'Overview')
+      expect(cards(w)).toHaveLength(0)
+    })
+
+    it('shows the last pinned card on the Items tab again, once left after its cross', async () => {
+      const w = await overview()
+      await tile(w, 'Shako').trigger('click')
+      pin(w)
+      await tile(w, 'Ring').trigger('click')
+      await openTab(w, 'Items')
+      await w.get('.where button.close').trigger('click')
+      expect(shown(w)).toEqual([])
+      await openTab(w, 'Overview')
+      expect(shown(w)).toEqual(['Shako'])
+      await openTab(w, 'Items')
+      expect(shown(w)).toEqual(['Shako'])
+    })
+  })
+
   describe('scrolling', () => {
     it('scrolls as a whole on the Overview; the lists scroll apart in the height left by the header', async () => {
       const w = await sheet()

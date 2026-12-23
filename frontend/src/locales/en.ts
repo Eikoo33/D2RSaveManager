@@ -699,6 +699,8 @@ const messages = {
   'stash.overview': 'Overview',
   'stash.freeCells': '{n} free',
   'stash.freeCellsOne': '{n} free',
+  'stash.found': '{n} items found: {places}. The others are dimmed.',
+  'stash.foundOne': '{n} item found: {places}. The others are dimmed.',
   'stash.runes': 'Runes',
   'stash.gems': 'Gems',
   'stash.materials': 'Materials',

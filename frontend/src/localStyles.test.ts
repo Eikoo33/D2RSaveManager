@@ -314,6 +314,7 @@ describe('elements that float', () => {
     ['MoveView', '.item-cards'],
     ['FavouritesView', '.item-cards'],
     ['CharacterDetail', '.item-cards'],
+    ['StashDetail', '.item-cards'],
   ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {
     expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)
     expect(rule(view, selector)).toContain('z-index: 5;')
@@ -325,6 +326,12 @@ describe('elements that float', () => {
     expect(rule('CharacterDetail', '.item-card')).toMatch(/position: absolute;[^}]*width: 300px;/)
     // the grids take the room of the right column
     expect(rule('CharacterDetail', '.body.whole')).toContain('grid-template-columns: minmax(0, 1fr);')
+  })
+
+  it('places the card of the grids of a shared stash like the one of a character', () => {
+    for (const selector of ['.item-cards', '.item-card', '.item-card:focus'])
+      expect(rule('StashDetail', selector)).toBe(rule('CharacterDetail', selector))
+    expect(rule('StashDetail', '.body')).toContain('position: relative;')
   })
 
   it('squares the composition of a skill placed in its column, which does not float', () => {

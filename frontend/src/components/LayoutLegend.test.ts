@@ -4,7 +4,7 @@ import type { Status } from '../api'
 import { store } from '../store'
 import LayoutLegend from './LayoutLegend.vue'
 
-type Props = { readOnly?: boolean }
+type Props = { readOnly?: boolean; noWearer?: boolean }
 /** entries of the legend: class of the sample, then the words */
 const entries = (props: Props = {}) =>
   mount(LayoutLegend, { props })
@@ -31,6 +31,10 @@ describe('legend of the grids', () => {
       ['unusable', 'Requirements not met'],
       ['duplicate', 'Duplicate'],
     ])
+  })
+
+  it('leaves out the unmet requirements where no one wears the items, as in a shared stash', () => {
+    expect(entries({ noWearer: true }).map(([sample]) => sample)).toEqual(['favourite', 'buffer', 'duplicate'])
   })
 
   it('ends with the sentence that invites to click an item, on a backup copy too', () => {

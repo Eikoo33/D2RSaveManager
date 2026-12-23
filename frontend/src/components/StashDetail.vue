@@ -5,10 +5,11 @@ import { useCollapsedGroups } from '../collapsedGroups'
 import { followFavourites } from '../favourites'
 import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { followBuffer } from '../moveBuffer'
-import { rereadItem } from '../rereadItem'
 import { prunePicks } from '../selection'
+import { useSheetCards } from '../sheetCards'
 import { toastError } from '../store'
 import GoldLine from './GoldLine.vue'
+import ItemCardColumn from './ItemCardColumn.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import SheetItems from './SheetItems.vue'
 import StashOverview from './StashOverview.vue'
@@ -32,7 +33,11 @@ const hiddenCells = ref<OccupiedCells[]>([])
 const loading = ref(false)
 /** a reading has succeeded: the items and the free cells can be counted */
 const read = ref(false)
-const selected = ref<ItemRecord | null>(null)
+/** what the floating cards are measured from: the tab bar, the body that places them */
+const bar = ref<HTMLElement | null>(null)
+const body = ref<HTMLElement | null>(null)
+/** cards of the items: floating on the Overview, docked on the Items tab; `selected` is the chosen item of both */
+const { cards, selected, closeDocked, tabChanged, reread, bind: bindCard } = useSheetCards(body, bar)
 /** text of the filter, shared by every tab */
 const filter = ref('')
 
@@ -46,6 +51,7 @@ const stackTab = (location: string) => STACK_KEYS.find((k) => STACK_TABS[k] === 
 
 /** chosen tab: the overview when the sheet opens and on each change of stash (not remembered) */
 const tab = ref<Tab>('overview')
+watch(tab, tabChanged)
 /** items that are not in a stack, an unknown place included: the ones of the Items tab */
 const listedItems = computed(() => items.value.filter((r) => !stackTab(r.location)))
 const stacksOf = (key: StackTab) => items.value.filter((r) => r.location === STACK_TABS[key])
@@ -90,7 +96,7 @@ async function load() {
     read.value = true
     const all = [...res.items, ...res.hiddenItems]
     prunePicks(props.stash.id, all)
-    if (selected.value) selected.value = rereadItem(selected.value, all) ?? null
+    reread(all)
   } catch (e) {
     toastError(e)
   } finally {
@@ -108,7 +114,6 @@ watch(
   },
 )
 
-const body = ref<HTMLElement | null>(null)
 /** shows the item asked by another screen, once per request, once the items are read: its stack, or its row */
 let appliedFocus = 0
 function applyFocus() {
@@ -147,7 +152,7 @@ watch(items, applyFocus)
       {{ t('detail.modified', { date: formatDate(stash.lastModified) }) }}
     </div>
 
-    <div class="subtabs" role="tablist">
+    <div ref="bar" class="subtabs" role="tablist">
       <button v-for="g in tabs" :key="g.key" type="button" role="tab" :aria-selected="tab === g.key" @click="tab = g.key">
         {{ g.label }}{{ ' ' }}<span v-if="read" class="count">{{ formatNumber(g.count) }}</span>
       </button>
@@ -158,8 +163,10 @@ watch(items, applyFocus)
       <MoveSelectionBar />
       <StashOverview
         v-if="tab === 'overview'"
+        v-model:filter="filter"
         :stash="stash"
-        :items="items"
+        :items="listedItems"
+        :places="places"
         :hidden-items="hiddenItems"
         :hidden="hiddenCells"
         :read="read"
@@ -176,10 +183,23 @@ watch(items, applyFocus)
         :is-collapsed="isCollapsed"
         :selected="selected"
         @select="selected = $event"
-        @close="selected = null"
+        @close="closeDocked"
         @toggle-group="toggleGroup"
       />
       <StashStacks v-else v-model:filter="filter" :items="stacksOf(tab)" :loading="!read && loading" />
+      <!-- above the grids, which stay drawn while the stash is read again -->
+      <div v-if="tab === 'overview'" class="item-cards">
+        <ItemCardColumn
+          v-for="card in cards"
+          :key="card.item.id"
+          class="item-card"
+          :item="card.item.item"
+          :item-id="card.item.id"
+          :place="card.item"
+          floating
+          v-bind="bindCard(card)"
+        />
+      </div>
     </div>
   </section>
 </template>
@@ -220,6 +240,8 @@ h2 {
 }
 /* all the free height of the sheet, never less than its content */
 .body {
+  /* the floating cards count their place from here */
+  position: relative;
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
@@ -231,6 +253,26 @@ h2 {
 .body.own-scroll {
   flex: 1 1 0;
   min-height: calc(var(--list-min-height) + 48px);
+}
+/* floating item cards, as on the character sheet: above the grids and below the menus and the windows. The place and the
+   order of each card are computed (floatingCards.ts) */
+.item-cards {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+}
+.item-card {
+  position: absolute;
+  width: 300px;
+}
+.item-card:focus {
+  outline: none;
+}
+@media (max-width: 1300px) {
+  .item-card {
+    width: 268px;
+  }
 }
 @media (max-width: 1200px) {
   .detail {
