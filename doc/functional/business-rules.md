@@ -432,15 +432,15 @@ Adding an identifier already in the list changes nothing.
 
 A list has an order of its own. No action sorts its entries.
 
-| Action | Place of the entries |
+| Action | Position of the entries |
 |---|---|
 | an item is added without a position | it goes to the end |
-| an item is added at a position | it takes this position, and the entries from there on move down by one |
+| an item is added at a position | it takes this position. The entries after it move down by one |
 | an item is added at a position beyond the end | it goes to the end |
-| an item already in the list is added again | it keeps its place, whatever the position asked for |
+| an item already in the list is added again | it keeps its position, whatever the position asked for |
 | an entry is removed | the entries after it move up by one |
 
-So an item removed from a list can be added again at its former place. The last scan must still find it, as for any addition.
+So an item removed from a list can be added again at its former position. The last scan must still find it, as for any addition.
 
 This order is a choice of the application, not a rule of the game.
 

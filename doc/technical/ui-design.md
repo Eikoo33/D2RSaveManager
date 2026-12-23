@@ -526,8 +526,8 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 - Its background is the ornament band: a row of embossed ornaments, as high as the strip, darker at its top and bottom.
 - A strip of worn gold closes it, between two dark lines. A `--gold-deep` line runs under them.
 - The title has a black shadow, so that it reads on the ornaments.
-- `.window-title` is a strip that holds the title alone. "to {list}", after "Add items", is a muted note in the body font, 13 px. The title of an owner in Transfer › Move also holds a portrait, the level and a badge.
-- `.title-strip` is a strip that also holds a button: the favourites panel. The button stays on one line. A long title wraps.
+- `.window-title` is a strip that holds the title alone. After "Add items", "to {list}" is a muted note in the body font, 13 px. The title of an owner in Transfer › Move also holds a portrait, the level and a badge.
+- `.title-strip` is a strip that also holds a button. The favourites panel has such a strip. The button stays on one line. A long title wraps.
 
 **Scrolling.** A window never scrolls: its frame would scroll away. Its content scrolls inside the frame, in `.window-body`.
 
@@ -907,8 +907,10 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 | Where | What is dimmed | "Not found" |
 |---|---|---|
-| Favourites sub-tab | the image alone, at 35 %. The texts say what to do, so they stay readable | in `--warn` |
+| Favourites sub-tab | the image alone, at 35 % | in `--warn` |
 | favourites panel | the whole tile, at 50 % | muted |
+
+In the sub-tab, the texts say what to do. So they stay readable.
 
 ## 5. Buttons and controls
 
@@ -2198,7 +2200,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 - The bar is a shared sub-tab bar (`.subtabs`, section 5), at the left of the strip.
 - The strip also holds the help line of the sub-tab (muted, 13 px).
 - On Move, `MoveSelectionBar` follows.
-- On Favourites, the filter of an item follows, when there is one: "Lists of {item}" and the small button "Show every list", in the frame of the selection bar (`--gold-dim` line, `--gold-pale` text, padding 6 × 12).
+- On Favourites, the filter of an item follows, when there is one. It holds "Lists of {item}" and the small button "Show every list". It has the frame of the selection bar: `--gold-dim` line, padding 6 × 12. Its text is `--gold-pale`.
 - The strip is at least 44 px high (padding 8 px at the top, 12 px on each side, none at the bottom; gap 4 × 18). It wraps in a narrow window.
 - The strip stays in place. Only what is under it scrolls.
 - The last sub-tab chosen is remembered.
@@ -2413,7 +2415,7 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 
 #### Favourites sub-tab
 
-*(favourite lists, TASK-26)* Three windows side by side (section 3) fill the height under the strip. The gap between them is `--window-gap`. The sub-tab never scrolls as a whole: the content of each window does.
+*(favourite lists, TASK-26)* Three windows side by side (section 3) fill the height under the strip. The gap between them is `--window-gap`. The sub-tab never scrolls as a whole. The content of each window scrolls.
 
 | Window | Width | At 1300 px or less |
 |---|---|---|
@@ -2421,20 +2423,20 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 | the open list | the rest | the rest |
 | "Add items", a side window | 348 px | 300 px |
 
-- The width is the one of the sub-tab.
-- The three windows stay without any list. A muted sentence takes the place of the content.
+- The 1300 px are measured on the width of the sub-tab.
+- Without any list, the three windows stay. A muted sentence takes the place of their content.
 - The feet of the first two windows have the same height, 74 px. So their top lines are level. The feet do not scroll.
-- A refusal of the server is an error text that does not scroll. It is above the foot of the lists, and above the items of the open list.
+- A refusal of the server is an error text that does not scroll. In the window of the lists, it is above the foot. In the window of the open list, it is above the items.
 
 **Window of the lists**, in worn metal, with the title strip "Favourite lists", padding 10 × 10 × 12. Top → bottom:
 
-1. with the filter of an item, "2 of 5 lists hold this item." (muted, 12.5 px);
+1. when the filter of an item is on, "2 of 5 lists hold this item." (muted, 12.5 px);
 2. one line per list (below);
-3. in the foot, the field "New list", its label above it, and the button "Create" beside it.
+3. in the foot, the field "New list". Its label is above it, the button "Create" beside it.
 
 **A list line** (square, padding 5 × 8, transparent border, pointer cursor, hover `--panel-3`, 4 px between two lines). Left → right, 8 px apart:
 
-- the name (ellipsis). Under it, the number of items (12 px, `--faint`), then "· 1 not found" in `--warn` when some are not found;
+- the name (ellipsis). Under it, the number of items (12 px, `--faint`). When some are not found, "· 1 not found" follows in `--warn`;
 - ✎ and a drawn bin (`ghost small`, gap 2).
 
 | State | Look |
@@ -2449,7 +2451,7 @@ The two tool buttons:
 
 **Window of the open list**, in stone, padding 10 × 14 × 12. Its title is the name of the list. Top → bottom:
 
-1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then the order in muted;
+1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then a muted sentence that gives the order;
 2. one line per item (below);
 3. the outcome of "Put in the buffer", between the items and the foot (below);
 4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled.
@@ -2459,15 +2461,15 @@ The two tool buttons:
 1. the 32 px image. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
 2. a text column:
    - the name in its quality colour (`.item-name`), then `×N` in `--duplicate`;
-   - after `×N`, "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden: `×N` has it as its tooltip;
-   - one 12 px line per copy: an `OwnerLink`, the owner then the place. "In the buffer" follows in `--buffer` on the copy that is in it;
+   - after `×N`, the note "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden. The tooltip of `×N` gives it;
+   - one 12 px line per copy: an `OwnerLink`, with the owner then the place. When the copy is in the buffer, "In the buffer" follows in `--buffer`;
 3. the buffer button of the first copy, then ✕ (`ghost`).
 
 An item **not found** differs:
 
 - its image is dimmed (section 4);
 - "Not found — last seen: owner · place" is in `--warn`. Under it, a muted line says why;
-- a small text button "Remove from the list" takes the place of the two buttons. This removal cannot be undone, so it carries its words, and asks first.
+- a small text button "Remove from the list" takes the place of the two buttons. This removal cannot be undone. So its button is in words, and the application asks for a confirmation.
 
 The line of the filtered item has a gold border.
 
@@ -2477,11 +2479,17 @@ The line of the filtered item has a gold border.
 - at its right, the small button "Open Move", then ✕ (`ghost small`);
 - the lines take 112 px at most, then they scroll. So the items keep their room.
 
-**Window "Add items"**, in worn metal, padding 10 × 10 × 12: a search field across the width, under its label. Under the field, a muted line of 12.5 px: "Type a name or a property.", or the number of results. Then one row per result (bottom rule).
+**Window "Add items"**, in worn metal, padding 10 × 10 × 12. Top → bottom:
+
+1. a search field across the width, under its label;
+2. a muted line of 12.5 px: "Type a name or a property.", or the number of results;
+3. one row per result (bottom rule).
+
+A result row:
 
 - *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hover `--panel-3` background, focus the gold outline of the buttons.
 - The row shows the 26 px image, then the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
-- At its end, the button "+ Add" does the same as the row. It tells that the row can be clicked.
+- The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
 - A click adds the item to the open list, without a menu (TASK-26).
 
 States of a result row:
@@ -2500,7 +2508,7 @@ The mark of an item already in the open list:
 
 Without a list, the field is disabled: 45 % opacity.
 
-**Floating cards.** Hovering an item found, or hovering or focusing a result, opens its card beside its row ([Floating cards of the Transfer tab](#floating-cards-of-the-transfer-tab)). Section 10 gives the gestures.
+**Floating cards.** Hovering an item found opens its card beside its row. Hovering or focusing a result does the same ([Floating cards of the Transfer tab](#floating-cards-of-the-transfer-tab)). Section 10 gives the gestures.
 
 ### 7.9 Recurring blocks
 
@@ -2605,7 +2613,7 @@ The description of an item: the first block of its card. Its frame is the one of
 - under the band, the names of the lists as chips, in the order of the lists. A chip is a small box: `--gold-deep` line, body font, 13 px, 26 px high. It is rounded on a floating card. A long name is shortened, and its tooltip gives it whole;
 - the chips take three lines at most (88 px), then they scroll.
 
-The name of a list is a link (`button.link`): it opens the Favourites sub-tab on this list. The block changes no list.
+The name of a list is a link (`button.link`): a click opens the Favourites sub-tab on this list. The block changes no list.
 
 #### `SetPanel` / `UniquePanel` / `RunewordPanel`
 
@@ -3186,7 +3194,7 @@ A toast is the message of the last action.
   | success of an import of the data (section 7.6) | until the user closes it |
   | success of the deletion of a dated collection (section 7.14) | until the user closes it |
 
-- *(favourite lists)* A toast can offer an action, a small framed button after its text. "Undo" follows the removal of a favourite. The button goes with the toast, after 4.5 s.
+- *(favourite lists)* A toast can offer an action. It is a small framed button after its text. "Undo" follows the removal of a favourite. The button disappears with the toast, after 4.5 s.
 - A toast that stays until closed can be long, with full paths. The user needs time to read it.
 - Its close button is an icon-only ✕ (`ghost`), at the top right of the toast. Its accessible name is "Close the message". It is a real button, reached with Tab.
 - A long path wraps inside the toast.
@@ -3348,7 +3356,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 | "Manage the lists" of this menu | opens the Favourites sub-tab on the lists of the item. The menu closes |
 | the name of a list, under an item card | opens the Favourites sub-tab on this list |
 | ✕ of an item found | removes it from the list at once. "Undo" of the toast puts it back at its place |
-| "Remove from the list" of an item not found | asks a confirmation, since nothing can put the item back |
+| "Remove from the list" of an item not found | asks for a confirmation, since nothing can put the item back |
 | "Add to a list…" | adds the picked items to one list |
 
 | Failure | Shown as |

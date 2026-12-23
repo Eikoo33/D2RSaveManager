@@ -2909,7 +2909,7 @@ How `raisedPlace` chooses the `top`:
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 | `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
 
-What `FavouritesView` gives is under the next table.
+The next table does not cover `FavouritesView`. Its values are in the table after it.
 
 **What the page gives** (`CardsPage`):
 
@@ -2921,11 +2921,12 @@ What `FavouritesView` gives is under the next table.
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the `.grid` around the tile, or the `.entry`. Without a tile, `.move-view` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `.tile, .entry` |
 
-In `FavouritesView`:
-
-- `origin` and `bar` are `.favourites-view`;
-- `opener` is the `.entry` or the `.result` whose `data-item-id` is the id, and `anchor` is this row. Without a row, `anchor` is `.favourites-view`;
-- `keep` is `.entry, .result`.
+| Field | In `FavouritesView` |
+|---|---|
+| `origin`, `bar` | `.favourites-view` |
+| `opener` | the `.entry` or the `.result` whose `data-item-id` is the id |
+| `anchor` | the row that `opener` gives. Without a row, `.favourites-view` |
+| `keep` | `.entry, .result` |
 
 **What it returns:**
 
@@ -3459,12 +3460,12 @@ The reactive `store`:
 | `revision` | incremented by `changed()` after each change, so that the views read again; `changed()` also refreshes the status |
 | `toasts` | the toasts shown. A toast has `closable` true when it stays until the user closes it |
 | `navigate` | the sheet to open, set by `openOwner(ownerType, ownerId, itemId?)` |
-| `openFavourites` | the request to open the favourites, `{ item?, list? }`, set by `openFavourites(item?, list?)`. It is also the filter of the lists, until it is `null`. See [Navigation to the favourites](frontend-item-move.md#navigation-to-the-favourites) |
+| `openFavourites` | the request to open the favourites: `{ item?, list? }`. `openFavourites(item?, list?)` sets it. The request also filters the lists, until it is `null`. See [Navigation to the favourites](frontend-item-move.md#navigation-to-the-favourites) |
 
 | Function | What it does |
 |---|---|
 | `refreshStatus()` | reads the status and keeps its language in `localStorage` (`lang`) |
-| `toast(text, kind, ms, action?)` | shows a toast. `kind` is `ok` (the default), `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it. `action` is a `ToastAction` `{ label, run }`: the toast offers it as a button |
+| `toast(text, kind, ms, action?)` | shows a toast. `kind` is `ok` (the default), `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it. `action` adds a button, see below |
 | `closeToast(id)` | removes the toast `id`, if it is still shown |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
@@ -3476,7 +3477,7 @@ The reactive `store`:
 - Every toast has the same look, whatever its `kind`. A toast carries no class for its kind.
 - Each toast puts its text in `.text`. The text of an `error` toast also has the class `.error-text`. This is the only difference between the kinds.
 - A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`.
-- A toast with an `action` also has `button.action` (`small`), with the `label`. A click on it closes the toast, then calls `run`. The removal of a favourite uses it for "Undo".
+- A toast with an `action` also has `button.action` (`small`). The `action` is a `ToastAction`: `{ label, run }`. The button shows the `label`. A click on it closes the toast, then calls `run`. The removal of a favourite uses it for "Undo".
 
 Three toasts stay until closed:
 
@@ -3677,7 +3678,10 @@ Four `One` keys do not agree with a number they show. Their text names one thing
 | `buffer.putOne` | "{name} put in the buffer": the toast names the item | always: `toggleBuffer` puts one item at a time | `moveBuffer.ts` |
 | `collection.stats.chartOne` | "On {date}: {found} / {total} found": the summary of the chart names one date | the progress holds one day | `CollectionProgressChart.vue` |
 
-`favourites.notFoundNamesOne` ("Not found: {names}.") shows no number either: it names the items. But `tCount` chooses it, by the number of names, in `FavouriteEntries.vue`. Only the French text changes: "Introuvable" or "Introuvables". `FavouritesPanel.vue` reads the plural key with `t()`, whatever the number.
+`favourites.notFoundNamesOne` ("Not found: {names}.") shows no number either. It names the items. Two components write such a sentence:
+
+- `FavouriteEntries.vue` calls `tCount` with the number of names. Only the French text changes: "Introuvable" or "Introuvables";
+- `FavouritesPanel.vue` always reads the plural key, with `t()`.
 
 ### Shared count texts
 

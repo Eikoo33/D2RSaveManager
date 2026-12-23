@@ -1142,16 +1142,16 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
 - **`POST /favourites/{name}/items` `{ itemId, position? }`**: adds the item `itemId` of the last scan to the list.
   - `itemId` is an `ItemRecord.id`, read like the `itemId` of the item move.
   - The item is kept as the scan describes it, in the item language of the settings (`FavouriteItem`).
-  - `position` is optional. It is the index of the entry in the list once added, from 0:
+  - `position` is optional. It is the index of the new entry in the list. The first index is 0.
 
-    | `position` | Where the entry goes |
+    | `position` | What happens |
     |---|---|
-    | absent or `null` | at the end |
-    | from 0 to the number of entries | at this index, before the entry that held it |
-    | greater than the number of entries | at the end |
+    | absent or `null` | the entry goes at the end |
+    | from 0 to the number of entries | the entry goes at this index, before the entry that held it |
+    | greater than the number of entries | the entry goes at the end |
     | negative, decimal or a text | the body is refused ([`MALFORMED_BODY`](#malformed-body), 400) |
 
-  - An item whose game identifier is already in the list changes nothing, whatever `position` is (answered 200). The entry keeps its place.
+  - The game identifier of the item may already be in the list. The request then changes nothing, whatever `position` is, and answers 200. The entry keeps its place.
   - The item is looked for among the listed items and the hidden items served to the layouts.
   - Checks, in this order:
     1. The list is looked for. An unknown list answers [`NOT_FOUND`](#not-found) (404), whatever the item.

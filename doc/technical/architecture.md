@@ -240,8 +240,8 @@ frontend/src/
                     stone-page.webp, stone-window.webp, stone-button.webp, metal-worn.webp, gold-trim.webp,
                     band-ornament.webp and cell-slot.png
   api.ts            TypeScript types of the DTOs + REST client
-  store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
-                    on the lists of an item, asked by ItemFavourites and ItemFavouriteLists), muleRegex()/isMule()
+  store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (opens Transfer › Favourites
+                    on the lists of an item, called by ItemFavourites and ItemFavouriteLists), muleRegex()/isMule()
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), formatNumber, formatDate,
                     formatDay (a calendar day YYYY-MM-DD), formatDayOf and formatTime (local day and time of an instant)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
@@ -321,9 +321,9 @@ frontend/src/
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
                     actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
-                    thrown), favouritesToBuffer() (what became of each item), outcomeParts() (the parts to write)
-  refusal.ts        keepRefusal(): runs an action whose refusal is shown in its window, shared by FavouriteLists and
-                    FavouriteEntries
+                    thrown), favouritesToBuffer() (gives what became of each item), outcomeParts() (the outcomes to write)
+  refusal.ts        keepRefusal(): runs an action and keeps the message of its refusal, which its window shows.
+                    Shared by FavouriteLists and FavouriteEntries
   collection.ts     collection of the game mode shown, for the Collection tab (TASK-25, TASK-86).
                     followCollection(): reads at each showing of the tab, then at each store.revision or change of
                     the mode shown while the tab is shown. It reads the dated collection and the trophies, then
@@ -2108,14 +2108,14 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists (TASK-26) | `FavouritesView` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | window of the lists: choose, create, rename, delete |
 | Favourite lists | `ListRename` | renaming of a list, in its row |
-| Favourite lists | `FavouriteEntries` | window of the open list: its items, their removal with "Undo", "Put in the buffer" and its outcome |
-| Favourite lists | `FavouriteAddItems` | window "Add items": the search of items to add to the open list |
+| Favourite lists | `FavouriteEntries` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item, with "Undo" |
+| Favourite lists | `FavouriteAddItems` | window "Add items". It searches items and adds them to the open list |
 | Favourite lists (TASK-26) | `FavouritesPanel` | collapsible favourites panel at the bottom of Transfer › Move |
 | Favourite lists (TASK-26) | `FavouriteButtons` | star of an item row, pure. It opens the menu of the lists |
 | Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
 | Favourite lists (TASK-26) | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
-| Favourite lists (TASK-26) | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. Each row and its "+ Add" emit `pick`. A row marked ✓ by its parent does nothing |
-| Favourite lists (TASK-26) | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card. Each name opens the Favourites sub-tab on this list |
+| Favourite lists (TASK-26) | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
+| Favourite lists (TASK-26) | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab |
 | Favourite lists (TASK-26) | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
 | Backups and Scans tabs | `BackupView` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
 | Backups and Scans tabs | `BackupState` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |

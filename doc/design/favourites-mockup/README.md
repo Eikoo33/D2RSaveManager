@@ -44,11 +44,12 @@ The application differs from the mockup on these points:
 | Point | In the application |
 |---|---|
 | Card of an item | It has a pin beside its ✕, like the cards of the Move sub-tab |
-| Item not found | Only its image is dimmed. Its name keeps its colour, and its row has the plain line of the other rows |
+| Name of an item not found | It keeps its colour: only the image is dimmed |
+| Row of an item not found | It has the plain line of the other rows |
 | Numbers of a list | A "·" separates them |
-| Result of "Put in the buffer" | It stands between the items and the foot. It covers no item |
+| Result of "Put in the buffer" | It stands between the items and the foot, and covers no item |
 
-The behaviour of the sub-tab is in the [functional specification](../../functional/functional-specification.md#ef-fav-02), its look in [ui-design.md](../../technical/ui-design.md#favourites-sub-tab).
+The [functional specification](../../functional/functional-specification.md#ef-fav-02) describes the behaviour of the sub-tab. Its look is in [ui-design.md](../../technical/ui-design.md#favourites-sub-tab).
 
 ## Wide screens
 

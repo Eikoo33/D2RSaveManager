@@ -1068,7 +1068,12 @@ For the favourites views, each refusal is thrown, and the view shows it in place
 | `removeFromList(list, id)` | removes an entry by its game identifier |
 | `favouritesToBuffer(list)` | puts the found items in the buffer, see below |
 
-`keepRefusal(refusal, action)` of `refusal.ts` runs such an action for a window. It clears the last refusal, keeps the message of a new one in `refusal`, and returns `true` when the action succeeded. `FavouriteLists` and `FavouriteEntries` use it.
+`keepRefusal(refusal, action)` of `refusal.ts` runs such an action for a window. `FavouriteLists` and `FavouriteEntries` use it.
+
+1. It clears the last refusal.
+2. It runs the action.
+3. When the action is refused, it keeps the message in `refusal`.
+4. It returns `true` when the action succeeded, `false` otherwise.
 
 `addToFavouriteList`:
 
@@ -1097,10 +1102,10 @@ A refusal of the backend is an error toast and stops the series (no summary). Th
 | `notFound` | `favourites.notFoundNames` |
 | `firstCopyOnly` | `favourites.firstCopyOnly` |
 
-Each view writes them its own way. The names are joined by ", ":
+Each view joins the names by ", ". Then it writes the parts its own way:
 
 - `FavouriteEntries` writes one line per part, in its window. It reads `favourites.notFoundNames` with `tCount`, by the number of names;
-- `FavouritesPanel` joins them by a space in a toast. The toast is a success when `added` is not empty, an information otherwise.
+- `FavouritesPanel` joins the parts by a space in a toast. The toast is a success when `added` is not empty, an information otherwise.
 
 #### Lists box under a card
 
@@ -1233,10 +1238,12 @@ Then:
 
 All three watch it with `immediate`, so a request made before a view was mounted still applies.
 
-The request is also the filter: it stays until it is set back to `null`. This happens in two cases:
+The request is also the filter. It stays until it is set back to `null`. This happens in two cases:
 
-- a click on "Show every list" (`favourites.itemFilterClear`). This button is in `.item-filter`, in the strip of `TransferView`, after `favourites.itemFilter`, which names the item;
+- a click on "Show every list" (`favourites.itemFilterClear`);
 - the creation of a list, since a new list does not hold the item.
+
+The button "Show every list" is in `.item-filter`, in the strip of `TransferView`. The text before it, `favourites.itemFilter`, names the item.
 
 ### Favourites sub-tab
 
@@ -1250,13 +1257,13 @@ The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left
 |---|---|
 | `askedId` | the id of the item asked, or `undefined` without a filter |
 | `shownLists` | every list, or only the lists that hold the item asked |
-| `chosenName` | the name of the chosen list. It lasts while the sub-tab stays mounted, and is not in `localStorage` |
+| `chosenName` | the name of the chosen list. It lasts while the sub-tab stays mounted. It is not in `localStorage` |
 | `current` | the open list: the chosen one, or the first one shown |
 | `entryRefusal` | the refusal of the last action on the items. The choice of a list clears it |
 
-It calls `followFavourites()` and `followBuffer()`: the rows need the lists and the buffer.
+It calls `followFavourites()` and `followBuffer()`, because the rows need the lists and the buffer.
 
-It emits `openMove`, which it gets from `FavouriteEntries`. `TransferView` then shows Move.
+`FavouriteEntries` emits `openMove`. `FavouritesView` emits it again. `TransferView` then shows Move.
 
 #### Window of the lists
 
@@ -1281,16 +1288,30 @@ From top to bottom:
    - the bin (`ghost small delete`, `BinIcon`). It asks a `confirmDialog` (`favourites.deleteTitle`, `favourites.deleteText`, `danger`);
 4. without any list to show, `favourites.itemInNoList` with a filter, `favourites.empty` otherwise;
 5. the refusal of the last action (`.refused.error-text`), out of the part that scrolls;
-6. the foot (`.window-foot`), with the form `.new-list`: the field `favourites.newList` and the button `favourites.create`, disabled while blank.
+6. the foot (`.window-foot`), with the form `.new-list`:
+   - the field `favourites.newList`;
+   - the button `favourites.create`, disabled while the field is blank.
 
-`ListRename` has the prop `name`. It holds a field with the name selected, `favourites.renameKeys`, the button "Rename" and ✕.
+`ListRename` has the prop `name`. It holds, in order:
+
+1. a field with the name selected;
+2. the help `favourites.renameKeys`;
+3. the button "Rename";
+4. ✕.
 
 | Action | Event |
 |---|---|
 | Enter, or "Rename" | `rename(text)` |
 | Escape, ✕, or a `mousedown` elsewhere in the page | `cancel` |
 
-`FavouriteLists` answers these events. An empty or unchanged name gives up. A refusal keeps the field open. A `cancel` clears the refusal.
+`FavouriteLists` answers these events:
+
+| Case | What happens |
+|---|---|
+| `rename` with a new name | the list is renamed and the field closes |
+| `rename` with an empty or unchanged name | the field closes and the list keeps its name |
+| `rename` refused | the refusal shows and the field stays open |
+| `cancel` | the field closes and the refusal is cleared |
 
 #### Window of the open list
 
@@ -1311,17 +1332,39 @@ From top to bottom:
 2. the refusal (`.refused.error-text`);
 3. `.summary`: the numbers of items, of items found and of items not found, then `favourites.order`. An empty list shows `favourites.listEmpty` instead;
 4. `ul.entries`, one `li.entry` per entry, in the order of the API;
-5. `.outcome` (`role="status"`), the outcome of "Put in the buffer": the lines of `outcomeParts`, then "Open Move" (`favourites.openMove`) and ✕. It goes with ✕, at the next "Put in the buffer", and when another list opens;
-6. the foot: `.to-buffer-help` and `button.primary.to-buffer` (`buffer.put`). The help is `favourites.toBufferHelp`, or `favourites.noneFound` when no entry has a copy. The button is then disabled.
+5. `.outcome` (`role="status"`), the outcome of "Put in the buffer": the lines of `outcomeParts`, then "Open Move" (`favourites.openMove`) and ✕;
+6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer` (`buffer.put`).
+
+The outcome disappears in three cases:
+
+- a click on ✕;
+- the next "Put in the buffer";
+- the opening of another list.
+
+The foot depends on the entries:
+
+| Entries | Help | Button |
+|---|---|---|
+| one at least has a copy | `favourites.toBufferHelp` | enabled |
+| none has a copy | `favourites.noneFound` | disabled |
 
 An entry holds:
 
 - `ItemTypeIcon`, from the snapshot of the entry (`code`, `category`, `quality`, the entry as hints);
 - its name, with the global class `.item-name`;
-- with several copies: `DuplicateMark` on its image, `×N` (`.times`) and `.first-copy`. Both texts say `favourites.firstCopyGoes`: `×N` as its `title`, `.first-copy` in full;
-- one line per copy (`.copy`): an `OwnerLink` with the place as `detail`, then `.in-buffer` (`buffer.in`) when `bufferEntryOf` finds this copy in the buffer;
+- with several copies:
+  - `DuplicateMark` on its image;
+  - `×N` (`.times`), with `favourites.firstCopyGoes` as its `title`;
+  - `.first-copy`, which writes `favourites.firstCopyGoes` in full;
+- one line per copy (`.copy`):
+  - an `OwnerLink` with the place as `detail`;
+  - then `.in-buffer` (`buffer.in`), when `bufferEntryOf` finds this copy in the buffer;
 - with a copy: `BufferToggle` for the first one, then a `ghost` ✕ (`favourites.remove`);
-- without a copy: the class `missing`, `notFoundText(entry)`, `.why` (`favourites.notFoundWhy`) and the text button `favourites.remove`.
+- without a copy:
+  - the class `missing`;
+  - `notFoundText(entry)`;
+  - `.why` (`favourites.notFoundWhy`);
+  - the text button `favourites.remove`.
 
 The removal of an entry (`removeEntry`):
 
@@ -1345,7 +1388,7 @@ flowchart TD
 ```
 
 - "Undo" sends the id of the first copy, since the API adds an item of the last scan. It does not send the game identifier of the entry.
-- "Undo" names its list. So it works while another list is open: that list stays open.
+- "Undo" names its list. So it also works while another list is open. The open list stays open.
 
 #### Window "Add items"
 
@@ -1371,7 +1414,7 @@ What `FavouritesView` adds:
 - The card opens beside its row. Each row carries the id of its item (`data-item-id`), and `rowOf` finds it.
 - Hovering an item whose card is open brings this card to the front.
 - A scroll in a window closes the card without a pin. The listener is on `.layout`, in the capture phase, since a scroll does not bubble.
-- A press on a row closes no card (`keep`, `.entry, .result`).
+- A press on a row closes no card: `keep` is `.entry, .result`.
 - A new read of the lists refreshes each card. A favourite that has no copy left closes its card.
 - The cards follow their rows when a window changes its size, when another list opens and when a refusal shows.
 - The cards go when another sub-tab is shown, and come back with this one.
@@ -1403,7 +1446,10 @@ What `FavouritesView` adds:
 
 #### A result row
 
-The row is an `li.result`. It holds two buttons side by side, since a button cannot hold another one: `button.pick`, then `button.add` "+ Add" (`favourites.addItem`). A marked row has no `button.add`.
+The row is an `li.result`. It holds two buttons side by side, since a button cannot hold another one:
+
+1. `button.pick`;
+2. `button.add` "+ Add" (`favourites.addItem`). A marked row does not have it.
 
 `button.pick` holds:
 
