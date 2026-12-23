@@ -341,7 +341,7 @@ Never start several runs at the same time, even on copies. Wait for the end of o
 
 ### Clock that goes back
 
-The clock of WSL sometimes goes back by several hundred milliseconds. This made tests fail at random:
+The clock of WSL sometimes goes back by several hundred milliseconds. Without a remedy, this makes tests fail at random:
 
 1. A test mounts a component. Vue dates each listener with `Date.now()`.
 2. The clock goes back.

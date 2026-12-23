@@ -432,6 +432,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - When the machine goes back, this clock moves one millisecond forward. Then it follows the machine again.
 - It does not stay still until the machine catches up. Vue also ignores an event as old as its listener. A native click (`element.click()`) would then not reach the listener of a parent.
 - `vi.useFakeTimers()` and `vi.setSystemTime()` replace the whole `Date`. So a test still chooses any time, even an earlier one. `vi.useRealTimers()` brings the guarded clock back.
+- `vi.useFakeTimers({ toFake: [...] })` without `'Date'` keeps the guarded clock.
+- `vitest.setup.ts` is not in the coverage report. A test of `src/monotonicClock.test.ts` checks that it is installed.
 - Only `Date.now()` is guarded. `new Date()` reads the clock of the machine.
 - `src/monotonicClock.test.ts` sets a clock back between a mount and a click. It shows the lost click without the guard, and no lost click with it.
 
