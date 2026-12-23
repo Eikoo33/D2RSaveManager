@@ -106,7 +106,7 @@ function dragOver(tab: string) {
   flex-direction: column;
   gap: 12px;
 }
-/* tight tabs: the overview and five tabs stay on one line at 1440 px */
+/* tight tabs: in English, the overview and five tabs stay on one line at 1440 px; in French, they take two lines */
 .subtabs {
   --tab-side: 8px;
 }

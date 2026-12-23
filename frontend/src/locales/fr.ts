@@ -760,7 +760,7 @@ const messages: Record<Key, string> = {
   'detail.pick': 'Cliquez sur un objet pour voir ses propriétés.',
   'detail.help.tick': 'Cochez des objets pour les déplacer.',
   'detail.help.row': "Cliquez sur une ligne pour voir l'objet et son emplacement.",
-  'detail.tab.overview': 'Vue globale',
+  'detail.tab.overview': "Vue d'ensemble",
   'detail.tab.character': 'Personnage',
   'detail.tab.mercenary': 'Mercenaire',
   'detail.tab.items': 'Objets',

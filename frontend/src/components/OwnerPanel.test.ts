@@ -239,6 +239,24 @@ describe('panel of an owner: choice', () => {
     ])
   })
 
+  it('opens a stash on all its tabs together again after a reading that failed', async () => {
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    await w.findAll('[role="tab"]')[2].trigger('click')
+    stashItems.mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'Cannot read Shared.d2i'))
+    store.revision++
+    await flushPromises()
+    expect(w.find('[role="tablist"]').exists()).toBe(false)
+    store.revision++
+    await flushPromises()
+    expect(w.findAll('[role="tab"]').map((b) => b.attributes('aria-selected'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+    ])
+  })
+
   it('opens another stash on all its tabs together', async () => {
     const other = { id: '/Other.d2i', name: 'Other stash', normalTabs: 1 } as StashInfo
     const w = mount(OwnerPanel, { props: { characters: [], stashes: [...STASHES, other] } })

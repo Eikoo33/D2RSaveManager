@@ -482,7 +482,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(small).toMatch(/:deep\(\.corner-left\.corner-bottom\) \{\s*transform-origin: left bottom;/)
   })
 
-  it('tightens the tabs of a stash, so that they stay on one line at 1440 px', () => {
+  it('tightens the tabs of a stash, so that the English ones stay on one line at 1440 px', () => {
     expect(rule(scoped('StashTabs'), '.subtabs')).toContain('--tab-side: 8px;')
   })
 
@@ -733,7 +733,7 @@ describe('tabs of the header and sub-tabs', () => {
   // the six French tabs hold on one line from 781 px, their letters at the full size: only their sides give way
   it('keeps the letters of the sheet tabs at the size of the mockup, their sides following the width of the sheet', () => {
     const sheet = styleOf('./components/CharacterDetail.vue')
-    expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);')
+    expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(4px, calc((100cqi - 749px) / 12), 12px);')
     expect(rule(sheet, '.subtabs')).not.toMatch(/--tab-size|--tab-spacing/)
   })
 
