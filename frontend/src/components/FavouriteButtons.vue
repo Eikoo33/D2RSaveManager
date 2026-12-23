@@ -8,13 +8,14 @@ import FavouriteListMenu from './FavouriteListMenu.vue'
 /**
  * Star at the end of the row of an item, filled and gold when the item is in a list (its tooltip names them). It opens
  * under it the menu of the lists (`FavouriteListMenu`), which adds the item to a list or removes it (`toggle`), or
- * creates a list (`create`). Pure component: it receives the lists and emits the actions.
+ * creates a list (`create`); its link asks to manage the lists (`manage`). Pure component: it receives the lists and
+ * emits the actions.
  * The menu closes with Escape, with a second click, with a click elsewhere and after each action. The clicks do not
  * select the row. An item that cannot be a favourite (compact, `disabled`) keeps its star, disabled, whose tooltip says
  * why.
  */
 const props = defineProps<{ inLists: string[]; lists: FavouriteList[]; disabled?: boolean }>()
-const emit = defineEmits<{ open: []; toggle: [list: string, on: boolean]; create: [name: string] }>()
+const emit = defineEmits<{ open: []; toggle: [list: string, on: boolean]; create: [name: string]; manage: [] }>()
 
 const label = computed(() => {
   if (props.disabled) return t('favourite.cannot')
@@ -30,6 +31,10 @@ function toggle(list: string, on: boolean) {
 }
 function create(name: string) {
   emit('create', name)
+  close()
+}
+function manage() {
+  emit('manage')
   close()
 }
 </script>
@@ -55,6 +60,7 @@ function create(name: string) {
       :checked="inLists"
       @toggle="toggle"
       @create="create"
+      @manage="manage"
       @escape="close"
     />
   </span>

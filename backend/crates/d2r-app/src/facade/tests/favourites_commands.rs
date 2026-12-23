@@ -70,7 +70,10 @@ fn lists_that_cannot_be_read_are_an_error_of_every_command() {
     assert_eq!(facade.create_favourite_list("Runes"), unreadable());
     assert_eq!(facade.rename_favourite_list("Runes", "Build"), unreadable());
     assert_eq!(facade.delete_favourite_list("Runes"), unreadable());
-    assert_eq!(facade.add_favourite("Runes", &venom_grip()), unreadable());
+    assert_eq!(
+        facade.add_favourite("Runes", &venom_grip(), None),
+        unreadable()
+    );
     assert_eq!(facade.remove_favourite("Runes", "9eb45d0e"), unreadable());
     assert_eq!(
         facade.put_favourites_in_buffer("Runes"),
@@ -92,7 +95,7 @@ fn an_item_of_the_last_scan_is_added_to_a_list_and_removed_from_it() {
         .record
         .clone();
 
-    let added = facade.add_favourite("gloves", &venom_grip()).unwrap();
+    let added = facade.add_favourite("gloves", &venom_grip(), None).unwrap();
 
     let entry = &added.lists[0].entries[0];
     // kept in the language of the items, with its copy in the saves
@@ -114,6 +117,24 @@ fn an_item_of_the_last_scan_is_added_to_a_list_and_removed_from_it() {
         facade.remove_favourite("Gloves", &venom_grip().to_string()),
         Err(FavouritesError::EntryNotFound)
     );
+}
+
+#[test]
+fn an_item_removed_from_a_list_is_added_again_at_its_former_place() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    facade.create_favourite_list("Gloves").unwrap();
+    facade.add_favourite("Gloves", &venom_grip(), None).unwrap();
+    let before = facade
+        .add_favourite("Gloves", &game_key(LYDIA, 1), None)
+        .unwrap();
+    facade
+        .remove_favourite("Gloves", &venom_grip().to_string())
+        .unwrap();
+
+    let after = facade.add_favourite("Gloves", &venom_grip(), Some(0));
+
+    assert_eq!(after, Ok(before));
 }
 
 /// The favourite list "Gloves", holding Venom Grip as kept long ago.
@@ -261,7 +282,7 @@ fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     facade.create_favourite_list("Runes").unwrap();
     facade.rename_favourite_list("Gear", "Build").unwrap();
     let item = expansion_staff();
-    let added = facade.add_favourite("Runes", &item).unwrap();
+    let added = facade.add_favourite("Runes", &item, None).unwrap();
     assert_eq!(added.lists[1].entries[0].entry.id, item.to_string());
     let buffered = facade.put_favourites_in_buffer("Runes").unwrap();
     assert_eq!(buffered.names.added.len(), 1);
@@ -317,7 +338,7 @@ fn each_scan_refreshes_the_favourite_lists_of_the_mode_shown() {
         .unwrap();
     facade.create_favourite_list("Gear").unwrap();
     let item = expansion_staff();
-    facade.add_favourite("Gear", &item).unwrap();
+    facade.add_favourite("Gear", &item, None).unwrap();
     let mut stale = fixture.favourites.lists_of(expansion);
     let kept = stale[0].entries[0].clone();
     stale[0].entries[0].name = "Old name".to_owned();
@@ -345,8 +366,8 @@ fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
         .and_then(|indexed| ItemKey::parse(&indexed.record.id))
         .expect("a compact item listed");
 
-    let refusals =
-        [compact, lydia_tome(), unknown_item()].map(|item| facade.add_favourite("Runes", &item));
+    let refusals = [compact, lydia_tome(), unknown_item()]
+        .map(|item| facade.add_favourite("Runes", &item, None));
 
     assert_eq!(
         refusals,
@@ -376,7 +397,7 @@ fn an_unknown_list_is_not_found_before_the_item_is_checked() {
         .expect("a compact item listed");
 
     let refusals = [venom_grip(), compact, lydia_tome(), unknown_item()]
-        .map(|item| facade.add_favourite("Runes", &item));
+        .map(|item| facade.add_favourite("Runes", &item, None));
 
     assert_eq!(
         refusals,
@@ -392,8 +413,8 @@ fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
     let facade = fixture.facade();
     let second = game_key(LYDIA, 1);
     facade.create_favourite_list("Gloves").unwrap();
-    facade.add_favourite("Gloves", &venom_grip()).unwrap();
-    let favourites = facade.add_favourite("Gloves", &second).unwrap();
+    facade.add_favourite("Gloves", &venom_grip(), None).unwrap();
+    let favourites = facade.add_favourite("Gloves", &second, None).unwrap();
     let names: Vec<String> = favourites.lists[0]
         .entries
         .iter()
@@ -436,8 +457,10 @@ fn a_favourite_whose_save_changed_since_the_scan_is_not_found_without_stopping_t
     let fixture = with_lydia("en");
     let facade = fixture.facade();
     facade.create_favourite_list("Gloves").unwrap();
-    facade.add_favourite("Gloves", &venom_grip()).unwrap();
-    let favourites = facade.add_favourite("Gloves", &game_key(LYDIA, 1)).unwrap();
+    facade.add_favourite("Gloves", &venom_grip(), None).unwrap();
+    let favourites = facade
+        .add_favourite("Gloves", &game_key(LYDIA, 1), None)
+        .unwrap();
     let names: Vec<String> = favourites.lists[0]
         .entries
         .iter()

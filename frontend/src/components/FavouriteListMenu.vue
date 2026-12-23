@@ -12,6 +12,7 @@ import { t, tCount } from '../i18n'
  *   is in its list (`toggle`);
  * - without it (several items): a line is a button (`add`);
  * - then the field that creates a list (`create`, name without spaces around it, empty refused);
+ * - with `checked`, then the link "Manage the lists" (`manage`);
  * - Escape emits `escape`. The keys typed in the menu do not reach the list behind it, and the up and down arrows do
  *   nothing. A click on its band gives it the focus, which would otherwise go to that list.
  * When it opens, it comes whole into view and its first element takes the focus. It keeps the focus, and gives it back
@@ -22,6 +23,7 @@ const emit = defineEmits<{
   toggle: [list: string, on: boolean]
   add: [list: string]
   create: [name: string]
+  manage: []
   escape: []
 }>()
 
@@ -106,6 +108,9 @@ function create() {
       />
       <button type="submit" class="small create" :disabled="!name.trim()">{{ t('favourite.create') }}</button>
     </form>
+    <div v-if="checked" class="foot">
+      <button type="button" class="link manage" @click="emit('manage')">{{ t('favourite.manage') }}</button>
+    </div>
   </div>
 </template>
 
@@ -176,6 +181,9 @@ function create() {
   gap: 6px;
   padding: 8px 10px 9px;
   border-top: 1px solid var(--gold-deep);
+}
+.foot {
+  padding: 0 12px 9px;
 }
 .create-form input {
   flex: 1;

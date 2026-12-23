@@ -99,7 +99,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
       </div>
       <ItemTooltip :item="item" :wearer="wearer" />
     </div>
-    <ItemFavouriteLists v-if="!readOnly" :item-id="itemId" />
+    <ItemFavouriteLists v-if="!readOnly" :item-id="itemId" :name="item.name" />
     <template v-if="copies">
       <SetPanel :item="item" :item-id="itemId" :read-only="readOnly" />
       <UniquePanel :item="item" :item-id="itemId" :read-only="readOnly" />

@@ -2,38 +2,38 @@
 import { ref, watch } from 'vue'
 import { api, type ItemRecord } from '../api'
 import { qualityClass } from '../store'
-import { t } from '../i18n'
+import { formatNumber, t, tCount } from '../i18n'
 import { recordPlace } from '../ownerLabel'
 import { noSaveInMode } from '../gameMode'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Recherche d'objets à ajouter à une liste de favoris : le moteur de l'onglet Objets (première page), chaque
- * exemplaire d'un groupe sur sa ligne. La ligne entière est un bouton : un clic (ou Entrée, Espace) émet `pick` avec
- * l'exemplaire. `exclude` donne la raison de refuser un objet (ligne désactivée, la raison en bulle) ; par défaut, un
- * objet compact est refusé. `marked` donne la raison de marquer un objet (✓ suivi de la raison, en fin de ligne et en
- * bulle) : la ligne n'est pas grisée, mais son clic n'émet rien. `hover` émet l'exemplaire survolé ou pris par le
- * clavier, puis `null` quand il est quitté ou qu'une recherche part. Rien n'est conservé.
+ * Search of items to add to a favourite list: the engine of the Items tab (first page), each copy of a group on its
+ * row, which carries the id of the copy (`data-item-id`); above the rows, the number of items found on every page. The
+ * row is a button, with "+ Add" beside it, since a button cannot hold another one: a click on either (or Enter, Space)
+ * emits `pick` with the copy. A compact item is refused: both buttons are disabled, with the reason as their hint.
+ * `marked` gives the reason to mark an item (✓ followed by the reason, at the end of the row and as its hint): the row
+ * is not greyed, but it has no "+ Add" and its click emits nothing. `hover` emits the copy hovered or taken by the
+ * keyboard.
+ * `disabled` closes the field. `shownId` marks the row of the item whose card is shown. Nothing is remembered.
  */
 const props = withDefaults(
   defineProps<{
-    placeholder?: string
-    exclude?: (record: ItemRecord) => string | null
     marked?: (record: ItemRecord) => string | null
+    disabled?: boolean
+    shownId?: string
   }>(),
-  {
-    placeholder: undefined,
-    exclude: (record: ItemRecord) => (record.compact ? t('favourite.cannot') : null),
-    marked: () => null,
-  },
+  { marked: () => null },
 )
-const emit = defineEmits<{ pick: [record: ItemRecord]; hover: [record: ItemRecord | null] }>()
+const emit = defineEmits<{ pick: [record: ItemRecord]; hover: [record: ItemRecord] }>()
 
 const PAGE_SIZE = 20
 
 const q = ref('')
 const results = ref<ItemRecord[]>([])
-/** une recherche a répondu pour le texte saisi (« aucun résultat » n'a de sens qu'après) */
+/** number of items found, beyond the first page too */
+const total = ref(0)
+/** a search has answered for the text typed ("no result" only makes sense afterwards) */
 const searched = ref(false)
 const error = ref('')
 let requestId = 0
@@ -45,12 +45,12 @@ async function search() {
   error.value = ''
   results.value = []
   searched.value = false
-  emit('hover', null)
   if (!text) return
   try {
     const page = await api.items({ q: text, page: 0, size: PAGE_SIZE })
     if (id !== requestId) return
     results.value = page.entries.flatMap((g) => g.items)
+    total.value = page.total
     searched.value = true
   } catch (e) {
     if (id === requestId) error.value = (e as Error).message
@@ -62,9 +62,10 @@ watch(q, () => {
   timer = window.setTimeout(() => search(), 220)
 })
 
-const pickLabel = (r: ItemRecord) => props.exclude(r) ?? props.marked(r) ?? t('favourite.add')
+const pickLabel = (r: ItemRecord) =>
+  r.compact ? t('favourite.cannot') : (props.marked(r) ?? t('favourite.add'))
 
-/** une ligne marquée ne s'ajoute pas */
+/** a marked row is not added */
 function pick(r: ItemRecord) {
   if (!props.marked(r)) emit('pick', r)
 }
@@ -72,28 +73,31 @@ function pick(r: ItemRecord) {
 
 <template>
   <div class="item-picker">
-    <input
-      v-model="q"
-      type="search"
-      :placeholder="placeholder ?? t('items.search')"
-      :aria-label="t('items.searchLabel')"
-    />
+    <label class="form-field">
+      <span class="field-label">{{ t('items.searchLabel') }}</span>
+      <input v-model="q" type="search" :disabled="disabled" :placeholder="t('items.search')" />
+    </label>
     <div v-if="error" class="error-text">{{ error }}</div>
     <div v-else-if="searched && results.length === 0" class="empty faint">{{ noSaveInMode ?? t('items.none') }}</div>
-    <ul v-else class="results">
+    <p v-else-if="searched" class="result-count muted">
+      {{ tCount('favourites.resultCount', total, { n: formatNumber(total) }) }}
+    </p>
+    <p v-else-if="!q.trim() && !disabled" class="help muted">{{ t('favourites.searchHelp') }}</p>
+    <ul class="results">
       <li
         v-for="r in results"
         :key="r.id"
         class="result"
+        :class="{ shown: r.id === shownId }"
+        :aria-current="r.id === shownId || undefined"
+        :data-item-id="r.id"
         @mouseenter="emit('hover', r)"
-        @mouseleave="emit('hover', null)"
         @focusin="emit('hover', r)"
-        @focusout="emit('hover', null)"
       >
         <button
           type="button"
           class="pick"
-          :disabled="!!exclude(r)"
+          :disabled="r.compact"
           :title="pickLabel(r)"
           :aria-disabled="marked(r) ? 'true' : undefined"
           @click="pick(r)"
@@ -104,6 +108,16 @@ function pick(r: ItemRecord) {
             <span class="place faint small">{{ recordPlace(r) }}</span>
           </span>
           <span v-if="marked(r)" class="mark small"><span aria-hidden="true">✓</span> {{ marked(r) }}</span>
+        </button>
+        <button
+          v-if="!marked(r)"
+          type="button"
+          class="add"
+          :disabled="r.compact"
+          :title="pickLabel(r)"
+          @click="emit('pick', r)"
+        >
+          {{ t('favourites.addItem') }}
         </button>
       </li>
     </ul>
@@ -120,20 +134,34 @@ function pick(r: ItemRecord) {
 input {
   width: 100%;
 }
+/* no list is open: the field takes nothing */
+input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.help,
+.result-count {
+  margin: 0;
+  font-size: 12.5px;
+}
 .results {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   border-bottom: 1px solid var(--border);
 }
-/* la ligne entière est le bouton, sans cadre ni fond propres (comme le bouton d'objet des lignes des fiches) */
+/* the row is a button, without a frame nor a background of its own (like the item button of the sheet rows) */
 .pick {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 3px 4px;
   border: none;
   border-radius: 0;
@@ -143,9 +171,14 @@ input {
 .pick:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--panel-3);
 }
-/* objet déjà dans la liste : la ligne reste lisible, ✓ et la raison en fin de ligne, sans effet au clic */
+/* item already in the list: the row stays readable, ✓ and the reason at its end, a click does nothing */
 .pick[aria-disabled='true'] {
   cursor: default;
+}
+.add {
+  flex: none;
+  padding: 3px 8px;
+  white-space: nowrap;
 }
 .mark {
   flex: none;

@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 223] = [
+pub const API_REQUESTS: [&str; 224] = [
     "status",
     "settings",
     "backup",
@@ -181,6 +181,7 @@ pub const API_REQUESTS: [&str; 223] = [
     "error-favourites-buffer-unknown",
     "favourites-remove",
     "error-favourites-remove-unknown-item",
+    "favourites-add-at-position",
     "favourites-delete",
     "error-favourites-delete-unknown",
     "favourites-buffer-cleared",

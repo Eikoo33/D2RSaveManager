@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { closeToast, refreshStatus, store } from './store'
+import { closeToast, refreshStatus, store, type ToastAction } from './store'
 import { config, ensureConfig } from './config'
 import { scanNow, scans } from './scans'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
@@ -66,6 +66,12 @@ watch(
     if (request) setTab('transfer')
   },
 )
+
+/** the notification goes first: its action runs once */
+function runAction(id: number, action: ToastAction) {
+  closeToast(id)
+  action.run()
+}
 
 async function tick() {
   await refreshStatus()
@@ -189,6 +195,9 @@ onUnmounted(() => clearTimeout(poll))
       <TransitionGroup name="toast">
         <div v-for="n in store.toasts" :key="n.id" class="toast floats">
           <span class="text" :class="{ 'error-text': n.kind === 'error' }">{{ n.text }}</span>
+          <button v-if="n.action" type="button" class="small action" @click="runAction(n.id, n.action)">
+            {{ n.action.label }}
+          </button>
           <button
             v-if="n.closable"
             type="button"
@@ -356,6 +365,11 @@ onUnmounted(() => clearTimeout(poll))
 .toast .text {
   flex: 1;
   overflow-wrap: anywhere;
+}
+/* level with the first line of the text */
+.toast .action {
+  flex: none;
+  margin: -3px 0;
 }
 .toast .close {
   flex: none;

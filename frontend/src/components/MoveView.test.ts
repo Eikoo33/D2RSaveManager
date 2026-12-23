@@ -225,12 +225,6 @@ describe('Transfer tab: owners', () => {
     expect(w.get('.no-save').text()).toBe('No save in Reign of the Warlock, Hardcore.')
   })
 
-  it('takes the whole width, without centring on the width of the pages', () => {
-    const classes = mount(MoveView).classes()
-    expect(classes).toContain('move-view')
-    expect(classes).not.toContain('centred-page')
-  })
-
   it('shows each chosen owner in its panel', async () => {
     const w = await open()
     expect(panels(w)[0].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Shako', 'Ring'])

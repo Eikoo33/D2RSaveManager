@@ -863,7 +863,7 @@ FavouritesBufferResult { favourites: FavouritesView, buffer: BufferView,
 
 **`FavouritesView`**: the favourite lists (Backlog task TASK-26), sorted by name regardless of case.
 
-**`FavouriteList`** (`FavouriteListView` in the Rust code): `name` is as typed (trimmed). `entries` come in the order they were added.
+**`FavouriteList`** (`FavouriteListView` in the Rust code): `name` is as typed (trimmed). `entries` come in the order of the list. An entry is added at the end, or at the `position` of the request ([api.md](api.md#favourite-lists)).
 
 **`FavouriteItem`**: the stored entry (`StoredFavourite`), its fields at the level of the entry.
 

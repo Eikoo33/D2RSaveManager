@@ -406,11 +406,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('DialogHost'), 'h3')).toContain('color: var(--gold-pale);')
   })
 
-  it('centres the title of the chosen favourite list in a strip that also holds a button', () => {
-    expect(template('FavouritesView')).toContain('<div class="entries-head title-strip">')
-    expect(rule(scoped('FavouritesView'), '.entries-head')).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
-  })
-
   it('shows the favourites of the Transfer tab on one row that scrolls sideways, its controls after its title', () => {
     expect(rule(scoped('FavouritesPanel'), '.head')).toContain('display: flex;')
     const row = rule(scoped('FavouritesPanel'), '.entries')
@@ -465,9 +460,66 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('OwnerPicker'), '.stash-owner.on')).toContain('border-color: var(--gold-dim);')
   })
 
-  it('puts the button of a new favourite list under its name when the row is too narrow for both', () => {
-    expect(rule(scoped('FavouritesView'), '.new-list')).toContain('flex-wrap: wrap;')
-    expect(rule(scoped('FavouritesView'), '.new-list input')).toContain('flex: 1 1 140px;')
+  it('fills the height of the Favourites sub-tab with three windows, narrower on the sides in a narrow page', () => {
+    const view = rule(scoped('FavouritesView'), '.favourites-view')
+    expect(view).toContain('height: 100%;')
+    expect(view).toContain('container: favourites-view / inline-size;')
+    const layout = rule(scoped('FavouritesView'), '.layout')
+    expect(layout).toContain('height: 100%;')
+    expect(layout).toContain('grid-template-columns: 272px minmax(0, 1fr) 348px;')
+    expect(layout).toContain('grid-template-rows: minmax(0, 1fr);')
+    expect(scoped('FavouritesView')).toMatch(
+      /@container favourites-view \(width <= 1300px\) \{\s*\.layout \{[^}]*: 232px minmax\(0, 1fr\) 300px;/,
+    )
+    expect(scoped('FavouritesView')).not.toContain('overflow')
+  })
+
+  // stretched between two sides, it would cover the whole sub-tab
+  it('gives the cards of the Favourites sub-tab a fixed width, and no side but the ones of their place', () => {
+    const view = scoped('FavouritesView')
+    expect(rule(view, '.favourites-view')).toContain('position: relative;')
+    expect(rule(view, '.item-cards')).toMatch(/position: absolute;[^}]*top: 0;[^}]*left: 0;/)
+    const card = rule(view, '.item-card')!
+    expect(card.split(';').map((line) => line.trim()).filter(Boolean)).toEqual(['position: absolute', 'width: 300px'])
+    expect(view.split('@container')[1]).toMatch(/\.item-card \{\s*width: 268px;\s*\}/)
+    expect(view).not.toContain('grid-area')
+  })
+
+  it('dims only the image of a favourite not found: its texts and its button stay clear', () => {
+    const entries = scoped('FavouriteEntries')
+    expect(rule(entries, '.entry.missing .icon-box')).toContain('opacity: 0.35;')
+    expect(entries).not.toContain('.entry.missing {')
+    expect(rule(entries, '.not-found')).toContain('color: var(--warn);')
+  })
+
+  it('keeps a long result of the buffer short: it scrolls, and leaves the room to the items', () => {
+    const entries = scoped('FavouriteEntries')
+    expect(rule(entries, '.outcome')).toContain('flex: none;')
+    expect(rule(entries, '.outcome .lines')).toMatch(/max-height: 112px;[^}]*overflow-y: auto;/)
+  })
+
+  it('hides the note of a duplicated favourite in a narrow page, where the hint of its ×2 gives it', () => {
+    expect(scoped('FavouriteEntries')).toMatch(
+      /@container favourites-view \(width <= 1300px\) \{\s*\.first-copy \{\s*display: none;/,
+    )
+  })
+
+  it('gives the feet of the favourite lists and of the open list the same height', () => {
+    expect(rule(scoped('FavouritesView'), '.layout')).toContain('--foot-height: 74px;')
+    for (const window of ['FavouriteLists', 'FavouriteEntries']) {
+      expect(rule(scoped(window), '.window-foot')).toContain('height: var(--foot-height);')
+    }
+  })
+
+  it('dims the search of the items to add while no list is open', () => {
+    const field = rule(scoped('ItemSearchPicker'), 'input:disabled')
+    expect(field).toContain('opacity: 0.45;')
+    expect(field).toContain('cursor: not-allowed;')
+  })
+
+  it('keeps the name and the button of a new favourite list on one line', () => {
+    expect(rule(scoped('FavouriteLists'), '.new-list')).not.toContain('flex-wrap')
+    expect(rule(scoped('FavouriteLists'), '.new-list .form-field')).toMatch(/flex: 1;[^}]*min-width: 0;/)
   })
 
   it('keeps the title of the equipment clear of the choice of the weapon set', () => {
@@ -976,7 +1028,7 @@ describe('words of the status marks', () => {
 describe('marks of the item shown and of the item picked', () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel))'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)'
   const child = '#app .result:has(> .row.child.sel)'
   const owners = [
     'ItemGrid',

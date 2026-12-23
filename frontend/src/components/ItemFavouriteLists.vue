@@ -2,14 +2,16 @@
 import { computed } from 'vue'
 import { listsOf } from '../favourites'
 import { t, tCount } from '../i18n'
+import { openFavourites } from '../store'
 
 /**
  * Block of the favourite lists that hold an item read (`itemId`: `ItemRecord.id`), second block of its card
  * (`ItemCardColumn`): the title band, with a golden ★ and the number of lists, then one chip per list, in the order of
- * the lists. Nothing is rendered while no list holds the item. Read-only. The view that shows it follows the favourites
- * (`followFavourites()`).
+ * the lists. A click on a chip opens its list in the Favourites sub-tab of Transfer, among the lists of the item, which
+ * is named there (`name`). Nothing is rendered while no list holds the item. The view that shows it follows the
+ * favourites (`followFavourites()`).
  */
-const props = defineProps<{ itemId: string }>()
+const props = defineProps<{ itemId: string; name: string }>()
 
 const lists = computed(() => listsOf(props.itemId))
 </script>
@@ -21,7 +23,9 @@ const lists = computed(() => listsOf(props.itemId))
       <span class="faint">{{ tCount('favourite.listCount', lists.length, { n: lists.length }) }}</span>
     </div>
     <ul class="chip-list lists">
-      <li v-for="name in lists" :key="name" :title="name">{{ name }}</li>
+      <li v-for="list in lists" :key="list" :title="list">
+        <button type="button" class="link" @click="openFavourites({ id: itemId, name }, list)">{{ list }}</button>
+      </li>
     </ul>
   </section>
 </template>
@@ -46,6 +50,11 @@ const lists = computed(() => listsOf(props.itemId))
 .lists > li {
   height: 26px;
   max-width: 100%;
+  white-space: nowrap;
+}
+.lists .link {
+  display: block;
+  width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

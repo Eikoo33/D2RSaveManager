@@ -28,14 +28,14 @@ beforeEach(() => {
 })
 
 describe('mules', () => {
-  it('reconnaît les noms du motif, sans tenir compte de la casse', () => {
+  it('recognises the names of the pattern, whatever the case', () => {
     store.status = status('^(Mule|Toto)')
     expect(isMule('mule3')).toBe(true)
     expect(isMule('TOTOR')).toBe(true)
     expect(isMule('Azula')).toBe(false)
   })
 
-  it("n'a aucune mule si le motif est vide, absent ou invalide", () => {
+  it('has no mule when the pattern is empty, missing or invalid', () => {
     expect(muleRegex()).toBeNull()
     expect(isMule('Mule')).toBe(false)
     store.status = status('  ')
@@ -45,7 +45,7 @@ describe('mules', () => {
     expect(isMule('(')).toBe(false)
   })
 
-  it('garde le motif compilé tant que le réglage ne change pas', () => {
+  it('keeps the compiled pattern as long as the setting does not change', () => {
     store.status = status('^A')
     const first = muleRegex()
     expect(muleRegex()).toBe(first)
@@ -54,31 +54,34 @@ describe('mules', () => {
   })
 })
 
-describe('navigation et apparence', () => {
-  it('ouvre la fiche du bon propriétaire', () => {
+describe('navigation and look', () => {
+  it('opens the sheet of the right owner', () => {
     openOwner('stash', 's1', 'i9')
     expect(store.navigate).toEqual({ kind: 'stash', id: 's1', itemId: 'i9' })
     openOwner('character', 'Azula')
     expect(store.navigate).toEqual({ kind: 'character', id: 'Azula', itemId: undefined })
   })
 
-  it("demande l'ouverture de Transfert › Favoris, sur les listes d'un objet ou sans objet, à chaque appel", () => {
-    openFavourites('1a2b3c4d')
+  it('asks for Transfer › Favourites, on the lists of an item or without an item, at each call', () => {
+    const item = { id: '1a2b3c4d', name: 'Venom Grip' }
+    openFavourites(item)
     const first = store.openFavourites
-    expect(first).toEqual({ itemId: '1a2b3c4d' })
-    openFavourites('1a2b3c4d')
-    expect(store.openFavourites).toEqual({ itemId: '1a2b3c4d' })
+    expect(first).toEqual({ item })
+    openFavourites(item)
+    expect(store.openFavourites).toEqual({ item })
     expect(store.openFavourites).not.toBe(first)
+    openFavourites(item, 'Build')
+    expect(store.openFavourites).toEqual({ item, list: 'Build' })
     openFavourites()
-    expect(store.openFavourites).toEqual({ itemId: undefined })
+    expect(store.openFavourites).toEqual({ item: undefined })
   })
 
-  it('donne la couleur de la qualité, celle des mots runiques en priorité', () => {
+  it('gives the colour of the quality, the one of the runewords first', () => {
     expect(qualityClass('unique', false, 'ring')).toBe('q-unique')
     expect(qualityClass('normal', true, 'tors')).toBe('q-runeword')
   })
 
-  it('donne aux runes leur orange, reconnues à leur catégorie, et laisse les gemmes en blanc', () => {
+  it('gives the runes their orange, by their category, and leaves the gems white', () => {
     expect(qualityClass('normal', false, 'rune')).toBe('q-rune')
     expect(qualityClass('normal', false, 'gem')).toBe('q-normal')
   })
@@ -88,41 +91,51 @@ describe('notifications', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  it('affiche puis retire chaque notification après son délai', () => {
-    toast('copié')
-    toast('lent', 'info', 10000)
+  it('shows each notification, then takes it away after its delay', () => {
+    toast('copied')
+    toast('slow', 'info', 10000)
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
-      ['ok', 'copié'],
-      ['info', 'lent'],
+      ['ok', 'copied'],
+      ['info', 'slow'],
     ])
     vi.advanceTimersByTime(4500)
-    expect(store.toasts.map((t) => t.text)).toEqual(['lent'])
+    expect(store.toasts.map((t) => t.text)).toEqual(['slow'])
     vi.advanceTimersByTime(5500)
     expect(store.toasts).toEqual([])
   })
 
-  it('ne retire rien si la notification a déjà disparu', () => {
+  it('takes nothing away when the notification is already gone', () => {
     toast('a')
     store.toasts.splice(0)
     vi.advanceTimersByTime(4500)
     expect(store.toasts).toEqual([])
   })
 
-  it('sans délai, la notification reste jusqu’à sa fermeture', () => {
+  it('keeps a notification without a delay until it is closed', () => {
     toast('long', 'ok', null)
-    toast('court')
+    toast('short')
     vi.advanceTimersByTime(3_600_000)
     expect(store.toasts.map((t) => [t.text, t.closable])).toEqual([['long', true]])
     closeToast(store.toasts[0].id)
     expect(store.toasts).toEqual([])
   })
 
-  it('affiche une erreur plus longtemps, avec son message', () => {
-    toastError(new Error('Disque plein'))
-    toastError('texte brut')
+  it('carries an action, for the same time as the others', () => {
+    const run = vi.fn()
+    toast('removed', 'ok', 4500, { label: 'Undo', run })
+    toast('copied')
+    expect(store.toasts.map((t) => t.action?.label)).toEqual(['Undo', undefined])
+    vi.advanceTimersByTime(4500)
+    expect(store.toasts).toEqual([])
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('shows an error for longer, with its message', () => {
+    toastError(new Error('Disk full'))
+    toastError('plain text')
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
-      ['error', 'Disque plein'],
-      ['error', 'texte brut'],
+      ['error', 'Disk full'],
+      ['error', 'plain text'],
     ])
     vi.advanceTimersByTime(6999)
     expect(store.toasts).toHaveLength(2)
@@ -131,8 +144,8 @@ describe('notifications', () => {
   })
 })
 
-describe('statut', () => {
-  it('charge le statut et retient la langue', async () => {
+describe('status', () => {
+  it('loads the status and remembers the language', async () => {
     vi.spyOn(api, 'status').mockResolvedValue(status('^M'))
     store.offline = true
     await refreshStatus()
@@ -141,16 +154,16 @@ describe('statut', () => {
     expect(store.offline).toBe(false)
   })
 
-  it('passe hors ligne seulement si le backend est injoignable', async () => {
-    vi.spyOn(api, 'status').mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'injoignable'))
+  it('goes offline only when the backend cannot be reached', async () => {
+    vi.spyOn(api, 'status').mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'unreachable'))
     await refreshStatus()
     expect(store.offline).toBe(true)
-    vi.spyOn(api, 'status').mockRejectedValueOnce(new Error('autre'))
+    vi.spyOn(api, 'status').mockRejectedValueOnce(new Error('other'))
     await refreshStatus()
     expect(store.offline).toBe(false)
   })
 
-  it('après une modification, incrémente la révision et recharge le statut', () => {
+  it('counts one more revision and loads the status again after a change', () => {
     const spy = vi.spyOn(api, 'status').mockResolvedValue(status(''))
     changed()
     expect(store.revision).toBe(1)

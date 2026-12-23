@@ -79,6 +79,14 @@ describe('star of the row of an item', () => {
     expect(menuOpen(w)).toBe(false)
   })
 
+  it('asks to manage the lists, and closes the menu', async () => {
+    const w = show({ inLists: ['Runes'] })
+    await star(w).trigger('click')
+    await w.get('button.manage').trigger('click')
+    expect(w.emitted('manage')).toHaveLength(1)
+    expect(menuOpen(w)).toBe(false)
+  })
+
   it('closes the menu on Escape, which gives the focus back to the star, or on a second click', async () => {
     const w = show()
     star(w).element.focus()

@@ -82,6 +82,21 @@ describe('menu of the favourite lists', () => {
     expect(w.emitted('create')).toEqual([['Sorc gear']])
   })
 
+  it.each([
+    ['en', 'Manage the lists'],
+    ['fr', 'Gérer les listes'],
+  ])('ends with a link to manage the lists of a single item, not of several ones (%s)', async (language, label) => {
+    store.status = { language } as Status
+    expect(show().find('button.manage').exists()).toBe(false)
+    const w = show({ checked: [] })
+    const link = w.get('button.manage')
+    expect(w.element.lastElementChild!.contains(link.element)).toBe(true)
+    expect(link.classes()).toContain('link')
+    expect(link.text()).toBe(label)
+    await link.trigger('click')
+    expect(w.emitted('manage')).toHaveLength(1)
+  })
+
   it('asks to close on Escape', async () => {
     const w = show()
     await w.trigger('keydown', { key: 'Escape' })

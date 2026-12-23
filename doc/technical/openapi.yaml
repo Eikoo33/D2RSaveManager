@@ -1075,7 +1075,7 @@ paths:
     post:
       operationId: addFavourite
       tags: [favourites]
-      summary: Adds an item of the last scan at the end of a list, kept as the scan describes it in the language of the items; an item already in the list changes nothing
+      summary: Adds an item of the last scan to a list, at the position asked for or at the end, kept as the scan describes it in the language of the items; an item already in the list changes nothing
       requestBody:
         required: true
         content:
@@ -3274,6 +3274,7 @@ components:
       required: [itemId]
       properties:
         itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item to add' }
+        position: { type: [integer, 'null'], minimum: 0, description: 'index of the entry in the list once added, from 0; absent, null or beyond the end of the list: at the end' }
     FavouritesView:
       type: object
       additionalProperties: false
@@ -3286,7 +3287,7 @@ components:
       required: [name, entries]
       properties:
         name: { $ref: '#/components/schemas/FavouriteListName' }
-        entries: { type: array, items: { $ref: '#/components/schemas/FavouriteItem' }, description: 'in the order they were added' }
+        entries: { type: array, items: { $ref: '#/components/schemas/FavouriteItem' }, description: 'in the order of the list: each entry at the end, or at the position asked for when it was added' }
     FavouriteItem:
       description: an entry of a list, the item as the list keeps it (taken from its first copy by each scan that finds it, or when it was added, in the language of the items of that moment), where it was last seen, and its copies in the last scan
       type: object
