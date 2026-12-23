@@ -87,10 +87,10 @@ describe('windows of the tabs', () => {
 
   it('frames the buffer, the favourites and the two owners of the Transfer tab, not the card of an item', () => {
     expect(windows(show(MoveView))).toEqual([
+      ['owner-panel', null],
       ['buffer-panel', 'Buffer (0)'],
+      ['owner-panel', null],
       ['favourites-panel', 'Favourites'],
-      ['owner-panel', null],
-      ['owner-panel', null],
     ])
   })
 

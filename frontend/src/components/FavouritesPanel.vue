@@ -122,6 +122,7 @@ async function toBuffer() {
 
 <style scoped>
 .favourites-panel {
+  flex: none;
   --window-pad: 12px;
   gap: 10px;
 }

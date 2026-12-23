@@ -29,15 +29,16 @@ import OwnerPanel from './OwnerPanel.vue'
 import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
 
 /**
- * Transfer tab: two owners side by side. An item dragged onto a cell or a slot, from one panel to the other or
- * inside the same one, is first checked by the preview; it is moved only when the preview accepts it without a
- * warning, otherwise the reason is shown at the top of the window of the owner that refused it, whose grid is
- * marked. A running game opens an alert, without a way to force the move. The panel of the buffer takes the items
- * dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then removed from the
- * buffer. The panel of the favourites, under the buffer, puts a list in the buffer. A column on the right of the
- * tab shows the card of the last hovered item: of the buffer, of a grid, or the first copy of a favourite. The
- * owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of
- * the application, and at each change of the mode shown.
+ * Move sub-tab of the Transfer tab: an owner on each side, the buffer between them, the favourites under them. They
+ * fill the height of the window, and each one scrolls its own content. An item dragged onto a cell or a slot, from
+ * one panel to the other or inside the same one, is first checked by the preview; it is moved only when the preview
+ * accepts it without a warning, otherwise the reason is shown at the top of the window of the owner that refused
+ * it, whose grid is marked. A running game opens an alert, without a way to force the move. The panel of the buffer
+ * takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
+ * removed from the buffer. The panel of the favourites puts a list in the buffer. A floating card describes the
+ * last hovered item, until it is closed: of the buffer, of a grid, or the first copy of a favourite. The owner
+ * chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
+ * application, and at each change of the mode shown.
  */
 const emit = defineEmits<{
   /** the owners shown, at first then at each change: "Move to {owner}" of the bar of the selection, in the strip */
@@ -224,86 +225,91 @@ async function putDragged() {
 
 <template>
   <div class="move-view" :class="{ dragging: dragged !== null }" @dragend="dragged = null">
-    <div class="main">
-      <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
-      <!-- the mode shown has no save: no owner to choose, the panels stay empty -->
-      <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
-      <RefusedDrop v-if="bufferRefusal" :refusal="bufferRefusal" @close="clearResult" />
-      <BufferPanel
-        :characters="characters"
-        :stashes="stashes"
-        @drag="fromBuffer"
-        @drop="putDragged"
-        @hover="hover({ reference: $event.reference })"
-      />
-      <FavouritesPanel @hover="hover({ favourite: $event.id })" />
-      <div class="panels">
+    <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
+    <!-- the mode shown has no save: no owner to choose, the windows of the owners stay empty -->
+    <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
+    <RefusedDrop v-if="bufferRefusal" :refusal="bufferRefusal" @close="clearResult" />
+    <div class="transfer">
+      <template v-for="(side, i) in SIDES" :key="side">
+        <!-- between the two owners -->
+        <BufferPanel
+          v-if="i === 1"
+          :characters="characters"
+          :stashes="stashes"
+          @drag="fromBuffer"
+          @drop="putDragged"
+          @hover="hover({ reference: $event.reference })"
+        />
         <OwnerPanel
-          v-for="(side, i) in SIDES"
-          :key="side"
           :owner="owners[i]"
           :characters="characters"
           :stashes="stashes"
+          :refusal="ownerRefusal?.side === i ? ownerRefusal : undefined"
           @update:owner="choose(i, $event)"
           @drag="fromOwner"
           @hover="hover({ id: $event.id })"
           @items="ownerItems[i] = $event"
-          :refusal="ownerRefusal?.side === i ? ownerRefusal : undefined"
           @drop="drop(i, $event)"
           @close-refusal="clearResult"
         />
-      </div>
+      </template>
     </div>
-    <aside class="item-card">
+    <FavouritesPanel @hover="hover({ favourite: $event.id })" />
+    <aside v-if="hovered" class="item-card">
       <ItemCardColumn
-        v-if="hovered"
         :item="hovered.item"
         :item-id="hovered.id"
         :place="hovered.place"
         :copies="false"
         floating
+        @close="hoveredKey = null"
       />
-      <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
     </aside>
   </div>
 </template>
 
 <style scoped>
-/* the whole tab scrolls (it is the scroll container): on the left all its content, on the right the column of the
-   card */
+/* the tab fills the height of the window and never scrolls as a whole: the content of each window does */
 .move-view {
+  position: relative;
+  container: move-view / inline-size;
   height: 100%;
-  overflow: auto;
-  padding: 14px 18px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) calc(360px + var(--panel-frame));
-  gap: 16px;
-}
-.main {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+  gap: var(--window-gap);
+  padding: var(--window-gap) 12px 12px;
 }
 p {
   margin: 0;
 }
-/* the column of the card stops under its content and stays in view, at the top, while the tab scrolls */
-.item-card {
-  align-self: start;
-  position: sticky;
-  top: 0;
-  /* a card moved over the windows is drawn above their frames */
-  z-index: 5;
-}
-/* the two owners side by side, each in its window, both as high as the taller one */
-.panels {
+/* an owner on each side, the buffer between them: they take the height that the favourites leave */
+.transfer {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) clamp(232px, 16%, 300px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--window-gap);
 }
-/* while an item is dragged, the tiles let the drop through to the cells and the slots under them */
+@container move-view (width <= 1300px) {
+  .transfer {
+    grid-template-columns: minmax(0, 1fr) 212px minmax(0, 1fr);
+  }
+}
+/* card of the hovered item, over the buffer until it is moved by its band: above the frames of the windows */
+.item-card {
+  position: absolute;
+  z-index: 5;
+  top: var(--window-gap);
+  left: calc(50% - 150px);
+  width: 300px;
+}
+/* while an item is dragged, the tiles let the drop through to the cells and the slots under them, and the card leaves the
+   buffer free */
 .move-view.dragging :deep(.tile) {
   pointer-events: none;
+}
+.move-view.dragging .item-card {
+  visibility: hidden;
 }
 </style>

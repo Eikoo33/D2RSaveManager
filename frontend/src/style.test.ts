@@ -416,6 +416,18 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(css, '.title-strip > button')).toContain('white-space: nowrap;')
   })
 
+  it('fills the height of the Transfer tab: the owners and the buffer take what the favourites leave, and scroll', () => {
+    expect(rule(scoped('MoveView'), '.move-view')).toMatch(/height: 100%;[^}]*flex-direction: column;/)
+    expect(rule(scoped('MoveView'), '.move-view')).not.toContain('overflow')
+    const transfer = rule(scoped('MoveView'), '.transfer')
+    expect(transfer).toContain('flex: 1;')
+    expect(transfer).toContain('min-height: 0;')
+    expect(transfer).toContain('grid-template-rows: minmax(0, 1fr);')
+    expect(transfer).toContain('grid-template-columns: minmax(0, 1fr) clamp(232px, 16%, 300px) minmax(0, 1fr);')
+    expect(scoped('MoveView')).toMatch(/@container move-view \(width <= 1300px\) \{\s*\.transfer \{[^}]*212px/)
+    expect(rule(scoped('FavouritesPanel'), '.favourites-panel')).toContain('flex: none;')
+  })
+
   it('gives each owner list the width of its prompt, on several lines in a narrow window', () => {
     expect(rule(scoped('OwnerPicker'), '.owners')).toContain('flex-wrap: wrap;')
     expect(rule(scoped('OwnerPicker'), '.owner')).toContain('flex: 1 1 165px;')

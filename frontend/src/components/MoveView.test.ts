@@ -882,21 +882,25 @@ async function dragCard(w: VueWrapper) {
 describe('Transfer tab: card of the hovered items', () => {
   beforeEach(endItemDrag)
 
-  it('invites to hover an item until one has been hovered, in a single column on the right of the tab', async () => {
+  it('puts the buffer between the two owners, the favourites under them, without a column for the card', async () => {
     const w = await open()
-    expect(w.findAll('.move-view > *').map((e) => e.classes()[0])).toEqual(['main', 'item-card'])
-    expect(w.findAll('.main > .buffer-panel, .main > .favourites-panel, .main > .panels')).toHaveLength(3)
-    expect(w.get('.main > .buffer-panel').element.nextElementSibling).toBe(w.get('.main > .favourites-panel').element)
-    // a floating card, not a window of the page
-    expect(itemCard(w).classes()).not.toContain('window')
-    expect(itemCard(w).get('.hover-hint').text()).toBe('Hover an item to see its card')
-    store.status = { ...store.status!, language: 'fr' }
-    await flushPromises()
-    expect(itemCard(w).get('.hover-hint').text()).toBe('Survolez un objet pour voir sa fiche')
+    expect(w.findAll('.transfer > *').map((e) => e.classes()[0])).toEqual(['owner-panel', 'buffer-panel', 'owner-panel'])
+    expect(w.get('.transfer').element.nextElementSibling).toBe(w.get('.favourites-panel').element)
+    expect(w.find('.item-card').exists()).toBe(false)
+    expect(w.find('.hover-hint').exists()).toBe(false)
     moveBuffer.entries = [CHARM]
     await flushPromises()
     expect(w.findAll('.tooltip')).toHaveLength(0)
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+  })
+
+  it('floats the card over the windows, and closes it by its cross', async () => {
+    const w = await open()
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(itemCard(w).get('.card-column').classes()).toContain('floating')
+    await itemCard(w).get('.where button.close').trigger('click')
+    expect(w.find('.item-card').exists()).toBe(false)
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardName(w).text()).toBe('Shako')
   })
 
   it('shows the card of a hovered tile of the buffer, then the one of a grid, and keeps the last one', async () => {
@@ -978,11 +982,11 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardName(w).text()).toBe('Petit charme de rubis')
     moveBuffer.entries = []
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
     // back later, it does not open it again
     moveBuffer.entries = [CHARM]
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('changes nothing when a tile of the buffer is hovered during a drag', async () => {
@@ -990,7 +994,7 @@ describe('Transfer tab: card of the hovered items', () => {
     const w = await open()
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('shows the card of the hovered item and keeps it when the pointer leaves it, until the next one', async () => {
@@ -1002,7 +1006,7 @@ describe('Transfer tab: card of the hovered items', () => {
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Shako')
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(false)
+    expect(w.find('.item-card').exists()).toBe(true)
     await tile(w, 'Shako').trigger('mouseleave')
     expect(cardName(w).text()).toBe('Shako')
     await panels(w)[1].get('.tile').trigger('mouseenter')
@@ -1034,7 +1038,7 @@ describe('Transfer tab: card of the hovered items', () => {
     const w = await open()
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await tile(w, 'Ring').trigger('mouseenter')
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
     await tile(w, 'Shako').trigger('dragend')
     await tile(w, 'Ring').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Ring')
@@ -1055,7 +1059,7 @@ describe('Transfer tab: card of the hovered items', () => {
     })
     store.revision++
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
     // back later, it does not open it again
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
@@ -1066,7 +1070,7 @@ describe('Transfer tab: card of the hovered items', () => {
     })
     store.revision++
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('shows the card of the first copy of a hovered favourite, clears it when it has none left', async () => {
@@ -1106,7 +1110,7 @@ describe('Transfer tab: card of the hovered items', () => {
     favouritesRead.mockResolvedValue(favourite([]))
     store.revision++
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('clears the card when the panel of the item goes to another owner', async () => {
@@ -1114,6 +1118,6 @@ describe('Transfer tab: card of the hovered items', () => {
     await tile(w, 'Shako').trigger('mouseenter')
     await panels(w)[0].get('button.stash-owner').trigger('click')
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 })
