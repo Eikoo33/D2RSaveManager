@@ -1248,13 +1248,20 @@ describe('Escape beside the open sheet of a character', () => {
     expect(sheetOpen(w)).toBe(false)
   })
 
-  it('leaves the sheet of a shared stash open', async () => {
+  it('closes the floating card over the sheet of the shared stash, never the sheet itself', async () => {
     vi.mocked(api.stashes).mockResolvedValue([stashInfo()])
-    vi.spyOn(api, 'stash').mockReturnValue(new Promise(() => {}))
+    const item = { ...full('Shako', 'stash-tab-1'), x: 0, y: 0, ownerType: 'stash' } as ItemRecord
+    vi.spyOn(api, 'stash').mockResolvedValue({ items: [item], hiddenItems: [], hiddenCells: [] } as never)
     const { w } = await opened()
     w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
     await flushPromises()
+    await w.get('.tile[title="Shako"]').trigger('click')
+    await flushPromises()
+    const state = () => [w.findComponent(StashDetail).exists(), w.findAll('.item-cards .card-column').length]
+    expect(state()).toEqual([true, 1])
     await press(document.body)
-    expect(w.findComponent(StashDetail).exists()).toBe(true)
+    expect(state()).toEqual([true, 0])
+    await press(document.body)
+    expect(state()).toEqual([true, 0])
   })
 })

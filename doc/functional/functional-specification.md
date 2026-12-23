@@ -196,7 +196,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
     | any other case | the sheet closes |
 
-    When several cases apply, the first one of the table counts. A message of the last action does not change this order, even when one of its buttons has the focus. The next Escape closes the next thing. When nothing else is left to close, it closes the sheet. The docked card of the Items tab does not keep the sheet open. It goes away with the sheet. Escape does not close the sheet of a shared stash.
+    When several cases apply, the first one of the table counts. A message of the last action does not change this order, even when one of its buttons has the focus. The next Escape closes the next thing. When nothing else is left to close, it closes the sheet. The docked card of the Items tab does not keep the sheet open. It goes away with the sheet. Escape does not close the sheet of a shared stash ([`EF-COF-01`](#ef-cof-01)).
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
@@ -714,6 +714,7 @@ The interface is a web application, served on the user's machine by the backend,
   - A game mode has one shared stash. The sheet shows the one of the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). It is a `.d2i` file of the saves folder.
   - The sheet takes the whole width beside the menu.
   - It has no ✕. Another entry of the menu leaves it.
+  - Escape does not leave it. Escape still closes what is open over the sheet: a window, a menu or a floating card.
   - Without a shared stash, the view says so.
 
 - <a id="ef-cof-02"></a>**EF-COF-02** Sheet of a shared stash. It has a header, then tabs, like the character sheet ([EF-PERS-05](#ef-pers-05)).

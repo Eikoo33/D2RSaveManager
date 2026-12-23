@@ -107,6 +107,7 @@ The code that uses the key can mark the event in two ways:
 | `openWindows()` | the windows open in the page (`[aria-modal]`), with or without the focus. Nothing under them closes | all three |
 | `floatingAround(target)` | the window or the floating element (`.floats`) that holds the target of the key. A toast has the class `.floats` too, but it does not count: it has no use for Escape | `useDropdown`, `useFloatingCards` |
 
+- `onEscape` does nothing on the sheet of the shared stash. `StashDetail` depends on `folder`, not on `opened`. The code that closes a card, a menu or a window works there too.
 - A new component that closes something with Escape in this tab must stop the event or prevent its default action.
 - `useFloatingCards` stops the event and does not prevent its default action. So the browser can still empty a search field.
 - The tab is kept alive behind the others (`KeepAlive`). It listens to the key only while it is shown.
