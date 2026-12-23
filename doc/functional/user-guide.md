@@ -161,6 +161,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 *The **Skills** tab: the three trees of a sorceress, the level of each skill on the corner of its icon, blue when items raise it. The sheet is narrow here, so the side window is under the trees. It gives the points invested per tree and the skill bonuses of her items, each with its item (a link to it).*
 
+![The bubble of a skill level](images/user-guide/skill-level-bubble.png)
+
+*Hovering the level of **Fire Arrow**, with weapon set I: the bubble gives the 20 points invested (**Base**), then each item that raises the level. Highlord's Wrath gives +1, and so does each of the four Fletcher's Grand Charms. The total is 25.*
+
 ![The detail of a skill](images/user-guide/skills.png)
 
 *Clicking **Nova** shows its detail in the side window: 16 points invested, raised to 24 with weapon set I. The composition names what raises it: Tal Rasha's Adjudication, the set bonus of Tal Rasha's Lidless Eye, Spirit, and the bonus of the five pieces of the set.*
@@ -168,6 +172,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 ![The quests of a character](images/user-guide/quests.png)
 
 *The **Quests and Waypoints** tab, on the quests: one block per act, for the three difficulties. Charsi's imbue is still to collect in Normal and Nightmare (★). Clicking **Tools of the Trade** shows its detail in the side window, above the legend.*
+
+![The Items tab of a character sheet](images/user-guide/sheet-items.png)
+
+*The **Items** tab of a sheet: the items in groups, here the equipment then the inventory, with a line between the rows. Each row gives the status icons of the item with their words, its place, the buffer button and the star of the favourite lists.*
 
 ![The sheet of a mule](images/user-guide/mule-space.png)
 
@@ -191,6 +199,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 ![The sheet of a shared stash](images/user-guide/stash-sheet.png)
 
 *The sheet of a shared stash: its header, its tabs, with the Runes, Gems and Materials tabs of Reign of the Warlock.*
+
+![The Runes tab of a shared stash](images/user-guide/stash-runes.png)
+
+*The **Runes** tab of the sheet: one tile per rune, from El to Zod, with its quantity. The line beside the filter gives the number of types and the total.*
 
 **Items**
 - **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included.
@@ -458,6 +470,10 @@ In the Items tab, **Full export**, at the bottom of the **Search** window, downl
 ![The Transfer tab](images/user-guide/transfer.png)
 
 *The **Move** sub-tab of the Transfer tab: Eikar on the left, the mule MuleItemV on the right, and three items in the buffer between them. Magefist is picked: the selection bar is at the top. The Favourites panel, at the bottom, is open on the list "For Ilda", with the owner and the place of each item under its name. The card of the hovered favourite floats over the windows, with the box of its lists. The items in a favourite list carry a small gold ★ on their image.*
+
+![The Undo button after a move](images/user-guide/transfer-undo.png)
+
+*After a drop in the **Move** sub-tab: Goblin Toe went from the personal stash of Lydia to the personal stash of Valhara. The message of the move, at the bottom right, has its **Undo** button.*
 
 ### Favourite lists
 
