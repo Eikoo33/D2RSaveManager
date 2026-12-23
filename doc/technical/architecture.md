@@ -289,10 +289,10 @@ frontend/src/
   floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
                     raisedPlace(): higher place of an open card that grows. measureFloating(): reads in the page the
                     measures that these two functions need
-  floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the limit (setting
-                    maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
-                    card. The cards stay after a new read. A card that grows goes up. A card follows an item that
-                    its page moves.
+  floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit
+                    (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside
+                    closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
+                    that its page moves.
                     Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by
                     hoverCards.ts
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
@@ -2062,8 +2062,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a pin and a ✕ |
-| Items | `CardTools` | the pin and the ✕ in the corner of a card. Shared by ItemCardColumn and CollectionEntryDetail |
+| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |

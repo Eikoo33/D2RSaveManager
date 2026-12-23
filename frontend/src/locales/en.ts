@@ -1028,6 +1028,8 @@ const messages = {
   'itemCard.label': 'Item card',
   'itemCard.pin': 'Pin this card',
   'itemCard.unpin': 'Unpin this card',
+  'itemCard.fold': 'Fold the card',
+  'itemCard.unfold': 'Unfold the card',
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptional',
   'tier.elite': 'Elite',

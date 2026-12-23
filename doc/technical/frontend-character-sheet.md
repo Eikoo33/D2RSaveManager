@@ -831,7 +831,7 @@ The sheet is then read-only. This is decided once, at set-up (`readOnly`).
 - So their tiles carry neither `BufferMark` nor `FavouriteMark`. They carry no [`PickMark`](#pickmark) either, and their `aria-pressed` stays false.
 - The sheet passes `readOnly` to `ItemCardColumn`:
   - the card has no `ItemFavouriteLists` block;
-  - its band names the owner without a link. A floating card keeps its pin, its ✕ and its move. A docked card keeps its ✕;
+  - its band names the owner without a link. A floating card keeps its fold button, its pin, its ✕ and its move. A docked card keeps its ✕;
   - it hands `readOnly` to `SetPanel`, `UniquePanel` and `RunewordPanel`. These panels then show without navigation;
   - their `CopyList` renders the owners as plain text. These owners are those of the current saves;
   - `OwnerLink` with `plain` shows the name and the detail, with no `.owner-link`, no `role`, `tabindex`, `title`, click nor Enter.
@@ -1420,7 +1420,7 @@ Style of the sections:
 
 ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12))
 
-On the Overview, Character and Mercenary tabs (`FLOATING_TABS`), `CharacterDetail` draws one floating [`ItemCardColumn`](#itemcardcolumn) per open card. `useFloatingCards` of `floatingCards.ts` holds the cards. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes how they open, are pinned and close.
+On the Overview, Character and Mercenary tabs (`FLOATING_TABS`), `CharacterDetail` draws one floating [`ItemCardColumn`](#itemcardcolumn) per open card. `useFloatingCards` of `floatingCards.ts` holds the cards. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes how they open, are pinned, are folded and close.
 
 The elements:
 

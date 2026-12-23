@@ -1033,6 +1033,8 @@ const messages: Record<Key, string> = {
   'itemCard.label': "Carte de l'objet",
   'itemCard.pin': 'Épingler cette fiche',
   'itemCard.unpin': 'Détacher cette fiche',
+  'itemCard.fold': 'Replier la fiche',
+  'itemCard.unfold': 'Déplier la fiche',
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptionnel',
   'tier.elite': 'Élite',

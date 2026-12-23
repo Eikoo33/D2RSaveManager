@@ -685,7 +685,7 @@ Each card is an `ItemCardColumn` with `floating` and without its third block (`c
 `useHoverCards` of `hoverCards.ts` holds the cards. This section gives what `MoveView` adds. Two sections of `frontend.md` describe the rest:
 
 - [Cards of the hovered items](frontend.md#cards-of-the-hovered-items-usehovercards): the hover;
-- [Several floating cards](frontend.md#several-floating-cards-usefloatingcards): the pin, the limit, the closing and the front card. They work as on the character sheet.
+- [Several floating cards](frontend.md#several-floating-cards-usefloatingcards): the pin, the fold, the limit, the closing and the front card. They work as on the character sheet.
 
 #### Hover of an item
 
@@ -752,7 +752,7 @@ The band holds, in order:
 3. the inventory size of the item (`ItemSize`), when it has one;
 4. a `FolderBadge`, for an archived owner.
 
-Its corner holds the pin and the ✕ (`CardTools`). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
+Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
 
 #### Mark of the item shown
 
