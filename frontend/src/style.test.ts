@@ -406,11 +406,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('DialogHost'), 'h3')).toContain('color: var(--gold-pale);')
   })
 
-  it('centres the title of the chosen favourite list in a strip that also holds a button', () => {
-    expect(template('FavouriteEntries')).toContain('<div class="entries-head title-strip">')
-    expect(rule(scoped('FavouriteEntries'), '.entries-head')).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
-  })
-
   it('shows the favourites of the Transfer tab on one row that scrolls sideways, its controls after its title', () => {
     expect(rule(scoped('FavouritesPanel'), '.head')).toContain('display: flex;')
     const row = rule(scoped('FavouritesPanel'), '.entries')
@@ -465,8 +460,13 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('OwnerPicker'), '.stash-owner.on')).toContain('border-color: var(--gold-dim);')
   })
 
-  it('keeps the name and the button of a new favourite list on one line, in a foot whose height does not change', () => {
-    expect(rule(scoped('FavouriteLists'), '.window-foot')).toContain('height: var(--foot-height);')
+  it('gives the feet of the favourite lists and of the open list the same height', () => {
+    for (const window of ['FavouriteLists', 'FavouriteEntries']) {
+      expect(rule(scoped(window), '.window-foot')).toContain('height: var(--foot-height);')
+    }
+  })
+
+  it('keeps the name and the button of a new favourite list on one line', () => {
     expect(rule(scoped('FavouriteLists'), '.new-list')).not.toContain('flex-wrap')
     expect(rule(scoped('FavouriteLists'), '.new-list input')).toMatch(/flex: 1;[^}]*min-width: 0;/)
   })

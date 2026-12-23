@@ -19,6 +19,33 @@ async function searched(w: Wrapper, q: string) {
 }
 const results = (w: Wrapper) => w.findAll('.add-items .result')
 
+describe('FavouriteAddItems, parts of the window', () => {
+  beforeEach(() => {
+    store.status = { language: 'en', itemLanguage: 'en' } as Status
+  })
+
+  it('names the list in its title, and scrolls its content alone', () => {
+    const w = view()
+    expect([...w.element.children].map((e) => e.classList[0])).toEqual(['window-title', 'window-body'])
+    expect(w.get('.window-title').text()).toBe('Add items · to Build')
+    expect(w.get('.window-body input[type=search]').attributes('disabled')).toBeUndefined()
+    expect(w.find('.needs-list').exists()).toBe(false)
+  })
+
+  it('stays without an open list: its field is disabled, and it says why', () => {
+    const w = mount(FavouriteAddItems)
+    expect(w.get('.window-title').text()).toBe('Add items')
+    expect(w.get('input[type=search]').attributes('disabled')).toBeDefined()
+    expect(w.get('.needs-list').text()).toBe('Open a list to add items to it.')
+  })
+
+  it('is translated into French', () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(view().get('.window-title').text()).toBe('Ajouter des objets · à Build')
+    expect(mount(FavouriteAddItems).get('.needs-list').text()).toBe('Ouvrez une liste pour y ajouter des objets.')
+  })
+})
+
 describe('FavouriteAddItems, adding from the search', () => {
   /** the item already in the Build list, by one of its copies */
   const HELD = SHAKO.copies[1]

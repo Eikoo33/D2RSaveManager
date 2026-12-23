@@ -99,13 +99,19 @@ describe('windows of the tabs', () => {
     ])
   })
 
-  it('frames the lists and the chosen list of the favourites, not the card of an item', async () => {
+  it('frames the lists, the open list and the search of the favourites, not the card of an item', async () => {
     const w = show(FavouritesView)
+    expect(windows(w)).toEqual([
+      ['lists-column', 'Favourite lists'],
+      ['entries-column', 'Favourite list'],
+      ['add-items', 'Add items'],
+    ])
     favourites.lists = [{ name: 'Build', entries: [] as FavouriteItem[] }]
     await flushPromises()
     expect(windows(w)).toEqual([
       ['lists-column', 'Favourite lists'],
       ['entries-column', 'Build'],
+      ['add-items', 'Add items · to Build'],
     ])
   })
 
@@ -120,12 +126,12 @@ describe('windows of the tabs', () => {
     expect(sides(CharactersView)).toEqual(['sidebar', 'main'])
     expect(sides(ItemsView)).toEqual(['filters-window'])
     expect(sides(CollectionView)).toEqual(['collections', 'statistics'])
-    expect(sides(FavouritesView)).toEqual(['lists-column'])
+    expect(sides(FavouritesView)).toEqual(['lists-column', 'add-items'])
     for (const view of [BackupView, ScansView, MoveView]) expect(sides(view)).toEqual([])
   })
 
   it('never puts a window inside a window', async () => {
-    for (const view of [CharactersView, ItemsView, CollectionView, BackupView, ScansView, MoveView]) {
+    for (const view of [CharactersView, ItemsView, CollectionView, BackupView, ScansView, MoveView, FavouritesView]) {
       const w = show(view)
       expect(w.find('.window .window').exists()).toBe(false)
       w.unmount()

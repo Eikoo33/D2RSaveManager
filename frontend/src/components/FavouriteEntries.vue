@@ -9,13 +9,14 @@ import DuplicateMark from './DuplicateMark.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Window of the chosen list of the Favourites sub-tab: its name, "Put in the buffer", then its items (image and name of
- * their snapshot, copies found at the last scan, "not found" greyed, with the last place where it was seen), each with
- * a ✕ that removes it from the list. The row of an item found carries the id of its first copy (`data-item-id`), and
- * its hovering is signalled, to show the card of this copy. The slot goes under the items.
+ * Window of the chosen list of the Favourites sub-tab: its name, then its items (image and name of their snapshot,
+ * copies found at the last scan, "not found" greyed, with the last place where it was seen), each with a ✕ that removes
+ * it from the list. The items scroll alone; "Put in the buffer" stays in the foot. The row of an item found carries the
+ * id of its first copy (`data-item-id`), and its hovering is signalled, to show the card of this copy.
  */
 const props = defineProps<{
-  list: FavouriteList
+  /** none when there is no list to show: the window stays, and says so */
+  list?: FavouriteList
   /** API id of an item: the favourite that has this copy is highlighted */
   askedId?: string | null
 }>()
@@ -29,7 +30,7 @@ const emit = defineEmits<{
 const isAsked = (e: FavouriteItem) => e.copies.some((c) => c.id === props.askedId)
 
 function removeEntry(e: FavouriteItem) {
-  void keepRefusal(refusal, () => removeFromList(props.list.name, e.id))
+  void keepRefusal(refusal, () => removeFromList(props.list!.name, e.id))
 }
 
 /**
@@ -37,60 +38,69 @@ function removeEntry(e: FavouriteItem) {
  * in the favourites panel); a refusal is shown above its items
  */
 function toBuffer() {
-  void keepRefusal(refusal, () => favouritesToBuffer(props.list.name))
+  void keepRefusal(refusal, () => favouritesToBuffer(props.list!.name))
 }
 </script>
 
 <template>
   <section class="entries-column window">
-    <div class="entries-head title-strip">
-      <h3>{{ list.name }}</h3>
+    <h2 class="window-title">{{ list ? list.name : t('favourites.panelList') }}</h2>
+    <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
+    <div class="window-body">
+      <p v-if="!list" class="none-open muted">{{ t('favourites.noneOpen') }}</p>
+      <ul v-else-if="list.entries.length > 0" class="entries">
+        <li
+          v-for="e in list.entries"
+          :key="e.id"
+          class="entry"
+          :class="{ missing: e.copies.length === 0, target: isAsked(e) }"
+          :data-item-id="e.copies[0]?.id"
+          @mouseenter="e.copies.length > 0 && emit('hover', e)"
+        >
+          <span class="icon-box">
+            <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" />
+            <DuplicateMark v-if="e.copies.length > 1" class="corner" />
+          </span>
+          <span class="text">
+            <span class="title">
+              <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
+              <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
+            </span>
+            <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ recordPlace(c) }}</span>
+            <span v-if="e.copies.length === 0" class="not-found">{{ notFoundText(e) }}</span>
+          </span>
+          <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
+            ✕
+          </button>
+        </li>
+      </ul>
+      <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
+    </div>
+    <div class="window-foot">
       <button
         type="button"
-        class="small to-buffer"
-        :disabled="!list.entries.some((e) => e.copies.length > 0)"
+        class="primary to-buffer"
+        :disabled="!list?.entries.some((e) => e.copies.length > 0)"
         :title="t('favourites.toBufferHint')"
         @click="toBuffer"
       >
         {{ t('buffer.put') }}
       </button>
     </div>
-    <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-    <ul v-if="list.entries.length > 0" class="entries">
-      <li
-        v-for="e in list.entries"
-        :key="e.id"
-        class="entry"
-        :class="{ missing: e.copies.length === 0, target: isAsked(e) }"
-        :data-item-id="e.copies[0]?.id"
-        @mouseenter="e.copies.length > 0 && emit('hover', e)"
-      >
-        <span class="icon-box">
-          <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" />
-          <DuplicateMark v-if="e.copies.length > 1" class="corner" />
-        </span>
-        <span class="text">
-          <span class="title">
-            <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
-            <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
-          </span>
-          <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ recordPlace(c) }}</span>
-          <span v-if="e.copies.length === 0" class="not-found">{{ notFoundText(e) }}</span>
-        </span>
-        <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
-          ✕
-        </button>
-      </li>
-    </ul>
-    <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
-    <slot />
   </section>
 </template>
 
 <style scoped>
-.entries-column {
-  --window-pad: 12px;
-  gap: 10px;
+.window-body {
+  padding: 10px 14px 12px;
+}
+/* the feet of the lists and of the open list have the same height (FavouritesView): their top lines are level */
+.window-foot {
+  height: var(--foot-height);
+}
+/* out of the part that scrolls */
+.refused {
+  padding: 8px 14px 0;
 }
 p {
   margin: 0;
@@ -102,19 +112,6 @@ ul {
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-/* the name of the list centred in the strip, its button at the right edge */
-.entries-head {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, auto) 1fr;
-  align-items: center;
-  gap: 12px;
-}
-.entries-head h3 {
-  grid-column: 2;
-}
-.to-buffer {
-  justify-self: end;
 }
 .entry {
   display: flex;

@@ -35,7 +35,7 @@ describe('FavouritesView, lists and items', () => {
     expect(w.get('h2').text()).toBe('Favourite lists')
     expect(lists(w)).toEqual(['Build 3', 'runes 0'])
     expect(chosen(w)).toEqual(['Build'])
-    expect(w.get('.entries-head h3').text()).toBe('Build')
+    expect(w.get('.entries-column .window-title').text()).toBe('Build')
     expect(w.find('.empty').exists()).toBe(false)
   })
 
@@ -43,14 +43,14 @@ describe('FavouritesView, lists and items', () => {
     favourites.mockResolvedValue({ lists: [] })
     const w = await view()
     expect(w.get('.empty').text()).toBe('No favourite list yet.')
-    expect(w.find('.entries-head').exists()).toBe(false)
+    expect(w.get('.entries-column .window-body').text()).toBe('No list is open.')
   })
 
   it('chooses another list, empty, and keeps it', async () => {
     const w = await view()
     await w.findAll('.lists li')[1].trigger('click')
     expect(chosen(w)).toEqual(['runes'])
-    expect(w.get('.entries-head h3').text()).toBe('runes')
+    expect(w.get('.entries-column .window-title').text()).toBe('runes')
     expect(entries(w)).toHaveLength(0)
     expect(w.get('.list-empty').text()).toBe('This list is empty.')
     store.revision++
@@ -249,7 +249,8 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
     expect(w.findAll('.lists li')).toHaveLength(0)
     expect(w.get('.no-list').text()).toBe('This item is in no list.')
     expect(w.find('.empty').exists()).toBe(false)
-    expect(w.find('.entries-column').exists()).toBe(false)
+    expect(w.get('.entries-column .window-body').text()).toBe('No list is open.')
+    expect(w.get('.add-items input[type=search]').attributes('disabled')).toBeDefined()
     await w.get('.item-filter button').trigger('click')
     expect(w.find('.item-filter').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
@@ -284,16 +285,17 @@ describe('FavouritesView, adding from the search', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('offers the search under the items of the chosen list, only when a list is chosen', async () => {
+  it('offers the search in the window beside the chosen list, disabled as soon as no list is open', async () => {
     const w = await view()
-    const column = w.get('.entries-column')
-    expect(column.get('.add-items h4').text()).toBe('Add items')
-    expect(column.element.lastElementChild).toBe(w.get('.add-items').element)
-    // the lists are shared: the view without a list is opened alone, so that it reads them again
-    w.unmount()
+    expect(w.get('.entries-column + .add-items .window-title').element.textContent).toBe('Add items · to Build')
+    await searched(w, 'x')
     favourites.mockResolvedValue({ lists: [] })
-    const empty = await view()
-    expect(empty.find('.add-items').exists()).toBe(false)
+    store.revision++
+    await flushPromises()
+    const field = w.get<HTMLInputElement>('.add-items input[type=search]')
+    expect(field.attributes('disabled')).toBeDefined()
+    expect(field.element.value).toBe('')
+    expect(results(w)).toHaveLength(0)
   })
 
   it('does not add an item already in the list shown; one of another list is added to it', async () => {

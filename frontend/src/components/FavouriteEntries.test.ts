@@ -30,6 +30,28 @@ const view = () =>
 type Wrapper = ReturnType<typeof view>
 const entries = (w: Wrapper) => w.findAll('.entries li')
 
+describe('FavouriteEntries, parts of the window', () => {
+  it('scrolls the items alone, under the name of the list, "Put in the buffer" in the foot', () => {
+    const w = mount(FavouriteEntries, { props: { list: VIEW.lists[0] } })
+    expect([...w.element.children].map((e) => e.classList[0])).toEqual(['window-title', 'window-body', 'window-foot'])
+    expect(w.get('.window-title').text()).toBe('Build')
+    expect(w.find('.window-body .entries').exists()).toBe(true)
+    expect(w.find('.window-foot .to-buffer').exists()).toBe(true)
+  })
+
+  it('stays without an open list: says so, and does not offer the buffer', () => {
+    const w = mount(FavouriteEntries)
+    expect(w.get('.window-title').text()).toBe('Favourite list')
+    expect(w.get('.window-body').text()).toBe('No list is open.')
+    expect(w.get('.window-foot .to-buffer').attributes('disabled')).toBeDefined()
+  })
+
+  it('says in French that no list is open', () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(mount(FavouriteEntries).get('.window-body').text()).toBe('Aucune liste n’est ouverte.')
+  })
+})
+
 describe('FavouriteEntries, items shown', () => {
   it('shows each item: image, name in the colour of its quality, copies, greyed when not found', async () => {
     const w = view()
@@ -104,11 +126,6 @@ describe('FavouriteEntries, items shown', () => {
     await entries(w)[2].trigger('mouseenter')
     expect(w.getComponent(FavouriteEntries).emitted('hover')).toEqual([[SHAKO]])
   })
-
-  it('ends with what its parent puts under the items', () => {
-    const w = mount(FavouriteEntries, { props: { list: VIEW.lists[1] }, slots: { default: '<b class="under" />' } })
-    expect(w.element.lastElementChild).toBe(w.get('.under').element)
-  })
 })
 
 describe('FavouriteEntries, actions on the items', () => {
@@ -139,6 +156,8 @@ describe('FavouriteEntries, actions on the items', () => {
     await entries(w)[0].get('button.remove').trigger('click')
     await flushPromises()
     expect(w.get('.entries-column .refused.error-text').text()).toBe('Not in the list.')
+    // out of the part that scrolls
+    expect(w.find('.window-title + .refused + .window-body').exists()).toBe(true)
   })
 
   it('puts the chosen list in the buffer by the module (what happens to the items: favourites.test.ts)', async () => {
@@ -152,7 +171,7 @@ describe('FavouriteEntries, actions on the items', () => {
       firstCopyOnly: [],
     })
     const w = view()
-    const put = w.get('.entries-head button.to-buffer')
+    const put = w.get('.window-foot button.to-buffer')
     expect(put.text()).toBe('Put in the buffer')
     expect(put.classes()).not.toContain('ghost')
     expect(put.attributes('title')).toBe(

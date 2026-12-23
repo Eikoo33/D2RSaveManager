@@ -66,14 +66,12 @@ const hovered = computed(
       @show-all="itemFilter = null"
     />
     <FavouriteEntries
-      v-if="current"
       v-model:refusal="entryRefusal"
       :list="current"
       :asked-id="itemFilter"
       @hover="(e) => (hoveredId = e.id)"
-    >
-      <FavouriteAddItems :list="current" @hover="(r) => (hoveredResult = r)" />
-    </FavouriteEntries>
+    />
+    <FavouriteAddItems :list="current" @hover="(r) => (hoveredResult = r)" />
     <aside class="item-card">
       <ItemCardColumn
         v-if="hovered"
