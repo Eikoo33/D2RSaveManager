@@ -7,6 +7,7 @@ use d2r_core::save_files::{
     FolderNameError, base_name, extension, is_character_extension, may_be_archive_folder,
     validate_folder_name,
 };
+use d2r_core::text::not_blank;
 
 use crate::save_store::{SaveStore, SaveStoreError};
 
@@ -41,15 +42,10 @@ pub fn is_archive_folder(store: &dyn SaveStore, dir: &Path) -> bool {
 /// Resolves a folder: none or blank is the root (active characters), otherwise a direct
 /// sub-folder whose name is validated and trimmed.
 pub fn resolve_folder(root: &Path, folder: Option<&str>) -> Result<PathBuf, FolderNameError> {
-    match named(folder) {
+    match not_blank(folder) {
         Some(name) => validate_folder_name(Some(name)).map(|name| root.join(name)),
         None => Ok(root.to_path_buf()),
     }
-}
-
-/// The name of a folder, none when it is missing or blank (the root).
-fn named(folder: Option<&str>) -> Option<&str> {
-    folder.filter(|folder| !folder.trim().is_empty())
 }
 
 /// Last component of a path, empty without one (`..`); invalid Unicode is replaced.

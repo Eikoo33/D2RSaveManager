@@ -6,6 +6,7 @@ use std::collections::HashMap;
 
 use d2r_core::codec_tables::Category;
 use d2r_core::search::normalize;
+use d2r_core::text::not_blank;
 
 use crate::scan::items_dto::{Facet, ItemGroup, ItemPage, ItemRecord};
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
@@ -241,11 +242,6 @@ fn quality_key(record: &ItemRecord) -> &str {
     } else {
         record.item.quality
     }
-}
-
-/// `text`, unless none or blank.
-fn not_blank(text: Option<&str>) -> Option<&str> {
-    text.filter(|text| !text.trim().is_empty())
 }
 
 /// The codes of `text`, between commas, without the empty ones.
