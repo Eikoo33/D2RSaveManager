@@ -192,7 +192,7 @@ function keepFocus() {
   if (!resumeFrom()) listEl.value!.focus()
 }
 
-/** every item found, the copies of the closed groups included: an arrow opens the group it arrives on */
+/** items of the rows loaded, the copies of the closed groups included: an arrow opens the group it arrives on */
 const navigable = computed(() => entries.value.flatMap((g) => g.items))
 const groupOf = ({ id }: ItemRecord) => entries.value.find((g) => g.items.some((r) => r.id === id))
 
