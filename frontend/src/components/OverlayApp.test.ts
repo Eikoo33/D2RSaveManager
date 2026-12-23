@@ -44,7 +44,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.useRealTimers()
   vi.unstubAllGlobals()
   location.hash = ''
   showView({ name: 'band' })
@@ -173,27 +172,6 @@ describe('band', () => {
     expect(band.text()).toBe('–')
     expect(band.get('.count').attributes('aria-hidden')).toBe('true')
     expect(band.attributes('title')).toBe('Open or fold the overlay')
-  })
-})
-
-describe('data followed by the page', () => {
-  it('reads the status again every 10 s, whatever its view, and announces the saves that have changed', async () => {
-    vi.useFakeTimers()
-    store.revision = 0
-    nativeShell()
-    const status = (revision: string) => ({ language: 'en', revision }) as Status
-    vi.mocked(api.status).mockResolvedValue(status('a'))
-    const w = await open('#/card/a')
-    expect(api.status).toHaveBeenCalledTimes(1)
-    await vi.advanceTimersByTimeAsync(10000)
-    expect(api.status).toHaveBeenCalledTimes(2)
-    expect(store.revision).toBe(0)
-    vi.mocked(api.status).mockResolvedValue(status('b'))
-    await vi.advanceTimersByTimeAsync(10000)
-    expect(store.revision).toBe(1)
-    w.unmount()
-    await vi.advanceTimersByTimeAsync(30000)
-    expect(api.status).toHaveBeenCalledTimes(3)
   })
 })
 

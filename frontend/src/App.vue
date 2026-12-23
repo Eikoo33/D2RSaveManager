@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { closeToast, store, type ToastAction } from './store'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { closeToast, refreshStatus, store, type ToastAction } from './store'
 import { config, ensureConfig } from './config'
-import { useStatusPolling } from './statusPolling'
 import { scanNow, scans } from './scans'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
 import { USER_GUIDE } from './links'
@@ -26,6 +25,11 @@ const savedTab = localStorage.getItem('tab') as Tab | null
 const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
 const showSettings = ref(false)
 const showAbout = ref(false)
+let poll: number | undefined
+/** refresh of the status: every 2 s while the game runs (continuous scan), otherwise every 10 s */
+const POLL_LIVE_MS = 2000
+const POLL_IDLE_MS = 10000
+let lastRevision = ''
 
 const scanTitle = computed(() => {
   const s = store.status
@@ -71,11 +75,29 @@ function runAction(id: number, action: ToastAction) {
   action.run()
 }
 
-// configuration read once at load (backend stopped: at the next status that answers), then read again when the status
-// announces another version of the settings (changed elsewhere, backend restarted)
-useStatusPolling(() => ensureConfig(store.status?.settingsVersion))
+async function tick() {
+  await refreshStatus()
+  // configuration read once at load (backend stopped: at the next status that answers), then read again when the status
+  // announces another version of the settings (changed elsewhere, backend restarted)
+  await ensureConfig(store.status?.settingsVersion)
+  // the game (or another tool) changed the saves: the views are reloaded
+  const s = store.status
+  if (s && lastRevision && s.revision !== lastRevision) store.revision++
+  if (s) lastRevision = s.revision
+}
 
 watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
+
+async function loop() {
+  try {
+    await tick()
+  } finally {
+    poll = window.setTimeout(loop, store.status?.gameRunning ? POLL_LIVE_MS : POLL_IDLE_MS)
+  }
+}
+
+onMounted(() => void loop())
+onUnmounted(() => clearTimeout(poll))
 </script>
 
 <template>
