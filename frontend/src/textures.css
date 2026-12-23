@@ -104,8 +104,8 @@
    choices (.chip, .stash-owner, .trigger, .views) and .danger, whose texts are too dark for this stone. The main button
    has its own plate below. A new button without a plate goes into this list (guard test in textures.test.ts) */
 #app :not(.views) > :is(button, a.button):not(
-    [role='tab'], .buffer-toggle, .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .link, .pick,
-    .primary, .row, .star, .stash-owner, .tile, .trigger
+    [role='tab'], .buffer-toggle, .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .link, .overlay-band,
+    .pick, .primary, .row, .star, .stash-owner, .tile, .trigger
   ) {
   background:
     linear-gradient(var(--plate-top), var(--plate-bottom)),
@@ -178,4 +178,51 @@
 }
 .subtabs button[role='tab'][aria-selected='true']::after {
   bottom: -2px;
+}
+
+/* overlay above the game: a surface has no background of its own. Its texture is on a layer under its texts
+   (OverlayTexture), which alone takes the opacity chosen by the user */
+#app .overlay-surface {
+  background: none;
+}
+#app .overlay-surface.window {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8);
+}
+#app .overlay-band {
+  box-shadow:
+    0 0 0 1px var(--black),
+    0 6px 14px rgba(0, 0, 0, 0.7);
+}
+/* its texts stay readable over a bright scene */
+.overlay-surface,
+#app .overlay-band {
+  text-shadow:
+    0 1px 2px var(--black),
+    0 0 3px var(--black),
+    0 0 7px rgba(0, 0, 0, 0.9);
+}
+/* band, and head of the panel: worn metal closed by the gold strip, like the header of the application */
+.overlay-texture.metal {
+  background:
+    url('./assets/textures/gold-trim.webp') left bottom / 128px 3px repeat-x,
+    linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)),
+    var(--panel-2) url('./assets/textures/metal-worn.webp') 0 0 / 512px 512px;
+}
+/* panel: the stone of a window */
+.overlay-texture.stone {
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.34)) 0 0 / 1310px 890px,
+    var(--panel) url('./assets/textures/stone-window.webp') 0 0 / 768px 768px;
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.55);
+}
+/* card: the ornaments of a card band, then the very dark stone of a floating card */
+.overlay-texture.ornament {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 82%, rgba(0, 0, 0, 0.55)),
+    var(--bg) url('./assets/textures/band-ornament.webp') center / auto 100% repeat-x;
+}
+.overlay-texture.dark-stone {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)),
+    var(--well) url('./assets/textures/stone-page.webp') -120px -40px / 512px 512px;
 }

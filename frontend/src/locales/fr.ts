@@ -1106,6 +1106,9 @@ const messages: Record<Key, string> = {
   'tip.socketed': 'Serti ({n})',
   'tip.setBonuses': "Bonus d'ensemble",
   'tip.socketedItems': 'Enchâssé',
+  // overlay above the game (overlay.html)
+  'overlay.toggle': "Ouvrir ou replier l'overlay",
+  'overlay.fold': 'Replier (Échap)',
 }
 
 export default {

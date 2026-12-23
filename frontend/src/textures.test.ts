@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import ViewSelector from './components/ViewSelector.vue'
 import main from './main.ts?raw'
+import overlay from './overlay.ts?raw'
 import base from './style.css?raw'
 import css from './textures.css?raw'
 
@@ -57,8 +58,11 @@ describe('tiles of the texture layer', () => {
     expect([...new Set(used)].sort()).toEqual(tiles.map((tile) => `./assets/textures/${tile}`).sort())
   })
 
-  it('is read right after the shared style sheet, whose rules it completes', () => {
-    expect(main).toMatch(/import '\.\/style\.css'\nimport '\.\/textures\.css'\n/)
+  it.each([
+    ['the application', main],
+    ['the overlay', overlay],
+  ])('is read by %s right after the shared style sheet, whose rules it completes', (_name, entry) => {
+    expect(entry).toMatch(/import '\.\/style\.css'\nimport '\.\/textures\.css'\n/)
   })
 
   it('never follows the size of the window', () => {
@@ -116,6 +120,11 @@ describe('textured elements', () => {
       'stone-page',
     ],
     ['a floating collection entry', '<div class="entry-detail floats" data-it></div>', 'stone-page'],
+    ['the band and the head of the overlay', '<div class="overlay-texture metal" data-it></div>', 'metal-worn'],
+    ['their bottom edge', '<div class="overlay-texture metal" data-it></div>', 'gold-trim'],
+    ['the panel of the overlay', '<div class="overlay-texture stone" data-it></div>', 'stone-window'],
+    ['the head of a card of the overlay', '<div class="overlay-texture ornament" data-it></div>', 'band-ornament'],
+    ['a card of the overlay', '<div class="overlay-texture dark-stone" data-it></div>', 'stone-page'],
   ])('gives %s its texture', (_name, html, tile) => {
     expect(paint(sample(html))).toContain(`textures/${tile}.`)
   })
@@ -150,6 +159,7 @@ describe('textured elements', () => {
     ['a card docked in its page', '<div class="card-column"><div class="card-block" data-it></div></div>'],
     ['a field', '<input type="text" data-it>'],
     ['a list to choose from', '<select data-it></select>'],
+    ['the band of the overlay itself, under its texture', '<button class="overlay-band" data-it></button>'],
   ])('leaves %s without texture', (_name, html) => {
     expect(paint(sample(html))).toBe('')
   })
@@ -186,6 +196,20 @@ describe('textured elements', () => {
 
 /** declarations of the rule of the layer whose selector is exactly `selector` */
 const rule = (selector: string) => rules.find((r) => r.selector === selector)?.body ?? ''
+
+// the texture of a surface of the overlay is on a layer of its own, which alone takes the opacity: a background of the
+// surface itself would hide the game
+describe('surfaces of the overlay', () => {
+  it('leaves the surface itself without a background, whatever its look', () => {
+    expect(rule('#app .overlay-surface')).toContain('background: none;')
+  })
+
+  it('reads one opacity, written once, on the layer of the texture', () => {
+    const uses = Object.entries(files).filter(([, text]) => /^\s*opacity: var\(--overlay-opacity\);/m.test(text))
+    expect(uses.map(([path]) => path)).toEqual(['./components/OverlayTexture.vue'])
+    expect(`${base}${layer}`).not.toContain('--overlay-opacity')
+  })
+})
 
 describe('states and sizes of the textured elements', () => {
   it('sinks a pressed button: darker stone, a shade instead of the light of its edges', () => {

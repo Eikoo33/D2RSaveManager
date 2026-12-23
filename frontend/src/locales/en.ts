@@ -1101,6 +1101,9 @@ const messages = {
   'tip.socketed': 'Socketed ({n})',
   'tip.setBonuses': 'Set bonuses',
   'tip.socketedItems': 'Socketed',
+  // overlay above the game (overlay.html)
+  'overlay.toggle': 'Open or fold the overlay',
+  'overlay.fold': 'Fold (Esc)',
 }
 
 export type Key = keyof typeof messages
