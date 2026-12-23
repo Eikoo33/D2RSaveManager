@@ -162,6 +162,7 @@ async fn each_command_of_the_lists_answers_every_list() {
                     },
                     number: 4,
                 }),
+                position: None,
             },
         ),
         (
@@ -183,6 +184,43 @@ async fn each_command_of_the_lists_answers_every_list() {
             "{method} {path}"
         );
         assert_eq!(received(&app), [command], "{method} {path}");
+    }
+}
+
+#[tokio::test]
+async fn an_item_is_added_at_the_position_of_the_body() {
+    let cases = [("0", Some(0)), ("3", Some(3)), ("null", None)];
+    for (sent, position) in cases {
+        let app = app_with(None, Language::En);
+        let body = format!(r#"{{"itemId":"Archive/Lydia#4","position":{sent}}}"#);
+        assert_eq!(
+            send(&app, "POST", "/api/favourites/Runes/items", Some(&body)).await,
+            (200, runes_view()),
+            "{body}"
+        );
+        let received = received(&app);
+        assert!(
+            matches!(
+                received.as_slice(),
+                [FavouritesCommand::Add { position: asked, .. }] if *asked == position
+            ),
+            "{body}: {received:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_position_that_is_not_a_natural_number_is_a_malformed_body_before_any_command() {
+    for sent in ["-1", "1.5", r#""1""#] {
+        let app = app_with(None, Language::En);
+        let body = format!(r#"{{"itemId":"Archive/Lydia#4","position":{sent}}}"#);
+        let (status, answer) = send(&app, "POST", "/api/favourites/Runes/items", Some(&body)).await;
+        assert_eq!(
+            (status, &answer["code"]),
+            (400, &json!("MALFORMED_BODY")),
+            "{body}"
+        );
+        assert!(received(&app).is_empty(), "{body}");
     }
 }
 

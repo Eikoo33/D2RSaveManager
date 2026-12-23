@@ -35,6 +35,8 @@ struct RenameBody {
 struct AddBody {
     /// The item to add (`ItemRecord.id`).
     item_id: Option<String>,
+    /// Its index in the list once added; none for the end of the list.
+    position: Option<usize>,
 }
 
 /// `GET /api/favourites`: every list.
@@ -75,8 +77,8 @@ pub(super) fn delete_list(
     refused(state, state.app.delete_favourite_list(&name))
 }
 
-/// `POST /api/favourites/{name}/items`: the item of the body added to the list `name`, then
-/// every list.
+/// `POST /api/favourites/{name}/items`: the item of the body added to the list `name`, at the
+/// position of the body if any, then every list.
 pub(super) fn add_item(
     state: &ApiState,
     PathParam(name): PathParam<String>,
@@ -84,7 +86,10 @@ pub(super) fn add_item(
 ) -> Result<FavouritesView, Failure> {
     let request: AddBody = json_body(body)?;
     let item = item_id(request.item_id.as_deref(), &state.app.settings())?;
-    refused(state, state.app.add_favourite(&name, &item, None))
+    refused(
+        state,
+        state.app.add_favourite(&name, &item, request.position),
+    )
 }
 
 /// `DELETE /api/favourites/{name}/items/{id}`: the item of game identifier `id` removed from

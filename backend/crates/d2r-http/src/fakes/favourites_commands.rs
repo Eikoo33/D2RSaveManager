@@ -18,10 +18,20 @@ use super::FakeApp;
 pub(crate) enum FavouritesCommand {
     List,
     Create(String),
-    Rename { name: String, new_name: String },
+    Rename {
+        name: String,
+        new_name: String,
+    },
     Delete(String),
-    Add { list: String, item: ItemKey },
-    Remove { list: String, id: String },
+    Add {
+        list: String,
+        item: ItemKey,
+        position: Option<usize>,
+    },
+    Remove {
+        list: String,
+        id: String,
+    },
     PutInBuffer(String),
 }
 
@@ -105,11 +115,12 @@ impl FavouritesCommands for FakeApp {
         &self,
         list: &str,
         item: &ItemKey,
-        _position: Option<usize>,
+        position: Option<usize>,
     ) -> Result<FavouritesView, FavouritesError> {
         let command = FavouritesCommand::Add {
             list: list.to_owned(),
             item: item.clone(),
+            position,
         };
         self.favourites.command(command, &self.favourites.view)
     }
