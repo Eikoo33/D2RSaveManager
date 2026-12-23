@@ -65,7 +65,7 @@ enum State {
 pub struct Overlay {
     interface_url: String,
     state: State,
-    /// The view loaded in the panel, [`View::Search`] while the overlay is folded.
+    /// The view loaded in the panel, kept while the overlay is folded.
     panel_view: View,
     /// Whether a card is shown, always false while the overlay is folded.
     card_shown: bool,
@@ -123,13 +123,11 @@ impl Overlay {
         vec![Command::ShowPanel]
     }
 
-    /// Closes the card, then hides the panel. The search is loaded again once nobody sees it,
-    /// for the next opening.
+    /// Closes the card, then hides the panel. The panel keeps its view for the next opening.
     fn fold(&mut self) -> Vec<Command> {
         self.state = State::Folded;
         let mut commands = self.close_card();
         commands.push(Command::HidePanel);
-        commands.extend(self.navigate(View::Search));
         commands
     }
 
@@ -277,15 +275,17 @@ mod tests {
     }
 
     #[test]
-    fn a_panel_folded_on_the_settings_goes_back_to_the_search_once_hidden() {
-        assert_eq!(
-            last_commands(&[SHORTCUT, OPEN_SETTINGS, FOLD]),
-            [Command::HidePanel, navigate(SEARCH)]
-        );
-        assert_eq!(
-            last_commands(&[SHORTCUT, OPEN_SETTINGS, FOLD, SHORTCUT]),
-            [Command::ShowPanel]
-        );
+    fn the_panel_opens_again_on_the_last_view_it_showed() {
+        for gesture in [SHORTCUT, TOGGLE] {
+            let mut overlay = started();
+            overlay.handle(SHORTCUT);
+            overlay.handle(OPEN_SETTINGS);
+            assert_eq!(overlay.handle(FOLD), [Command::HidePanel]);
+            assert_eq!(overlay.handle(gesture), [Command::ShowPanel]);
+            // the settings are still there: only the search has to be loaded
+            assert_eq!(overlay.handle(OPEN_SETTINGS), []);
+            assert_eq!(overlay.handle(OPEN_SEARCH), [navigate(SEARCH)]);
+        }
     }
 
     #[test]
@@ -488,11 +488,21 @@ mod tests {
     }
 
     #[test]
-    fn the_folded_overlay_shows_no_card_and_waits_on_the_search() {
+    fn the_folded_overlay_shows_no_card() {
         at_each_event(|event, before, _, after| {
             if !after.panel_shown {
-                let windows = (after.card.as_deref(), after.panel_address.as_str());
-                assert_eq!(windows, (None, SEARCH), "{event:?} from {before:?}");
+                assert_eq!(after.card, None, "{event:?} from {before:?}");
+            }
+        });
+    }
+
+    #[test]
+    fn only_a_request_for_a_view_changes_the_view_of_the_panel() {
+        let requests = [OPEN_SETTINGS, OPEN_SEARCH, TRAY_SETTINGS];
+        at_each_event(|event, before, _, after| {
+            if !requests.contains(event) {
+                let addresses = (&before.panel_address, &after.panel_address);
+                assert_eq!(addresses.0, addresses.1, "{event:?} from {before:?}");
             }
         });
     }
