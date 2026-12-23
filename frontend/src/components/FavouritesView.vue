@@ -153,11 +153,7 @@ onDeactivated(() => (active.value = false))
         @hover="(e) => hover({ favourite: e.id })"
         @open-move="emit('openMove')"
       />
-      <FavouriteAddItems
-        :list="current"
-        :shown-id="front?.item.id"
-        @hover="(r) => r && hover({ result: r })"
-      />
+      <FavouriteAddItems :list="current" :shown-id="front?.item.id" @hover="(r) => hover({ result: r })" />
     </div>
     <div v-if="active" class="item-cards">
       <ItemCardColumn

@@ -88,14 +88,12 @@ describe('FavouriteAddItems, adding from the search', () => {
     expect(results(w)[2].get('.mark').text()).toBe('✓ Déjà dans la liste')
   })
 
-  it('signals the result hovered, then that it is left; each row carries the id of its copy', async () => {
+  it('signals the result hovered; each row carries the id of its copy', async () => {
     const w = view()
     await searched(w, 'x')
-    const before = w.emitted('hover')!.length
     const row = results(w)[2]
     expect(row.attributes('data-item-id')).toBe(HELD.id)
     await row.trigger('mouseenter')
-    await row.trigger('mouseleave')
-    expect(w.emitted('hover')!.slice(before)).toEqual([[HELD], [null]])
+    expect(w.emitted('hover')).toEqual([[HELD]])
   })
 })

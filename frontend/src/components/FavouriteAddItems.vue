@@ -16,8 +16,8 @@ const props = defineProps<{
   shownId?: string
 }>()
 const emit = defineEmits<{
-  /** result hovered or taken by the keyboard, then `null` when it is left or when a search starts */
-  hover: [record: ItemRecord | null]
+  /** result hovered or taken by the keyboard */
+  hover: [record: ItemRecord]
 }>()
 
 /**

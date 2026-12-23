@@ -11,27 +11,21 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * Search of items to add to a favourite list: the engine of the Items tab (first page), each copy of a group on its
  * row, which carries the id of the copy (`data-item-id`); above the rows, the number of items found on every page. The
  * row is a button, with "+ Add" beside it, since a button cannot hold another one: a click on either (or Enter, Space)
- * emits `pick` with the copy. `exclude` gives the reason to refuse an item (both buttons disabled, the reason as their
- * hint); by default, a compact item is refused. `marked` gives the reason to mark an item (✓ followed by the reason, at
- * the end of the row and as its hint): the row is not greyed, but it has no "+ Add" and its click emits nothing.
- * `hover` emits the copy hovered or taken by the keyboard, then `null` when it is left or when a search starts.
+ * emits `pick` with the copy. A compact item is refused: both buttons are disabled, with the reason as their hint.
+ * `marked` gives the reason to mark an item (✓ followed by the reason, at the end of the row and as its hint): the row
+ * is not greyed, but it has no "+ Add" and its click emits nothing. `hover` emits the copy hovered or taken by the
+ * keyboard.
  * `disabled` closes the field. `shownId` marks the row of the item whose card is shown. Nothing is remembered.
  */
 const props = withDefaults(
   defineProps<{
-    placeholder?: string
-    exclude?: (record: ItemRecord) => string | null
     marked?: (record: ItemRecord) => string | null
     disabled?: boolean
     shownId?: string
   }>(),
-  {
-    placeholder: undefined,
-    exclude: (record: ItemRecord) => (record.compact ? t('favourite.cannot') : null),
-    marked: () => null,
-  },
+  { marked: () => null },
 )
-const emit = defineEmits<{ pick: [record: ItemRecord]; hover: [record: ItemRecord | null] }>()
+const emit = defineEmits<{ pick: [record: ItemRecord]; hover: [record: ItemRecord] }>()
 
 const PAGE_SIZE = 20
 
@@ -51,7 +45,6 @@ async function search() {
   error.value = ''
   results.value = []
   searched.value = false
-  emit('hover', null)
   if (!text) return
   try {
     const page = await api.items({ q: text, page: 0, size: PAGE_SIZE })
@@ -69,7 +62,8 @@ watch(q, () => {
   timer = window.setTimeout(() => search(), 220)
 })
 
-const pickLabel = (r: ItemRecord) => props.exclude(r) ?? props.marked(r) ?? t('favourite.add')
+const pickLabel = (r: ItemRecord) =>
+  r.compact ? t('favourite.cannot') : (props.marked(r) ?? t('favourite.add'))
 
 /** a marked row is not added */
 function pick(r: ItemRecord) {
@@ -81,7 +75,7 @@ function pick(r: ItemRecord) {
   <div class="item-picker">
     <label class="form-field">
       <span class="field-label">{{ t('items.searchLabel') }}</span>
-      <input v-model="q" type="search" :disabled="disabled" :placeholder="placeholder ?? t('items.search')" />
+      <input v-model="q" type="search" :disabled="disabled" :placeholder="t('items.search')" />
     </label>
     <div v-if="error" class="error-text">{{ error }}</div>
     <div v-else-if="searched && results.length === 0" class="empty faint">{{ noSaveInMode ?? t('items.none') }}</div>
@@ -98,14 +92,12 @@ function pick(r: ItemRecord) {
         :aria-current="r.id === shownId || undefined"
         :data-item-id="r.id"
         @mouseenter="emit('hover', r)"
-        @mouseleave="emit('hover', null)"
         @focusin="emit('hover', r)"
-        @focusout="emit('hover', null)"
       >
         <button
           type="button"
           class="pick"
-          :disabled="!!exclude(r)"
+          :disabled="r.compact"
           :title="pickLabel(r)"
           :aria-disabled="marked(r) ? 'true' : undefined"
           @click="pick(r)"
@@ -121,7 +113,7 @@ function pick(r: ItemRecord) {
           v-if="!marked(r)"
           type="button"
           class="add"
-          :disabled="!!exclude(r)"
+          :disabled="r.compact"
           :title="pickLabel(r)"
           @click="emit('pick', r)"
         >

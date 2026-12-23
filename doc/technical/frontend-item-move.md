@@ -1382,17 +1382,15 @@ What `FavouritesView` adds:
 
 | Prop or event | What it is | Default |
 |---|---|---|
-| `placeholder?` | the text of the empty field | `items.search` |
-| `exclude?` | the reason to refuse an item | a compact item, `favourite.cannot` |
 | `marked?` | the reason to mark an item | none |
 | `disabled?` | the field takes nothing | false |
 | `shownId?` | the id of the item of the front card: its row has the class `shown` and `aria-current` | none |
 | event `pick(record)` | a result was chosen | |
-| event `hover(record \| null)` | a result is hovered or focused, or none | |
+| event `hover(record)` | a result is hovered or focused | |
 
 #### Searching
 
-- A `type="search"` field, under its label `items.searchLabel`.
+- A `type="search"` field, under its label `items.searchLabel`. Its placeholder is `items.search`.
 - The search runs 220 ms after the last keystroke, with `api.items({ q, page: 0, size: 20 })`.
 - Only the last request counts.
 - A blank field searches nothing. `favourites.searchHelp` stands under it.
@@ -1416,11 +1414,11 @@ The row is an `li.result`. It holds two buttons side by side, since a button can
 
 | Row | `title` | Click |
 |---|---|---|
-| excluded | the reason of `exclude` | both buttons are disabled |
+| compact item | `favourite.cannot` | both buttons are disabled |
 | marked | the reason of `marked` | not disabled, so it keeps its look, its focus and its card. It has `aria-disabled="true"`, and its click emits nothing |
 | other | `favourite.add` | either button emits `pick(record)` |
 
-`hover` emits the record on `mouseenter` / `focusin` of its row. It emits `null` on `mouseleave` / `focusout`, and at each new search, since the hovered row may disappear.
+`hover` emits the record on `mouseenter` / `focusin` of its row. It emits nothing when the row is left.
 
 ### Favourites panel
 

@@ -86,11 +86,9 @@ describe('search of items to add to a list', () => {
     expect(w.text()).not.toContain('No item matches the search.')
   })
 
-  it('has the placeholder of the Items tab, or the one given by the parent', () => {
+  it('has the placeholder of the Items tab', () => {
     const input = mount(ItemSearchPicker).get('input[type=search]')
     expect(input.attributes('placeholder')).toBe('Search an item, a property…')
-    const other = mount(ItemSearchPicker, { props: { placeholder: 'Add an item…' } }).get('input[type=search]')
-    expect(other.attributes('placeholder')).toBe('Add an item…')
   })
 
   it('writes the label of the field above it, and what to type as long as it is empty', async () => {
@@ -235,18 +233,16 @@ describe('search of items to add to a list', () => {
     expect(w.emitted('pick')![0]).not.toContain(a1)
   })
 
-  it('emits hover with the copy hovered or taken by the keyboard, then null when it is left', async () => {
+  it('emits hover with the copy hovered or taken by the keyboard, a refused one too', async () => {
     const first = rec('a1')
     const compact = rec('r1', { compact: true }, { name: 'Ber Rune' })
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [first, compact] }] }))
     const w = await typed('shako')
     const [a1, r1] = w.findAll('li.result')
     await a1.trigger('mouseenter')
-    await a1.trigger('mouseleave')
     await r1.trigger('mouseenter')
     await a1.trigger('focusin')
-    await a1.trigger('focusout')
-    expect(w.emitted('hover')).toEqual([[null], [first], [null], [compact], [first], [null]])
+    expect(w.emitted('hover')).toEqual([[first], [compact], [first]])
   })
 
   it('carries on each row the id of its copy, also on the row of a refused item', async () => {
@@ -256,33 +252,13 @@ describe('search of items to add to a list', () => {
     expect(w.findAll('li.result').map((li) => li.attributes('data-item-id'))).toEqual(['a1', 'r1'])
   })
 
-  it('emits hover null at each new search (the hovered row may be gone)', async () => {
-    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [rec('a1')] }] }))
-    const w = await typed('shako')
-    expect(w.emitted('hover')).toEqual([[null]])
-  })
-
-  it('refuses a compact item by default: its row is disabled, with the reason', async () => {
+  it('refuses a compact item: its row is disabled, with the reason', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({ entries: [{ key: 'item:r', items: [rec('r1', { compact: true }, { name: 'Ber Rune' })] }] }),
     )
     const pick = (await typed('ber')).get('button.pick')
     expect(pick.attributes('disabled')).toBeDefined()
     expect(pick.attributes('title')).toBe('Cannot be a favourite')
-  })
-
-  it('takes the reasons of refusal of the parent, which replace the default one', async () => {
-    vi.spyOn(api, 'items').mockResolvedValue(
-      page({ entries: [{ key: 'x', items: [rec('a1'), rec('a2'), rec('r1', { compact: true })] }] }),
-    )
-    const exclude = (r: ItemRecord) => (r.id === 'a1' ? 'Hidden' : null)
-    const w = await typed('shako', { exclude })
-    const [a1, a2, r1] = w.findAll('button.pick')
-    expect(a1.attributes('disabled')).toBeDefined()
-    expect(a1.attributes('title')).toBe('Hidden')
-    expect(a2.attributes('disabled')).toBeUndefined()
-    expect(r1.attributes('disabled')).toBeUndefined()
-    expect(r1.attributes('title')).toBe('Add to a favourite list')
   })
 
   it('says when no item matches', async () => {
