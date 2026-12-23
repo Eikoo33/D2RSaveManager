@@ -9,8 +9,9 @@ import BinIcon from './BinIcon.vue'
 
 /**
  * Window of the lists of the Favourites sub-tab: the lists given, with their number of items, the chosen one marked;
- * a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation, and the field at the bottom
- * creates one. A refusal of one of these actions is shown under the lists, until the next one.
+ * a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation. The lists scroll alone; the
+ * foot of the window stays in place, with the field that creates a list. A refusal of one of these actions is shown
+ * between the lists and the foot, until the next one.
  */
 const props = defineProps<{
   /** lists shown, in the order of the API */
@@ -71,53 +72,58 @@ async function remove(l: FavouriteList) {
 <template>
   <aside class="lists-column window side">
     <h2 class="window-title">{{ t('favourites.title') }}</h2>
-    <div v-if="filtered" class="item-filter">
-      {{ t('favourites.itemFilter') }}
-      <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="emit('showAll')">
-        ✕
-      </button>
+    <div class="window-body">
+      <div v-if="filtered" class="item-filter">
+        {{ t('favourites.itemFilter') }}
+        <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="emit('showAll')">
+          ✕
+        </button>
+      </div>
+      <ul v-if="lists.length > 0" class="lists">
+        <li v-for="l in lists" :key="l.name" :class="{ on: l === current }" @click="emit('choose', l.name)">
+          <input
+            v-if="editing === l.name"
+            v-model="renameText"
+            type="text"
+            class="rename-input"
+            @click.stop
+            @keydown.enter="submitRename(l)"
+            @keydown.esc="editing = null"
+          />
+          <template v-else>
+            <span class="list-name">{{ l.name }}</span>
+            <span class="count">{{ l.entries.length }}</span>
+            <span class="tools" @click.stop>
+              <button type="button" class="ghost small rename" :title="t('favourites.rename')" @click="startRename(l)">
+                ✎
+              </button>
+              <button type="button" class="ghost small delete" :title="t('favourites.deleteHint')" @click="remove(l)">
+                <BinIcon class="bin" />
+              </button>
+            </span>
+          </template>
+        </li>
+      </ul>
+      <p v-else-if="filtered" class="no-list muted">{{ t('favourites.itemInNoList') }}</p>
+      <p v-else class="empty muted">{{ t('favourites.empty') }}</p>
     </div>
-    <ul v-if="lists.length > 0" class="lists">
-      <li v-for="l in lists" :key="l.name" :class="{ on: l === current }" @click="emit('choose', l.name)">
-        <input
-          v-if="editing === l.name"
-          v-model="renameText"
-          type="text"
-          class="rename-input"
-          @click.stop
-          @keydown.enter="submitRename(l)"
-          @keydown.esc="editing = null"
-        />
-        <template v-else>
-          <span class="list-name">{{ l.name }}</span>
-          <span class="count">{{ l.entries.length }}</span>
-          <span class="tools" @click.stop>
-            <button type="button" class="ghost small rename" :title="t('favourites.rename')" @click="startRename(l)">
-              ✎
-            </button>
-            <button type="button" class="ghost small delete" :title="t('favourites.deleteHint')" @click="remove(l)">
-              <BinIcon class="bin" />
-            </button>
-          </span>
-        </template>
-      </li>
-    </ul>
-    <p v-else-if="filtered" class="no-list muted">{{ t('favourites.itemInNoList') }}</p>
-    <p v-else class="empty muted">{{ t('favourites.empty') }}</p>
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-    <form class="new-list" @submit.prevent="create">
-      <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
-      <button type="submit" class="small" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
-    </form>
+    <div class="window-foot">
+      <form class="new-list" @submit.prevent="create">
+        <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
+        <button type="submit" class="small" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
+      </form>
+    </div>
   </aside>
 </template>
 
 <style scoped>
-.lists-column {
-  --window-pad: 12px;
+.window-body {
+  padding: 10px 10px 12px;
 }
-.lists-column .window-title {
-  margin-bottom: 12px;
+/* the feet of the lists and of the open list have the same height (FavouritesView): their top lines are level */
+.window-foot {
+  height: var(--foot-height);
 }
 p {
   margin: 0;
@@ -181,17 +187,17 @@ ul {
 }
 /* new list: the field, then its button, at the height of the field */
 .new-list {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: stretch;
   gap: 6px;
-  margin-top: 10px;
 }
 .new-list button {
   white-space: nowrap;
 }
 .new-list input {
-  flex: 1 1 140px;
+  flex: 1;
   min-width: 0;
 }
 /* filter of the lists of the asked item: a small box, closed by ✕ */
@@ -206,7 +212,7 @@ ul {
   color: var(--gold);
   font-size: 12px;
 }
-.lists-column .refused {
-  margin-top: 8px;
+.refused {
+  padding: 6px 14px;
 }
 </style>

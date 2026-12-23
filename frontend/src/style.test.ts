@@ -465,9 +465,10 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('OwnerPicker'), '.stash-owner.on')).toContain('border-color: var(--gold-dim);')
   })
 
-  it('puts the button of a new favourite list under its name when the row is too narrow for both', () => {
-    expect(rule(scoped('FavouriteLists'), '.new-list')).toContain('flex-wrap: wrap;')
-    expect(rule(scoped('FavouriteLists'), '.new-list input')).toContain('flex: 1 1 140px;')
+  it('keeps the name and the button of a new favourite list on one line, in a foot whose height does not change', () => {
+    expect(rule(scoped('FavouriteLists'), '.window-foot')).toContain('height: var(--foot-height);')
+    expect(rule(scoped('FavouriteLists'), '.new-list')).not.toContain('flex-wrap')
+    expect(rule(scoped('FavouriteLists'), '.new-list input')).toMatch(/flex: 1;[^}]*min-width: 0;/)
   })
 
   it('keeps the title of the equipment clear of the choice of the weapon set', () => {

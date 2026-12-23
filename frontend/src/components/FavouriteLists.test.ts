@@ -18,6 +18,26 @@ const lists = () => mount(FavouriteLists, { props: { lists: VIEW.lists, current:
 type Wrapper = ReturnType<typeof lists>
 const rows = (w: Wrapper) => w.findAll('.lists li')
 
+describe('FavouriteLists, parts of the window', () => {
+  it('scrolls the lists and their filter alone, the creation of a list in the foot under them', async () => {
+    const w = lists()
+    await w.setProps({ filtered: true })
+    expect([...w.element.children].map((e) => e.classList[0])).toEqual(['window-title', 'window-body', 'window-foot'])
+    expect(w.find('.window-body .item-filter').exists()).toBe(true)
+    expect(w.find('.window-body .lists').exists()).toBe(true)
+    expect(w.find('.window-foot .new-list').exists()).toBe(true)
+  })
+
+  it('keeps a refusal in view, between the lists and the foot', async () => {
+    vi.spyOn(api, 'createFavouriteList').mockRejectedValue(new Error('Name already taken.'))
+    const w = lists()
+    await w.get('.new-list input').setValue('Build')
+    await w.get('.new-list').trigger('submit')
+    await flushPromises()
+    expect(w.find('.window-body + .refused + .window-foot').exists()).toBe(true)
+  })
+})
+
 describe('FavouriteLists, choice of a list', () => {
   it('tells the list clicked, not the one whose tools are clicked', async () => {
     const w = lists()
