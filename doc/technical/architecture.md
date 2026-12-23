@@ -2061,29 +2061,58 @@ This crate holds the logic of the overlay above the game. It opens no window. It
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
+
+The panel and the card start at their height in `Places`. This height is also their largest height.
 
 **Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
 
 | State | Event | Commands, in their order |
 |---|---|---|
-| folded | the shortcut, or `toggle` from the band | show the panel |
-| open | the shortcut, `toggle` or `fold` | close the card if one is shown, hide the panel, then load the search again if the panel showed the settings |
+| folded | the shortcut or `toggle` | show the panel, on the last view it showed |
+| open | the shortcut, `toggle` or `fold` | close the card if one is shown, then hide the panel |
 | open | `openCard` | show the card, which replaces any card already shown |
 | open | `closeCard` | close the card if one is shown |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
+| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit |
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
 A stopped overlay gives no more commands.
 
+**Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. It also gives the windows that may send each message. A message from another window gives no command.
+
+| Message | Field | Windows that may send it |
+|---|---|---|
+| `toggle` | none | band |
+| `fold` | none | panel, card |
+| `openCard` | `itemId`, the id of an item | panel |
+| `closeCard` | none | panel, card |
+| `openSettings` | none | panel |
+| `openSearch` | none | panel |
+| `contentHeight` | `height`, the height of the content in logical pixels | panel, card |
+
+The page does not send `contentHeight` yet. The study gives [the rules for the page](../design/overlay-study.md#the-page).
+
+`PageMessage::parse` refuses these texts:
+
+| Text refused | Refusal (`RefusedMessage`) |
+|---|---|
+| a text that is not JSON, or a `type` outside the list | `Unknown` |
+| a field that no message has, or a field written twice | `Unknown` |
+| an `itemId` that is not a text | `Unknown` |
+| a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
+| `openCard` when its `itemId` is missing, empty or `null` | `Field` |
+| `contentHeight` when its `height` is missing or `null` | `Field` |
+| an `itemId` outside `openCard`, or a `height` outside `contentHeight` | `Field` |
+
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events.
 
 - `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
-- Only the shortcut, a click on the band and the icon produce this command.
+- Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
 - Folding always hides the panel. Hiding it gives the keyboard back to the game.
 
 These rules cover the commands. They do not prove what Windows does with them.

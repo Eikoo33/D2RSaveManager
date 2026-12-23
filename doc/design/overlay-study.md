@@ -53,7 +53,7 @@ The overlay is a set of small windows above the game. The player searches an ite
 | The overlay never simulates a key press | the panel gets the keyboard by another way than `set_focus` of `tao`: see [A key sent by the window library](#a-key-sent-by-the-window-library) |
 | The overlay only talks to our backend | its page loads nothing from the internet |
 | An item never moves while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the overlay prepares a move. The player does it once the game is closed |
-| Every surface is transparent | one opacity setting drives them all, 50 % by default |
+| Every surface is transparent | one opacity setting drives them all. It goes from 10 to 100 %. The default is 50 % |
 | The overlay follows the look of the application | it uses the [textures](../technical/ui-design.md#textures) and the components of the front end |
 
 The backend already looks for the process `D2R.exe` to know whether the game runs. It reads nothing inside that process. The overlay only reads the answer of the backend.
@@ -217,10 +217,12 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | Event | What happens |
 |---|---|
 | the game starts | the overlay starts when its setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) asks for it |
-| the game closes | the overlay stops |
+| the game closes | the overlay always stops, even when the player started it by hand |
 | the player uses the menu of the icon | the overlay starts or stops by hand |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the icon stops the overlay first |
+
+The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) only decides whether the overlay starts with the game. It has no effect on the stop.
 
 `--quit` keeps its rule. It targets the backend of a data folder.
 
@@ -268,16 +270,29 @@ The fake lets the front end of the overlay be written, tested and captured witho
 
 **The messages.** The page sends a JSON text. `PageMessage` of `d2r-overlay` reads it. It accepts only the messages of this table, which are those of the first wave. It refuses any other text.
 
-| Message | What the page asks |
-|---|---|
-| `{"type":"toggle"}` | open the panel, or fold it. The band sends it |
-| `{"type":"fold"}` | fold the panel |
-| `{"type":"openSearch"}` | show the search in the panel |
-| `{"type":"openSettings"}` | show the settings in the panel |
-| `{"type":"openCard","itemId":"<id>"}` | show the card of this item |
-| `{"type":"closeCard"}` | close the card |
+| Message | What the page asks or says | Windows that may send it |
+|---|---|---|
+| `{"type":"toggle"}` | open the panel, or fold it | band |
+| `{"type":"fold"}` | fold the panel | panel, card |
+| `{"type":"openSearch"}` | show the search in the panel | panel |
+| `{"type":"openSettings"}` | show the settings in the panel | panel |
+| `{"type":"openCard","itemId":"<id>"}` | show the card of this item | panel |
+| `{"type":"closeCard"}` | close the card | panel, card |
+| `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card |
 
-While the overlay is folded, only `toggle` has an effect. A late message therefore never opens a window above the game.
+The process knows which window sent a message. A page cannot act for another window. A message has no effect when its window may not send it.
+
+While the overlay is folded, only `toggle` and `contentHeight` have an effect:
+
+- `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
+- `contentHeight` changes the height of a hidden window. The window stays hidden.
+
+**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The page does not send `contentHeight` yet. These rules will apply:
+
+- The height is a positive integer, in logical pixels. A logical pixel is a CSS pixel of the page. The page rounds a decimal height up.
+- The page sends the height that its content needs, not the height of the window.
+- The page sends the height once its view is drawn. It sends it again each time the height changes. A hidden page sends it too.
+- The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. Taller content scrolls inside the window.
 
 ### One small window per surface
 
@@ -308,11 +323,13 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 | Window | Width × height | Place |
 |---|---|---|
 | band | 148 × 26 | top centre |
-| panel | 640 × 544 | top centre, over the band |
-| card | 304 × 728 | 16 to the right of the panel, 60 below the top of the screen |
+| panel | 640 × 544 at most | top centre, at the same place as the band |
+| card | 304 × 728 at most | 16 to the right of the panel, 60 below the top of the screen |
 
 - The widths and the places come from the mockup.
-- The heights of the panel and of the card come from the state `card` of the mockup.
+- The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
+- The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
+- The panel and the band overlap. Which one is in front is an [open point](#open-points).
 - A window larger than the screen takes the size of the screen.
 - When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
 
@@ -327,7 +344,7 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `drag_window` | the window follows the mouse |
 
-The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity is therefore a matter of CSS. The setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) gives its value. Each surface of the page draws itself at the chosen opacity.
+The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity is therefore a matter of CSS. The setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) gives its value, from 10 to 100 %. Each surface of the page draws itself at the chosen opacity.
 
 ### Keyboard and mouse
 
@@ -336,9 +353,11 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | band folded | visible, never takes the keyboard. A click opens the panel | to find: the non-focusable window of the prototype took the keyboard |
 | opening | the shortcut, or a click on the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
-| folding | Escape, the shortcut or the arrow | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
+| folding | Escape, the shortcut or the arrow. The card closes too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken | the overlay reports it. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+
+The panel opens on its last view. This view is the search or the settings.
 
 The shortcut is Ctrl + Space. It is fixed in the first wave. While the overlay runs, no other program receives this shortcut.
 
@@ -840,7 +859,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 
 | Point | Proposal | Task |
 |---|---|---|
-| range of the opacity | 10 % to 100 %, as in the mockup | TASK-179 |
+| window in front when the panel is open: the panel or the band | none yet | TASK-179 |
 | panel that Windows refuses to put in the foreground | none yet | TASK-179 |
 | file that receives the log of the overlay | none yet | TASK-179 |
 | number of open cards | 4 at most. The application has its own limit, [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), 10 by default | TASK-180 |

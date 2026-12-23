@@ -2,9 +2,9 @@
 
 /// Width and height of the band.
 const BAND: (f64, f64) = (148.0, 26.0);
-/// Width and height of the panel.
+/// Width and largest height of the panel.
 const PANEL: (f64, f64) = (640.0, 544.0);
-/// Width and height of the card.
+/// Width and largest height of the card.
 const CARD: (f64, f64) = (304.0, 728.0);
 /// Distance between the panel and the card.
 const CARD_GAP: f64 = 16.0;
@@ -35,7 +35,8 @@ pub struct Place {
     pub height: f64,
 }
 
-/// The place of each window.
+/// The place of each window at its start. The panel and the card then take the height of their
+/// content, which never exceeds the one given here.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Places {
     /// The band, at the top centre.
