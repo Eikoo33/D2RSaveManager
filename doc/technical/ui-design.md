@@ -1902,7 +1902,9 @@ The window always opens at its top: the title, the file, the rule and the questi
 
    In a row of "Collections":
 
-   - "replaces the current one" shows in two cases: the current collection has another start date or another number of finds, or it cannot be read;
+   - "replaces the current one" shows in two cases:
+     - the current collection has another start date or another number of finds;
+     - the current collection cannot be read;
    - the imported collection gives its start and its finds;
    - the current one gives its start and its finds, "not started" or "cannot be read".
 
@@ -3391,7 +3393,7 @@ The element marked to take the focus at opening:
 | question | the confirm button |
 | prompt | its field, whose text is selected |
 
-The Settings window, "Move to…" and the sheet of a backup character take the focus when they open, so Escape works at once. It closes "Move to…" and the sheet. It closes the Settings window too, but a question comes first when there are changes not saved.
+The Settings window, "Move to…" and the sheet of a backup character take the focus when they open, so Escape works at once. Escape closes "Move to…" and the sheet. It also closes the Settings window. When changes are not saved, a question comes first.
 
 ### Toasts
 
