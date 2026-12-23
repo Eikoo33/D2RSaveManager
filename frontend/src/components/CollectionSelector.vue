@@ -166,7 +166,7 @@ p {
 /* the collection shown: gold, with a gold mark on its left */
 .choices li.on {
   background: var(--panel-2);
-  box-shadow: inset 2px 0 0 var(--gold);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
   color: var(--gold-pale);
 }
 /* a line of the list, without the frame of a button; a long label wraps */

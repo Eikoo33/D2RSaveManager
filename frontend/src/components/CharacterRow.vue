@@ -92,7 +92,7 @@ defineEmits<{
 }
 /* gold line of the open sheet, visible on a ticked row too */
 .character-row.open {
-  box-shadow: inset 2px 0 0 var(--gold);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
 }
 .character-row.open:not(.selected) {
   background: var(--panel-2);
