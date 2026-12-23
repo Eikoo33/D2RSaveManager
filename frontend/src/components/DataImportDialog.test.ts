@@ -63,11 +63,12 @@ beforeEach(() => {
 })
 
 describe('content of the file', () => {
-  it('gives the date and the version of the export, then the two rules of the import', () => {
+  it('gives the name of the file, the date and the version of the export, then the two rules of the import', () => {
     const w = open()
     expect(w.get('[role="dialog"] h3').text()).toBe('Import data')
+    expect(w.get('.file-name').text()).toBe('export.zip')
     expect(w.get('.origin').text()).toBe(`Export of ${formatDate(EXPORTED)}, made by D2R Save Manager 1.4.0.`)
-    expect(w.get('.rules').text()).toBe(
+    expect(w.get('.replaces').text()).toBe(
       'The files listed replace those of the application, without a copy of what they replace. ' +
         'What the file does not hold is kept.',
     )
@@ -75,11 +76,18 @@ describe('content of the file', () => {
 
   it('says whether the settings are replaced, paths included, or kept', async () => {
     const w = open()
-    expect(w.get('.settings').text()).toBe(
-      'Settings: replace the current settings; the paths of another computer are imported as they are',
-    )
+    const row = () => w.findAll('.settings li > *').map((part) => part.text())
+    expect(w.get('.settings h4').text()).toBe('Settings')
+    expect(row()).toEqual([
+      'Settings',
+      'replace the current settings',
+      'the paths of another computer are imported as they are',
+    ])
     await w.setProps({ inspection: inspection({ settings: false }) })
-    expect(w.get('.settings').text()).toBe('Settings: not in the file, the current settings are kept')
+    expect(row()).toEqual(['Settings', 'not in the file: the current settings are kept'])
+    store.status = { language: 'fr' } as Status
+    await flushPromises()
+    expect(row()).toEqual(['Réglages', 'absents du fichier : les réglages actuels sont gardés'])
   })
 
   it('compares each collection with the one of the mode, started, not started or unreadable', () => {
@@ -118,6 +126,25 @@ describe('content of the file', () => {
       ],
     ])
     expect(w.find('.fewer').exists()).toBe(false)
+    // nothing to replace where no collection is started
+    expect(rows.map((r) => r.find('.fate').exists())).toEqual([true, false, true])
+  })
+
+  it.each([
+    ['another start and another count', 52, CURRENT_START, 40, true],
+    ['another start', 40, CURRENT_START, 40, true],
+    ['another count', 52, STARTED, 40, true],
+    ['the same start and the same count', 40, STARTED, 40, false],
+  ])('%s: says whether the imported collection replaces the current one', (_name, found, start, current, replaces) => {
+    const w = open(
+      inspection({
+        collections: [
+          { mode: ROTW, startedAt: STARTED, found, current: { state: 'started', startedAt: start, found: current } },
+        ],
+      }),
+    )
+    const fate = w.find('.collections li .fate.replaced')
+    expect(fate.exists() && fate.text()).toBe(replaces && 'replaces the current one')
   })
 
   it('warns when an imported collection has fewer finds than the current one', () => {
@@ -150,6 +177,26 @@ describe('content of the file', () => {
     expect(w.findAll('.histories li').map((r) => [r.get('.name').text(), r.get('.fate').text()])).toEqual([
       ['Scan history', 'replaces the current history'],
       ['Backup history', 'new'],
+    ])
+  })
+
+  it('stresses what is replaced, not what is new or kept', () => {
+    const w = open(
+      inspection({
+        favouriteLists: [
+          { mode: ROTW, name: 'Runes', exists: true },
+          { mode: EXP_HC, name: 'Build', exists: false },
+        ],
+        histories: [{ history: 'scans', exists: true }],
+        datedCollections: [dated(), dated({ mode: EXP_HC, currentStartedAt: DATED_START })],
+        trophies: [{ mode: ROTW, trophies: 1, trophiesAdded: 1 }],
+      }),
+    )
+    expect(w.findAll('.fate.replaced').map((fate) => fate.text())).toEqual([
+      'replace the current settings',
+      'replaces the one in progress, which has the same start date',
+      'replaces the existing list',
+      'replaces the current history',
     ])
   })
 
@@ -188,7 +235,7 @@ describe('closing without an import', () => {
     expect(body.find('h3').exists()).toBe(false)
     expect(w.find('.dialog > h3').exists()).toBe(true)
     expect(body.find('.origin').exists()).toBe(true)
-    expect(body.find('.rules').exists()).toBe(true)
+    expect(body.find('.replaces').exists()).toBe(true)
     expect(body.find('.actions').exists()).toBe(false)
     expect(w.find('.dialog > .dialog-foot > .actions').exists()).toBe(true)
   })
@@ -236,12 +283,12 @@ describe('dated collections of the file', () => {
       [
         'Expansion, Hardcore',
         `imported: started on ${formatDate(DATED_START)}`,
-        `another one is in progress, started on ${formatDate(OTHER_START)}: your choice below`,
+        'your choice above',
       ],
       [
         'Reign of the Warlock, Hardcore',
         `imported: started on ${formatDate(DATED_START)}`,
-        'another one is in progress and cannot be read: your choice below',
+        'your choice above',
       ],
       [
         'Expansion, Softcore',
@@ -249,7 +296,19 @@ describe('dated collections of the file', () => {
         'not put back: a trophy has its start date',
       ],
     ])
+    expect(rows.map((r) => r.find('.in-progress').exists() && r.get('.in-progress').text())).toEqual([
+      false,
+      `another one is in progress, started on ${formatDate(OTHER_START)}`,
+      'another one is in progress and cannot be read',
+      false,
+    ])
     expect(w.find('.dated .won').exists()).toBe(false)
+  })
+
+  it('does not stress a dated collection that is not put back, even with the start date of the one in progress', () => {
+    const w = open(inspection({ datedCollections: [dated({ currentStartedAt: DATED_START, alreadyTrophy: true })] }))
+    const fate = w.get('.dated li .fate')
+    expect([fate.text(), fate.classes()]).toEqual(['not put back: a trophy has its start date', ['fate']])
   })
 
   it('says that the current dated collection with the same start date is replaced', () => {
@@ -391,6 +450,30 @@ describe('choice between the dated collections of the file and the current ones'
     expect(w.emitted('close')).toHaveLength(1)
   })
 
+  it('asks the question under the warning, above what the file holds', () => {
+    const body = open(CONFLICT).get('.dialog-body').element
+    expect([...body.children].map((part) => part.classList[0])).toEqual([
+      'origin-lines',
+      'replaces',
+      'dated-choice',
+      'settings',
+      'dated',
+    ])
+  })
+
+  it('says at the left of the buttons why Import is disabled, until the choice is made', async () => {
+    const w = open(CONFLICT)
+    const reason = w.get('.dialog-foot .actions .waiting')
+    expect(reason.text()).toBe('Choose which dated collections you keep.')
+    expect(w.get('.actions .danger').attributes('aria-describedby')).toBe(reason.attributes('id'))
+    store.status = { language: 'fr' } as Status
+    await flushPromises()
+    expect(reason.text()).toBe('Choisissez les collections datées à garder.')
+    await w.get('input[value="keep"]').setValue()
+    expect(w.find('.waiting').exists()).toBe(false)
+    expect(w.get('.actions .danger').attributes('aria-describedby')).toBeUndefined()
+  })
+
   it('setting off: the choice is still asked, without the rest of the dated collections', () => {
     config.settings = { language: 'en', datedCollections: false } as Settings
     const w = open(CONFLICT)
@@ -441,6 +524,7 @@ describe('choice between the dated collections of the file and the current ones'
   it('no choice asked when no current dated collection is in conflict', () => {
     const w = open(inspection({ datedCollections: [dated()] }))
     expect(w.find('.dated-choice').exists()).toBe(false)
+    expect(w.find('.waiting').exists()).toBe(false)
     expect(w.get<HTMLButtonElement>('.actions .danger').element.disabled).toBe(false)
   })
 })

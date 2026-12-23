@@ -37,6 +37,22 @@ describe('window that opens over a page', () => {
     expect(names).toEqual(['Settings', 'Import data'])
   })
 
+  it('can have a cross after its title, reached with Tab, which asks to close', async () => {
+    expect(open({ title: 'About' }).find('.close').exists()).toBe(false)
+    const w = open({ title: 'Settings', closable: true })
+    const cross = w.get<HTMLButtonElement>('.dialog > .dialog-title + button.ghost.close')
+    expect(cross.text()).toBe('✕')
+    expect([cross.attributes('aria-label'), cross.attributes('title')]).toEqual(['Close', 'Close'])
+    // a window can be a form: the cross does not submit it
+    expect(cross.attributes('type')).toBe('button')
+    cross.element.focus()
+    expect(document.activeElement).toBe(cross.element)
+    expect(cross.attributes('tabindex')).toBeUndefined()
+    expect(w.emitted('close')).toBeUndefined()
+    await cross.trigger('click')
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+
   it('has no title strip without a title: the caller gives its name', () => {
     const w = open({}, {}, { 'aria-label': 'Delete?' })
     expect(w.find('.dialog-title').exists()).toBe(false)
@@ -182,7 +198,7 @@ describe('window that opens over a page', () => {
   })
 
   it('has a veil that no scoped style of a component around it reaches: they apply to the root of a child', () => {
-    const veil = open({ top: true, above: true }).classes()
+    const veil = open({ above: true }).classes()
     const around = Object.entries(sources).filter(
       ([path, text]) => path === '../App.vue' || text.includes('<PopWindow'),
     )
@@ -194,9 +210,9 @@ describe('window that opens over a page', () => {
     }
   })
 
-  it('can stay at the top of the page, or open above the other windows', () => {
+  it('can fill the height of the page, or open above the other windows', () => {
     expect(open().classes()).toEqual(['backdrop'])
-    expect(open({ top: true }).classes()).toEqual(['backdrop', 'at-top'])
+    expect(open({ tall: true }).get('.dialog').classes()).toEqual(['dialog', 'tall'])
     expect(open({ above: true }).classes()).toEqual(['backdrop', 'above'])
   })
 })

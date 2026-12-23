@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, useId } from 'vue'
 import { trapFocus } from '../focusTrap'
+import { t } from '../i18n'
 
 /**
  * Window that opens over a page: a veil, then a square framed window with its title strip, its content, which scrolls
@@ -23,6 +24,8 @@ const props = withDefaults(
     height?: number
     /** title of the strip, which names the window; none: no strip, the caller gives an `aria-label` */
     title?: string
+    /** a ✕ at the right end of the strip, which emits `close` too */
+    closable?: boolean
     /** `form`: the window is a form, submitted by a button of its foot */
     tag?: 'div' | 'form'
     role?: 'dialog' | 'alertdialog'
@@ -30,8 +33,8 @@ const props = withDefaults(
     nested?: boolean
     /** above the other windows */
     above?: boolean
-    /** at the top, not in the middle: the window does not move when the height of its content changes */
-    top?: boolean
+    /** it fills the height of the page, whatever its content: it does not move when its content changes */
+    tall?: boolean
   }>(),
   { tag: 'div', role: 'dialog' },
 )
@@ -62,7 +65,7 @@ function onEscape(e: KeyboardEvent) {
 <template>
   <div
     class="backdrop"
-    :class="{ 'at-top': top, above }"
+    :class="{ above }"
     @mousedown.self.prevent="emit('close')"
     @keydown.esc="onEscape"
   >
@@ -70,7 +73,7 @@ function onEscape(e: KeyboardEvent) {
       :is="tag"
       ref="box"
       class="dialog"
-      :class="{ sized: height }"
+      :class="{ sized: height, tall }"
       tabindex="-1"
       :role="role"
       aria-modal="true"
@@ -79,6 +82,16 @@ function onEscape(e: KeyboardEvent) {
       v-bind="$attrs"
     >
       <h3 v-if="title" :id="titleId" class="dialog-title">{{ title }}</h3>
+      <button
+        v-if="closable"
+        type="button"
+        class="ghost close"
+        :title="t('close')"
+        :aria-label="t('close')"
+        @click="emit('close')"
+      >
+        ✕
+      </button>
       <slot name="head" />
       <div class="dialog-body"><slot /></div>
       <div v-if="!height" class="dialog-foot">
@@ -108,15 +121,15 @@ function onEscape(e: KeyboardEvent) {
 .dialog.sized {
   height: min(var(--pop-h), calc(var(--screen-height) - 32px));
 }
-/* not `top`: the scoped style of App (its header) reaches the root of this component */
-.backdrop.at-top {
-  align-items: start;
+/* 36 px of the page stay in view above and below */
+.dialog.tall {
+  height: calc(var(--screen-height) - 72px);
 }
-/* same gap at the top and, at most, at the bottom */
-.at-top > .dialog {
-  --edge: 112px;
-  margin-top: var(--edge);
-  max-height: calc(var(--screen-height) - 2 * var(--edge));
+/* over the title strip, which keeps its height and its centred title */
+.close {
+  position: absolute;
+  top: 6px;
+  right: 12px;
 }
 /* the content scrolls alone, inside the frame; its blocks keep their height */
 .dialog-body {
@@ -129,6 +142,10 @@ function onEscape(e: KeyboardEvent) {
 }
 .dialog-body > :slotted(*) {
   flex-shrink: 0;
+}
+/* the foot stays at the bottom, even under a short content */
+.tall > .dialog-body {
+  flex: 1;
 }
 /* a sheet has its own padding and its own scroll */
 .sized > .dialog-body {

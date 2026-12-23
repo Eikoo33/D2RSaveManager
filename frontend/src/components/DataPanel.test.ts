@@ -17,7 +17,7 @@ const INSPECTION: DataImportInspection = {
   trophies: [],
 }
 
-/** choisit `file` dans le sélecteur de fichier du panneau */
+/** chooses `file` in the file field of the panel */
 async function choose(w: ReturnType<typeof mount>, file: File | null) {
   const input = w.get<HTMLInputElement>('input[type="file"]')
   Object.defineProperty(input.element, 'files', { value: file ? [file] : [], configurable: true })
@@ -31,45 +31,120 @@ beforeEach(() => {
   store.toasts.splice(0)
 })
 
-describe('panneau Données', () => {
-  it('dit ce que contient l’export, collections datées et trophées compris', () => {
+const items = (w: ReturnType<typeof mount>, list: string) => w.findAll(`${list} li`).map((li) => li.text())
+
+describe('Data tab', () => {
+  it('has three blocks: Export, Import, where the files are', () => {
     const w = mount(DataPanel)
-    expect(w.get('.intro').text()).toBe(
-      'The export holds the settings, the collections, the favourite lists and the histories of the scans and ' +
-        'backups. The collections include the dated collections and the trophies. The export does not hold the ' +
-        'move buffer, the versions set aside nor the logs.',
-    )
+    expect(w.findAll('section > h4.group-title').map((title) => title.text())).toEqual([
+      'Export',
+      'Import',
+      'Where the files are',
+    ])
+    store.status!.language = 'fr'
+    expect(mount(DataPanel).findAll('section > h4').map((title) => title.text())).toEqual([
+      'Export',
+      'Import',
+      'Où sont les fichiers',
+    ])
+  })
+
+  it('lists what the export holds and what it does not hold, the saves included', () => {
+    const w = mount(DataPanel)
+    expect(w.findAll('.export h5').map((title) => title.text())).toEqual([
+      'The export holds',
+      'The export does not hold',
+    ])
+    expect(items(w, '.held')).toEqual([
+      'the settings',
+      'the collections, with the dated collections and the trophies',
+      'the favourite lists',
+      'the histories of the scans and backups',
+    ])
+    expect(items(w, '.left-out')).toEqual(['the move buffer', 'the versions set aside', 'the logs', 'the saves'])
     store.status!.language = 'fr'
     const fr = mount(DataPanel)
-    expect(fr.get('.intro').text()).toBe(
-      "L'export contient les réglages, les collections, les listes de favoris et les historiques des scans et des " +
-        'sauvegardes. Les collections comprennent les collections datées et les trophées. ' +
-        "L'export ne contient ni le tampon de déplacement, ni les versions mises de côté, ni les journaux.",
+    expect(fr.findAll('.export h5').map((title) => title.text())).toEqual([
+      "L'export contient",
+      "L'export ne contient pas",
+    ])
+    expect(items(fr, '.held')).toEqual([
+      'les réglages',
+      'les collections, avec les collections datées et les trophées',
+      'les listes de favoris',
+      'les historiques des scans et des backups',
+    ])
+    expect(items(fr, '.left-out')).toEqual([
+      'le tampon de déplacement',
+      'les versions mises de côté',
+      'les journaux',
+      'les sauvegardes du jeu',
+    ])
+  })
+
+  it('downloads the export with the main button of the tab: the backend names the file', async () => {
+    const w = mount(DataPanel)
+    const link = w.get<HTMLAnchorElement>('a[download]')
+    expect([link.attributes('href'), link.attributes('download')]).toEqual(['/api/data/export', ''])
+    expect(link.isVisible()).toBe(false)
+    const click = vi.spyOn(link.element, 'click').mockImplementation(() => {})
+    const button = w.get('.export button.primary')
+    expect(button.text()).toBe('Export the data…')
+    expect(w.get('.export .field-hint').text()).toBe('One zip file, downloaded by the browser.')
+    await button.trigger('click')
+    expect(click).toHaveBeenCalledOnce()
+  })
+
+  it('says the rule of the import before a file is chosen', () => {
+    const w = mount(DataPanel)
+    expect(w.get('.import p').text()).toBe(
+      'Choose a zip made by the export. A window then lists what it holds and what it replaces. ' +
+        'Nothing is written before you confirm.',
+    )
+    expect(w.get('.import .replaces').text()).toBe(
+      'The files listed replace those of the application, without a copy of what they replace. ' +
+        'What the file does not hold is kept.',
+    )
+    expect(w.get('.import .replaces b').text()).toBe('without a copy of what they replace')
+    store.status!.language = 'fr'
+    expect(mount(DataPanel).get('.import .replaces').text()).toBe(
+      "Les fichiers listés remplacent ceux de l'application, sans copie de ce qu'ils remplacent. " +
+        'Ce que le fichier ne contient pas est gardé.',
     )
   })
 
-  it('Exporter les données… est un lien de téléchargement encadré : le backend nomme le fichier', () => {
+  it('says where the files are, and opens the folder of the logs', async () => {
+    const openFolder = vi.spyOn(api, 'openLogFolder').mockResolvedValueOnce(undefined)
     const w = mount(DataPanel)
-    const link = w.get('a.export')
-    expect(link.text()).toBe('Export the data…')
-    expect(link.classes()).toContain('button')
-    expect(link.classes()).not.toContain('ghost')
-    expect(link.attributes('href')).toBe('/api/data/export')
-    expect(link.attributes('download')).toBe('')
+    expect(w.get('.files p').text()).toBe(
+      'The data folder holds the settings, the collections, the favourite lists, the histories and the logs. ' +
+        'The logs folder is its logs sub-folder.',
+    )
+    expect(w.get('.files code').text()).toBe('logs')
+    const button = w.get('.files button')
+    expect(button.text()).toBe('Open the logs folder')
+    await button.trigger('click')
+    await flushPromises()
+    expect(openFolder).toHaveBeenCalledOnce()
+    expect(store.toasts).toEqual([])
+    openFolder.mockRejectedValue(new ApiError(500, 'ERROR', 'Explorer failed'))
+    await button.trigger('click')
+    await flushPromises()
+    expect(store.toasts.map((toast) => [toast.kind, toast.text])).toEqual([['error', 'Explorer failed']])
   })
 
-  it('Importer des données… ouvre le sélecteur de fichier, limité aux zip', async () => {
+  it('Import data… opens the file picker, zip files only', async () => {
     const w = mount(DataPanel, { attachTo: document.body })
     const input = w.get<HTMLInputElement>('input[type="file"]')
     expect(input.attributes('accept')).toBe('.zip,application/zip')
     const click = vi.spyOn(input.element, 'click')
-    const button = w.get('button.import')
+    const button = w.get('.import button')
     expect(button.text()).toBe('Import data…')
     await button.trigger('click')
     expect(click).toHaveBeenCalledOnce()
   })
 
-  it('un fichier choisi est inspecté, rien n’est écrit, puis la fenêtre montre ce qu’il contient', async () => {
+  it('a chosen file is inspected, nothing is written, then the window shows what it holds', async () => {
     const inspect = vi.spyOn(api, 'inspectDataImport').mockResolvedValue(INSPECTION)
     const run = vi.spyOn(api, 'importData')
     const w = mount(DataPanel, { attachTo: document.body })
@@ -79,54 +154,44 @@ describe('panneau Données', () => {
     expect(run).not.toHaveBeenCalled()
     const dialog = w.getComponent(DataImportDialog)
     expect(dialog.props()).toEqual({ file: ZIP, inspection: INSPECTION })
-    // le sélecteur est vidé : le même fichier peut être choisi à nouveau
+    // the field is emptied: the same file can be chosen again
     expect(w.get<HTMLInputElement>('input[type="file"]').element.value).toBe('')
     dialog.vm.$emit('close')
     await flushPromises()
     expect(w.findComponent(DataImportDialog).exists()).toBe(false)
   })
 
-  it('aucun fichier choisi : rien n’est envoyé', async () => {
+  it('no file chosen: nothing is sent', async () => {
     const inspect = vi.spyOn(api, 'inspectDataImport')
     const w = mount(DataPanel)
     await choose(w, null)
     expect(inspect).not.toHaveBeenCalled()
   })
 
-  it('pendant l’inspection, les boutons sont inactifs et le panneau le dit', async () => {
+  it('during the inspection, the export and the import are disabled and the tab says so', async () => {
     let done!: (i: DataImportInspection) => void
     vi.spyOn(api, 'inspectDataImport').mockReturnValue(new Promise((r) => (done = r)))
     const w = mount(DataPanel)
+    const disabled = () =>
+      w.findAll<HTMLButtonElement>('.export button, .import button').map((button) => button.element.disabled)
+    expect(disabled()).toEqual([false, false])
     await choose(w, ZIP)
-    expect(w.get('.progress').text()).toBe('Reading the file…')
-    expect(w.get<HTMLButtonElement>('button.import').element.disabled).toBe(true)
-    const link = w.get('a.export')
-    expect(link.attributes('aria-disabled')).toBe('true')
-    const click = new MouseEvent('click', { cancelable: true })
-    link.element.dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(true)
+    expect(w.get('.import .progress').text()).toBe('Reading the file…')
+    expect(disabled()).toEqual([true, true])
     done(INSPECTION)
     await flushPromises()
     expect(w.find('.progress').exists()).toBe(false)
-    expect(w.get<HTMLButtonElement>('button.import').element.disabled).toBe(false)
-    expect(w.get('a.export').attributes('aria-disabled')).toBe('false')
+    expect(disabled()).toEqual([false, false])
   })
 
-  it('le lien d’export suit son cours hors inspection', async () => {
-    const w = mount(DataPanel)
-    const click = new MouseEvent('click', { cancelable: true })
-    w.get('a.export').element.dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(false)
-  })
-
-  it('inspection refusée : le message dans le panneau, sans fenêtre ; un nouvel essai l’efface', async () => {
+  it('inspection refused: the message in the tab, without a window; a new try clears it', async () => {
     const inspect = vi
       .spyOn(api, 'inspectDataImport')
       .mockRejectedValue(new ApiError(400, 'DATA_IMPORT_NOT_AN_EXPORT', 'Ce fichier n’est pas un export.'))
     const w = mount(DataPanel)
     await choose(w, ZIP)
     await flushPromises()
-    expect(w.get('.inspect-error.error-text').text()).toBe('Ce fichier n’est pas un export.')
+    expect(w.get('.import .inspect-error.error-text').text()).toBe('Ce fichier n’est pas un export.')
     expect(w.findComponent(DataImportDialog).exists()).toBe(false)
     inspect.mockReturnValue(new Promise(() => {}))
     await choose(w, ZIP)
