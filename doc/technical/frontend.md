@@ -3082,7 +3082,6 @@ A window is a column or a big block of a tab. It has the class `window` of `styl
 | `.window-title` | the title strip of a window, a direct child of `.window` |
 | `.title-strip` | a title strip that holds a title (`h2`, `h3` or `.panel-title`) and a button, a direct child of `.window` |
 | `.window-body` | the part of a window that scrolls inside its frame |
-| `.window-page` | the page of a tab that is a single window: centred, as high as the tab, `--page-width` wide at most. No tab uses it |
 | `.window-foot` | the foot of a window, after its `.window-body`: a thin line above it, its content on the right. It stays visible while the body scrolls (**Save**, the pager of a history) |
 | `.dialog` | the window that opens over the page: the same frame, with a shadow. Only `PopWindow` uses it, with its title strip `.dialog-title`. The strip has the ornament band of `.window-title`. The rest of the dialog has no texture |
 

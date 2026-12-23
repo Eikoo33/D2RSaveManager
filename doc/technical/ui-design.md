@@ -533,12 +533,6 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 
 **Gaps.** `--window-gap` (8 px) separates two windows of a page, and the windows from the edges of the tab.
 
-**A page that is one window** uses `.window-page`. No tab is such a page. The window of such a page:
-
-- is centred, with 22 px on each side;
-- is `--page-width` wide at most (1180 px);
-- is as high as the tab.
-
 The windows of each tab:
 
 | Tab | Windows | Title strip |
@@ -728,7 +722,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--page-width` | 1180 px | width of the centred pages, `.window-page` and `.centred-page` (section 7.8) |
+| `--page-width` | 1180 px | width of the centred pages, `.centred-page` (section 7.8) |
 | `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 64 / 6 px | the item tiles of `.tile-grid` |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
