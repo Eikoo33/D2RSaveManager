@@ -366,6 +366,8 @@ const messages: Record<Key, string> = {
   'favourites.deleteText': 'La liste {name} est supprimée ; ses objets restent dans leurs sauvegardes.',
   'favourites.delete': 'Supprimer',
   'favourites.remove': 'Retirer de la liste',
+  'favourites.removeLostTitle': 'Retirer cet objet de la liste ?',
+  'favourites.removeLostText': 'Il est introuvable dans les sauvegardes : ce retrait ne peut pas être annulé.',
   'favourites.order': 'Dans l’ordre de leur ajout.',
   'favourites.toBufferHelp':
     'Met les {n} objets trouvés dans le tampon du sous-onglet Déplacer. La liste ne change pas.',

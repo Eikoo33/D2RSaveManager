@@ -2,6 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
 import { api, type BufferedItem, type FavouriteItem, type FavouriteLastSeen, type FavouritesBufferResult, type Status } from '../api'
+import { dialog } from '../dialogs'
 import { favourites } from '../favourites'
 import { entry, GRIP, list, RING, SHAKO, VIEW } from '../favourites.fixture'
 import { moveBuffer } from '../moveBuffer'
@@ -16,6 +17,7 @@ beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
   favourites.lists = VIEW.lists
   refusal.value = null
+  dialog.current = null
   store.navigate = null
 })
 
@@ -132,6 +134,8 @@ describe('FavouriteEntries, items shown', () => {
     expect(button.classes()).toContain('small')
     expect(button.classes()).not.toContain('ghost')
     await button.trigger('click')
+    dialog.current!.resolve('')
+    await flushPromises()
     expect(remove).toHaveBeenCalledWith('Build', 'deadbeef')
   })
 
@@ -272,6 +276,45 @@ describe('FavouriteEntries, actions on the items', () => {
     await flushPromises()
     expect(remove).toHaveBeenCalledWith('Build', '0badc0de')
     expect(entries(w).map((e) => e.get('.name').text())).toEqual(['Venom Grip', 'Bul-Kathos Wedding Band'])
+  })
+
+  it.each([
+    [
+      'en',
+      'Remove this item from the list?',
+      'It is not found in the saves: this cannot be undone.',
+      'Remove from the list',
+    ],
+    [
+      'fr',
+      'Retirer cet objet de la liste ?',
+      'Il est introuvable dans les sauvegardes : ce retrait ne peut pas être annulé.',
+      'Retirer de la liste',
+    ],
+  ])('asks before the removal of an item not found, never for the others (%s)', async (...texts) => {
+    const [language, title, message, okLabel] = texts
+    store.status = { language, itemLanguage: 'en' } as Status
+    const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(VIEW)
+    const w = view()
+    await entries(w)[2].get('button.remove').trigger('click')
+    expect(dialog.current).toMatchObject({ kind: 'confirm', title, message, okLabel, danger: true })
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(remove).not.toHaveBeenCalled()
+    await entries(w)[0].get('button.remove').trigger('click')
+    expect(dialog.current).toBeNull()
+    expect(remove).toHaveBeenCalledExactlyOnceWith('Build', '1a2b3c4d')
+  })
+
+  it('removes the item from the list it was asked for, even when another one is opened meanwhile', async () => {
+    const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(VIEW)
+    const w = view()
+    await entries(w)[2].get('button.remove').trigger('click')
+    favourites.lists = [list('runes')]
+    await flushPromises()
+    dialog.current!.resolve('')
+    await flushPromises()
+    expect(remove).toHaveBeenCalledWith('Build', 'deadbeef')
   })
 
   it('shows the refusal of the removal above the items', async () => {

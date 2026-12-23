@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { FavouriteItem, FavouriteList } from '../api'
+import { confirmDialog } from '../dialogs'
 import { type BufferOutcome, favouritesToBuffer, outcomeParts, removeFromList } from '../favourites'
 import { t, tCount } from '../i18n'
 import { bufferEntryOf } from '../moveBuffer'
@@ -46,8 +47,18 @@ const holds = (e: FavouriteItem, id?: string) => e.copies.some((c) => c.id === i
 const found = computed(() => props.list!.entries.filter((e) => e.copies.length > 0).length)
 const missing = computed(() => props.list!.entries.length - found.value)
 
-function removeEntry(e: FavouriteItem) {
-  void keepRefusal(refusal, () => removeFromList(props.list!.name, e.id))
+/** asks first for an item not found: nothing could put it back in the list */
+async function removeEntry(e: FavouriteItem) {
+  const { name } = props.list!
+  const sure =
+    e.copies.length > 0 ||
+    (await confirmDialog(
+      t('favourites.removeLostTitle'),
+      t('favourites.removeLostText'),
+      t('favourites.remove'),
+      true,
+    ))
+  if (sure) await keepRefusal(refusal, () => removeFromList(name, e.id))
 }
 
 /**
