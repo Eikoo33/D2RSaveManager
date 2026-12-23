@@ -1,20 +1,51 @@
-import { DOMWrapper, enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
-  type BufferedItem,
-  type BufferView,
-  type CharacterExperience,
   type CharacterInfo,
-  type CharacterStats,
-  type FavouriteItem,
   type ItemRecord,
   type MercenaryInfo,
   type MercenaryStats,
   type Status,
 } from '../api'
-import { breakdown, characterStats, statValues } from '../statValues.fixture'
+import {
+  CHARACTER,
+  STATS,
+  EMPTY_SHEET,
+  buffered,
+  resetSheet,
+  layoutPart,
+  overviewLayout,
+  tabLabels,
+  tabButton,
+  currentTab,
+  openTab,
+  tabPanel,
+  STUBS,
+  full,
+  ITEMS,
+  sheet,
+  overview,
+  type W,
+  text,
+  groupTitles,
+  listed,
+  groupButton,
+  tooltipItem,
+  WEARER_STATS,
+  MERC,
+  INFO,
+  MERC_ITEM,
+  WITH_MERC,
+  type Answer,
+  answer,
+  wearer,
+  columns,
+  rows,
+  strength,
+} from '../characterSheet.fixture'
+import { breakdown, statValues } from '../statValues.fixture'
 import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
@@ -23,69 +54,10 @@ import { CLASS_IMAGE } from '../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
 import FolderBadge from './FolderBadge.vue'
 
-const CHARACTER = {
-  id: '/Azula',
-  name: 'Azula',
-  folder: '',
-  archived: false,
-  classId: 1,
-  className: 'Sorceress',
-  level: 80,
-  hardcore: false,
-  dead: false,
-  ladder: false,
-  gameVersion: 2,
-  gameVersionLabel: 'LoD',
-  gameKind: 'expansion',
-  saveVersion: 99,
-  lastModified: 0,
-  gold: 1234,
-  stashGold: 49756,
-  itemCount: 0,
-  files: [],
-  error: null,
-  hasMercenary: false,
-  hasCube: false,
-  homonymFolders: [],
-} as CharacterInfo
-
-/** statistics of the API: only the strength and the dexterity of each weapon set matter here */
-const stats = (...sets: [number, number][]): CharacterStats => ({
-  ...characterStats(),
-  equipped: sets.map(([strength, dexterity]) => statValues({ strength, dexterity })),
-})
-const STATS = stats([100, 50], [120, 60])
-/** sheet without an item returned by the API */
-const EMPTY_SHEET = {
-  items: [],
-  hiddenCells: [],
-  hiddenItems: [],
-  inventoryCarryConflicts: [],
-  stats: STATS,
-  mercenaryStats: null,
-  mercenary: null,
-  experience: null,
-  quests: [],
-  skills: { trees: [], itemSkills: [], bonuses: [[], []] },
-}
-
-/** view of the buffer returned by the API */
-const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
-/** item of the buffer that has this id */
-const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
-
 // the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
 
-beforeEach(() => {
-  store.status = { language: 'en', muleRegex: '' } as Status
-  store.toasts.splice(0)
-  moveBuffer.entries = []
-  vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
-  vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
-  favourites.lists = []
-  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
-})
+beforeEach(resetSheet)
 
 async function detail() {
   const w = mount(CharacterDetail, { props: { character: CHARACTER, folders: [] } })
@@ -165,203 +137,6 @@ describe('row of the gold', () => {
   })
 })
 
-/** layout of a part of the sheet: doll of the character or of the mercenary */
-const layoutPart = (w: VueWrapper, part: 'equipment' | 'mercenary') =>
-  w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === part)!
-/** whole layout of the Overview: dolls, inventory and cube, personal stash */
-const overviewLayout = (w: VueWrapper) =>
-  w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === undefined)!
-
-/** labels of the tabs of the sheet, in order */
-const tabLabels = (w: VueWrapper) => w.findAll('[role="tablist"] [role="tab"]').map((b) => b.text())
-/** tab of the sheet that has this label */
-const tabButton = (w: VueWrapper, label: string) => w.findAll('[role="tab"]').find((b) => b.text() === label)!
-/** label of the tab shown */
-const currentTab = (w: VueWrapper) => w.get('[role="tab"][aria-selected="true"]').text()
-/** shows a tab of the sheet */
-async function openTab(w: VueWrapper, label: string) {
-  await tabButton(w, label).trigger('click')
-  await flushPromises()
-}
-/** panel of the tab shown */
-const tabPanel = (w: VueWrapper) => w.get('[role="tabpanel"]')
-
-/** minimal item: the display components are replaced by stubs */
-const record = (id: string, location: string) =>
-  ({
-    id,
-    location,
-    locationLabel: location,
-    item: { name: id, baseName: id, properties: [], invWidth: 1, invHeight: 1 },
-  }) as unknown as ItemRecord
-
-describe('keyboard navigation in the list of the items', () => {
-  const STUBS = [
-    'ItemTypeIcon',
-    'ItemBadges',
-    'ItemTooltip',
-    'ItemSize',
-    'SetPanel',
-    'UniquePanel',
-    'RunewordPanel',
-    'CharacterLayout',
-  ]
-  let scrolled: Element[]
-
-  beforeEach(() => {
-    localStorage.clear()
-    scrolled = []
-    Element.prototype.scrollIntoView = function (this: Element) {
-      scrolled.push(this)
-    }
-    // belt folded by default: its items are not part of the navigation
-    vi.spyOn(api, 'character').mockResolvedValue({
-      items: [
-        record('casque', 'equipped'),
-        record('potion', 'belt'),
-        record('épée', 'inventory'),
-        record('anneau', 'inventory'),
-      ],
-      hiddenCells: [],
-      hiddenItems: [],
-      inventoryCarryConflicts: [],
-      stats: STATS,
-      mercenaryStats: null,
-    } as never)
-  })
-
-  async function sheet() {
-    const w = mount(CharacterDetail, { props: { character: CHARACTER, folders: [] }, global: { stubs: STUBS } })
-    await flushPromises()
-    await openTab(w, 'Items')
-    return w
-  }
-  const press = async (w: Awaited<ReturnType<typeof sheet>>, key: string, target = w.find('.list')) => {
-    await target.trigger('keydown', { key })
-    await flushPromises()
-  }
-  const selectedName = (w: Awaited<ReturnType<typeof sheet>>) => w.find('.item.sel .item-text > span').text()
-
-  it('↓ selects the first item, then the next one, skipping the folded group', async () => {
-    const w = await sheet()
-    await press(w, 'ArrowDown')
-    expect(selectedName(w)).toBe('casque')
-    expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'casque' })
-    expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('casque')
-    // the block of the favourite lists, there once a list holds the item, comes after the line of the size
-    favourites.lists = [{ name: 'Build', entries: [{ id: 'g', copies: [{ id: 'casque' }] }] }] as never
-    await flushPromises()
-    const size = w.getComponent({ name: 'ItemSize' }).element
-    const lists = w.get('.item-favourite-lists').element
-    expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    await press(w, 'ArrowDown')
-    expect(selectedName(w)).toBe('épée')
-  })
-
-  it('↑ goes back, down to the first item', async () => {
-    const w = await sheet()
-    await press(w, 'ArrowDown')
-    await press(w, 'ArrowDown')
-    await press(w, 'ArrowUp')
-    expect(selectedName(w)).toBe('casque')
-    await press(w, 'ArrowUp')
-    expect(selectedName(w)).toBe('casque')
-  })
-
-  it('↓ stops at the last item', async () => {
-    const w = await sheet()
-    for (let i = 0; i < 5; i++) await press(w, 'ArrowDown')
-    expect(selectedName(w)).toBe('anneau')
-  })
-
-  it('↑ without a selection takes the first item', async () => {
-    const w = await sheet()
-    await press(w, 'ArrowUp')
-    expect(selectedName(w)).toBe('casque')
-  })
-
-  it('prevents the native scrolling and brings the selected row into view', async () => {
-    const w = await sheet()
-    const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
-    w.find('.list').element.dispatchEvent(ev)
-    await flushPromises()
-    expect(ev.defaultPrevented).toBe(true)
-    expect(scrolled).toEqual([w.find('.item.sel').element])
-  })
-
-  it('listens to the arrows on the whole sheet (from the filter too)', async () => {
-    const w = await sheet()
-    await press(w, 'ArrowDown', w.find('input.filter'))
-    expect(selectedName(w)).toBe('casque')
-  })
-
-  it('leaves the arrows to the "Move to…" list', async () => {
-    const w = await sheet()
-    const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
-    w.find('select').element.dispatchEvent(ev)
-    await flushPromises()
-    expect(ev.defaultPrevented).toBe(false)
-    expect(w.find('.item.sel').exists()).toBe(false)
-  })
-
-  it('ignores the other keys and an empty list', async () => {
-    const w = await sheet()
-    await press(w, 'Enter')
-    expect(w.find('.item.sel').exists()).toBe(false)
-    vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
-    const empty = await sheet()
-    await press(empty, 'ArrowDown')
-    expect(empty.find('.item.sel').exists()).toBe(false)
-    expect(scrolled).toEqual([])
-  })
-
-  it('reacts to the arrows in the Items tab only', async () => {
-    const w = await sheet()
-    await openTab(w, 'Overview')
-    await press(w, 'ArrowDown', w.find('[role="tabpanel"]'))
-    expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(false)
-  })
-})
-
-const STUBS = [
-  'ItemTypeIcon',
-  'ItemBadges',
-  'ItemTooltip',
-  'ItemSize',
-  'SetPanel',
-  'UniquePanel',
-  'RunewordPanel',
-  'CharacterLayout',
-  'FreeSpacePanel',
-]
-
-/** item with a name, a base, properties and a category */
-const full = (id: string, location: string, over: Partial<ItemRecord['item']> = {}, locationLabel = location) =>
-  ({
-    id,
-    location,
-    locationLabel,
-    item: {
-      name: id,
-      baseName: id,
-      properties: [],
-      quality: 'normal',
-      runeword: false,
-      categoryLabel: 'Cat',
-      invWidth: 1,
-      invHeight: 1,
-      ...over,
-    },
-  }) as unknown as ItemRecord
-
-const ITEMS = [
-  full('Shako', 'equipped', { baseName: 'Shako', quality: 'unique' }, 'Equipment — Head'),
-  full('potion', 'belt'),
-  full('Épée', 'inventory', { baseName: 'Long Sword', properties: ['+50% Enhanced Damage'] }),
-  full('Anneau', 'inventory', { properties: ['+1 to All Skills'] }),
-  full('Jah', 'cube'),
-]
-
 describe('sheet of the character', () => {
   let scrolled: Element[]
 
@@ -382,27 +157,6 @@ describe('sheet of the character', () => {
       skills: { trees: [], itemSkills: [], bonuses: [[], []] },
     } as never)
   })
-
-  /** sheet opened then the tab `tab` shown (Items by default, the one of the list) */
-  async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}, tab = 'Items') {
-    const w = mount(CharacterDetail, {
-      props: { character, folders: [], ...extra },
-      global: { stubs: STUBS },
-      ...(extra.attach ? { attachTo: extra.attach as HTMLElement } : {}),
-    })
-    await flushPromises()
-    if (tab !== 'Overview') await openTab(w, tab)
-    return w
-  }
-  /** sheet opened on the tab shown by default */
-  const overview = (character: CharacterInfo = CHARACTER) => sheet(character, {}, 'Overview')
-  type W = Awaited<ReturnType<typeof sheet>>
-  /** text shown, its spaces grouped, without the chevron of the group titles */
-  const text = (s: string) => s.replace(/^▾\s*/, '').replace(/\s+/g, ' ')
-  const groupTitles = (w: W) => w.findAll('.list .group-title').map((b) => text(b.text()))
-  const listed = (w: W) => w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())
-  const groupButton = (w: W, label: string) => w.findAll('.list .group-title').find((b) => text(b.text()).startsWith(label))!
-  const tooltipItem = (w: W) => w.findComponent({ name: 'ItemTooltip' })
 
   it('scrolls as a whole when it is taller than the window, the list keeping its own scrolling', async () => {
     const w = await sheet()
@@ -809,43 +563,6 @@ describe('sheet of the character', () => {
         expect(w.findComponent({ name: 'QuestsPanel' }).exists()).toBe(false)
       })
     })
-
-    describe('Overview in three columns, like the Transfer tab', () => {
-      const BOX = full('Horadric Cube', 'inventory', { code: 'box' })
-      /** sheet rendered with its real layout; titles of the panels, column by column */
-      async function columns(character: CharacterInfo, items: ItemRecord[]) {
-        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items } as never)
-        const w = mount(CharacterDetail, {
-          props: { character, folders: [] },
-          global: { stubs: STUBS.filter((s) => s !== 'CharacterLayout') },
-        })
-        await flushPromises()
-        return tabPanel(w)
-          .findAll('.layout-panels > .column')
-          .map((c) => c.findAll('.panel-title').map((t) => text(t.text())))
-      }
-
-      it('doll of the character then the one of the mercenary below, inventory and cube, personal stash', async () => {
-        expect(await columns(WITH_MERC, [...ITEMS, BOX])).toEqual([
-          ['Equipment (1)', 'Mercenary (0)'],
-          ['Inventory (3)', 'Horadric Cube (1)'],
-          ['Personal stash (0)'],
-        ])
-      })
-
-      it('without a mercenary nor a cube, neither the doll of the mercenary nor the cube', async () => {
-        expect(await columns(CHARACTER, ITEMS)).toEqual([['Equipment (1)'], ['Inventory (2)'], ['Personal stash (0)']])
-      })
-
-      it('for a mule, neither doll nor cube: its inventory, then its personal stash', async () => {
-        store.status = { language: 'en', muleRegex: '^Mule' } as Status
-        const mule = { ...WITH_MERC, name: 'MuleA' }
-        expect(await columns(mule, [...ITEMS, BOX, full('Insight', 'mercenary')])).toEqual([
-          ['Inventory (3)'],
-          ['Personal stash (0)'],
-        ])
-      })
-    })
   })
 
   describe('header', () => {
@@ -1054,13 +771,6 @@ describe('sheet of the character', () => {
       expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
     })
 
-    it('describes each row: base when not the name, else category, and the slot of the equipment', async () => {
-      const w = await sheet()
-      const subs = w.findAll('.list .item .item-text .faint').map((s) => text(s.text()))
-      expect(subs).toEqual(['Cat · Head', 'Long Sword', 'Cat', 'Cat'])
-      expect(w.get('.list .item .item-text > span').classes()).toContain('q-unique')
-    })
-
     it('gives the hidden cells to the layout', async () => {
       const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
       vi.spyOn(api, 'character').mockResolvedValue({
@@ -1199,216 +909,7 @@ describe('sheet of the character', () => {
     })
   })
 
-  describe('filter', () => {
-    const filter = async (w: W, text: string) => {
-      await w.get('input.filter').setValue(text)
-    }
-
-    it('searches the name, the base and the properties, without accents nor case, every word', async () => {
-      const w = await sheet()
-      expect(w.get('input.filter').attributes('placeholder')).toBe('Filter items…')
-      await filter(w, 'epee')
-      expect(listed(w)).toEqual(['Épée'])
-      await filter(w, '  LONG  enhanced ')
-      expect(listed(w)).toEqual(['Épée'])
-      await filter(w, 'skills')
-      expect(listed(w)).toEqual(['Anneau'])
-      await filter(w, 'long skills')
-      expect(listed(w)).toEqual([])
-      expect(w.get('.list .empty').text()).toBe('No items')
-    })
-
-    it('unfolds every group during a search', async () => {
-      const w = await sheet()
-      await filter(w, 'potion')
-      expect(groupTitles(w)).toEqual(['Belt (1)'])
-      expect(listed(w)).toEqual(['potion'])
-      await filter(w, ' ')
-      expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
-    })
-  })
-
-  describe('folded groups', () => {
-    it('folds and unfolds a group on a click, and remembers the choice', async () => {
-      const w = await sheet()
-      const inventory = groupButton(w, 'Inventory')
-      expect(inventory.attributes('aria-expanded')).toBe('true')
-      await inventory.trigger('click')
-      expect(groupButton(w, 'Inventory').classes()).toContain('folded')
-      expect(groupButton(w, 'Inventory').attributes('aria-expanded')).toBe('false')
-      expect(listed(w)).toEqual(['Shako', 'Jah'])
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'inventory'])
-      await groupButton(w, 'Belt').trigger('click')
-      expect(listed(w)).toEqual(['Shako', 'potion', 'Jah'])
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['inventory'])
-    })
-
-    it('takes the remembered groups again, ignoring the values that are not names', async () => {
-      localStorage.setItem('d2r.collapsedGroups', JSON.stringify(['inventory', 3]))
-      const w = await sheet()
-      expect(listed(w)).toEqual(['Shako', 'potion', 'Jah'])
-    })
-
-    it('keeps the default when the remembered value cannot be read', async () => {
-      localStorage.setItem('d2r.collapsedGroups', '{')
-      let w = await sheet()
-      expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
-      localStorage.setItem('d2r.collapsedGroups', '"inventory"')
-      w = await sheet()
-      expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
-    })
-
-    it('also folds the equipment of a mule, and remembers its groups apart', async () => {
-      store.status = { language: 'en', muleRegex: '^Mule' } as Status
-      const w = await sheet({ ...CHARACTER, name: 'MuleA' })
-      expect(listed(w)).toEqual(['Épée', 'Anneau', 'Jah'])
-      await groupButton(w, 'Horadric Cube').trigger('click')
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual(['belt', 'equipped', 'cube'])
-      expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
-    })
-
-    it('changes the remembered groups when the character becomes a mule', async () => {
-      const w = await sheet()
-      expect(listed(w)).toContain('Shako')
-      store.status = { language: 'en', muleRegex: '^Azu' } as Status
-      await flushPromises()
-      expect(listed(w)).not.toContain('Shako')
-    })
-  })
-
   describe('Character and Mercenary tabs', () => {
-    const line = (value: number) => ({ kind: 'item' as const, name: 'Shako', pieces: null, itemId: null, value })
-    const SET_I = statValues({ strength: 45 })
-    const SET_II = statValues({ strength: 60 })
-    const STATS: CharacterStats = {
-      unusedStatPoints: 5,
-      unusedSkillPoints: 1,
-      base: statValues(),
-      equipped: [SET_I, SET_II],
-      equippedSources: [breakdown({ strength: [line(45)] }), breakdown({ strength: [line(60)] })],
-      unusableItems: [['Shako'], ['Épée']],
-    }
-    const MERC: MercenaryStats = {
-      level: 72,
-      base: statValues({ strength: 100 }),
-      equipped: statValues({ strength: 130 }),
-      equippedSources: breakdown({ strength: [line(130)] }),
-      defense: { base: 200, withItems: 450, sources: [] },
-      damage: [{ kind: 'cold', min: 5, max: 12, seconds: null, sources: [] }],
-      unusableItems: ['Insight'],
-    }
-    const INFO: MercenaryInfo = {
-      name: 'Hazade',
-      kind: 'Desert Mercenary',
-      act: 2,
-      difficulty: 2,
-      variant: 'Prayer',
-      variantSkill: 'Prayer',
-      variantSkillLevel: 15,
-      variantSkillLevelWithItems: 15,
-      variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, itemId: null, value: 15 }],
-      auras: [],
-      dead: false,
-      level: 72,
-      experience: 150,
-      levelExperience: 100,
-      nextLevelExperience: 200,
-    }
-    const MERC_ITEM = full('Insight', 'mercenary')
-    const WITH_MERC = { ...CHARACTER, hasMercenary: true }
-    type Answer = {
-      mercenaryStats?: MercenaryStats | null
-      mercenary?: MercenaryInfo | null
-      items?: ItemRecord[]
-      experience?: CharacterExperience | null
-    }
-    const answer = (over: Answer = {}) =>
-      vi.spyOn(api, 'character').mockResolvedValue({
-        ...EMPTY_SHEET,
-        items: ITEMS,
-        stats: STATS,
-        mercenaryStats: null,
-        mercenary: null,
-        ...over,
-      } as never)
-    const wearer = (w: W, who: 'character' | 'mercenary') => tabPanel(w).find(`.wearer.${who}`)
-    /** subtitles of the statistics columns of a wearer, column by column */
-    const columns = (w: W, who: 'character' | 'mercenary') =>
-      wearer(w, who)
-        .findAll('.stats-column')
-        .map((c) => c.findAll('.panel-title').map((h) => h.text()))
-    /** rows of the tab of a wearer (those of the `.merc-body` block for the mercenary), each one the list of its
-     * cells: the doll ("doll"), the subtitles of a statistics column, or the panel of the auras ("auras") */
-    const rows = (w: W, who: 'character' | 'mercenary' = 'character') =>
-      [...(who === 'character' ? wearer(w, who) : wearer(w, who).get('.merc-body')).element.children].map((row) =>
-        row.classList.contains('merc-auras-row')
-          ? ['auras']
-          : [...row.querySelectorAll('.wearer-doll, .stats-column')].map((c) =>
-              c.classList.contains('wearer-doll')
-                ? 'doll'
-                : [...c.querySelectorAll('.panel-title')].map((h) => h.textContent).join(' + '),
-            ),
-      )
-    /** part of the statistics under a subtitle: the subtitle and its table */
-    const column = (w: W, who: 'character' | 'mercenary', title: string) =>
-      new DOMWrapper(
-        wearer(w, who)
-          .findAll('.panel-title')
-          .find((h) => h.text() === title)!.element.parentElement!,
-      )
-    /** base strength and strength with items of a column */
-    const strength = (w: W, who: 'character' | 'mercenary', title: string) =>
-      column(w, who, title)
-        .findAll('tbody tr')[0]
-        .findAll('td')
-        .map((c) => c.text())
-
-    it('Character: its doll and its statistics, then below its resistances and the others side by side', async () => {
-      answer()
-      const w = await sheet(CHARACTER, {}, 'Character')
-      expect(tabPanel(w).find('.group-title').exists()).toBe(false)
-      expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
-      const own = wearer(w, 'character')
-      const doll = layoutPart(w, 'equipment')
-      expect(own.get('.wearer-body').element.firstElementChild).toBe(doll.element)
-      expect(doll.props()).toMatchObject({ name: 'Azula', items: ITEMS, weaponSet: 0 })
-      expect(layoutPart(w, 'mercenary')).toBeUndefined()
-      expect(rows(w)).toEqual([
-        ['doll', 'Statistics'],
-        ['Resistances', 'Other'],
-      ])
-      expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
-      expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining55')
-      expect(column(w, 'character', 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
-      expect(column(w, 'character', 'Other').get('.none').text()).toBe('—')
-      doll.vm.$emit('update:weaponSet', 1)
-      await flushPromises()
-      expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
-      expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
-    })
-
-    it('Character: its level and its experience bar at the top, above its doll and its statistics', async () => {
-      answer({ experience: { experience: 150, levelExperience: 100, nextLevelExperience: 300 } })
-      const w = await sheet(CHARACTER, {}, 'Character')
-      const xp = tabPanel(w).get('.character-xp')
-      expect(tabPanel(w).element.firstElementChild).toBe(xp.element)
-      expect(xp.findComponent({ name: 'ExperienceBar' }).props()).toEqual({
-        level: 80,
-        experience: 150,
-        levelExperience: 100,
-        nextLevelExperience: 300,
-      })
-      expect(xp.get('.xp-level').text()).toBe('Level 80')
-      expect(xp.get('.xp-text').text()).toBe('Experience: 150 (25%)')
-    })
-
-    it('Character: neither level nor experience bar without a known experience', async () => {
-      answer()
-      const w = await sheet(CHARACTER, {}, 'Character')
-      expect(tabPanel(w).find('.character-xp').exists()).toBe(false)
-      expect(tabPanel(w).find('[role="progressbar"]').exists()).toBe(false)
-    })
-
     it('Character and Mercenary: each statistics column has the class of its part', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
@@ -1452,79 +953,6 @@ describe('sheet of the character', () => {
       await openTab(w, 'Character')
       expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
-    })
-
-    it('Mercenary: its card, its doll and its statistics, then below its resistances and the others', async () => {
-      answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
-      const w = await sheet(WITH_MERC, {}, 'Mercenary')
-      expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
-      const merc = wearer(w, 'mercenary')
-      const children = [...merc.element.children]
-      const card = merc.findComponent({ name: 'MercenaryCard' })
-      expect(card.props('mercenary')).toEqual(INFO)
-      expect(children.indexOf(card.element)).toBe(0)
-      // the two rows of statistics in a block at the width of the wider one, that the auras do not exceed
-      const body = merc.get('.merc-body')
-      expect(children.indexOf(body.element)).toBe(1)
-      expect(rows(w, 'mercenary')).toEqual([
-        ['doll', 'Statistics'],
-        ['Resistances', 'Other'],
-      ])
-      expect(body.element.lastElementChild!.classList.contains('stats-row')).toBe(true)
-      const doll = layoutPart(w, 'mercenary')
-      expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
-      expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
-      expect(layoutPart(w, 'equipment')).toBeUndefined()
-      expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Other']])
-      expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
-      // its defence and its damage with its main statistics, only there; each panel shows its part
-      const tables = (title: string) =>
-        column(w, 'mercenary', title)
-          .findAll('table')
-          .map((t) => t.classes().join(' '))
-      expect(tables('Statistics')).toEqual(['stats', 'stats combat'])
-      expect(tables('Resistances')).toEqual(['resistances'])
-      expect(tables('Other')).not.toContain('stats combat')
-      const panels = w.findAllComponents({ name: 'StatsPanel' })
-      expect(panels.map((p) => [p.props('only'), p.props('defense'), p.props('damage')])).toEqual([
-        ['main', MERC.defense, MERC.damage],
-        ['resistances', undefined, []],
-        ['others', undefined, []],
-      ])
-      for (const p of panels)
-        expect(p.props()).toMatchObject({
-          base: MERC.base,
-          equipped: MERC.equipped,
-          sources: MERC.equippedSources,
-        })
-      expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
-      expect(tabPanel(w).find('.group-title').exists()).toBe(false)
-    })
-
-    it('Mercenary: the auras of its items under the row of its doll; an item clicked there is chosen', async () => {
-      const auras = [
-        {
-          skill: 'Meditation',
-          name: 'Meditation',
-          element: null,
-          level: 17,
-          sources: [{ kind: 'item' as const, name: 'Insight', pieces: null, itemId: 'Insight', value: 17 }],
-        },
-      ]
-      answer({ mercenaryStats: MERC, mercenary: { ...INFO, auras }, items: [...ITEMS, MERC_ITEM] })
-      const w = await sheet(WITH_MERC, {}, 'Mercenary')
-      const merc = wearer(w, 'mercenary')
-      const panel = merc.findComponent({ name: 'MercenaryAuras' })
-      expect(panel.props('auras')).toEqual(auras)
-      // under the two rows of statistics, in the block at their width: not wider than them
-      expect(rows(w, 'mercenary')).toEqual([['doll', 'Statistics'], ['Resistances', 'Other'], ['auras']])
-      expect(merc.get('.stats-row').element.nextElementSibling).toBe(panel.element)
-      expect(panel.element.parentElement).toBe(merc.get('.merc-body').element)
-      expect(panel.get('.panel-title').text()).toBe('Auras')
-      await panel.get('button.link').trigger('click')
-      expect(currentTab(w)).toBe('Mercenary')
-      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
-      expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
     })
 
     describe('aura of the mercenary detailed on the right', () => {
@@ -1680,10 +1108,10 @@ describe('sheet of the character', () => {
       answer({ mercenaryStats: MERC })
       const w = await sheet(CHARACTER, {}, 'Character')
       const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
-      expect(sources()).toEqual(Array(3).fill(STATS.equippedSources[0]))
+      expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[0]))
       layoutPart(w, 'equipment').vm.$emit('update:weaponSet', 1)
       await flushPromises()
-      expect(sources()).toEqual(Array(3).fill(STATS.equippedSources[1]))
+      expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[1]))
       await openTab(w, 'Mercenary')
       expect(sources()).toEqual(Array(3).fill(MERC.equippedSources))
     })
@@ -1691,10 +1119,10 @@ describe('sheet of the character', () => {
     it('gives the dolls of each tab the unusable items of the character and of the mercenary', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
       const w = await sheet(WITH_MERC, {}, 'Overview')
-      expect(overviewLayout(w).props('unusable')).toEqual(STATS.unusableItems)
+      expect(overviewLayout(w).props('unusable')).toEqual(WEARER_STATS.unusableItems)
       expect(overviewLayout(w).props('mercenaryUnusable')).toEqual(['Insight'])
       await openTab(w, 'Character')
-      expect(layoutPart(w, 'equipment').props('unusable')).toEqual(STATS.unusableItems)
+      expect(layoutPart(w, 'equipment').props('unusable')).toEqual(WEARER_STATS.unusableItems)
       await openTab(w, 'Mercenary')
       expect(layoutPart(w, 'mercenary').props('mercenaryUnusable')).toEqual(['Insight'])
     })
@@ -1750,31 +1178,6 @@ describe('sheet of the character', () => {
       const w = await sheet(CHARACTER, {}, 'Character')
       expect(tabPanel(w).text()).toBe('Loading…')
       expect(w.find('.wearer').exists()).toBe(false)
-    })
-  })
-
-  describe('free space of a mule', () => {
-    it('is shown for a mule only', async () => {
-      const w = await overview()
-      expect(w.findComponent({ name: 'FreeSpacePanel' }).exists()).toBe(false)
-    })
-
-    it('in the Overview, above the grids that it highlights at the hovered spots', async () => {
-      store.status = { language: 'en', muleRegex: '^Mule' } as Status
-      const w = await overview({ ...CHARACTER, name: 'MuleA' })
-      const panel = w.findComponent({ name: 'FreeSpacePanel' })
-      expect(panel.element.parentElement).toBe(tabPanel(w).element)
-      expect(panel.element.nextElementSibling).toBe(overviewLayout(w).element)
-      expect(panel.props('items')).toEqual(ITEMS)
-      const spots = [{ location: 'stash', x: 1, y: 2, width: 2, height: 3 }]
-      panel.vm.$emit('highlight', spots)
-      await flushPromises()
-      expect(overviewLayout(w).props('highlight')).toEqual(spots)
-      expect(w.findAllComponents({ name: 'CharacterLayout' })).toHaveLength(1)
-      for (const label of ['Character', 'Items']) {
-        await openTab(w, label)
-        expect(w.findComponent({ name: 'FreeSpacePanel' }).exists(), label).toBe(false)
-      }
     })
   })
 
@@ -1850,380 +1253,6 @@ describe('sheet of the character', () => {
       await w.setProps({ character: { ...CHARACTER, id: '/Autre', name: 'Autre' } })
       await flushPromises()
       expect(listed(w)).not.toContain('potion')
-    })
-  })
-})
-
-describe('choice of the items to move, on the character sheet', () => {
-  /** item of the API, of its owner */
-  const owned = (id: string, name: string, location: string, ownerId = '/Azula') =>
-    ({ ...full(name, location), id, ownerId }) as ItemRecord
-  const AZULA_ITEMS = [
-    owned('/Azula#1', 'Shako', 'equipped'),
-    owned('/Azula#2', 'Insight', 'mercenary'),
-    owned('/Azula#3', 'potion', 'belt'),
-    owned('/Azula#4', 'Épée', 'inventory'),
-    owned('/Azula#5', 'Anneau', 'stash'),
-    owned('/Azula#6', 'Jah', 'cube'),
-  ]
-  const OTHER = { ...CHARACTER, id: '/Bob', name: 'Bob' }
-  const BOB_ITEMS = [owned('/Bob#1', 'Lance', 'inventory', '/Bob')]
-
-  beforeEach(() => {
-    // every group unfolded, the belt included
-    localStorage.setItem('d2r.collapsedGroups', '[]')
-    vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
-      ({ ...EMPTY_SHEET, items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS }) as never,
-    )
-  })
-  afterEach(() => {
-    clearPicks()
-    localStorage.clear()
-  })
-
-  /** sheet opened on the Items tab, the one of the list */
-  async function sheet(character: CharacterInfo = CHARACTER) {
-    const w = mount(CharacterDetail, { props: { character, folders: [] }, global: { stubs: STUBS } })
-    await flushPromises()
-    await openTab(w, 'Items')
-    return w
-  }
-  type W = Awaited<ReturnType<typeof sheet>>
-  /** row of the list that shows the item with this name */
-  const row = (w: W, name: string) => w.findAll('.list .row').find((r) => r.find('.item-text').text().startsWith(name))
-  const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
-  const bar = (w: W) => w.find('.move-selection')
-
-  it('no longer offers the buffer in the selection bar', async () => {
-    const w = await sheet()
-    expect(box(w, 'Épée')?.exists()).toBe(true)
-    await box(w, 'Épée')!.trigger('click')
-    expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
-  })
-
-  it('puts the selection bar at the top of the left column, above the tab, only once, in each tab', async () => {
-    const w = await sheet()
-    await box(w, 'Épée')!.trigger('click')
-    for (const label of ['Overview', 'Character', 'Items']) {
-      await openTab(w, label)
-      expect(w.findAll('.move-selection'), label).toHaveLength(1)
-      expect(w.get('.tabs-column').element.firstElementChild, label).toBe(bar(w).element)
-      expect(bar(w).element.nextElementSibling, label).toBe(tabPanel(w).element)
-    }
-  })
-
-  it('offers a checkbox for each item that can be moved, not for the belt', async () => {
-    const w = await sheet()
-    for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
-      expect(box(w, name)?.exists(), name).toBe(true)
-      expect(box(w, name)!.attributes('aria-label')).toBe('Select for moving')
-    }
-    expect(row(w, 'potion')?.exists()).toBe(true)
-    expect(box(w, 'potion')!.exists()).toBe(false)
-  })
-
-  it('picks and marks the item when its box is ticked, without changing the item shown', async () => {
-    const w = await sheet()
-    expect(bar(w).exists()).toBe(false)
-    expect(box(w, 'Épée')?.exists()).toBe(true)
-
-    await box(w, 'Épée')!.trigger('click')
-
-    expect(bar(w).exists()).toBe(true)
-    expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
-    expect((box(w, 'Jah')!.element as HTMLInputElement).checked).toBe(false)
-    expect(w.find('.item.sel').exists()).toBe(false)
-  })
-
-  it('removes the item from the selection when its box is unticked', async () => {
-    const w = await sheet()
-    expect(box(w, 'Épée')?.exists()).toBe(true)
-    await box(w, 'Épée')!.trigger('click')
-    await box(w, 'Jah')!.trigger('click')
-    expect(bar(w).find('.count').text()).toBe('2 items selected')
-
-    await box(w, 'Épée')!.trigger('click')
-
-    expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
-  })
-
-  it('"Unselect all" unticks every box', async () => {
-    const w = await sheet()
-    expect(box(w, 'Épée')?.exists()).toBe(true)
-    await box(w, 'Épée')!.trigger('click')
-    await box(w, 'Shako')!.trigger('click')
-
-    await bar(w).get('button').trigger('click')
-
-    expect(bar(w).exists()).toBe(false)
-    expect(w.findAll('.list input[type="checkbox"]').some((b) => (b.element as HTMLInputElement).checked)).toBe(false)
-  })
-
-  describe('checkboxes shown on hover', () => {
-    const list = (w: W) => w.get('.list')
-
-    it('keeps each box in place and reachable with the keyboard, with the classes of the hover', async () => {
-      const w = await sheet()
-      expect(box(w, 'Épée')?.exists()).toBe(true)
-      expect(row(w, 'Épée')!.classes()).toContain('hover-check-host')
-      expect(box(w, 'Épée')!.classes()).toContain('hover-check')
-      expect(box(w, 'Épée')!.attributes('tabindex')).toBeUndefined()
-      expect((box(w, 'Épée')!.element as HTMLInputElement).disabled).toBe(false)
-    })
-
-    it('shows every box as soon as an item of the list is ticked, no longer when none is', async () => {
-      const w = await sheet()
-      expect(list(w).classes()).not.toContain('checking')
-
-      await box(w, 'Épée')!.trigger('click')
-      expect(list(w).classes()).toContain('checking')
-
-      await box(w, 'Épée')!.trigger('click')
-      expect(list(w).classes()).not.toContain('checking')
-    })
-
-    it('does not show the boxes for an item ticked on the sheet of another character', async () => {
-      togglePick(BOB_ITEMS[0])
-      const w = await sheet()
-      expect(list(w).classes()).not.toContain('checking')
-    })
-
-    it('Ctrl+click on the row ticks then unticks the item, without changing the item shown', async () => {
-      const w = await sheet()
-      await row(w, 'Épée')!.get('button.item').trigger('click', { ctrlKey: true })
-
-      expect(bar(w).find('.count').text()).toBe('1 item selected')
-      expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
-      expect(w.find('.item.sel').exists()).toBe(false)
-
-      await row(w, 'Épée')!.get('button.item').trigger('click', { ctrlKey: true })
-      expect(bar(w).exists()).toBe(false)
-      expect(w.find('.item.sel').exists()).toBe(false)
-    })
-
-    it('Ctrl+click on an item that cannot be moved shows it, without picking it', async () => {
-      const w = await sheet()
-      await row(w, 'potion')!.get('button.item').trigger('click', { ctrlKey: true })
-      expect(bar(w).exists()).toBe(false)
-      expect(w.get('.list .item.sel').text()).toContain('potion')
-    })
-
-    it('a simple click on the row shows the item, without picking it', async () => {
-      const w = await sheet()
-      await row(w, 'Épée')!.get('button.item').trigger('click')
-      expect(bar(w).exists()).toBe(false)
-      expect(w.get('.list .item.sel').text()).toContain('Épée')
-    })
-  })
-
-  it('keeps the selection when going to another character, and completes it there', async () => {
-    const w = await sheet()
-    expect(box(w, 'Épée')?.exists()).toBe(true)
-    await box(w, 'Épée')!.trigger('click')
-
-    await w.setProps({ character: OTHER })
-    await flushPromises()
-    expect(bar(w).find('.count').text()).toBe('1 item selected')
-    await openTab(w, 'Items')
-    await box(w, 'Lance')!.trigger('click')
-    expect(bar(w).find('.count').text()).toBe('2 items selected')
-
-    await w.setProps({ character: { ...CHARACTER } })
-    await flushPromises()
-    await openTab(w, 'Items')
-    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
-    expect(bar(w).find('.count').text()).toBe('2 items selected')
-  })
-
-  it('keeps the selection after a new reading where the picked items are still there', async () => {
-    const w = await sheet()
-    expect(box(w, 'Épée')?.exists()).toBe(true)
-    await box(w, 'Épée')!.trigger('click')
-
-    await w.setProps({ character: { ...CHARACTER } })
-    await flushPromises()
-
-    expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
-  })
-
-  it('keeps the selection after a new reading where the potion picked (Transfer tab) is still there', async () => {
-    const potion = owned('/Azula#7', 'Super Healing Potion', 'inventory')
-    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: AZULA_ITEMS, hiddenItems: [potion] } as never)
-    togglePick(potion)
-
-    const w = await sheet()
-
-    expect(bar(w).find('.count').text()).toBe('1 item selected')
-  })
-
-  it('empties the selection after a new reading where a picked item is gone', async () => {
-    const w = await sheet()
-    expect(box(w, 'Épée')?.exists()).toBe(true)
-    await box(w, 'Épée')!.trigger('click')
-    await box(w, 'Jah')!.trigger('click')
-
-    vi.mocked(api.character).mockResolvedValue({
-      items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
-      hiddenCells: [],
-      hiddenItems: [],
-      inventoryCarryConflicts: [],
-      stats: STATS,
-      mercenaryStats: null,
-    } as never)
-    await w.setProps({ character: { ...CHARACTER } })
-    await flushPromises()
-
-    expect(bar(w).exists()).toBe(false)
-    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
-  })
-
-  it('marks with an orange "⧉", after its name, the item with a duplicated game identifier, and only it', async () => {
-    const items = AZULA_ITEMS.map((r) => ({ ...r, duplicateId: r.id === '/Azula#4' }))
-    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
-    const w = await sheet()
-    expect(row(w, 'Épée')!.find('.item-text .duplicate-mark').exists()).toBe(true)
-    expect(w.findAll('.list .duplicate-mark')).toHaveLength(1)
-  })
-
-  it('does not offer the buffer to a compact item (rune, gem…), but keeps its checkbox', async () => {
-    const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
-    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
-    const w = await sheet()
-    expect(row(w, 'Jah')!.find('button.buffer-toggle').exists()).toBe(false)
-    expect(row(w, 'Jah')!.find('input[type="checkbox"]').exists()).toBe(true)
-    expect(row(w, 'Épée')!.find('button.buffer-toggle').exists()).toBe(true)
-  })
-
-  describe('buffer, from the row of each item', () => {
-    const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
-    const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')
-
-    it('offers a button for each item that the buffer accepts, not for the belt', async () => {
-      const w = await sheet()
-      for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
-        expect(toggle(w, name)?.exists(), name).toBe(true)
-        expect(toggle(w, name)!.attributes('title'), name).toBe('Put in the buffer')
-      }
-      expect(row(w, 'potion')?.exists()).toBe(true)
-      expect(toggle(w, 'potion')!.exists()).toBe(false)
-    })
-
-    it('puts the item in the buffer, confirms it and marks it next to its name, the item shown unchanged', async () => {
-      const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
-      const w = await sheet()
-      expect(mark(w, 'Épée')?.exists()).toBe(false)
-
-      await toggle(w, 'Épée')!.trigger('click')
-      await flushPromises()
-
-      expect(add).toHaveBeenCalledWith('/Azula#4')
-      expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Épée put in the buffer']])
-      expect(mark(w, 'Épée')!.attributes('title')).toBe('In the buffer')
-      expect(toggle(w, 'Épée')!.attributes('title')).toBe('Remove from the buffer')
-      expect(mark(w, 'Jah')!.exists()).toBe(false)
-      expect(w.find('.item.sel').exists()).toBe(false)
-    })
-
-    it('removes from the buffer, by its reference, the item that is in it', async () => {
-      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
-      const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
-      const w = await sheet()
-      await toggle(w, 'Jah')!.trigger('click')
-      await flushPromises()
-      expect(remove).toHaveBeenCalledWith('ref|/Azula#6')
-      expect(mark(w, 'Jah')!.exists()).toBe(false)
-    })
-
-    it('reads the buffer when the sheet opens, and again when the saves change', async () => {
-      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
-      const w = await sheet()
-      expect(api.buffer).toHaveBeenCalledOnce()
-      expect(mark(w, 'Jah')!.exists()).toBe(true)
-      expect(mark(w, 'Épée')!.exists()).toBe(false)
-
-      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
-      store.revision++
-      await flushPromises()
-      expect(mark(w, 'Jah')!.exists()).toBe(false)
-      expect(mark(w, 'Épée')!.exists()).toBe(true)
-      w.unmount()
-    })
-  })
-
-  describe('favourites, from the row of each item', () => {
-    /** item of a list, held by these items of the sheet */
-    const entry = (id: string, ...copies: string[]) =>
-      ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
-    const LISTS = {
-      lists: [
-        { name: 'Build', entries: [entry('0000aaaa', '/Azula#4')] },
-        { name: 'Runes', entries: [] },
-      ],
-    }
-    const buttons = (w: W, name: string) => row(w, name)!.find('.favourite-buttons')
-
-    beforeEach(() => {
-      vi.mocked(api.favourites).mockResolvedValue(LISTS)
-      Element.prototype.scrollIntoView = () => {}
-    })
-
-    it('shows a star at the end of each row, after the buffer: a golden ★ when the item is in a list', async () => {
-      const w = await sheet()
-      // a single reading, although the sheet and its selection bar both follow them
-      expect(api.favourites).toHaveBeenCalledOnce()
-      const last = row(w, 'Épée')!.element.lastElementChild!
-      expect(last.classList.contains('favourite-buttons')).toBe(true)
-      expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
-      expect(buttons(w, 'Épée').find('.star').attributes('title')).toBe('In: Build')
-      expect(buttons(w, 'Jah').find('.star').attributes('title')).toBe('Add to a favourite list')
-    })
-
-    it('marks with a golden ★, after the mark of the buffer, the name of an item of a list, and only it', async () => {
-      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
-      const w = await sheet()
-      const mark = row(w, 'Épée')!.get('.item-text .favourite-mark')
-      expect(mark.attributes('title')).toBe('In: Build')
-      expect(mark.element.previousElementSibling!.classList.contains('buffer-mark')).toBe(true)
-      expect(row(w, 'Jah')!.find('.favourite-mark').exists()).toBe(false)
-    })
-
-    it('disables it on a compact item', async () => {
-      const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
-      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
-      const w = await sheet()
-      expect(buttons(w, 'Jah').find('.star').attributes('disabled')).toBeDefined()
-      expect(buttons(w, 'Épée').find('.star').attributes('disabled')).toBeUndefined()
-    })
-
-    it('opens the menu of the lists, without selecting the item', async () => {
-      const w = await sheet()
-      await buttons(w, 'Épée').find('.star').trigger('click')
-      expect(buttons(w, 'Épée').find('[role="menu"]').exists()).toBe(true)
-      expect(w.find('.item.sel').exists()).toBe(false)
-    })
-
-    it('removes the item from the unticked list, by the game identifier of the list', async () => {
-      const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(LISTS)
-      const w = await sheet()
-      await buttons(w, 'Épée').find('.star').trigger('click')
-      await buttons(w, 'Épée').findAll('.menu input[type="checkbox"]')[0].setValue(false)
-      await flushPromises()
-      expect(remove).toHaveBeenCalledWith('Build', '0000aaaa')
-    })
-
-    it('creates a list and adds the item to it', async () => {
-      const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
-      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
-      const w = await sheet()
-      await buttons(w, 'Jah').find('.star').trigger('click')
-      await buttons(w, 'Jah').find('.create-form input').setValue('Neuve')
-      await buttons(w, 'Jah').find('.create-form').trigger('submit')
-      await flushPromises()
-      expect(create).toHaveBeenCalledWith('Neuve')
-      expect(add).toHaveBeenCalledWith('Neuve', '/Azula#6')
     })
   })
 })

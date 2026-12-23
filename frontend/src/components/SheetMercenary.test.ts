@@ -1,0 +1,100 @@
+import { enableAutoUnmount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  resetSheet,
+  layoutPart,
+  currentTab,
+  tabPanel,
+  ITEMS,
+  sheet,
+  tooltipItem,
+  MERC,
+  INFO,
+  MERC_ITEM,
+  WITH_MERC,
+  answer,
+  wearer,
+  columns,
+  rows,
+  column,
+  strength,
+} from '../characterSheet.fixture'
+
+// the views that follow the favourites close after each test: the next one reads them again when it opens
+enableAutoUnmount(afterEach)
+beforeEach(resetSheet)
+
+describe('Mercenary tab', () => {
+  it('Mercenary: its card, its doll and its statistics, then below its resistances and the others', async () => {
+    answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
+    const merc = wearer(w, 'mercenary')
+    const children = [...merc.element.children]
+    const card = merc.findComponent({ name: 'MercenaryCard' })
+    expect(card.props('mercenary')).toEqual(INFO)
+    expect(children.indexOf(card.element)).toBe(0)
+    // the two rows of statistics in a block at the width of the wider one, that the auras do not exceed
+    const body = merc.get('.merc-body')
+    expect(children.indexOf(body.element)).toBe(1)
+    expect(rows(w, 'mercenary')).toEqual([
+      ['doll', 'Statistics'],
+      ['Resistances', 'Other'],
+    ])
+    expect(body.element.lastElementChild!.classList.contains('stats-row')).toBe(true)
+    const doll = layoutPart(w, 'mercenary')
+    expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
+    expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
+    expect(layoutPart(w, 'equipment')).toBeUndefined()
+    expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Other']])
+    expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
+    // its defence and its damage with its main statistics, only there; each panel shows its part
+    const tables = (title: string) =>
+      column(w, 'mercenary', title)
+        .findAll('table')
+        .map((t) => t.classes().join(' '))
+    expect(tables('Statistics')).toEqual(['stats', 'stats combat'])
+    expect(tables('Resistances')).toEqual(['resistances'])
+    expect(tables('Other')).not.toContain('stats combat')
+    const panels = w.findAllComponents({ name: 'StatsPanel' })
+    expect(panels.map((p) => [p.props('only'), p.props('defense'), p.props('damage')])).toEqual([
+      ['main', MERC.defense, MERC.damage],
+      ['resistances', undefined, []],
+      ['others', undefined, []],
+    ])
+    for (const p of panels)
+      expect(p.props()).toMatchObject({
+        base: MERC.base,
+        equipped: MERC.equipped,
+        sources: MERC.equippedSources,
+      })
+    expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
+    expect(tabPanel(w).find('.group-title').exists()).toBe(false)
+  })
+
+  it('Mercenary: the auras of its items under the row of its doll; an item clicked there is chosen', async () => {
+    const auras = [
+      {
+        skill: 'Meditation',
+        name: 'Meditation',
+        element: null,
+        level: 17,
+        sources: [{ kind: 'item' as const, name: 'Insight', pieces: null, itemId: 'Insight', value: 17 }],
+      },
+    ]
+    answer({ mercenaryStats: MERC, mercenary: { ...INFO, auras }, items: [...ITEMS, MERC_ITEM] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    const merc = wearer(w, 'mercenary')
+    const panel = merc.findComponent({ name: 'MercenaryAuras' })
+    expect(panel.props('auras')).toEqual(auras)
+    // under the two rows of statistics, in the block at their width: not wider than them
+    expect(rows(w, 'mercenary')).toEqual([['doll', 'Statistics'], ['Resistances', 'Other'], ['auras']])
+    expect(merc.get('.stats-row').element.nextElementSibling).toBe(panel.element)
+    expect(panel.element.parentElement).toBe(merc.get('.merc-body').element)
+    expect(panel.get('.panel-title').text()).toBe('Auras')
+    await panel.get('button.link').trigger('click')
+    expect(currentTab(w)).toBe('Mercenary')
+    expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
+    expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
+  })
+})
