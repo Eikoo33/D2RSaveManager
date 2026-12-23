@@ -1558,13 +1558,28 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
    - the quivers;
    - the slots and item types of the mercenary, and the class items it refuses.
 
-When no slot is both free and accepted, the item is refused:
+When no slot is both free and accepted, the item is refused. The refusal depends on the case:
 
-| Slots | Refusal |
+| Case | Refusal |
 |---|---|
-| a rule refuses the item on at least one slot that takes its type: the other hand, two weapons, a quiver, a class item of the mercenary | the refusal of that rule. When several slots are refused by a rule, the first one counts |
+| a rule refuses the item on at least one slot that takes its type | the refusal of that rule |
 | every slot that takes its type is taken, and no rule refuses the item | the slot is taken |
-| no slot takes the item: an item that goes on no slot, a mercenary that uses none of this type, no mercenary | the refusal every slot gives |
+| no slot takes the item | the refusal every slot gives |
+
+The first case concerns these rules:
+
+- the other hand;
+- two weapons;
+- a quiver;
+- a class item of the mercenary.
+
+When rules refuse the item on several slots, the refusal of the first of these slots counts.
+
+No slot takes the item in these situations:
+
+- the item goes on no slot;
+- the mercenary uses none of this type;
+- the character has no mercenary.
 
 ### Hands
 

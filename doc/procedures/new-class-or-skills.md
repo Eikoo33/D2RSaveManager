@@ -418,11 +418,22 @@ The functions below are the `descfunc` values of `itemstatcost.txt` (see [Codes 
   - `required_class_id("<type>")` gives the new id.
 - The description gets `requiredClass` automatically (`describe/described_item.rs`, `describe_item`).
 
-**Hand rules.** `check_hands`, `in_both_hands` and `takes_a_grimoire` (`equipment.rs`) name three classes. `held_with_a_grimoire` calls `takes_a_grimoire` and checks that the other item is a grimoire. The three classes are:
+**Hand rules.** Four functions of `equipment.rs` hold them:
+
+| Function | What it checks |
+|---|---|
+| `check_hands` | whether a class can hold two items, one in each hand |
+| `in_both_hands` | whether a weapon takes both hands of a class |
+| `takes_a_grimoire` | whether a class can hold a two-handed weapon with a grimoire |
+| `held_with_a_grimoire` | the same as `takes_a_grimoire`, and that the other item is a grimoire |
+
+The first three functions name three classes:
 
 - the barbarian: two weapons, `1or2handed` swords in one hand;
 - the assassin: two claws;
-- the Warlock: a two-handed weapon with a grimoire, except a bow or a crossbow. This rule has its own refusal, `EquipRefusal::OnlyAGrimoire`.
+- the Warlock: a two-handed weapon with a grimoire, except a bow or a crossbow.
+
+The rule of the Warlock has its own refusal, `EquipRefusal::OnlyAGrimoire`.
 
 Try the new class in the game. If it has such a rule, add:
 
