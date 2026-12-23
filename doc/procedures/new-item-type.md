@@ -234,7 +234,8 @@ flowchart TD
 | [`frontend/src/itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts) | `CATEGORY_PATHS`: one SVG pictogram per category. `CODE_PATHS`: per code, the three charm sizes | C: a pictogram for the new category. A: optional per-code pictogram |
 | [`frontend/src/itemIcons.ts`](../../frontend/src/itemIcons.ts) + `assets/` | real images by code (folders below) | A, C: a new image. A new type with several pictures (`VarInvGfx` of `itemtypes.txt`): `VARIANTS` |
 | [`frontend/src/components/ItemTypeIcon.vue`](../../frontend/src/components/ItemTypeIcon.vue) | the icon of an item; falls back to `misc` without a category | never |
-| [`frontend/src/components/ItemsView.vue`](../../frontend/src/components/ItemsView.vue) | category chips from `result.categories` (labels come from the backend). `SUB_TYPE_CATEGORIES = new Set(['char'])` enables the base-type chips; their icon takes the selected category | C, if the new category should have sub-type chips |
+| [`frontend/src/components/ItemFilters.vue`](../../frontend/src/components/ItemFilters.vue) | category chips from the prop `facets.categories` and the reference values (labels come from the backend). The base-type chips show for one category only; their icon takes the selected category | never |
+| [`frontend/src/itemFilters.ts`](../../frontend/src/itemFilters.ts) | `SUB_TYPE_CATEGORY = 'char'`: the one category that has base-type chips. `useReferenceValues` reads every value of the filters, and the base types of this category | C, if the new category should have sub-type chips |
 | [`frontend/src/charmTones.ts`](../../frontend/src/charmTones.ts) | the tone of a charm: `category !== 'char'` → no tone | only if a new charm-like category should be toned |
 | [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) (backend) | `STAT_CODES` (`cm1`, `cm2`, `cm3`, `jew`, `cjw`, `rin`, `amu`): the bases whose statistics are shown as icons. `SKILL_TAB_CODE` (`cm3`): the base whose skill tab is shown as an icon | only if the new type should get status icons (by code) |
 | [`frontend/src/components/StashDetail.vue`](../../frontend/src/components/StashDetail.vue) | `MATERIALS` groups the stacks of the materials tab by code into keys, organs, essences, shards, statues, `other` otherwise | a new material code (see [new-item-location.md](new-item-location.md) for a new tab) |
@@ -303,7 +304,7 @@ The type group of a unique in the collection, for a weapon or armour type:
 | Contract | a category value outside the `Category` enum of `openapi.yaml` | nothing at run time. `contract_golden.rs` fails if a golden response holds it |
 | Front icon | category without an entry in `CATEGORY_PATHS` | the `misc` scroll pictogram (`CATEGORY_PATHS[category] ?? CATEGORY_PATHS.misc`, [`itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts)). Tested by "prend le parchemin des objets divers pour une catégorie inconnue" in `itemTypeIcons.test.ts` |
 | Front icon | code without image | `itemImage` returns `undefined` ([`itemIcons.ts`](../../frontend/src/itemIcons.ts)), then the code pictogram, then the category pictogram |
-| Front Type facet | new category | a chip with the backend label and count, no sub-type chips (`SUB_TYPE_CATEGORIES`) |
+| Front Type facet | new category | a chip with the backend label and count, no sub-type chips (`SUB_TYPE_CATEGORY`) |
 | Favourites | stored `category` of an old snapshot | any string is accepted. The icon falls back to `misc` if unknown. The snapshot is refreshed after the next scan that finds the item |
 
 ## Procedure
@@ -486,9 +487,11 @@ Only when a response changes: case C, or a reference item changes category, size
 ### 8. Front end: filters and badges
 
 1. **Sub-type chips** (case C, when users must tell the bases of the category apart, like charm sizes):
-   - add the code to `SUB_TYPE_CATEGORIES` in [`ItemsView.vue`](../../frontend/src/components/ItemsView.vue). The chip icons take the selected category;
+   - [`itemFilters.ts`](../../frontend/src/itemFilters.ts) knows one category with sub-types: `SUB_TYPE_CATEGORY`. Turn it into a list of category codes;
+   - in the same file, `useReferenceValues` reads the base types with one search inside this category. It needs one search per category, and must keep the base types of each one apart;
+   - in [`ItemFilters.vue`](../../frontend/src/components/ItemFilters.vue), `values` compares the chosen category with `SUB_TYPE_CATEGORY`. It must accept the new one, and take the base types of the chosen category. The chip icons take the selected category;
    - the backend already returns `codes` for any category asked;
-   - tests in `components/ItemsView.test.ts`, around the `.sub-types` tests: the chips appear for the category, not for another, and the click sets `code`.
+   - tests in `components/ItemFilters.test.ts` (values at 0, sizes of the charms) and `components/ItemsView.test.ts`, around the `.sub-types` tests: the chips appear for the category, not for another, and the click sets `code`.
 2. **Status icons**: the backend chooses them by code, with `STAT_CODES` of [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) and its tests. Nothing to do on the front end, unless a new statistic needs a drawing (`STAT_BADGES` of `itemBadges.ts`).
 3. **Charm tone**: [`charmTones.ts`](../../frontend/src/charmTones.ts), only if the new category is a kind of charm.
 4. **Materials tab** grouping: `MATERIALS` of `StashDetail.vue`, with its i18n labels. `locales/en.ts` defines the key, every `locales/<code>.ts` gets it, `i18n.test.ts` checks parity.
@@ -518,7 +521,7 @@ Only when a response changes: case C, or a reference item changes category, size
 | [`data-model.md`](../technical/data-model.md) | the comment listing the `category` values |
 | `openapi.yaml` (×2) | `Category` enum (step 6) |
 | [`api.md`](../technical/api.md) | only if the meaning of `category` / `code` of `/items` changes |
-| [`frontend.md`](../technical/frontend.md) | Items tab (`SUB_TYPE_CATEGORIES`), icons |
+| [`frontend.md`](../technical/frontend.md) | Items tab (`SUB_TYPE_CATEGORY`), icons |
 | [`ui-design.md`](../technical/ui-design.md) | a new pictogram, sub-type chips, item images |
 | [`architecture.md`](../technical/architecture.md) | only if a module is added (a new flag or family module) |
 | [`user-guide.md`](../functional/user-guide.md) | the Items tab facets if a category or sub-filter is visible. Screenshots retaken and PDF regenerated (`npm run user-guide:pdf`) when a screen changes |
@@ -568,7 +571,7 @@ Only when a response changes: case C, or a reference item changes category, size
 - [ ] Case C: `Category` variant, `PRIORITY` (length and place), `code()`, `label()`, `category.*` in `en.json` and `fr.json`; every wildcard `match` on `Category` reviewed
 - [ ] Case E: handled as a format change ([new-save-format.md](new-save-format.md))
 - [ ] `openapi.yaml` ×2 identical (`cmp`), golden files regenerated and reviewed
-- [ ] Front: `CATEGORY_PATHS`, images and `index.json`, `VARIANTS`, `SUB_TYPE_CATEGORIES`, the `'char'` test of `charmTones.ts`, badges
+- [ ] Front: `CATEGORY_PATHS`, images and `index.json`, `VARIANTS`, `SUB_TYPE_CATEGORY`, the `'char'` test of `charmTones.ts`, badges
 - [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game
 - [ ] Documents updated (table above), user guide and its PDF if a screen changed

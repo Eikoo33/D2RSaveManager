@@ -645,7 +645,7 @@ The sheet is then read-only. This is decided once, at set-up (`readOnly`).
 | selecting an item: list, dolls, grids (Ctrl+click only selects it) | the selection checkbox, and its empty `.pick` cell |
 | the item cards, with their band (the owner is plain text), and the Skills / mercenary details | `MoveSelectionBar` |
 | | `BufferToggle` and `BufferMark` |
-| | the favourite buttons (`ItemFavourites`, TASK-26) and `FavouriteMark` |
+| | the star of the favourite lists (`ItemFavourites`, TASK-26) and `FavouriteMark` |
 | | the favourite lists block of the card (`ItemFavouriteLists`, TASK-56) |
 
 #### Layouts and panels

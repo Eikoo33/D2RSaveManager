@@ -241,7 +241,7 @@ frontend/src/
                     band-ornament.webp and cell-slot.png
   api.ts            TypeScript types of the DTOs + REST client
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
-                    on the lists of an item), muleRegex()/isMule()
+                    on the lists of an item; called by no component), muleRegex()/isMule()
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), formatNumber, formatDate,
                     formatDay (a calendar day YYYY-MM-DD)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
@@ -250,7 +250,12 @@ frontend/src/
                     jewels by image variant or by unique (assets/charms, assets/jewelry + index.json), own image
                     of uniques and set pieces (assets/uniques + index.json), base items (assets/bases + index.json)
   itemTypeIcons.ts  icon of an item type: real image (itemIcons.ts) or SVG category pictogram; recordIcon() for a read item, shared by ItemGrid and EquipmentDoll
-  itemBadges.ts     status icons: the statistics chosen by the backend (`DescribedItem.badges`), one drawing per `BadgeStat` (`STAT_BADGES`, vue-tsc refuses a missing one), then ethereal and sockets, decided here
+  itemBadges.ts     status icons: the statistics chosen by the backend (`DescribedItem.badges`), one drawing per `BadgeStat` (`STAT_BADGES`, vue-tsc refuses a missing one), then ethereal and sockets, decided here. Each one has its meaning in short words, except the skill tree
+  itemFilters.ts    filters of the Items tab: the empty ones (NO_FILTER), every value they can take in the saves
+                    (useReferenceValues()), these values with the numbers of the last search, 0 included
+                    (withReference()). Shared by ItemsView and ItemFilters
+  copyDifferences.ts  copyDifferences(): lines (defense, properties) of each copy of a group that are not the same on
+                    every copy. Used by ItemsView
   classIcons.ts     images and tints of the classes, by class identifier
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card
@@ -258,7 +263,7 @@ frontend/src/
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
-  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view; shared by the two sheets and the Items view
+  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view, an item to go on from without a selection; shared by the two sheets and the Items view
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
@@ -269,6 +274,7 @@ frontend/src/
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
                     When the window closes, the focus goes back to the element that had it. Called by PopWindow
+                    and by FavouriteListMenu
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
                     and inside the part of the page that scrolls, also when it grows (ResizeObserver). The move takes the zoom of the page into account.
                     Shared by ItemCardColumn and CollectionEntryDetail. visibleRoom() and cssZoom(): the part of the
@@ -286,7 +292,8 @@ frontend/src/
                     Shared by CharacterLayout and SkillTreesPanel
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
-  components/       the views, see "Front-end components" below
+  components/       the views, see "Front-end components" below. itemRow.css: the columns of a row of the results,
+                    shared by ItemsView and ItemResultRow
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail and classIcons.ts
@@ -333,7 +340,7 @@ frontend/src/
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
-frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css and textures.css for the guard tests.
+frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
@@ -2017,8 +2024,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `MercenaryCard` | card of the mercenary |
 | Sheets | `GoldLine` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
 | Sheets | `PickMark` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
-| Items | `ItemsView` | Items tab |
-| Items | `ExportMenu` | menu of the inventory export |
+| Items | `ItemsView` | Items tab: the query, the results with their active filters and their foot, the card of the chosen item |
+| Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
+| Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
+| Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
 | Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a pin and a ✕ |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
@@ -2061,11 +2070,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Transfer tab | `TransferView` | Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView) |
 | Favourite lists (TASK-26) | `FavouritesView` | Favourites sub-tab: lists, items of a list, search to add, card column |
 | Favourite lists (TASK-26) | `FavouritesPanel` | collapsible favourites panel under the buffer of Transfer › Move |
-| Favourite lists (TASK-26) | `FavouriteButtons` | ★ and + of an item row, pure |
-| Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists under + of a row or "Add to a list…" of the pick bar, pure |
+| Favourite lists (TASK-26) | `FavouriteButtons` | star of an item row, which opens the menu of the lists, pure |
+| Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists, with the field of a new one, under the star of a row or "Add to a list…" of the pick bar, pure |
 | Favourite lists (TASK-26) | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
 | Favourite lists (TASK-26) | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. Each row is a button that emits `pick`. A row marked ✓ by its parent does nothing |
-| Favourite lists (TASK-26) | `ItemFavouriteLists` | box of the lists of an item, under every item card of a read item |
+| Favourite lists (TASK-26) | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card |
 | Favourite lists (TASK-26) | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
 | Backups and Scans tabs | `BackupView` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
 | Backups and Scans tabs | `BackupState` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
@@ -2082,7 +2091,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
-| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the location of the Items tab, the filter of the collection wall and the weapon set |
+| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall and the weapon set |
 | Shared controls | `LegendRow` | row of samples that starts with the word "Legend". No view mounts it yet |
 | Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |
 

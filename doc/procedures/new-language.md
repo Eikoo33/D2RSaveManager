@@ -444,7 +444,7 @@ Then:
    - `frontend/src/components/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
 3. **Code**, in `frontend/src/i18n.ts`: `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }`.
    - The order of the object is the order of the lists.
-   - These derive from it: `Lang`, the types of `api.ts` (`Status.language`, `Settings.itemLanguage`…), the `<option>`s of `SettingsDialog.vue` and the examples of `ItemsView.vue`.
+   - These derive from it: `Lang`, the types of `api.ts` (`Status.language`, `Settings.itemLanguage`…), the `<option>`s of `SettingsDialog.vue` and the examples of `ItemFilters.vue`.
    - Never write the list of codes anywhere else: `'fr' | 'en'` is forbidden (`CLAUDE.md`).
    - The default (`'en'`) does not change.
 

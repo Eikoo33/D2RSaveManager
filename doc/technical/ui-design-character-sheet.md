@@ -377,9 +377,9 @@ In the Items tab, under the action bar. It scrolls. Its 12 px right padding keep
      - under it, at 12 px faint, the base name or category, and for an equipped item " · slot";
    - `ItemBadges` (the status icons) on the right: 45 % of the row at most, wrapping;
 3. the `BufferToggle` *(item move)*;
-4. *(favourite lists)* the favourite buttons (`ItemFavourites`).
+4. *(favourite lists)* the star (`ItemFavourites`), framed like the buffer button.
 
-**States of the row.** The **whole row** carries the states. Checkbox, buffer button and favourite buttons are inside the highlighted line.
+**States of the row.** The **whole row** carries the states. Checkbox, buffer button and star are inside the highlighted line.
 
 | State | Look |
 |---|---|
@@ -885,7 +885,7 @@ On the Character, Mercenary and Items tabs, the card column shows the card of th
 | Block | Content | Absent when |
 |---|---|---|
 | 1. description | a band with the size of the item (`ItemSize`), then the description of the item (`ItemTooltip`) | never. Without a known size, the band alone is absent |
-| 2. favourite lists *(favourite lists)* | one band: "★ Favourite lists", then one chip per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
+| 2. favourite lists *(favourite lists)* | a band: "★ Favourite lists" and the number of lists. Under it, one chip per list that holds the item, on three lines at most (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
 **Frame of a block** (`.card-block`). In the card column, the card is docked in its page, so its blocks are square:
