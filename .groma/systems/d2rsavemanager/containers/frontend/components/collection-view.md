@@ -14,6 +14,10 @@ groma:
       file: frontend/src/collection.ts
     - scanner: vue
       file: frontend/src/components/CollectionRestoreDialog.vue
+    - scanner: vue
+      file: frontend/src/components/CollectionSelector.vue
+    - scanner: vue
+      file: frontend/src/components/CollectionSummary.vue
   technology: Vue
 description: 'The Collection tab: start of a collection, then its statistics and wall'
 ---

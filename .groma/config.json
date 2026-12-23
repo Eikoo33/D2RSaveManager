@@ -114,7 +114,9 @@
     "**/*.test.ts",
     "**/*.fixture.ts",
     "/frontend/vitest.config.ts",
-    "/frontend/vite.config.ts"
+    "/frontend/vite.config.ts",
+    "/doc/design/",
+    "/frontend/src/vitest.setup.ts"
   ],
   "webHost": "127.0.0.1"
 }

@@ -16,6 +16,22 @@ groma:
       file: frontend/src/freeSpace.ts
     - scanner: vue
       file: frontend/src/components/CarryConflicts.vue
+    - scanner: typescript
+      file: frontend/src/sheetCards.ts
+      symbol: useSheetCards
+    - scanner: vue
+      file: frontend/src/sheetCards.ts
+    - scanner: vue
+      file: frontend/src/components/SheetCharacter.vue
+    - scanner: vue
+      file: frontend/src/components/SheetOverview.vue
+    - scanner: vue
+      file: frontend/src/components/GoldLine.vue
+    - scanner: typescript
+      file: frontend/src/weaponSets.ts
+      symbol: weaponSetOptions
+    - scanner: vue
+      file: frontend/src/weaponSets.ts
   technology: Vue
 description: 'The tabs of a character: overview, character, mercenary, skills, quests, items'
 ---

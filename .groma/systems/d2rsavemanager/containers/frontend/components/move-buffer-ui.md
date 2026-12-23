@@ -18,6 +18,10 @@ groma:
       file: frontend/src/components/BufferMark.vue
     - scanner: vue
       file: frontend/src/components/ItemTile.vue
+    - scanner: typescript
+      file: frontend/src/bufferPlace.ts
+    - scanner: vue
+      file: frontend/src/bufferPlace.ts
   technology: Vue
 description: The buffer of items set aside for a later move
 ---

@@ -10,6 +10,14 @@ groma:
       file: frontend/src/components/FavouritesView.vue
     - scanner: vue
       file: frontend/src/components/ItemSearchPicker.vue
+    - scanner: vue
+      file: frontend/src/components/FavouriteAddItems.vue
+    - scanner: vue
+      file: frontend/src/components/FavouriteEntries.vue
+    - scanner: vue
+      file: frontend/src/components/FavouriteLists.vue
+    - scanner: vue
+      file: frontend/src/components/ListRename.vue
   technology: Vue
 description: The Favourites sub-tab of the Transfer tab
 ---
@@ -22,9 +30,3 @@ Three columns: the lists with their item counts (create, rename, delete), the it
 | --- | --- | --- | --- |
 | [frontend/src/components/FavouritesView.vue](../../../../../../frontend/src/components/FavouritesView.vue) | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | Changes the lists | Vue reactivity |
 | [frontend/src/components/ItemSearchPicker.vue](../../../../../../frontend/src/components/ItemSearchPicker.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Searches items to add | TypeScript |
-
-## Derived relationships
-
-| Source | Target | Description | Technology |
-| --- | --- | --- | --- |
-| [frontend/src/components/ItemSearchPicker.vue](../../../../../../frontend/src/components/ItemSearchPicker.vue) | [frontend/src/components/FavouriteAddItems.vue](../../../../../../frontend/src/components/FavouriteAddItems.vue) | Invokes supplied callback: pick | vue |

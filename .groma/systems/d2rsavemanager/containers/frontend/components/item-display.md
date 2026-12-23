@@ -28,6 +28,25 @@ groma:
       file: frontend/src/classIcons.ts
     - scanner: vue
       file: frontend/src/classIcons.ts
+    - scanner: vue
+      file: frontend/src/components/ItemCardColumn.vue
+    - scanner: typescript
+      file: frontend/src/hoverCards.ts
+    - scanner: vue
+      file: frontend/src/hoverCards.ts
+    - scanner: typescript
+      file: frontend/src/floatingCards.ts
+    - scanner: vue
+      file: frontend/src/floatingCards.ts
+    - scanner: typescript
+      file: frontend/src/floatingPlace.ts
+    - scanner: vue
+      file: frontend/src/floatingPlace.ts
+    - scanner: typescript
+      file: frontend/src/draggableCard.ts
+      symbol: useDraggableCard
+    - scanner: vue
+      file: frontend/src/draggableCard.ts
   technology: Vue, TypeScript
 description: Item card, icons and status badges
 ---
@@ -40,3 +59,11 @@ The item card in the item language, the image of an item or its category pictogr
 | --- | --- | --- | --- |
 | [frontend/src/components/ItemTooltip.vue](../../../../../../frontend/src/components/ItemTooltip.vue) | [frontend/src/i18n.ts](../../../../../../frontend/src/i18n.ts) | Labels the item card | tItem, item language |
 | [frontend/src/components/ItemTooltip.vue](../../../../../../frontend/src/components/ItemTooltip.vue) | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | Names the item lists | Vue reactivity |
+
+## Derived relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [frontend/src/components/ItemCardColumn.vue](../../../../../../frontend/src/components/ItemCardColumn.vue) | [frontend/src/components/ItemsView.vue](../../../../../../frontend/src/components/ItemsView.vue) | Invokes supplied callback: close | vue |
+| [frontend/src/components/ItemCardColumn.vue](../../../../../../frontend/src/components/ItemCardColumn.vue) | [frontend/src/components/SheetItems.vue](../../../../../../frontend/src/components/SheetItems.vue) | Invokes supplied callback: close | vue |
+| [frontend/src/floatingCards.ts](../../../../../../frontend/src/floatingCards.ts) | [frontend/src/sheetCards.ts](../../../../../../frontend/src/sheetCards.ts) | Invokes supplied callbacks: anchor, bar, opener, origin | typescript |

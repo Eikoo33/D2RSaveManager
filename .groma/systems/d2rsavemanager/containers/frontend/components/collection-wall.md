@@ -16,6 +16,10 @@ groma:
       file: frontend/src/collectionWall.ts
     - scanner: vue
       file: frontend/src/collectionWall.ts
+    - scanner: vue
+      file: frontend/src/components/CollectionPicture.vue
+    - scanner: vue
+      file: frontend/src/components/NotOwnedMark.vue
   technology: Vue
 description: Every entry of the collection as a tile, found or missing, and where a found item is
 ---

@@ -25,6 +25,10 @@ groma:
       file: frontend/src/itemDrag.ts
     - scanner: vue
       file: frontend/src/itemDrag.ts
+    - scanner: vue
+      file: frontend/src/components/LayoutLegend.vue
+    - scanner: vue
+      file: frontend/src/components/PickMark.vue
   technology: Vue
 description: Inventory, stash, cube grids and equipment dolls as in the game
 ---

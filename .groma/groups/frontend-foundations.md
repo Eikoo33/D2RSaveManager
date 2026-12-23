@@ -16,3 +16,4 @@ What every view uses: the application shell and dialogs, the API client, the glo
 - [Internationalisation](../systems/d2rsavemanager/containers/frontend/components/i18n.md "i18n")
 - [Settings dialog](../systems/d2rsavemanager/containers/frontend/components/settings-dialog.md "settings-dialog")
 - [New version banner](../systems/d2rsavemanager/containers/frontend/components/new-version-banner.md "new-version-banner")
+- [Shared interface parts](../systems/d2rsavemanager/containers/frontend/components/shared-interface-parts.md "shared-interface-parts")

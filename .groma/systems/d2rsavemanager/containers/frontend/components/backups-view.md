@@ -12,6 +12,16 @@ groma:
       file: frontend/src/components/BackupRestore.vue
     - scanner: vue
       file: frontend/src/components/BackupSettings.vue
+    - scanner: vue
+      file: frontend/src/components/BackupHistory.vue
+    - scanner: typescript
+      file: frontend/src/backups.ts
+    - scanner: vue
+      file: frontend/src/backups.ts
+    - scanner: vue
+      file: frontend/src/components/BackupSheet.vue
+    - scanner: vue
+      file: frontend/src/components/BackupState.vue
   technology: Vue
 description: Backup settings and history, and the restore of a character from a backup
 ---

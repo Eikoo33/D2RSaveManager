@@ -27,11 +27,32 @@ groma:
       file: frontend/src/ownerLabel.ts
     - scanner: vue
       file: frontend/src/components/TransferView.vue
+    - scanner: typescript
+      file: frontend/src/moveUndo.ts
+    - scanner: vue
+      file: frontend/src/moveUndo.ts
+    - scanner: vue
+      file: frontend/src/components/OwnerPicker.vue
+    - scanner: vue
+      file: frontend/src/components/OwnerTitle.vue
+    - scanner: vue
+      file: frontend/src/components/RefusedDrop.vue
+    - scanner: vue
+      file: frontend/src/components/RefusedHere.vue
+    - scanner: typescript
+      file: frontend/src/rereadItem.ts
+      symbol: rereadItem
+    - scanner: vue
+      file: frontend/src/rereadItem.ts
+    - scanner: typescript
+      file: frontend/src/shownOwners.ts
+    - scanner: vue
+      file: frontend/src/shownOwners.ts
   technology: Vue
 description: Selecting items and moving them between saves
 ---
 
-The Transfer tab, with its Move and Favourites sub-tabs (the last one chosen is remembered), and the move menu: selection kept across sheets, choice of the destination owner and place, preview with warnings, execution. The Move sub-tab shows the move buffer and the favourites panel under it; the selection bar can add the chosen items to a favourite list.
+The Transfer tab, with its Move and Favourites sub-tabs (the last one chosen is remembered), and the move menu: selection kept across sheets, choice of the destination owner and place, preview with warnings, execution. The Move sub-tab shows two owners side by side, each chosen at the top of its window and remembered per game mode, the move buffer and the favourites panel under it; the selection bar can add the chosen items to a favourite list. After a drop, the message carries an Undo button for 10 seconds: the undo is a second move that puts the item back at its place of origin, refused with its reason when that place is taken. A refused drop is explained where it happened.
 
 ## Relationships
 

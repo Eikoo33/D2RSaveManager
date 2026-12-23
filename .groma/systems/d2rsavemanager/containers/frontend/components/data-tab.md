@@ -15,6 +15,8 @@ groma:
       symbol: importData
     - scanner: vue
       file: frontend/src/dataImport.ts
+    - scanner: vue
+      file: frontend/src/components/ImportRule.vue
   technology: Vue 3, TypeScript
 description: 'The Data tab of the settings: export and import of the data folder'
 ---
