@@ -3,19 +3,20 @@ import { computed } from 'vue'
 import type { CollectionEntry } from '../api'
 import { entryTone, nameFit } from '../collectionWall'
 import { t } from '../i18n'
-import { itemTypeIcon } from '../itemTypeIcons'
+import CollectionPicture from './CollectionPicture.vue'
+import NotOwnedMark from './NotOwnedMark.vue'
 
 /**
- * Tile of an entry of the collection wall: its image (a runeword: its runes side by side, in order), its name below, in
- * the colour of its quality, a little smaller when one of its words would leave the tile.
+ * Tile of an entry of the collection wall: its picture (CollectionPicture), its name below, in the colour of its
+ * quality, a little smaller when one of its words would leave the tile.
  * - missing: greyed, a plain image (nothing to open);
- * - found: a button that emits `open` with itself (the wall gives the focus back to it); no longer owned, a discreet
+ * - found: a button that emits `open`; no longer owned, a discreet
  *   mark;
  * - new find (`find.novelty`): gold border and "New".
  * `shown`: its detail is open (gold mark of the item shown, style.css).
  */
 const props = defineProps<{ entry: CollectionEntry; shown?: boolean }>()
-const emit = defineEmits<{ open: [tile: HTMLElement] }>()
+const emit = defineEmits<{ open: [] }>()
 
 const found = computed(() => props.entry.state !== 'missing')
 const novelty = computed(() => props.entry.find?.novelty === true)
@@ -29,13 +30,6 @@ const label = computed(() =>
 const runeword = computed(() => props.entry.runes.length > 0)
 /** size of the name: reduced when a word would leave the tile; a runeword widens its tile and keeps it */
 const fit = computed(() => (runeword.value ? '' : nameFit(props.entry.name)))
-
-/** images of the tile: the runes of a runeword, otherwise the image (or the pictogram) of the entry */
-const pictures = computed(() =>
-  runeword.value
-    ? props.entry.runes.map((code) => itemTypeIcon(code, 'rune'))
-    : [itemTypeIcon(props.entry.code!, props.entry.category!, props.entry)],
-)
 </script>
 
 <template>
@@ -48,22 +42,12 @@ const pictures = computed(() =>
     :title="label"
     :aria-label="label"
     :aria-current="shown || undefined"
-    @click="found && emit('open', $event.currentTarget as HTMLElement)"
+    @click="found && emit('open')"
   >
-    <span class="pic" aria-hidden="true">
-      <template v-for="(p, i) in pictures" :key="i">
-        <img v-if="p.kind === 'image'" :src="p.src" alt="" />
-        <svg v-else class="pic-svg" viewBox="0 0 24 24">
-          <path v-for="(d, j) in p.paths" :key="j" :d="d" />
-        </svg>
-      </template>
-    </span>
+    <CollectionPicture :entry="entry" />
     <span class="name" :class="[entryTone(entry.key), fit]">{{ entry.name }}</span>
     <span v-if="novelty" class="new" aria-hidden="true">{{ t('collection.wall.new') }}</span>
-    <svg v-if="entry.state === 'notOwned'" class="gone" viewBox="0 0 12 12" aria-hidden="true">
-      <circle cx="6" cy="6" r="4.5" />
-      <path d="M2.8 9.2 9.2 2.8" />
-    </svg>
+    <NotOwnedMark v-if="entry.state === 'notOwned'" class="gone" />
   </component>
 </template>
 
@@ -91,31 +75,6 @@ const pictures = computed(() =>
 button.tile:hover {
   background: var(--panel-2);
   border-color: var(--gold-dim);
-}
-.pic {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  height: 44px;
-}
-.pic img {
-  max-width: 64px;
-  max-height: 44px;
-  object-fit: contain;
-}
-.runeword .pic img {
-  width: 24px;
-  height: 24px;
-}
-.pic-svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .name {
   display: -webkit-box;
@@ -150,11 +109,6 @@ button.tile:hover {
   position: absolute;
   top: 3px;
   right: 3px;
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.3;
 }
 /* new find: gold border and "New" label, like the one of the new finds of the tab */
 .tile.novelty {

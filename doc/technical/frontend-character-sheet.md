@@ -1208,6 +1208,7 @@ The props of each card:
 | `place` | the record itself: the band shows the owner, the place and the size |
 | `wearer` | `wearerOf` of the item (see [Requirements not met](#requirements-not-met)) |
 | `read-only` | `readOnly` |
+| `floating` | true |
 | the others | given by `bind` |
 
 Where a card opens:

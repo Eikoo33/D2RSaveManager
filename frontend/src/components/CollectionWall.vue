@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { collectionPercentText } from '../collection'
-import { filterGroups, findFound, groupCount, type WallFilter } from '../collectionWall'
+import { filterByName, filterGroups, findFound, groupCount, parentPaths, type WallFilter } from '../collectionWall'
+import { useFloatingCards } from '../floatingCards'
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionTile from './CollectionTile.vue'
+import LegendRow from './LegendRow.vue'
+import NotOwnedMark from './NotOwnedMark.vue'
 import ViewSelector from './ViewSelector.vue'
 
 /**
  * Wall of the started collection: the tree of `view.categories` rendered as the backend gives it, at any depth (a title
- * per group, its counts and its percentage, then its tiles), a filter, and the detail of the opened found entry, in a
- * column on the right. The folded groups are remembered in the browser (`d2r.collapsedGroups.collection`, by path of
- * keys).
+ * per group, its counts and its percentage, then its tiles), a filter, a search by name, a legend of the tiles. A click
+ * on a found entry opens its card, which floats beside its tile and scrolls with it, several at once when they are
+ * pinned (`useFloatingCards`). The folded groups are remembered in the browser (`d2r.collapsedGroups.collection`, by
+ * path of keys).
  */
 const props = defineProps<{ view: CollectionView }>()
 
@@ -31,10 +35,17 @@ const filters = computed(() => {
   return counts.map(([value, count]) => ({ value, count, label: t(`collection.wall.filter.${value}`) }))
 })
 
-const { isCollapsed, toggle, setCollapsed } = useCollapsedGroups(
+/** looks of a tile explained by the legend, in its order */
+const LEGEND = ['owned', 'notOwned', 'missing', 'novelty'] as const
+
+/** text searched in the names of the entries; every group is unfolded meanwhile */
+const search = ref('')
+const searching = () => search.value.trim() !== ''
+
+const { isCollapsed, toggle, setCollapsed, forceOpen } = useCollapsedGroups(
   () => 'd2r.collapsedGroups.collection',
   () => [],
-  () => false,
+  searching,
 )
 
 /** path of keys of a group (`uniques/weapons/elite`), unique in the tree */
@@ -56,13 +67,19 @@ const allPaths = computed(() => {
 
 /**
  * count in the title of a group: what the filter shows (found, missing or no longer owned) out of the total of the
- * group; the text shown, without the word, and the `title` of the title, which names it (hover, screen reader)
+ * group; the text shown, which names what it counts under a filter, the `title` of the title, which always names it
+ * (hover, screen reader), and whether every entry of the group is found
  */
 const count = (g: CollectionGroup) => {
   const { kind, count } = groupCount(g, filter.value)
   const percent = collectionPercentText(count, g.total)
   const params = { count: formatNumber(count), total: formatNumber(g.total), percent }
-  return { text: t('collection.wall.count', params), title: t(`collection.wall.countTitle.${kind}`, params) }
+  const title = t(`collection.wall.countTitle.${kind}`, params)
+  return {
+    text: filter.value === 'all' ? t('collection.wall.count', params) : title,
+    title,
+    complete: kind === 'found' && count === g.total,
+  }
 }
 
 /** a row of the wall: a group, its depth and its path of keys (`uniques/weapons/elite`), unique in the tree */
@@ -72,10 +89,16 @@ interface Row {
   path: string
   collapsed: boolean
   /** count of the title, according to the filter */
-  count: { text: string; title: string }
+  count: { text: string; title: string; complete: boolean }
 }
 
-/** groups kept by the filter, flat in the order of the tree; the descendants of a folded group are not in it */
+/** the tree reduced to what the filter and the search keep */
+const kept = computed(() => filterByName(filterGroups(props.view.categories, filter.value), search.value))
+
+/**
+ * groups kept by the filter and the search, flat in the order of the tree; the descendants of a folded group are not in
+ * it
+ */
 const rows = computed(() => {
   const out: Row[] = []
   const walk = (groups: CollectionGroup[], depth: number, parent: string) => {
@@ -86,35 +109,84 @@ const rows = computed(() => {
       if (!collapsed) walk(group.groups, depth + 1, path)
     }
   }
-  walk(filterGroups(props.view.categories, filter.value), 0, '')
+  walk(kept.value, 0, '')
   return out
 })
 
-/** found entry whose detail is open, looked up in each view read again; closed if it is no longer found there */
-const shownKey = ref<string | null>(null)
-const shown = computed(() => (shownKey.value === null ? null : findFound(props.view.categories, shownKey.value)))
-/** tile that opened the detail: it takes the focus back on closing */
-let opener: HTMLElement | null = null
-const detail = useTemplateRef<InstanceType<typeof CollectionEntryDetail>>('detail')
+/** part of the wall that scrolls: its tiles, and the cards over them */
+const body = useTemplateRef<HTMLElement>('body')
+/** tile of a found entry, by its key; none when its group is folded or the filter hides it */
+const tileOf = (key: string) =>
+  [...body.value!.querySelectorAll<HTMLElement>('button.tile')].find((tile) => tile.dataset.key === key)
 
-async function open(entry: CollectionEntry, tile: HTMLElement) {
-  shownKey.value = entry.key
-  opener = tile
-  await nextTick()
-  const panel: HTMLElement = detail.value!.$el
-  panel.focus()
+/** what a card shows: a found entry, told apart by its key */
+interface Shown {
+  id: string
+  entry: CollectionEntry
+}
+const { cards, front, open, refresh, follow, bind } = useFloatingCards<Shown>({
+  origin: () => body.value!,
+  opener: tileOf,
+  // a card is always opened by its tile
+  anchor: (tile) => tile!,
+  // a last find opens a card too, from its own window (`showEntry`)
+  keep: 'button.tile, .last-finds .name',
+})
+const openCard = (entry: CollectionEntry) => open({ id: entry.key, entry })
+// each card shows its entry as the view read again gives it, or closes when it is no longer found there
+watch(
+  () => props.view,
+  ({ categories }) =>
+    refresh(({ id }) => {
+      const entry = findFound(categories, id)
+      return entry ? { id, entry } : undefined
+    }),
+)
+
+// the tiles move when the wall changes its width, or shows other rows
+const resizes = new ResizeObserver(follow)
+onMounted(() => resizes.observe(body.value!))
+onBeforeUnmount(() => resizes.disconnect())
+watch(rows, follow, { flush: 'post' })
+
+/** every entry again: no filter nor search */
+function showAll() {
+  filter.value = 'all'
+  search.value = ''
 }
 
-async function close() {
-  if (!shown.value) return
-  shownKey.value = null
+/**
+ * Shows a found entry: unfolds its groups (not remembered), brings its tile into view and opens its card. The filter
+ * and the search go away when they hide it.
+ */
+async function showEntry(key: string) {
+  if (!findFound(kept.value, key)) showAll()
+  for (const path of parentPaths(props.view.categories, key)) forceOpen(path)
   await nextTick()
-  opener!.focus()
+  const tile = tileOf(key)!
+  tile.scrollIntoView({ block: 'center' })
+  // the card takes the focus from its tile
+  tile.focus({ preventScroll: true })
+  openCard(findFound(props.view.categories, key)!)
 }
+
+/**
+ * Shows a category: brings its title to the top of the wall and gives it the focus, without unfolding it. The filter
+ * and the search go away when they hide it.
+ */
+async function showCategory(key: string) {
+  if (!kept.value.some((g) => g.key === key)) showAll()
+  await nextTick()
+  const section = [...body.value!.querySelectorAll<HTMLElement>('.group')].find((el) => el.dataset.path === key)!
+  section.scrollIntoView({ block: 'start' })
+  section.querySelector<HTMLElement>('.fold')!.focus({ preventScroll: true })
+}
+
+defineExpose({ showEntry, showCategory })
 </script>
 
 <template>
-  <div class="wall" @keydown.esc="close">
+  <div class="wall">
     <div class="bar">
       <ViewSelector
         v-model="filter"
@@ -123,104 +195,127 @@ async function close() {
         show-label
         :options="filters"
       />
+      <label class="form-field search">
+        <span class="field-label">{{ t('collection.wall.search') }}</span>
+        <input v-model="search" type="search" :placeholder="t('collection.wall.searchPlaceholder')" />
+      </label>
       <div class="fold-all">
         <button
           type="button"
-          class="ghost small"
-          :title="t('collection.wall.expandAll')"
-          :aria-label="t('collection.wall.expandAll')"
+          class="small"
           :disabled="!allPaths.some(isCollapsed)"
           @click="setCollapsed([])"
         >
-          <svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 6 l5 5 5 -5 M7 13 l5 5 5 -5" />
-          </svg>
+          {{ t('collection.wall.expandAll') }}
         </button>
         <button
           type="button"
-          class="ghost small"
-          :title="t('collection.wall.collapseAll')"
-          :aria-label="t('collection.wall.collapseAll')"
-          :disabled="allPaths.every(isCollapsed)"
+          class="small"
+          :disabled="searching() || allPaths.every(isCollapsed)"
           @click="setCollapsed(allPaths)"
         >
-          <svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 18 l5 -5 5 5 M7 11 l5 -5 5 5" />
-          </svg>
+          {{ t('collection.wall.collapseAll') }}
         </button>
       </div>
     </div>
-    <div class="body" :class="{ open: shown }">
-      <div class="groups">
-        <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
-        <section v-for="r in rows" :key="r.path" class="group" :class="`depth-${Math.min(r.depth, 3)}`">
-          <component :is="`h${Math.min(r.depth + 3, 6)}`" class="group-head">
-            <button
-              type="button"
-              class="fold"
-              :title="r.count.title"
-              :aria-expanded="!r.collapsed"
-              @click="toggle(r.path)"
-            >
-              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 l6 6 6 -6" /></svg>
-              <span class="label">{{ r.group.label }}</span>
-              {{ ' ' }}<span class="count">{{ r.count.text }}</span>
-            </button>
-          </component>
-          <div v-if="!r.collapsed && r.group.entries.length > 0" class="tiles">
-            <CollectionTile
-              v-for="e in r.group.entries"
-              :key="e.key"
-              :entry="e"
-              :shown="e.key === shown?.key"
-              @open="open(e, $event)"
-            />
-          </div>
-        </section>
-      </div>
-      <aside v-if="shown" class="side">
-        <CollectionEntryDetail ref="detail" :entry="shown" :origin-labels="view.originLabels" @close="close" />
-      </aside>
+    <LegendRow class="legend">
+      <span v-for="look in LEGEND" :key="look">
+        <span class="sample" :class="look" aria-hidden="true"><NotOwnedMark v-if="look === 'notOwned'" /></span>
+        {{ t(`collection.wall.legend.${look}`) }}
+      </span>
+    </LegendRow>
+    <div ref="body" class="body">
+      <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
+      <section
+        v-for="r in rows"
+        :key="r.path"
+        class="group"
+        :class="`depth-${Math.min(r.depth, 3)}`"
+        :data-path="r.path"
+      >
+        <component :is="`h${Math.min(r.depth + 3, 6)}`" class="group-head">
+          <button
+            type="button"
+            class="fold"
+            :title="r.count.title"
+            :aria-expanded="!r.collapsed"
+            @click="toggle(r.path)"
+          >
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 l6 6 6 -6" /></svg>
+            <span class="label">{{ r.group.label }}</span>
+            {{ ' ' }}<span class="count" :class="{ complete: r.count.complete }">{{ r.count.text }}</span>
+          </button>
+        </component>
+        <div v-if="!r.collapsed && r.group.entries.length > 0" class="tiles">
+          <CollectionTile
+            v-for="e in r.group.entries"
+            :key="e.key"
+            :entry="e"
+            :data-key="e.key"
+            :shown="e.key === front?.item.id"
+            @open="openCard(e)"
+          />
+        </div>
+      </section>
+      <CollectionEntryDetail
+        v-for="card in cards"
+        :key="card.item.id"
+        class="card"
+        :entry="card.item.entry"
+        :origin-labels="view.originLabels"
+        v-bind="bind(card)"
+      />
     </div>
   </div>
 </template>
 
 <style scoped>
+/* the bar and the legend stay, the tiles scroll under them */
 .wall {
-  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 12px 0;
 }
-/* the open detail takes a column on the right, stuck at the top while the wall scrolls */
+/* it places the cards of the entries, which scroll with the tiles */
 .body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  margin-top: 12px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 0 14px;
 }
-.body.open {
-  grid-template-columns: minmax(0, 1fr) 300px;
+/* over the tiles, beside its own; its place and its order are computed (floatingCards.ts) */
+.card {
+  position: absolute;
+  width: 292px;
 }
-.side {
-  position: sticky;
-  top: 12px;
-  /* height of the scrolled part of the window, under the header and the title strip */
-  max-height: calc(var(--screen-height) - 170px);
-  overflow-y: auto;
+@media (max-width: 1300px) {
+  .card {
+    width: 272px;
+  }
 }
 .empty {
   margin: 8px 0;
 }
+/* one vertical rule per level above the group, under the chevron of the title of that level. The groups touch each
+   other, so that a rule goes on from one to the next */
 .group {
-  margin-top: 10px;
+  --level: 0;
+  --step: 16px;
+  padding: 10px 0 0 calc(var(--level) * var(--step));
+  background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px var(--step)) 11px 0 /
+    calc(var(--level) * var(--step)) 100% no-repeat;
 }
 .group.depth-1 {
-  margin-left: 12px;
+  --level: 1;
 }
 .group.depth-2 {
-  margin-left: 24px;
+  --level: 2;
 }
 .group.depth-3 {
-  margin-left: 36px;
+  --level: 3;
 }
 .group-head {
   margin: 0;
@@ -276,38 +371,62 @@ async function close() {
   font-weight: normal;
   color: var(--muted);
 }
+.count.complete {
+  color: var(--ok);
+}
 .tiles {
   display: flex;
   flex-wrap: wrap;
   /* 10 px between the rows: the "New" badge sticks out 7 px above its tile */
   gap: 10px 6px;
-  margin: 6px 0 4px 22px;
+  /* under the chevron of the title, which has 4 px of padding */
+  margin: 0;
+  padding: 6px 0 4px 4px;
 }
-/* row of the filter, followed by the two icons "unfold all" and "fold all", in line with its buttons */
+/* one line: the filter, the search, then the buttons "unfold all" and "fold all" at the right edge */
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 8px 16px;
+  gap: 8px 14px;
+}
+.search input {
+  width: 170px;
+  height: 31px;
 }
 .fold-all {
   display: inline-flex;
-  align-items: center;
-  height: 31px;
-  gap: 2px;
+  gap: 6px;
+  margin-left: auto;
 }
-/* same stroke as the chevron of the group titles, in the colour of the button (muted, lighter on hover) */
 .fold-all button {
-  display: inline-flex;
-  padding: 3px 5px;
+  height: 31px;
+  white-space: nowrap;
 }
-.fold-icon {
+.legend {
+  margin-top: 10px;
+}
+/* small square with the look of a tile of this state */
+.sample {
+  display: grid;
+  place-items: center;
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  border: 1px solid var(--border-strong);
+  background: var(--well);
+}
+.sample.owned {
+  border-color: var(--gold-dim);
+  background: var(--gold-deep);
+}
+.sample.notOwned {
+  border-style: dashed;
+}
+.sample.missing {
+  border-color: var(--border);
+  background: var(--panel-2);
+}
+.sample.novelty {
+  border-color: var(--gold);
 }
 </style>

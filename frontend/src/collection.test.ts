@@ -7,6 +7,7 @@ import {
   chooseCollection,
   collectionPercent,
   collectionPercentText,
+  collectionOptions,
   collectionSummary,
   currentCollectionSummary,
   datedOutcomeSentences,
@@ -15,12 +16,13 @@ import {
   loadCollection,
   markCollectionSeen,
   restoreCollection,
+  shownCollectionLabel,
   startDatedCollection,
 } from './collection'
 import { formatDate } from './i18n'
 import { store } from './store'
 
-/** collection commencée du mode affiché, avec `novelties` nouveautés */
+/** started collection of the mode shown, with `novelties` new finds */
 const view = (novelties = 0, found = 12): CollectionView => ({
   gameMode: { gameKind: 'rotw', hardcore: false },
   state: 'started',
@@ -34,7 +36,7 @@ const view = (novelties = 0, found = 12): CollectionView => ({
   progress: [],
 })
 
-/** collection datée et trophées du mode affiché : par défaut, réglage actif, aucune collection datée ni trophée */
+/** dated collection and trophies of the mode shown: by default, the setting on, no dated collection nor trophy */
 const overview = (over: Partial<DatedCollections> = {}): DatedCollections => ({
   enabled: true,
   total: 688,
@@ -46,14 +48,14 @@ const overview = (over: Partial<DatedCollections> = {}): DatedCollections => ({
 
 const STARTED = Date.UTC(2026, 11, 1)
 const ENDED = Date.UTC(2026, 11, 9)
-/** collection datée en cours depuis STARTED, et un trophée */
+/** dated collection in progress since STARTED, and a trophy */
 const withDated = (state: DatedCollections['dated']['state'] = 'inProgress') =>
   overview({
     dated: { state, startedAt: STARTED, endedAt: null, found: 4 },
     trophies: [{ startedAt: Date.UTC(2026, 0, 1), endedAt: ENDED, found: 688 }],
   })
 
-/** vue qui suit la collection */
+/** view that follows the collection */
 const Follower = defineComponent({
   setup() {
     followCollection()
@@ -61,7 +63,7 @@ const Follower = defineComponent({
   },
 })
 
-/** onglets gardés en vie comme ceux de l'application : `shown` montre ou cache la vue qui suit la collection */
+/** tabs kept alive like those of the application: `shown` shows or hides the view that follows the collection */
 function tabs() {
   const shown = ref(true)
   const w = mount(
@@ -85,8 +87,8 @@ beforeEach(() => {
   vi.spyOn(api, 'datedCollections').mockResolvedValue(overview())
 })
 
-describe('lecture de la collection', () => {
-  it('garde la vue lue, et signale la lecture en cours', async () => {
+describe('reading of the collection', () => {
+  it('keeps the view read, and tells that a reading is in progress', async () => {
     let done!: (v: CollectionView) => void
     vi.spyOn(api, 'collection').mockReturnValue(new Promise((r) => (done = r)))
     const loading = loadCollection()
@@ -98,10 +100,10 @@ describe('lecture de la collection', () => {
     expect(collection.error).toBeNull()
   })
 
-  it("garde le message d'un échec, effacé par la lecture suivante réussie", async () => {
-    vi.spyOn(api, 'collection').mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'Disque illisible'))
+  it('keeps the message of a failure, cleared by the next reading that succeeds', async () => {
+    vi.spyOn(api, 'collection').mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'Unreadable disk'))
     await loadCollection()
-    expect(collection.error).toBe('Disque illisible')
+    expect(collection.error).toBe('Unreadable disk')
     expect(collection.loading).toBe(false)
     vi.mocked(api.collection).mockResolvedValue(view())
     await loadCollection()
@@ -110,7 +112,7 @@ describe('lecture de la collection', () => {
   })
 })
 
-describe("restauration d'une copie", () => {
+describe('restoration of a copy', () => {
   const restored: CollectionRestored = {
     day: '20261219-ROTW',
     startedAt: Date.UTC(2026, 10, 1),
@@ -122,7 +124,7 @@ describe("restauration d'une copie", () => {
     trophiesAdded: 0,
   }
 
-  it("restaure la copie du jour donné, puis consulte la collection restaurée : ses nouveautés sont vues", async () => {
+  it('restores the copy of the given day, then consults the restored collection: its new finds are seen', async () => {
     const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue(restored)
     vi.spyOn(api, 'collection').mockResolvedValue(view(4))
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 4 })
@@ -134,15 +136,15 @@ describe("restauration d'une copie", () => {
     expect(store.status!.collectionNovelties).toBe(0)
   })
 
-  it('transmet le choix de la collection datée', async () => {
+  it('passes on the choice of the dated collection', async () => {
     const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue({ ...restored, dated: 'replaced' })
     vi.spyOn(api, 'collection').mockResolvedValue(view(0))
     await expect(restoreCollection('20261219-ROTW', 'replace')).resolves.toEqual({ ...restored, dated: 'replaced' })
     expect(restore).toHaveBeenCalledWith('20261219-ROTW', 'replace')
   })
 
-  it('transmet un refus sans relire la vue', async () => {
-    const refusal = new ApiError(409, 'BACKUP_RUNNING', 'Une copie est en cours')
+  it('passes on a refusal without reading the view again', async () => {
+    const refusal = new ApiError(409, 'BACKUP_RUNNING', 'A backup is running')
     vi.spyOn(api, 'restoreCollection').mockRejectedValue(refusal)
     const read = vi.spyOn(api, 'collection')
     await expect(restoreCollection('20261219-ROTW')).rejects.toBe(refusal)
@@ -150,8 +152,8 @@ describe("restauration d'une copie", () => {
   })
 })
 
-describe('nouveautés vues', () => {
-  it('efface les nouveautés et le compteur du statut', async () => {
+describe('new finds seen', () => {
+  it('clears the new finds and the counter of the status', async () => {
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
     store.status!.collectionNovelties = 3
     await markCollectionSeen()
@@ -159,23 +161,23 @@ describe('nouveautés vues', () => {
     expect(store.status!.collectionNovelties).toBe(0)
   })
 
-  it('sans statut lu, efface seulement les nouveautés', async () => {
+  it('without a status read, only clears the new finds', async () => {
     vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
     store.status = null
     await expect(markCollectionSeen()).resolves.toBeUndefined()
     expect(store.status).toBeNull()
   })
 
-  it('transmet un refus, le compteur reste', async () => {
-    vi.spyOn(api, 'markCollectionSeen').mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Disque plein'))
+  it('passes on a refusal, the counter stays', async () => {
+    vi.spyOn(api, 'markCollectionSeen').mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Disk full'))
     store.status!.collectionNovelties = 3
-    await expect(markCollectionSeen()).rejects.toThrow('Disque plein')
+    await expect(markCollectionSeen()).rejects.toThrow('Disk full')
     expect(store.status!.collectionNovelties).toBe(3)
   })
 })
 
-describe('suivi par la vue de la collection', () => {
-  it("lit la collection à l'affichage, sans effacer de nouveauté quand il n'y en a pas", async () => {
+describe('collection followed by its view', () => {
+  it('reads the collection when it is shown, without clearing new finds when there are none', async () => {
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const seen = vi.spyOn(api, 'markCollectionSeen')
     mount(Follower)
@@ -185,7 +187,7 @@ describe('suivi par la vue de la collection', () => {
     expect(seen).not.toHaveBeenCalled()
   })
 
-  it('consulter la collection efface ses nouveautés, une fois la vue lue avec elles', async () => {
+  it('clears the new finds of a consulted collection, once the view is read with them', async () => {
     vi.spyOn(api, 'collection').mockResolvedValue(view(2))
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 2 })
     store.status!.collectionNovelties = 2
@@ -193,13 +195,13 @@ describe('suivi par la vue de la collection', () => {
     await flushPromises()
     expect(seen).toHaveBeenCalledOnce()
     expect(store.status!.collectionNovelties).toBe(0)
-    // la vue lue garde les nouveautés qu'elle montre
+    // the view read keeps the new finds it shows
     expect(collection.view!.novelties).toBe(2)
   })
 
-  it("un effacement refusé laisse le compteur, sans message : la consultation suivante réessaie", async () => {
+  it('keeps the counter after a refused clearing, without a message: the next consultation tries again', async () => {
     vi.spyOn(api, 'collection').mockResolvedValue(view(2))
-    const seen = vi.spyOn(api, 'markCollectionSeen').mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Disque plein'))
+    const seen = vi.spyOn(api, 'markCollectionSeen').mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Disk full'))
     store.status!.collectionNovelties = 2
     mount(Follower)
     await flushPromises()
@@ -208,16 +210,16 @@ describe('suivi par la vue de la collection', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it("une lecture échouée n'efface rien, même si la vue gardée d'avant avait des nouveautés", async () => {
+  it('clears nothing after a failed reading, even when the earlier view kept had new finds', async () => {
     collection.view = view(2)
-    vi.spyOn(api, 'collection').mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+    vi.spyOn(api, 'collection').mockRejectedValue(new ApiError(0, 'OFFLINE', 'offline'))
     const seen = vi.spyOn(api, 'markCollectionSeen')
     mount(Follower)
     await flushPromises()
     expect(seen).not.toHaveBeenCalled()
   })
 
-  it("relit la collection à chaque retour sur l'onglet, une seule fois, et rien pendant qu'il est caché", async () => {
+  it('reads the collection again at each return to the tab, once, and nothing while it is hidden', async () => {
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const { shown } = tabs()
     await flushPromises()
@@ -232,12 +234,12 @@ describe('suivi par la vue de la collection', () => {
     expect(read).toHaveBeenCalledTimes(2)
   })
 
-  it('relit la collection quand les sauvegardes ou le mode affiché changent, et efface les nouveautés', async () => {
+  it('reads the collection again when the saves or the mode shown change, and clears the new finds', async () => {
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 1 })
     tabs()
     await flushPromises()
-    // un scan pendant que l'onglet est affiché : une nouvelle trouvaille
+    // a scan while the tab is shown: a new find
     read.mockResolvedValue(view(1, 13))
     store.status!.collectionNovelties = 1
     store.revision++
@@ -246,7 +248,7 @@ describe('suivi par la vue de la collection', () => {
     expect(collection.view!.found).toBe(13)
     expect(seen).toHaveBeenCalledOnce()
     expect(store.status!.collectionNovelties).toBe(0)
-    // un autre mode affiché, sans nouveauté
+    // another mode shown, without a new find
     read.mockResolvedValue(view())
     store.status!.gameMode = { gameKind: 'expansion', hardcore: true }
     await flushPromises()
@@ -254,7 +256,7 @@ describe('suivi par la vue de la collection', () => {
     expect(seen).toHaveBeenCalledOnce()
   })
 
-  it("ne relit plus rien une fois la vue fermée", async () => {
+  it('reads nothing more once the view is closed', async () => {
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const w = mount(Follower)
     await flushPromises()
@@ -265,7 +267,7 @@ describe('suivi par la vue de la collection', () => {
   })
 })
 
-describe('pourcentage trouvé', () => {
+describe('percentage found', () => {
   it.each([
     [0, 688, 0],
     [12, 688, 1],
@@ -273,12 +275,12 @@ describe('pourcentage trouvé', () => {
     [687, 688, 99],
     [688, 688, 100],
     [0, 0, 0],
-  ])('%i sur %i : %i %%', (found, total, percent) => {
+  ])('%i of %i: %i%%', (found, total, percent) => {
     expect(collectionPercent(found, total)).toBe(percent)
   })
 })
 
-describe('pourcentage trouvé écrit', () => {
+describe('percentage found, written', () => {
   it.each([
     [0, 135, '0%', '0 %'],
     [1, 135, '< 1%', '< 1 %'],
@@ -287,17 +289,17 @@ describe('pourcentage trouvé écrit', () => {
     [675, 676, '99%', '99 %'],
     [676, 676, '100%', '100 %'],
     [0, 0, '0%', '0 %'],
-  ])('%i sur %i : %s en anglais, %s en français', (found, total, en, fr) => {
+  ])('%i of %i: %s in English, %s in French', (found, total, en, fr) => {
     expect(collectionPercentText(found, total)).toBe(en)
     store.status = { language: 'fr' } as Status
     expect(collectionPercentText(found, total)).toBe(fr)
   })
 })
 
-describe('résumé d’une collection', () => {
+describe('summary of a collection', () => {
   const started = Date.UTC(2026, 11, 1)
 
-  it('dit le début et les trouvailles', () => {
+  it('tells the start and the finds', () => {
     expect(collectionSummary(started, 1234)).toBe(`started on ${formatDate(started)}, 1,234 found`)
   })
 
@@ -306,12 +308,12 @@ describe('résumé d’une collection', () => {
     [558, 'fr', '558 trouvés'],
     [1, 'fr', '1 trouvé'],
     [0, 'fr', '0 trouvé'],
-  ] as const)('accorde %i trouvaille(s) en %s : %s', (found, language, text) => {
+  ] as const)('agrees the number of finds, %i in %s: %s', (found, language, text) => {
     store.status = { language } as Status
     expect(collectionSummary(started, found)).toMatch(new RegExp(`, ${text}$`))
   })
 
-  it('dit la collection actuelle commencée par son début et ses trouvailles', () => {
+  it('tells a started current collection by its start and its finds', () => {
     expect(currentCollectionSummary({ state: 'started', startedAt: started, found: 12 })).toBe(
       `started on ${formatDate(started)}, 12 found`,
     )
@@ -320,16 +322,16 @@ describe('résumé d’une collection', () => {
   it.each([
     ['notStarted', 'not started'],
     ['unreadable', 'cannot be read'],
-  ] as const)('dit la collection actuelle %s', (state, text) => {
+  ] as const)('tells the current collection %s', (state, text) => {
     expect(currentCollectionSummary({ state, startedAt: null, found: null })).toBe(text)
   })
 
-  it('accepte la vue de l’onglet Collection', () => {
+  it('accepts the view of the Collection tab', () => {
     expect(currentCollectionSummary(view(0, 7))).toBe(`started on ${formatDate(view().startedAt!)}, 7 found`)
   })
 })
 
-describe('devenir de la collection datée apportée par une restauration ou un import', () => {
+describe('outcome of the dated collection brought by a restoration or an import', () => {
   it.each([
     ['none', []],
     ['restored', ['The dated collection is put back.']],
@@ -341,14 +343,14 @@ describe('devenir de la collection datée apportée par une restauration ou un i
     expect(datedOutcomeSentences(outcome, null, false)).toEqual(sentences)
   })
 
-  it('dit la mise de côté de la collection datée en cours', () => {
+  it('tells that the dated collection in progress is set aside', () => {
     expect(datedOutcomeSentences('replaced', 'C:\\data\\set-aside\\d.json', false)).toEqual([
       'The dated collection in progress is replaced.',
       'It was set aside in C:\\data\\set-aside\\d.json.',
     ])
   })
 
-  it('dit la collection datée en cours déjà gagnée, finie', () => {
+  it('tells that the dated collection in progress was already won, and ended', () => {
     expect(datedOutcomeSentences('none', 'C:\\data\\set-aside\\d.json', true)).toEqual([
       'The dated collection in progress was already won: a trophy has its start date. It is ended.',
       'It was set aside in C:\\data\\set-aside\\d.json.',
@@ -356,8 +358,8 @@ describe('devenir de la collection datée apportée par une restauration ou un i
   })
 })
 
-describe('collection datée et trophées', () => {
-  it("lit la collection datée et les trophées à chaque consultation, puis la collection globale", async () => {
+describe('dated collection and trophies', () => {
+  it('reads the dated collection and the trophies at each consultation, then the global collection', async () => {
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const dated = vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     mount(Follower)
@@ -371,9 +373,9 @@ describe('collection datée et trophées', () => {
     expect(read).toHaveBeenCalledTimes(2)
   })
 
-  it('lecture refusée de la collection datée : rien d’elle ne se montre, la globale reste', async () => {
+  it('shows nothing of a dated collection whose reading is refused, and keeps the global one', async () => {
     vi.spyOn(api, 'collection').mockResolvedValue(view())
-    vi.mocked(api.datedCollections).mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Disque illisible'))
+    vi.mocked(api.datedCollections).mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Unreadable disk'))
     collection.dated = withDated()
     mount(Follower)
     await flushPromises()
@@ -383,9 +385,9 @@ describe('collection datée et trophées', () => {
   })
 
   it.each([
-    ['la collection datée', { which: 'dated' }],
-    ['un trophée', { which: 'trophy', started: Date.UTC(2026, 0, 1) }],
-  ] as const)('choisir %s la lit et la montre', async (_name, choice) => {
+    ['the dated collection', { which: 'dated' }],
+    ['a trophy', { which: 'trophy', started: Date.UTC(2026, 0, 1) }],
+  ] as const)('reads and shows %s when it is chosen', async (_name, choice) => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection(choice)
@@ -394,9 +396,9 @@ describe('collection datée et trophées', () => {
   })
 
   it.each([
-    ['en pause', 'paused'],
-    ['complète', 'complete'],
-  ] as const)('la collection datée %s se montre aussi', async (_name, state) => {
+    ['paused', 'paused'],
+    ['complete', 'complete'],
+  ] as const)('also shows a %s dated collection', async (_name, state) => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated(state))
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection({ which: 'dated' })
@@ -404,16 +406,16 @@ describe('collection datée et trophées', () => {
   })
 
   it.each([
-    ['la collection datée illisible', withDated('unreadable'), { which: 'dated' }],
-    ['la collection datée absente', overview(), { which: 'dated' }],
-    ['un trophée absent', withDated(), { which: 'trophy', started: 1 }],
-    ['la collection datée, réglage coupé', overview({ enabled: false, dated: withDated().dated }), { which: 'dated' }],
+    ['the unreadable dated collection', withDated('unreadable'), { which: 'dated' }],
+    ['the missing dated collection', overview(), { which: 'dated' }],
+    ['a missing trophy', withDated(), { which: 'trophy', started: 1 }],
+    ['the dated collection, setting off', overview({ enabled: false, dated: withDated().dated }), { which: 'dated' }],
     [
-      'un trophée, réglage coupé',
+      'a trophy, setting off',
       overview({ enabled: false, trophies: withDated().trophies }),
       { which: 'trophy', started: Date.UTC(2026, 0, 1) },
     ],
-  ] as const)('%s ne se montre pas : retour à la collection globale', async (_name, dated, choice) => {
+  ] as const)('does not show %s: back to the global collection', async (_name, dated, choice) => {
     vi.mocked(api.datedCollections).mockResolvedValue(dated)
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection(choice)
@@ -422,20 +424,20 @@ describe('collection datée et trophées', () => {
     expect(read).toHaveBeenCalledWith({ which: 'global' })
   })
 
-  it('sans collection datée lue, ni la collection datée ni un trophée ne se montrent', async () => {
-    vi.mocked(api.datedCollections).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+  it('shows neither the dated collection nor a trophy when they are not read', async () => {
+    vi.mocked(api.datedCollections).mockRejectedValue(new ApiError(0, 'OFFLINE', 'offline'))
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection({ which: 'dated' })
     expect(read).toHaveBeenCalledWith({ which: 'global' })
   })
 
   it.each(['DATED_COLLECTIONS_TURNED_OFF', 'DATED_COLLECTION_NOT_FOUND', 'TROPHY_NOT_FOUND'])(
-    'lecture refusée (%s) : relit la collection datée et revient à la collection globale',
+    'reads the dated collection again and goes back to the global one after a refused reading (%s)',
     async (code) => {
       vi.mocked(api.datedCollections).mockResolvedValue(withDated())
       const read = vi
         .spyOn(api, 'collection')
-        .mockRejectedValueOnce(new ApiError(404, code, 'Disparue'))
+        .mockRejectedValueOnce(new ApiError(404, code, 'Gone'))
         .mockResolvedValue(view())
       await chooseCollection({ which: 'dated' })
       expect(collection.choice).toEqual({ which: 'global' })
@@ -446,22 +448,22 @@ describe('collection datée et trophées', () => {
     },
   )
 
-  it('une autre lecture refusée garde la collection choisie et montre le message', async () => {
+  it('keeps the chosen collection and shows the message after another refused reading', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
-    vi.spyOn(api, 'collection').mockRejectedValue(new ApiError(409, 'TROPHIES_UNREADABLE', 'Trophées illisibles'))
+    vi.spyOn(api, 'collection').mockRejectedValue(new ApiError(409, 'TROPHIES_UNREADABLE', 'Unreadable trophies'))
     await chooseCollection({ which: 'trophy', started: Date.UTC(2026, 0, 1) })
     expect(collection.choice).toEqual({ which: 'trophy', started: Date.UTC(2026, 0, 1) })
-    expect(collection.error).toBe('Trophées illisibles')
+    expect(collection.error).toBe('Unreadable trophies')
   })
 
-  it('la collection globale refusée ne se relit pas en boucle', async () => {
+  it('does not read a refused global collection in a loop', async () => {
     const read = vi.spyOn(api, 'collection').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_NOT_FOUND', 'x'))
     await chooseCollection({ which: 'global' })
     expect(read).toHaveBeenCalledOnce()
     expect(collection.error).toBe('x')
   })
 
-  it('consulter la collection datée efface les nouveautés ; un trophée n’écrit rien', async () => {
+  it('clears the new finds when the dated collection is consulted; a trophy writes nothing', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view(2))
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 2 })
@@ -471,7 +473,7 @@ describe('collection datée et trophées', () => {
     expect(seen).toHaveBeenCalledOnce()
   })
 
-  it('un autre mode affiché revient à la collection globale', async () => {
+  it('goes back to the global collection for another mode', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     tabs()
@@ -481,7 +483,7 @@ describe('collection datée et trophées', () => {
     await flushPromises()
     expect(collection.choice).toEqual({ which: 'global' })
     expect(read).toHaveBeenLastCalledWith({ which: 'global' })
-    // un changement des sauvegardes garde la collection choisie
+    // a change of the saves keeps the chosen collection
     await chooseCollection({ which: 'dated' })
     store.revision++
     await flushPromises()
@@ -490,8 +492,8 @@ describe('collection datée et trophées', () => {
   })
 })
 
-describe('nouveautés de la collection datée', () => {
-  it('globale montrée sans nouveauté, nouveautés de la collection datée au statut : les efface', async () => {
+describe('new finds of the dated collection', () => {
+  it('clears those that the status counts, even when the global collection shown has none', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view(0))
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
@@ -502,7 +504,7 @@ describe('nouveautés de la collection datée', () => {
     expect(store.status!.collectionNovelties).toBe(0)
   })
 
-  it('un trophée montré n’efface jamais les nouveautés du statut', async () => {
+  it('never clears those of the status when a trophy is shown', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view(0))
     const seen = vi.spyOn(api, 'markCollectionSeen')
@@ -511,7 +513,7 @@ describe('nouveautés de la collection datée', () => {
     expect(seen).not.toHaveBeenCalled()
   })
 
-  it('sans statut lu, seules les nouveautés de la vue comptent', async () => {
+  it('only counts those of the view without a status read', async () => {
     vi.spyOn(api, 'collection').mockResolvedValue(view(0))
     const seen = vi.spyOn(api, 'markCollectionSeen')
     store.status = null
@@ -520,8 +522,32 @@ describe('nouveautés de la collection datée', () => {
   })
 })
 
-describe('collection datée et trophées, onglet caché', () => {
-  it('un autre mode affiché revient à la collection globale, sans rien lire tant que l’onglet est caché', async () => {
+describe('label of the collection shown', () => {
+  it('is the one of its line in the list', () => {
+    collection.dated = withDated('paused')
+    expect(shownCollectionLabel()).toBe('Global collection')
+    collection.choice = { which: 'dated' }
+    expect(shownCollectionLabel()).toBe(`Dated collection, since ${formatDate(STARTED)} (paused)`)
+    collection.choice = { which: 'trophy', started: Date.UTC(2026, 0, 1) }
+    expect(shownCollectionLabel()).toBe(collectionOptions()[2].label)
+    expect(shownCollectionLabel()).toContain('Trophy: ')
+  })
+
+  it('stays the one of the global collection until the dated collection just started is read', () => {
+    collection.dated = overview()
+    collection.choice = { which: 'dated' }
+    expect(shownCollectionLabel()).toBe('Global collection')
+  })
+
+  it('is the one of the global collection when the dated collection is not read or turned off', () => {
+    expect(shownCollectionLabel()).toBe('Global collection')
+    collection.dated = overview({ ...withDated(), enabled: false })
+    expect(collectionOptions().map((o) => o.label)).toEqual(['Global collection'])
+  })
+})
+
+describe('dated collection and trophies, tab hidden', () => {
+  it('goes back to the global collection for another mode, without reading as long as the tab is hidden', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const { shown } = tabs()
@@ -536,8 +562,8 @@ describe('collection datée et trophées, onglet caché', () => {
   })
 })
 
-describe('début et suppression de la collection datée', () => {
-  it('commence la collection datée, la choisit, puis signale le changement', async () => {
+describe('start and deletion of the dated collection', () => {
+  it('starts the dated collection, chooses it, then signals the change', async () => {
     const start = vi.spyOn(api, 'startDatedCollection').mockResolvedValue({ startedAt: STARTED })
     const status = vi.spyOn(api, 'status').mockResolvedValue({ collectionNovelties: 0 } as Status)
     await startDatedCollection()
@@ -547,8 +573,8 @@ describe('début et suppression de la collection datée', () => {
     expect(status).toHaveBeenCalledOnce()
   })
 
-  it('transmet un refus du début, après avoir relu la collection datée et la collection montrée', async () => {
-    const refusal = new ApiError(409, 'DATED_COLLECTION_IN_PROGRESS', 'Déjà en cours')
+  it('passes on a refused start, after reading the dated collection and the collection shown again', async () => {
+    const refusal = new ApiError(409, 'DATED_COLLECTION_IN_PROGRESS', 'Already in progress')
     vi.spyOn(api, 'startDatedCollection').mockRejectedValue(refusal)
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view())
@@ -559,7 +585,7 @@ describe('début et suppression de la collection datée', () => {
     expect(store.revision).toBe(0)
   })
 
-  it('supprime la collection datée, revient à la globale, signale le changement, renvoie la réponse', async () => {
+  it('deletes the dated collection, goes back to the global one, signals the change, returns the answer', async () => {
     const deleted = { found: 4, setAside: 'C:\\data\\set-aside\\20261221\\dated-collection-ROTW-101500.json' }
     const remove = vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue(deleted)
     const status = vi.spyOn(api, 'status').mockResolvedValue({ collectionNovelties: 0 } as Status)
@@ -571,8 +597,8 @@ describe('début et suppression de la collection datée', () => {
     expect(status).toHaveBeenCalledOnce()
   })
 
-  it('transmet un refus de la suppression, après relecture ; la collection datée reste montrée', async () => {
-    const refusal = new ApiError(500, 'IO_ERROR', 'Pas mise de côté')
+  it('passes on a refused deletion, after a new reading; the dated collection stays shown', async () => {
+    const refusal = new ApiError(500, 'IO_ERROR', 'Not set aside')
     vi.spyOn(api, 'deleteDatedCollection').mockRejectedValue(refusal)
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view())
@@ -583,8 +609,8 @@ describe('début et suppression de la collection datée', () => {
     expect(store.revision).toBe(0)
   })
 
-  it('suppression refusée car réglage coupé : relue, la collection globale est montrée', async () => {
-    const refusal = new ApiError(409, 'DATED_COLLECTIONS_TURNED_OFF', 'Désactivées')
+  it('shows the global collection when a deletion is refused because the setting is off', async () => {
+    const refusal = new ApiError(409, 'DATED_COLLECTIONS_TURNED_OFF', 'Turned off')
     vi.spyOn(api, 'deleteDatedCollection').mockRejectedValue(refusal)
     vi.mocked(api.datedCollections).mockResolvedValue(overview({ enabled: false }))
     vi.spyOn(api, 'collection').mockResolvedValue(view())

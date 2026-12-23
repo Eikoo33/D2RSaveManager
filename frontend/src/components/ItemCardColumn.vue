@@ -4,6 +4,7 @@ import type { DescribedItem } from '../api'
 import type { ItemPlace } from '../bufferPlace'
 import { useDraggableCard, type Offset } from '../draggableCard'
 import { t } from '../i18n'
+import CardTools from './CardTools.vue'
 import FolderBadge from './FolderBadge.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemSize from './ItemSize.vue'
@@ -70,31 +71,13 @@ watch(() => props.item, keepInside, { flush: 'post' })
         :class="{ grip: floating, closable: onClose, pinnable: floating && onPin }"
         @pointerdown="startDrag"
       >
-        <span v-if="onClose || (floating && onPin)" class="tools">
-          <button
-            v-if="floating && onPin"
-            type="button"
-            class="ghost pin"
-            :title="t(pinned ? 'itemCard.unpin' : 'itemCard.pin')"
-            :aria-label="t(pinned ? 'itemCard.unpin' : 'itemCard.pin')"
-            :aria-pressed="pinned"
-            @click="emit('pin')"
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M5 2h6M6 2v4L4 9.5h8L10 6V2M8 9.5V14.5" />
-            </svg>
-          </button>
-          <button
-            v-if="onClose"
-            type="button"
-            class="ghost close"
-            :title="t('close')"
-            :aria-label="t('close')"
-            @click="emit('close')"
-          >
-            ✕
-          </button>
-        </span>
+        <CardTools
+          :pinnable="floating && !!onPin"
+          :pinned="pinned"
+          :closable="!!onClose"
+          @pin="emit('pin')"
+          @close="emit('close')"
+        />
         <template v-if="place">
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
@@ -159,34 +142,6 @@ watch(() => props.item, keepInside, { flush: 'post' })
 }
 .where.pinnable {
   padding-right: 68px;
-}
-.tools {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  display: flex;
-}
-.pin {
-  display: grid;
-  place-items: center;
-  padding: 6px;
-}
-.pin svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* pinned: the pin is gold and filled */
-.pin[aria-pressed='true'],
-.pin[aria-pressed='true']:hover:not(:disabled) {
-  color: var(--gold);
-}
-.pin[aria-pressed='true'] svg {
-  fill: currentColor;
 }
 .owner {
   font-weight: 600;

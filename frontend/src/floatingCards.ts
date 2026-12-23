@@ -24,6 +24,8 @@ export interface FloatingCard<T> {
   place: Place
   /** height of the card for which this place has been chosen, in px */
   height: number
+  /** top of its anchor for that place, in px */
+  anchorTop: number
   /** move by its band since then */
   offset: Ref<Offset>
   /** drawn when its page was read again: it is drawn again at the same place */
@@ -50,12 +52,13 @@ const GAP = 10
 /**
  * Floating item cards of a page, several at the same time. A click on an item calls `open`, which replaces the card not
  * pinned that was opened last; the pinned ones stay. Beyond the number of cards of the settings, the oldest one closes.
- * The page draws `cards` with `v-for`, keyed by the id of the item, in `ItemCardColumn` with `v-bind="bind(card)"`.
+ * The page draws `cards` with `v-for`, keyed by the id of the item, in `ItemCardColumn` or `CollectionEntryDetail`, with
+ * `v-bind="bind(card)"`.
  * `front` is the card that had the focus last: it is drawn above the others and Escape closes it. A click outside
  * closes the cards that are not pinned. A page that no longer draws its cards keeps them open, and finds them again as
  * they were; meanwhile neither Escape nor a click closes them. A page that reads its items again calls `hold` before,
  * then `refresh`: the cards of the items still there stay as they were. A card that grows goes up to stay in the
- * window.
+ * window. A page that moves its items calls `follow`: the cards stay beside them.
  */
 export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   /** open cards, the oldest one first */
@@ -91,6 +94,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       rank: ++lastRank,
       place: { left: '0px', top: '0px' },
       height: 0,
+      anchorTop: 0,
       offset: ref(null),
       held: false,
     })
@@ -137,6 +141,23 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   }
 
   /**
+   * The page has moved what opens the cards (window resized, rows hidden): each card follows its anchor. It keeps its
+   * height beside it, even out of view, and takes the side that has room. A card that has been moved stays, like the one
+   * whose opener is not drawn. A page out of the document (another tab) has no place to give.
+   */
+  function follow() {
+    if (!page.origin().isConnected) return
+    for (const [card, el] of drawn) {
+      const opener = page.opener(card.item.id)
+      if (!opener || card.offset.value) continue
+      const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
+      const top = parseFloat(card.place.top) + measures.anchor.top - card.anchorTop
+      card.place = { left: floatingPlace({ ...measures, gap: GAP }).left, top: `${Math.max(0, top)}px` }
+      card.anchorTop = measures.anchor.top
+    }
+  }
+
+  /**
    * Card just drawn: placed beside its anchor, unless it had been moved before the page took it away, or it is back
    * after a new read. It takes the focus from what has opened it, not from the control that shows it again; after a new
    * read, the card that had the focus has it again, unless something else took it meanwhile.
@@ -148,6 +169,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
       card.place = floatingPlace({ ...measures, gap: GAP, taken })
       card.height = measures.card.height
+      card.anchorTop = measures.anchor.top
     }
     card.held = false
     drawn.set(card, el)
@@ -159,12 +181,11 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     if (card === focused) focused = undefined
   }
 
-  /** attributes and listeners of the `ItemCardColumn` that shows a card */
+  /** attributes and listeners of the component that shows a card */
   function bind(card: FloatingCard<T>) {
     const toFront = () => bringToFront(card)
     const zIndex = cards.value.filter((c) => c.rank <= card.rank).length
     return {
-      floating: true,
       tabindex: -1,
       style: { ...card.place, zIndex } as StyleValue,
       offset: card.offset,
@@ -184,13 +205,20 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     }
   }
 
+  /** the drawn cards, whatever component draws them */
+  const elements = () => [...drawn.values()]
+
   /** Escape closes the front card, unless it closes a window or a menu above the page */
   function onEscape(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !drawn.size || (e.target as Element).closest('[aria-modal], .floats')) return
+    if (e.key !== 'Escape' || !drawn.size) return
+    // a card can have the look of what floats: it is not above the page like a menu
+    const above = (e.target as Element).closest<HTMLElement>('[aria-modal], .floats')
+    if (above && !elements().includes(above)) return
     close(front.value!)
   }
 
-  const isOutside = (e: MouseEvent) => !(e.target as Element).closest(`.card-column.floating, ${page.keep}`)
+  const isOutside = ({ target }: MouseEvent) =>
+    !(target as Element).closest(page.keep) && !elements().some((el) => el.contains(target as Element))
   /**
    * Click outside the cards: a control that has been clicked keeps the focus. The press counts as much as the click: a
    * text selected in a card can end outside.
@@ -216,5 +244,5 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     document.removeEventListener('click', onPageClick)
   })
 
-  return { cards, front, open, closeUnpinned, hold, refresh, bind }
+  return { cards, front, open, closeUnpinned, hold, refresh, follow, bind }
 }

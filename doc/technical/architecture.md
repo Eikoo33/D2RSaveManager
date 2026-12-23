@@ -269,7 +269,7 @@ frontend/src/
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
-  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect, ExportMenu, FavouriteButtons and MoveSelectionBar
+  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
   dialogs.ts        dialog state read by DialogHost (confirmDialog, alertDialog, promptDialog), folderLabel(), and the
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
@@ -283,10 +283,13 @@ frontend/src/
   floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
                     raisedPlace(): higher place of an open card that grows. measureFloating(): reads in the page the
                     measures that these two functions need
-  floatingCards.ts  useFloatingCards(): the floating item cards of a page. It handles the pin, the limit (setting
+  floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the limit (setting
                     maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
-                    card. The cards stay after a new read. A card that grows goes up.
-                    Used by CharacterDetail on its Overview
+                    card. The cards stay after a new read. A card that grows goes up. A card follows an item that
+                    its page moves.
+                    Used by CharacterDetail on its Overview and by CollectionWall
+  wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
+                    scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
                     the item, otherwise for its place and its content. Used by CharacterDetail after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
@@ -297,7 +300,7 @@ frontend/src/
                     shared by ItemsView and ItemResultRow
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
-  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail and classIcons.ts
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail, collectionWall.ts and classIcons.ts
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel
                     recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel and recordPlace()
                     recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker and FavouritesView
@@ -315,17 +318,21 @@ frontend/src/
                     the mode shown while the tab is shown. It reads the dated collection and the trophies, then
                     the collection chosen. A read that brings novelties clears them, never for a trophy.
                     chooseCollection(): global, dated or trophy. Also startDatedCollection(),
-                    deleteDatedCollection(), restoreCollection(), markCollectionSeen(), collectionPercent()
+                    deleteDatedCollection(), restoreCollection(), markCollectionSeen(), collectionPercent().
+                    collectionOptions(): the lines of the list of the collections. shownCollectionLabel(): the
+                    label of the one shown
   dataImport.ts     importData(): import of a zip of the data (POST /api/data/import), then, after an import that
                     wrote (success, or DATA_IMPORT_WRITE_FAILED), a new read of the settings (reloadConfig of
                     config.ts), of the status and of every view that follows store.revision (changed())
   collectionChart.ts  scales and paths of the progress chart of the collection (CollectionProgressChart): chartPoints()
-                    (real time scale on x, 0 to the total on y), stepLine(), stepArea()
+                    (real time scale on x, 0 to the total on y), stepLine(), stepArea(). foundSince(): number of
+                    finds of a period, for the pace of the finds. PACE_DAYS: the periods
   collectionWall.ts the wall of the Collection tab (TASK-25): filterGroups() (the tree reduced to the entries a filter
-                    keeps), groupCount() (the number of the heading of a group under a filter), findFound() (a found
-                    entry by its key, at any depth), entryTone() (quality class of the name of an entry), groupCopies()
-                    (the copies socketed in the same item on one line of the detail), shared by CollectionWall,
-                    CollectionTile and CollectionEntryDetail
+                    keeps), filterByName() (the tree reduced to the entries whose name holds a text), groupCount() (the
+                    number of the heading of a group under a filter), findFound() (a found entry by its key, at any
+                    depth), parentPaths() (the groups that hold an entry), entryTone() (quality class of the name of an entry), groupCopies()
+                    (the copies socketed in the same item on one line of the card), shared by CollectionWall,
+                    CollectionTile, CollectionEntryDetail and CollectionStats
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
@@ -2030,6 +2037,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
 | Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a pin and a ✕ |
+| Items | `CardTools` | the pin and the ✕ in the corner of a card. Shared by ItemCardColumn and CollectionEntryDetail |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |
@@ -2038,14 +2046,17 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemBadges` | status icons of an item |
 | Items | `ItemTypeIcon` | icon of an item type |
 | Items | `ItemSize` | inventory size of an item |
-| Collection tab | `CollectionView` | Collection tab |
-| Collection tab | `CollectionSelector` | top of the tab: the list of the collections shown (global, dated, each trophy), the start and the deletion of the dated collection after a confirmation, the lines of its state |
-| Collection tab | `CollectionStats` | statistics of a started collection, above the wall: summary with a bar per category, last finds, progress chart |
+| Collection tab | `CollectionView` | Collection tab: three windows, the collections, the wall and the statistics. A click on a category or on a last find leads to the wall |
+| Collection tab | `CollectionSelector` | top of the left window: the list of the collections (global, dated, each trophy), the start and the deletion of the dated collection after a confirmation, the lines of its state, the button of the restore. A line says why a button is disabled |
+| Collection tab | `CollectionSummary` | summary of a started collection, in the left window: the count found, then a row with a bar per category |
+| Collection tab | `CollectionStats` | window "Statistics" of a started collection: progress chart, then the last finds in whole rows |
 | Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
-| Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text |
-| Collection tab | `CollectionWall` | wall of a started collection: filter, groups at any depth, detail column |
+| Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text. Under it, the pace of the finds over a period chosen by the user |
+| Collection tab | `CollectionWall` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the found entries |
 | Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
-| Collection tab | `CollectionEntryDetail` | a found entry: its find and where its copies are, each opening its owner on the item |
+| Collection tab | `CollectionEntryDetail` | card of a found entry: its picture, its find and where its copies are, each opening its owner on the item |
+| Collection tab | `CollectionPicture` | picture of an entry, on its tile and in its card; the runes of a runeword side by side |
+| Collection tab | `NotOwnedMark` | crossed circle of an entry no longer owned, on its tile and in the legend |
 | Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `BinIcon` | drawn bin of a button that deletes something. Used by FavouritesView and BackupRestore |
@@ -2092,8 +2103,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
-| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall and the weapon set |
-| Shared controls | `LegendRow` | row of samples that starts with the word "Legend". No view mounts it yet |
+| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds and the weapon set |
+| Shared controls | `LegendRow` | row of samples that starts with the word "Legend". CollectionWall mounts it |
 | Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |
 
 ## Scan cycle

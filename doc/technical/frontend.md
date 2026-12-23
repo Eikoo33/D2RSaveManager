@@ -579,20 +579,25 @@ New results can remove the row that has the focus. The list then takes it.
 
 The tab of the collection: the uniques, set items, runes and runewords found and missing.
 
-| Element | Content | Key |
-|---|---|---|
-| title `h2.window-title` | "Collection", in both languages. It is the title strip of the window of the tab (see [Windows of a page](#windows-of-a-page)) | `tab.collection` |
-| `.intro`, in `header.card-head`, under the title strip | one sentence: what the collection shows | `collection.intro` |
-| `button.restore-copy` (`small`), in `header.card-head`, next to the intro | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a backup of the collection](#restore-of-a-backup-of-the-collection) | `collection.restore.open` |
-| `CollectionSelector`, under the title | the list of the collections to show, and the buttons of the dated collection, see [Dated collection and trophies](#dated-collection-and-trophies) | `collection.choice.*`, `collection.dated.*` |
+`div.layout` is a grid of three windows, as high as the tab ([`EF-COL-18`](../functional/functional-specification.md#ef-col-18)). Each window scrolls inside its frame (see [Windows of a page](#windows-of-a-page)).
 
-The "Restore a backup…" button shows as soon as the global collection is read, whatever its state: started, not started or unreadable. It is hidden:
+| Window | Width | Title | Key of the title | Content |
+|---|---|---|---|---|
+| `aside.collections.window.side` | 232 px | "Collections" | `collection.window.collections` | `CollectionSelector`, then `CollectionSummary` |
+| `main.wall-window.window` | the rest | the label of the collection shown, given by `shownCollectionLabel` of `collection.ts` | none: the label of its line in the list | `CollectionWall`, or the message that takes its place (see [States of the view](#states-of-the-view)) |
+| `aside.statistics.window.side` | 264 px, 244 px in a browser window of 1300 px or less | "Statistics" / « Statistiques » | `collection.window.statistics` | `CollectionStats` |
 
-- while nothing is read;
-- when the last read failed;
-- while the dated collection or a trophy is shown.
+`CollectionSummary` and `CollectionStats` show only when the state is `started` and the last read did not fail (`collection.error` null). Otherwise the summary is absent and the window "Statistics" is empty.
 
-The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)).
+`CollectionView` links the windows:
+
+| Event | What `CollectionView` does |
+|---|---|
+| `restore` of `CollectionSelector` | opens the window of the backups, see [Restore of a backup of the collection](#restore-of-a-backup-of-the-collection) |
+| `category` of `CollectionSummary` | calls `showCategory` of the wall, with the key of the category |
+| `find` of `CollectionStats` | calls `showEntry` of the wall, with the key of the find |
+
+`showCategory` and `showEntry` are in [Ways to the wall](#ways-to-the-wall).
 
 ### State of the collection
 
@@ -639,6 +644,9 @@ Its exports:
 
   The view read keeps the novelties it shows. A refusal is thrown and the count stays.
 - `followCollection()` is called in the `setup` of `CollectionView`, see below.
+- `collectionOptions()` gives the lines of the list of the collections (`CollectionOption`: a `key`, the `choice` and its `label`). The global collection is always first. The dated collection follows when it can be shown, then each trophy. The last two need `dated` read and `enabled` true.
+- `collectionKey(choice)` gives the key of a collection in this list: `global`, `dated` or `trophy:<start>`.
+- `shownCollectionLabel()` gives the label of the collection shown, the one of its line in the list. A dated collection just started is chosen before it is read. Until it is read, the function gives the label of the global collection.
 - `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
 - `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "< 1%" / "< 1 %". Every percentage of a collection shown as text goes through it. The other end needs no special case. Rounded down, 675 / 676 already gives 99 %.
 - `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. It has a singular text, `collection.restore.summaryOne`: "{found} found" in English, "{found} trouvé" in French. `tCount` chooses between the two texts by the number of finds.
@@ -703,13 +711,17 @@ So only a successful read clears the novelties:
 
 ### States of the view
 
-| Condition | The view shows | Keys |
+The window of the wall shows one of these contents:
+
+| Condition | The window of the wall shows | Keys |
 |---|---|---|
 | a read failed | the message of the error (`.error-text`), instead of the view read before, which may be of another mode | none: the message of `ApiError` |
 | nothing read yet | `.loading`: "Loading…" | `loading` |
 | `state` `unreadable` | an error text (`.error-text`) | `collection.unreadable` |
 | `state` `notStarted` | the message of a collection not started yet, see [Collection not started yet](#collection-not-started-yet) | `collection.notStarted`, `collection.toFind` |
-| `state` `started` | the statistics of the collection (`CollectionStats`), see [Statistics of the collection](#statistics-of-the-collection), then the wall (`CollectionWall`), see [Wall of the collection](#wall-of-the-collection) | `collection.found`, `collection.stats.*`, `collection.wall.*`, `collection.detail.*` |
+| `state` `started` | the wall (`CollectionWall`), see [Wall of the collection](#wall-of-the-collection) | `collection.wall.*`, `collection.detail.*` |
+
+In the last case only, the left window also shows the [summary](#summary-of-the-collection) and the right one the [statistics](#statistics-of-the-collection).
 
 The same view shows the dated collection and a trophy. The backend answers them with the `state` `started` or `unreadable`.
 
@@ -717,29 +729,59 @@ The same view shows the dated collection and a trophy. The backend answers them 
 
 (`CollectionSelector`, [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-17`](../functional/functional-specification.md#ef-col-17))
 
-`CollectionSelector` sits under the header of the card. It reads `collection.dated` and `collection.choice`, and goes through `collection.ts` for every action. It shows nothing while `dated` is null, and nothing while the setting is off (`enabled` false).
+`CollectionSelector` is at the top of the left window. It reads `collection.dated`, `collection.choice` and `collection.view`. It goes through `collection.ts` for every action on the dated collection. It emits `restore` when the user clicks "Restore a backup…".
+
+From top to bottom:
 
 | Element | When | Content | Keys |
 |---|---|---|---|
-| `label` and `select` | at least one collection besides the global one can be shown | the label "Collection shown", then one `option` per collection, in this order: the global collection, the dated collection, each trophy in the order received | `collection.choice.label`, `collection.choice.global` |
-| `option` of the dated collection | `state` `inProgress`, `paused` or `complete` | "Dated collection, since {date}" (`formatDate`), followed by "(paused)" or "(complete)" | `collection.choice.dated`, `collection.choice.paused`, `collection.choice.complete` |
-| `option` of a trophy | each trophy | "Trophy: {start} to {end} ({duration})": the dates by `formatDate`, the duration by `formatDays` of `i18n.ts` | `collection.choice.trophy` |
-| `button.start` (`small`) | `state` `none` | "New dated collection" | `collection.dated.start` |
-| `button.delete` (`danger small`) | see the table under this one | "Delete the dated collection" | `collection.dated.delete` |
+| `p.choices-label` | always | the label "Collection shown" | `collection.choice.label` |
+| `ul.choices` | always | one `li` per line of `collectionOptions()`. Each holds a `button.choice` with an icon and the label | `collection.choice.global`, `collection.choice.dated`, `collection.choice.trophy` |
+| `button.start` (`small`) | `state` `none`, the setting on | "New dated collection" | `collection.dated.start` |
 | `p.state` (`muted`) | `state` `complete` | it becomes a trophy at the next scan | `collection.dated.complete` |
 | `p.state` (`muted`) | `state` `paused` | it resumes at the next scan that reads every save. What was found during the pause does not count | `collection.dated.paused` |
 | `p.error-text` | `state` `unreadable` | it cannot be read and can only be deleted | `collection.dated.unreadable` |
 | `p.error-text` | `trophiesReadable` false | the trophies cannot be read | `collection.dated.trophiesUnreadable` |
+| `button.restore` (`small`) | always | "Restore a backup…" | `collection.restore.open` |
+| `button.delete` (`danger small`) | always | "Delete the dated collection" | `collection.dated.delete` |
+| `p.help` (`field-hint`), one per disabled button | see the two tables below | why the button cannot be used | `collection.restore.help*`, `collection.dated.deleteHelp.*` |
 | `p.error-text` | the last start or deletion was refused | the message of the backend | none: the message of `ApiError` |
 
-| `state` of the dated collection | `button.delete` shown |
+The labels of the list:
+
+| Collection | Label |
 |---|---|
-| `inProgress` or `paused` | only while the list shows the dated collection (`collection.choice.which` is `dated`) |
-| `unreadable` | always, whatever the list shows. An unreadable dated collection is not in the list |
+| global | "Global collection" |
+| dated | "Dated collection, since {date}" (`formatDate`), followed by "(paused)" or "(complete)" (`collection.choice.paused`, `collection.choice.complete`) |
+| trophy | "Trophy: {start} to {end} ({duration})": the dates by `formatDate`, the duration by `formatDays` of `i18n.ts` |
 
-Choosing an `option` calls `chooseCollection`.
+- The line of the collection shown has the class `on`. Its button has `aria-current`. A click on it does nothing.
+- A click on another line calls `chooseCollection`.
+- The icon tells the kind: a grid, a calendar or a cup.
+- The list keeps its global line while `dated` is null or the setting is off (`enabled` false).
 
-Both buttons are disabled while a start or a deletion waits for its answer. The next action clears the message of a refusal. A change of the game mode shown clears it too. After a refusal, the dated collection is read again. When the setting was turned off elsewhere, the whole selector disappears, its message included.
+"Restore a backup…" is disabled in these cases:
+
+| Case | Line of help | Key |
+|---|---|---|
+| the dated collection or a trophy is shown | "A backup is restored from the global collection." | `collection.restore.helpGlobal` |
+| nothing is read, or the last read failed | "A backup can be restored once the collection is read." | `collection.restore.helpNotRead` |
+
+It works in every state of the global collection read: started, not started or unreadable. The restore still brings back the dated collection and the trophies of the backup ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)).
+
+"Delete the dated collection" is disabled in these cases:
+
+| Case | Line of help | Key |
+|---|---|---|
+| `dated` is null | "The dated collection has not been read." | `collection.dated.deleteHelp.notRead` |
+| the setting is off | "The dated collections are turned off in the settings." | `collection.dated.deleteHelp.off` |
+| `state` `none` | "There is no dated collection to delete." | `collection.dated.deleteHelp.none` |
+| `state` `complete` | "A complete dated collection cannot be deleted." | `collection.dated.deleteHelp.complete` |
+| `state` `inProgress` or `paused`, another collection shown | "To delete the dated collection, show it first." | `collection.dated.deleteHelp.notShown` |
+
+An unreadable dated collection is not in the list. So its deletion works whatever the collection shown.
+
+The buttons of the start and of the deletion are disabled while a start or a deletion waits for its answer. The next action clears the message of a refusal. A change of the game mode shown clears it too. After a refusal, the dated collection is read again.
 
 **Start.**
 
@@ -772,7 +814,7 @@ Both buttons are disabled while a start or a deletion waits for its answer. The 
 
 ([`EF-COL-01`](../functional/functional-specification.md#ef-col-01))
 
-The global collection of a game mode starts by itself. The first scan that finds saves of the mode starts it. So the state `notStarted` means that no scan has found a save of the mode shown yet. `CollectionView` then shows a message and what there is to find. It offers no button to start the global collection. Only a dated collection starts on request, see [Dated collection and trophies](#dated-collection-and-trophies).
+The global collection of a game mode starts by itself. The first scan that finds saves of the mode starts it. So the state `notStarted` means that no scan has found a save of the mode shown yet. `CollectionView` then shows a message and what there is to find. The message is in the window of the wall. The view offers no button to start the global collection. Only a dated collection starts on request, see [Dated collection and trophies](#dated-collection-and-trophies).
 
 | Element | Content | Keys |
 |---|---|---|
@@ -839,7 +881,7 @@ A click on a readable backup of the collection runs these steps:
 
 | Outcome | What the user sees |
 |---|---|
-| success | a success toast, made of the sentences below, in this order. It stays until the user closes it (`toast` with `ms` null). The window closes. The tab shows the collection read again, and its selector follows the dated collection and the trophies read again |
+| success | a success toast, made of the sentences below, in this order. It stays until the user closes it (`toast` with `ms` null). The window closes. The tab shows the collection read again. Its list of the collections shows the dated collection and the trophies read again |
 | refusal [`DATED_COLLECTION_CHOICE_REQUIRED`](api.md#dated-collection-choice-required), no choice sent | the backend needs the choice: the setting is off, or the dated collection changed since the tab read it. The window shows `.dated-choice`, then sends the choice like at step 2. No `.restore-error` |
 | any other refusal | the message in `.restore-error`. The window stays open and the backups can be chosen again |
 
@@ -868,25 +910,19 @@ flowchart TD
   sendChoice -->|success| toast
 ```
 
-### Statistics of the collection
+### Summary of the collection
 
-(`CollectionStats`, `CollectionBar`, `CollectionProgressChart`, `collectionChart.ts`, [`EF-COL-08`](../functional/functional-specification.md#ef-col-08))
+(`CollectionSummary`, `CollectionBar`, [`EF-COL-08`](../functional/functional-specification.md#ef-col-08))
 
-`CollectionStats` (prop `view`: the `CollectionView` read) shows the statistics of a started collection, above the wall. It has three blocks, each a `section`:
+`CollectionSummary` is under the selector, in the left window. Its prop `view` is the `CollectionView` read. From top to bottom:
 
-| Block | Content | Keys |
-|---|---|---|
-| `.summary` | the count found and the bars, see below | `collection.found`, `collection.stats.count`, `stats.percent` |
-| `.recent` | title "Last finds", then the last finds, see below | `collection.stats.lastFinds`, `collection.stats.noFinds` |
-| `.progress` | title "Progress", then the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
-
-The `.summary` block shows, from top to bottom:
-
-1. `.found`: "675 / 676 found (99%)";
+1. `.found`: "675 / 676 found (99%)" (`collection.found`);
 2. the bar of the whole collection;
-3. `.categories`: one row per category, in the order of `categories`. A row holds its label, its bar, `.count` "408 / 409" and `.percent` "99%".
-
-The `.recent` block shows `.last-finds`: the `lastFinds` in the order received, most recent first. The backend leaves out the finds found before. When the list is empty, the block shows `.no-finds` "No find yet.", as right after a take-over. The rows are described in [Last finds](#last-finds).
+3. `.categories`: one row per category, in the order of `categories`. A row holds:
+   - `button.label.link`, the name of the category. A click emits `category` with the `CollectionGroup`;
+   - `.count` "408 / 409" (`collection.stats.count`) and `.percent` "99%";
+   - its bar, under them;
+4. `.help`: "Click a category to go to it on the wall." (`collection.stats.categoriesHelp`).
 
 - Every bar takes `collectionPercent` (rounded down, 0 when the total is 0).
 - Every percentage shown as text is `collectionPercentText`: "< 1%" when something is found but the rounded percentage is 0.
@@ -903,11 +939,24 @@ The `.recent` block shows `.last-finds`: the `lastFinds` in the order received, 
 
 At 100 it gets the class `complete`. The whole collection uses the label of the tab (`tab.collection`).
 
+### Statistics of the collection
+
+(`CollectionStats`, `CollectionProgressChart`, `collectionChart.ts`, `wholeRows.ts`, [`EF-COL-08`](../functional/functional-specification.md#ef-col-08))
+
+`CollectionStats` fills the window "Statistics". Its prop `view` is the `CollectionView` read. It has two blocks, each a `section`:
+
+| Block | Content | Height | Keys |
+|---|---|---|---|
+| `.progress` | title "Progress", then the chart `CollectionProgressChart` and the pace of the finds | the height of its content | `collection.stats.progress`, `collection.pace.*` |
+| `.recent` | title "Last finds", then the last finds | the rest of the window | `collection.stats.lastFinds`, `collection.stats.noFinds`, `collection.stats.findsHelp` |
+
 #### Last finds
+
+`.last-finds` holds the `lastFinds` of the view in the order received, most recent first. The backend leaves out the finds found before. When the list is empty, the block shows `.no-finds` "No find yet.". This is the case right after a take-over. Under the list, `.help` says "Click a find to show it on the wall.".
 
 Each row of `.last-finds` gives:
 
-1. `.name`: the name of the find (item language), in the colour of its kind, read from the prefix of its `key`;
+1. `button.name.link`: the name of the find (item language), in the colour of its kind. The prefix of its `key` gives the kind. A click emits `find` with the `RecentFind`;
 2. `time`: its date and time, `formatDate(foundAt)`, the absolute format of the histories;
 3. `.badge.origin`: its origin, the label of `originLabels` (interface language);
 4. `.source`: its source (item language), only when `source` is not null.
@@ -919,9 +968,20 @@ Each row of `.last-finds` gives:
 | `rune:` | `q-rune` |
 | `runeword:` | `q-runeword` |
 
+The list neither scrolls nor cuts a row. `useWholeRows(list, rows)` of `wholeRows.ts` gives the number of rows that the list shows whole in its height.
+
+| Argument | What it is |
+|---|---|
+| `list` | the template ref of the list. The list is positioned and has one child per row |
+| `rows` | a function that gives what the list shows. When it changes, the new rows are measured |
+
+- The rows from this number on get the class `cut`: `visibility: hidden`. They keep their place, and the keyboard cannot reach them.
+- A `ResizeObserver` watches the list and each row. So the number follows the size of the window and the loading of the fonts.
+- Every row is shown until the first measure.
+
 #### Progress chart
 
-`CollectionProgressChart` (props `progress`, `total`) draws the cumulative finds over time.
+`CollectionProgressChart` (props `progress`, `total`, `startedAt`) draws the cumulative finds over time. `startedAt` is the moment the collection started, for the pace of the finds.
 
 | `progress` | The chart shows | Keys |
 |---|---|---|
@@ -932,7 +992,7 @@ Each row of `.last-finds` gives:
 - The SVG has `role="img"` and an `aria-label` that states the numbers: "From 12/01/2026 to 12/31/2026: 60 / 100 found", or "On 12/01/2026: 25 / 100 found". The same sentence is the visible `figcaption`.
 - Left of the chart: the total (`.y-total`, top) and 0 (`.y-zero`, bottom). Right of it: the found count of the last point (`.y-found`), at the height of that point.
 - Dates of the days go through `formatDay` (`i18n.ts`): a `YYYY-MM-DD` day in the date format of the language, without time nor time zone shift.
-- The chart gives no caption for the jump of a take-over day. The view does not say reliably which day a take-over was: the last finds hold only 20 finds, and none of those found before.
+- The chart draws the finds of every day, the day of the take-over included. It gives no caption for the jump of that day. Only the pace leaves that day out, see [Pace of the finds](#pace-of-the-finds).
 
 `collectionChart.ts` holds the pure functions of the chart, in the coordinates of the `viewBox` `0 0 CHART_WIDTH CHART_HEIGHT` (300 × 100):
 
@@ -941,6 +1001,7 @@ Each row of `.last-finds` gives:
 | `chartPoints(progress, total)` | one point per day, see below |
 | `stepLine(points)` | the step path: `M x0 y0`, then `H x V y` per point (the count of a day holds until the next day, then rises) |
 | `stepArea(points)` | the same path closed on the base line: `… V 100 H x0 Z` |
+| `foundSince(progress, days, today, takeOver)` | the number of finds of the last `days` days, for the pace, see below |
 
 The points of `chartPoints`:
 
@@ -948,39 +1009,82 @@ The points of `chartPoints`:
 - `y` is `CHART_HEIGHT` for 0 found, and 0 for `total`.
 - Values are rounded to the hundredth.
 
+#### Pace of the finds
+
+The block `.pace` is under the chart. It gives the number of finds of a period, and the button that chooses the period.
+
+| Element | Content | Keys |
+|---|---|---|
+| `.pace-text` | "12 finds in the last 30 days", or "No find in the last 30 days" | `collection.pace.finds`, `collection.pace.findsOne`, `collection.pace.none`, `collection.pace.during.*` |
+| `button.period-button` | "Period". It opens the list of the periods and has `aria-expanded` | `collection.pace.period` |
+| `.periods.floats` | the list of the five periods, one under the other: a `ViewSelector` with `stacked` | `collection.pace.choice.*` |
+
+`PACE_DAYS` of `collectionChart.ts` lists the periods:
+
+| Period | Days |
+|---|---|
+| `days7` | 7 |
+| `days30`, the default | 30 |
+| `days90` | 90 |
+| `year` | 365 |
+| `all` | every day (`Infinity`) |
+
+- The period chosen is kept in `localStorage`, key `d2r.collectionPacePeriod`. An unknown value gives `days30`.
+- A choice closes the list. Escape and a click outside close it too.
+- `useDropdown` of `dropdown.ts` opens and closes this home-made list.
+
+`foundSince` adds up the finds of the days counted:
+
+- `today` is a moment of the current day. The period holds `days` calendar days, today included.
+- `takeOver` is a moment of the day the collection took over the items already owned. That day does not count at all, so a real find of that day does not count either. `takeOver` is null when the collection took nothing over.
+
+| Collection shown | `takeOver` | `.pace` |
+|---|---|---|
+| global | `startedAt` | shown |
+| dated | null: every find counts | shown |
+| trophy | null | absent: a trophy is over |
+
+The block is absent too when `progress` is empty.
+
 ### Wall of the collection
 
 (`CollectionWall`, [`EF-COL-05`](../functional/functional-specification.md#ef-col-05), [`EF-COL-06`](../functional/functional-specification.md#ef-col-06); look in [ui-design.md](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail))
 
-In the `started` state, `CollectionView` shows `CollectionWall` under the statistics, with the view read (`collection.view`).
+In the `started` state, `CollectionView` shows `CollectionWall` in the window of the wall, with the view read (`collection.view`).
 
 | Component | Props | Events | What it shows |
 |---|---|---|---|
-| `CollectionWall` | `view: CollectionView` | none | the filter, the tree of `view.categories`, and the detail of the found entry opened |
-| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its detail is open) | `open(tile: HTMLElement)`: a found entry was clicked, with its button | one entry: its picture and its name |
-| `CollectionEntryDetail` | `entry: CollectionEntry` (a found one), `originLabels` (those of the view), `floating?: boolean` | `close` | the find of the entry and where its copies are |
+| `CollectionWall` | `view: CollectionView` | none. It exposes `showEntry(key)` and `showCategory(key)`, see [Ways to the wall](#ways-to-the-wall) | the bar, the legend, the tree of `view.categories`, and the cards of the found entries opened |
+| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open`: a found entry was clicked | one entry: its picture and its name |
+| `CollectionEntryDetail` | see [Detail of a found entry](#detail-of-a-found-entry) | `close`, `pin` | the find of the entry and where its copies are |
+| `CollectionPicture` | `entry: CollectionEntry` | none | the picture of an entry, on its tile and in its card |
+| `NotOwnedMark` | none | none | the crossed circle of an entry no longer owned, on its tile and in the legend |
+
+From top to bottom:
+
+1. `.bar`: the filter, the field `.search`, then the buttons "Expand all" and "Collapse all";
+2. `.legend`, a [`LegendRow`](#legend-row-legendrow);
+3. `.body`, the part that scrolls: the tree, and the cards over it.
 
 **The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
 
 - each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` and `h6` below (`h6` at most). The uniques use all four: category, family (weapons), type (axes), tier (elite);
 - each group carries the class of its depth, `depth-0` to `depth-3`: a category, a family, a type, a tier. Each depth is one step further in, its tiles with it. A deeper group keeps `depth-3`. Look and indent of each: [ui-design.md, 7.12 Collection tab: the wall](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail);
-- the heading is a button that folds the group (`aria-expanded`). It shows its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercentText` on the count shown, so "< 1%" for a small count above 0). What the count is follows the filter (see the table of the filter below);
+- the heading is a button that folds the group (`aria-expanded`). It shows its label, then its count. The percentage is `collectionPercentText` on the count shown, so "< 1%" for a small count above 0. The count and its text follow the filter (see the table of the filter below);
 - a group's own entries follow its heading, as tiles, then its sub-groups.
 
 The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/axes/elite`), so no tile has a watcher of its own.
 
 **Folded groups.** `useCollapsedGroups` of `collapsedGroups.ts`, under the `localStorage` key `d2r.collapsedGroups.collection`. A group is remembered by its path of keys, unique in the tree. None is folded by default. A folded group hides its tiles and its sub-groups, not its heading.
 
-**Expand all, collapse all.** Two icon-only `ghost` buttons stand on the line of the filter, on its right.
+**Expand all, collapse all.** Two text buttons (`small`) stand at the right end of the bar.
 
-- Each is an inline SVG double chevron: down to expand, up to collapse.
-- Its `title` and `aria-label` are the label of its key, in the table below.
 - Both go through `setCollapsed` of `useCollapsedGroups`. It replaces the folded groups at once and remembers them under the same key, as a fold made by hand.
 
 | Button | Key | Folded groups afterwards | Disabled when |
 |---|---|---|---|
-| Expand all | `collection.wall.expandAll` | none | no group of the tree is folded |
-| Collapse all | `collection.wall.collapseAll` | every group of the tree, at every depth | every group of the tree is folded |
+| Expand all | `collection.wall.expandAll` | none | no group of the tree is folded, or a search runs |
+| Collapse all | `collection.wall.collapseAll` | every group of the tree, at every depth | every group of the tree is folded, or a search runs |
 
 After Collapse all, only the categories are left, folded. A category unfolded by hand shows its sub-groups folded.
 
@@ -998,33 +1102,83 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 - `filterGroups(groups, filter)` of `collectionWall.ts` prunes the tree: a group left without any entry, in itself or in its sub-groups, is removed.
 - The number of each heading follows the filter (`groupCount` of `collectionWall.ts`), on the `total` of the group:
 
-  | Filter | Count of the heading | Percentage | `title` of the heading (`kind`) |
+  | Filter | Count of the heading | Percentage | Text that names the count (`kind`) |
   |---|---|---|---|
   | All, Found | `found` of the group | of the found ones | `collection.wall.countTitle.found`: "7 / 10 found (70%)" |
   | Missing | `total - found` of the group | of the missing ones: 3 / 10 gives 30%, recomputed on the count shown | `collection.wall.countTitle.missing`: "3 / 10 missing (30%)" |
   | No longer owned | entries `notOwned` of the group and of all its sub-groups, at any depth | of those no longer owned | `collection.wall.countTitle.notOwned`: "2 / 10 no longer owned (20%)" |
 
-  The visible text stays "count / total (percent%)" whatever the filter. The `title` of the heading button names what is counted. It shows on hover, and a screen reader reads it as the description of the button. The numbers of the statistics (`CollectionStats`) never follow the filter.
-- When no group is left, `.empty`: "No entry matches this filter." (`collection.wall.empty`).
+  | Filter | Visible text of the heading |
+  |---|---|
+  | All | "7 / 10 (70%)" (`collection.wall.count`) |
+  | any other | the text that names the count, as in the table above |
+
+  The `title` of the heading button always names what is counted. It shows on hover, and a screen reader reads it as the description of the button.
+- The count gets the class `complete`, in the success green, when it counts the found entries and every entry of the group is found.
+- The numbers of the summary (`CollectionSummary`) never follow the filter.
+- When no group is left, `.empty`: "No entry matches this filter." (`collection.wall.empty`). A search without result shows the same text.
 - The choice is not remembered: the wall opens on "All".
 
-**The detail.** A click on a found tile opens its detail in a column on the right (`aside.side`):
+**The search.** The field "Find by name" (`collection.wall.search`, placeholder `collection.wall.searchPlaceholder`) keeps the entries whose name holds the text typed.
 
-1. the wall keeps the key of the entry and looks the entry up again in each view read (`findFound` of `collectionWall.ts`), so that the detail follows the scans;
-2. the focus moves to the detail panel (`tabindex="-1"`);
-3. Escape anywhere in the wall, or the ✕ of the panel, closes it. The focus goes back to the tile that opened it.
+- `filterByName(groups, text)` of `collectionWall.ts` prunes the tree that the filter left. It ignores case, accents and the outer spaces (`normalizeSearchText` of `searchText.ts`).
+- The counts of the headings and of the filter do not follow the search.
+- `useCollapsedGroups` shows every group unfolded while a search runs. The groups remembered do not change.
+- The text is not remembered.
 
-When the entry is no longer found in the view read (another game mode, for example), the detail closes by itself.
+**The legend.** One sample per look of a tile, each with its text:
 
-`collectionWall.ts`:
+| Look | Key |
+|---|---|
+| found | `collection.wall.legend.owned` |
+| found, no longer owned | `collection.wall.legend.notOwned` |
+| missing | `collection.wall.legend.missing` |
+| new find | `collection.wall.legend.novelty` |
+
+**The cards.** A click on a found tile opens its card, a `CollectionEntryDetail`, over the tiles. The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
+
+- The card is in `.body`, so it scrolls with its tile. The edge of `.body` cuts it.
+- The tiles move when `.body` changes its size, and when a fold, the filter or the search changes the rows. The wall then calls `follow`, so each card stays beside its tile. A `ResizeObserver` watches `.body`.
+- Each card keeps the key of its entry. At each new view, the wall looks the entry up again (`findFound` of `collectionWall.ts`). The card shows the entry read again. It closes when the entry is no longer found.
+- The tile of the front card gets `shown`.
+- A card stays open when the filter, the search or a fold hides its tile.
+
+#### Ways to the wall
+
+([`EF-COL-19`](../functional/functional-specification.md#ef-col-19))
+
+`CollectionWall` exposes two functions. `CollectionView` calls them for the side windows.
+
+| Function | Called for |
+|---|---|
+| `showEntry(key)` | a click on a last find |
+| `showCategory(key)` | a click on a category of the summary |
+
+`showEntry`:
+
+1. empties the filter and the search when they hide the entry;
+2. unfolds the groups that hold the entry. `parentPaths` of `collectionWall.ts` gives their paths. `forceOpen` of `useCollapsedGroups` opens them without remembering it;
+3. scrolls the tile to the middle of the wall;
+4. gives the focus to the tile;
+5. opens its card. The card takes the focus.
+
+`showCategory`:
+
+1. empties the filter and the search when they hide the category;
+2. scrolls the heading of the category to the top of the wall;
+3. gives the focus to the heading. A folded category stays folded.
+
+#### Functions of the wall (`collectionWall.ts`)
 
 | Export | What it does |
 |---|---|
 | `WallFilter` | `'all' \| 'missing' \| 'found' \| 'notOwned'` |
 | `filterGroups(groups, filter)` | the tree reduced to the entries the filter keeps; `all` returns the tree itself |
+| `filterByName(groups, text)` | the tree reduced to the entries whose name holds `text`; an empty text returns the tree itself |
 | `CountKind` | `'found' \| 'missing' \| 'notOwned'`: what the heading of a group counts |
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
+| `parentPaths(groups, key)` | the paths of keys of the groups that hold the entry of that key, the outer one first; none when the entry is not on the wall |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
 | `nameFit(name)` | the size class of the name of a tile: `''` for the normal size, `'smaller'` for the reduced size. The rules are under this table |
 | `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received. The copies socketed in the same item share the line of the first one. A copy that is not socketed always has its own line |
@@ -1045,12 +1199,16 @@ How `nameFit` chooses the size:
 |---|---|---|
 | `missing` | a `div` with `role="img"`: nothing to open | "Name (missing)" |
 | `owned` | a `button` that emits `open` | "Name (found)" |
-| `notOwned` | the same, with the mark `.gone` (`aria-hidden`) | "Name (found, no longer owned)" |
+| `notOwned` | the same, with the mark `NotOwnedMark` (`.gone`, `aria-hidden`) | "Name (found, no longer owned)" |
 | any, with `find.novelty` | the pill `.new`, "New" (`aria-hidden`) | "Name (found, new find)" |
 
 - The name is `collection.wall.tile` or, for a novelty, `collection.wall.tileNew`. The state is `collection.wall.state.<state>`.
-- The picture is `itemTypeIcon(code, category, entry)` of `itemTypeIcons.ts`: the own picture of the unique or set item (`uniqueId`, `setItemId`), else the picture of its base, else the pictogram of its category. An entry has no picture variant: a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
-- A runeword (`runes` not empty) shows the pictures of its runes side by side, in the order of `runes` (`itemTypeIcon(code, 'rune')`), and gets the class `.runeword`.
+- `CollectionPicture` draws the picture. `itemTypeIcon(code, category, entry)` of `itemTypeIcons.ts` gives the first of these pictures that exists:
+  1. the own picture of the unique or set item (`uniqueId`, `setItemId`);
+  2. the picture of its base;
+  3. the pictogram of its category.
+- An entry has no picture variant. So a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
+- A runeword (`runes` not empty) shows the pictures of its runes side by side, in the order of `runes` (`itemTypeIcon(code, 'rune')`). Its tile gets the class `.runeword`.
 - The name is under the picture, in the class of `entryTone`, clamped to two lines.
 - The name also gets the class of `nameFit(name)` of `collectionWall.ts`. A runeword keeps its size: its tile widens for its name.
 - A tile with `shown` gets the class `shown` and `aria-current`. The class gives it the gold mark of the item shown (see [Marks of the item shown and of the picked items](#marks-of-the-item-shown-and-of-the-picked-items)).
@@ -1059,29 +1217,35 @@ How `nameFit` chooses the size:
 
 (`CollectionEntryDetail`, [`EF-COL-06`](../functional/functional-specification.md#ef-col-06), [`EF-COL-07`](../functional/functional-specification.md#ef-col-07))
 
+| Prop | What it is |
+|---|---|
+| `entry` | a found entry (`CollectionEntry`) |
+| `originLabels` | the labels of the origins, those of the view |
+| `pinned` | optional: the card is pinned |
+| `onPin` | optional: the listener of `pin`. The pin is drawn only when its page gives this listener |
+| `offset` | optional: the move of the card, kept by its page (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)) |
+
 | Element | Content | Key |
 |---|---|---|
+| `CollectionPicture` | the picture of the entry, 40 px. A runeword shows its runes | none |
 | `h3` | the name, in the class of `entryTone`; it names the panel (`aria-labelledby`) | none |
-| ✕ `button.close` | `ghost`, `title` and `aria-label` "Close"; emits `close` | `close` |
+| `CardTools` | the pin and the ✕, see [Buttons of a card](#buttons-of-a-card-cardtools) | `itemCard.pin`, `itemCard.unpin`, `close` |
 | `.facts` "Found on" | `formatDate(find.foundAt)` | `collection.detail.foundAt` |
 | `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
 | `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
 | `h4.copies-title` | "2 copies in the saves", or "1 copy in the saves": the number of copies, not of lines. The shared rule of `style.css` gives it the display font. The component sets its size, its gold colour and the hairline above it | `collection.detail.copies`, `collection.detail.copiesOne` |
-| `.copies` | one line per copy, or per item holding several copies (`groupCopies`), see below | `collection.detail.socketedIn` |
+| `.copies` | one line per copy, or per item holding several copies (`groupCopies`), see below. Above 232 px, about ten lines, it scrolls by itself | `collection.detail.socketedIn` |
+| `.help` | "Click a line to open the sheet of its owner on the item." | `collection.detail.help` |
 | `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
 
-The detail has two looks, chosen by its prop `floating`:
+The detail always floats:
 
-| `floating` | Look | Can it be moved |
-|---|---|---|
-| absent (the wall) | docked in its page, with a square frame | no |
-| true | the class `floats` of `style.css` | yes, by its head, which is the grip (`useDraggableCard`, see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)) |
-
-`CollectionWall` mounts it without `floating`.
+- It has the class `floats` of `style.css`, and `role="dialog"`.
+- Its head is the grip of `useDraggableCard`, which moves it (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)).
 
 A line of `.copies` holds:
 
-1. `OwnerLink`: the owner name, then its place. It gets the `itemId`, so the click opens the sheet on the item;
+1. `OwnerLink`: the owner name, then its place. It gets the `itemId`, so the click opens the sheet on the item. A long line is shortened with an ellipsis. Its `title` gives the owner and the place whole;
 2. `.times` "×2" (faint, real text), when the line holds several copies;
 3. the class of the owner in parentheses, when known;
 4. `FolderBadge` with the folder of an archived owner.
@@ -2169,11 +2333,13 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `GoldLine.vue` | the gold of a character or of a shared stash, on one line |
 | `PickMark.vue` | the tick of an item picked for a move, on its tile |
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
+| `CardTools.vue` | the pin and the ✕ in the corner of a card |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
 | `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
-| `floatingCards.ts` | several floating item cards on one page: opening, pin, limit, front card, closing |
+| `floatingCards.ts` | several floating cards on one page: opening, pin, limit, front card, closing |
 | `rereadItem.ts` | an item found again in a new read of its owner |
+| `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
@@ -2332,6 +2498,7 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 | `showLabel` | `boolean`, optional | writes `label` above the buttons too (`span.selector-label`, `aria-hidden`) |
 | `wide` | `boolean`, optional | the buttons share the full width of the column |
 | `compact` | `boolean`, optional | low buttons, which hold in the line of a title |
+| `stacked` | `boolean`, optional | the buttons one under the other, for long labels in a narrow place |
 
 - An option with a `count` shows it after its label, in `span.count`, through `formatNumber`.
 - The `title` of an option is the full name of a view whose label is short. It shows on hover.
@@ -2341,6 +2508,7 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 |---|---|---|---|
 | `ItemFilters`, block "Saves" | the saves of the search (`scope` of the filters) | All, Active, Archived (`items.all`, `items.active`, `items.archived`), without counts | `wide`, `label` `items.location` |
 | `CollectionWall` | the filter of the wall | All, Missing, Found, No longer owned, each with its count | `show-label`, `label` `collection.wall.filterLabel` |
+| `CollectionProgressChart` | the period of the pace of the finds | 7 days, 30 days, 90 days, 1 year, Since the beginning, without counts | `stacked`, `label` `collection.pace.period` |
 | `CharacterLayout`, in the title of the equipment | the weapon set shown | `weaponSetOptions()` | `compact`, `label` `layout.weaponSets` |
 | `SkillTreesPanel` | the weapon set of the skills | `weaponSetOptions()` | `show-label`, `label` `layout.weaponSets` |
 
@@ -2350,7 +2518,7 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 
 - It is a `div.legend-row` with `role="note"`, named by `legend.title`.
 - It has no prop and no event. The samples go in its default slot. Each sample and its text stay on one line.
-- No view mounts it yet. It is tested on its own (`LegendRow.test.ts`).
+- `CollectionWall` mounts it, for the looks of its tiles.
 
 ### Gold line (`GoldLine`)
 
@@ -2445,7 +2613,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 | Where | Props given |
 |---|---|
 | `ItemsView`, card of the selected item | `place`, `onClose` |
-| `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `floating`, `pinned`, `offset`, `onPin`, `onClose` |
+| `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `offset`, `onPin`, `onClose` |
 | `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
@@ -2471,6 +2639,18 @@ When the blocks are higher than the room, they shrink in this order:
 3. then the whole column scrolls.
 
 The favourite lists keep their height.
+
+### Buttons of a card (`CardTools`)
+
+`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn` and `CollectionEntryDetail` use it. The band of the card is positioned, so the buttons sit in its corner.
+
+| Prop | What it does |
+|---|---|
+| `pinnable` | shows the pin: `button.pin`, `aria-pressed` follows `pinned` |
+| `pinned` | the pin is gold and filled. Its text is "Unpin this card" (`itemCard.unpin`) instead of "Pin this card" (`itemCard.pin`) |
+| `closable` | shows the ✕: `button.close` (`close`) |
+
+It emits `pin` and `close`. Without `pinnable` nor `closable`, it draws nothing.
 
 ### List of copies (`CopyList`)
 
@@ -2527,7 +2707,7 @@ The limits of the move:
 - The left and top edges win. A card taller than its room keeps its band in view.
 - A window made smaller brings a moved card back inside (`resize` of the window).
 - A card that grows brings a moved card back inside too. A `ResizeObserver` watches the size of the card, from its mount to its unmount. A card that still fits keeps its place.
-- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the Overview, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the Overview and of the Collection tab, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
 The zoom of the page:
 
@@ -2539,7 +2719,7 @@ The move is for the pointer only: there is no keyboard way.
 | Component | The card | The grip |
 |---|---|---|
 | `ItemCardColumn` with `floating` | the column | the top band `.where` |
-| `CollectionEntryDetail` with `floating` | the detail | its head |
+| `CollectionEntryDetail` | the detail | its head |
 
 The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
 
@@ -2589,17 +2769,24 @@ How `raisedPlace` chooses the `top`:
 
 ### Several floating cards (`useFloatingCards`)
 
-`useFloatingCards(page)` of `floatingCards.ts` holds the floating item cards of a page ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Only the Overview of `CharacterDetail` uses it. The floating cards of the Transfer tab do not: each sub-tab shows one, without a pin nor ✕.
+`useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count.
+
+| Page | Card | What it shows |
+|---|---|---|
+| `CharacterDetail`, the Overview ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) | `ItemCardColumn` | an item |
+| `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail` | a found entry of the collection |
+
+The floating cards of the Transfer tab do not use it: each sub-tab shows one, without a pin nor ✕.
 
 **What the page gives** (`CardsPage`):
 
-| Field | What it gives | In `CharacterDetail` |
-|---|---|---|
-| `origin` | the positioned element that places the cards | `.body` |
-| `bar` | an element of the page. No card opens above its top | the tab bar `.subtabs` |
-| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) |
-| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` |
+| Field | What it gives | In `CharacterDetail` | In `CollectionWall` |
+|---|---|---|---|
+| `origin` | the positioned element that places the cards | `.body` | `.body`, which also scrolls |
+| `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none |
+| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry |
+| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout | the tile |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` | the found tiles and the names of the last finds |
 
 **What it returns:**
 
@@ -2610,7 +2797,8 @@ How `raisedPlace` chooses the `top`:
 | `open(item)` | opens the card of an item (diagram below) |
 | `closeUnpinned()` | closes the cards without a pin |
 | `hold()`, `refresh(find)` | to call before and after a new read of the items |
-| `bind(card)` | the props, the style and the listeners of the `ItemCardColumn` of a card |
+| `follow()` | to call when the page has moved what opens the cards. Only `CollectionWall` calls it, see below |
+| `bind(card)` | the props, the style and the listeners of the component that draws a card |
 
 | Field of a card | What it is |
 |---|---|
@@ -2621,6 +2809,7 @@ How `raisedPlace` chooses the `top`:
 | `offset` | its move by its band |
 | `height` | the height for which its place was chosen |
 | `held` | the card was drawn when its page was read again |
+| `anchorTop` | the top of its anchor for the place chosen |
 
 **A card opens:**
 
@@ -2649,6 +2838,18 @@ flowchart TD
 | never moved, not higher | it keeps its place. This is also the case of a tab left then shown again |
 | moved by its band | `useDraggableCard` brings it back inside |
 
+**The page moves its items** (`follow`): each card that the user has not moved stays beside its anchor.
+
+| Direction | Place |
+|---|---|
+| across | the side of the anchor that has room, as at the opening |
+| down | the card moves as much as its anchor, even out of view. It never passes the top of the page |
+
+A card keeps its place in two cases:
+
+- the page does not draw its opener;
+- the page is out of the document (another tab).
+
 **A card closes:**
 
 | Cause | Cards closed | Focus |
@@ -2657,11 +2858,15 @@ flowchart TD
 | Escape, listened to on the document | `front` | back to the tile of its item |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
+- A card is known by its drawn element, whatever its component.
 - Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
+- A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
 - While the page draws no card, Escape and the clicks close none. This is the case on the other tabs of the sheet.
 
-**After a new read of the owner** (a scan, for example):
+**After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
+
+**After a new read of the owner**, in `CharacterDetail` (a scan, for example):
 
 1. `load` of `CharacterDetail` calls `hold()`. The cards leave the page while the sheet is read.
 2. After the read, it calls `refresh((r) => rereadItem(r, all))`, with the items and the hidden items of the sheet.
@@ -2791,17 +2996,19 @@ The windows of each tab:
 |---|---|
 | `CharactersView` | `FolderSidebar` (title `sidebar.title`), the list `main`, and the sheet `aside.drawer` when one is open |
 | `ItemsView` | the search (`ItemFilters`, title `items.searchLabel`) and the results (title `tab.items`). The card of the item is a column inside the results, not a window |
-| `CollectionView`, `ScansView` | one window, in a `.window-page` |
+| `CollectionView` | the collections (title `collection.window.collections`), the wall (title: the collection shown) and the statistics (title `collection.window.statistics`). The cards of the entries are not windows |
+| `ScansView` | one window, in a `.window-page` |
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the buffer, the favourites panel and the two owner panels. The card of the hovered item is not a window |
 | `FavouritesView` | the lists column and the items column. The card of the hovered item is not a window |
 
-Four of these windows are side windows:
+Six of these windows are side windows:
 
 | View | Side windows | Element |
 |---|---|---|
 | `CharactersView` | `FolderSidebar` and the list | `aside.sidebar`, `main.main` |
 | `ItemsView` | the search | `aside.filters-window` |
+| `CollectionView` | the collections and the statistics | `aside.collections`, `aside.statistics` |
 | `FavouritesView` | the lists column | `aside.lists-column` |
 
 ### Shared classes
