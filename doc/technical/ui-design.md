@@ -2331,7 +2331,7 @@ Shared pieces:
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
 | grid, frame and background: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
-| size of the image: the rule of `.tile-grid .type-icon` in `style.css` | the tiles of the favourites panel, the rows of the open list in the Favourites sub-tab |
+| size of the image: the rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel, the rows of the open list in the Favourites sub-tab |
 
 The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root`.
 
@@ -2494,7 +2494,7 @@ The two tool buttons:
 - padding 5 × 8, gap 8, 6 px between two lines (`--tile-gap`);
 - a 1 px `--border` border, corners of 12 px as what floats;
 - a flat `--panel-2` background, `--panel-3` on hover. It sets the line off from the stone of the window;
-- 72 px high at least (`--tile-height`). So the size of the item does not change the height of the line. Only its texts can make a line higher, as with several copies.
+- 72 px high at least (`--tile-height`). So the size of the item does not change the height of the line. Only its texts can make a line higher. The lines of two copies still fit, those of three copies do not.
 
 **An item line**, left → right:
 
@@ -2541,9 +2541,9 @@ Each state of a line has its own look:
 
 A result row:
 
-- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. On hover, the whole line of the result takes the `--panel-3` background. On focus, the button has its gold outline.
+- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "+ Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
 - The button stays transparent. So the background and the gold mark of the line show through.
-- The row shows the 26 px image. Its frame is 39 px high for an item of three rows, 52 px for four. The row grows with the frame. So the frame never leaves the row.
+- The row shows the 26 px image. With a real image, its frame is 39 px high for an item of three rows, 52 px for four. With a pictogram, the frame stays 26 px high. The row grows with the frame. So the frame never leaves the row.
 - After the image comes the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
 - The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
 - A click adds the item to the open list, without a menu (TASK-26).
@@ -2701,7 +2701,7 @@ The third block of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code` and `hints`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8). So do the rows of the open list of the Favourites sub-tab |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8). So do the rows of the open list of the Favourites sub-tab |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
