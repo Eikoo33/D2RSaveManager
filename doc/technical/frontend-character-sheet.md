@@ -1052,9 +1052,32 @@ The row has the global class `item-line`. This class draws the line under the ro
 - the up / down arrows walk through the items of the expanded groups, in the displayed order (`navigable`);
 - `onKey`, given by `useListKeys`, listens to them on the panel of the tab, including from the filter;
 - the walk is bounded to the first and the last item;
-- without a chosen item, the walk goes on from the row that has the focus (`focusedItem`). Without such a row, ↓ takes the first item;
+- when no item is chosen, or when the chosen item has no row, `startOf` gives the position in `navigable` that the walk goes on from (cases below);
 - after `nextTick`, `scrollIntoView({ block: 'nearest' })` brings the `.item.sel` row of the `listEl` list into view;
 - the docked card follows the chosen item.
+
+`toggled` keeps the location of the group whose title was clicked last. The function `toggle` sets it, then emits `toggleGroup`. `startOf(step)` takes the first case that applies:
+
+| Case | Position given | Item reached |
+|---|---|---|
+| an item is chosen, in a folded group | around this group | the item after the group with ↓, before it with ↑ |
+| an item is chosen, but the filter hides it | -1 | the first item |
+| a row has the focus (`focusedRow`) | this row | the next or the previous item |
+| `groups` holds `toggled` | around this group | given by the next table |
+| any other case | -1 | the first item |
+
+Around a group, the position depends on the arrow:
+
+| Arrow | Position given | Item reached |
+|---|---|---|
+| ↓ | just before the group | the first item of the group when it is open, otherwise the item after the group |
+| ↑ | just after the items before the group | the item before the group |
+
+- The items of a folded group are not in `navigable`. So an arrow never opens a group.
+- A click on a title never changes the chosen item. Its card stays open when its group is folded.
+- At an end of the list, the handler of `useListKeys` stays on the first or on the last item of `navigable`.
+- Choosing an item empties `toggled`. A watch on the id of the chosen item does it.
+- `closeCard` empties `toggled` when the item of the card has a row. Without a row, `toggled` stays. The last click can be the one that folded the group of this item.
 
 ### Wearer blocks
 

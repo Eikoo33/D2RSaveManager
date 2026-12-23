@@ -316,6 +316,32 @@ The interface is a web application, served on the user's machine by the backend,
   - **Modification date**: one short line under the header, "modified {date}" / "modifié le {date}". The names of the files of the character are in its tooltip: "Files: {files}" / "Fichiers : {files}".
 
 - <a id="ef-pers-06"></a>**EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the card follows. When the ✕ has closed the card, the arrows go on from the row of its item.
+  - **Arrows after a click on the title of a place**: when no item is chosen, the arrows go on from the place whose title was clicked last.
+
+    | State of the place | ↓ goes to | ↑ goes to |
+    |---|---|---|
+    | open | its first item | the row before the place |
+    | closed | the row after the place | the row before the place |
+
+    - The arrows skip the items of a closed place. They never open it.
+    - When no row comes before the place, ↑ goes to the first row of the list.
+    - When no row comes after a closed place, ↓ goes to the last row of the list.
+    - The arrows also go on from the place when the focus is elsewhere in the tab, for example in the filter field.
+    - When the row of an item has the focus, the arrows go on from this row instead.
+    - When the filter leaves no item of the place, the arrows start at the first row.
+    - When an item is chosen after this click, the arrows no longer go on from the place, even once the card is closed.
+  - **Click on a title while an item is chosen**: the item stays chosen, and its card stays open. The arrows depend on the row of the item:
+
+    | Row of the chosen item | The arrows go on from | After the ✕ closes the card |
+    |---|---|---|
+    | visible | this row | this row |
+    | in a closed place | this closed place | the place whose title was clicked last |
+
+    - Around a closed place, the arrows go to the rows that the first table gives for a closed place.
+    - When the ✕ closes the card of an item whose row is visible, the place whose title was clicked is forgotten.
+    - The chosen item can be in a closed place although no title was clicked since its choice. This happens when the filter that showed it is emptied. After the ✕, the arrows then start at the first row.
+    - When the filter hides the chosen item, the arrows start at the first row.
+    - After the ✕, when the filter hides the item, the arrows go on from the last title clicked since its choice. If there is none, or if the filter leaves no item of this place, they start at the first row.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
   - **Characters**: each character takes one row. From left to right:
@@ -807,6 +833,7 @@ The interface is a web application, served on the user's machine by the backend,
   - ↑ / ↓ move through the items of the expanded groups, in the displayed order, from one group to the next;
   - the selection stops at the first and at the last item;
   - the list scrolls, and the item card follows;
+  - after a click on the title of a tab of the stash, with no item chosen, the arrows go on from this tab;
   - the stacks of the Runes, Gems and Materials tabs are not walked through: they cannot be selected;
   - the arrows also work from the filter field, where typing still works.
 

@@ -674,18 +674,24 @@ The ✕ of the card clears the selection, so the card and its ✕ leave the page
 
 While this row or this banner keeps the focus, the arrows go on from it.
 
-A click on a banner can leave no item chosen. The arrows then go on from the group of this banner. `toggled` keeps the key of the group whose banner was clicked last. `startOf(step)` gives the item that the arrow goes on from:
+A click on a banner can leave no item chosen. The arrows then go on from the group of this banner. `toggled` keeps the key of the group whose banner was clicked last. `startOf(step)` gives the position in `navigable` that the arrow goes on from:
 
-| Arrow | Group | Item given | Item reached |
+| Arrow | Group | Position given | Item reached |
 |---|---|---|---|
 | ↑ | open or closed | its first copy | the item before the group |
-| ↓ | open | the item before the group, or none | its first copy |
+| ↓ | open | just before its first copy (-1 when the group is first) | its first copy |
 | ↓ | closed | its last copy | the item after the group |
 
-At an end of the loaded rows, the arrow stays on the group: ↑ reaches its first copy when the group is first, ↓ reaches its last copy when a closed group is last. A closed group then opens.
+At an end of the loaded rows, the arrow stays on the group:
+
+- ↑ reaches its first copy when the group is first;
+- ↓ reaches its last copy when a closed group is last.
+
+A closed group then opens.
 
 - `toggled` does not depend on the focus.
-- `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` answers like `resumeFrom`.
+- `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` gives the position of the item of `resumeFrom`.
+- When `resumeFrom` gives no item, `startOf` gives -1. The arrow then takes the first item.
 - `toggleGroup` sets `toggled` and forgets the card closed by the ✕.
 - `closeCard` empties `toggled`. A new search that removes the chosen item empties it too.
 
@@ -2052,21 +2058,28 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection, goes on from the item that `resume(step)` gives. `step` is 1 for ↓ and -1 for ↑;
-- without a selection nor an item from `resume`, takes the first item;
+- when `navigable()` holds no selected item, goes on from the position that `resume(step)` gives in this list (cases below);
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
+
+`step` is 1 for ↓ and -1 for ↑. Two positions given by `resume` are outside the list:
+
+| Position | Item taken |
+|---|---|
+| -1 | the first item, with ↓ and with ↑ |
+| just after the last item | the last item, with ↑ |
 
 `ItemsView` passes a computed as `selected`. Its setter is `goTo`. Only the arrows go through it. A click on a row sets the selection directly, so it opens and closes no group.
 
 The two components give their own `resume`:
 
-| Component | Function | Item it gives |
-|---|---|---|
-| `ItemsView` | `startOf` | the item around the group whose banner was clicked last, otherwise the item of `resumeFrom` |
-| `SheetItems` | `focusedItem` | the item of the row that has the focus, even when no card was closed |
+| Component | Function | First position it looks for | Otherwise |
+|---|---|---|---|
+| `ItemsView` | `startOf` | around the group whose banner was clicked last | the item of `resumeFrom` |
+| `SheetItems` | `startOf` | the row that has the focus, even when no card was closed | around the group whose title was clicked last |
 
-`resumeFrom` gives the item whose card the ✕ has just closed, while its row keeps the focus. The section [Keyboard](#keyboard) gives the cases of `startOf`.
+- In `ItemsView`, `resumeFrom` gives the item whose card the ✕ has just closed, while its row keeps the focus. When it gives no item, `startOf` gives -1. The arrow then takes the first item. The section [Keyboard](#keyboard) gives the cases of `startOf`.
+- In `SheetItems`, a chosen item in a folded group is not in `navigable()`. `startOf` then gives the position around this group. The cases of `startOf` are in [List of items by location](frontend-character-sheet.md#list-of-items-by-location).
 
 `usePagedHistory`:
 
