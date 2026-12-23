@@ -294,11 +294,11 @@ Open it in an ordinary browser:
 | the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
 | the Vite development server | `http://localhost:5173/overlay.html` |
 
-An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. It shows every surface in one page.
+An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page always shows the band. Under it, the page shows only what is open: the search or the settings, and the card.
 
 | Action | What happens |
 |---|---|
-| a click on the band | the panel opens |
+| a click on the band | the panel opens on its last view: the search or the settings |
 | a second click on the band | the panel folds |
 | Escape | the panel folds |
 

@@ -225,7 +225,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | [`maxFloatingCards`](configuration.md#maxfloatingcards) | integer from 1, `10` by default | the highest number of floating cards open at the same time on one screen ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Served only: a change request ignores it |
 | [`overlayOpacity`](configuration.md#overlayopacity) | 10–100, `50` by default | the opacity of the surfaces of the overlay, in percent |
-| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts and stops with the game |
+| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts with the game |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 The setting [`datedCollections`](configuration.md#datedcollections):
