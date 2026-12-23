@@ -147,11 +147,12 @@ describe('page in an ordinary browser', () => {
     const w = await open('#/card/a')
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     expect(w.get('.card .overlay-surface').attributes('data-item')).toBe('a')
-    await press('Escape')
-    expect(surfaces(w)).toEqual(['band'])
-    await button(w, 'Open or fold the overlay').trigger('click')
     await button(w, 'Close').trigger('click')
     expect(surfaces(w)).toEqual(['band', 'Search'])
+    await order({ type: 'showCard', itemId: 'b' })
+    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
+    await press('Escape')
+    expect(surfaces(w)).toEqual(['band'])
   })
 
   it('obeys the same orders as in a window, even one that repeats its address', async () => {

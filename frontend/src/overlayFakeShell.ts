@@ -15,19 +15,28 @@ export const fakeShell = reactive({
   card: null as string | null,
 })
 
-/** does what a message of the page asks */
+/** shows a view alone, with what it needs around it: a card stands beside the open panel */
+export function showView(view: OverlayView) {
+  fakeShell.open = view.name !== 'band'
+  fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
+  fakeShell.card = view.name === 'card' ? view.itemId : null
+}
+
+/**
+ * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something; folding
+ * closes the card and leaves the settings.
+ */
 export function receiveMessage(message: PageMessage) {
+  if (message.type === 'toggle') return showView({ name: fakeShell.open ? 'band' : 'panel' })
+  if (!fakeShell.open) return
   switch (message.type) {
-    case 'toggle':
-      fakeShell.open = !fakeShell.open
-      break
     case 'fold':
-      fakeShell.open = false
-      break
+      return showView({ name: 'band' })
     case 'openSearch':
+      fakeShell.content = 'panel'
+      break
     case 'openSettings':
-      fakeShell.open = true
-      fakeShell.content = message.type === 'openSettings' ? 'settings' : 'panel'
+      fakeShell.content = 'settings'
       break
     case 'openCard':
       fakeShell.card = message.itemId
@@ -36,11 +45,4 @@ export function receiveMessage(message: PageMessage) {
       fakeShell.card = null
       break
   }
-}
-
-/** shows a view alone, with what it needs around it: a card stands beside the open panel */
-export function showView(view: OverlayView) {
-  fakeShell.open = view.name !== 'band'
-  fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
-  fakeShell.card = view.name === 'card' ? view.itemId : null
 }

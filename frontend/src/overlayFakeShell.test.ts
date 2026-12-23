@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fakeShell, receiveMessage, showView } from './overlayFakeShell'
+import type { PageMessage } from './overlayShell'
 
 beforeEach(() => showView({ name: 'band' }))
 
@@ -11,14 +12,26 @@ describe('messages received by the fake shell', () => {
     expect(fakeShell.open).toBe(false)
   })
 
-  it('folds what is open, and stays folded', () => {
-    receiveMessage({ type: 'toggle' })
-    receiveMessage({ type: 'fold' })
-    receiveMessage({ type: 'fold' })
-    expect(fakeShell.open).toBe(false)
+  it.each(['fold', 'toggle'] as const)('closes the card and leaves the settings on %s', (type) => {
+    showView({ name: 'settings' })
+    receiveMessage({ type: 'openCard', itemId: 'a' })
+    receiveMessage({ type })
+    expect(fakeShell).toEqual({ open: false, content: 'panel', card: null })
+  })
+
+  it.each<PageMessage>([
+    { type: 'fold' },
+    { type: 'openSearch' },
+    { type: 'openSettings' },
+    { type: 'openCard', itemId: 'a' },
+    { type: 'closeCard' },
+  ])('stays folded on %o', (message) => {
+    receiveMessage(message)
+    expect(fakeShell).toEqual({ open: false, content: 'panel', card: null })
   })
 
   it('opens the settings in the panel, then the search again', () => {
+    receiveMessage({ type: 'toggle' })
     receiveMessage({ type: 'openSettings' })
     expect(fakeShell).toMatchObject({ open: true, content: 'settings' })
     receiveMessage({ type: 'openSearch' })
@@ -42,7 +55,7 @@ describe('view asked to the fake shell', () => {
     [{ name: 'settings' }, { open: true, content: 'settings', card: null }],
     [{ name: 'card', itemId: 'a' }, { open: true, content: 'panel', card: 'a' }],
   ] as const)('opens what %o needs', (view, state) => {
-    receiveMessage({ type: 'openCard', itemId: 'old' })
+    showView({ name: 'card', itemId: 'old' })
     showView(view)
     expect(fakeShell).toEqual(state)
   })
