@@ -864,7 +864,8 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 - after the name of its row;
 - on the banner of its group of copies;
-- in the top left corner of its image on layout and buffer tiles.
+- in the top left corner of its image on layout and buffer tiles;
+- in the top left corner of its image in the open list of the Favourites sub-tab.
 
 **Character present in several folders** (`homonymFolders`). The orange badge "⧉ n copies" is `HomonymBadge`:
 

@@ -629,7 +629,7 @@ Hovering an item opens its card over the windows. No column is kept for the card
 
 Each card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has two blocks: the description, then the favourite lists that hold the item (`ItemFavouriteLists`).
 
-`useFloatingCards` of `floatingCards.ts` holds the cards, as on the Overview of a character. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes the pin, the limit, the closing and the front card. This section gives what `MoveView` adds.
+`useFloatingCards` of `floatingCards.ts` holds the cards, as on the character sheet. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes the pin, the limit, the closing and the front card. This section gives what `MoveView` adds.
 
 #### Hover of an item
 
@@ -812,7 +812,8 @@ A duplicated identifier is shown by `DuplicateMark` (orange ⧉, key `badge.dupl
 
 - after the name of a row (`ItemResultRow`, `StashDetail`, `SheetItems`);
 - on the banner of a group of copies, when one copy has `duplicateId`;
-- in the top left corner of layout tiles and of buffer tiles (`ItemTile` prop `duplicateId`).
+- in the top left corner of layout tiles and of buffer tiles (`ItemTile` prop `duplicateId`);
+- in the top left corner of the image of an entry of the Favourites sub-tab (`FavouriteEntries`). The entry shows it when it has several copies. It does not read `duplicateId`.
 
 ## Move buffer
 
