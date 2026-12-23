@@ -1,5 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import type { SourceLine, Status } from '../api'
 import { store } from '../store'
 import SkillLevel from './SkillLevel.vue'
@@ -52,7 +53,8 @@ describe('place of the bubble', () => {
   const BUBBLE = { width: 200, height: 120 }
 
   /** place of the bubble in the window, for a level of 18 × 16 at (x, y) in a cell that starts 40 px before it */
-  async function placed(x: number, y: number, size = BUBBLE) {
+  async function placed(x: number, y: number, change: (w: W, size: typeof BUBBLE) => unknown = () => {}) {
+    const size = { ...BUBBLE }
     const cell = new DOMRect(x - 40, y - 30, 60, 84)
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       if (this.matches('.level')) return new DOMRect(x, y, 18, 16)
@@ -65,6 +67,8 @@ describe('place of the bubble', () => {
     document.body.append(sheet)
     const w = mount(SkillLevel, { props: { level: 23, lines: LINES, raised: true }, attachTo: sheet })
     await w.get('.level').trigger('mouseenter')
+    await change(w, size)
+    await nextTick()
     const { left, top } = bubble(w).element.style
     sheet.remove()
     return { left: cell.left + parseFloat(left), top: cell.top + parseFloat(top) }
@@ -81,5 +85,14 @@ describe('place of the bubble', () => {
 
   it('goes up near the bottom of the sheet', async () => {
     expect(await placed(200, 560)).toEqual({ left: 222, top: 600 - 12 - 120 })
+  })
+
+  it('is found again when the composition changes under the pointer, with the weapon set', async () => {
+    const higher = (w: W, size: typeof BUBBLE) => {
+      size.height = 300
+      return w.setProps({ lines: [...LINES, ...LINES] })
+    }
+    expect(await placed(200, 400)).toEqual({ left: 222, top: 400 })
+    expect(await placed(200, 400, higher)).toEqual({ left: 222, top: 600 - 12 - 300 })
   })
 })
