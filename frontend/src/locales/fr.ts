@@ -58,6 +58,8 @@ const messages: Record<Key, string> = {
   'gameMode.noSave': 'Aucune sauvegarde en {mode}.',
   'gameMode.notShown': "{asked} n'a pas pu être affiché : {shown} est affiché à la place.",
   'settings': 'Réglages',
+  'header.scan': 'Scanner',
+  'header.guide': 'Guide',
   'userGuide': 'Guide utilisateur (PDF, en anglais)',
   'banner.offline': 'Le backend ne répond pas. Lancez-le puis rechargez la page.',
   'banner.noSaves': 'Dossier des sauvegardes introuvable :',

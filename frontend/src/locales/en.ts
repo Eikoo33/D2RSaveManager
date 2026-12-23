@@ -59,6 +59,8 @@ const messages = {
   'gameMode.noSave': 'No save in {mode}.',
   'gameMode.notShown': '{asked} could not be shown: {shown} is shown instead.',
   'settings': 'Settings',
+  'header.scan': 'Scan',
+  'header.guide': 'Guide',
   'userGuide': 'User guide (PDF)',
   'banner.offline': 'The backend is not responding. Start it and reload the page.',
   'banner.noSaves': 'Saves folder not found:',

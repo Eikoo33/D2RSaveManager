@@ -4,6 +4,7 @@ import { closeToast, refreshStatus, store, type ToastAction } from './store'
 import { config, ensureConfig } from './config'
 import { scanNow, scans } from './scans'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
+import { USER_GUIDE } from './links'
 import { newerRelease } from './updateCheck'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
@@ -156,19 +157,23 @@ onUnmounted(() => clearTimeout(poll))
         {{ t('game.running') }}
       </span>
       <div class="icons">
-        <button class="ghost" :disabled="scans.scanning" :title="scanTitle" @click="scanNow">⟳</button>
-        <a
-          class="ghost"
-          href="/user-guide.pdf"
-          download="D2R-Save-Manager-user-guide.pdf"
-          :title="t('userGuide')"
-          :aria-label="t('userGuide')"
-          >?</a
-        >
-        <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
+        <button class="ghost" :disabled="scans.scanning" :title="scanTitle" @click="scanNow">
+          <span class="sign" aria-hidden="true">⟳</span>
+          <span class="word">{{ t('header.scan') }}</span>
+        </button>
+        <a class="ghost" v-bind="USER_GUIDE" :title="t('userGuide')" :aria-label="t('userGuide')">
+          <span class="sign" aria-hidden="true">?</span>
+          <span class="word">{{ t('header.guide') }}</span>
+        </a>
+        <button class="ghost" :title="t('settings')" @click="showSettings = true">
+          <span class="sign" aria-hidden="true">⚙</span>
+          <span class="word">{{ t('settings') }}</span>
+        </button>
         <!-- the dot stays while a newer version exists, even when its notice was ignored -->
-        <button class="ghost" :title="t('about')" :aria-label="t('about')" @click="showAbout = true">
-          ⓘ<span
+        <button class="ghost" :title="t('about')" @click="showAbout = true">
+          <span class="sign" aria-hidden="true">ⓘ</span>
+          <span class="word">{{ t('about') }}</span
+          >{{ ' ' }}<span
             v-if="newerRelease"
             class="news"
             role="img"
@@ -330,15 +335,28 @@ onUnmounted(() => clearTimeout(poll))
   gap: 2px;
   margin-left: auto;
 }
+/* a sign, then its word under it. One width for the four: the width of the header is known (thresholds below) */
 .icons .ghost {
   position: relative;
-  padding: 6px 8px;
+  display: grid;
+  justify-items: center;
+  width: 52px;
+  padding: 2px;
+}
+.sign {
+  font-size: 17px;
+  line-height: 22px;
+}
+.word {
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
 }
 /* dot of a newer version, in the turquoise of its notice, cut out of the metal of the header */
 .news {
   position: absolute;
   top: 2px;
-  right: 2px;
+  right: 10px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -406,9 +424,10 @@ onUnmounted(() => clearTimeout(poll))
   opacity: 0;
   transform: translateY(8px);
 }
-/* the logo alone: with its title, the header needs up to 1560 px to stay on one line (French, new finds, game
-   running), plus a margin. The title only leaves the screen: a screen reader still reads it */
-@media (max-width: 1600px) {
+/* the logo alone: with its title, the header needs up to 1651 px to stay on one line (French, new finds, game
+   running). At the first zoom step, a window of 1900 px gives a page of 1652 px. The title only leaves the screen: a
+   screen reader still reads it */
+@media (max-width: 1900px) {
   .brand h1 {
     position: absolute;
     width: 1px;
@@ -417,9 +436,9 @@ onUnmounted(() => clearTimeout(poll))
     clip-path: inset(50%);
   }
 }
-/* narrow window: tighter tabs. At their normal size, the header needs up to 1344 px to stay on one line (French, new
+/* narrow window: tighter tabs. At their normal size, the header needs up to 1435 px to stay on one line (French, new
    finds, game running) */
-@media (max-width: 1345px) {
+@media (max-width: 1439px) {
   .top {
     --header-gap: 10px;
   }
@@ -428,6 +447,21 @@ onUnmounted(() => clearTimeout(poll))
   }
   .tabs button {
     font-size: 13px;
+  }
+}
+/* narrower: the French header, without new finds nor game running, still holds on one line at 1100 px */
+@media (max-width: 1260px) {
+  .tabs {
+    --tab-inset: 5px;
+  }
+  .icons {
+    gap: 0;
+  }
+  .icons .ghost {
+    width: 46px;
+  }
+  .word {
+    font-size: 11px;
   }
 }
 </style>
