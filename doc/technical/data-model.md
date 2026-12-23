@@ -664,7 +664,7 @@ LogEntry        { time, level, category, message, details }
 | `Settings` | [`gameModeLocked`](configuration.md#gamemodelocked) | the game mode cannot be changed while true. False by default |
 | `Settings` | [`showMiscItems`](configuration.md#showmiscitems) | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
 | `Settings` | [`datedCollections`](configuration.md#datedcollections) | the dated collections are used. True by default. When false, the dated collection in progress pauses and the trophies stay as they are. The scans record nothing in them. What is found meanwhile never counts |
-| `Settings` | [`maxFloatingCards`](configuration.md#maxfloatingcards) | the highest number of floating item cards open at the same time. 10 by default, at least 1. Set in `settings.json` only: a change request ignores it |
+| `Settings` | [`maxFloatingCards`](configuration.md#maxfloatingcards) | the highest number of floating cards open at the same time on one screen. 10 by default, at least 1. Set in `settings.json` only: a change request ignores it |
 | `Settings` | [`logLevel`](configuration.md#loglevel) | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |

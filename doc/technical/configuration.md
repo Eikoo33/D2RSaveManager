@@ -126,7 +126,7 @@ Each key has one anchor in this table. Every other mention of a key links to it,
 | **Backups** tab | "Commit message" | <a id="backupgitmessage"></a>`backupGitMessage` | the template of the commit message |
 | **Backups** tab | "SSH key (push)" | <a id="backupgitsshkey"></a>`backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
 | **Backups** tab | "Dated backups kept per game mode" | <a id="backupkeptcopies"></a>`backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
-| none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating item cards open at the same time ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)); `10` by default, at least `1`, no property |
+| none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating cards open at the same time, on the Overview of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) and on the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)), each counted apart; `10` by default, at least `1`, no property |
 
 Details of some keys:
 

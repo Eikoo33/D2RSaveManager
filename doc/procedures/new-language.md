@@ -473,8 +473,8 @@ This suits the languages written in the Latin alphabet, the only ones the applic
 
 A long name on the wall of the Collection tab is written smaller when a word would leave its tile.
 
-1. **Where**: `nameFit` of `frontend/src/collectionWall.ts` estimates the widest word. It uses the table `GLYPHS`: the width of each letter in Georgia semi-bold, in em.
-2. **Accents**: an accented letter takes the width of its base letter. A character outside the table counts 0.65 em.
+1. **Where**: `nameFit` of `frontend/src/collectionWall.ts` estimates the widest word. It uses the table `GLYPHS`: the width of each letter in Source Sans 3 semi-bold, in em.
+2. **Accents**: an accented letter takes the width of its base letter. A character outside the table counts 0.54 em.
 3. **Check the names of the new language**:
    - list the names of the collection in that language, from its golden file `collection-taken-over.json`;
    - show each name in a tile of the wall, in the browser, at the size `nameFit` gives;

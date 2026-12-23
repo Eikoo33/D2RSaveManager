@@ -30,6 +30,20 @@ The script keeps the Edge profile in the Windows temporary folder, outside the r
 
 The content is illustrative. The counts, the dates, the finds and the progress curve are examples. No page reads a save.
 
+## Difference with the application
+
+| Element | Mockup | Application |
+|---|---|---|
+| the card of an entry | a head without a pin | a pin and a ✕ in the corner. Several pinned cards can be open |
+| the copies in the card | the whole list | beyond about ten copies, the list scrolls inside the card |
+| the progress | the chart and one sentence | the pace of the finds too, over a period chosen by the user |
+| the last finds | five rows | as many whole rows as the window holds, 20 at most |
+| the count of a group under the filter "Found" | the numbers alone | the numbers and what they count |
+| the summary | one category highlighted | no category highlighted |
+| the list of the collections | the collections, "Restore a backup…" and "Delete the dated collection" | also "New dated collection", and the messages about the state of the dated collection |
+
+The pages and the screenshots stay as they are.
+
 ## Decisions
 
 The decisions on this mockup are in the notes of Backlog task TASK-107. Backlog task TASK-118 applies them.

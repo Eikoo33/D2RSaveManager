@@ -324,7 +324,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     The new card opens at its own place, not at the place of the card it replaces.
 
-  - **Limit**: 10 cards at the same time. The next one closes the oldest card, even pinned. The limit is changed in the settings file only ([Number of floating cards](../technical/configuration.md#number-of-floating-cards)).
+  - **Limit**: 10 cards at the same time. The next one closes the oldest card, even pinned. The limit is changed in the settings file only ([Number of floating cards](../technical/configuration.md#number-of-floating-cards)). The cards of the Collection tab have the same limit, counted apart ([EF-COL-07](#ef-col-07)).
   - **Close**:
 
     | Action | Cards closed |
@@ -2209,6 +2209,8 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | started | the wall of everything there is to find, found or not |
   | cannot be read | that it cannot be read |
 
+  The wall is in the window in the middle of the tab ([EF-COL-18](#ef-col-18)).
+
   - The wall has four categories, in this order: uniques, set items, runes, runewords.
   - The uniques are split into three families: weapons, armour, and jewellery and charms.
   - Each family is split by type:
@@ -2233,9 +2235,12 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | missing | its entries missing | Wands: 3 / 10 (30 %) |
     | no longer owned | its entries no longer owned, sub-groups included | Wands: 2 / 10 (20 %) |
 
-    Hovering the heading of a group names what is counted ("3 / 10 missing (30%)"). The numbers of the statistics of the tab do not change with the filter.
+    - Under every filter but "All", the heading says what it counts: "3 / 10 missing (30%)".
+    - Under "All", it gives the numbers alone. Hovering the heading names what is counted.
+    - When every entry of the group is found, the numbers are green. This holds for the filters "All" and "Found".
+    - The summary and the statistics of the tab do not change with the filter.
   - Each category and each sub-group can be folded; the groups folded are remembered on this computer.
-  - Two icon buttons expand or collapse every group at once, whatever the filter shows: a double chevron down and a double chevron up. A tooltip names each one.
+  - Two buttons expand or collapse every group at once, whatever the filter shows: "Expand all" / "Tout déplier" and "Collapse all" / "Tout replier".
     - Collapsing all leaves only the categories, folded. A category unfolded afterwards shows its sub-groups folded.
     - The result is remembered like a fold made by hand.
     - A button that would change nothing is disabled.
@@ -2249,6 +2254,14 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
       | "Missing" / "Manquants" | the entries not found |
       | "Found" / "Trouvés" | the entries found |
       | "No longer owned" / "Plus possédés" | the entries found but no longer owned |
+  - A field finds the entries by their name: "Find by name" / "Chercher par nom".
+    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents.
+    - The search and the filter apply together. A group left without any entry is hidden.
+    - The numbers of the headings and of the filter buttons do not change with the search.
+    - Every group is unfolded during the search. "Collapse all" is disabled. The folded groups come back when the field is empty.
+  - When no entry is left, the wall says "No entry matches this filter." / "Aucune entrée ne correspond à ce filtre."
+  - A legend above the wall explains the looks of a tile: found, no longer owned, missing, new find.
+  - The filter, the search and the legend stay in view while the wall scrolls.
   - A new find ([EF-COL-04](#ef-col-04)) is marked on the wall while the tab shows the collection read with it.
 
 - <a id="ef-col-06"></a>**EF-COL-06** State of each entry of the wall:
@@ -2264,21 +2277,63 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 - <a id="ef-col-07"></a>**EF-COL-07** Where a found item is. For an owned entry, the tab lists each copy of the last scan: its owner (character or shared stash, archived or not) and where it lies, as the Items tab shows it.
   - A copy in a socket is located by the item that holds it, and the name of that item is given.
   - The copies socketed in the same item (a runeword with the same rune twice) share one line, followed by their number ("×2"). The title keeps the number of copies.
+  - Each line gives the owner, then the place. A place too long for its line is shortened. Its tooltip gives it whole.
   - Each line opens the sheet of its owner on the item.
+
+  A click on a tile opens the card of the entry:
 
   | Entry clicked | What opens |
   |---|---|
-  | owned | its detail, next to the wall: its find ([EF-COL-06](#ef-col-06)), then its copies |
-  | no longer owned | its detail: its find, and that no copy is left in the saves |
+  | owned | its card: its picture, its name, its find ([EF-COL-06](#ef-col-06)), then its copies |
+  | no longer owned | its card: its picture, its name, its find, and that no copy is left in the saves |
   | missing | nothing |
 
-  Escape or the close button closes the detail.
+  The card floats over the wall. The wall does not move.
 
-- <a id="ef-col-08"></a>**EF-COL-08** Statistics of the collection:
-  - the percentage found, for the whole collection, each category and each sub-group. It is rounded down, so 100 % only means everything is found. A group with finds never shows 0 %. Below 1 %, it shows "< 1 %";
-  - the 20 most recent finds of the Chronicle or of a scan, most recent first, with their date, origin and source. The finds found before the start are not listed there, but count everywhere else;
-  - the progress over time: the number of entries found by the end of each day holding a find, local time, against the number of entries to find;
-  - the number of new finds ([EF-COL-04](#ef-col-04)).
+  - **Place**: on the right of the tile, level with its top. It opens on the left when the right has no room. It stays inside the window of the wall.
+  - **Scroll**: the card scrolls with its tile. The edge of the wall can hide it.
+  - **Long list**: beyond about ten copies, the list of the copies scrolls inside the card.
+  - **Pin, other tile clicked, limit, move by the head**: as the floating cards of the character sheet ([EF-PERS-12](#ef-pers-12)). The cards of the wall follow the same limit.
+  - **Highlight**: the wall highlights the tile of the card focused last.
+  - **Close**:
+
+    | Action | Cards closed |
+    |---|---|
+    | ✕ of the head | this card, even pinned |
+    | Escape | the card focused last, even pinned |
+    | click outside the cards | the cards without a pin |
+
+    The focus then goes back to the tile, unless the user clicked another control. A click on a tile or on a last find does not count as a click outside: it opens a card.
+  - **After a scan**: each card shows its entry as it is now. A card closes when its entry is no longer found in the collection shown.
+  - **Filter, search or fold**: a card stays open when they hide its tile.
+
+- <a id="ef-col-08"></a>**EF-COL-08** Statistics of the collection. The tab gives them in two places: the summary under the list of the collections, and the window "Statistics" ([EF-COL-18](#ef-col-18)).
+  - **Percentage found**: for the whole collection and each category, in the summary. For each sub-group, on the wall. It is rounded down, so 100 % only means everything is found. A group with finds never shows 0 %. Below 1 %, it shows "< 1 %".
+  - **Last finds**: the most recent finds of the Chronicle or of a scan, most recent first, with their date, origin and source.
+    - The list holds 20 finds at most.
+    - It shows as many whole rows as the window holds. It does not scroll, and no row is cut.
+    - The finds found before the start are not listed there, but count everywhere else.
+  - **Progress over time**: the number of entries found by the end of each day holding a find, local time, against the number of entries to find. Without any find, one sentence replaces the chart and the pace.
+  - **Pace of the finds**: one sentence under the chart gives the number of finds of a period: "12 finds in the last 30 days" / "12 trouvailles ces 30 derniers jours". Without any, it says "No find in the last 30 days" / "Aucune trouvaille ces 30 derniers jours".
+    - The button "Period" / "Période" opens the choice of the period:
+
+      | Choice (en / fr) | Days counted |
+      |---|---|
+      | "7 days" / "7 jours" | the last 7 days, today included |
+      | "30 days" / "30 jours", the default | the last 30 days, today included |
+      | "90 days" / "90 jours" | the last 90 days, today included |
+      | "1 year" / "1 an" | the last 365 days, today included |
+      | "Since the beginning" / "Depuis le début" | every day |
+
+    - The period chosen is remembered on this computer.
+    - What counts depends on the collection shown:
+
+      | Collection | Finds counted |
+      |---|---|
+      | global | all but those of the day it started. That day holds the items already owned, taken over at the start ([EF-COL-02](#ef-col-02)). A real find of that same day is not counted either |
+      | dated | all: it takes nothing over |
+      | trophy | no sentence: a trophy is over |
+  - **New finds**: their number ([EF-COL-04](#ef-col-04)).
 
   The catalogue of a mode may no longer hold an item already found: a quest item found before it was left out, or an original sunder charm in Reign of the Warlock, for instance. Such a find is not counted, nor new, nor listed. It is never removed from the collection.
 
@@ -2360,7 +2415,12 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
     The message stays on screen until the user closes it.
   - **The setting "Dated collections" off.** The list and the message say nothing of the dated collections and of the trophies. The restore still writes them. The choice is still asked when the application needs it, so nothing is lost without the user knowing. The message then says what became of the dated collections.
-  - The tab offers the restore while it shows the global collection, not the dated collection nor a trophy.
+  - The button "Restore a backup…" / "Restaurer un backup…" is always in the tab. When it cannot be used, it is disabled, and a line under it says why:
+
+    | Case | The line says |
+    |---|---|
+    | the dated collection or a trophy is shown | "A backup is restored from the global collection." |
+    | the collection is not read | "A backup can be restored once the collection is read." |
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
   - A file set aside is never overwritten. When its name is already taken in the same second, the new file gets a number: `-2`, then `-3`, and so on. The restore goes on. The message gives the name really written.
@@ -2421,7 +2481,18 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - The global collection, the trophies and the collections of the other modes do not change.
   - Each deletion, done, refused or failed, is written to the log ([EF-JRN-01](#ef-jrn-01)).
-  - The Collection tab offers the deletion while the dated collection is in progress, paused or unreadable. It asks a danger confirmation first. The confirmation names the game mode shown. It says that the finds and their dates are lost, and that the global collection and the trophies do not change. For an unreadable dated collection, it also says that it cannot be read and that its file is set aside.
+  - The button "Delete the dated collection" / "Supprimer la collection datée" is always in the tab. When it cannot be used, it is disabled, and a line under it says why:
+
+    | Case | The line says |
+    |---|---|
+    | the dated collection is in progress or paused, and another collection is shown | "To delete the dated collection, show it first." |
+    | the mode has no dated collection | "There is no dated collection to delete." |
+    | the dated collection is complete | "A complete dated collection cannot be deleted." |
+    | the dated collections are turned off ([EF-COL-16](#ef-col-16)) | "The dated collections are turned off in the settings." |
+    | the dated collection is not read | "The dated collection has not been read." |
+
+    A dated collection that cannot be read is deleted whatever the collection shown.
+  - The tab asks a danger confirmation first. The confirmation names the game mode shown. It says that the finds and their dates are lost, and that the global collection and the trophies do not change. For an unreadable dated collection, it also says that it cannot be read and that its file is set aside.
   - After the deletion, the tab says how many finds were lost and where the file was set aside. This message stays until the user closes it. The tab then shows the global collection.
   - The file set aside is named after the date and time of the deletion. When this name is already taken in the same second, the file gets a number, as at a restore ([EF-COL-11](#ef-col-11)). The deletion goes on.
 
@@ -2432,7 +2503,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     - what is found meanwhile never counts.
 
     When the user cancels, nothing is saved.
-  - While the setting is off, the Collection tab shows nothing about the dated collections: no list, no button, no trophy, no message. It shows the global collection.
+  - While the setting is off, the Collection tab shows the global collection. Its list holds the global collection alone. The tab does not offer the start of a dated collection and gives no message about its state. The button of the deletion stays, disabled, with its reason ([EF-COL-15](#ef-col-15)).
   - Turning the setting off scans at once. That scan pauses the dated collection in progress of each mode. The pause survives a restart.
   - While the setting is off, the dated collection in progress and the trophies are kept as they are. The scans record nothing in them, and nothing is deleted. The number of new finds is the one of the global collection.
   - While the setting is off, starting a dated collection is refused. Deleting one is refused too, unless it cannot be read ([EF-COL-15](#ef-col-15)).
@@ -2448,7 +2519,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - While a save of the mode cannot be read, the dated collection stays paused. The resume waits for a scan that reads every save.
   - The log records each change of the setting, each pause and each resume ([EF-JRN-01](#ef-jrn-01)).
 
-- <a id="ef-col-17"></a>**EF-COL-17** Choice of the collection shown. The Collection tab shows the global collection by default. A list at the top of the tab switches to the dated collection or to a trophy. The wall, the statistics and the detail are the same for all three.
+- <a id="ef-col-17"></a>**EF-COL-17** Choice of the collection shown. The Collection tab shows the global collection by default. The list "Collection shown" / "Collection affichée", at the top of the left window, switches to the dated collection or to a trophy. The title of the window of the wall names the collection shown. The wall, the statistics and the cards are the same for all three.
 
   | Collection | In the list | The tab shows |
   |---|---|---|
@@ -2459,11 +2530,32 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | dated, unreadable | not listed: it cannot be shown | a message saying it cannot be read; the deletion |
   | trophy | its start date, end date and duration | its wall, read-only |
 
-  - Without a dated collection that can be shown and without a trophy, there is no list. Only the start of a dated collection is offered ([EF-COL-12](#ef-col-12)).
+  - The list is always shown, one line per collection. The line of the collection shown is gold. An icon tells the kind of each collection.
+  - Under the list, the tab offers the start of a dated collection when the mode has none ([EF-COL-12](#ef-col-12)).
   - The tab shows the global collection again when:
     - the game mode shown changes;
     - the collection chosen is gone: deleted, made a trophy, or turned off.
   - After each scan, the list and the collection shown are read again.
+
+- <a id="ef-col-18"></a>**EF-COL-18** Windows of the Collection tab. The tab has three windows side by side. They are as high as the tab. Each one scrolls inside its frame, and the page never scrolls.
+
+  | Window | Title (en / fr) | Content |
+  |---|---|---|
+  | left | "Collections" | the list of the collections ([EF-COL-17](#ef-col-17)), the buttons of the start, of the restore and of the deletion, then the summary of the collection shown ([EF-COL-08](#ef-col-08)) |
+  | middle | the name of the collection shown | its wall, or the message that takes its place ([EF-COL-05](#ef-col-05)) |
+  | right | "Statistics" / "Statistiques" | the progress and the last finds ([EF-COL-08](#ef-col-08)) |
+
+  While there is no started collection to show, the summary is absent and the window "Statistics" is empty.
+
+- <a id="ef-col-19"></a>**EF-COL-19** Ways to the wall. The two side windows lead to the wall:
+
+  | Click on | What happens |
+  |---|---|
+  | a last find | its groups unfold, the wall scrolls to its tile, and its card opens ([EF-COL-07](#ef-col-07)) |
+  | the name of a category, in the summary | the wall scrolls to the heading of the category. A folded category stays folded |
+
+  - The filter or the search can hide the entry or the category. The filter then goes back to "All" and the search is emptied. Otherwise both stay.
+  - The groups unfolded by a last find are not remembered on this computer.
 
 ### 4.21 Export and import of the data
 
@@ -2546,6 +2638,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 |---|---|---|
 | Characters | folder menu, cards or rows of the characters, character or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
+| Collection | three windows: the list of the collections with their actions and the summary, the wall with its filter, its search and its legend, the statistics. Floating cards of the entries | 4.20 |
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
