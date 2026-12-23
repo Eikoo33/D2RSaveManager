@@ -1266,6 +1266,141 @@ describe('Transfer tab: hover of an item that has just been moved', () => {
     await opensOnlyAfterLeaving(w, () => arrivedTile(w), 'Shako')
   })
 
+  /** a way to move the Shako: where it is taken and dropped, then what the owners hold */
+  interface Way {
+    /** owner on each side */
+    sides?: [string, string]
+    /** the Shako is at first in the shared stash, or in the buffer */
+    inStash?: boolean
+    inBuffer?: boolean
+    from: (w: VueWrapper) => DOMWrapper<Element>
+    to: (w: VueWrapper) => DOMWrapper<Element>
+    arrival: Partial<MovePreview>
+    /** items of Azula and of the shared stash after the move */
+    after: [ItemRecord[], ItemRecord[]]
+    /** side where it is dropped */
+    side: number
+  }
+  // an identifier of the game follows the item: the two panels can draw it under the same id for a moment
+  const HAT = { ...SHAKO, id: 'aabbccdd' }
+  const HAT_STORED = { ...HAT, ownerId: '/Shared.d2i', location: 'stash-tab-1', x: 4, y: 2 }
+  const HAT_ASIDE = { ...HAT, x: 6, y: 1 }
+  const IN_STASH = { location: 'stash-tab-1', x: 4, y: 2 }
+  const ASIDE = { location: 'inventory', x: 6, y: 1 }
+  const hat = (side: number) => (w: VueWrapper) => panels(w)[side].findAll('.tile[title="Shako"]')[0]
+  const hatInBuffer = (w: VueWrapper) => w.findAll('.buffer-panel .entry')[0]
+  /** cell (6, 1) of the inventory of Azula, shown by this side */
+  const inventoryCell = (side: number) => (w: VueWrapper) =>
+    panels(w)[side]
+      .findAll('section.grid-block')
+      .find((s) => s.find('.panel-title').text().startsWith('Inventory'))!
+      .findAll('.drop-cell')[16]
+  const WAYS: Record<string, Way> = {
+    'left to right': {
+      from: hat(0),
+      to: (w) => stashCell(w, 1, 4, 2),
+      arrival: IN_STASH,
+      after: [[RING], [HAT_STORED]],
+      side: 1,
+    },
+    'right to left': {
+      inStash: true,
+      from: hat(1),
+      to: inventoryCell(0),
+      arrival: ASIDE,
+      after: [[HAT_ASIDE, RING], []],
+      side: 0,
+    },
+    'inside one panel': {
+      from: hat(0),
+      to: inventoryCell(0),
+      arrival: ASIDE,
+      after: [[HAT_ASIDE, RING], []],
+      side: 0,
+    },
+    'onto the equipment': {
+      from: hat(0),
+      to: (w) => panels(w)[0].findAll('.slot')[1],
+      arrival: { location: 'equipped', x: 1, y: 0 },
+      after: [[{ ...HAT, location: 'equipped', x: 1, y: 0 }, RING], []],
+      side: 0,
+    },
+    'left to right, same owner': {
+      sides: ['/Azula', '/Azula'],
+      from: hat(0),
+      to: inventoryCell(1),
+      arrival: ASIDE,
+      after: [[HAT_ASIDE, RING], []],
+      side: 1,
+    },
+    'right to left, same owner': {
+      sides: ['/Azula', '/Azula'],
+      from: hat(1),
+      to: inventoryCell(0),
+      arrival: ASIDE,
+      after: [[HAT_ASIDE, RING], []],
+      side: 0,
+    },
+    'out of the buffer': {
+      inBuffer: true,
+      from: hatInBuffer,
+      to: (w) => stashCell(w, 1, 4, 2),
+      arrival: IN_STASH,
+      after: [[RING], [HAT_STORED]],
+      side: 1,
+    },
+  }
+  const HAT_BUFFERED = { ...CHARM, itemId: HAT.id, contentHash: HAT.contentHash, x: 0, y: 0, item: HAT.item }
+
+  it.each(
+    Object.entries(WAYS).flatMap(([name, way]) => [
+      { name, way, order: [0, 1], first: 'left' },
+      { name, way, order: [1, 0], first: 'right' },
+    ]),
+  )('opens no card at the arrival: $name, the $first panel read first', async ({ way, order }) => {
+    const { sides = ['/Azula', '/Shared.d2i'], arrival, after } = way
+    characterSheet.mockResolvedValue(sheet(way.inStash ? [RING] : [HAT, RING]))
+    stashItems.mockResolvedValue(read(way.inStash ? [HAT_STORED] : []))
+    if (way.inBuffer) bufferRead.mockResolvedValue(bufferView({ entries: [HAT_BUFFERED] }))
+    const w = await open()
+    await panels(w)[0].get('select.owner').setValue(sides[0])
+    if (sides[1] === '/Azula') await panels(w)[1].get('select.owner').setValue(sides[1])
+    await flushPromises()
+    // after the move, each panel waits for its reading: the left one asks first
+    const readings: (() => void)[] = []
+    const later = <T,>(value: T) => () => new Promise<T>((resolve) => readings.push(() => resolve(value)))
+    characterSheet.mockImplementation(later(sheet(after[0])))
+    stashItems.mockImplementation(later(read(after[1])))
+    bufferRead.mockResolvedValue(bufferView())
+    moveItem.mockResolvedValue(preview(arrival))
+    const source = way.from(w)
+    const cell = way.to(w)
+    await dragTo(source, cell)
+    await source.trigger('dragend')
+    expect(readings).toHaveLength(2)
+    // the mouse is never quite still: it moves over the cell, then over the item once it is drawn there
+    await cell.trigger('mousemove')
+    for (const side of order) {
+      readings[side]()
+      await flushPromises()
+      if (side === way.side) await hat(side)(w).trigger('mouseenter')
+      const drawn = order.indexOf(side) >= order.indexOf(way.side)
+      await (drawn ? hat(way.side)(w).get('img, svg') : cell).trigger('mousemove')
+    }
+    await opensOnlyAfterLeaving(w, () => hat(way.side)(w), 'Shako')
+  })
+
+  it('opens no card on an item drawn in the buffer away from the pointer, the first time it goes there', async () => {
+    characterSheet.mockResolvedValue(sheet([HAT, RING]))
+    bufferAdd.mockResolvedValue(bufferView({ entries: [HAT_BUFFERED] }))
+    const w = await open()
+    const source = hat(0)(w)
+    await dragTo(source, bufferPanel(w))
+    await source.trigger('dragend')
+    await w.get('.buffer-panel .drop-hint').trigger('mousemove')
+    await opensOnlyAfterLeaving(w, () => hatInBuffer(w), 'Shako')
+  })
+
   it('opens the card of another item hovered right after the move', async () => {
     const w = await open()
     arrivesInStash()
