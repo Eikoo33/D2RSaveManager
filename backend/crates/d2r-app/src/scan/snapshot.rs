@@ -835,13 +835,14 @@ mod tests {
     use crate::scan::item_identities::ItemIdentities;
     use crate::scan::item_identity::ItemIdentity;
     use crate::scan::item_key::ItemKey;
+    use crate::scan::item_search::search_items;
     use crate::scan::items_dto::{ItemRecord, OwnerKind};
     use crate::scan::library::ScanSettings;
     use crate::scan::mode_entries::ModeEntries;
     use crate::scan::numbered_items::{character_items, stash_items};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::saves_dto::FolderInfo;
-    use crate::scan::search_index::search_text;
+    use crate::scan::search_index::{ItemQuery, search_text};
     use crate::scan::skills_dto::SkillTrees;
     use crate::scan::stash_scan::{scan_stash, units};
     use crate::scan::{Languages, MiscItems, ScanView};
@@ -1654,6 +1655,25 @@ mod tests {
         assert_eq!(listed.items.len(), hidden.items.len() + 11);
         assert!(listed.hidden_items.values().all(Vec::is_empty));
         assert!(listed.hidden_cells.values().all(Vec::is_empty));
+    }
+
+    #[test]
+    fn the_key_of_a_hidden_item_finds_it_only_while_the_misc_items_are_listed() {
+        let store = eikar_and_stash();
+        let found = |misc_items, key: &str| {
+            let root = Path::new(SAVES);
+            let snapshot = scan_with(&store, root, ENGLISH, misc_items, &mut SaveCache::default());
+            let query = ItemQuery {
+                key: Some(key.to_owned()),
+                ..ItemQuery::default()
+            };
+            search_items(&snapshot.items, &query).total
+        };
+        let hidden = scan(&store, Path::new(SAVES), ENGLISH);
+        let tome = &hidden.hidden_items["Archive/Eikar"][0];
+        let key = format!("item:{}", tome.id);
+        assert_eq!(found(MiscItems::Listed, &key), 1);
+        assert_eq!(found(MiscItems::Hidden, &key), 0);
     }
 
     #[test]

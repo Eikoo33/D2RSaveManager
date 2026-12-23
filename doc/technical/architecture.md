@@ -1248,7 +1248,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `scan_history` | the history of the scans. `ScanFilter`: which scans a page shows, all of them, or only those with a change or with unreadable files |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
-| `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
+| `search_index` | the search index of the items. `ItemQuery`: its filters, its page (from 0) and its size (`ItemPageSize`). The filter `ids` keeps only the items named. The filter `key` keeps only the copies of one group |
 | `item_search` | the item search: facets, groups, sort, pages |
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |

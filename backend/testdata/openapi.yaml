@@ -706,6 +706,14 @@ paths:
           required: false
           description: minimum number of sockets (0 or a negative value filters nothing)
           schema: { type: integer, format: int32 }
+        - name: key
+          in: query
+          required: false
+          description: |
+            grouping key of a result (`ItemGroup.key`), compared exactly: only the copies of that group, so at most
+            one entry; the other filters and the facets apply to them; an unknown key gives an empty page; blank or
+            absent = all
+          schema: { type: string }
         - name: sort
           in: query
           required: false

@@ -1,0 +1,425 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "key": "unique:248"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 4,
+      "entryTotal": 1,
+      "page": 0,
+      "size": 100,
+      "entries": [
+        {
+          "key": "unique:248",
+          "items": [
+            {
+              "id": "8fb545ff",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 141,
+                "durability": 9,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 à toutes les compétences",
+                  "+2 à toutes les caractéristiques",
+                  "+148 aux points de vie (Selon niv. du perso.)",
+                  "+148 au Mana (Selon niv. du perso.)",
+                  "+15 à toutes les résistances",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "50% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Rune Um",
+                    "baseName": "Rune Um",
+                    "code": "r22",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 47,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 4,
+              "y": 0,
+              "contentHash": "b54a13078736f228",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "ba22ab4f",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 112,
+                "durability": 11,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 à toutes les compétences",
+                  "+2 à toutes les caractéristiques",
+                  "+148 aux points de vie (Selon niv. du perso.)",
+                  "+148 au Mana (Selon niv. du perso.)",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "50% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-5",
+              "locationLabel": "Onglet 5",
+              "x": 0,
+              "y": 4,
+              "contentHash": "a177cadc3f849992",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "2f252ade",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 73,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 102,
+                "durability": 8,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 à toutes les compétences",
+                  "+2 à toutes les caractéristiques",
+                  "+142 aux points de vie (Selon niv. du perso.)",
+                  "+142 au Mana (Selon niv. du perso.)",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "74% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Topaze parfaite",
+                    "baseName": "Topaze parfaite",
+                    "code": "gpy",
+                    "category": "gem",
+                    "categoryLabel": "Gemmes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Tête",
+              "x": 1,
+              "y": 0,
+              "contentHash": "b307c91df54e36aa",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "8ad894b5",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 123,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "1% de chances de lancer Transparence - niv. 15 quand touché",
+                  "+2 à toutes les compétences",
+                  "+49% de dégâts supplémentaires",
+                  "Ajoute 10 à 30 pts de dégâts",
+                  "-9% à la résistance aux dégâts physiques de l’ennemi",
+                  "+2 à toutes les caractéristiques",
+                  "+135 aux points de vie (Selon niv. du perso.)",
+                  "+135 au Mana (Selon niv. du perso.)",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "+3% au gain d’exp.",
+                  "25% d’or suppl. sur les monstres",
+                  "85% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Pierre du Protecteur",
+                    "baseName": "Joyau",
+                    "code": "cjw",
+                    "category": "jewl",
+                    "categoryLabel": "Joyaux",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 99,
+                    "levelReq": 75,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "1% de chances de lancer Transparence - niv. 15 quand touché",
+                      "+49% de dégâts supplémentaires",
+                      "Ajoute 10 à 30 pts de dégâts",
+                      "-9% à la résistance aux dégâts physiques de l’ennemi",
+                      "+3% au gain d’exp.",
+                      "25% d’or suppl. sur les monstres",
+                      "35% de chances suppl. d’obtenir des objets magiques"
+                    ],
+                    "badges": [
+                      {
+                        "stat": "enhancedDamage",
+                        "property": 1,
+                        "value": 49
+                      },
+                      {
+                        "stat": "goldFind",
+                        "property": 5,
+                        "value": 25
+                      },
+                      {
+                        "stat": "magicFind",
+                        "property": 6,
+                        "value": 35
+                      }
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 424,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 4
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Tête",
+              "x": 1,
+              "y": 0,
+              "contentHash": "fa2688a0bf5cce52",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "helm",
+          "label": "Casques",
+          "count": 4
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 4
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Coffre partagé SC",
+          "count": 2
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 1
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 1
+        }
+      ],
+      "codes": []
+    }
+  }
+}
