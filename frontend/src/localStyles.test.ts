@@ -45,7 +45,6 @@ const localFonts = (text: string) =>
 type Allowed = Record<string, Record<string, string>>
 
 // reasons shared by several literals
-const AUTOMATIC = 'blue of an automatic or modified entry'
 const SHADOW = 'black shadow'
 const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
 const CHEST = 'drawing of the chest: wood and lock'
@@ -103,10 +102,6 @@ const COLOURS: Allowed = {
   },
   ItemResultRow: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
   PickMark: { '#1a1408': 'dark tick on its gold plate' },
-  ScansView: {
-    '#9fc7e8': AUTOMATIC,
-    '#2f4a61': AUTOMATIC,
-  },
   UpdateBanner: { '#0f3236': TURQUOISE, '#8fe3dc': TURQUOISE, '#b5f0ea': TURQUOISE },
 }
 

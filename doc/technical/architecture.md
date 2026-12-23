@@ -243,7 +243,7 @@ frontend/src/
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
                     on the lists of an item, asked by ItemFavourites and ItemFavouriteLists), muleRegex()/isMule()
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), formatNumber, formatDate,
-                    formatDay (a calendar day YYYY-MM-DD)…
+                    formatDay (a calendar day YYYY-MM-DD), formatDayOf and formatTime (local day and time of an instant)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
                     examples, size units
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
@@ -267,9 +267,10 @@ frontend/src/
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from an item given by the view. Shared by the two sheets and the Items view
-  pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and ScansView
+  pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
+  scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead()
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
@@ -2109,7 +2110,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `BackupHistory` | History window: the runs, every cause of a failure under its row, HistoryPager in the foot |
 | Backups and Scans tabs | `BackupSettings` | Settings window: the backup and git settings, "Save" in the foot |
 | Backups and Scans tabs | `BackupSheet` | read-only sheet of a character of a backup (CharacterDetail), in a window over the tab, on PopWindow. It restores the character after a confirmation |
-| Backups and Scans tabs | `ScansView` | Scans tab |
+| Backups and Scans tabs | `ScansView` | Scans tab: one page of two windows. It reads the history and the owners for its parts (scans.ts) |
+| Backups and Scans tabs | `ScanState` | head of the main window: last and next scans, "Scan now" |
+| Backups and Scans tabs | `ScanHistory` | history of the scans in the main window: the scans grouped by day, their detail with links to the sheets, HistoryPager in the foot |
+| Backups and Scans tabs | `ScanSettings` | Settings window: the scan interval and the live scan, "Save" in the foot |
 | Backups and Scans tabs | `HistoryPager` | pagination of a history, in the foot of its window |
 | Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
 | Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: Settings, Log and Data |
@@ -2204,8 +2208,16 @@ flowchart LR
    | `STARTUP` | at start |
    | `SCHEDULED` | every `scanIntervalMinutes` (10 by default, 0 = disabled); the next run one interval after the end of the previous one |
    | `MANUAL` | `POST /api/rescan`, icon menu |
-   | `CHANGE` | archiving, change of folder, of language or of [`showMiscItems`](configuration.md#showmiscitems): the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
+   | `CHANGE` | see "Scan after a change" below |
    | `LIVE` | game running: every [`liveScanSeconds`](configuration.md#livescanseconds) s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
+
+   - **Scan after a change** (`CHANGE`):
+
+     | Cause | When the scan runs |
+     |---|---|
+     | the saves folder, a language, [`showMiscItems`](configuration.md#showmiscitems) or the game mode changed: the snapshot no longer matches its `ScanSettings` | at the next access |
+     | an archiving, a change of the archive folders, an item move or a restore called `invalidate` | at the next access |
+     | the setting of the dated collections changed, or data were imported | at once |
 
    - **Quick fingerprint** (`scan::snapshot::quick_fingerprint`): the fingerprint a scan would give the saves folder, computed without opening any save.
      - It lists the root and its archive folders, as the walk of step 1 does.

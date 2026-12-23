@@ -1105,6 +1105,65 @@ describe('page of the backups', () => {
   })
 })
 
+describe('page of the scans', () => {
+  /** rules of a component in a narrow page */
+  const narrow = (component: string) =>
+    scoped(component).split('@container settings-page (width <= 1300px) {')[1]?.split('\n}')[0] ?? ''
+
+  it('gives the settings the column of the mockup, narrower in a narrow page', () => {
+    const page = rule(scoped('ScansView'), '.scans-view')
+    expect(page).toContain('--side-width: 300px;')
+    expect(page).toContain('--side-width-narrow: 264px;')
+  })
+
+  it('keeps the state and the title of the history above the list, which scrolls alone', () => {
+    expect(rule(scoped('ScanState'), '.card-head')).toContain('flex: none;')
+    expect(rule(scoped('ScanHistory'), '.list-title')).toContain('flex: none;')
+  })
+
+  it('gives the list of the scans the height left by what stays above it, whatever the height of the window', () => {
+    const body = rule(css, '.window-body')
+    expect(body).toContain('flex: 1;')
+    expect(body).toContain('min-height: 0;')
+    expect(body).toContain('overflow: auto;')
+    // no local height: the tab fills the window, then its page and its columns do (.settings-page, .settings-grid)
+    expect(rule(scoped('ScansView'), '.scans-view')).toContain('height: 100%;')
+    expect(rule(scoped('ScanHistory'), '.window-body')).not.toMatch(/flex|height/)
+  })
+
+  it('writes the last scan smaller in a narrow page, where it shares its line with the button', () => {
+    expect(rule(scoped('ScanState'), '.last')).toContain('font-size: 18px;')
+    expect(rule(narrow('ScanState'), '.last')).toContain('font-size: 16px;')
+  })
+
+  it('frames the state in red, with a bar on its left, when the last scan left files unread', () => {
+    const state = rule(scoped('ScanState'), '.scan.error')
+    expect(state).toContain('border-color: var(--game-red);')
+    expect(state).toContain('box-shadow: inset 2px 0 0 var(--game-red);')
+  })
+
+  it('folds the rows of the history on the width of the page, not of the browser window', () => {
+    expect(scoped('ScanHistory')).not.toContain('@media')
+    // the content read goes under the result, and its header is hidden
+    expect(rule(narrow('ScanHistory'), '.row')).toMatch(/'when trig result dur'\s*'\. \. target target'/)
+    expect(rule(narrow('ScanHistory'), '.columns .target')).toContain('display: none;')
+  })
+
+  it('writes no result nor status in green', () => {
+    for (const component of ['ScanState', 'ScanHistory']) expect(scoped(component)).not.toContain('var(--ok')
+  })
+
+  it('keeps the headers over their columns: they leave the same room as the list for the scroll bar', () => {
+    for (const part of ['.columns-line', '.window-body']) {
+      const css = rule(scoped('ScanHistory'), part)
+      expect(css).toContain('scrollbar-gutter: stable;')
+      expect(css).toContain('padding: 0 16px;')
+    }
+    // the gutter exists only in a box that can scroll
+    expect(rule(scoped('ScanHistory'), '.columns-line')).toContain('overflow: hidden;')
+  })
+})
+
 describe('page with a settings column', () => {
   it('gives the settings a column of their own width on the right, at the full height of the tab', () => {
     const grid = rule(css, '.settings-grid')
@@ -1133,6 +1192,13 @@ describe('page with a settings column', () => {
     expect(foot).toContain('flex: none;')
     expect(foot).toContain('justify-content: flex-end;')
     expect(foot).toContain('border-top: 1px solid var(--border);')
+  })
+
+  it('marks the changes not saved with a gold dot, at the left of the foot', () => {
+    expect(rule(css, '.unsaved')).toContain('flex: 1;')
+    expect(rule(css, '.unsaved')).toContain('color: var(--gold-pale);')
+    expect(rule(css, '.unsaved::before')).toContain('color: var(--gold);')
+    expect(scoped('BackupSettings')).not.toContain('.unsaved')
   })
 
   it('stacks the label, the input and the hint of a field, its texts in the readable secondary colour', () => {

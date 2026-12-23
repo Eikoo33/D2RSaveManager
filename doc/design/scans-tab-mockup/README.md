@@ -34,10 +34,16 @@ The rows are illustrative. The scans, their counts, their durations and the unre
 
 The decisions on this mockup are in the notes of Backlog task TASK-110. Backlog task TASK-122 applies them.
 
-The mockup differs from the decisions on two points:
+The application differs from the mockup on these points:
 
-- The mockup draws the Settings window on the left. The user wants it on the right, as in the Backups tab.
-- The mockup folds the unchanged scans into one row. This folding is not kept.
+| Point | Mockup | Application |
+|---|---|---|
+| Settings window | on the left | on the right, as in the Backups tab |
+| scans without change | folded into one row, "Automatic × 3" | one row each |
+| time of a scan | hours and minutes | hours, minutes and seconds |
+| result of a scan | "rewritten" files | "changed" and "removed" saves, "counted again" in the detail |
+
+The delivered tab is described in [ui-design.md](../../technical/ui-design.md#page-of-the-scans-tab).
 
 ## Wide screens
 

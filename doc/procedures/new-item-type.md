@@ -175,7 +175,7 @@ flowchart TD
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
 | same | `ItemBase.ui_category` (`UICategory` of the type) | the type of a unique weapon or armour in the collection, and the key of its label |
 | [`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs) | slots (`BodyLoc1` / `BodyLoc2`), class (`Class`) | where a type can be equipped, and by which class |
-| same | `weap` / `h2h` families, quiver pairs | two-weapon rules, ammunition with its launcher |
+| same | `weap` / `h2h` / `grim` families, quiver pairs | two-weapon rules, two-handed weapon with a grimoire, ammunition with its launcher |
 | same | `MERCENARY_FAMILIES` and `mercenary_slots` | what a mercenary can hold |
 | [`placement/attributes.rs`](../../backend/crates/d2r-core/src/placement/attributes.rs) | `socketed_properties` | weapon / shield / armour kind for `gems.txt` |
 | same | `charm_of_the_inventory` | whether a charm in the inventory is active |
@@ -360,7 +360,8 @@ These lists are **not** derived from the tables. Reread each one against the new
 | `family("weap")`, `family("h2h")` | `d2r-core/src/placement/equipment.rs` `EquipmentTypes::parse` | two weapons (barbarian), two claws (assassin) | a new claw-like family |
 | quiver pairs `(bowq, bow)`, `(xboq, xbow)` | same, `quivers` | ammunition only with its launcher | a new launcher / ammunition pair |
 | `MERCENARY_FAMILIES` and `mercenary_slots` | same | what each mercenary holds | a new type a mercenary can hold |
-| `BARBARIAN`, `ASSASSIN` | same | class rules of the hands | a new class: [new-class-or-skills.md](new-class-or-skills.md) |
+| `family("grim")` | same, `grimoires` | what a Warlock holds next to a two-handed weapon | a new type a Warlock holds that way and that does not descend from `grim` |
+| `BARBARIAN`, `ASSASSIN`, `WARLOCK` | same | class rules of the hands | a new class: [new-class-or-skills.md](new-class-or-skills.md) |
 | families of the collection: armour and jewellery categories, the rest weapons | `d2r-core/src/collection_catalogue.rs` `UniqueFamily::of` | where a unique goes on the collection wall | a new category of armour or jewellery that can be unique |
 | `Socketed::InWeapon` / `InShield` / `InArmor` | `d2r-core/src/placement/attributes.rs` `socketed_properties` | which column of `gems.txt` | a new category that the game treats as a weapon or shield (`gems.txt` only knows the three kinds) |
 | `materials_location` | `d2r-core/src/scan_labels.rs` | tab of a materials stack | a new stack category with its own tab ([new-item-location.md](new-item-location.md)) |

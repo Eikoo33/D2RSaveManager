@@ -1705,45 +1705,155 @@ So a message being typed is never overwritten.
 
 ## Scans tab
 
-(`ScansView`, [`EF-SCAN-04`](../functional/functional-specification.md#ef-scan-04), [`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05), [`EF-SCAN-08`](../functional/functional-specification.md#ef-scan-08))
+([`EF-SCAN-04`](../functional/functional-specification.md#ef-scan-04), [`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05), [`EF-SCAN-08`](../functional/functional-specification.md#ef-scan-08), [`EF-SCAN-09`](../functional/functional-specification.md#ef-scan-09))
 
-The tab holds:
+The tab is one page of two windows, in the shared layout [`.settings-page`](#shared-classes).
 
-- the scan interval (min) and the live scan (s);
-- the **Scan now** and **Save** buttons (`PUT /api/settings`, partial fields, through `saveSettings` of `config.ts`);
-- the last and next scan;
-- the history, from `GET /api/scans`: trigger, content read, files rewritten / removed or "unchanged", errors, duration.
+| Component | What it shows |
+|---|---|
+| `ScansView` | the page. It holds the main window "Scans of the saves" (`scans.title`) and `ScanSettings` |
+| `ScanState` | the head of the main window: the last scan, the next one, **Scan now**, the introduction `scans.intro` |
+| `ScanHistory` | the rest of the main window: the title, the headers, the list of the scans, the pager |
+| `ScanSettings` | the settings window: the scan interval, the live scan, **Save** |
 
-The form is filled from the configuration kept, not from a request of its own.
+Only the list of the scans scrolls (`.window-body`). The state, the title, the headers and the pager stay visible.
 
-Each scan expands, from `ScanRun.details`:
+### Reading of the scans
 
-1. saves re-read from disk / taken from the cache;
-2. "whole database rewritten" (`scans.fullRewrite`: every save counted as rewritten, see [storage.md](storage.md));
-3. folder read;
-4. one line per file: added, modified, rewritten, removed, unreadable with its error.
+`scans.ts` holds the state shared by the parts of the tab. `scans` is a reactive object with five fields:
+
+| Field | What it holds |
+|---|---|
+| `runs` | the paged history (`usePagedHistory`, see [Shared composables](#shared-composables)) |
+| `last` | the last scan recorded, whatever the page shown. It is `null` before the first reading, or without a scan |
+| `owners` | the owners that the Characters tab can open: those of the game mode shown. The key is the identifier of the owner, the value its type (`character` or `stash`) |
+| `opened` | the Scans tab asked for the history at least once. `readScans()` sets it |
+| `scanning` | an immediate scan was asked, and its answer is awaited |
+
+| Function | What it does |
+|---|---|
+| `readScans()` | reads the current page of the history and, at the same time, the first line of the whole history (`api.scans(0, 1)`). It rejects when one of the two readings fails |
+| `refreshScans()` | does the same. On a failure, what was known stays, without a message |
+| `readOwners()` | reads `api.characters()` and `api.stashes()`. On a failure, the known owners stay, without a message |
+| `scanNow()` | the immediate scan, for **Scan now** and for the ⟳ button of the header (see [Immediate scan](#immediate-scan)) |
+| `triggerLabel(trigger)` | the text of a trigger. An unknown trigger is written as it is |
+| `contentRead(run)` | the content read by a scan: "3 characters · 1 stash · 1,234 items" |
+
+`ScansView` calls the readings:
+
+| Reading | When |
+|---|---|
+| `readScans()` | when the tab is mounted. A failure shows an error toast |
+| `refreshScans()` | every 5 s while the tab is shown, and at once when the user comes back to the tab (`usePolling`). `scanNow()` calls it too, once the tab was opened |
+| `readOwners()` | when the tab is mounted, then at each new `store.revision`: the saves or the game mode changed. It reads two whole lists, so it does not run every 5 s |
+
+### State of the scans
+
+| Line | Content |
+|---|---|
+| `.last` | "Last scan: {date}" (`scan.last`), then the badge of the trigger |
+| `.outcome` | "⚠ {n} unreadable files" (`scans.errors`, `.error-text`) if any, then `contentRead` |
+| `.next` | the next automatic scan (`scan.next`), the continuous scan while the game runs (`scan.live`), or "automatic scan disabled" (`scan.off`) |
+
+- The date and the trigger come from `scans.last`. They come from the status of the application (`store.status`) until the history is read.
+- The block has the class `error` when the last scan has unreadable files.
+- **Scan now** (`button.scan-now.primary`, `scans.runNow`) calls `scanNow()`. The hint under it is `scans.runNowHint`.
+- The ⟳ button of the header has the same name and calls the same function. Its `title` has three lines: `scans.runNow`, the last scan, the next one. It has only the first line while the status is not known.
+
+### Immediate scan
+
+`scanNow()` serves two buttons: **Scan now** of the tab (`ScanState`) and ⟳ of the header (`App.vue`). It never rejects.
+
+1. It sets `scans.scanning`. Both buttons are disabled while it is true.
+2. It calls `api.rescan()`.
+3. It has the views reload (`changed()` of `store.ts`).
+4. It goes back to the first page of the history. It reads the history again (`refreshScans()`) only when the tab was opened (`scans.opened`).
+5. It shows the toast "Scan done" (`rescan.done`).
+6. It clears `scans.scanning`.
+
+When the scan fails, an error toast replaces steps 3 to 5. The page shown stays the same.
+
+### Rows of the scans
+
+Above the list, a hint (`scans.countsHint`) says what the counts cover:
+
+- the content read is that of the game mode shown during the scan;
+- the changed and removed saves count every mode.
+
+The headers of the columns follow the hint (`scans.column.*`). While the history is empty, the hint and the headers are hidden. The list then says "No scan recorded." (`scans.historyEmpty`).
+
+`li.day` gives the day of the scans under it (`formatDayOf`). It stands above the first scan of each day in the page.
+
+A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `details` has five columns:
+
+| Column | Content |
+|---|---|
+| Time | the local time with its seconds (`formatTime`) |
+| Trigger | the badge `.trigger-badge` |
+| Result | "16 changed, 0 removed" (`scans.written`, `scans.removed`), or "unchanged" (`scans.unchanged`). Then "⚠ 1 unreadable file" (`scans.errors`) if any |
+| Content read (mode shown) | `contentRead` |
+| Duration | `formatDuration` |
+
+- A scan without change has the class `idle`. A scan with unreadable files has the class `error`.
+- The headers and the list both reserve the room of the scroll bar (`scrollbar-gutter: stable`). So the headers stay over their columns.
+- In a page of 1300 px or less, the content read goes on a second line (see [Paging](#paging)).
+
+### Detail of a scan
+
+`ScanRun.details` is a text of one line per file ([data-model.md](data-model.md#histories-and-backups)). `ScanHistory` turns it into two lists:
+
+1. `ul.problems`: the unreadable files, one per line, each with its reason;
+2. `ul.others`: the other files, in columns.
+
+| Status of the API | Key | Text (en / fr) |
+|---|---|---|
+| `NEW` | `scans.status.NEW` | "added" / « ajoutée » |
+| `MODIFIED` | `scans.status.MODIFIED` | "modified" / « modifiée » |
+| `REWRITTEN` | `scans.status.REWRITTEN` | "counted again" / « recomptée » |
+| `REMOVED` | `scans.status.REMOVED` | "removed" / « retirée » |
+| `ERROR` | `scans.status.ERROR` | "unreadable" / « illisible » |
+
+- **Name of a file.** It is an `OwnerLink` when `scans.owners` holds its identifier. Otherwise it is a plain text (`.owner`). It is shown without the leading "/" of the root folder.
+- **Detail cut by the server.** Its last line is "…".
+- **No detail.** `scans.noFileChange` says "No save added, modified or removed."
+- **Last line** (`.files-title`):
+  1. the saves read from disk and those taken from the cache;
+  2. "Every save was counted again" (`scans.fullRewrite`) when `fullRewrite` is true (see [storage.md](storage.md));
+  3. the saves folder.
+
+### Settings of the scans
+
+- Each setting is a `.form-field`: its label, its number input with its unit, its hint.
+- The form is filled from the configuration kept, not from a request of its own ([Configuration kept by the front end](#configuration-kept-by-the-front-end)).
+- **Save** sends the two settings with `saveSettings` of `config.ts` (`PUT /api/settings`, partial fields).
+- **Save** stands in the foot of the window, outside the `form`. Its `form` attribute names the form.
+- The form is modified when the settings it would send differ from those it was filled with. The mark `span.unsaved` then shows (`backup.unsaved`).
+- **Save** is disabled while the form is not modified, and while a save runs.
 
 ## History of the Backups and Scans tabs
 
 ### Paging
 
 - In these two tabs, the history is paginated on the server side (`HistoryPager`: "21–40 of 57", "« ‹ page 2 / 3 › »").
-- The root of `HistoryPager` carries the shared class `.window-foot` (see [Shared classes](#shared-classes)). In the Backups tab, it is the foot of the History window.
+- The root of `HistoryPager` carries the shared class `.window-foot` (see [Shared classes](#shared-classes)). In the Backups tab, it is the foot of the History window. In the Scans tab, it is the foot of the main window.
 - 20 / 50 / 100 rows per page (`PAGE_SIZES` of `pagedHistory.ts`, shared with `HistoryPager`). The size is kept in `localStorage`: `d2r.backupPageSize`, `d2r.scanPageSize`.
 - A size read from `localStorage` is used only if it is one of `PAGE_SIZES`. Otherwise the size is 20. The API refuses a size outside 1 to 100 ([api.md](api.md#page-and-size-out-of-range)), so a stale or hand-edited value must not reach it.
-- **Back up now** or a manual scan returns to the first page.
-- A narrow history row stacks on several lines instead of overflowing:
+- **Back up now** returns to the first page. So do **Scan now** of the Scans tab and the ⟳ button of the header.
+- A history row stacks on several lines in a page of 1300 px or less (container query `settings-page`):
 
-  | Tab | When | Lines |
-  |---|---|---|
-  | Scans | under 900 px of window width | date, trigger and duration; content; result |
-  | Backups | in a page of 1300 px or less (container query `settings-page`) | date, trigger and duration; dated folders and result; then one line per cause of a failure |
+  | Tab | Lines |
+  |---|---|
+  | Scans | time, trigger, result and duration; then the content read, under the result |
+  | Backups | date, trigger and duration; dated folders and result; then one line per cause of a failure |
+
+  In the Scans tab, the header of the content read is then hidden.
 
 ### Refresh
 
 - The forms are filled from the configuration kept, not from the refresh ([Configuration kept by the front end](#configuration-kept-by-the-front-end)).
 - Only the state and the current page of the history are refreshed, every 5 s while the tab is displayed (`onActivated` / `onDeactivated`: the tabs are in the `KeepAlive`).
 - In the Backups tab, `BackupView` holds this refresh for its four windows ([Reading of the state and of the history](#reading-of-the-state-and-of-the-history)).
+- In the Scans tab, `ScansView` holds it for its two windows ([Reading of the scans](#reading-of-the-scans)).
 
 ### Shared composables
 
@@ -2191,7 +2301,7 @@ It is used by:
 
 (`App.vue`, [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02))
 
-The header carries ⟳ (rescan), ⚙ (settings), ⓘ (about, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03)) and the "?" of the user guide.
+The header carries ⟳ ("Scan now", see [Immediate scan](#immediate-scan)), ⚙ (settings), ⓘ (about, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03)) and the "?" of the user guide.
 
 ### Tabs of the header
 
@@ -2993,7 +3103,6 @@ A window is a column or a big block of a tab. It has the class `window` of `styl
 | `.window-title` | the title strip of a window, a direct child of `.window` |
 | `.title-strip` | a title strip that holds a title (`h2`, `h3` or `.panel-title`) and a button, a direct child of `.window` |
 | `.window-body` | the part of a window that scrolls inside its frame |
-| `.window-page` | the page of a tab that is a single window: centred, as high as the tab, `--page-width` wide at most |
 | `.window-foot` | the foot of a window, after its `.window-body`: a thin line above it, its content on the right. It stays visible while the body scrolls (**Save**, the pager of a history) |
 | `.dialog` | the window that opens over the page: the same frame, with a shadow. Only `PopWindow` uses it, with its title strip `.dialog-title`. The strip has the ornament band of `.window-title`. The rest of the dialog has no texture |
 
@@ -3011,7 +3120,7 @@ The windows of each tab:
 | `CharactersView` | `FolderSidebar` (title `sidebar.title`), the list `main`, and the sheet `aside.drawer` when one is open |
 | `ItemsView` | the search (`ItemFilters`, title `items.searchLabel`) and the results (title `tab.items`). The card of the item is a column inside the results, not a window |
 | `CollectionView` | the collections (title `collection.window.collections`), the wall (title: the collection shown) and the statistics (title `collection.window.statistics`). The cards of the entries are not windows |
-| `ScansView` | one window, in a `.window-page` |
+| `ScansView` | the scans (title `scans.title`) and the settings (`ScanSettings`, title `backup.tab.settings`), in a `.settings-page` |
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
 | `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name) and the search (`FavouriteAddItems`, title `favourites.addItems`). The cards of the hovered items are not windows |
@@ -3040,12 +3149,13 @@ Seven of these windows are side windows:
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
 | `.tile-grid` | a grid of item tiles: the buffer, the favourites panel |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
-| `.centred-page` | a strip centred on `--page-width` |
+| `.centred-page` | a strip centred on `--page-width`. No view uses it |
 | `.settings-page`, `.settings-grid` | the page of a tab with its settings in a column on the right, see below |
 | `.form-field` | a field of a form: its label above, its input, its hint under it. A text input takes the full width |
 | `.field-label` | the label of a field, in `--muted` |
 | `.field-hint` | the hint under a field or under a row of a form, in `--muted`. A `strong` inside it is the part that must be read: semi-bold, in the colour of the text |
 | `.state-facts` | the facts of a state, a `dl`: one line per fact, its label (`dt`, `--muted`) then its value (`dd`, semi-bold). A badge can follow the value |
+| `.unsaved` | the mark of the changes not saved, in the foot of a settings window: a gold dot, then its text. It takes the room on the left of **Save** |
 | `.history-row` | a row of a history. With `.error`, a run that failed: a red tint and a red bar on its left (`--game-red`) |
 | `.history-cause` | why a run failed: a line of its own in the grid of the row, from the third column, in `--game-red` |
 | `.trigger-badge` | the badge of what started a backup or a scan, see below |
@@ -3054,7 +3164,7 @@ Seven of these windows are side windows:
 
 A floating card being moved has the class `dragging`, on `.floats` or on `.card-column`.
 
-**Page with a settings column.** `BackupView` uses it.
+**Page with a settings column.** `BackupView` and `ScansView` use it.
 
 - `.settings-page` fills the tab. It is the query container `settings-page`, measured on its width.
 - `.settings-grid` is its only child. It has two children: the main part, then the settings window. The row has the height of the tab, so each window scrolls inside its frame.
@@ -3452,6 +3562,13 @@ Every key must exist in every language.
 | `searchExamples` | the clickable search examples of the Items tab |
 | `byteUnits` | the size units of `formatBytes` (`B`… / `o`, `Ko`…) |
 
+Two functions write an instant in local time. The rows of the scans use both.
+
+| Function | What it writes |
+|---|---|
+| `formatTime` | the time with its seconds: "15:04:09" in French, "03:04:09 PM" in English |
+| `formatDayOf` | the day |
+
 The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `formatDays` writes a long duration, such as the duration of a trophy. It counts whole days and hours, rounded down:
 
 | Key | Example or use |
@@ -3503,7 +3620,7 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
   - it takes the plural key otherwise.
 - `n` only chooses the form. The number shown is still a parameter (`{ n }`). A `One` text keeps its placeholder too.
 - The type `CountKey` holds the keys that have a `One` twin. `vue-tsc` refuses `tCount` with any other key.
-- A sentence with two counts has one key per count, so that each count takes its own form. The scan history writes "16 files rewritten, 0 removed" with `scans.written` and `scans.removed`.
+- A sentence with two counts has one key per count, so that each count takes its own form. The scan history writes "16 changed, 0 removed" with `scans.written` and `scans.removed`.
 - The sockets tooltip (`badge.sockets`, "{total} ({used})") follows the same rule. It assembles the number of sockets (`badge.socketCount`) and the number of filled sockets (`badge.socketsFilled`). `tCount` chooses each of them.
 - Every text that agrees with a number goes through `tCount`. `t()` has no plural rule.
 - A `One` text never writes its number as a digit. The number is a parameter, because French also puts 0 in the singular.
@@ -3540,7 +3657,7 @@ A view that shows several numbers calls `tCount` once per number. It joins the t
 | View | Where | Keys, in order |
 |---|---|---|
 | `App.vue` | the header | `count.active`, `count.archived`, `count.items` |
-| `ScansView.vue` | the content read by a scan of the history | `count.characters`, `count.stashes`, `count.items` |
+| `ScanState.vue`, `ScanHistory.vue` | the content read by a scan (`contentRead` of `scans.ts`) | `count.characters`, `count.stashes`, `count.items` |
 | `CharactersView.vue` | a stash card | `count.tabs`, `count.items` |
 | `StashDetail.vue` | the header of the stash sheet | `count.tabs`, `count.items` |
 | `CharacterCard.vue` | the item badge of a character card | `count.items` |

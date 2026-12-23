@@ -1441,6 +1441,7 @@ The armour types, in the order of `armor.txt`. The column `Class` of the type (s
 | `xbow` | crossbows |
 | `bowq` | arrows |
 | `xboq` | bolts |
+| `grim` | grimoires |
 | `misl` | arrows and bolts |
 | `char` | charms |
 | `scro` / `book` | scrolls and tomes |
@@ -1568,7 +1569,8 @@ When no slot is both free and accepted, the item is refused:
 
 | Case | Rule |
 |---|---|
-| a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver |
+| a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver or for the grimoire of a Warlock |
+| a two-handed weapon and a grimoire (`grim`) | only for a Warlock, and never with a bow or a crossbow. A barbarian holds a `1or2handed` sword in one hand, so it can also hold a grimoire (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
 | a sword that is `1or2handed` | a barbarian holds it in one hand |
 | two weapons (both of the family `weap`) | only for a barbarian |
 | two claws (both of the family `h2h`) | only for an assassin |
@@ -1578,6 +1580,25 @@ When no slot is both free and accepted, the item is refused:
 
 - The two pairs quiver / weapon are written in the code. They are the same pairs as the columns `Shoots` / `Quiver` of `itemtypes.txt`, which are not read.
 - An item of the other hand whose base is unknown does not block (a choice of the application).
+
+#### Two-handed weapon of a Warlock
+
+(source: deduced from the game)
+
+A Warlock can hold a two-handed weapon with a grimoire. The two items are in the two hands of the same weapon set. Either item can be equipped first. No column of the game tables gives this rule.
+
+| Item in one hand | Item in the other hand | Warlock | Other classes |
+|---|---|---|---|
+| a two-handed weapon, except a bow, a crossbow or a `1or2handed` sword | a grimoire | accepted | refused |
+| a `1or2handed` sword | a grimoire | accepted | accepted for a barbarian, with the class warning of the grimoire. Refused for the others |
+| a two-handed weapon, except a bow or a crossbow | a shield or any other item | refused | the rules above |
+| a bow or a crossbow | a grimoire | refused | refused |
+| a one-handed weapon | a grimoire | accepted, like a shield | accepted, with the class warning |
+| nothing | a grimoire | accepted, like a shield | accepted, with the class warning |
+
+- A grimoire is an item of the type `grim` or of a type that descends from it. `armor.txt` has 15 bases of this type, for example Old Book, Burnt Text and Forgotten Volume.
+- A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning.
+- The rule does not concern the mercenaries. A grimoire is a class item. No mercenary takes it.
 
 ### Class items
 
