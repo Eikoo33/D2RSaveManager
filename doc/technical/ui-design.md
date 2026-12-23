@@ -2406,6 +2406,7 @@ A shared stash, top → bottom:
 The sub-tab bar:
 
 - "Overview" comes first, then the normal tabs.
+- A stash opens on Overview.
 - The number of free cells follows the name of each normal tab, in `--faint`.
 - The tabs have 8 px on each side (`--tab-side`). So the bar holds on one line at 1440 px in English. It wraps in French and in a narrower window.
 

@@ -454,7 +454,9 @@ The Overview of the character sheet does not set `movable`. It has three columns
 | one per normal tab, empty ones included | "Tab N" (`stash.tabN`), then its number of free cells | its free cells (`mule.free`) | its grid alone |
 
 - The overview is open at first.
-- `OwnerPanel` gives `StashTabs` the owner as its key. So another stash opens on its overview. A new read of the same stash keeps the open tab.
+- `OwnerPanel` gives `StashTabs` the owner as its key. So another stash opens on its overview. A successful read of the same stash keeps the open tab.
+- When a read fails, `OwnerPanel` removes `StashTabs` and shows the error. The next successful read mounts it again, on its overview.
+- The `title` of a tab exists only once the stash is read.
 - The browser does not remember the open tab.
 - A click opens a tab.
 - An item dragged over a tab opens it too (`dragenter`). So the item can be dropped in the grid of this tab.
@@ -464,7 +466,7 @@ The free cells come from `stashSpace` of `freeSpace.ts`. This function counts ea
 
 ### Grids of a shared stash (`StashGrids`)
 
-`StashGrids` draws the grids of the normal tabs of a stash. It knows neither the Transfer tab nor the bar of tabs. It does not show the gems, the runes nor the materials.
+`StashGrids` draws the grids of the normal tabs of a stash. It knows neither the Transfer tab nor the bar of tabs. It does not show the tabs of the gems, of the runes and of the materials.
 
 | Prop | What it is |
 |---|---|
@@ -492,7 +494,7 @@ From top to bottom:
 | Part | In the overview | For a tab alone |
 |---|---|---|
 | sentence of the free cells | counts all the tabs | counts this tab |
-| title of a grid | its name, its number of items ("Tab 1 (12)") and its free cells (`stash.freeCells`, "33 free") | its name and its number of items |
+| title of a grid | its name, its number of items ("Tab 1 (12)") and its free cells (`stash.freeCells`, "33 free"). The `title` of these free cells is the whole sentence (`mule.free`) | its name and its number of items |
 
 Each tab has one grid only, for both views. `v-show` hides a grid that is not shown, but the grid stays in the page. Removing the dragged tile would lose its `dragend`.
 
@@ -556,7 +558,7 @@ Nothing else re-mounts the grids:
 
 - `MoveView` replaces its `characters` / `stashes` arrays on each `loadOwners`, but `OwnerPanel` finds its owner by id;
 - `CharacterLayout` has no `key` and stays shown (`v-else-if`);
-- `StashTabs` is keyed by its owner, so only another stash replaces it;
+- `StashTabs` is keyed by its owner. So only another stash, or a failed read, replaces it;
 - the columns, stash tabs and tiles are keyed by stable keys (place, `stash-tab-N`, item id), so they are patched in place.
 
 A click on a tile picks or unpicks the item (`togglePick`). Its name is in the `title`.
@@ -842,7 +844,7 @@ Other buttons with a `title`:
 | ✕ of a buffer entry | `buffer.remove` |
 | `BufferToggle` | `buffer.put` / `buffer.remove` |
 | ✕ of a refused drop | `toast.close` |
-| tab of a shared stash (`StashTabs`) | its free cells, `mule.free`. For the overview, those of all the tabs |
+| tab of a shared stash (`StashTabs`) | its free cells, `mule.free`. For the overview, those of all the tabs. None until the stash is read |
 | I / II of the weapon sets | `layout.weaponSet` |
 | item tiles | the item name |
 

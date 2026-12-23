@@ -220,7 +220,7 @@ The global rule reads three variables. The sheet sets them:
 
 | Variable | What it sets | Default of `style.css` | On the sheet | Sheet narrower than 800 px |
 |---|---|---|---|---|
-| `--tab-side` | padding on each side of a tab | 14 px | `clamp(6px, calc((100cqi - 724px) / 12), 12px)` | 7 px |
+| `--tab-side` | padding on each side of a tab | 14 px | `clamp(4px, calc((100cqi - 749px) / 12), 12px)` | 7 px |
 | `--tab-size` | size of the letters | 13.5 px | the default | 12 px |
 | `--tab-spacing` | letter spacing | 0.1em | the default | 0.04em |
 
@@ -230,14 +230,14 @@ The global rule reads three variables. The sheet sets them:
 
 | Tab (en / fr) | i18n key | Shown when |
 |---|---|---|
-| Overview / Vue globale | `detail.tab.overview` | always |
+| Overview / Vue d'ensemble | `detail.tab.overview` | always |
 | Character / Personnage | `detail.tab.character` | always |
 | Mercenary / Mercenaire | `detail.tab.mercenary` | the character has a mercenary block (`showMercenary`: `mercenary`, `mercenaryStats`, `hasMercenary` or mercenary items); hidden otherwise, not disabled |
 | Skills / Compétences | `detail.tab.skills` | not a mule (`isMule`); skill trees |
 | Quests and Waypoints / Quêtes et points de passage | `detail.tab.quests` | not a mule (`isMule`); quests and waypoints |
 | Items / Objets | `detail.tab.items` | always |
 
-At the small size, the six French tabs need about 661 px, and the English ones about 540 px. In a narrower sheet, the bar takes two lines. This is the case in French in a window of 1100 px.
+At the small size, the six French tabs need about 680 px, and the English ones about 540 px. In a narrower sheet, the bar takes two lines. This is the case in French in a window of 1100 px.
 
 The column of the tab (`.tabs-column`) holds, from top to bottom:
 
@@ -887,7 +887,7 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 
 #### Grid sizes repeated in the front end
 
-The backend defines the grid sizes once (`d2r-core` `placement::Grid`). It does not serve them. The front end repeats them in four places. These places must change together:
+The backend defines the grid sizes once (`d2r-core` `placement::Grid`). It does not serve them. The front end repeats them in five places. These places must change together:
 
 | File | Where |
 |---|---|
@@ -895,6 +895,7 @@ The backend defines the grid sizes once (`d2r-core` `placement::Grid`). It does 
 | `StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` |
 | `ItemMoveDialog.vue` | `GRID_SIZES` |
 | `freeSpace.ts` | `GRIDS`, and `STASH_COLS` / `STASH_ROWS` for the tabs of a shared stash in the Transfer tab |
+| `StashGrids.vue` | its style is written for 10 columns: the width of a grid, the size of a cell in the overview, and the widths 524, 348 and 240 px of its container queries |
 
 #### Hidden items
 

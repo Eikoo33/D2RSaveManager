@@ -205,7 +205,9 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/StashDetail.vue` | `SPECIAL_TABS`, `SPECIAL_KEYS` | the runes / gems / materials tabs and their i18n keys |
 | `components/StashDetail.vue` | `tabOrder`, `tabs` | the order of the tabs, and the tabs built from `normalTabs` and `materialsTab` |
 | `components/StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` | 10 × 10 |
+| `components/StashTabs.vue` | `tabs` | Transfer tab: the bar of the tabs of a stash. Overview comes first, then the normal tabs |
 | `components/StashGrids.vue` | `tabs` | Transfer tab: the grids of the normal tabs of a stash, all together or one alone. A character goes through `CharacterLayout` |
+| `components/StashGrids.vue` | its style | the sizes of these grids, written for 10 columns |
 | `components/ItemMoveDialog.vue` | `GRID_SIZES` | `inventory` 10 × 4, `stash` 10 × 10, `cube` 3 × 4, anything else 10 × 10 |
 | `components/ItemMoveDialog.vue` | `places` | the destinations offered |
 | `components/ItemGrid.vue` | `cols`, `rows` | draws a grid |
@@ -227,11 +229,12 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
    - on the other side, `numbered_items::character_items` / `stash_items`, and `scan/snapshot.rs` `identifiers`, built on them. `identifiers` gives the game identifiers of the items in the order of their numbers, for the item keys.
 
    A compact item (rune, gem, potion…) is named `<owner>#<n>` by that number. If the two loops disagree, the move takes the wrong item.
-3. **The grid sizes are written once in the backend** (`d2r-core` `placement::Grid`) **and four times in the front end**. The API sends no grid size. The four front-end places:
+3. **The grid sizes are written once in the backend** (`d2r-core` `placement::Grid`) **and five times in the front end**. The API sends no grid size. The five front-end places:
    - `CharacterLayout.vue`;
    - `StashDetail.vue` `STASH_COLS` / `STASH_ROWS`;
    - `ItemMoveDialog.vue` `GRID_SIZES`;
-   - `freeSpace.ts` `GRIDS`, and `STASH_COLS` / `STASH_ROWS`.
+   - `freeSpace.ts` `GRIDS`, and `STASH_COLS` / `STASH_ROWS`;
+   - `StashGrids.vue`, whose style is written for 10 columns.
 
 ```mermaid
 flowchart LR
@@ -406,11 +409,11 @@ flowchart LR
    - In `backend/crates/d2r-app/src/scan/stash_scan.rs`, the test `the_normal_tabs_are_numbered_without_the_chronicle_nor_an_unknown_tab_and_the_gold_of_all_tabs_is_summed` already covers numbering. Extend it with more tabs only if the game numbers them differently (e.g. separate pages).
 2. **Front end**: check with the new number of tabs:
    - `StashDetail.vue`: the chips of the tabs and the "Layout" block;
-   - `StashTabs.vue`: Transfer tab, the bar of the tabs, each with its free cells;
-   - `StashGrids.vue`: Transfer tab, the 10 × 10 grids. Check that the overview still shows them all, three per row;
+   - `StashTabs.vue`: Transfer tab, the bar of the tabs. Each normal tab shows its number of free cells. Overview shows no number;
+   - `StashGrids.vue`: Transfer tab, the 10 × 10 grids. Check that the overview still shows them all. It has three grids per row, two when its container is under 524 px, one under 348 px;
    - `ItemMoveDialog.vue`: the `places` select.
 
-   A layout change starts with a `StashDetail.test.ts` / `StashTabs.test.ts` / `StashGrids.test.ts` test. Record it in `ui-design.md`.
+   A layout change starts with a `StashDetail.test.ts` / `StashTabs.test.ts` / `StashGrids.test.ts` test. The sizes of the overview are checked in `style.test.ts`. Record it in `ui-design.md`.
 3. **Documents**:
    - `functional-specification.md` (`EF-COF-*`), if a number of tabs is written there;
    - the user guide, if the screenshots of the stash change.
@@ -518,17 +521,16 @@ First ask the user, and record the answers in `business-rules.md`:
 2. **`d2r-save`**: nothing while columns and rows stay ≤ 15 (`LAST_CELL`). Past that, the item layout changes ([new-save-format.md](new-save-format.md)).
 3. **`d2r-app`**: nothing in the code, since the move uses `Grid` through the occupancy. Some series tests in `item_move/move_service/tests/series.rs` fill a grid ([`NO_ROOM`](../technical/api.md#no-room): no free place for the item). Update them to the new capacity.
 4. **Contract**: nothing (no grid size in the API).
-5. **Front end**, all four places, tests first:
+5. **Front end**, all five places, tests first:
 
    | File | Name | Test |
    |---|---|---|
    | `CharacterLayout.vue` | the calls `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)`, `grid('stash', …, 10, 10)` | `CharacterLayout.test.ts`: number of cells |
    | `StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` | `StashDetail.test.ts` |
    | `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS` | `freeSpace.test.ts`, `StashGrids.test.ts` |
+   | `StashGrids.vue` | its style: the width of `.grid-block`, the `--cell` of `.stash-grids.overview`, the widths 524, 348 and 240 px of the container queries | `style.test.ts` |
    | `ItemMoveDialog.vue` | `GRID_SIZES`; a `stash-tab-<n>` takes the fallback `[10, 10]` | `ItemMoveDialog.test.ts` |
    | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) |
-
-   The width of a grid in `StashGrids.vue` is written for 10 columns.
 
    If the proportions no longer fit:
    - change the CSS of the layout columns: `CharacterLayout.vue` `columnStyle` and `panelWidth`, `StashDetail.vue` `@container stash-sheet`;
