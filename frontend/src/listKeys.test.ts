@@ -4,7 +4,7 @@ import type { ItemRecord } from './api'
 import { useListKeys } from './listKeys'
 
 const record = (id: string) => ({ id }) as ItemRecord
-const nothing = () => null
+const nothing = () => -1
 
 describe('up / down arrows on a list of items', () => {
   it('leaves its arrows to a drop-down list', () => {
@@ -34,16 +34,19 @@ describe('up / down arrows on a list of items', () => {
       expect(selected.value?.id).toBe('a')
     })
 
-    it('without a selection, goes on from the item given for the direction of the arrow', () => {
-      const resume = (step: 1 | -1) => record(step === 1 ? 'a' : 'c')
-      const ids = ['ArrowDown', 'ArrowUp'].map((key) => {
-        const selected = ref<ItemRecord | null>(null)
-        const ev = new KeyboardEvent('keydown', { key })
-        listEl.value.dispatchEvent(ev)
-        useListKeys(() => ['a', 'b', 'c', 'd'].map(record), selected, listEl, '.sel', resume)(ev)
-        return selected.value!.id
-      })
-      expect(ids).toEqual(['b', 'b'])
+    it.each([
+      { key: 'ArrowDown', position: 0, next: 'b' },
+      { key: 'ArrowUp', position: 2, next: 'b' },
+      { key: 'ArrowUp', position: 3, next: 'c' },
+    ])('without a selection, $key goes on from the position $position, to $next', ({ key, position, next }) => {
+      const selected = ref<ItemRecord | null>(null)
+      const steps: number[] = []
+      const ev = new KeyboardEvent('keydown', { key })
+      listEl.value.dispatchEvent(ev)
+      const resume = (step: 1 | -1) => (steps.push(step), position)
+      useListKeys(() => ['a', 'b', 'c'].map(record), selected, listEl, '.sel', resume)(ev)
+      expect(selected.value!.id).toBe(next)
+      expect(steps).toEqual([key === 'ArrowDown' ? 1 : -1])
     })
 
     it('goes up and down, no further than the first and the last item', () => {

@@ -65,18 +65,15 @@ const groups = computed(() => {
 const navigable = computed(() => groups.value.flatMap((g) => (props.isCollapsed(g.key) ? [] : g.items)))
 const listEl = ref<HTMLElement | null>(null)
 
-/** item of the row that has the focus: without a chosen item, the arrows go on from it */
-const focusedItem = () => {
-  const rows = [...listEl.value!.querySelectorAll('.item')]
-  return navigable.value[rows.indexOf(document.activeElement!)] ?? null
-}
+/** position in `navigable` of the row that has the focus, or -1: without a chosen item, the arrows go on from it */
+const focusedRow = () => [...listEl.value!.querySelectorAll('.item')].indexOf(document.activeElement!)
 /** up / down arrows, filter included */
 const onKey = useListKeys(
   () => navigable.value,
   computed({ get: () => props.selected, set: (r) => emit('select', r!) }),
   listEl,
   '.item.sel',
-  focusedItem,
+  focusedRow,
 )
 
 /** the cross leaves with the card: the row of the item takes the focus, or the list when it does not show the item */
