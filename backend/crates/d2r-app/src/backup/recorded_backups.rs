@@ -148,6 +148,7 @@ mod tests {
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
     use crate::exclusive_work::ExclusiveWork;
     use crate::history::history_store::HistoryPageSize;
+    use crate::testing::bounded_wait::received;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
     use crate::time::timestamp::Timestamp;
@@ -432,7 +433,7 @@ mod tests {
             answer.send(refused).expect("test waiting");
         }));
         recorded.run(BackupTrigger::Manual).expect("copied");
-        answer_rx.recv().expect("asked during the copy")
+        received(&answer_rx, "the answer asked during the copy of the backup")
     }
 
     #[test]
@@ -502,7 +503,10 @@ mod tests {
             answer.send(during.idle()).expect("test waiting");
         }));
         recorded.run(BackupTrigger::Manual).expect("copied");
-        assert_eq!(answer_rx.recv().expect("asked during the copy"), Err(None));
+        assert_eq!(
+            received(&answer_rx, "the answer asked during the copy of the backup"),
+            Err(None)
+        );
         assert_eq!(recorded.idle(), Ok(()));
     }
 

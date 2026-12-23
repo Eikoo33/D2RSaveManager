@@ -14,10 +14,12 @@ import { dialog } from '../dialogs'
 import { formatDate, formatDay } from '../i18n'
 import { store } from '../store'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
+import source from './CollectionRestoreDialog.vue?raw'
+import popWindow from './PopWindow.vue?raw'
 
 const STARTED = Date.UTC(2026, 10, 2, 9, 30)
 
-/** copie lisible de la collection, gardée par la copie du jour donné */
+/** readable backup of the collection, kept by the save backup of the given day */
 const copy = (date: string, found: number): CollectionBackup => ({
   day: `${date.replaceAll('-', '')}-ROTW`,
   date,
@@ -30,7 +32,7 @@ const copy = (date: string, found: number): CollectionBackup => ({
   currentWonAsTrophy: false,
 })
 
-/** copie illisible de la collection */
+/** unreadable backup of the collection */
 const unreadable = (date: string): CollectionBackup => ({
   day: `${date.replaceAll('-', '')}-ROTW`,
   date,
@@ -46,8 +48,8 @@ const unreadable = (date: string): CollectionBackup => ({
 const DATED_START = Date.UTC(2026, 11, 5, 20, 0)
 
 /**
- * collection datée et trophées du mode affiché, lus par l'onglet : réglage actif, collection datée en cours commencée
- * à `started` (aucune si null)
+ * dated collection and trophies of the mode shown, read by the tab: setting on, dated collection in progress started
+ * at `started` (none if null)
  */
 function overview(started: number | null = null, over: Partial<DatedCollections> = {}): DatedCollections {
   return {
@@ -60,7 +62,7 @@ function overview(started: number | null = null, over: Partial<DatedCollections>
   }
 }
 
-/** collection actuelle du mode affiché */
+/** current collection of the mode shown */
 function current(over: Partial<View> = {}): View {
   return {
     gameMode: { gameKind: 'rotw', hardcore: false },
@@ -77,7 +79,7 @@ function current(over: Partial<View> = {}): View {
   }
 }
 
-/** fenêtre montée sur la collection actuelle `v`, les copies lues étant `copies` */
+/** window mounted on the current collection `v`, the backups read being `copies` */
 async function open(copies: CollectionBackup[], v: View = current()) {
   vi.spyOn(api, 'collectionCopies').mockResolvedValue(copies)
   const w = mount(CollectionRestoreDialog, { props: { current: v }, attachTo: document.body })
@@ -95,7 +97,7 @@ beforeEach(() => {
   collection.error = null
   collection.choice = { which: 'global' }
   collection.dated = null
-  // réglage des collections datées coupé : rien d'elles ne se montre
+  // setting of the dated collections off: nothing of them is shown
   vi.spyOn(api, 'datedCollections').mockResolvedValue({
     enabled: false,
     total: 688,
@@ -106,7 +108,7 @@ beforeEach(() => {
 })
 
 describe('CollectionRestoreDialog', () => {
-  it('liste les copies lues, la plus récente d’abord : leur date, le début et les trouvailles', async () => {
+  it('lists the backups read, the most recent first: their date, the start and the finds', async () => {
     const w = await open([copy('2026-12-19', 52), copy('2026-12-18', 1)])
     expect(w.get('[role="dialog"] h3').text()).toBe('Restore a backup of the collection')
     expect(w.get('.intro').text()).toBe(
@@ -119,7 +121,7 @@ describe('CollectionRestoreDialog', () => {
     ])
   })
 
-  it('marque une copie illisible, qui ne peut pas être choisie', async () => {
+  it('marks an unreadable backup, which cannot be chosen', async () => {
     const w = await open([unreadable('2026-12-19'), copy('2026-12-18', 1)])
     const [bad, good] = w.findAll<HTMLButtonElement>('.copy')
     expect(bad.get('.date').text()).toBe(formatDay('2026-12-19'))
@@ -129,7 +131,7 @@ describe('CollectionRestoreDialog', () => {
     expect(good.element.disabled).toBe(false)
   })
 
-  it('sans copie, dit qu’aucune copie des sauvegardes ne garde encore la collection', async () => {
+  it('without a backup, says that no save backup holds the collection yet', async () => {
     const w = await open([])
     expect(w.find('.copy').exists()).toBe(false)
     expect(w.get('.empty').text()).toBe(
@@ -137,7 +139,7 @@ describe('CollectionRestoreDialog', () => {
     )
   })
 
-  it('montre le chargement tant que les copies sont lues', async () => {
+  it('shows the loading while the backups are read', async () => {
     let done!: (v: CollectionBackup[]) => void
     vi.spyOn(api, 'collectionCopies').mockReturnValue(new Promise((r) => (done = r)))
     const w = mount(CollectionRestoreDialog, { props: { current: current() } })
@@ -150,16 +152,16 @@ describe('CollectionRestoreDialog', () => {
     expect(w.findAll('.copy')).toHaveLength(1)
   })
 
-  it('montre le message d’une lecture refusée', async () => {
-    vi.spyOn(api, 'collectionCopies').mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Disque illisible'))
+  it('shows the message of a refused read', async () => {
+    vi.spyOn(api, 'collectionCopies').mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Unreadable disk'))
     const w = mount(CollectionRestoreDialog, { props: { current: current() } })
     await flushPromises()
-    expect(w.get('.error-text').text()).toBe('Disque illisible')
+    expect(w.get('.error-text').text()).toBe('Unreadable disk')
     expect(w.find('.loading').exists()).toBe(false)
     expect(w.find('.empty').exists()).toBe(false)
   })
 
-  it('prend le focus sur Fermer, et se ferme par Fermer, par Échap et par un clic hors de la fenêtre', async () => {
+  it('takes the focus on Close, and closes with Close, Escape and a click outside the window', async () => {
     const w = await open([])
     const close = w.get<HTMLButtonElement>('.actions button')
     expect(close.text()).toBe('Close')
@@ -173,11 +175,44 @@ describe('CollectionRestoreDialog', () => {
   })
 })
 
-describe('collection datée et trophées d’une copie', () => {
-  /** une copie lisible qui garde aussi une collection datée et des trophées */
+describe('a list taller than the window', () => {
+  /** more backups than a window 600 px high can show, none of them readable: no row can take the focus */
+  const long = Array.from({ length: 30 }, (_, i) => unreadable(`2026-11-${String(30 - i).padStart(2, '0')}`))
+
+  /** body of a rule of the style of a component; its selector is at the start of a line */
+  const rule = (component: string, selector: string) => component.split(`\n${selector} {`)[1].split('}')[0]
+
+  it('scrolls with the content of the window, between its title and its button', async () => {
+    const w = await open(long)
+    const content = w.get('.dialog-body')
+    expect(content.findAll('.copies .copy')).toHaveLength(30)
+    expect(content.find('.dialog-title').exists()).toBe(false)
+    expect(content.find('.actions').exists()).toBe(false)
+    expect(rule(popWindow, '.dialog-body')).toContain('overflow: auto;')
+  })
+
+  // a block that shrinks to the room left hides its last rows, and the content has nothing to scroll
+  it('keeps its whole height and hides none of its rows', () => {
+    expect(rule(popWindow, '.dialog-body > :slotted(*)')).toContain('flex-shrink: 0;')
+    expect(rule(source, '.copies')).not.toMatch(/overflow|height/)
+  })
+
+  // the arrows scroll the content around the element that has the focus
+  it('takes the focus with Tab, even when no backup can be chosen, under a name and with an outline', async () => {
+    const w = await open(long)
+    await w.get('.actions button').trigger('keydown', { key: 'Tab' })
+    const list = w.get('ul.copies')
+    expect(document.activeElement).toBe(list.element)
+    expect(list.attributes('aria-label')).toBe('Restore a backup of the collection')
+    expect(rule(source, '.copies:focus-visible')).toContain('outline: 2px solid var(--gold);')
+  })
+})
+
+describe('dated collection and trophies of a backup', () => {
+  /** a readable backup that also holds a dated collection and trophies */
   const withDated = (over: Partial<CollectionBackup>) => ({ ...copy('2026-12-19', 52), ...over })
 
-  it('dit la collection datée et le nombre de trophées que garde la copie', async () => {
+  it('tells the dated collection and the number of trophies that the backup holds', async () => {
     collection.dated = overview()
     const w = await open([withDated({ datedStartedAt: DATED_START, trophies: 2 })])
     expect(w.get('.copy .dated').text()).toBe(`dated collection started on ${formatDate(DATED_START)}`)
@@ -185,41 +220,41 @@ describe('collection datée et trophées d’une copie', () => {
     expect(w.find('.copy .won').exists()).toBe(false)
   })
 
-  it('dit une collection datée et des trophées illisibles', async () => {
+  it('tells an unreadable dated collection and unreadable trophies', async () => {
     collection.dated = overview()
     const w = await open([withDated({ datedUnreadable: true, trophies: null })])
     expect(w.get('.copy .dated.error-text').text()).toBe('dated collection: cannot be read')
     expect(w.get('.copy .trophies.error-text').text()).toBe('trophies: cannot be read')
   })
 
-  it('ne dit rien de plus quand la copie ne garde ni collection datée ni trophée', async () => {
+  it('tells nothing more when the backup holds neither a dated collection nor a trophy', async () => {
     collection.dated = overview()
     const w = await open([copy('2026-12-19', 52)])
     expect(w.find('.copy .dated').exists()).toBe(false)
     expect(w.find('.copy .trophies').exists()).toBe(false)
   })
 
-  /** parties de la seconde ligne d'une copie, dans l'ordre affiché : le point « · » sépare deux faits */
+  /** parts of the second line of a backup, in the order shown: the dot "·" separates two facts */
   const parts = (w: Awaited<ReturnType<typeof open>>) =>
     w.findAll('.copy .extra > span').map((p) => (p.attributes('aria-hidden') === 'true' ? p.text() : p.classes()[0]))
 
   it.each([
-    ['collection datée et trophées', { datedStartedAt: DATED_START, trophies: 2 }, ['dated', '·', 'trophies']],
-    ['les deux illisibles', { datedUnreadable: true, trophies: null }, ['dated', '·', 'trophies']],
-    ['collection datée seule', { datedStartedAt: DATED_START }, ['dated']],
-    ['trophées seuls, et l’avertissement sur sa ligne', { trophies: 1, currentWonAsTrophy: true }, ['trophies', 'won']],
+    ['dated collection and trophies', { datedStartedAt: DATED_START, trophies: 2 }, ['dated', '·', 'trophies']],
+    ['both unreadable', { datedUnreadable: true, trophies: null }, ['dated', '·', 'trophies']],
+    ['dated collection alone', { datedStartedAt: DATED_START }, ['dated']],
+    ['trophies alone, and the warning on its line', { trophies: 1, currentWonAsTrophy: true }, ['trophies', 'won']],
     [
-      'les deux, puis l’avertissement sans point',
+      'both, then the warning without a dot',
       { datedStartedAt: DATED_START, trophies: 1, currentWonAsTrophy: true },
       ['dated', '·', 'trophies', 'won'],
     ],
-  ] as const)('%s : un point entre deux faits de la ligne, pas plus', async (_name, over, expected) => {
+  ] as const)('%s: a dot between two facts of the line, no more', async (_name, over, expected) => {
     collection.dated = overview(DATED_START)
     const w = await open([withDated(over)])
     expect(parts(w)).toEqual(expected)
   })
 
-  it('avertit que la restaurer finit la collection datée en cours, déjà gagnée', async () => {
+  it('warns that restoring it ends the dated collection in progress, already won', async () => {
     collection.dated = overview(DATED_START)
     const w = await open([withDated({ trophies: 1, currentWonAsTrophy: true })])
     expect(w.get('.copy .won').text()).toBe(
@@ -228,9 +263,9 @@ describe('collection datée et trophées d’une copie', () => {
   })
 
   it.each([
-    ['réglage coupé', () => overview(null, { enabled: false })],
-    ['collection datée illisible pour l’onglet', () => null],
-  ])('%s : ne dit rien des collections datées', async (_name, read) => {
+    ['setting off', () => overview(null, { enabled: false })],
+    ['dated collection the tab could not read', () => null],
+  ])('%s: tells nothing of the dated collections', async (_name, read) => {
     collection.dated = read()
     const w = await open([withDated({ datedStartedAt: DATED_START, trophies: 2, currentWonAsTrophy: true })])
     expect(w.find('.copy .summary').exists()).toBe(true)
@@ -240,7 +275,7 @@ describe('collection datée et trophées d’une copie', () => {
   })
 })
 
-describe('restauration d’une copie', () => {
+describe('restore of a backup', () => {
   const RESTORED: CollectionRestored = {
     day: '20261219-ROTW',
     startedAt: STARTED,
@@ -252,7 +287,7 @@ describe('restauration d’une copie', () => {
     trophiesAdded: 0,
   }
 
-  /** attend la boîte de confirmation et y répond */
+  /** waits for the confirmation dialog and answers it */
   async function answer(ok: boolean) {
     await vi.waitFor(() => expect(dialog.current).not.toBeNull())
     const d = dialog.current!
@@ -261,7 +296,7 @@ describe('restauration d’une copie', () => {
     return d
   }
 
-  /** la confirmation demandée en choisissant `c`, refusée */
+  /** the confirmation asked when `c` is chosen, refused */
   async function confirmation(c: CollectionBackup, v: View) {
     const restore = vi.spyOn(api, 'restoreCollection')
     const w = await open([c], v)
@@ -272,7 +307,7 @@ describe('restauration d’une copie', () => {
     return d
   }
 
-  it('compare la copie à la collection actuelle, mise de côté ; refusée, rien n’est envoyé', async () => {
+  it('compares the backup with the current collection, set aside; refused, nothing is sent', async () => {
     const d = await confirmation(copy('2026-12-19', 52), current())
     expect(d.title).toBe(`Restore the collection of the backup of ${formatDay('2026-12-19')}?`)
     expect(d.message).toBe(
@@ -285,21 +320,21 @@ describe('restauration d’une copie', () => {
     expect(d.danger).toBe(false)
   })
 
-  it('avertit quand la copie a moins de trouvailles que la collection actuelle', async () => {
+  it('warns when the backup has fewer finds than the current collection', async () => {
     const d = await confirmation(copy('2026-12-19', 12), current())
     expect(d.message).toMatch(/\. Warning: the backup holds fewer finds \(12\) than the current collection \(40\)\.$/)
   })
 
   it.each([
-    ['pas commencée', 'notStarted', 'not started'],
-    ['illisible', 'unreadable', 'cannot be read'],
-  ] as const)('dit la collection actuelle %s, sans avertissement', async (_name, state, said) => {
+    ['not started', 'notStarted', 'not started'],
+    ['unreadable', 'unreadable', 'cannot be read'],
+  ] as const)('tells the current collection %s, without a warning', async (_name, state, said) => {
     const d = await confirmation(copy('2026-12-19', 0), current({ state, startedAt: null, found: 0 }))
     expect(d.message).toContain(`replaces the current collection (${said}).`)
     expect(d.message).not.toContain('Warning')
   })
 
-  it('confirmée, restaure la copie, relit la collection, dit la mise de côté et se ferme', async () => {
+  it('confirmed, restores the backup, reads the collection again, tells what was set aside and closes', async () => {
     const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue(RESTORED)
     vi.spyOn(api, 'collection').mockResolvedValue(current({ found: 52 }))
     const w = await open([copy('2026-12-19', 52)])
@@ -307,7 +342,7 @@ describe('restauration d’une copie', () => {
     await answer(true)
     expect(restore).toHaveBeenCalledWith('20261219-ROTW', undefined)
     expect(collection.view).toEqual(current({ found: 52 }))
-    // long, le message reste jusqu'à ce que l'utilisateur le ferme
+    // long: the message stays until the user closes it
     expect(store.toasts.map((t) => [t.kind, t.text, t.closable])).toEqual([
       [
         'ok',
@@ -319,7 +354,7 @@ describe('restauration d’une copie', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('sans collection remplacée, dit seulement la restauration', async () => {
+  it('without a replaced collection, only tells the restore', async () => {
     vi.spyOn(api, 'restoreCollection').mockResolvedValue({ ...RESTORED, setAside: null })
     vi.spyOn(api, 'collection').mockResolvedValue(current({ found: 52 }))
     const w = await open([copy('2026-12-19', 52)], current({ state: 'notStarted', startedAt: null, found: 0 }))
@@ -330,7 +365,7 @@ describe('restauration d’une copie', () => {
     ])
   })
 
-  it('pendant la restauration, aucune copie ne peut être choisie et la fenêtre le dit', async () => {
+  it('during the restore, no backup can be chosen and the window says so', async () => {
     let done!: (v: typeof RESTORED) => void
     vi.spyOn(api, 'restoreCollection').mockReturnValue(new Promise((r) => (done = r)))
     vi.spyOn(api, 'collection').mockResolvedValue(current())
@@ -344,7 +379,7 @@ describe('restauration d’une copie', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('refusée, montre le message dans la fenêtre, qui reste ouverte ; le choix suivant l’efface', async () => {
+  it('refused, shows the message in the window, which stays open; the next choice clears it', async () => {
     vi.spyOn(api, 'restoreCollection').mockRejectedValue(
       new ApiError(409, 'BACKUP_RUNNING', 'A backup is running: wait for its end before restoring the collection.'),
     )
@@ -370,7 +405,7 @@ describe('restauration d’une copie', () => {
     await vi.waitFor(() => expect(w.find('.restore-error').exists()).toBe(false))
   })
 
-  it('refusée pendant la suppression d’un backup : le message du backend dans la fenêtre, qui reste ouverte', async () => {
+  it('refused while a backup is deleted: the message of the backend in the window, which stays open', async () => {
     vi.spyOn(api, 'restoreCollection').mockRejectedValue(
       new ApiError(409, 'BACKUP_DELETION_RUNNING', 'A backup is being deleted.'),
     )
@@ -382,7 +417,7 @@ describe('restauration d’une copie', () => {
   })
 })
 
-describe('choix entre deux collections datées', () => {
+describe('choice between two dated collections', () => {
   const OTHER_START = Date.UTC(2026, 10, 20, 8, 0)
   const RESTORED: CollectionRestored = {
     day: '20261219-ROTW',
@@ -394,14 +429,14 @@ describe('choix entre deux collections datées', () => {
     datedWonAsTrophy: false,
     trophiesAdded: 0,
   }
-  /** copie lisible qui garde une collection datée commencée à `DATED_START` */
+  /** readable backup that holds a dated collection started at `DATED_START` */
   const datedCopy = (over: Partial<CollectionBackup> = {}) => ({
     ...copy('2026-12-19', 52),
     datedStartedAt: DATED_START,
     ...over,
   })
 
-  /** choisit la copie de `copies` et confirme la restauration */
+  /** chooses the backup of `copies` and confirms the restore */
   async function chooseAndConfirm(copies: CollectionBackup[]) {
     const w = await open(copies)
     await w.get('.copy').trigger('click')
@@ -415,7 +450,7 @@ describe('choix entre deux collections datées', () => {
     vi.spyOn(api, 'collection').mockResolvedValue(current())
   })
 
-  it('demande laquelle garder avant d’envoyer : la choisie est envoyée', async () => {
+  it('asks which one to keep before sending: the chosen one is sent', async () => {
     collection.dated = overview(OTHER_START)
     const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue(RESTORED)
     const w = await chooseAndConfirm([datedCopy()])
@@ -441,14 +476,14 @@ describe('choix entre deux collections datées', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('la question prend le focus : Échap ferme toujours la fenêtre', async () => {
+  it('the question takes the focus: Escape still closes the window', async () => {
     collection.dated = overview(OTHER_START)
     vi.spyOn(api, 'restoreCollection')
     const w = await chooseAndConfirm([datedCopy()])
     expect(document.activeElement).toBe(w.get('.dated-choice input[value="keep"]').element)
   })
 
-  it('choix envoyé, mais encore refusé : le message du backend, sans reposer la question', async () => {
+  it('choice sent, but refused again: the message of the backend, without asking again', async () => {
     collection.dated = overview(OTHER_START)
     vi.spyOn(api, 'restoreCollection').mockRejectedValue(
       new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose which dated collection to keep.'),
@@ -461,7 +496,7 @@ describe('choix entre deux collections datées', () => {
     expect(w.get('.restore-error.error-text').text()).toBe('Choose which dated collection to keep.')
   })
 
-  it('Annuler ne restaure rien et rend la liste', async () => {
+  it('Cancel restores nothing and gives the list back', async () => {
     collection.dated = overview(OTHER_START)
     const restore = vi.spyOn(api, 'restoreCollection')
     const w = await chooseAndConfirm([datedCopy()])
@@ -474,7 +509,7 @@ describe('choix entre deux collections datées', () => {
     expect(w.emitted('close')).toBeUndefined()
   })
 
-  it('chaque question part sans choix fait', async () => {
+  it('each question starts without a choice made', async () => {
     collection.dated = overview(OTHER_START)
     vi.spyOn(api, 'restoreCollection')
     const w = await chooseAndConfirm([datedCopy()])
@@ -488,7 +523,7 @@ describe('choix entre deux collections datées', () => {
     expect(w.get<HTMLButtonElement>('.restore-choice').element.disabled).toBe(true)
   })
 
-  it('le backend demande le choix (réglage coupé, état changé) : la question vient, puis le choix part', async () => {
+  it('the backend asks for the choice (setting off, state changed): the question, then the choice sent', async () => {
     collection.dated = overview(null, { enabled: false })
     const restore = vi
       .spyOn(api, 'restoreCollection')
@@ -509,14 +544,14 @@ describe('choix entre deux collections datées', () => {
 
   it.each([
     [
-      'collection datée en cours illisible',
+      'dated collection in progress that cannot be read',
       () => overview(null, { dated: { state: 'unreadable', startedAt: null, endedAt: null, found: 0 } }),
     ],
     [
-      'collection datée en cours complète',
+      'dated collection in progress that is complete',
       () => overview(null, { dated: { state: 'complete', startedAt: OTHER_START, endedAt: OTHER_START, found: 688 } }),
     ],
-  ])('demande aussi pour une %s', async (_name, read) => {
+  ])('also asks for a %s', async (_name, read) => {
     collection.dated = read()
     const restore = vi.spyOn(api, 'restoreCollection')
     const w = await chooseAndConfirm([datedCopy()])
@@ -525,23 +560,23 @@ describe('choix entre deux collections datées', () => {
   })
 
   it.each([
-    ['aucune collection datée en cours', () => overview(), datedCopy()],
-    ['la même date de début', () => overview(DATED_START), datedCopy()],
-    ['une copie sans collection datée', () => overview(OTHER_START), datedCopy({ datedStartedAt: null })],
+    ['no dated collection in progress', () => overview(), datedCopy()],
+    ['the same start date', () => overview(DATED_START), datedCopy()],
+    ['a backup without a dated collection', () => overview(OTHER_START), datedCopy({ datedStartedAt: null })],
     [
-      'une collection datée de la copie illisible',
+      'an unreadable dated collection of the backup',
       () => overview(OTHER_START),
       datedCopy({ datedStartedAt: null, datedUnreadable: true }),
     ],
-    ['celle en cours déjà gagnée', () => overview(OTHER_START), datedCopy({ currentWonAsTrophy: true })],
+    ['the one in progress already won', () => overview(OTHER_START), datedCopy({ currentWonAsTrophy: true })],
     [
-      'celle de la copie déjà un trophée',
+      'the one of the backup already a trophy',
       () => overview(OTHER_START, { trophies: [{ startedAt: DATED_START, endedAt: OTHER_START, found: 688 }] }),
       datedCopy(),
     ],
-    ['le réglage coupé', () => overview(null, { enabled: false }), datedCopy()],
-    ['les collections datées illisibles', () => null, datedCopy()],
-  ])('ne demande rien pour %s', async (_name, read, c) => {
+    ['the setting off', () => overview(null, { enabled: false }), datedCopy()],
+    ['the dated collections unreadable', () => null, datedCopy()],
+  ])('asks nothing for %s', async (_name, read, c) => {
     collection.dated = read()
     const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue(RESTORED)
     const w = await chooseAndConfirm([c])
@@ -550,7 +585,7 @@ describe('choix entre deux collections datées', () => {
   })
 })
 
-describe('ce que dit la restauration de la collection datée et des trophées', () => {
+describe('what the restore tells of the dated collection and of the trophies', () => {
   const DONE = `Collection of the backup of ${formatDay('2026-12-19')} restored: 52 found.`
   const restored = (over: Partial<CollectionRestored>): CollectionRestored => ({
     day: '20261219-ROTW',
@@ -564,7 +599,7 @@ describe('ce que dit la restauration de la collection datée et des trophées', 
     ...over,
   })
 
-  /** restaure une copie, la restauration répondant `r` ; renvoie le texte du toast */
+  /** restores a backup, the restore answering `r`; returns the text of the toast */
   async function toastOf(r: CollectionRestored) {
     vi.spyOn(api, 'collection').mockResolvedValue(current())
     vi.spyOn(api, 'restoreCollection').mockResolvedValue(r)
@@ -576,7 +611,7 @@ describe('ce que dit la restauration de la collection datée et des trophées', 
     return store.toasts.map((t) => t.text)
   }
 
-  it('dit la collection datée en cours remplacée, sa mise de côté et les trophées ajoutés', async () => {
+  it('tells the dated collection in progress replaced, where it was set aside and the trophies added', async () => {
     collection.dated = overview(DATED_START)
     const text = await toastOf(
       restored({ setAside: 'C:\\s\\c.json', dated: 'replaced', datedSetAside: 'C:\\s\\d.json', trophiesAdded: 2 }),
@@ -587,7 +622,7 @@ describe('ce que dit la restauration de la collection datée et des trophées', 
     ])
   })
 
-  it('dit la collection datée en cours déjà gagnée, sans trophée ajouté', async () => {
+  it('tells the dated collection in progress already won, without a trophy added', async () => {
     collection.dated = overview(DATED_START)
     const text = await toastOf(restored({ dated: 'restored', datedWonAsTrophy: true, datedSetAside: 'C:\\s\\d.json' }))
     expect(text).toEqual([
@@ -602,19 +637,19 @@ describe('ce que dit la restauration de la collection datée et des trophées', 
     [52, 'fr', 'Collection du backup du {date} restaurée : 52 trouvés.'],
     [1, 'fr', 'Collection du backup du {date} restaurée : 1 trouvé.'],
     [0, 'fr', 'Collection du backup du {date} restaurée : 0 trouvé.'],
-  ] as const)('%i trouvailles en %s : singulier ou pluriel', async (found, language, said) => {
+  ] as const)('%i finds in %s: singular or plural', async (found, language, said) => {
     store.status = { ...store.status!, language }
     collection.dated = overview(null, { enabled: false })
-    // la date suit la langue de l'interface
+    // the date follows the language of the interface
     expect(await toastOf(restored({ found }))).toEqual([said.replace('{date}', formatDay('2026-12-19'))])
   })
 
-  it('réglage coupé : ne dit rien des collections datées ni des trophées', async () => {
+  it('setting off: tells nothing of the dated collections nor of the trophies', async () => {
     collection.dated = overview(null, { enabled: false })
     expect(await toastOf(restored({ dated: 'restored', trophiesAdded: 1 }))).toEqual([DONE])
   })
 
-  it('réglage coupé, choix demandé par le backend : dit ce qu’est devenue la collection datée', async () => {
+  it('setting off, choice asked by the backend: tells what became of the dated collection', async () => {
     collection.dated = overview(null, { enabled: false })
     vi.spyOn(api, 'collection').mockResolvedValue(current())
     vi.spyOn(api, 'restoreCollection')

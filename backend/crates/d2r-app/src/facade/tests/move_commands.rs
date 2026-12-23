@@ -24,6 +24,7 @@ use crate::scan::items_dto::ContentHash;
 use crate::scan::library::ScanTrigger;
 use crate::scan::snapshot::Snapshot;
 use crate::settings::SettingsUpdate;
+use crate::testing::bounded_wait::received;
 
 use super::{
     EIKAR, Fixture, LYDIA, SAVES, STASH, game_key, lydia_tome, save, scan_settings, unknown_item,
@@ -198,7 +199,10 @@ fn a_move_waits_for_the_end_of_a_write_of_the_saves() {
         .with_file("C:\\D2R\\saves\\Hero.d2s", "save")
         .with_before_first_write(move || {
             archiving.send(()).expect("test waiting");
-            let _ = end_archiving_rx.recv();
+            received(
+                &end_archiving_rx,
+                "the release of the archiving by the test",
+            );
         });
     let facade = fixture.facade();
     let saves = Path::new(SAVES);
