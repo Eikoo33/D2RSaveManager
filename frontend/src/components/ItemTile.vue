@@ -78,7 +78,7 @@ defineProps<{
   margin-left: 6px;
   color: var(--duplicate);
 }
-/* the owner, then the place below, smaller: three lines fit in a tile of 64 px */
+/* the owner, then the place below, smaller: three lines fit in the height of a tile */
 .owner,
 .place {
   font-size: 12px;

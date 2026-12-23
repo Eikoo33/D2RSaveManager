@@ -411,7 +411,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
     const row = rule(scoped('FavouritesPanel'), '.entries')
     expect(row).toContain('grid-auto-flow: column;')
     expect(row).toContain('grid-template-rows: var(--tile-height);')
-    expect(row).toContain('grid-auto-columns: minmax(200px, 250px);')
+    expect(row).toContain('grid-auto-columns: minmax(212px, 262px);')
     expect(row).toContain('overflow-x: auto;')
   })
 
@@ -1064,6 +1064,36 @@ describe('words of the status marks', () => {
   it('never break inside a mark, and take the colour of the mark, or the main text colour on the lit row', () => {
     expect(rule(style, '.words')).toContain('white-space: nowrap;')
     expect(rule(style, '.words')).toContain('color: var(--badge-color, currentColor);')
+  })
+})
+
+describe('tiles of the buffer and of the favourites panel', () => {
+  const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
+  const declared = (selector: string, name: string) =>
+    new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
+  const image = '#app .tile-grid .type-icon'
+
+  it('keeps the frame of the tallest image inside the tile, its padding and its border', () => {
+    const padding = px(declared('.tile-grid > li', 'padding')?.split(' ')[0])
+    // without a limit, the icon gives itself 64 px for an item of four rows
+    const frame = px(declared(image, 'max-height') ?? '64px')
+    expect(frame + 2 * padding + 2).toBeLessThanOrEqual(px(root('--tile-height')))
+    expect(rule(scoped('ItemTypeIcon'), 'img')).toContain('object-fit: contain;')
+  })
+
+  it('gives 72 px to a tile, and a frame of 40 px at least to its image', () => {
+    expect(root('--tile-height')).toBe('72px')
+    expect(declared('.tile-grid > li', 'padding')).toBe('5px 8px')
+    expect(declared(image, 'width')).toBe('40px')
+    expect(declared(image, 'height')).toBe('40px')
+    expect(declared(image, 'max-height')).toBe('60px')
+  })
+
+  it('sets a tile off from the texture of its window, and keeps its hover and its gold mark apart', () => {
+    expect(declared('.tile-grid > li', 'background')).toBe('var(--panel-2)')
+    expect(declared('.tile-grid > li:hover', 'background')).toBe('var(--panel-3)')
+    // the gold is translucent: it lies on the background of the tile, not on the texture
+    expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
   })
 })
 
