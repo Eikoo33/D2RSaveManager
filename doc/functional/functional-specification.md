@@ -1673,7 +1673,7 @@ Moving items between saves, and inside one save.
   - "Reset filters" clears it.
   - While it is on, the results are read again when an item enters or leaves the buffer.
 
-- <a id="ef-dep-07"></a>**EF-DEP-07** Undo of a drop. After the drop of an item in the Move sub-tab ([EF-DEP-04](#ef-dep-04)), the message of the move has a button "Undo" / "Annuler". The message stays 10 seconds.
+- <a id="ef-dep-07"></a>**EF-DEP-07** Undo of a drop. After the drop of an item in the Move sub-tab ([EF-DEP-04](#ef-dep-04)), the message of the move has a button "Undo" / "Annuler". With this button, the message stays 10 seconds.
   - **What it does**:
     1. The item goes back to its place of origin: same owner, same grid or doll, same cell or slot.
     2. The owners shown are read again.
