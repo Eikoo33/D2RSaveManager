@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { instantMs } from '../api'
 import { formatDate, t, tCount } from '../i18n'
-import { contentRead, scanNow as scanSaves, scans, triggerLabel } from '../scans'
-import { store, toast, toastError } from '../store'
+import { contentRead, scanNow, scans, triggerLabel } from '../scans'
+import { store } from '../store'
 
 // Head of the main window of the Scans tab: the last scan with its result, the next one, the immediate scan, and what a
 // scan does.
@@ -22,21 +22,6 @@ const next = computed(() => {
   if (s.liveScan) return t('scan.live')
   return s.nextScanAt ? t('scan.next', { date: formatDate(s.nextScanAt) }) : t('scan.off')
 })
-
-/** immediate scan asked here, whose answer is awaited */
-const scanning = ref(false)
-
-async function scanNow() {
-  scanning.value = true
-  try {
-    await scanSaves()
-    toast(t('rescan.done'), 'info', 2000)
-  } catch (e) {
-    toastError(e)
-  } finally {
-    scanning.value = false
-  }
-}
 </script>
 
 <template>
@@ -60,7 +45,7 @@ async function scanNow() {
         <p v-if="next" class="next">{{ next }}</p>
       </div>
       <div class="action">
-        <button type="button" class="scan-now primary" :disabled="scanning" @click="scanNow">
+        <button type="button" class="scan-now primary" :disabled="scans.scanning" @click="scanNow">
           {{ t('scans.runNow') }}
         </button>
         <p class="field-hint">{{ t('scans.runNowHint') }}</p>

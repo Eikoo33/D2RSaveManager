@@ -1720,20 +1720,22 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the h
 
 ### Reading of the scans
 
-`scans.ts` holds the state shared by the parts of the tab. `scans` is a reactive object with three fields:
+`scans.ts` holds the state shared by the parts of the tab. `scans` is a reactive object with five fields:
 
 | Field | What it holds |
 |---|---|
 | `runs` | the paged history (`usePagedHistory`, see [Shared composables](#shared-composables)) |
 | `last` | the last scan recorded, whatever the page shown. It is `null` before the first reading, or without a scan |
 | `owners` | the owners that the Characters tab can open: those of the game mode shown. The key is the identifier of the owner, the value its type (`character` or `stash`) |
+| `opened` | the Scans tab asked for the history at least once. `readScans()` sets it |
+| `scanning` | an immediate scan was asked, and its answer is awaited |
 
 | Function | What it does |
 |---|---|
 | `readScans()` | reads the current page of the history and, at the same time, the first line of the whole history (`api.scans(0, 1)`). It rejects when one of the two readings fails |
 | `refreshScans()` | does the same. On a failure, what was known stays, without a message |
 | `readOwners()` | reads `api.characters()` and `api.stashes()`. On a failure, the known owners stay, without a message |
-| `scanNow()` | calls `api.rescan()`, has the views reload (`changed()` of `store.ts`), goes back to the first page, then calls `refreshScans()`. It rejects only when the scan fails |
+| `scanNow()` | the immediate scan, for **Scan now** and for the ⟳ button of the header (see [Immediate scan](#immediate-scan)) |
 | `triggerLabel(trigger)` | the text of a trigger. An unknown trigger is written as it is |
 | `contentRead(run)` | the content read by a scan: "3 characters · 1 stash · 1,234 items" |
 
@@ -1742,7 +1744,7 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the h
 | Reading | When |
 |---|---|
 | `readScans()` | when the tab is mounted. A failure shows an error toast |
-| `refreshScans()` | every 5 s while the tab is shown, and at once when the user comes back to the tab (`usePolling`). `scanNow()` calls it too |
+| `refreshScans()` | every 5 s while the tab is shown, and at once when the user comes back to the tab (`usePolling`). `scanNow()` calls it too, once the tab was opened |
 | `readOwners()` | when the tab is mounted, then at each new `store.revision`: the saves or the game mode changed. It reads two whole lists, so it does not run every 5 s |
 
 ### State of the scans
@@ -1755,8 +1757,21 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the h
 
 - The date and the trigger come from `scans.last`. They come from the status of the application (`store.status`) until the history is read.
 - The block has the class `error` when the last scan has unreadable files.
-- **Scan now** (`button.scan-now.primary`, `scans.runNow`) calls `scanNow()`. It is disabled until the answer. Then a toast says "Scan done" (`rescan.done`). The hint under it is `scans.runNowHint`.
-- The ⟳ button of the header has the same name. Its `title` has three lines: `scans.runNow`, the last scan, the next one. It has only the first line while the status is not known.
+- **Scan now** (`button.scan-now.primary`, `scans.runNow`) calls `scanNow()`. The hint under it is `scans.runNowHint`.
+- The ⟳ button of the header has the same name and calls the same function. Its `title` has three lines: `scans.runNow`, the last scan, the next one. It has only the first line while the status is not known.
+
+### Immediate scan
+
+`scanNow()` serves two buttons: **Scan now** of the tab (`ScanState`) and ⟳ of the header (`App.vue`). It never rejects.
+
+1. It sets `scans.scanning`. Both buttons are disabled while it is true.
+2. It calls `api.rescan()`.
+3. It has the views reload (`changed()` of `store.ts`).
+4. It goes back to the first page of the history. It reads the history again (`refreshScans()`) only when the tab was opened (`scans.opened`).
+5. It shows the toast "Scan done" (`rescan.done`).
+6. It clears `scans.scanning`.
+
+When the scan fails, an error toast replaces steps 3 to 5. The page shown stays the same.
 
 ### Rows of the scans
 
@@ -1823,8 +1838,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 - The root of `HistoryPager` carries the shared class `.window-foot` (see [Shared classes](#shared-classes)). In the Backups tab, it is the foot of the History window. In the Scans tab, it is the foot of the main window.
 - 20 / 50 / 100 rows per page (`PAGE_SIZES` of `pagedHistory.ts`, shared with `HistoryPager`). The size is kept in `localStorage`: `d2r.backupPageSize`, `d2r.scanPageSize`.
 - A size read from `localStorage` is used only if it is one of `PAGE_SIZES`. Otherwise the size is 20. The API refuses a size outside 1 to 100 ([api.md](api.md#page-and-size-out-of-range)), so a stale or hand-edited value must not reach it.
-- **Back up now** returns to the first page. So does **Scan now** of the Scans tab.
-- The ⟳ button of the header keeps the page shown. The history shows the new scan at its next refresh.
+- **Back up now** returns to the first page. So do **Scan now** of the Scans tab and the ⟳ button of the header.
 - A history row stacks on several lines in a page of 1300 px or less (container query `settings-page`):
 
   | Tab | Lines |
@@ -2287,7 +2301,7 @@ It is used by:
 
 (`App.vue`, [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02))
 
-The header carries ⟳ ("Scan now", `scans.runNow`), ⚙ (settings), ⓘ (about, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03)) and the "?" of the user guide.
+The header carries ⟳ ("Scan now", see [Immediate scan](#immediate-scan)), ⚙ (settings), ⓘ (about, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03)) and the "?" of the user guide.
 
 ### Tabs of the header
 

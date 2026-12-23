@@ -1247,7 +1247,7 @@ Its content:
 
    | Button | Action |
    |---|---|
-   | ⟳ | "Scan now". Its `title` gives this name, then the last and next scans |
+   | ⟳ | "Scan now". Its `title` gives this name, then the last and next scans. It is disabled while a scan asked by the user runs, like "Scan now" of the Scans tab |
    | ? | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons: it leads to a file rather than acting in the page |
    | ⚙ | settings |
    | ⓘ | about |

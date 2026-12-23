@@ -8,8 +8,11 @@ beforeEach(() => {
   localStorage.clear()
   Object.assign(scans, newScans())
   store.revision = 0
+  store.toasts.splice(0)
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
 })
+
+const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
 describe('history of the scans', () => {
   it('is unknown before the first read', () => {
@@ -107,6 +110,8 @@ describe('immediate scan', () => {
   it('has the views reload, then reads the first page of the history', async () => {
     vi.spyOn(api, 'rescan').mockResolvedValue({} as Status)
     const read = vi.spyOn(api, 'scans').mockResolvedValue(scanPage([scanRun(1)]))
+    await readScans()
+    read.mockClear()
     scans.runs.page = 2
     await scanNow()
     expect(store.revision).toBe(1)
@@ -116,17 +121,44 @@ describe('immediate scan', () => {
     ])
   })
 
-  it('succeeds even if the history cannot be read afterwards', async () => {
+  it('does not read the history while the Scans tab was never opened', async () => {
     vi.spyOn(api, 'rescan').mockResolvedValue({} as Status)
-    vi.spyOn(api, 'scans').mockRejectedValue(new Error('offline'))
-    await expect(scanNow()).resolves.toBeUndefined()
+    const read = vi.spyOn(api, 'scans')
+    await scanNow()
+    expect(read).not.toHaveBeenCalled()
+    expect(store.revision).toBe(1)
+    expect(toasts()).toEqual([['info', 'Scan done']])
   })
 
-  it('fails with the error of the scan, and leaves the views and the history as they are', async () => {
+  it('says it is done even if the history cannot be read afterwards', async () => {
+    vi.spyOn(api, 'rescan').mockResolvedValue({} as Status)
+    const read = vi.spyOn(api, 'scans').mockRejectedValue(new Error('offline'))
+    await refreshScans()
+    await scanNow()
+    expect(read).toHaveBeenCalledTimes(4)
+    expect(toasts()).toEqual([['info', 'Scan done']])
+  })
+
+  it('is known as running until its answer', async () => {
+    let resolve!: () => void
+    vi.spyOn(api, 'rescan').mockReturnValue(new Promise((r) => (resolve = () => r({} as Status))))
+    vi.spyOn(api, 'scans').mockResolvedValue(scanPage([]))
+    expect(scans.scanning).toBe(false)
+    const scan = scanNow()
+    expect(scans.scanning).toBe(true)
+    expect(toasts()).toEqual([])
+    resolve()
+    await scan
+    expect(scans.scanning).toBe(false)
+  })
+
+  it('shows its error, and leaves the views and the history as they are', async () => {
     vi.spyOn(api, 'rescan').mockRejectedValue(new Error('Game locked'))
     const read = vi.spyOn(api, 'scans')
     scans.runs.page = 2
-    await expect(scanNow()).rejects.toThrow('Game locked')
+    await scanNow()
+    expect(toasts()).toEqual([['error', 'Game locked']])
+    expect(scans.scanning).toBe(false)
     expect(store.revision).toBe(0)
     expect(scans.runs.page).toBe(2)
     expect(read).not.toHaveBeenCalled()
