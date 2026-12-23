@@ -593,6 +593,45 @@ describe('sheet of the character', () => {
     })
   })
 
+  describe('detail of a chosen skill or quest, brought into view', () => {
+    const CHOICES = [
+      { tab: 'Skills', panel: 'SkillTreesPanel', key: '36' },
+      { tab: 'Quests and Waypoints', panel: 'QuestsPanel', key: 'a1q1' },
+    ]
+    const done = { state: 'done', reward: null }
+    const DEN = { id: 'a1q1', name: 'Den of Evil', difficulties: [done, done, done] }
+    /** opens a tab whose side window is at 600 px from the top, the tab ending at `bottom`, then chooses `key` */
+    const choose = async ({ tab, panel, key }: (typeof CHOICES)[number], bottom: number) => {
+      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+      const quests = [{ act: 1, quests: [DEN], waypoints: [] }]
+      vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests } as never)
+      const w = await sheet(CHARACTER, {}, tab)
+      w.get('.tabs-column').element.getBoundingClientRect = () => new DOMRect(0, 100, 800, bottom - 100)
+      w.get('.preview-column').element.getBoundingClientRect = () => new DOMRect(0, 600, 800, 300)
+      const select = async (value: string | null) => {
+        w.getComponent({ name: panel }).vm.$emit('select', value)
+        await flushPromises()
+      }
+      await select(key)
+      return { w, scroll, select }
+    }
+
+    it.each(CHOICES)('$tab: under the tab, the sheet scrolls smoothly to it, no further than needed', async (choice) => {
+      const { w, scroll, select } = await choose(choice, 586)
+      // "nearest" leaves the sheet where it is when the whole detail is already visible
+      expect(scroll.mock.calls).toEqual([[{ behavior: 'smooth', block: 'nearest' }]])
+      expect(scroll.mock.contexts[0]).toBe(w.get('.preview').element)
+      // back to the summary: the sheet stays where it is
+      await select(null)
+      expect(scroll).toHaveBeenCalledTimes(1)
+    })
+
+    it.each(CHOICES)('$tab: beside the tab, the sheet does not move', async (choice) => {
+      const { scroll } = await choose(choice, 1400)
+      expect(scroll).not.toHaveBeenCalled()
+    })
+  })
+
   describe('choice of the weapon set', () => {
     beforeEach(() => answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] }))
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import {
   api,
   type CarryConflict,
@@ -246,6 +246,22 @@ watch(questView, () => (selectedQuest.value = null))
  * (`skillKey`); forgotten when leaving the tab, like the chosen quest
  */
 const selectedSkill = ref<string | null>(null)
+const tabsColumn = useTemplateRef<HTMLElement>('tabsColumn')
+const preview = useTemplateRef<HTMLElement>('preview')
+/**
+ * the side window may be under the tab (narrow sheet), out of view: the sheet then scrolls to the detail of the skill or
+ * of the quest just chosen, unless it is already visible. At the side, the window is always in view
+ */
+watch(
+  [selectedSkill, selectedQuest],
+  ([skill, quest]) => {
+    if (!skill && !quest) return
+    const detail = preview.value!
+    const under = detail.parentElement!.getBoundingClientRect().top > tabsColumn.value!.getBoundingClientRect().bottom
+    if (under) detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  },
+  { flush: 'post' },
+)
 /**
  * aura of the mercenary's items chosen in its tab, detailed in the side window, by its identifier
  * (`MercenaryAura.skill`); forgotten when leaving the tab, like the chosen skill
@@ -473,7 +489,7 @@ async function restore() {
         'own-scroll': shownTab === 'items',
       }"
     >
-      <div class="tabs-column">
+      <div ref="tabsColumn" class="tabs-column">
         <!-- bar of the selection of items to move: above the tab, whatever it is -->
         <MoveSelectionBar v-if="!readOnly" />
         <SheetItems
@@ -571,7 +587,7 @@ async function restore() {
       <div v-if="hasSide" class="preview-column">
         <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary;
              on the mercenary tab, its auras then the chosen one -->
-        <div class="preview">
+        <div ref="preview" class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
             :quests="quests"
