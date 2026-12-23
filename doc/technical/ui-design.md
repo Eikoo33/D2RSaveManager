@@ -126,7 +126,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, panels, text fields, lists |
-| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer or of the favourites panel, a row of the Favourites sub-tab (open list and results of "Add items") |
+| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer, of the favourites panel or of "Move to…", a row of the Favourites sub-tab (open list and results of "Add items") |
 | `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the Favourites sub-tab, a hovered tile, a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
@@ -614,6 +614,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
+| the tiles of the window "Move to…" | rounded only, with the same rule (`.item-frame`). Their border tells their state (section 4) |
 | the items of the open list, in the Favourites sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
@@ -726,7 +727,8 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The open list of the Favourites sub-tab uses the height and the gap for its rows |
+| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The tiles of "Move to…" read them too. The open list of the Favourites sub-tab uses the height and the gap for its rows |
+| `--selection-bar` | 2 px | width of the vertical gold bar of a selection (section 4) |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
 
@@ -835,6 +837,25 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 ### Details of some marks
 
+**Vertical gold bar of a selection.** A `--gold` bar on the left edge tells which line of a list is selected.
+
+- It is 2 px wide everywhere. The variable `--selection-bar` of `style.css` gives this width. A guard test refuses another one.
+- It takes no room: the text of the line does not move.
+- On a line with a border, the left border draws the first pixel of the bar. The rest is inside the line.
+
+| Line | Component |
+|---|---|
+| the row of the item shown | the rule of `style.css` for the rows of items, below |
+| the current entry of the left menu | `FolderSidebar` |
+| the open row of the narrow list of characters | `CharacterRow` |
+| the open favourite list | `FavouriteLists` |
+| a list that holds the item, in the menu of the star | `FavouriteListMenu` |
+| the collection shown | `CollectionSelector` |
+| the chosen quest | `QuestsPanel` |
+| the level row of the shown set of a skill | `SkillDetails` |
+
+The left rule of a list of copies is not a selection: it is `--gold-deep` and marks the whole list. The bar of the current piece of a set is not gold: it is green, the colour of the sets.
+
 **Item shown and item picked.** Both have the same gold mark. Only a picked item has a tick in addition. The rules are global, in `style.css`: no component draws its own mark, and none is blue.
 
 - **A tile** (grid, equipment, collection wall), shown (`.sel`, `.shown`) or picked (`.picked`):
@@ -846,7 +867,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
   - It is decorative (`aria-hidden`). The tile tells its state to a screen reader with `aria-pressed`.
   - The read-only sheet of a backup shows no pick: neither the tick nor the frame.
 - **A row** of a list whose item is shown:
-  - a 3 px `--gold` mark on its left;
+  - a `--gold` bar on its left, 2 px wide (above);
   - a gold highlight over the whole line, buttons included: `rgba(120, 92, 40, 0.42)` on the left to `rgba(70, 54, 26, 0.3)` on the right.
   - On this row, the value of every status icon is written in `--text`. The pictogram and the border of the icon keep their colour.
   - The mark and the highlight apply to a row of a sheet, a row of the Items tab, and a closed group banner that holds the item shown.
@@ -1380,10 +1401,10 @@ States of an entry:
 | State | Look |
 |---|---|
 | hovered | `--panel-3` background |
-| current entry | a dark veil over the metal (42 % black), gold text, a 2 px `--gold` bar on its left edge |
+| current entry | a dark veil over the metal (42 % black), gold text, a `--gold` bar on its left edge (`--selection-bar`, 2 px) |
 | drop target | dashed gold border on a faint gold background, without the gold bar |
 
-The open row of the list beside the menu carries the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
+The open row of the list beside the menu and the open list of the [Favourites sub-tab](#favourites-sub-tab) carry the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
 
 #### List column (`main`)
 
@@ -1649,7 +1670,7 @@ The buttons follow in a last column of 68 px: the buffer button, then the star, 
 - The column is always there, even empty. It is the same on every row and on a group banner. So the owners start at the same place on every row.
 - The buttons are at the right of the column. A missing buffer button leaves its hole on the left.
 - A `div.result` wraps the row and this column. It carries the bottom rule and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole line, buttons included.
-- Selected row: the gold highlight and the 3 px gold mark on its left (section 4).
+- Selected row: the gold highlight and the 2 px gold bar on its left (section 4).
 
 **In a window of 1300 px or less**:
 
@@ -1886,9 +1907,10 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 
 1. **Title**, in the title strip.
 2. **The items of the series**, as tiles, always shown:
-   - a grid of columns **220 px** wide at least, stretched to the width (`repeat(auto-fill, minmax(220px, 1fr))`, gap 6). Each tile is as high as its content, aligned to the top;
-   - a tile is a clickable `label`: square, min height 64 px, padding 4 × 6, gap 8, pointer cursor, `--panel-3` on hover;
-   - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): type icon, name in its quality colour, owner, then container. The icon keeps its ordinary size of 32 px. Owner and container are muted, 12 px;
+   - a grid of columns **220 px** wide at least (`--tile-width`), stretched to the width, gap 6 (`--tile-gap`). Each tile is as high as its content, aligned to the top;
+   - a tile is a clickable `label` with a pointer cursor. It has the look of a tile of the [buffer](#buffer-panel): corners of 12 px, padding 5 × 8, gap 8, `--panel-2` background, `--panel-3` on hover;
+   - it is 72 px high at least (`--tile-height`);
+   - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): type icon, name in its quality colour, owner, then container. The frame of the image has the sizes of the buffer: 40 px wide, 60 px high at most. So the image of a tall item stays inside its tile. Owner and container are muted, 12 px;
    - states: section 4;
    - under a refused or warned tile (gap 3), its reason, 12 px, padding 0 × 6. A refusal is in error text. Warnings are a yellow list, indented 24 px.
 3. **Read error**, if any.
@@ -2331,8 +2353,9 @@ Shared pieces:
 | Piece | Shared with |
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
-| grid, frame and background: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
-| size of the image: the rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel, the rows of the open list in the Favourites sub-tab |
+| grid: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
+| frame, background and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…". The class `.item-frame` is for a tile that is not a direct line of a `.tile-grid` |
+| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab |
 
 The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root`.
 
@@ -2504,8 +2527,8 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 
 | State | Look |
 |---|---|
-| open list | gold text, `--border-strong` border, a dark veil over the metal (42 % black) |
-| being renamed | the field takes the width of the line. Under it: the keys to use (12 px, muted), the small button "Rename", ✕ |
+| open list | gold text, `--border-strong` border, a dark veil over the metal (42 % black), and the 2 px gold bar of the chosen location on its left edge ([section 7.2](#left-menu-foldersidebar)) |
+| being renamed | the field takes the width of the line. Under it: the keys to use (12 px, muted), the small button "Rename", ✕. The open list keeps its gold bar |
 
 The two tool buttons:
 
@@ -2795,7 +2818,7 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - the look of what floats (section 3), 264 px wide, `z-index: 30`, 13.5 px;
 - first, a title band (`.card-band`): a gold ★ and "Favourite lists";
 - then one line per list: the name, and the number of items at the right end (12 px, muted). A line has a padding of 6 × 12. `--border` lines separate the lists. Beyond 300 px, the lines of the lists scroll;
-- under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 3 px gold mark on its left;
+- under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 2 px gold bar on its left;
 - under "Add to a list…", a line has no checkbox;
 - hovered or focused, a line has the `--chosen-bg` background;
 - then the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;
