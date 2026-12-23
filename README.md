@@ -58,7 +58,7 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/transfer-undo.png"><img src="doc/functional/images/user-guide/transfer-undo.png" alt="The Undo button after a move"></a><br><sub>The Undo button after a move</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/favourites.png"><img src="doc/functional/images/user-guide/favourites.png" alt="The favourite lists"></a><br><sub>The favourite lists</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/favourites.png"><img src="doc/functional/images/user-guide/favourites.png" alt="The Favourites sub-tab"></a><br><sub>The Favourites sub-tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/archive.png"><img src="doc/functional/images/user-guide/archive.png" alt="An archive folder"></a><br><sub>An archive folder</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/backups.png"><img src="doc/functional/images/user-guide/backups.png" alt="The Backups tab"></a><br><sub>The Backups tab</sub></td>
   </tr>
@@ -73,7 +73,7 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/log.png"><img src="doc/functional/images/user-guide/log.png" alt="The Log tab of the Settings window"></a><br><sub>The Log tab of the Settings window</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-copies.png"><img src="doc/functional/images/user-guide/restore-copies.png" alt="The dated backups of the Restore sub-tab"></a><br><sub>The dated backups of the Restore sub-tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-copies.png"><img src="doc/functional/images/user-guide/restore-copies.png" alt="The dated backups of the Restore window"></a><br><sub>The dated backups of the Restore window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection.png"><img src="doc/functional/images/user-guide/collection.png" alt="The Collection tab"></a><br><sub>The Collection tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-entry.png"><img src="doc/functional/images/user-guide/collection-entry.png" alt="The detail of a found entry"></a><br><sub>The detail of a found entry</sub></td>
   </tr>

@@ -99,13 +99,14 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 - **Bar of the Overview tab:** the list **Archive to…**, which moves the character to a folder (**Move to…** for an archived character), and a filter. The items that do not match the filter are dimmed.
 - **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. It shows only when the second set holds an item. The three tabs share it.
+- **Sheet of a mule:** it draws no equipment, and has no choice of weapon set. The equipment of a mule is only in the list of the **Items** tab.
 - **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
   - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
   - Removing an item that gave strength can make another one turn red.
 - **Item card:** on the Overview, Character and Mercenary tabs, a click on an item opens its card over the sheet, beside the grid or the equipment of the item.
   - Drag the card by its top band to move it.
   - The buttons of the band fold it, pin it or close it. A folded card only keeps the name and the type of the item.
-  - The next item you click replaces the card, unless it is pinned. So several cards can stay open, 10 at most.
+  - The next item you click replaces the card, unless it is pinned. So several cards can stay open, 10 at most. When an eleventh card opens, the oldest one closes, even pinned.
   - A click outside the cards closes those that are not pinned. Escape closes the card you used last, even pinned.
 - **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.
 - **Side window:** the Mercenary, Skills and Quests and Waypoints tabs show a summary or a detail in a window at the right of the tab. When the sheet is narrow, this window goes under the tab. Scroll down the sheet to see it. The Skills tab needs the most width, so its window is the first to go under.
@@ -261,7 +262,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - pick items and use **Move to…**, which previews where they will land;
   - drag and drop in the **Transfer** tab, two owners side by side;
   - use the **move buffer**, which keeps items aside to drop them later.
-- **Undo:** after a drop in the Transfer tab, the message of the move has an **Undo** button for 10 seconds.
+- **Undo:** after a drop in the Transfer tab, the message of the move has an **Undo** button for 10 seconds, or until another message arrives.
 - **Runes, gems and other compact items stay in their save:** runes, gems and skulls, drinkable potions, elixirs, scrolls of town portal and identify, most quest items of the acts (Horadric Scroll, Khalim's organs…) and ears, which the game saves without an identifier, move only inside their own character (inventory, personal stash, cube, equipment) or between the tabs of their shared stash, and never go into the buffer. A rune or a gem in a socket moves with its item.
 - **Duplicated items:** every other item keeps the identifier the game gave it, wherever it moves. When several items share one identifier (a duplicated item), each carries an orange **⧉** mark, on its row, its tile, its buffer tile and the banner of its group of copies; it still moves like any item.
 - **Safeguards:**
@@ -478,8 +479,8 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 - **Free room:** above the grids of a character, the free cells and how many items of each size still fit. Hover a size to see where.
 - **Shared stash:** it opens on **Overview**, with all its tabs together. A click on a tab shows this tab alone. An item dragged over a tab opens it too.
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
-- **Undo:** the message of the move has an **Undo** button for 10 seconds. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
-- **Refusal:** the item stays where it was. The reason is written at the top of the window of the owner that refused, and **refused here** stands beside the title of the grid. The message stays until you close it with ✕ or drop another item.
+- **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
+- **Refusal:** the item stays where it was. The reason is written at the top of the window of the owner that refused, and **refused here** stands beside the title of the grid. The message stays until you close it with ✕, drop another item, or choose another owner on that side. When the game is running, the reason comes in an alert window instead.
 - **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes when you drag an item, unless it is pinned.
 - **Moving to the other side:** pick items of one owner only. A button then shows **Move to** and the name of the other owner. It opens **Move to…** on that other owner.
 
@@ -1110,7 +1111,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **The star of a row is disabled.** Runes, gems, potions and the other compact items have no identifier of their own in the game, so they cannot be favourites.
 - **A favourite is marked "Not found".** The item is no longer in the saves: traded, destroyed, or a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it. Otherwise **Remove from the list** takes it out of the list.
 - **A list does not show.** Its file in the folder of its game mode, `favourites/<mode>/` (data folder), could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand. A file left directly in `favourites/` could not be read or moved to `rotw`: it is noted in the log once per start of the application, and moved as soon as it can be.
-- **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the facets left on.
+- **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the filters left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
 - **A card says "⚠ partial read".** The save could not be read entirely: an item that cannot be read hides the rest of its list (for a character, also the lists after it: corpse, mercenary, golem; for a shared stash, only that tab). The items read are still shown, and the error is on the sheet and in the scan history.
 - **Windows warns at the first launch.** The executables and the installer are not signed: Windows SmartScreen shows a warning, "More info" then "Run anyway" goes on.
