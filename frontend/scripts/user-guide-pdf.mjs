@@ -108,7 +108,7 @@ try {
   const page = resolve(work, 'user-guide.html')
   const pdf = resolve(work, 'user-guide.pdf')
   writeFileSync(page, html)
-  if (!existsSync(edge)) throw new Error(`Edge introuvable : ${edge} (variable EDGE)`)
+  if (!existsSync(edge)) throw new Error(`Edge not found: ${edge} (variable EDGE)`)
   execFileSync(edge, [
     '--headless=new',
     '--disable-gpu',
@@ -117,9 +117,9 @@ try {
     `--print-to-pdf=${forEdge(pdf)}`,
     fileUrl(forEdge(page)),
   ], { stdio: 'pipe' })
-  if (!existsSync(pdf) || statSync(pdf).size === 0) throw new Error("Edge n'a pas produit le PDF")
+  if (!existsSync(pdf) || statSync(pdf).size === 0) throw new Error('Edge did not produce the PDF')
   writeFileSync(output, readFileSync(pdf))
-  console.log(`${relative(repo, output)} : ${statSync(output).size} octets`)
+  console.log(`${relative(repo, output)}: ${statSync(output).size} bytes`)
 } finally {
   rmSync(work, { recursive: true, force: true })
 }
