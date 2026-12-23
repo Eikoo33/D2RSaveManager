@@ -233,7 +233,7 @@ While the sheet is read, every tab but Items shows "Loading…" (`loading`).
 1. For a mule, the free-space strip (`FreeSpacePanel`) comes first.
 2. Then one whole `CharacterLayout`, with no `part` and no `movable`. It receives `hidden`, `hidden-items`, `has-mercenary`, `highlight`, `v-model:weapon-set`, `selected-id` and `@select`.
 
-The layout has three columns, as the owner layout of the Transfer tab:
+The layout has three columns:
 
 | Column | Content |
 |---|---|
@@ -685,11 +685,12 @@ The move selection (`selection.ts`) and the buffer (`moveBuffer.ts`) are never t
 
 ([`EF-MULE-02`](../functional/functional-specification.md#ef-mule-02), [`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01))
 
-The free-space strip of a mule is `FreeSpacePanel`, computed by `freeSpace.ts`.
+The free-space strip is `FreeSpacePanel`, computed by `freeSpace.ts`. The sheet shows it for a mule only. The Transfer tab shows it for every character (see [Owner panels](frontend-item-move.md#owner-panels-ownerpanel)).
 
 - Each item size is drawn cell by cell.
 - `mule.fits` ("Room left for:" / « Place pour : ») starts the line of the sizes.
-- A help line is always visible under the sizes (`p.fits-help`, key `mule.fitsHelp`). It says what the numbers mean and how to see the spots.
+- On the sheet, a help line is always visible under the sizes (`p.fits-help`, key `mule.fitsHelp`). It says what the numbers mean and how to see the spots. The Transfer tab shows it on one side only (`help` prop).
+- On the sheet, the strip has a frame. The Transfer tab removes it (`plain` prop).
 - Hovering or focusing a size sends its spots (`fits[].spots`) to `CharacterLayout` through the `highlight` event.
 - `CharacterLayout` draws them in `ItemGrid` (`highlight` prop): a 2 px dashed green border (`--spot-line`) on a very light green fill (`--spot-bg`). This green is distinct from the green of sets.
 
@@ -704,10 +705,10 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 | equipment doll (`EquipmentDoll`) | 8×7 grid, with an I / II toggle for the weapon sets in its title | not a mule |
 | mercenary doll (`EquipmentDoll`) | 6×5: weapon, head, torso, left hand; full doll if an item is elsewhere | the character has a mercenary (`hasMercenary`) or mercenary items, except for a mule |
 | inventory | 10×4 | always |
-| Horadric Cube | 3×4, right below the inventory | see below |
+| Horadric Cube | 3×4, right below the inventory on the sheet, below the personal stash in the Transfer tab | see below |
 | personal stash | 10×10 | always |
 
-- Panels have 18 to 34 px per cell, and wrap if the column is narrow.
+- Panels have 18 to 34 px per cell on the sheet, 24 to 34 px in the Transfer tab. They wrap if the column is narrow.
 - The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered only when slot 11 or 12 of the doll holds an item (`hasSwap`). Hidden items count.
 - In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).
 - `CharacterLayout` takes the required `name` of the character.
@@ -723,7 +724,7 @@ The backend defines the grid sizes once (`d2r-core` `placement::Grid`), but does
 |---|---|
 | `CharacterLayout.vue` | `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)` and `grid('stash', …, 10, 10)` |
 | `StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` |
-| `OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` |
+| `StashTabs.vue` | `STASH_COLS` / `STASH_ROWS` |
 | `ItemMoveDialog.vue` | `GRID_SIZES` |
 | `freeSpace.ts` | `GRIDS` |
 
@@ -792,7 +793,13 @@ Hatched cells:
 - A panel of a layout is a `section.grid-block`: a `div.panel-title`, then its `ItemGrid` or its `EquipmentDoll`. It has no frame. The recessed look belongs to the grid and to the slots of the doll (see [ui-design-character-sheet.md, Layout panels](ui-design-character-sheet.md#layout-panels)).
 - The global `.panel` rule of `style.css` frames the other blocks of the sheet: the statistics columns, the Auras panel, the skill trees, the quest tables. `--panel-frame` is the width its border and its padding take (26 px).
 - The panels are laid out in columns (`.column`). `columnStyle` gives a column its width from the cell columns of its first panel. `panelWidth` gives a panel under the first one its share of this width. So its cells keep the same size.
-- The columns are [equipment + mercenary] [inventory + cube] [personal stash], on the Overview of the sheet as with `movable` (Transfer tab).
+- The columns depend on `movable`:
+
+  | Where | Columns |
+  |---|---|
+  | Overview of the sheet | [equipment + mercenary] [inventory + cube] [personal stash] |
+  | Transfer tab (`movable`) | [equipment + mercenary] [inventory + personal stash + cube] |
+
 - For a mule, the full layout has no doll on the sheet. With `movable`, it shows only the mercenary's doll, when it has one.
 - The `.wearer-doll :deep(.column)` rule of `CharacterDetail` gives the column of a wearer's doll its ideal width.
 
@@ -806,7 +813,7 @@ The optional prop `part: 'equipment' | 'mercenary'` renders one part only.
 |---|---|---|
 | `equipment` | the character's doll; none for a mule | Character tab |
 | `mercenary` | the mercenary's doll, titled "Equipment (N)" (`layout.equipment`), inside the Mercenary block; nothing without a mercenary | Mercenary tab |
-| none | everything | Overview of the sheet, Transfer tab, `OwnerPanel`, `ItemMoveDialog` |
+| none | everything | Overview of the sheet, `OwnerPanel` of the Transfer tab |
 
 - The sheet mounts one instance at a time and relays its `select` event.
 

@@ -367,7 +367,7 @@ describe('unusable items (requirements not met, red background of the game)', ()
   })
 })
 
-describe('Horadric Cube, under the inventory', () => {
+describe('Horadric Cube', () => {
   it('shows the cube, 3 × 4 cells, with its items and its hidden cells, when the character owns one', () => {
     const items = [rec('c', 'cube', 2, 3), rec('i', 'inventory', 0), BOX]
     const hidden = [{ location: 'cube', x: 0, y: 1, width: 1, height: 1 }]
@@ -437,33 +437,32 @@ describe('drag and drop (Transfer tab)', () => {
     expect(w.find('.drop-cell').exists()).toBe(false)
   })
 
-  it('places the mercenary under the equipment and the cube under the inventory, the personal stash next to them', () => {
+  it('has two columns: the mercenary under the equipment; the personal stash then the cube under the inventory', () => {
     const w = layout({ items: [BOX], movable: true, hasMercenary: true })
     expect(columns(w)).toEqual([
       ['Equipment (0)', 'Mercenary (0)'],
-      ['Inventory (1)', 'Horadric Cube (0)'],
-      ['Personal stash (0)'],
+      ['Inventory (1)', 'Personal stash (0)', 'Horadric Cube (0)'],
     ])
   })
 
   it('hides the equipment of a mule but keeps its mercenary, where items can be dropped', () => {
     store.status = { language: 'en', muleRegex: '^Mule' } as Status
     const w = layout({ name: 'MuleBox', items: [rec('e', 'equipped', 1)], movable: true, hasMercenary: true })
-    expect(columns(w)).toEqual([['Mercenary (0)'], ['Inventory (0)'], ['Personal stash (0)']])
+    expect(columns(w)).toEqual([['Mercenary (0)'], ['Inventory (0)', 'Personal stash (0)']])
     dispatch(w.findAll('.slot')[1].element, 'drop')
     expect(w.emitted('drop')).toEqual([[{ place: 'mercenary', slot: 1 }]])
   })
 
   it('sends the item dragged in any grid', async () => {
     const items = [rec('e', 'equipped', 1), rec('m', 'mercenary', 1), rec('i', 'inventory', 0), BOX]
-    const w = layout({ items: [...items, rec('c', 'cube', 0), rec('s', 'stash', 0)], movable: true })
+    const w = layout({ items: [...items, rec('s', 'stash', 0), rec('c', 'cube', 0)], movable: true })
     for (const b of w.findAll('.tile')) await b.trigger('dragstart', { dataTransfer: new DataTransfer() })
-    expect(w.emitted('drag')).toEqual([...items, rec('c', 'cube', 0), rec('s', 'stash', 0)].map((r) => [r]))
+    expect(w.emitted('drag')).toEqual([...items, rec('s', 'stash', 0), rec('c', 'cube', 0)].map((r) => [r]))
   })
 
   it('sends the place of the drop: slot of the character or of the mercenary, cell of each grid', () => {
     const w = layout({ items: [BOX], movable: true, hasMercenary: true })
-    const [doll, merc, inv, cube, stash] = w.findAll('section.grid-block')
+    const [doll, merc, inv, stash, cube] = w.findAll('section.grid-block')
     dispatch(doll.findAll('.slot')[0].element, 'drop')
     dispatch(merc.findAll('.slot')[1].element, 'drop')
     dispatch(inv.findAll('.drop-cell')[13].element, 'drop')
@@ -478,20 +477,19 @@ describe('drag and drop (Transfer tab)', () => {
     ])
   })
 
-  it('sets the width of each column and of each grid: cells of 34 px, wrapped', () => {
+  it('sets the width of each column by the cell of its window, wrapped', () => {
     const w = layout({ items: [BOX], movable: true, hasMercenary: true })
     expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([
-      'flex-shrink: 0; flex-basis: 272px;',
-      'flex-shrink: 0; flex-basis: 340px;',
-      'flex-shrink: 0; flex-basis: 340px;',
+      'flex-shrink: 0; flex-basis: calc(8 * var(--cell));',
+      'flex-shrink: 0; flex-basis: calc(10 * var(--cell));',
     ])
-    // equipment 272 px, mercenary 204, inventory 340, cube 102, personal stash 340
+    // equipment 8 cells, mercenary 6, inventory 10, personal stash 10, cube 3
     expect(w.findAll('section.grid-block').map((p) => p.attributes('style'))).toEqual([
       'width: calc(100% * 8 / 8);',
       'width: calc(100% * 6 / 8);',
       'width: calc(100% * 10 / 10);',
-      'width: calc(100% * 3 / 10);',
       'width: calc(100% * 10 / 10);',
+      'width: calc(100% * 3 / 10);',
     ])
   })
 
@@ -512,10 +510,30 @@ describe('drag and drop (Transfer tab)', () => {
 
   it('sends the item hovered in any grid', async () => {
     const items = [rec('e', 'equipped', 1), rec('m', 'mercenary', 1), rec('i', 'inventory', 0), BOX]
-    const all = [...items, rec('c', 'cube', 0), rec('s', 'stash', 0)]
+    const all = [...items, rec('s', 'stash', 0), rec('c', 'cube', 0)]
     const w = layout({ items: all, movable: true })
     for (const b of w.findAll('.tile')) await b.trigger('mouseenter')
     expect(w.emitted('hover')).toEqual(all.map((r) => [r]))
+  })
+})
+
+describe('refused drop (Transfer tab)', () => {
+  /** titles of the panels that say "refused here" */
+  const refusedAt = (w: ReturnType<typeof layout>) =>
+    w.findAll('.panel-title').filter((p) => p.find('.refused-here').exists()).map((p) => p.text())
+
+  it('writes "refused here" next to the title of the place that refused the drop, and there only', async () => {
+    const w = layout({ items: [rec('s', 'stash', 0)], hasMercenary: true, movable: true })
+    expect(refusedAt(w)).toEqual([])
+    const places = { equipped: 'Equipment (0)', mercenary: 'Mercenary (0)', stash: 'Personal stash (1)' }
+    for (const [refusedAtPlace, title] of Object.entries(places)) {
+      await w.setProps({ refusedAt: refusedAtPlace })
+      expect(refusedAt(w)).toEqual([`${title} refused here`])
+    }
+    expect(w.get('.refused-here').classes()).toContain('error-text')
+    store.status = { language: 'fr' } as Status
+    await w.vm.$nextTick()
+    expect(w.get('.refused-here').text()).toBe('refusé ici')
   })
 })
 

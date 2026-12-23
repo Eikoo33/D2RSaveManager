@@ -124,7 +124,7 @@ The line is a small box: 1 px `--border` border, `--panel-2` background, padding
 
 ### Free-space strip (`FreeSpacePanel`)
 
-Mules only. In the **Overview** tab, above the grids.
+On the character sheet, for mules only: in the **Overview** tab, above the grids. In the Transfer tab, for every character: above its grids, without the frame, and with the help line on one side only ([ui-design.md, Owner window](ui-design.md#owner-window)). The list below describes the strip of the sheet.
 
 - Full width, in a 1 px `--border` border on a `--panel-2` background, padding 8 × 10, 13 px.
 - First wrapping line: "N free cells of M" in bold, then "Inventory a / b · Stash c / d" (muted).
@@ -229,7 +229,7 @@ A tab has 6 px of padding above its text and 8 px below.
 **Overview**:
 
 - the free-space strip of a mule;
-- then three columns, as the owner layout of the Transfer tab:
+- then three columns:
   1. the equipment doll of the character, with its weapon-set toggle I / II, and the doll of the mercenary right below it (no doll for a mule);
   2. the inventory, with the cube below it;
   3. the personal stash.
@@ -258,7 +258,7 @@ A tab has 6 px of padding above its text and 8 px below.
 | Where | Column order |
 |---|---|
 | sheet | [equipment, then the mercenary right below] [inventory, then the Horadric Cube right below] [personal stash] |
-| Transfer tab (`movable`) | the same |
+| Transfer tab (`movable`) | [equipment, then the mercenary right below] [inventory, then the personal stash, then the Horadric Cube] |
 
 Which panels appear:
 
@@ -276,12 +276,12 @@ Which panels appear:
 - So the cube (3 columns) has 30 % of the inventory's width, and both have the same cell size.
 - The title of the cube is wider than its three cells. It stays on one line and goes past them.
 
-**Cell size.** Cells are **34 px at most and 18 px at least**, the same in every column, Layout grids and dolls alike.
+**Cell size.** On the sheet, cells are **34 px at most and 18 px at least**, the same in every column, Layout grids and dolls alike.
 
 - On the sheet, each column starts from nothing (`flex-basis: 0`). It grows in proportion to its number of cell columns (`flex-grow: cols`). Its width stays between `cols × 18` px and `cols × 34` px.
 - Past 18 px the columns wrap to the next line.
 - Larger cells (64 px) would be too big: they push the item list out of reach.
-- In the Transfer tab, the columns have a fixed width of `cols × 34` px, and wrap without shrinking.
+- In the Transfer tab, the cells go from **24 to 34 px** with the width of the owner window. The columns have a width of `cols` cells, and wrap without shrinking.
 - The left column of the body has a width of its own. On the Overview, it is the whole width of the sheet. So the Layout columns reach their 34 px width by themselves.
 - The dolls of the wearer blocks force their ideal width. The width of the screen (`--screen-width`) is the width of the window divided by the zoom of the page. Their `.column` gets this width, capped by its maximum width. So their `max-content` is the 34 px width.
 

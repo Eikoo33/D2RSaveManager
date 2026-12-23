@@ -406,13 +406,18 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('DialogHost'), 'h3')).toContain('color: var(--gold-pale);')
   })
 
-  it.each([
-    ['BufferPanel', '.head'],
-    ['FavouritesPanel', '.head'],
-    ['FavouritesView', '.entries-head'],
-  ])('centres the title of %s in a strip that also holds a button', (component, row) => {
-    expect(template(component)).toContain(`<div class="${row.slice(1)} title-strip">`)
-    expect(rule(scoped(component), row)).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
+  it('centres the title of the chosen favourite list in a strip that also holds a button', () => {
+    expect(template('FavouritesView')).toContain('<div class="entries-head title-strip">')
+    expect(rule(scoped('FavouritesView'), '.entries-head')).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
+  })
+
+  it('shows the favourites of the Transfer tab on one row that scrolls sideways, its controls after its title', () => {
+    expect(rule(scoped('FavouritesPanel'), '.head')).toContain('display: flex;')
+    const row = rule(scoped('FavouritesPanel'), '.entries')
+    expect(row).toContain('grid-auto-flow: column;')
+    expect(row).toContain('grid-template-rows: var(--tile-height);')
+    expect(row).toContain('grid-auto-columns: minmax(200px, 250px);')
+    expect(row).toContain('overflow-x: auto;')
   })
 
   it('keeps the button of a strip on one line next to a long title, which wraps', () => {
@@ -422,9 +427,42 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(css, '.title-strip > button')).toContain('white-space: nowrap;')
   })
 
+  it('fills the height of the Transfer tab: the owners and the buffer take what is left', () => {
+    expect(rule(scoped('MoveView'), '.move-view')).toMatch(/height: 100%;[^}]*flex-direction: column;/)
+    expect(rule(scoped('MoveView'), '.move-view')).not.toContain('overflow')
+    const transfer = rule(scoped('MoveView'), '.transfer')
+    expect(transfer).toContain('flex: 1;')
+    expect(transfer).toContain('min-height: 0;')
+    expect(transfer).toContain('grid-template-rows: minmax(0, 1fr);')
+    expect(transfer).toContain('grid-template-columns: minmax(0, 1fr) clamp(232px, 16%, 300px) minmax(0, 1fr);')
+    expect(scoped('MoveView')).toMatch(/@container move-view \(width <= 1300px\) \{\s*\.transfer \{[^}]*212px/)
+    expect(rule(scoped('FavouritesPanel'), '.favourites-panel')).toContain('flex: none;')
+  })
+
+  // 18 cells side by side, the equipment and the inventory. Out of the width: their gap of 16 px, the 10 px of the scroll
+  // bar, which 100cqi counts, and 2 px for the rounding
+  it('sizes the cells of an owner by the width of its window, from 24 to 34 px, the same in every grid', () => {
+    const body = rule(scoped('OwnerPanel'), '.window-body')
+    expect(body).toContain('container-type: inline-size;')
+    expect(body).toContain('--cell: clamp(24px, calc((100cqi - 28px) / 18), 34px);')
+    expect(rule(scoped('CharacterLayout'), '.layout-panels')).toContain('gap: 12px 16px;')
+    expect(rule(scoped('StashTabs'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
+  })
+
+  it('writes the free room of an owner without a frame, on compact lines', () => {
+    const strip = rule(scoped('FreeSpacePanel'), '.free-space.plain')
+    for (const line of ['padding: 0;', 'border: none;', 'background: none;']) expect(strip).toContain(line)
+    expect(rule(scoped('FreeSpacePanel'), '.plain .fits')).toContain('gap: 4px 6px;')
+  })
+
   it('gives each owner list the width of its prompt, on several lines in a narrow window', () => {
-    expect(rule(scoped('OwnerPanel'), '.owners')).toContain('flex-wrap: wrap;')
-    expect(rule(scoped('OwnerPanel'), '.owner')).toContain('flex: 1 1 165px;')
+    expect(rule(scoped('OwnerPicker'), '.owners')).toContain('flex-wrap: wrap;')
+    expect(rule(scoped('OwnerPicker'), '.owner')).toContain('flex: 1 1 165px;')
+  })
+
+  it('shows the control of the owner of a side in gold', () => {
+    expect(rule(scoped('OwnerPicker'), '.owner:not(.unset)')).toContain('border-color: var(--gold);')
+    expect(rule(scoped('OwnerPicker'), '.stash-owner.on')).toContain('border-color: var(--gold-dim);')
   })
 
   it('puts the button of a new favourite list under its name when the row is too narrow for both', () => {
@@ -441,6 +479,16 @@ describe('frame of the windows of the page and of the dialogs', () => {
   it('keeps the title of the Horadric Cube, whose grid is only three cells wide, on one line', () => {
     expect(template('CharacterLayout')).toContain('<div class="panel-title" :class="{ narrow: p.cols < 4 }">')
     expect(rule(scoped('CharacterLayout'), '.panel-title.narrow')).toContain('white-space: nowrap;')
+  })
+
+  it('scrolls the items of the buffer in the height left, its invitation right under them', () => {
+    const body = rule(scoped('BufferPanel'), '.window-body')
+    expect(body).toContain('flex: 0 1 auto;')
+    expect(body).not.toContain('height')
+    expect(rule(css, '.window-body')).toContain('overflow: auto;')
+    expect(rule(scoped('BufferPanel'), '.note')).toContain('flex: none;')
+    expect(rule(scoped('BufferPanel'), '.drop-hint')).toContain('flex: none;')
+    expect(rule(scoped('BufferPanel'), '.drop-hint')).toContain('border-radius: var(--radius-float);')
   })
 
   it('outlines the whole buffer in white under a dragged item, its gold frame hidden', () => {
@@ -526,6 +574,7 @@ describe('tabs of the header and sub-tabs', () => {
       './App.vue',
       './components/CharacterDetail.vue',
       './components/SettingsDialog.vue',
+      './components/StashTabs.vue',
       './components/TransferView.vue',
     ])
   })
@@ -552,6 +601,13 @@ describe('tabs of the header and sub-tabs', () => {
   it.each(subTabBars)('gives %s the shared sub-tab bar, without a local style of its tabs', (path) => {
     expect(components[path]).toMatch(/class="subtabs[ "][^>]*role="tablist"/)
     expect(styleOf(path)).not.toMatch(/tabs button|role='tab'/)
+  })
+
+  it('holds the sub-tabs of the Transfer tab, its help and its selection on one line that wraps', () => {
+    const strip = rule(styleOf('./components/TransferView.vue'), '.strip')
+    expect(strip).toContain('display: flex;')
+    expect(strip).toContain('flex-wrap: wrap;')
+    expect(rule(styleOf('./components/TransferView.vue'), '.help')).toContain('flex: 1 1 320px;')
   })
 
   it('lets a bar reduce the size of its tabs, unchanged for the other bars', () => {
@@ -851,6 +907,13 @@ describe('marks of the item shown and of the item picked', () => {
     const mark = rule(css, tile)
     expect(mark).toContain('border-color: var(--gold);')
     expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+  })
+
+  it('marks the tile of the item shown in the buffer and in the favourites like the one of a grid', () => {
+    const mark = rule(css, '#app .tile-grid > li.shown')
+    expect(mark).toContain('border-color: var(--gold);')
+    expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+    expect(mark).toContain('background: linear-gradient(')
   })
 
   it('fills a marked tile with gold, except an unusable item, which keeps the red of the game', () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { ItemRecord } from '../api'
 import { useDropdown } from '../dropdown'
 import { addToFavouriteList, favourites, followFavourites } from '../favourites'
@@ -8,6 +8,12 @@ import { clearPicks, pickCount, pickedItems } from '../selection'
 import FavouriteListMenu from './FavouriteListMenu.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 
+/** owner shown: its API id and the name written on the button */
+export interface OwnerChoice {
+  id: string
+  name: string
+}
+
 /**
  * Bar of the selection of items to move: number of picked items, "Unselect all", "Move to…" (the buffer is filled from
  * the row of each item, or by dragging an item onto its panel) and "Add to a list…".
@@ -15,13 +21,28 @@ import ItemMoveDialog from './ItemMoveDialog.vue'
  * (its stop message must stay readable).
  * "Add to a list…" opens the menu of the favourite lists (`FavouriteListMenu`, one button per list, then the field
  * that creates a list): the chosen or created list receives the picked items (`addToFavouriteList`, which sums up in a
- * toast). The menu closes with Escape, with a click elsewhere and after each action; the selection stays.
+ * toast). The menu closes with Escape, with a click elsewhere, after each action, which keeps the selection, and when
+ * the selection empties.
+ * With `owners`, the owners shown side by side, "Move to {owner}" opens the same window on the one that holds no picked
+ * item, when there is exactly one; the place is still chosen in the window.
+ * Without a picked item the bar is hidden; with `always` it stays in place, its buttons disabled.
  */
-const moving = ref<ItemRecord[] | null>(null)
+const props = defineProps<{ always?: boolean; owners?: OwnerChoice[] }>()
+const nothingPicked = computed(() => pickCount() === 0)
+/** open move window: its items, and the owner it opens on ('' for none) */
+const moving = ref<{ items: ItemRecord[]; owner: string } | null>(null)
+/** the only owner shown that holds no picked item */
+const otherOwner = computed(() => {
+  const others = (props.owners ?? []).filter((o) => !pickedItems().some((r) => r.ownerId === o.id))
+  return !nothingPicked.value && others.length === 1 ? others[0] : undefined
+})
 
 followFavourites()
 const root = ref<HTMLElement | null>(null)
 const dropdown = useDropdown(root)
+watch(nothingPicked, (nothing) => {
+  if (nothing) dropdown.close()
+})
 
 function addTo(list: string, create = false) {
   dropdown.close()
@@ -30,18 +51,34 @@ function addTo(list: string, create = false) {
 </script>
 
 <template>
-  <div v-if="pickCount() > 0" class="move-selection">
+  <div v-if="always || !nothingPicked" class="move-selection">
     <span class="count">{{ tCount('pick.count', pickCount(), { n: pickCount() }) }}</span>
-    <button type="button" class="small" :title="t('pick.clearHint')" @click="clearPicks">
+    <button type="button" class="small" :disabled="nothingPicked" :title="t('pick.clearHint')" @click="clearPicks">
       {{ t('chars.unselectAll') }}
     </button>
-    <button type="button" class="small" :title="t('pick.moveHint')" @click="moving = pickedItems()">
+    <button
+      type="button"
+      class="small"
+      :disabled="nothingPicked"
+      :title="t('pick.moveHint')"
+      @click="moving = { items: pickedItems(), owner: '' }"
+    >
       {{ t('move.to') }}
+    </button>
+    <button
+      v-if="otherOwner"
+      type="button"
+      class="small"
+      :title="t('pick.moveToOwnerHint', { owner: otherOwner.name })"
+      @click="moving = { items: pickedItems(), owner: otherOwner.id }"
+    >
+      {{ t('pick.moveToOwner', { owner: otherOwner.name }) }}
     </button>
     <span ref="root" class="add-to-list-menu">
       <button
         type="button"
         class="small add-to-list"
+        :disabled="nothingPicked"
         :title="t('favourite.addSelectionHint')"
         aria-haspopup="menu"
         :aria-expanded="dropdown.open.value"
@@ -58,7 +95,7 @@ function addTo(list: string, create = false) {
       />
     </span>
   </div>
-  <ItemMoveDialog v-if="moving" :items="moving" @close="moving = null" />
+  <ItemMoveDialog v-if="moving" :items="moving.items" :owner="moving.owner" @close="moving = null" />
 </template>
 
 <style scoped>

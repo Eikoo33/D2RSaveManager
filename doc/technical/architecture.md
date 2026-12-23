@@ -261,7 +261,10 @@ frontend/src/
                     spaces), the variant icon of the mercenary card
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
-  freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
+  freeSpace.ts      freeSpace(): free cells and number of storable items per size of a character (inventory + personal
+                    stash). gridSpace(): free cells of one grid, for a tab of a shared stash in the Transfer tab
+  shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
+                    shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from an item given by the view. Shared by the two sheets and the Items view
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and ScansView
@@ -287,11 +290,11 @@ frontend/src/
                     maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
                     card. The cards stay after a new read. A card that grows goes up. A card follows an item that
                     its page moves.
-                    Used by CharacterDetail on its Overview and by CollectionWall
+                    Used by CharacterDetail on its Overview, by CollectionWall and by MoveView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
-                    the item, otherwise for its place and its content. Used by CharacterDetail after a scan
+                    the item, otherwise for its place and its content. Used by CharacterDetail and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
                     Shared by CharacterLayout and SkillTreesPanel
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
@@ -301,7 +304,7 @@ frontend/src/
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail, collectionWall.ts and classIcons.ts
-  ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel
+  ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
                     recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel and recordPlace()
                     recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker and FavouritesView
   bufferPlace.ts    bufferPlace(): owner and place of an item of the buffer, from the characters and the shared stashes read
@@ -334,7 +337,7 @@ frontend/src/
                     (the copies socketed in the same item on one line of the card), shared by CollectionWall,
                     CollectionTile, CollectionEntryDetail and CollectionStats
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
-  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
+  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashTabs, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
   style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts, textures.test.ts
@@ -2028,7 +2031,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `CharacterLayout` | layout of a character: grids, doll, mercenary |
 | Sheets | `EquipmentDoll` | equipment doll, weapon sets I / II |
 | Sheets | `ItemGrid` | a grid of items |
-| Sheets | `FreeSpacePanel` | free-space strip of a mule |
+| Sheets | `FreeSpacePanel` | free-space strip of a character: the sheet of a mule, and the owners of the Transfer tab |
 | Sheets | `MercenaryCard` | card of the mercenary |
 | Sheets | `GoldLine` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
 | Sheets | `PickMark` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
@@ -2073,15 +2076,20 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Skills and Quests tabs | `ExperienceBar` | level and experience bar, shared by MercenaryCard and the Character tab |
 | Item move | `MoveSelectionBar` | bar of the picked items |
 | Item move | `ItemMoveDialog` | "Move to…" window, on PopWindow |
-| Item move | `MoveView` | Move sub-tab |
-| Item move | `OwnerPanel` | panel of an owner |
+| Item move | `MoveView` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops, the floating cards |
+| Item move | `OwnerPanel` | window of an owner: its choice, its title, its messages, its free room, its grids |
+| Item move | `OwnerPicker` | choice of the owner of a side: active characters, mules, shared stashes |
+| Item move | `OwnerTitle` | title strip of the owner shown |
+| Item move | `StashTabs` | tabs of a shared stash, each with its free cells, one grid at a time |
+| Item move | `RefusedDrop` | message of the last drop that moved nothing, with its ✕ |
+| Item move | `RefusedHere` | "refused here", next to the title of the grid, the doll or the tab |
 | Item move | `BufferPanel` | panel of the move buffer |
 | Item move | `BufferToggle` | buffer button of a row |
 | Item move | `BufferMark` | mark of an item in the buffer |
 | Item move | `ItemTile` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView) |
+| Transfer tab | `TransferView` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
 | Favourite lists (TASK-26) | `FavouritesView` | Favourites sub-tab: lists, items of a list, search to add, card column |
-| Favourite lists (TASK-26) | `FavouritesPanel` | collapsible favourites panel under the buffer of Transfer › Move |
+| Favourite lists (TASK-26) | `FavouritesPanel` | collapsible favourites panel at the bottom of Transfer › Move |
 | Favourite lists (TASK-26) | `FavouriteButtons` | star of an item row, pure. It opens the menu of the lists |
 | Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar |
 | Favourite lists (TASK-26) | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |

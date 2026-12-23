@@ -19,7 +19,7 @@ import { store } from '../store'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 import { characterStats } from '../statValues.fixture'
 
-/** objet choisi : son id d'API, son nom, son empreinte et son propriétaire (Azula, personnage actif, par défaut) */
+/** picked item: its API id, its name, its fingerprint and its owner (Azula, active character, by default) */
 const rec = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
   ({
     id,
@@ -37,7 +37,7 @@ const rec = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
     ...over,
   }) as ItemRecord
 
-/** le même objet, à cette taille d'inventaire */
+/** the same item, at this inventory size */
 const sized = (r: ItemRecord, w: number | null, h: number | null) => ({
   ...r,
   item: { ...r.item, invWidth: w, invHeight: h },
@@ -54,7 +54,7 @@ const CHARACTERS = [
 
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 3 }] as StashInfo[]
 
-/** aperçu accepté : place d'arrivée dans l'inventaire */
+/** accepted preview: arrival place in the inventory */
 const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
   location: 'inventory',
   locationLabel: 'Inventory',
@@ -65,11 +65,11 @@ const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
   ...over,
 })
 
-/** réponse de l'aperçu d'une série : un objet accepté (sa place d'arrivée), ou refusé */
+/** answer of the preview of a series: an item accepted (its arrival place), or refused */
 const accepted = (itemId: string, over: Partial<MovePreview> = {}) => ({ itemId, preview: preview(over), error: null })
 const refused = (itemId: string, code: string, message: string) => ({ itemId, preview: null, error: { code, message } })
 const series = (...items: MoveSeriesPreview['items']): MoveSeriesPreview => ({ items })
-/** aperçu accepté avec un avertissement, qui empêche de déplacer l'objet */
+/** preview accepted with a warning, which prevents the item from being moved */
 const PALADIN: Partial<MovePreview> = {
   warnings: [{ kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1, base: null }],
 }
@@ -78,7 +78,7 @@ let previewMove: ReturnType<typeof vi.spyOn>
 let seriesPreview: ReturnType<typeof vi.spyOn>
 let characterSheet: ReturnType<typeof vi.spyOn>
 
-/** fiche d'Azula relue par l'API : ces objets, avec leurs ids du moment, et ces cases cachées */
+/** sheet of Azula read again by the API: these items, with their present ids, and these hidden cells */
 const sheet = (...items: ItemRecord[]) =>
   ({
     character: CHARACTERS[0],
@@ -105,13 +105,13 @@ beforeEach(() => {
   vi.spyOn(api, 'stashes').mockResolvedValue(STASHES)
   vi.spyOn(api, 'stash').mockResolvedValue({ items: [], hiddenCells: [], hiddenItems: [] })
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())
-  // par défaut, chaque objet est accepté, deux colonnes après le précédent, sur la troisième ligne
+  // by default, each item is accepted, two columns after the previous one, on the third row
   seriesPreview = vi
     .spyOn(api, 'previewItemMoveSeries')
     .mockImplementation(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
       series(...items.map((it, i) => accepted(it.itemId, { x: 2 * i, y: 2 }))),
     )
-  // par défaut, la fiche relue garde les ids d'origine
+  // by default, the sheet read again keeps the original ids
   characterSheet = vi.spyOn(api, 'character').mockResolvedValue(sheet(SHAKO, RING, AMULET))
 })
 
@@ -121,14 +121,14 @@ async function open(items: ItemRecord[] = [SHAKO]) {
   return w
 }
 
-/** choisit le propriétaire puis la place, et attend les aperçus */
+/** chooses the owner then the place, and waits for the previews */
 async function choose(w: VueWrapper, owner: string, place?: string) {
   await w.get('select.owner').setValue(owner)
   if (place !== undefined) await w.get('select.place').setValue(place)
   await flushPromises()
 }
 
-/** options d'une liste : valeur, texte, et libellé du groupe qui la contient ('' hors groupe) */
+/** options of a list: value, text, and label of the group that holds it ('' outside a group) */
 const options = (w: VueWrapper, select: string) =>
   [...w.get(select).element.querySelectorAll('option')].map((o) => [
     o.value,
@@ -137,17 +137,17 @@ const options = (w: VueWrapper, select: string) =>
   ])
 
 const moveButton = (w: VueWrapper) => w.get('button.primary')
-/** raisons écrites sous chaque tuile de la série : le refus, ou les avertissements ; [] pour un objet sans raison */
+/** reasons written under each tile of the series: the refusal, or the warnings; [] for an item without a reason */
 const reasons = (w: VueWrapper) =>
   w.findAll('.series .member').map((m) => m.findAll('p.reason, .reason li').map((e) => e.text()))
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
-/** tuiles de l'aperçu de la place (grille) : nom, case et taille, objet arrivant */
+/** tiles of the preview of the place (grid): name, cell and size, arriving item */
 const tiles = (w: VueWrapper) =>
   w
     .findAll('.preview-layout button.tile')
     .map((b) => [b.attributes('title'), b.attributes('style'), b.classes('arriving')])
-/** emplacements occupés de l'aperçu de la place (poupée) : nom de l'objet, place de l'emplacement, objet arrivant */
+/** taken slots of the preview of the place (doll): name of the item, place of the slot, arriving item */
 const slotted = (w: VueWrapper) =>
   w
     .findAll('.preview-layout .slot')
@@ -156,37 +156,37 @@ const slotted = (w: VueWrapper) =>
       const b = s.get('button.tile')
       return [b.attributes('title'), s.attributes('style'), b.classes('arriving')]
     })
-/** trouvé, sinon un échec qui dit ce qui manque dans l'aperçu */
+/** found, otherwise a failure that says what is missing in the preview */
 function found<T>(what: T | undefined, missing: string): T {
-  if (what === undefined) throw new Error(`absent de l'aperçu : ${missing}`)
+  if (what === undefined) throw new Error(`missing in the preview: ${missing}`)
   return what
 }
 const tile = (w: VueWrapper, name: string) =>
   found(
     w.findAll('.preview-layout button.tile').find((b) => b.attributes('title') === name),
-    `tuile ${name}`,
+    `tile ${name}`,
   )
-/** case (x, y) d'une grille de `cols` colonnes de l'aperçu */
+/** cell (x, y) of a grid of `cols` columns of the preview */
 const cell = (w: VueWrapper, x: number, y: number, cols = 10) =>
-  found(w.findAll('.preview-layout .drop-cell')[y * cols + x], `case (${x}, ${y})`)
-/** emplacement n de la poupée de l'aperçu, dans l'ordre de ses emplacements */
-const slot = (w: VueWrapper, n: number) => found(w.findAll('.preview-layout .slot')[n], `emplacement ${n}`)
-/** saisit l'objet de l'aperçu et le dépose sur la case ou l'emplacement */
+  found(w.findAll('.preview-layout .drop-cell')[y * cols + x], `cell (${x}, ${y})`)
+/** slot n of the doll of the preview, in the order of its slots */
+const slot = (w: VueWrapper, n: number) => found(w.findAll('.preview-layout .slot')[n], `slot ${n}`)
+/** holds the item of the preview and drops it on the cell or the slot */
 async function dragTo(w: VueWrapper, name: string, target: DOMWrapper<Element>) {
   await tile(w, name).trigger('dragstart', { dataTransfer: new DataTransfer() })
   await target.trigger('drop')
   await flushPromises()
 }
-/** objets envoyés au dernier aperçu de série */
+/** items sent to the last preview of a series */
 const lastSeries = () => seriesPreview.mock.lastCall![1]
 
-describe('fenêtre de déplacement : destinations', () => {
-  it("nomme l'objet à déplacer, ou le nombre d'objets", async () => {
+describe('move window: destinations', () => {
+  it('names the item to move, or the number of items', async () => {
     expect((await open()).get('h3').text()).toBe('Move Shako')
     expect((await open([SHAKO, RING])).get('h3').text()).toBe('Move 2 items')
   })
 
-  it('propose les personnages actifs, les mules puis les coffres partagés, avec le dossier des archivés', async () => {
+  it('offers the active characters, the mules, then the shared stashes, archived ones with folder', async () => {
     store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
     const mule = (name: string) => ({ ...CHARACTERS[0], id: `/${name}`, name })
     vi.spyOn(api, 'characters').mockResolvedValue([mule('MuleZ'), CHARACTERS[0], mule('MuleA'), CHARACTERS[1]])
@@ -203,7 +203,28 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it('dit pourquoi les propriétaires ne peuvent pas être lus, et ne propose alors aucune destination', async () => {
+  it('opens on the owner it receives, its place left to choose', async () => {
+    const w = mount(ItemMoveDialog, { props: { items: [SHAKO], owner: 'Mules/Bob' } })
+    await flushPromises()
+    expect(w.get<HTMLSelectElement>('select.owner').element.value).toBe('Mules/Bob')
+    expect(w.get<HTMLSelectElement>('select.place').element.value).toBe('')
+    expect(options(w, 'select.place').map(([value]) => value)).toContain('inventory')
+    expect(seriesPreview).not.toHaveBeenCalled()
+  })
+
+  it('previews and draws the place chosen on the owner it opened on', async () => {
+    const crown = rec('Mules/Bob#1', 'Crown')
+    characterSheet.mockResolvedValue({ ...sheet(crown), character: CHARACTERS[1] })
+    const w = mount(ItemMoveDialog, { props: { items: [SHAKO], owner: 'Mules/Bob' } })
+    await flushPromises()
+    await w.get('select.place').setValue('inventory')
+    await flushPromises()
+    expect(characterSheet).toHaveBeenLastCalledWith('Mules', 'Bob')
+    expect(seriesPreview).toHaveBeenLastCalledWith({ owner: 'Mules/Bob', place: 'inventory' }, [{ itemId: SHAKO.id }])
+    expect(w.findAll('.preview-layout .tile').map((b) => b.attributes('title'))).toEqual(['Crown', 'Shako'])
+  })
+
+  it('says why the owners cannot be read, and then offers no destination', async () => {
     vi.spyOn(api, 'stashes').mockRejectedValue(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
     const w = await open()
     const error = w.get('.load-error')
@@ -212,7 +233,7 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(options(w, 'select.owner')).toEqual([['', 'Choose a character or a shared stash…', '']])
   })
 
-  it("n'affiche pas un groupe de propriétaires vide", async () => {
+  it('does not show an empty group of owners', async () => {
     const groups = (w: VueWrapper) => w.findAll('select.owner optgroup').map((g) => g.attributes('label'))
     expect(groups(await open())).toEqual(['Active characters', 'Shared stashes'])
     store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
@@ -221,11 +242,11 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(groups(await open())).toEqual(['Mules'])
   })
 
-  it("n'affiche aucune erreur quand les propriétaires sont lus", async () => {
+  it('shows no error when the owners are read', async () => {
     expect((await open()).find('.load-error').exists()).toBe(false)
   })
 
-  it('propose, pour un personnage, ses grilles, son équipement et celui de son mercenaire', async () => {
+  it('offers, for a character, its grids, its equipment and the one of its mercenary', async () => {
     const w = await open()
     await choose(w, '/Azula')
     expect(w.get('select.place').attributes('disabled')).toBeUndefined()
@@ -239,15 +260,16 @@ describe('fenêtre de déplacement : destinations', () => {
     ])
   })
 
-  it("ne propose ni le cube ni le mercenaire au personnage qui n'en a pas", async () => {
+  it('offers neither the cube nor the mercenary to a character without one', async () => {
     const w = await open()
     await choose(w, 'Mules/Bob')
     expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'equipped'])
   })
 
-  it("ne propose ni l'équipement ni le cube à une mule, mais ses autres places", async () => {
+  it('offers neither the equipment nor the cube of a mule, but its other places', async () => {
     store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
-    vi.spyOn(api, 'characters').mockResolvedValue([...CHARACTERS, { ...CHARACTERS[0], id: '/MuleRunes', name: 'MuleRunes' }])
+    const runes = { ...CHARACTERS[0], id: '/MuleRunes', name: 'MuleRunes' }
+    vi.spyOn(api, 'characters').mockResolvedValue([...CHARACTERS, runes])
     const w = await open()
     await choose(w, '/MuleRunes')
     expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'mercenary'])
@@ -256,7 +278,7 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(options(w, 'select.place').map(([v]) => v)).toEqual(all)
   })
 
-  it('propose, pour un coffre partagé, ses onglets normaux', async () => {
+  it('offers, for a shared stash, its normal tabs', async () => {
     const w = await open()
     await choose(w, '/Shared.d2i')
     expect(options(w, 'select.place')).toEqual([
@@ -267,7 +289,7 @@ describe('fenêtre de déplacement : destinations', () => {
     ])
   })
 
-  it("en français", async () => {
+  it('in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open([SHAKO, RING])
     expect(w.get('h3').text()).toBe('Déplacer 2 objets')
@@ -286,8 +308,8 @@ describe('fenêtre de déplacement : destinations', () => {
   })
 })
 
-describe('fenêtre de déplacement : aperçu de la série', () => {
-  it("demande en un seul appel l'aperçu de la série, dans l'ordre choisi ; aucun texte s'il est accepté", async () => {
+describe('move window: preview of the series', () => {
+  it('asks for the preview of the series in one call, in the chosen order; no text when it is accepted', async () => {
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
 
@@ -301,7 +323,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     expect(moveButton(w).attributes('disabled')).toBeUndefined()
   })
 
-  it("laisse le serveur choisir les emplacements : ni la destination ni les objets n'en nomment", async () => {
+  it('lets the server choose the slots: neither the destination nor the items name one', async () => {
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'mercenary')
     expect(seriesPreview.mock.calls).toEqual([
@@ -314,7 +336,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     ])
   })
 
-  it("grise la tuile de l'objet averti et écrit ses avertissements dessous, en jaune", async () => {
+  it('greys the tile of the item warned about and writes its warnings under it, in yellow', async () => {
     seriesPreview.mockResolvedValue(
       series(
         accepted('/Azula#1', {
@@ -345,7 +367,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     expect(w.get('.series .warnings').classes()).not.toContain('error-text')
   })
 
-  it("écrit sous la tuile de l'objet refusé la raison du backend ; il n'est pas dessiné", async () => {
+  it('writes the reason of the backend under the tile of the refused item, which is not drawn', async () => {
     seriesPreview.mockResolvedValue(
       series(accepted('/Azula#1'), refused('/Azula#2', 'NO_ROOM', 'No room for this item')),
     )
@@ -357,7 +379,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     expect(tiles(w).map(([name]) => name)).toEqual(['Shako'])
   })
 
-  it("rend le déplacement indisponible quand aucun objet n'est déplaçable, refusé ou averti", async () => {
+  it('makes the move unavailable when no item can be moved, refused or warned about', async () => {
     seriesPreview.mockResolvedValue(
       series(accepted('/Azula#1', PALADIN), refused('/Azula#2', 'NO_ROOM', 'No room for this item')),
     )
@@ -368,7 +390,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it("refuse chaque objet quand l'aperçu de la série échoue en entier", async () => {
+  it('refuses each item when the preview of the series fails as a whole', async () => {
     seriesPreview.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
@@ -376,7 +398,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it("efface la place et l'aperçu quand le propriétaire change", async () => {
+  it('clears the place and the preview when the owner changes', async () => {
     seriesPreview.mockResolvedValue(series(refused('/Azula#1', 'NO_ROOM', 'No room for this item')))
     const w = await open()
     await choose(w, '/Azula', 'inventory')
@@ -390,15 +412,15 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
   })
 })
 
-describe('fenêtre de déplacement : disposition de la place choisie', () => {
-  it('montre la grille de la place, ses objets, ses cases cachées, et les objets arrivants à leur case', async () => {
+describe('move window: layout of the chosen place', () => {
+  it('shows the grid of the place, its items, its hidden cells, and the arriving items on their cell', async () => {
     const charm = sized(rec('/Azula#7', 'Grand Charm', { x: 5, y: 1 }), 1, 3)
     const jewel = rec('/Azula#8', 'Jewel', { location: 'stash', x: 1, y: 1 })
     const hidden: OccupiedCells[] = [
       { location: 'inventory', x: 9, y: 3, width: 1, height: 1 },
       { location: 'stash', x: 0, y: 0, width: 1, height: 1 },
     ]
-    // Shako, encore dans l'inventaire d'Azula, n'est dessiné qu'à sa place d'arrivée
+    // Shako, still in the inventory of Azula, is only drawn at its arrival place
     characterSheet.mockResolvedValue({ ...sheet(SHAKO, charm, jewel), hiddenCells: hidden })
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
@@ -412,7 +434,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     ])
   })
 
-  it('dessine les objets cachés de la place avec leur image, sans hachurer leurs cases', async () => {
+  it('draws the hidden items of the place with their image, without hatching their cells', async () => {
     const potion = rec('/Azula#9', 'Super Healing Potion', { x: 9, y: 3 })
     potion.item.code = 'hp5'
     const hidden: OccupiedCells[] = [
@@ -428,13 +450,13 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
       ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
     ])
     expect(w.get('.preview-layout button.tile img').attributes('src')).toMatch(/\/bases\/superhealing\.png$/)
-    // seule reste hachurée la case cachée sans objet caché servi
+    // only the hidden cell without a served hidden item stays hatched
     expect(w.findAll('.preview-layout .hidden-cell').map((c) => c.attributes('style'))).toEqual([
       'grid-column: 9 / span 1; grid-row: 4 / span 1;',
     ])
   })
 
-  it("montre le cube (3 × 4) et le coffre personnel (10 × 10), lu dans le dossier d'un archivé", async () => {
+  it('shows the cube (3 × 4) and the personal stash (10 × 10), in the folder of an archived character', async () => {
     const w = await open()
     await choose(w, '/Azula', 'cube')
     expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(12)
@@ -443,7 +465,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     expect(characterSheet).toHaveBeenCalledWith('Mules', 'Bob')
   })
 
-  it("montre l'onglet choisi d'un coffre partagé (10 × 10), avec ses objets et ses objets cachés", async () => {
+  it('shows the chosen tab of a shared stash (10 × 10), with its items and its hidden items', async () => {
     const own = (id: string, name: string, over: Partial<ItemRecord>) =>
       rec(id, name, { ownerType: 'stash', ownerId: '/Shared.d2i', ...over })
     const key = own('/Shared.d2i#3', 'Key', { location: 'stash-tab-2', x: 7, y: 8 })
@@ -474,7 +496,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     ])
   })
 
-  it("montre la poupée d'équipement du personnage, l'objet arrivant dans son emplacement", async () => {
+  it('shows the equipment doll of the character, the arriving item in its slot', async () => {
     const ring = rec('/Azula#5', 'Ring', { location: 'equipped', x: 6 })
     const mercHelm = rec('/Azula#6', 'Mercenary helm', { location: 'mercenary', x: 1 })
     characterSheet.mockResolvedValue(sheet(SHAKO, ring, mercHelm))
@@ -489,7 +511,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     ])
   })
 
-  it('montre le second jeu d’armes quand un objet arrive dans une main du jeu II', async () => {
+  it('shows the second weapon set when an item arrives in a hand of set II', async () => {
     const axe = rec('/Azula#5', 'Axe', { location: 'equipped', x: 4 })
     characterSheet.mockResolvedValue(sheet(SHAKO, axe))
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 11, y: 0 })))
@@ -498,7 +520,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     expect(slotted(w)).toEqual([['Shako', 'grid-column: 1 / span 2; grid-row: 2 / span 4;', true]])
   })
 
-  it('montre la poupée du mercenaire, sans l’équipement du personnage', async () => {
+  it('shows the doll of the mercenary, without the equipment of the character', async () => {
     const ring = rec('/Azula#5', 'Ring', { location: 'equipped', x: 6 })
     const mercArmor = rec('/Azula#6', 'Mercenary armor', { location: 'mercenary', x: 3 })
     characterSheet.mockResolvedValue(sheet(SHAKO, ring, mercArmor))
@@ -513,7 +535,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     ])
   })
 
-  it('dit pourquoi la place ne peut pas être lue', async () => {
+  it('says why the place cannot be read', async () => {
     characterSheet.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
     const w = await open()
     await choose(w, '/Azula', 'inventory')
@@ -524,8 +546,8 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
   })
 })
 
-describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () => {
-  it("redemande l'aperçu de la série avec la case choisie, et dessine l'objet à sa nouvelle place", async () => {
+describe('move window: arrival place chosen by dragging', () => {
+  it('asks for the preview of the series again with the chosen cell, and draws the item at its new place', async () => {
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
     seriesPreview.mockResolvedValueOnce(
@@ -542,7 +564,7 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     expect(tile(w, 'Ring').attributes('style')).toBe('grid-column: 1 / span 1; grid-row: 1 / span 1;')
   })
 
-  it("garde la case choisie d'un objet quand un autre est déplacé", async () => {
+  it('keeps the chosen cell of an item when another one is moved', async () => {
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
     await dragTo(w, 'Shako', cell(w, 4, 1))
@@ -553,11 +575,11 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     ])
   })
 
-  it("redemande l'aperçu avec l'emplacement choisi sur la poupée", async () => {
+  it('asks for the preview again with the slot chosen on the doll', async () => {
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
     const w = await open()
     await choose(w, '/Azula', 'equipped')
-    // emplacements de la poupée : main droite, puis tête
+    // slots of the doll: right hand, then head
     await dragTo(w, 'Shako', slot(w, 1))
     expect(seriesPreview.mock.lastCall).toEqual([
       { owner: '/Azula', place: 'equipped' },
@@ -565,7 +587,7 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     ])
   })
 
-  it('oublie les places choisies quand la place ou le propriétaire change', async () => {
+  it('forgets the chosen places when the place or the owner changes', async () => {
     const w = await open()
     await choose(w, '/Azula', 'inventory')
     await dragTo(w, 'Shako', cell(w, 4, 1))
@@ -578,26 +600,26 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
   })
 
-  it("ne redemande pas l'aperçu pour un objet arrivant déposé sur sa propre case ou sur son emplacement", async () => {
+  it('does not ask for the preview again for an arriving item dropped on its own cell or slot', async () => {
     const w = await open()
     await choose(w, '/Azula', 'inventory')
-    // l'aperçu par défaut le pose en (0, 2)
+    // the default preview puts it at (0, 2)
     await dragTo(w, 'Shako', cell(w, 0, 2))
     expect(seriesPreview).toHaveBeenCalledOnce()
 
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
     await choose(w, '/Azula', 'equipped')
-    // emplacements de la poupée : main droite (4), puis tête (1)
+    // slots of the doll: right hand (4), then head (1)
     await dragTo(w, 'Shako', slot(w, 0))
     expect(seriesPreview).toHaveBeenCalledTimes(2)
     expect(previewMove).not.toHaveBeenCalled()
   })
 
-  it("ne redemande pas l'aperçu pour un objet déposé sur sa main du second jeu d'armes, mais bien sur l'autre", async () => {
+  it('does not ask again for an item dropped on its hand of the second weapon set, but does on the other', async () => {
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 11, y: 0 })))
     const w = await open()
     await choose(w, '/Azula', 'equipped')
-    // jeu II affiché : main droite (11), tête, cou, torse, main gauche (12)
+    // set II shown: right hand (11), head, neck, torso, left hand (12)
     await dragTo(w, 'Shako', slot(w, 0))
     expect(seriesPreview).toHaveBeenCalledOnce()
 
@@ -605,7 +627,7 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     expect(lastSeries()).toEqual([{ itemId: '/Azula#1', slot: 12 }])
   })
 
-  it("redemande l'aperçu pour un objet arrivant déposé sur une case voisine de la sienne", async () => {
+  it('asks for the preview again for an arriving item dropped on a cell next to its own', async () => {
     const w = await open()
     await choose(w, '/Azula', 'inventory')
     await dragTo(w, 'Shako', cell(w, 1, 2))
@@ -617,7 +639,7 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     ])
   })
 
-  it("ne redemande pas l'aperçu pour un dépôt sans objet saisi", async () => {
+  it('does not ask for the preview again for a drop without a held item', async () => {
     const w = await open()
     await choose(w, '/Azula', 'inventory')
     await cell(w, 1, 0).trigger('drop')
@@ -625,7 +647,7 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     expect(seriesPreview).toHaveBeenCalledOnce()
   })
 
-  it('rend les tuiles transparentes au pointeur pendant le glisser ; un dépôt après sa fin est ignoré', async () => {
+  it('lets the pointer through the tiles while dragging; a drop after its end is ignored', async () => {
     const w = await open()
     await choose(w, '/Azula', 'inventory')
     const layout = () => w.get('.preview-layout')
@@ -645,8 +667,8 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
   })
 })
 
-describe('fenêtre de déplacement : jeu en cours', () => {
-  it("avertit par une fenêtre qu'il faut quitter le jeu, sans proposer de forcer", async () => {
+describe('move window: game running', () => {
+  it('warns in a window that the game must be closed, without offering to force', async () => {
     seriesPreview.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
@@ -660,7 +682,7 @@ describe('fenêtre de déplacement : jeu en cours', () => {
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it('arrête aussi le déplacement lancé quand le jeu a démarré entre-temps', async () => {
+  it('also stops the move started when the game was launched meanwhile', async () => {
     const move = vi.spyOn(api, 'moveItem').mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
     togglePick(SHAKO)
     togglePick(RING)
@@ -675,8 +697,8 @@ describe('fenêtre de déplacement : jeu en cours', () => {
   })
 })
 
-describe('fenêtre de déplacement : déplacement', () => {
-  it("déplace l'objet (empreinte, case de son aperçu), le retire de la sélection, rafraîchit et se ferme", async () => {
+describe('move window: move', () => {
+  it('moves the item (fingerprint, cell of its preview), unpicks it, refreshes and closes', async () => {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     togglePick(SHAKO)
     togglePick(AMULET)
@@ -697,7 +719,7 @@ describe('fenêtre de déplacement : déplacement', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('pose chaque objet à la case de son aperçu, celle choisie en glissant comprise', async () => {
+  it('puts each item on the cell of its preview, the one chosen by dragging included', async () => {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     const w = await open([SHAKO, RING])
     await choose(w, '/Shared.d2i', 'stash-tab-2')
@@ -714,7 +736,7 @@ describe('fenêtre de déplacement : déplacement', () => {
     ])
   })
 
-  it("équipe l'objet à l'emplacement de son aperçu, celui choisi en glissant", async () => {
+  it('equips the item in the slot of its preview, the one chosen by dragging', async () => {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
     const w = await open()
@@ -727,7 +749,7 @@ describe('fenêtre de déplacement : déplacement', () => {
     expect(move).toHaveBeenCalledWith('/Azula#1', 'hash-/Azula#1', { owner: '/Azula', place: 'equipped', slot: 1 })
   })
 
-  it("déplace plusieurs objets un par un, dans l'ordre, et l'annonce", async () => {
+  it('moves several items one by one, in order, and announces it', async () => {
     const order: string[] = []
     vi.spyOn(api, 'moveItem').mockImplementation(async (id) => {
       order.push(id)
@@ -743,7 +765,7 @@ describe('fenêtre de déplacement : déplacement', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it("attend la fin d'un déplacement avant de lancer le suivant", async () => {
+  it('waits for the end of a move before it starts the next one', async () => {
     let finish!: () => void
     const move = vi.spyOn(api, 'moveItem').mockImplementationOnce(
       () => new Promise<MovePreview>((resolve) => (finish = () => resolve(preview()))),
@@ -761,7 +783,7 @@ describe('fenêtre de déplacement : déplacement', () => {
     expect(move).toHaveBeenCalledTimes(2)
   })
 
-  it("s'arrête au premier refus : ceux d'avant restent déplacés, les autres en place ; l'objet est nommé", async () => {
+  it('stops at the first refusal: those before stay moved, the others in place; the item is named', async () => {
     const move = vi
       .spyOn(api, 'moveItem')
       .mockResolvedValueOnce(preview())
@@ -787,7 +809,7 @@ describe('fenêtre de déplacement : déplacement', () => {
     expect(w.emitted('close')).toBeUndefined()
   })
 
-  it("ne rafraîchit rien quand le premier objet est refusé", async () => {
+  it('refreshes nothing when the first item is refused', async () => {
     vi.spyOn(api, 'moveItem').mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
@@ -797,9 +819,9 @@ describe('fenêtre de déplacement : déplacement', () => {
     expect(store.revision).toBe(0)
   })
 
-  it('annonce le déplacement en français', async () => {
+  it('announces the move in French', async () => {
     store.status = { language: 'fr' } as Status
-    // le rafraîchissement après le premier déplacement relit l'état : la langue reste le français
+    // the refresh after the first move reads the status again: the language stays French
     vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr' } as Status)
     vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     const one = await open([SHAKO])
@@ -817,8 +839,8 @@ describe('fenêtre de déplacement : déplacement', () => {
   })
 })
 
-describe('fenêtre de déplacement : déplacement partiel', () => {
-  /** Shako refusé, Ring déplaçable, Amulet averti */
+describe('move window: partial move', () => {
+  /** Shako refused, Ring movable, Amulet warned about */
   const mixed = () =>
     seriesPreview.mockResolvedValue(
       series(
@@ -828,7 +850,7 @@ describe('fenêtre de déplacement : déplacement partiel', () => {
       ),
     )
 
-  it('ne déplace que les objets sans refus ni avertissement ; les autres restent cochés, le toast compte', async () => {
+  it('moves only the items without a refusal nor a warning; the others stay picked, the toast counts', async () => {
     mixed()
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     togglePick(SHAKO)
@@ -849,7 +871,7 @@ describe('fenêtre de déplacement : déplacement partiel', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('avertit des objets qui seront déplacés et de ceux qui ne le seront pas, renvoyant aux tuiles', async () => {
+  it('warns about the items that will move and those that will not, and refers to the tiles', async () => {
     mixed()
     const w = await open([SHAKO, RING, AMULET])
     await choose(w, '/Azula', 'inventory')
@@ -860,11 +882,11 @@ describe('fenêtre de déplacement : déplacement partiel', () => {
     ])
     expect(partial.classes()).not.toContain('error-text')
     expect(reasons(w)).toEqual([['No room for this item'], [], ['Reserved to the Paladin']])
-    // une seule fois chaque raison : sous sa tuile
+    // each reason only once: under its tile
     expect(w.text().match(/No room for this item/g)).toHaveLength(1)
   })
 
-  it("avertit et annonce le déplacement partiel en français", async () => {
+  it('warns about and announces the partial move in French', async () => {
     store.status = { language: 'fr' } as Status
     vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr' } as Status)
     vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
@@ -882,7 +904,7 @@ describe('fenêtre de déplacement : déplacement partiel', () => {
     expect(toasts()).toEqual([['ok', 'Objets déplacés vers Shared stash : 2 sur 3']])
   })
 
-  it("s'arrête au premier refus parmi les objets déplaçables, sans se fermer ; les autres restent cochés", async () => {
+  it('stops at the first refusal among the movable items, without closing; the others stay picked', async () => {
     seriesPreview.mockResolvedValue(
       series(
         accepted('/Azula#1'),
@@ -913,9 +935,9 @@ describe('fenêtre de déplacement : déplacement partiel', () => {
   })
 })
 
-describe('fenêtre de déplacement : série, objet retrouvé après chaque déplacement', () => {
-  /** lance le déplacement vers le coffre personnel de Bob et rend l'espion de moveItem ; seules les relectures de la
-   * série comptent dans l'espion de la fiche (la disposition de la destination a déjà été lue) */
+describe('move window: series, item found again after each move', () => {
+  /** starts the move to the personal stash of Bob and returns the spy of moveItem; only the later readings of the
+   * series count in the spy of the sheet (the layout of the destination has already been read) */
   async function run(items: ItemRecord[], destination: [string, string] = ['Mules/Bob', 'stash']) {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     const w = await open(items)
@@ -926,8 +948,8 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     return { w, move }
   }
 
-  it("relit la fiche source avant l'objet suivant, et prend l'id actuel de l'objet de même empreinte", async () => {
-    // après le départ de Shako, Ring devient le premier objet d'Azula
+  it('reads the source sheet again before the next item, and takes the present id of its fingerprint', async () => {
+    // once Shako is gone, Ring becomes the first item of Azula
     characterSheet.mockResolvedValue(sheet(rec('/Azula#1', 'Ring', { contentHash: 'hash-/Azula#2' })))
     const { move } = await run([SHAKO, RING])
 
@@ -941,9 +963,9 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     expect(characterSheet.mock.invocationCallOrder[0]).toBeGreaterThan(move.mock.invocationCallOrder[0])
   })
 
-  it("retrouve un objet caché choisi parmi les objets cachés de la fiche relue", async () => {
+  it('finds a picked hidden item among the hidden items of the sheet read again', async () => {
     const potion = (id: string) => rec(id, 'Super Healing Potion', { contentHash: 'hash-potion' })
-    // après le départ de Shako, la potion devient le premier objet d'Azula
+    // once Shako is gone, the potion becomes the first item of Azula
     characterSheet.mockResolvedValue({ ...sheet(), hiddenItems: [potion('/Azula#1')] })
     const { move } = await run([SHAKO, potion('/Azula#2')])
 
@@ -953,7 +975,7 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     ])
   })
 
-  it("relit la fiche d'un personnage archivé dans son dossier", async () => {
+  it('reads the sheet of an archived character again in its folder', async () => {
     const own = (id: string, name: string, hash: string) =>
       rec(id, name, { ownerId: 'Mules/Bob', ownerName: 'Bob', folder: 'Mules', contentHash: hash })
     characterSheet.mockResolvedValue(sheet(own('Mules/Bob#1', 'Ring', 'r')))
@@ -968,7 +990,7 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     ])
   })
 
-  it("relit les objets d'un coffre partagé source, objets cachés compris", async () => {
+  it('reads the items of a source shared stash again, hidden items included', async () => {
     const own = (id: string, name: string, hash: string) =>
       rec(id, name, { ownerType: 'stash', ownerId: '/Shared.d2i', ownerName: 'Shared stash', contentHash: hash })
     const stash = vi.spyOn(api, 'stash').mockResolvedValue({
@@ -990,10 +1012,10 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     ])
   })
 
-  it("prend, parmi des objets identiques, le premier qui n'a pas encore été déplacé", async () => {
+  it('takes, among identical items, the first one not moved yet', async () => {
     const gem = (id: string, over: Partial<ItemRecord> = {}) =>
       rec(id, 'Perfect Ruby', { contentHash: 'hash-gem', ...over })
-    // le premier rubis va dans le coffre personnel d'Azula, à la case (0, 0) : il reste dans la fiche relue
+    // the first ruby goes to the personal stash of Azula, on the cell (0, 0): it stays in the sheet read again
     characterSheet.mockResolvedValue(sheet(gem('/Azula#1', { location: 'stash', x: 0, y: 0 }), gem('/Azula#2')))
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview({ location: 'stash', x: 0, y: 0 }))
     const w = await open([gem('/Azula#1', { x: 3 }), gem('/Azula#2', { x: 4 })])
@@ -1004,7 +1026,7 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     expect(move.mock.calls.map(([id]) => id)).toEqual(['/Azula#1', '/Azula#2'])
   })
 
-  it("s'arrête, en nommant l'objet, quand l'objet suivant n'est plus chez son propriétaire", async () => {
+  it('stops, naming the item, when the next item is no longer at its owner', async () => {
     characterSheet.mockResolvedValue(sheet())
     togglePick(SHAKO)
     togglePick(RING)
@@ -1018,14 +1040,14 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     expect(w.emitted('close')).toBeUndefined()
   })
 
-  it("s'arrête aussi quand la fiche de la source ne peut pas être relue", async () => {
+  it('also stops when the source sheet cannot be read again', async () => {
     characterSheet.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
     const { w, move } = await run([SHAKO, RING])
     expect(move).toHaveBeenCalledOnce()
     expect(w.get('.stopped').text()).toBe('Move stopped. Ring: Backend unreachable')
   })
 
-  it('affiche le refus d’un fichier illisible comme les autres', async () => {
+  it('shows the refusal of an unreadable file like the others', async () => {
     vi.spyOn(api, 'moveItem').mockRejectedValue(new ApiError(409, 'SAVE_UNREADABLE', 'The save cannot be read'))
     const w = await open([SHAKO])
     await choose(w, 'Mules/Bob', 'inventory')
@@ -1035,8 +1057,8 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
   })
 })
 
-describe('fenêtre de déplacement : objets de la série', () => {
-  /** fenêtre attachée au document : la case d'une tuile cliquée n'émet `change` que dans le document */
+describe('move window: items of the series', () => {
+  /** window attached to the document: the checkbox of a clicked tile only emits `change` in the document */
   let attached: VueWrapper | null = null
   afterEach(() => {
     attached?.unmount()
@@ -1047,12 +1069,12 @@ describe('fenêtre de déplacement : objets de la série', () => {
     await flushPromises()
     return attached
   }
-  /** clic sur la tuile de rang n */
+  /** click on the tile of rank n */
   async function click(w: VueWrapper, n: number) {
     await w.findAll('.series .member label')[n].trigger('click')
     await flushPromises()
   }
-  /** tuiles des objets de la série : nom, propriétaire, contenant, inclus */
+  /** tiles of the items of the series: name, owner, container, included */
   const members = (w: VueWrapper) =>
     w
       .findAll('.series .member')
@@ -1063,7 +1085,7 @@ describe('fenêtre de déplacement : objets de la série', () => {
         (m.get('input[type="checkbox"]').element as HTMLInputElement).checked,
       ])
 
-  it('montre une tuile par objet, avant la destination : image, nom, propriétaire, contenant, incluse', async () => {
+  it('shows a tile per item, before the destination: image, name, owner, container, included', async () => {
     const BOB_RING = rec('Mules/Bob#7', 'Ring', {
       ownerName: 'Bob',
       folder: 'Mules',
@@ -1080,7 +1102,7 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(w.findAll('.series .member .type-icon')).toHaveLength(2)
   })
 
-  it("exclut un objet d'un clic sur sa tuile, l'aperçu redemandé sans lui ; un second clic le réinclut", async () => {
+  it('excludes an item by a click on its tile, previewed again without it; a second click includes it', async () => {
     const w = await openAttached([SHAKO, RING, AMULET])
     await choose(w, '/Azula', 'inventory')
     await click(w, 1)
@@ -1098,9 +1120,9 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(w.findAll('.series .member').map((m) => m.classes('excluded'))).toEqual([false, false, false])
   })
 
-  it("grise la tuile d'un objet refusé, sa raison dessous ; exclure l'autre la rend active", async () => {
+  it('greys the tile of a refused item, its reason under it; excluding the other one makes it active', async () => {
     const RING_2 = rec('/Azula#4', 'Ring')
-    // une seule place d'anneau libre : le premier anneau de la série la prend, le suivant est refusé
+    // a single free ring slot: the first ring of the series takes it, the next one is refused
     seriesPreview.mockImplementation(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
       series(
         ...items.map((it, i) =>
@@ -1124,8 +1146,8 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(moveButton(w).attributes('disabled')).toBeUndefined()
   })
 
-  it("ne compte que les objets inclus dans l'avertissement du déplacement partiel", async () => {
-    // Shako refusé, Amulet averti, Ring accepté, quels que soient les objets envoyés
+  it('counts only the included items in the warning of the partial move', async () => {
+    // Shako refused, Amulet warned about, Ring accepted, whatever the items sent
     seriesPreview.mockImplementation(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
       series(
         ...items.map((it) =>
@@ -1143,7 +1165,7 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(w.find('.partial').exists()).toBe(false)
   })
 
-  it("ne déplace pas l'objet exclu, qui reste coché ; le toast ne compte que les inclus", async () => {
+  it('does not move the excluded item, which stays picked; the toast counts only the included ones', async () => {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     togglePick(SHAKO)
     togglePick(RING)
@@ -1158,7 +1180,7 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(toasts()).toEqual([['ok', '2 items moved to Azula']])
   })
 
-  it("nomme l'objet déplacé quand il est le seul inclus", async () => {
+  it('names the item moved when it is the only one included', async () => {
     vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     const w = await openAttached([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
@@ -1168,7 +1190,7 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(toasts()).toEqual([['ok', 'Ring moved to Azula']])
   })
 
-  it("oublie la case choisie d'un objet exclu ; les autres gardent la leur", async () => {
+  it('forgets the chosen cell of an excluded item; the others keep theirs', async () => {
     characterSheet.mockResolvedValue(sheet())
     const w = await openAttached([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
@@ -1180,7 +1202,7 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(lastSeries()).toEqual([{ itemId: '/Azula#1', cell: { x: 4, y: 1 } }, { itemId: '/Azula#2' }])
   })
 
-  it("sans objet inclus, ne demande pas d'aperçu (le serveur refuse une série vide) : rien n'arrive", async () => {
+  it('without an included item, asks for no preview (the server refuses an empty series)', async () => {
     characterSheet.mockResolvedValue(sheet())
     const w = await openAttached([SHAKO, RING])
     await click(w, 0)
@@ -1191,11 +1213,11 @@ describe('fenêtre de déplacement : objets de la série', () => {
     expect(tiles(w)).toEqual([])
     expect(reasons(w)).toEqual([[], []])
     expect(moveButton(w).attributes('disabled')).toBeDefined()
-    // la place reste dessinée, vide de flèches d'arrivée
+    // the place stays drawn, empty of arriving items
     expect(w.find('.preview-layout').exists()).toBe(true)
   })
 
-  it("dessine l'objet exclu déjà à la place choisie là où il est, sans le contour d'arrivée", async () => {
+  it('draws the excluded item already in the chosen place where it is, without the arrival outline', async () => {
     characterSheet.mockResolvedValue(sheet(SHAKO, { ...RING, x: 9, y: 3 }, AMULET))
     const w = await openAttached([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
@@ -1208,8 +1230,8 @@ describe('fenêtre de déplacement : objets de la série', () => {
   })
 })
 
-describe('fenêtre de déplacement : fermeture', () => {
-  it('se ferme sans rien déplacer par « Cancel », bouton encadré', async () => {
+describe('move window: closing', () => {
+  it('closes without moving anything by "Cancel", a framed button', async () => {
     const move = vi.spyOn(api, 'moveItem')
     const w = await open()
     const cancel = w.get('.actions button:not(.primary)')
@@ -1220,7 +1242,7 @@ describe('fenêtre de déplacement : fermeture', () => {
     expect(move).not.toHaveBeenCalled()
   })
 
-  it('se ferme par un clic sur le fond, mais pas par un clic dans la fenêtre', async () => {
+  it('closes by a click on the veil, but not by a click in the window', async () => {
     const w = await open()
     await w.get('[role="dialog"]').trigger('mousedown')
     expect(w.emitted('close')).toBeUndefined()
@@ -1228,23 +1250,23 @@ describe('fenêtre de déplacement : fermeture', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('se ferme par la touche Échap', async () => {
+  it('closes with the Escape key', async () => {
     const w = await open()
     await w.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
     expect(w.emitted('close')).toHaveLength(1)
   })
 })
 
-describe('fenêtre de déplacement : infobulles des boutons', () => {
+describe('move window: tooltips of the buttons', () => {
   const cancelButton = (w: VueWrapper) => w.get('.actions button:not(.primary)')
 
-  it('« Cancel » dit qu’il ferme sans déplacer, en anglais puis en français', async () => {
+  it('"Cancel" says that it closes without moving, in English then in French', async () => {
     expect(cancelButton(await open()).attributes('title')).toBe('Close this window without moving the items')
     store.status = { language: 'fr' } as Status
     expect(cancelButton(await open()).attributes('title')).toBe('Ferme cette fenêtre sans déplacer les objets')
   })
 
-  it('« Move » dit pourquoi il est grisé tant qu’aucun objet inclus n’a sa place, puis ce qu’il fait', async () => {
+  it('"Move" says why it is disabled while no included item has its place, then what it does', async () => {
     seriesPreview.mockResolvedValueOnce(series(refused('/Azula#1', 'NO_ROOM', 'No room')))
     const w = await open()
     expect(moveButton(w).attributes('title')).toBe('Choose a destination where at least one included item fits')
@@ -1256,7 +1278,7 @@ describe('fenêtre de déplacement : infobulles des boutons', () => {
     expect(moveButton(w).attributes('title')).toBe('Move the included items to the chosen destination')
   })
 
-  it('« Move » le dit en français', async () => {
+  it('"Move" says it in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
     expect(moveButton(w).attributes('title')).toBe('Choisissez une destination où au moins un objet inclus a sa place')
@@ -1264,7 +1286,7 @@ describe('fenêtre de déplacement : infobulles des boutons', () => {
     expect(moveButton(w).attributes('title')).toBe('Déplace les objets inclus vers la destination choisie')
   })
 
-  it('« Move » grisé dit que le déplacement est en cours', async () => {
+  it('"Move" disabled says that the move is in progress', async () => {
     let finish!: () => void
     vi.spyOn(api, 'moveItem').mockImplementationOnce(
       () => new Promise<MovePreview>((resolve) => (finish = () => resolve(preview()))),
@@ -1281,7 +1303,7 @@ describe('fenêtre de déplacement : infobulles des boutons', () => {
     await flushPromises()
   })
 
-  it('« Move » grisé dit que le déplacement s’est arrêté, raison au-dessus', async () => {
+  it('"Move" disabled says that the move stopped, reason above', async () => {
     vi.spyOn(api, 'moveItem').mockRejectedValueOnce(new ApiError(409, 'ITEM_CHANGED', 'The item changed'))
     const w = await open()
     await choose(w, '/Azula', 'inventory')
@@ -1295,7 +1317,7 @@ describe('fenêtre de déplacement : infobulles des boutons', () => {
   })
 })
 
-describe('fenêtre de déplacement : ordre de la série', () => {
+describe('move window: order of the series', () => {
   const ARMOR = sized(rec('/Azula#4', 'Armor'), 2, 3)
   const POLEARM = sized(rec('/Azula#5', 'Polearm'), 2, 4)
   const BOOTS = sized(rec('/Azula#6', 'Boots'), 2, 2)
@@ -1303,7 +1325,7 @@ describe('fenêtre de déplacement : ordre de la série', () => {
   const UNKNOWN = sized(rec('/Azula#8', 'Unknown'), null, null)
   const FLAT = sized(rec('/Azula#9', 'Flat'), 2, 0)
 
-  it("demande l'aperçu des plus grands d'abord, rend à chaque tuile sa place ; l'affichage ne change pas", async () => {
+  it('asks for the preview of the largest first, gives each tile its place; the display does not change', async () => {
     const w = await open([ARMOR, POLEARM])
     await choose(w, '/Azula', 'inventory')
 
@@ -1316,7 +1338,7 @@ describe('fenêtre de déplacement : ordre de la série', () => {
     ])
   })
 
-  it("range par hauteur, puis surface, puis dans l'ordre de la série ; les objets sans taille en dernier", async () => {
+  it('sorts by height, then area, then the order of the series; the items without a size last', async () => {
     const w = await open([UNKNOWN, RING, WAND, FLAT, BOOTS, AMULET, ARMOR])
     await choose(w, '/Shared.d2i', 'stash-tab-1')
     expect(lastSeries().map((it: MoveSeriesItem) => it.itemId)).toEqual([
@@ -1330,7 +1352,7 @@ describe('fenêtre de déplacement : ordre de la série', () => {
     ])
   })
 
-  it("met d'abord les objets dont la place est choisie, dans l'ordre de la série", async () => {
+  it('puts first the items whose place is chosen, in the order of the series', async () => {
     const w = await open([POLEARM, RING, AMULET])
     await choose(w, '/Shared.d2i', 'stash-tab-1')
     await dragTo(w, 'Amulet', cell(w, 9, 9))
@@ -1342,7 +1364,7 @@ describe('fenêtre de déplacement : ordre de la série', () => {
     ])
   })
 
-  it("déplace les objets dans l'ordre de l'aperçu, chacun à sa case", async () => {
+  it('moves the items in the order of the preview, each to its cell', async () => {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     characterSheet.mockResolvedValue(sheet(RING, ARMOR, POLEARM))
     const w = await open([RING, ARMOR, POLEARM])
@@ -1359,10 +1381,10 @@ describe('fenêtre de déplacement : ordre de la série', () => {
   })
 })
 
-describe('fenêtre de déplacement : réorganisation de la destination', () => {
+describe('move window: rearrangement of the destination', () => {
   const CHARM = sized(rec('/Azula#7', 'Grand Charm', { x: 5, y: 1 }), 1, 3)
   const JEWEL = rec('/Azula#8', 'Jewel', { x: 9, y: 3 })
-  /** aperçu qui pose chaque objet à la case ou à l'emplacement demandé, sinon deux colonnes après le précédent */
+  /** preview that puts each item on the cell or slot asked for, otherwise two columns after the previous one */
   const echo = async (_d: MoveDestination, items: MoveSeriesItem[]) =>
     series(
       ...items.map((it, i) =>
@@ -1379,7 +1401,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
   const note = (w: VueWrapper) => w.find('.rearrange-note')
   const errors = (w: VueWrapper) => w.findAll('.rearrange-error').map((e) => e.text())
 
-  it("déplace dans l'aperçu un objet déjà à la place : demandé d'abord avec sa case, dessiné ailleurs", async () => {
+  it('moves in the preview an item already in the place: asked first with its cell, drawn elsewhere', async () => {
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
     await dragTo(w, 'Grand Charm', cell(w, 0, 0))
@@ -1391,17 +1413,17 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
       ['Jewel', 'grid-column: 10 / span 1; grid-row: 4 / span 1;', false],
       ['Shako', 'grid-column: 3 / span 2; grid-row: 3 / span 2;', true],
     ])
-    // pas une tuile de la série
+    // not a tile of the series
     expect(w.findAll('.series .member')).toHaveLength(1)
 
-    // encore déplaçable ; sur sa nouvelle case, rien n'est redemandé
+    // can still be moved; on its new cell, nothing is asked again
     await dragTo(w, 'Grand Charm', cell(w, 0, 0))
     expect(seriesPreview).toHaveBeenCalledTimes(2)
     await dragTo(w, 'Grand Charm', cell(w, 3, 0))
     expect(lastSeries()).toEqual([{ itemId: '/Azula#7', cell: { x: 3, y: 0 } }, { itemId: '/Azula#1' }])
   })
 
-  it("demande les réorganisations dans l'ordre des dépôts, un objet redéposé passant en dernier", async () => {
+  it('asks for the rearrangements in the order of the drops, an item dropped again going last', async () => {
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
     await dragTo(w, 'Grand Charm', cell(w, 0, 0))
@@ -1419,7 +1441,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     ])
   })
 
-  it('annule la réorganisation d’un objet redéposé à sa place d’origine', async () => {
+  it('cancels the rearrangement of an item dropped back on its original place', async () => {
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
     await dragTo(w, 'Grand Charm', cell(w, 0, 0))
@@ -1428,19 +1450,19 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     expect(tile(w, 'Grand Charm').attributes('style')).toBe('grid-column: 6 / span 1; grid-row: 2 / span 3;')
   })
 
-  it("déplace sur la poupée un objet déjà équipé, vers l'emplacement choisi", async () => {
+  it('moves on the doll an item already equipped, to the chosen slot', async () => {
     const ring = rec('/Azula#5', 'Ring', { location: 'equipped', x: 6 })
     characterSheet.mockResolvedValue(sheet(SHAKO, ring))
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'equipped')
-    // emplacements de la poupée : main droite, tête, cou, torse, main gauche, gants, anneau droit, ceinture, anneau
-    // gauche
+    // slots of the doll: right hand, head, neck, torso, left hand, gloves, right ring, belt, left
+    // ring
     await dragTo(w, 'Ring', slot(w, 8))
     expect(lastSeries()).toEqual([{ itemId: '/Azula#5', slot: 7 }, { itemId: '/Azula#1' }])
     expect(slotted(w)).toContainEqual(['Ring', 'grid-column: 6 / span 1; grid-row: 6 / span 1;', false])
   })
 
-  it('annule à la fois une réorganisation refusée, la dit au-dessus de l’aperçu, et redemande sans elle', async () => {
+  it('cancels a refused rearrangement, says it above the preview, and asks again without it', async () => {
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
     seriesPreview.mockImplementationOnce(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
@@ -1455,12 +1477,12 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     expect(tile(w, 'Grand Charm').attributes('style')).toBe('grid-column: 6 / span 1; grid-row: 2 / span 3;')
     expect(note(w).exists()).toBe(false)
 
-    // le dépôt suivant efface le message
+    // the next drop clears the message
     await dragTo(w, 'Jewel', cell(w, 9, 0))
     expect(errors(w)).toEqual([])
   })
 
-  it('annule aussi une réorganisation avertie, ses avertissements nommés', async () => {
+  it('also cancels a rearrangement warned about, its warnings named', async () => {
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
     seriesPreview.mockImplementationOnce(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
@@ -1471,7 +1493,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     expect(errors(w)).toEqual(['Grand Charm: Reserved to the Paladin'])
   })
 
-  it('montre une note discrète tant qu’une réorganisation existe', async () => {
+  it('shows a discreet note as long as a rearrangement exists', async () => {
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
     expect(note(w).exists()).toBe(false)
@@ -1483,7 +1505,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     expect(note(w).exists()).toBe(false)
   })
 
-  it('écrit la note en français', async () => {
+  it('writes the note in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
@@ -1493,7 +1515,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     )
   })
 
-  it('oublie les réorganisations et leurs messages quand la place change ; exclure une tuile les garde', async () => {
+  it('forgets the rearrangements and their messages when the place changes; excluding a tile keeps them', async () => {
     const w = await openAttachedDialog([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
     await dragTo(w, 'Grand Charm', cell(w, 0, 0))
@@ -1514,7 +1536,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     w.unmount()
   })
 
-  it("retire la réorganisation d'un objet exclu de la série qu'on réinclut : il arrive avec la série", async () => {
+  it('removes the rearrangement of an excluded item included again: it arrives with the series', async () => {
     characterSheet.mockResolvedValue(sheet(SHAKO, { ...RING, x: 9, y: 3 }))
     const w = await openAttachedDialog([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
@@ -1530,7 +1552,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     w.unmount()
   })
 
-  it("exécute les réorganisations d'abord, puis la série ; le toast ne compte que les objets arrivants", async () => {
+  it('runs the rearrangements first, then the series; the toast counts only the arriving items', async () => {
     const move = vi.spyOn(api, 'moveItem').mockImplementation(async (_id, _h, d) => preview(d.cell))
     characterSheet.mockResolvedValue(sheet(SHAKO, AMULET, { ...CHARM, location: 'stash' }))
     const w = await open([SHAKO, AMULET])
@@ -1547,7 +1569,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     expect(toasts()).toEqual([['ok', '2 items moved to Azula']])
   })
 
-  it("nomme le seul objet arrivant ; un objet réorganisé exclu de la série reste coché", async () => {
+  it('names the only arriving item; a rearranged item excluded from the series stays picked', async () => {
     vi.spyOn(api, 'moveItem').mockImplementation(async (_id, _h, d) => preview(d.cell))
     characterSheet.mockResolvedValue(sheet(SHAKO, { ...RING, location: 'stash', x: 9, y: 3 }))
     togglePick(SHAKO)
@@ -1564,7 +1586,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
     w.unmount()
   })
 
-  it("s'arrête au refus d'une réorganisation, en nommant l'objet, sans déplacer la série", async () => {
+  it('stops at the refusal of a rearrangement, naming the item, without moving the series', async () => {
     const move = vi.spyOn(api, 'moveItem').mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
@@ -1576,7 +1598,7 @@ describe('fenêtre de déplacement : réorganisation de la destination', () => {
   })
 })
 
-/** fenêtre attachée au document, où la case d'une tuile cliquée émet `change` ; à démonter par le test */
+/** window attached to the document, where the checkbox of a clicked tile emits `change`; the test unmounts it */
 async function openAttachedDialog(items: ItemRecord[]) {
   const w = mount(ItemMoveDialog, { props: { items }, attachTo: document.body })
   await flushPromises()

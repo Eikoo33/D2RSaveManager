@@ -18,7 +18,7 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('free room of a mule', () => {
+describe('free room of a character', () => {
   it('counts the free cells of the inventory and of the personal stash', () => {
     const first = panel().findAll('.line')[0]
     expect(first.get('strong').text()).toBe('4 free cells out of 140')
@@ -71,6 +71,14 @@ describe('free room of a mule', () => {
     expect(help()).toBe('How many more items of each size still fit. Hover a size to see where.')
     store.status = { language: 'fr' } as Status
     expect(help()).toBe("Nombre d'objets de chaque taille qui tiennent encore. Survolez une taille pour voir où.")
+  })
+
+  it('has a frame and its help on the sheet; plain in the Transfer tab, which can leave the help out', () => {
+    expect(panel().get('.free-space').classes()).not.toContain('plain')
+    const w = mount(FreeSpacePanel, { props: { items: ITEMS, plain: true, help: false } })
+    expect(w.get('.free-space').classes()).toContain('plain')
+    expect(w.findAll('.line')).toHaveLength(2)
+    expect(w.find('.fits-help').exists()).toBe(false)
   })
 
   it('sends the spots of a size on hover or focus, and removes them when leaving it', async () => {
