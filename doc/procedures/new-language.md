@@ -433,13 +433,13 @@ Then:
    - the list mirrors the English one: a word, an alternative (`ber|jah`), a quoted phrase taken from a real property text, several words, two attributes, an exclusion (`-normal rune`);
    - check that each one finds items on the reference saves.
 2. **Tests first** (`frontend/src/i18n.test.ts`):
-   - `liste des langues` / `donne pour chaque langue son nom dans sa propre langue et sa locale`: add `['de', 'Deutsch', 'de-DE']`;
-   - `propose des exemples de recherche dans chaque langue des objets` and `le premier exemple cherche l'unique Harlequin Crest`: the German examples;
+   - `list of the languages` / `gives each language its name in its own language and its locale`: add `['de', 'Deutsch', 'de-DE']`;
+   - `offers search examples in each language of the items` and `searches the unique Harlequin Crest in the first example…`: the German examples;
    - `formats`: the thousands separator and the date of the new locale (`settings('de')`);
    - these tests loop over `LANGUAGES`. They cover the new file at once, with nothing to change:
-     - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`);
-     - the test of the plurals written in full (`écrit chaque pluriel en entier…`);
-     - the test of the `One` texts without digit (`écrit le vrai nombre au singulier…`);
+     - the parity test (`translates every English key into each language…`);
+     - the test of the plurals written in full (`writes each plural in full…`);
+     - the test of the `One` texts without digit (`writes the real number in the singular…`);
      - the examples / units test;
    - `frontend/src/components/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
 3. **Code**, in `frontend/src/i18n.ts`: `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }`.

@@ -151,7 +151,7 @@ The interface is a web application, served on the user's machine by the backend,
     | **Quests and Waypoints** | quests and waypoints per difficulty | [`RG-QUE-01`](#rg-que-01) |
     | **Items** | the "Archive to…" / "Move to…" bar, the filter and the list below | below |
 
-  - **Layout of the Overview tab**: it reproduces the game layout, in three columns as in the Transfer tab:
+  - **Layout of the Overview tab**: it reproduces the game layout, in three columns:
     1. the dolls, the mercenary's under the character's;
     2. the inventory and the cube;
     3. the personal stash.
@@ -324,7 +324,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     The new card opens at its own place, not at the place of the card it replaces.
 
-  - **Limit**: 10 cards at the same time. The next one closes the oldest card, even pinned. The limit is changed in the settings file only ([Number of floating cards](../technical/configuration.md#number-of-floating-cards)). The same limit applies to the cards of the Collection tab ([EF-COL-07](#ef-col-07)). They are counted apart.
+  - **Limit**: 10 cards at the same time. The next one closes the oldest card, even pinned. The limit is changed in the settings file only ([Number of floating cards](../technical/configuration.md#number-of-floating-cards)). The same limit applies to the cards of the Collection tab ([EF-COL-07](#ef-col-07)) and of the Transfer tab ([EF-DEP-04](#ef-dep-04)). Each tab counts its own cards.
   - **Close**:
 
     | Action | Cards closed |
@@ -528,6 +528,14 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-mule-01"></a>**RG-MULE-01** The computation takes into account the real size and position of each item.
   - Hidden items ([RG-OBJ-01](#rg-obj-01)), not listed, still occupy their cells.
   - Each size is counted on its own, by packing from the top-left corner.
+  - The computation serves these places:
+
+    | Place | What it gives |
+    |---|---|
+    | the sheet of a mule ([EF-MULE-02](#ef-mule-02)) | the free cells and the room left per size |
+    | the room search ([EF-MULE-04](#ef-mule-04)) | the room left for one size |
+    | the Transfer tab, for a character that is a mule or not ([EF-DEP-04](#ef-dep-04)) | the free cells and the room left per size |
+    | the Transfer tab, for each tab of a shared stash | the free cells only |
 
 ### 4.4 Shared stashes
 
@@ -1209,17 +1217,20 @@ Moving items between saves, and inside one save.
     The read-only sheet of a backup marks no picked item.
   - **Kept**: the picks are kept from one sheet to another, in the order they were made.
   - **Emptied**: when a sheet is read again and a picked item of that owner is no longer there, the whole selection is emptied. A compact item, or a copy of a duplicated item, is named by its order number in its file, and a write may change that number ([RG-DEP-19](#rg-dep-19)).
-  - **Pick bar**, while at least one item is picked:
+  - **Pick bar**:
     - the count ("N items selected" / "N objets sélectionnés");
     - "Unselect all" ("Tout décocher");
     - "Move to…" ("Déplacer vers…");
+    - "Move to {owner}" ("Déplacer vers {owner}"), in the Transfer tab only. It opens the "Move to…" window with this owner already chosen. The place is still to choose;
     - "Add to a list…" ("Ajouter à une liste…", [EF-FAV-06](#ef-fav-06)).
 
-    Where it is shown:
+    "Move to {owner}" shows when exactly one of the two owners shown holds no picked item. It names this owner.
 
-    - on the character sheet: under its tabs, whatever the tab;
-    - on the stash sheet: under its tab and filter bar;
-    - in the Transfer tab: above the buffer.
+    | Screen | Place of the bar | When nothing is picked |
+    |---|---|---|
+    | character sheet | under its tabs, whatever the tab | no bar |
+    | stash sheet | under its tab and filter bar | no bar |
+    | Transfer tab, Move sub-tab | on the strip of the sub-tabs, after the help line | the bar stays, its buttons are disabled |
 
 - <a id="ef-dep-03"></a>**EF-DEP-03** "Move to…" window, for the picked items.
   - **Owner**: a single list in three groups: active characters (not mules), mules, shared stashes. Archived owners are shown as "Bob (Mules)".
@@ -1258,16 +1269,33 @@ Moving items between saves, and inside one save.
   - **Tooltips**: every button of the window, of the pick bar and of the buffer panel has a tooltip saying what it does. That of "Move" says why it is unavailable.
 
 - <a id="ef-dep-04"></a>**EF-DEP-04** Transfer tab ("Transfer" / "Transfert", after Items), sub-tab **Move** ("Move" / "Déplacer", [EF-FAV-01](#ef-fav-01)).
-  - **Content, top to bottom**:
-    1. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
-    2. the pick bar;
-    3. the buffer panel;
-    4. the Favourites panel ([EF-FAV-04](#ef-fav-04));
-    5. two owner panels side by side, separated by a vertical rule, each empty at opening.
-  - **Owner panel**: three lists on one row choose its owner: active characters, mules, shared stashes. An empty list is not shown. The panel then shows the layout of the owner:
-    - for a character: the equipment with the mercenary below it, the inventory with the cube below it, the personal stash ([RG-DEP-04](#rg-dep-04));
-    - for a shared stash: one 10 × 10 grid per normal tab, empty ones included.
-  - **Dragging**: an item is dragged onto a cell (the hovered cell is its top left cell) or a slot of either panel, from a panel or from the buffer.
+  - **Strip**, at the top. It holds:
+    1. the two sub-tabs;
+    2. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
+    3. the pick bar ([EF-DEP-02](#ef-dep-02)).
+  - **Windows**: they fill the height of the screen. Each one scrolls its own content, and the sub-tab never scrolls as a whole.
+
+    | Place | Window |
+    |---|---|
+    | left | an owner |
+    | middle | the buffer ([EF-DEP-05](#ef-dep-05)) |
+    | right | an owner |
+    | bottom, over the whole width | the Favourites panel ([EF-FAV-04](#ef-fav-04)) |
+
+  - **Choice of an owner**: each owner window starts with a list of the active characters, a list of the mules, and one button per shared stash. An empty list is not shown.
+  - **Title of an owner**: it names the owner shown.
+    - A character has its portrait, its name, its class, its level, and a "Mule" badge when it is one. An archived character is followed by its folder.
+    - A shared stash has its name.
+  - **Owners remembered**: the owner of each side comes back at the next opening of the application. Each game mode has its own two owners. A side is empty when its owner no longer exists, or when none was ever chosen.
+  - **Free room of a character**: above its grids, the free cells and the room left per item size ([RG-MULE-01](#rg-mule-01)). Hovering a size shows its spots ([EF-MULE-03](#ef-mule-03)).
+  - **Grids of a character** ([RG-DEP-04](#rg-dep-04)), in two columns:
+    1. the equipment, with the mercenary below it;
+    2. the inventory, the personal stash below it, then the cube.
+  - **Grids of a shared stash**: a bar of tabs, one per normal tab, empty ones included. One 10 × 10 grid is shown at a time.
+    - Each tab gives its number of free cells.
+    - A click opens a tab. An item dragged over a tab opens it too.
+  - **Size of the cells**: it follows the width of the owner window, between 24 and 34 pixels. The equipment and the inventory stand side by side when the width allows it.
+  - **Dragging**: an item is dragged onto a cell (the hovered cell is its top left cell) or a slot of either owner, from an owner or from the buffer.
     - While dragging, the cells it would take are outlined in white.
     - They are outlined in red when it would not fit:
       - in a grid: outside the grid, over another item or over the cells of a hidden item;
@@ -1279,17 +1307,41 @@ Moving items between saves, and inside one save.
     |---|---|
     | accepted without warning | the item moves ("{name} moved to {owner}") |
     | with warnings | it does not move; "{name} not moved:" / "Objet non déplacé : {name}" lists them |
-    | refusal | the server message, naming the item |
+    | refusal | it does not move; the server message, naming the item |
+
+  - **Message of a refused drop**: it stays until its ✕ is clicked, until the next drop, or until its side shows another owner.
+
+    | What refused | Place of the message |
+    |---|---|
+    | an owner | at the top of its window. "refused here" / "refusé ici" stands next to the title of the grid, of the doll or of the tab |
+    | the buffer | above the windows |
 
   - **Same place**: a drop exactly on the item's own place (same owner, place and cell, or slot of the same weapon set) does nothing.
-  - **After a move**: the panels are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
-  - **Card column**, on the right: the card of the last hovered item (a tile of a layout, of the buffer or of the Favourites panel). Until an item is hovered, it shows "Hover an item to see its card" / "Survolez un objet pour voir sa fiche".
-    - **Band**: the card starts with a band. It gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). An item of the buffer has the same band. For an archived owner, the band also gives the archive folder.
-    - **Moving the card**: the card floats above the page. The user moves it by dragging its band. The name of the owner in the band stays a link.
-    - **Limits**: the card stops at the edges of the window and of the tab, so its band is never hidden. A window made smaller brings the card back inside.
-    - **Above the panels**: a moved card stays above the panels of the tab.
-    - **Place kept**: a moved card keeps its place for the next hovered item.
-    - The card is moved with the pointer only.
+  - **After a move**: the owners are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
+  - **Floating cards**: hovering an item opens its card over the windows. The item is on a grid, on a doll, in the buffer or in the Favourites panel. The card of a favourite is that of its first copy.
+    - **Content**: the band, the description, then the favourite lists that hold the item. The card shows no copies.
+    - **Band**: it gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
+    - **Place at the opening**: beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, beside its tile.
+    - **Highlight**: the item of the card focused or opened last is marked in gold wherever the sub-tab draws it.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. The cards of the two tabs are counted apart.
+
+    What a hover does:
+
+    | Case | Result |
+    |---|---|
+    | the card of the item is already open | it comes to the front, and does not take the focus |
+    | a card without a pin is open | the new card replaces it |
+    | every open card is pinned | the new card opens in addition |
+    | an item is being dragged | nothing |
+
+    What happens to the open cards:
+
+    | Event | Result |
+    |---|---|
+    | the mouse leaves the item | the card stays |
+    | a drag starts | the card without a pin closes and does not come back. The pinned cards stay |
+    | the item is no longer there after a move or a scan | its card closes |
+    | another tab or sub-tab is shown | the cards come back with it, as they were |
 
 - <a id="ef-dep-05"></a>**EF-DEP-05** Move buffer ("tampon" in French), to collect items from several saves and drop them later.
   - **Putting an item in it**: with the buffer button at the end of its row (sheets and results of the Items tab), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
@@ -1298,8 +1350,10 @@ Moving items between saves, and inside one save.
     - an item in the buffer carries a cyan buffer mark on its image and after its name ("In the buffer" / "Dans le tampon"). The banner of a group of copies shows `×N`;
     - an item of a favourite list carries a gold ★ next to it ([EF-FAV-03](#ef-fav-03)).
   - **Buffer panel** ("Buffer (N)" / "Tampon (N)"):
-    - its entries as tiles (image, name, owner, container), three rows high, scrolling past that;
-    - the same size when empty: "Drag an item here to put it in the buffer." / "Glissez un objet ici pour le mettre dans le tampon.";
+    - a note: "Items set aside. They stay in their save until you drag them onto a grid." / "Objets mis de côté. Ils restent dans leur sauvegarde tant que vous ne les glissez pas sur une grille.";
+    - its entries as tiles (image, name, owner, container). They scroll when the window is too low;
+    - an invitation, always in view under the entries: "Drag an item here to put it in the buffer." / "Glissez un objet ici pour le mettre dans le tampon.";
+    - "Empty the buffer" at the bottom, when there is something to empty;
     - its frame is outlined in white while an item of a layout is dragged over it.
   - **Dropping an entry** onto a cell or a slot moves it like any item. It then leaves the buffer.
   - **Taking out**: ✕ takes an entry out. "Empty the buffer" ("Vider le tampon") takes them all out, after a confirmation: "The items stay in their saves." / "Les objets restent dans leurs sauvegardes.".
@@ -1726,7 +1780,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Move** ("Move" / "Déplacer"), shown by default: the screen of [EF-DEP-04](#ef-dep-04), which takes the full width;
   - **Favourites** ("Favourites" / "Favoris").
 
-  The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its hovered card. The sub-tab bar and the Favourites sub-tab are centred on the page width.
+  The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. The Favourites sub-tab is centred on the page width.
 
 - <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab ("Favourite lists" / "Listes de favoris") has three columns. A refusal of the server is shown in the column of the action (the lists, or the items), until the next action.
   - **The lists**, sorted by name regardless of case, each with its number of items.
@@ -1787,18 +1841,18 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - It is read-only and follows the card.
     - No box for an item in no list.
 
-- <a id="ef-fav-04"></a>**EF-FAV-04** The **Favourites panel** ("Favourites" / "Favoris"), under the buffer panel of Transfer › Move.
+- <a id="ef-fav-04"></a>**EF-FAV-04** The **Favourites panel** ("Favourites" / "Favoris"), at the bottom of Transfer › Move, over the whole width.
   - **Collapsed** by default, opened or collapsed by ▸ / ▾ ("Show the favourite lists" / "Afficher les listes de favoris", "Hide the favourite lists" / "Masquer les listes de favoris"). Its state is remembered.
   - **Open, without any list**: "No favourite list yet.".
   - **Open, otherwise**:
     - a choice of list ("Favourite list" / "Liste de favoris"): the last one chosen is remembered. When it no longer exists, the first list is chosen;
-    - its items as tiles, laid out like the buffer tiles:
+    - its items as tiles, like the buffer tiles, on one row. A long list scrolls sideways:
       - image, name in the colour of its quality, `×N`;
       - under the name, the owner of its first copy. An archived owner is followed by its folder: "Bob (Mules)";
       - its place on the line below;
     - an item without copy has a greyed tile, with "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". This text names the owner where it was last seen, and its place is on the line below. Without a last place, the tile shows "Not found" / "Introuvable" alone;
     - "Put in the buffer", disabled when no item of the list is found.
-  - **Hover**: hovering a found item shows the card of its first copy in the card column.
+  - **Hover**: hovering a found item opens the floating card of its first copy ([EF-DEP-04](#ef-dep-04)).
   - **Refusal** of "Put in the buffer": it stays shown in the panel until another list is chosen or the next put.
 
 - <a id="ef-fav-05"></a>**EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its found items to the buffer and shows it ([RG-FAV-06](#rg-fav-06)). A toast sums up the outcome, each part only when it names items:
@@ -2657,7 +2711,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Characters | folder menu, cards or rows of the characters, character or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Collection | three windows. The first holds the list of the collections, their actions and the summary. The second holds the wall, its filter, its search and its legend. The third holds the statistics. The cards of the entries float over the wall | 4.20 |
-| Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
+| Transfer *(item move)* | Move sub-tab: two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, pick bar and "Move to…", floating item cards; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
 | ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, miscellaneous items, lock of the game mode, log level; Log tab: the last lines of the log; Data tab: export and import of the data | 4.10, 4.11, 4.17, 4.21 |

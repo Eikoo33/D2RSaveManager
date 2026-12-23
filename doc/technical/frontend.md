@@ -500,7 +500,7 @@ Two blocks list every copy of the same item and where it is. They belong to the 
 - the character sheet (`CharacterDetail`, with `readOnly` on a dated backup);
 - the shared stash (`StashDetail`).
 
-The floating card of the Transfer tab does not show them.
+The floating cards of the Transfer tab do not show them.
 
 | Component | Shown for | API call | Count | Alone |
 |---|---|---|---|---|
@@ -2278,7 +2278,7 @@ Where an empty mode would leave a blank area or a misleading text, the view show
 | Characters, shared stash | the `.empty` text of the stash cards | `stash.none` |
 | Items | the `.empty` text of the results | `items.none` |
 | `ItemSearchPicker` (Transfer › Favourites, adding items) | the `.empty` text after a search | `items.none` |
-| Transfer › Move | `p.no-save` (muted) under the help, since the owner panels have nothing to offer | nothing (a new line) |
+| Transfer › Move | `p.no-save` (muted) above the windows, since the owner panels have nothing to offer | nothing (a new line) |
 | Backups, Restore window | the `.empty` text of the dated backups, when there is none | `restore.none` |
 
 The other empty texts stay, since they are right in an empty mode:
@@ -2616,7 +2616,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `offset`, `onPin`, `onClose` |
 | `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
-| `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
+| `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
 
 #### Card beside a list (`.card-beside`)
@@ -2707,7 +2707,7 @@ The limits of the move:
 - The left and top edges win. A card taller than its room keeps its band in view.
 - A window made smaller brings a moved card back inside (`resize` of the window).
 - A card that grows brings a moved card back inside too. A `ResizeObserver` watches the size of the card, from its mount to its unmount. A card that still fits keeps its place.
-- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the Overview and of the Collection tab, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the Overview, of the Collection tab and of Transfer › Move, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
 The zoom of the page:
 
@@ -2775,18 +2775,19 @@ How `raisedPlace` chooses the `top`:
 |---|---|---|
 | `CharacterDetail`, the Overview ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) | `ItemCardColumn` | an item |
 | `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail` | a found entry of the collection |
+| `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 
-The floating cards of the Transfer tab do not use it: each sub-tab shows one, without a pin nor ✕.
+`FavouritesView` does not use it: it shows one card, without a pin nor ✕.
 
 **What the page gives** (`CardsPage`):
 
-| Field | What it gives | In `CharacterDetail` | In `CollectionWall` |
-|---|---|---|---|
-| `origin` | the positioned element that places the cards | `.body` | `.body`, which also scrolls |
-| `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none |
-| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry |
-| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout | the tile |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` | the found tiles and the names of the last finds |
+| Field | What it gives | In `CharacterDetail` | In `CollectionWall` | In `MoveView` |
+|---|---|---|---|---|
+| `origin` | the positioned element that places the cards | `.body` | `.body`, which also scrolls | `.move-view` |
+| `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none | `.move-view` |
+| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the tile or the `.entry` whose `data-item-id` is the id, in the panel where it was hovered |
+| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout | the tile | the `.grid` around the tile, or the `.entry`. Without a tile, `.move-view` |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` | the found tiles and the names of the last finds | `.tile, .entry` |
 
 **What it returns:**
 
@@ -2859,12 +2860,18 @@ A card keeps its place in two cases:
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
 - A card is known by its drawn element, whatever its component.
+- `MoveView` also calls `closeUnpinned` at the start of a drag.
 - Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
 - While the page draws no card, Escape and the clicks close none. This is the case on the other tabs of the sheet.
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
+
+**After a new read in `MoveView`** (the owners, the buffer or the favourite lists), it calls `refresh` alone: its cards stay drawn.
+
+- It keys its cards by a number of their own (`Described.key`), not by the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card then fails.
+- It brings an open card to the front with `onMousedown` of `bind(card)`. `open` would also give it the focus.
 
 **After a new read of the owner**, in `CharacterDetail` (a scan, for example):
 
@@ -2999,7 +3006,7 @@ The windows of each tab:
 | `CollectionView` | the collections (title `collection.window.collections`), the wall (title: the collection shown) and the statistics (title `collection.window.statistics`). The cards of the entries are not windows |
 | `ScansView` | one window, in a `.window-page` |
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
-| `MoveView` | the buffer, the favourites panel and the two owner panels. The card of the hovered item is not a window |
+| `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
 | `FavouritesView` | the lists column and the items column. The card of the hovered item is not a window |
 
 Six of these windows are side windows:
@@ -3091,7 +3098,7 @@ The `:not(…)` list of the button rule:
 | `.ghost`, `.link` | the icon buttons, the buttons presented as links |
 | `.primary` | the main button, which has its own rule |
 | `.danger` | the buttons of an action that cannot be undone |
-| `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPanel`, the button of `SizeSelect` |
+| `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPicker`, the button of `SizeSelect` |
 | `.buffer-toggle`, `.star` | the buffer button (`BufferToggle`) and the star of the favourite lists (`FavouriteButtons`). They keep the flat plate and the hairline of `style.css` |
 | `.copy`, `.fold`, `.group-title`, `.item`, `.layout-tab-title`, `.layout-title`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
@@ -3113,7 +3120,7 @@ One rule of `style.css` gives the look of a tab. It is on the attribute of the b
 
 So a tab bar only needs `role="tablist"`, and `role="tab"` with `aria-selected` on its buttons. The tabs carry no class for their state.
 
-The application has four tab bars:
+The application has five tab bars:
 
 | Bar | Component | Class of the bar |
 |---|---|---|
@@ -3121,6 +3128,7 @@ The application has four tab bars:
 | the tabs of the character sheet | `CharacterDetail` | `.subtabs` |
 | the tabs of the Settings window | `SettingsDialog` | `.subtabs` |
 | the sub-tabs of the Transfer tab | `TransferView` | `.subtabs` |
+| the tabs of a shared stash in the Transfer tab | `StashTabs` | `.subtabs` |
 
 A bar changes the look of its tabs with these variables, set on the bar:
 
@@ -3251,7 +3259,7 @@ A function needed by several components lives in one module of `src/`, never cop
 | Function | Module | What it does | Used by |
 |---|---|---|---|
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, the item filters of `CharacterDetail` and `StashDetail` |
-| `ownerLabel(owner)` | `ownerLabel.ts` | names an owner in the owner lists: its name, or `itemMove.archivedOwner` ("name (folder)") when it is archived | `ItemMoveDialog`, `OwnerPanel`, `BufferPanel` |
+| `ownerLabel(owner)` | `ownerLabel.ts` | names an owner in the owner lists: its name, or `itemMove.archivedOwner` ("name (folder)") when it is archived | `ItemMoveDialog`, `OwnerPicker`, `OwnerTitle`, `MoveView`, `BufferPanel` |
 | `recordPlace(place)` | `ownerLabel.ts` (TASK-26) | says where an item is, see below | `ItemSearchPicker` (its results), `FavouritesView` (each copy of an entry) |
 | `recordOwner(place)` | `ownerLabel.ts` | the owner part of `recordPlace` alone | `recordPlace`, `FavouritesPanel` |
 | `locationLabel(location, x)` | `ownerLabel.ts` | names a location key, see below | |
@@ -3449,9 +3457,9 @@ The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `form
 
 - `locales/en.ts` is the reference: its keys define the `Key` type.
 - Every other language types its dictionary `Record<Key, string>`, so that `vue-tsc` rejects a missing or extra key.
-- `i18n.test.ts` (`liste des langues`) checks at run time that every language has the same keys as English, no empty text, and the same `{param}` placeholders.
+- `i18n.test.ts` (`list of the languages`) checks at run time that every language has the same keys as English, no empty text, and the same `{param}` placeholders.
 - The same file refuses a plural written with brackets, such as "file(s)", in every dictionary.
-- The same file refuses a digit in a `One` text, in every dictionary. Its test is `écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)`. The number of a `One` text always comes from a parameter.
+- The same file refuses a digit in a `One` text, in every dictionary. Its test is `writes the real number in the singular, never a fixed "1" (0 is singular too in French)`. The number of a `One` text always comes from a parameter.
 
 ### Single list
 

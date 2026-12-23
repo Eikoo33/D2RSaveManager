@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 3255, in 132 files | 100% | empty |
+| Front end | 3350, in 136 files | 100% | empty |
 | Rust backend | 3349 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -280,7 +280,7 @@ No text for the user writes a plural with brackets, such as "file(s)". One test 
 | Side | Test | What it refuses |
 |---|---|---|
 | backend | `d2r-core` `translations.rs`, `no_text_writes_a_plural_with_brackets` | a letter followed by one to three lowercase letters between brackets, in a text of `translations/<code>.json` |
-| front end | `frontend/src/i18n.test.ts`, `écrit chaque pluriel en entier, sans terminaison entre parenthèses comme « fichier(s) »` | a letter followed by one to three letters between brackets, in a dictionary of `locales/<code>.ts` |
+| front end | `frontend/src/i18n.test.ts`, `writes each plural in full, without an ending between brackets such as "file(s)"` | a letter followed by one to three letters between brackets, in a dictionary of `locales/<code>.ts` |
 
 The log lines are not concerned. They are not texts of these files.
 
@@ -293,8 +293,8 @@ A text that agrees with a count has two keys. The plural goes under its key. The
 | backend | `d2r-core` `translations.rs`, `a_counted_key_has_its_singular_with_the_same_parameters_in_every_language` | each key that the sources pass to `text_counted` has its `One` key in every language, with the same `{parameters}` |
 | backend | `d2r-core` `translations.rs`, `a_counted_key_is_the_first_literal_after_each_counted_call` | the helper `counted_keys` finds the key of each call of `text_counted` in the sources |
 | backend | `d2r-core` `translations.rs`, `every_key_is_used_by_the_sources` | every key is a literal of the sources. A `One` key is accepted when the sources pass its plural key to `text_counted` |
-| front end | `frontend/src/i18n.test.ts`, `prend la forme au singulier ou au pluriel selon le nombre : 0 au singulier en français seulement` | `tCount` takes the `One` key for 1 in English, for 0 and 1 in French |
-| front end | `frontend/src/i18n.test.ts`, `écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)` | no `One` text of a dictionary holds a digit: its number comes from a parameter |
+| front end | `frontend/src/i18n.test.ts`, `takes the singular or the plural form by the number: 0 is singular in French only` | `tCount` takes the `One` key for 1 in English, for 0 and 1 in French |
+| front end | `frontend/src/i18n.test.ts`, `writes the real number in the singular, never a fixed "1" (0 is singular too in French)` | no `One` text of a dictionary holds a digit: its number comes from a parameter |
 
 The tests of the views check the singular of the texts they show.
 
