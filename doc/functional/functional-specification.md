@@ -1017,18 +1017,18 @@ The interface is a web application, served on the user's machine by the backend,
 
     In the last case, the group opens again if the next item is one of its copies.
 
-  - **Arrows after a click on a banner**: without a chosen item, the arrows go on from this group.
+  - **Arrows after a click on a banner**: when no item is chosen, the arrows go on from the group of this banner.
 
     | State of the group | ↓ goes to | ↑ goes to |
     |---|---|---|
     | open | its first copy | the row before the group |
     | closed | the row after the group | the row before the group |
 
-    - No row before the group: ↑ goes to its first copy.
-    - No row after a closed group: ↓ goes to its last copy, and the group opens.
-    - The focus can be elsewhere in the tab, in the search field for example.
+    - When no row comes before the group, ↑ goes to its first copy.
+    - When no row comes after a closed group, ↓ goes to its last copy. The group then opens.
+    - The focus can be elsewhere in the tab. For example, it can be in the search field.
     - A new search closes the group. The arrows still go on from it while the results hold it. Otherwise they start at the first row.
-    - A card closed by its ✕ after this click makes the arrows forget the group.
+    - When the ✕ closes a card after this click, the arrows no longer go on from the group.
 
   - **Click after the arrows**: a click on another row does not close a group that an arrow opened. This group closes the next time an arrow leaves it. A click on its banner closes it at once.
   - **Look**: the row of the chosen item has a gold highlight. The banner of a closed group that holds the chosen copy has it too.
