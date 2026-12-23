@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-Nothing of the overlay is built. The [mockup of the first version](overlay-v1-mockup/README.md) shows what it looks like. The decisions and their dates are in the Backlog task TASK-148.
+No window of the overlay exists yet. The crate `d2r-overlay` holds its logic: see [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules). The [mockup of the first version](overlay-v1-mockup/README.md) shows what it looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -230,7 +230,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html` (proposed name), built by Vite with the first one | to build. `frontend/vite.config.ts` has one entry today |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per kind of window: `#/band`, `#/panel`, `#/card/<id>`, `#/hud` (proposed names) | to build |
+| Views | one address per view: `#/band`, `#/panel` for the search, `#/settings`, `#/card/<id>` with the id encoded, `#/hud` (proposed name) | to build. `View` of `d2r-overlay` writes the first four addresses |
 | Shell bridge | a module `overlayShell.ts` (proposed name) between the page and its window | to build |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
@@ -256,6 +256,19 @@ The page reuses these parts of the front end:
 
 The fake lets the front end of the overlay be written, tested and captured without any window.
 
+**The messages.** The page sends a JSON text. `PageMessage` of `d2r-overlay` reads the closed list of the first wave. It refuses any other text.
+
+| Message | What the page asks |
+|---|---|
+| `{"type":"toggle"}` | open the panel, or fold it. The band sends it |
+| `{"type":"fold"}` | fold the panel |
+| `{"type":"openSearch"}` | show the search in the panel |
+| `{"type":"openSettings"}` | show the settings in the panel |
+| `{"type":"openCard","itemId":"<id>"}` | show the card of this item |
+| `{"type":"closeCard"}` | close the card |
+
+While the overlay is folded, only `toggle` has an effect. A late message therefore never opens a window above the game.
+
 ### One small window per surface
 
 Windows lets the mouse go through a whole window, or not at all. `tao` sets it with `set_ignore_cursor_events`. This function gives the window the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED`. `wry` places WebView2 in an ordinary child window. A setting per pixel would need the other hosting mode of WebView2. `wry` does not offer it.
@@ -279,6 +292,18 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 | card | the card of an item. One card at a time in the first wave, then one window per card | when the player clicks in it | normal. Once the card is pinned, the mouse goes through it, according to a setting |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
+
+**Places in the first wave.** `Places` of `d2r-overlay` computes them, in logical pixels.
+
+| Window | Width × height | Place |
+|---|---|---|
+| band | 148 × 26 | top centre |
+| panel | 640 × 544 | top centre, over the band |
+| card | 304 × 728 | 16 at the right of the panel, 60 under the top of the screen |
+
+- The widths and the places come from the mockup. The heights of the panel and of the card are those of its state `card`.
+- A window larger than the screen takes the size of the screen.
+- A card without enough room is moved back inside the screen. It can then cover a part of the panel.
 
 ### Window properties
 
