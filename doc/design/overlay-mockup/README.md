@@ -2,6 +2,8 @@
 
 This folder holds the mockup of an interface shown above the game. It belongs to the study of Backlog task TASK-148.
 
+It is a first sketch. The reference is the [mockup of the first version](../overlay-v1-mockup/README.md).
+
 The overlay is a small window of its own, above Diablo II: Resurrected. The player searches an item of the saves and reads its card without leaving the game. The overlay asks everything to the backend of the project. It shows only data of the save files.
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.

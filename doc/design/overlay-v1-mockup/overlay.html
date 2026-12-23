@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overlay above the game: clickable mockup</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../characters-tab-mockup/fonts/cinzel-var.ttf);font-weight:400 900}
+@font-face{font-family:'Source Sans 3';src:url(../characters-tab-mockup/fonts/sourcesans3-var.ttf);font-weight:200 900}
+body{margin:0}
+input::placeholder{color:#bcb09a;opacity:1}
+.ov-a10{--a:0.1}
+.ov-a15{--a:0.15}
+.ov-a20{--a:0.2}
+.ov-a25{--a:0.25}
+.ov-a30{--a:0.3}
+.ov-a35{--a:0.35}
+.ov-a40{--a:0.4}
+.ov-a45{--a:0.45}
+.ov-a50{--a:0.5}
+.ov-a55{--a:0.55}
+.ov-a60{--a:0.6}
+.ov-a65{--a:0.65}
+.ov-a70{--a:0.7}
+.ov-a75{--a:0.75}
+.ov-a80{--a:0.8}
+.ov-a85{--a:0.85}
+.ov-a90{--a:0.9}
+.ov-a95{--a:0.95}
+.ov-a100{--a:1}
+.ov button{border-radius:0;text-shadow:inherit}
+.ov-btn,.ov-cell,.ov-rest{background:transparent}
+.ov-window,.ov-float,.ov-rest{text-shadow:0 1px 2px #000,0 0 3px #000,0 0 7px rgba(0,0,0,.9)}
+.ov button:focus-visible,.ov input:focus-visible{outline:2px solid #c9a45c;outline-offset:1px}
+.ov *{scrollbar-width:thin;scrollbar-color:#6e5630 #0a0908}
+.ov-bg{position:absolute;inset:0;opacity:var(--a);z-index:-1;pointer-events:none}
+.ov-window{isolation:isolate;padding:4px;box-shadow:0 14px 30px rgba(0,0,0,.8)}
+.ov-window>.ov-bg{top:103px;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.34)) 0 0/1310px 890px,#141210 url(../textured-mockup/img/stone-window.webp) 0 0/768px 768px;box-shadow:inset 0 0 46px rgba(0,0,0,.55)}
+.ov-window::after{content:'';position:absolute;inset:0;z-index:2;border:24px solid transparent;border-image:url(img/frame.svg) 24;pointer-events:none}
+.ov-metal{position:relative;isolation:isolate;padding-bottom:3px;}
+.ov-metal::before{content:'';position:absolute;inset:-4px -4px 0;z-index:-1;pointer-events:none;opacity:var(--a);background:url(../textured-mockup/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.45)),#1d1a17 url(../textured-mockup/img/metal-worn.webp) 0 0/512px 512px}
+.ov-rest{isolation:isolate;box-shadow:0 0 0 1px #000,0 6px 14px rgba(0,0,0,.7)}
+.ov-rest::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--a);background:url(../textured-mockup/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.4)),#1d1a17 url(../textured-mockup/img/metal-worn.webp) 0 0/512px 512px}
+.ov-tab{position:relative;border:0;background:none;color:#c9b48c;font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+.ov-tab:hover{color:#e3c98a}
+.ov-tab[aria-pressed="true"]{color:#f0d48a}
+.ov-tab[aria-pressed="true"]::before{content:'';position:absolute;left:8px;right:8px;bottom:0;height:2px;background:#c9a45c}
+.ov-tab[aria-pressed="true"]::after{content:'';position:absolute;bottom:-3px;left:50%;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:radial-gradient(circle at 30% 30%,#eaf3ff 0 12%,#7fb4ff 28%,#2f6fd6 58%,#123a86);box-shadow:0 0 0 1px #0a0908,0 0 0 2px #d8b35a,0 0 0 3px #3a2a0e,0 0 6px 1px rgba(70,130,255,.4)}
+.ov-sec{padding-bottom:7px;letter-spacing:.1em;background:url(../textured-mockup/img/gold-trim.webp) left bottom 1px/128px 2px repeat-x,linear-gradient(#000,#000) left bottom/100% 4px no-repeat}
+.ov-btn{position:relative;isolation:isolate;border:1px solid #6e5630;box-shadow:inset 0 0 0 1px #000,inset 0 2px 0 rgba(255,255,255,.22),inset 2px 0 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.7);text-shadow:0 1px 1px #000;cursor:pointer}
+.ov-btn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.75);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.3)),#26221d url(../textured-mockup/img/stone-button.webp) 0 0/256px 256px}
+.ov-btn:hover{border-color:#c9a45c}
+.ov-btn:active{box-shadow:inset 0 2px 5px 1px #000,inset 0 0 0 2px rgba(0,0,0,.6)}
+.ov-main{position:relative;border:3px solid transparent;border-image:linear-gradient(135deg,#f4dc93,#a9772b 28%,#ecca72 50%,#7d5519 74%,#dcb75d) 3;background:linear-gradient(rgba(75,71,65,calc(var(--a)*.75)),rgba(38,35,32,calc(var(--a)*.75))) padding-box;box-shadow:inset 0 0 0 1px #0a0908,inset 0 0 0 2px rgba(233,198,109,.38);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);color:#f6ecd4;text-shadow:0 1px 0 #000;letter-spacing:.05em;cursor:pointer}
+.ov-main:hover{filter:brightness(1.15)}
+.ov button.ov-main:focus-visible{outline-color:#e3c98a;outline-offset:-7px}
+.ov-main::before,.ov-main::after{content:'';position:absolute;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#eaf3ff 0 10%,#7fb4ff 24%,#2f6fd6 52%,#123a86 78%,#07183c);box-shadow:0 0 0 1px #0a0908,0 0 0 3px #d8b35a,0 0 0 4px #5a3d12}
+.ov-main::before{left:9px}
+.ov-main::after{right:9px}
+.ov-cell{position:relative;isolation:isolate;}
+.ov-cell::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.8);background:#080706 url(../textured-mockup/img/cell-slot.png) 0 0/100% 100%}
+.ov-grid{background:linear-gradient(to right,rgba(0,0,0,.8) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(rgba(0,0,0,.8) 1px,transparent 1px) 0 0/10px 10px,rgba(8,7,6,calc(var(--a)*.6))}
+.ov-float{position:relative;isolation:isolate;overflow:hidden;border:1px solid #8a6d3b;border-radius:12px;box-shadow:0 0 0 1px #000,0 14px 30px rgba(0,0,0,.8)}
+.ov-float>.ov-bg{background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),#080706 url(../textured-mockup/img/stone-page.webp) -120px -40px/512px 512px}
+.ov-band{position:relative;isolation:isolate;border-bottom:1px solid #6e5630;box-shadow:inset 0 1px 0 #000,inset 0 -1px 0 #000;text-shadow:0 1px 2px #000,0 0 6px #000}
+.ov-band::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.7);background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.55)),#0b0a09 url(../textured-mockup/img/band-ornament.webp) center/auto 100% repeat-x}
+.ov-grip{position:relative}
+.ov-grip::before{content:'';position:absolute;top:10px;left:6px;width:6px;height:11px;background:radial-gradient(circle,#8a6d3b 1px,transparent 1.4px) 0 0/3px 4px}
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<!-- the markup of the screen: src/runtime.js fills the {{ values }}, the sc-if and the sc-for -->
+<script type="text/plain" id="markup">
+<div class="ov ov-a{{op}}" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: linear-gradient(160deg, #20261f 0%, #15181a 45%, #0b0c10 100%); color: #e9dcc0; color-scheme: dark; font-family: 'Source Sans 3', 'Segoe UI', sans-serif; font-size: 14.5px; line-height: 1.35; font-variant-numeric: lining-nums tabular-nums">
+
+<div aria-hidden="true" style="position: absolute; inset: 0">
+<div style="position: absolute; left: 640px; top: -120px; width: 620px; height: 420px; border-radius: 50%; background: #c9702a; opacity: 0.7; filter: blur(60px)"></div>
+<div style="position: absolute; left: 1180px; top: 120px; width: 520px; height: 520px; border-radius: 50%; background: #5d8f9c; opacity: 0.55; filter: blur(60px)"></div>
+<div style="position: absolute; left: 120px; top: 380px; width: 700px; height: 520px; border-radius: 50%; background: #4d6a35; opacity: 0.55; filter: blur(60px)"></div>
+<div style="position: absolute; left: 900px; top: 640px; width: 760px; height: 420px; border-radius: 50%; background: #6b3b5e; opacity: 0.5; filter: blur(60px)"></div>
+<div style="position: absolute; left: 0; right: 0; top: 840px; text-align: center; font-family: Cinzel, Georgia, serif; font-size: 26px; letter-spacing: 0.3em; color: rgba(255,255,255,0.45)">GAME (PLACEHOLDER)</div>
+<div style="position: absolute; left: 800px; top: 40px; width: 320px; height: 26px; box-sizing: border-box; border: 1px dashed rgba(255,255,255,0.45); display: grid; place-items: center; font-size: 13px; color: #fff">Enemy life bar of the game</div>
+<div style="position: absolute; left: 420px; bottom: 12px; width: 150px; height: 150px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.3)"></div>
+<div style="position: absolute; right: 420px; bottom: 12px; width: 150px; height: 150px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.3)"></div>
+<div style="position: absolute; left: 600px; right: 600px; bottom: 12px; height: 70px; border: 1px dashed rgba(255,255,255,0.3)"></div>
+</div>
+
+<sc-if value="{{ folded }}">
+<button class="ov-rest" onClick="{{ unfold }}" aria-label="Open the overlay. Saves read at 21:14." style="position: absolute; top: 0; left: {{restX}}px; width: 148px; height: 26px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: #f0d48a; border: 1px solid #8a6d3b; border-top: 0; font: inherit; font-size: 13px">
+<span style="width: 28px; display: flex"><span style="width: 8px; height: 8px; border-radius: 50%; background: #9fd49a"></span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+<span style="width: 28px; text-align: right">{{restCount}}</span>
+</button>
+</sc-if>
+
+<sc-if value="{{ open }}">
+<div class="ov-window" style="position: absolute; top: 0; left: {{bandX}}px; width: 640px; box-sizing: border-box">
+<div class="ov-bg" aria-hidden="true"></div>
+<div class="ov-metal">
+<div style="display: flex; align-items: center; gap: 6px; padding: 10px 8px 8px 12px">
+<label style="flex: 1; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px; background: rgba(8,7,6,calc(var(--a)*.7)); border: 1px solid #8a6d3b">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#bcb09a" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>
+<input ref="{{ inputRef }}" type="text" aria-label="Search your items" placeholder="Search your items: name, property, owner" value="{{ q }}" onChange="{{ onQ }}" onKeyDown="{{ onKey }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #e9dcc0; font: inherit; font-size: 16px">
+<sc-if value="{{ hasQ }}"><button onClick="{{ clearQ }}" aria-label="Clear the search" style="width: 28px; height: 28px; border: 0; background: none; color: #bcb09a; font: inherit; font-size: 15px; cursor: pointer">✕</button></sc-if>
+</label>
+<button onClick="{{ fold }}" aria-label="Fold the overlay" title="Fold (Esc)" style="width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: #c9a45c; cursor: pointer"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button>
+</div>
+
+<nav aria-label="Views" style="display: flex; padding: 0 6px">
+<sc-for list="{{ tabs }}" as="t">
+<button class="ov-tab" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" aria-label="{{ t.name }}" title="{{ t.name }}" style="flex: {{t.flex}}; height: 38px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px">
+<sc-if value="{{ t.pic }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.icon }}"></path></svg></sc-if>{{t.label}}</button>
+</sc-for>
+</nav>
+</div>
+
+<sc-if value="{{ v.search }}">
+<div>
+<sc-if value="{{ notCmd }}"><div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 8px">
+<sc-for list="{{ chips }}" as="c">
+<button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="height: 30px; padding: 0 12px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 13.5px; cursor: pointer">{{c.label}}</button>
+</sc-for>
+</div></sc-if>
+<sc-if value="{{ isCmd }}">
+<div style="padding: 12px 12px 12px">
+<h2 class="ov-sec" style="margin: 0 0 4px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Commands</h2>
+<sc-for list="{{ cmds }}" as="k">
+<button onClick="{{ k.go }}" style="width: 100%; height: 40px; padding: 0 8px; display: grid; grid-template-columns: 130px minmax(0, 1fr) 60px; align-items: center; text-align: left; border: 0; border-top: 1px solid #3a3127; background: {{k.bg}}; color: #e9dcc0; font: inherit; font-size: 15px; cursor: pointer"><span style="font-weight: 600; color: #e3c98a">{{k.name}}</span><span>{{k.what}}</span><span style="text-align: right; font-size: 13px; color: #bcb09a">{{k.key}}</span></button>
+</sc-for>
+<sc-if value="{{ noCmd }}"><p style="margin: 6px 8px; color: #bcb09a">No command with this name. Type / alone to see them all.</p></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ blank }}">
+<div style="padding: 4px 12px 14px">
+<h2 class="ov-sec" style="margin: 0 0 4px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Recent searches</h2>
+<sc-for list="{{ recents }}" as="r">
+<button onClick="{{ r.go }}" style="width: 100%; height: 38px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; border: 0; border-top: 1px solid #3a3127; background: none; color: #e9dcc0; font: inherit; font-size: 15px; cursor: pointer"><span>{{r.q}}</span><span style="font-size: 13px; color: #bcb09a">{{r.n}}</span></button>
+</sc-for>
+<sc-if value="{{ full }}"><p style="margin: 0; padding: 10px 8px 0; border-top: 1px solid #3a3127; font-size: 13.5px; color: #bcb09a">Type / for the commands: back up, count a run, find room for 2x3</p></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ verdict.show }}">
+<div role="status" style="margin: 0 12px 6px; padding: 6px 7px 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid {{verdict.line}}; background: rgba(8,7,6,calc(var(--a)*.6))">
+<span style="font-size: 15.5px; font-weight: 600; color: {{verdict.color}}">{{verdict.text}}</span>
+<span style="flex: 1; font-size: 13px; color: #bcb09a; white-space: nowrap">{{verdict.note}}</span>
+<button class="ov-btn" onClick="{{ verdict.room }}" style="height: 30px; padding: 0 11px; color: #e9dcc0; font: inherit; font-size: 13.5px; white-space: nowrap; ">{{verdict.roomText}}</button>
+</div>
+</sc-if>
+<sc-if value="{{ listing }}">
+<div style="padding: 0 6px 8px; max-height: 384px; overflow-y: auto">
+<sc-for list="{{ rows }}" as="r">
+<button onClick="{{ r.go }}" style="width: 100%; min-height: 48px; padding: 4px 8px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 220px 36px; align-items: center; gap: 10px; text-align: left; border: 0; border-bottom: 1px solid #3a3127; background: {{r.bg}}; color: inherit; font: inherit; cursor: pointer">
+<span class="ov-cell" style="width: 36px; height: 36px; display: grid; place-items: center"><img src="{{ r.img }}" alt="" style="width: 30px; height: 30px; object-fit: contain; opacity: {{r.dim}}"></span>
+<span style="min-width: 0; display: grid"><span style="font-size: 15.5px; font-weight: 600; color: {{r.color}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span style="font-size: 13px; color: #bcb09a">{{r.sub}}</span></span>
+<span style="min-width: 0; display: grid"><span style="font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.owner}}</span><span style="font-size: 13px; color: #bcb09a">{{r.place}}</span></span>
+<span style="text-align: right; font-size: 14px; font-weight: 600; color: #e3c98a">{{r.n}}</span>
+</button>
+</sc-for>
+<sc-if value="{{ none }}"><p style="margin: 6px 8px 10px; color: #bcb09a">No item matches in the saves of this game mode.</p></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.runes }}">
+<div style="padding: 12px">
+<div style="display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ runes }}" as="r">
+<button class="ov-cell" onClick="{{ r.go }}" aria-pressed="{{ r.on }}" aria-label="{{ r.label }}" style="height: 60px; padding: 4px 0 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border: 1px solid {{r.line}}; color: {{r.color}}; font: inherit; font-size: 13px; cursor: pointer"><img src="{{ r.img }}" alt="" style="width: 28px; height: 28px; opacity: {{r.dim}}"><span style="white-space: nowrap">{{r.name}} <b style="font-weight: 600; color: {{r.ncolor}}">{{r.n}}</b></span></button>
+</sc-for>
+</div>
+<div class="ov-sec" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 0; letter-spacing: normal">
+<h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; letter-spacing: 0.1em; color: #e3c98a">{{rwTitle}}</h2>
+<div style="display: flex; gap: 0">
+<sc-for list="{{ rwModes }}" as="c">
+<button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="margin-right: -1px; height: 30px; padding: 0 12px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 13.5px; cursor: pointer">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="max-height: 322px; overflow-y: auto">
+<sc-for list="{{ cube }}" as="u">
+<div style="min-height: 49px; padding: 4px 6px; box-sizing: border-box; display: grid; grid-template-columns: 200px 34px 90px minmax(0, 1fr); align-items: center; gap: 10px; border-top: 1px solid #3a3127">
+<span style="display: flex; align-items: center; gap: 8px"><img src="{{ u.img }}" alt="" style="width: 28px; height: 28px"><span><b style="font-weight: 600">{{u.need}} {{u.from}}</b><span style="display: block; font-size: 13px; color: #bcb09a">{{u.gem}}</span></span></span>
+<svg aria-hidden="true" width="22" height="16" viewBox="0 0 24 16" fill="none" stroke="#c9a45c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18M14 2l6 6-6 6"></path></svg>
+<span style="display: flex; align-items: center; gap: 8px"><img src="{{ u.img2 }}" alt="" style="width: 28px; height: 28px"><b style="font-weight: 600; color: #ffa53a">{{u.to}}</b></span>
+<span style="font-size: 14px; text-align: right; color: {{u.color}}">{{u.note}}</span>
+</div>
+</sc-for>
+<sc-for list="{{ runewords }}" as="w">
+<div style="min-height: 49px; padding: 4px 6px; box-sizing: border-box; display: grid; grid-template-columns: 150px 180px minmax(0, 1fr); align-items: center; gap: 10px; border-top: 1px solid #3a3127">
+<span style="font-size: 15.5px; font-weight: 600; color: #c8b07a">{{w.name}}</span>
+<span style="display: flex; gap: 4px">
+<sc-for list="{{ w.runes }}" as="x"><span title="{{ x.name }}" style="width: 32px; display: grid; justify-items: center; font-size: 13px; color: {{x.color}}"><img src="{{ x.img }}" alt="" style="width: 22px; height: 22px; opacity: {{x.dim}}">{{x.name}}</span></sc-for>
+</span>
+<span style="font-size: 13.5px; text-align: right"><span style="display: block">{{w.kind}}</span><span style="color: {{w.bcolor}}">{{w.base}}</span></span>
+</div>
+</sc-for>
+<sc-if value="{{ noRw }}"><p style="margin: 6px 6px 10px; color: #bcb09a">No runeword here with this rune.</p></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.collection }}">
+<div style="padding: 14px 16px 12px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 28px">
+<div>
+<p style="margin: 0 0 8px; font-size: 18px; font-weight: 600; color: #e3c98a">558 of 676 found (82%)</p>
+<sc-for list="{{ progress }}" as="p">
+<div style="display: grid; grid-template-columns: 80px minmax(0, 1fr) 72px; align-items: center; gap: 10px; height: 27px"><span>{{p.label}}</span><span style="height: 6px; border-radius: 0; background: rgba(0,0,0,0.5)"><span style="display: block; height: 6px; border-radius: 0; width: {{p.pct}}%; background: {{p.color}}"></span></span><span style="text-align: right; color: #bcb09a">{{p.n}}</span></div>
+</sc-for>
+</div>
+<div>
+<h2 class="ov-sec" style="margin: 2px 0 8px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Last finds</h2>
+<sc-for list="{{ finds }}" as="f">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 27px"><span style="color: {{f.color}}">{{f.name}}</span><span style="font-size: 13px; color: #bcb09a">{{f.when}}</span></div>
+</sc-for>
+</div>
+</div>
+<div class="ov-sec" style="display: flex; align-items: center; justify-content: space-between; margin: 16px 0 0; letter-spacing: normal">
+<h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; letter-spacing: 0.1em; color: #e3c98a">Still missing</h2>
+<div style="display: flex; gap: 0">
+<sc-for list="{{ missModes }}" as="c">
+<button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="margin-right: -1px; height: 30px; padding: 0 12px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 13.5px; cursor: pointer">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+<sc-for list="{{ missing }}" as="m">
+<div style="height: 36px; padding: 0 4px; display: grid; grid-template-columns: minmax(0, 1fr) 170px 100px; align-items: center; border-top: 1px solid #3a3127"><span style="font-size: 15px; font-weight: 600; color: {{m.color}}">{{m.name}}</span><span style="font-size: 13.5px">{{m.base}}</span><span style="font-size: 13.5px; text-align: right; color: #bcb09a">{{m.tier}}</span></div>
+</sc-for>
+<p style="margin: 0; padding: 9px 4px 0; border-top: 1px solid #3a3127; font-size: 13.5px; color: #bcb09a">{{missMore}}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.room }}">
+<sc-if value="{{ full }}"><div style="display: flex; gap: 0; padding: 10px 14px 0"><sc-for list="{{ muleModes }}" as="c"><button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="margin-right: -1px; height: 30px; padding: 0 12px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 13.5px; white-space: nowrap; cursor: pointer">{{c.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{ spareOn }}">
+<div style="padding: 12px 14px">
+<h2 class="ov-sec" style="margin: 0 0 2px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Better than what is worn</h2>
+<sc-for list="{{ better }}" as="b">
+<button onClick="{{ b.go }}" style="width: 100%; min-height: 50px; padding: 4px 6px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 300px; align-items: center; gap: 10px; text-align: left; border: 0; border-top: 1px solid #3a3127; background: none; color: inherit; font: inherit; cursor: pointer"><img src="{{ b.img }}" alt="" style="width: 32px; height: 32px; object-fit: contain"><span style="font-size: 15.5px; font-weight: 600; color: {{b.color}}">{{b.name}}</span><span style="font-size: 14px"><span style="display: block">{{b.worn}}</span><span style="color: #9fd49a">{{b.best}}</span></span></button>
+</sc-for>
+<div class="ov-sec" style="display: flex; align-items: center; justify-content: space-between; margin: 16px 0 0; letter-spacing: normal"><h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; letter-spacing: 0.1em; color: #e3c98a">{{spareTitle}}</h2><button class="ov-main" onClick="{{ spareBuf }}" style="height: 34px; padding: 0 30px; font: inherit; font-size: 14px; white-space: nowrap; ">Put all in the buffer</button></div>
+<sc-for list="{{ spare }}" as="b">
+<button onClick="{{ b.go }}" style="width: 100%; min-height: 50px; padding: 4px 6px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 190px 100px; align-items: center; gap: 10px; text-align: left; border: 0; border-top: 1px solid #3a3127; background: none; color: inherit; font: inherit; cursor: pointer"><img src="{{ b.img }}" alt="" style="width: 32px; height: 32px; object-fit: contain"><span style="display: grid"><span style="font-size: 15.5px; font-weight: 600; color: {{b.color}}">{{b.name}}</span><span style="font-size: 13px; color: #bcb09a">{{b.why}}</span></span><span style="display: grid"><span style="font-size: 14px">{{b.owner}}</span><span style="font-size: 13px; color: #bcb09a">{{b.place}}</span></span><span style="font-size: 14px; text-align: right">{{b.cells}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ roomOn }}">
+<div style="padding: 12px 14px">
+<h2 class="ov-sec" style="margin: 0 0 8px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Which mule can take an item of this size?</h2>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ sizes }}" as="z">
+<button onClick="{{ z.go }}" aria-pressed="{{ z.on }}" style="height: 74px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border: 1px solid {{z.line}}; background: {{z.bg}}; color: {{z.color}}; font: inherit; font-size: 13.5px; cursor: pointer"><svg aria-hidden="true" width="{{ z.w }}" height="{{ z.h }}" viewBox="{{ z.vb }}" fill="currentColor"><path d="{{ z.d }}"></path></svg>{{z.label}}</button>
+</sc-for>
+</div>
+<div style="margin-top: 12px">
+<div style="padding: 0 4px 4px; display: grid; grid-template-columns: minmax(0, 1fr) 101px 101px; gap: 16px; font-size: 13px; color: #bcb09a"><span>Most room first. Green: where it fits</span><span>Inventory</span><span>Personal stash</span></div>
+<sc-for list="{{ mules }}" as="m">
+<div style="padding: 4px 4px; display: grid; grid-template-columns: minmax(0, 1fr) 101px 101px; align-items: center; gap: 16px; border-top: 1px solid #3a3127">
+<div><div style="font-size: 16px; font-weight: 600">{{m.name}}</div><div style="font-size: 15px; color: {{m.color}}">{{m.fit}}</div><div style="font-size: 13px; color: #bcb09a">{{m.free}}</div></div>
+<svg class="ov-grid" role="img" aria-label="Free room of the inventory" width="101" height="41" viewBox="0 0 101 41"><path d="{{ m.invUsed }}" fill="#a08a5e" fill-opacity="0.7"></path><path d="{{ m.invFit }}" fill="#2f8a3c" fill-opacity="0.45" stroke="#5cc46c" stroke-width="1" stroke-dasharray="3 2"></path></svg>
+<svg class="ov-grid" role="img" aria-label="Free room of the personal stash" width="101" height="101" viewBox="0 0 101 101"><path d="{{ m.stUsed }}" fill="#a08a5e" fill-opacity="0.7"></path><path d="{{ m.stFit }}" fill="#2f8a3c" fill-opacity="0.45" stroke="#5cc46c" stroke-width="1" stroke-dasharray="3 2"></path></svg>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ v.lists }}"><div style="display: flex; gap: 0; padding: 10px 12px 0"><sc-for list="{{ listModes }}" as="c"><button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="margin-right: -1px; height: 30px; padding: 0 12px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 13.5px; white-space: nowrap; cursor: pointer">{{c.label}}</button></sc-for></div></sc-if>
+
+<sc-if value="{{ v.goals }}">
+<div style="padding: 10px 12px 12px">
+<sc-for list="{{ goals }}" as="g">
+<div style="padding: 10px 6px; border-top: 1px solid #3a3127; display: grid; gap: 7px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; font-size: 16px; font-weight: 600; color: {{g.color}}">{{g.name}}</span><span style="font-size: 14px">{{g.count}}</span>
+<button onClick="{{ g.show }}" aria-pressed="{{ g.shown }}" style="height: 32px; padding: 0 11px; border: 1px solid {{g.line}}; background: {{g.bg}}; color: {{g.tint}}; font: inherit; font-size: 13.5px; cursor: pointer">{{g.showText}}</button>
+<button onClick="{{ g.out }}" aria-label="{{ g.outLabel }}" style="width: 32px; height: 32px; border: 0; background: none; color: #bcb09a; font: inherit; font-size: 16px; cursor: pointer">✕</button></div>
+<div style="height: 6px; border-radius: 0; background: rgba(0,0,0,0.5)"><div style="height: 6px; border-radius: 0; width: {{g.pct}}%; background: #c9a45c"></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px"><sc-for list="{{ g.parts }}" as="p"><span style="color: {{p.color}}">{{p.text}}</span></sc-for></div>
+</div>
+</sc-for>
+<sc-if value="{{ noGoal }}"><p style="margin: 6px">No goal yet. Search a missing item, then choose “Set as a goal”.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.character }}">
+<div style="padding: 10px 16px 14px">
+<div style="display: flex; gap: 0"><sc-for list="{{ chars }}" as="c"><button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="margin-right: -1px; height: 30px; padding: 0 12px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 13.5px; white-space: nowrap; cursor: pointer">{{c.label}}</button></sc-for></div>
+<div style="margin: 14px 0 0; display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 18px; font-weight: 600; color: #e3c98a">{{ch.title}}</span><span style="font-size: 14px; color: #bcb09a">{{ch.xpText}}</span></div>
+<div style="margin-top: 6px; height: 6px; border-radius: 0; background: rgba(0,0,0,0.5)"><div style="height: 6px; border-radius: 0; width: {{ch.xp}}%; background: #c9a45c"></div></div>
+<div style="margin-top: 16px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ ch.stats }}" as="x"><div style="padding: 8px 4px; text-align: center; background: rgba(8,7,6,calc(var(--a)*.6)); border: 1px solid #3a3127"><div style="font-size: 18px; font-weight: 600; color: {{x.color}}">{{x.v}}</div><div style="font-size: 13px; color: #bcb09a">{{x.k}}</div></div></sc-for>
+</div>
+<p style="margin: 5px 0 0; font-size: 13px; color: #bcb09a">Resistances in Hell, with the items worn. Green: at the maximum of 75.</p>
+<h2 class="ov-sec" style="margin: 18px 0 4px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Speed steps</h2>
+<sc-for list="{{ ch.speeds }}" as="b">
+<div style="display: grid; grid-template-columns: 130px 270px minmax(0, 1fr); align-items: center; gap: 14px; height: 50px"><span>{{b.k}} <b style="font-weight: 600">{{b.v}}%</b></span>
+<svg role="img" aria-label="{{ b.label }}" width="270" height="26" viewBox="0 0 270 26"><path d="M2 13H268" stroke="#4a3d2c" stroke-width="4" stroke-linecap="round"></path><path d="{{ b.done }}" stroke="#c9a45c" stroke-width="4" stroke-linecap="round"></path><path d="{{ b.ticks }}" stroke="#e9dcc0" stroke-width="2"></path><circle cx="{{ b.x }}" cy="13" r="6" fill="#e3c98a"></circle></svg>
+<span style="font-size: 14px; line-height: 1.3"><span style="display: block">{{b.now}}</span><span style="color: #bcb09a">{{b.next}}</span></span></div>
+</sc-for>
+<h2 class="ov-sec" style="margin: 14px 0 4px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Still to collect</h2>
+<sc-for list="{{ ch.todo }}" as="q"><div style="min-height: 34px; display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; border-top: 1px solid #3a3127"><span style="font-weight: 600">{{q.a}}</span><span>{{q.b}}</span></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.session }}">
+<div style="padding: 14px 16px 12px">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px">
+<div><h2 class="ov-sec" style="margin: 0 0 8px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Runs</h2><div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 34px; line-height: 1; font-weight: 600; color: #e3c98a">{{runs}}</span><span style="flex: 1; font-size: 14px; line-height: 1.35">{{runAvg}}<span style="display: block; color: #bcb09a">since 19:52</span></span><button class="ov-btn" onClick="{{ addRun }}" style="height: 40px; padding: 0 16px; color: #e9dcc0; font: inherit; font-size: 14px; white-space: nowrap; ">+1 run</button></div></div>
+<div><h2 class="ov-sec" style="margin: 0 0 8px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Backup</h2><div style="display: flex; align-items: center; gap: 14px"><span style="flex: 1; font-size: 14px; line-height: 1.35">{{bkText}}<span style="display: block; color: #bcb09a">10 backups kept</span></span><button class="ov-main" onClick="{{ backup }}" style="height: 40px; padding: 0 30px; font: inherit; font-size: 14px; white-space: nowrap; ">Back up now</button></div></div>
+</div>
+<h2 class="ov-sec" style="margin: 20px 0 6px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Gained in this session</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ gains }}" as="x"><div style="padding: 9px 4px; text-align: center; background: rgba(8,7,6,calc(var(--a)*.6)); border: 1px solid #3a3127"><div style="font-size: 18px; font-weight: 600">{{x.v}}</div><div style="font-size: 13px; color: #bcb09a">{{x.k}}</div></div></sc-for></div>
+<h2 class="ov-sec" style="margin: 20px 0 4px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">New in your saves</h2>
+<sc-for list="{{ news }}" as="n">
+<button onClick="{{ n.go }}" style="width: 100%; min-height: 46px; padding: 3px 4px; display: grid; grid-template-columns: 50px 36px minmax(0, 1fr) 210px; align-items: center; gap: 10px; text-align: left; border: 0; border-top: 1px solid #3a3127; background: none; color: inherit; font: inherit; cursor: pointer"><span style="font-size: 14px; color: #bcb09a">{{n.at}}</span><img src="{{ n.img }}" alt="" style="width: 32px; height: 32px; object-fit: contain"><span style="font-size: 15.5px; font-weight: 600; color: {{n.color}}">{{n.name}}</span><span style="font-size: 14px">{{n.note}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.favourites }}">
+<div style="padding: 10px 12px 12px">
+<div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px">
+<sc-for list="{{ favLists }}" as="c">
+<button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="height: 34px; padding: 0 13px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 14.5px; cursor: pointer">{{c.label}}</button>
+</sc-for>
+<span style="flex: 1"></span>
+<button class="ov-btn" onClick="{{ favToBuffer }}" style="height: 34px; padding: 0 13px; color: #e9dcc0; font: inherit; font-size: 14.5px; ">Put in the buffer</button>
+</div>
+<sc-for list="{{ favRows }}" as="r">
+<button onClick="{{ r.go }}" style="width: 100%; min-height: 50px; padding: 4px 8px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 240px; align-items: center; gap: 10px; text-align: left; border: 0; border-bottom: 1px solid #3a3127; background: {{r.bg}}; color: inherit; font: inherit; cursor: pointer">
+<span class="ov-cell" style="width: 36px; height: 36px; display: grid; place-items: center"><img src="{{ r.img }}" alt="" style="width: 30px; height: 30px; object-fit: contain; opacity: {{r.dim}}"></span>
+<span style="display: grid"><span style="font-size: 15.5px; font-weight: 600; color: {{r.color}}">{{r.name}}</span><span style="font-size: 13px; color: #bcb09a">{{r.sub}}</span></span>
+<span style="display: grid"><span style="font-size: 14px">{{r.owner}}</span><span style="font-size: 13px; color: #bcb09a">{{r.place}}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.buffer }}">
+<div style="padding: 12px">
+<h2 class="ov-sec" style="margin: 0 0 8px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">Move buffer</h2>
+<p style="margin: 0 0 8px; color: #bcb09a">Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab.</p>
+<sc-for list="{{ bufRows }}" as="r">
+<div style="min-height: 48px; padding: 4px 4px 4px 8px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 220px 36px; align-items: center; gap: 10px; border-top: 1px solid #3a3127">
+<span class="ov-cell" style="width: 36px; height: 36px; display: grid; place-items: center"><img src="{{ r.img }}" alt="" style="width: 30px; height: 30px; object-fit: contain"></span>
+<span style="font-size: 15.5px; font-weight: 600; color: {{r.color}}">{{r.name}}</span>
+<span style="font-size: 14px">{{r.where}}</span>
+<button onClick="{{ r.out }}" aria-label="{{ r.outLabel }}" style="width: 36px; height: 36px; border: 0; background: none; color: #bcb09a; font: inherit; font-size: 16px; cursor: pointer">✕</button>
+</div>
+</sc-for>
+<sc-if value="{{ bufEmpty }}"><p style="margin: 6px 0">The buffer is empty. Open the card of an item to put it here.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.settings }}">
+<div style="padding: 8px 16px 12px">
+<label style="min-height: 52px; display: grid; grid-template-columns: 200px minmax(0, 1fr) 48px; align-items: center; gap: 14px"><span>Opacity</span><input type="range" min="10" max="100" step="5" value="{{ op }}" onChange="{{ onOp }}" style="width: 100%; accent-color: #c9a45c"><span style="text-align: right">{{op}}%</span></label>
+<div style="min-height: 52px; display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 14px; border-top: 1px solid #3a3127"><span>Place on the top edge</span><div style="display: flex; gap: 0">
+<sc-for list="{{ places }}" as="c">
+<button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="margin-right: -1px; height: 34px; padding: 0 16px; border: 1px solid {{c.line}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; cursor: pointer">{{c.label}}</button>
+</sc-for></div></div>
+<div style="min-height: 52px; display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 14px; border-top: 1px solid #3a3127"><span>Open and fold</span><span><kbd style="padding: 2px 8px; border: 1px solid #5a4a30; border-bottom-width: 2px; background: #1d1a17; font-family: ui-monospace, Consolas, monospace; font-size: 13px">Ctrl + Space</kbd> <span style="color: #bcb09a">Esc gives the keyboard back to the game</span></span></div>
+<label style="min-height: 48px; display: flex; align-items: center; gap: 10px; border-top: 1px solid #3a3127; cursor: pointer"><input type="checkbox" checked="{{ keep }}" onChange="{{ onKeep }}" style="width: 17px; height: 17px; margin: 0; accent-color: #c9a45c">Keep the pinned cards on screen when the overlay is folded</label>
+<label style="min-height: 48px; display: flex; align-items: center; gap: 10px; border-top: 1px solid #3a3127; cursor: pointer"><input type="checkbox" checked="{{ thru }}" onChange="{{ onThru }}" style="width: 17px; height: 17px; margin: 0; accent-color: #c9a45c">Let the mouse go through the pinned cards and the goals</label>
+<label style="min-height: 48px; display: flex; align-items: center; gap: 10px; border-top: 1px solid #3a3127; cursor: pointer"><input type="checkbox" checked="{{ tell }}" onChange="{{ onTell }}" style="width: 17px; height: 17px; margin: 0; accent-color: #c9a45c">Tell me when a save brings a new item of the Collection</label>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 0 8px 0 14px; border-top: 1px solid #3a3127; font-size: 13.5px; color: #bcb09a">
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #9fd49a"></span>Saves read at 21:14, your last save in game</span>
+<sc-if value="{{ full }}"><button onClick="{{ goBuffer }}" style="height: 32px; padding: 0 10px; border: 0; background: none; color: #e3c98a; font: inherit; font-size: 14px; cursor: pointer">{{bufLabel}}</button></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-for list="{{ cards }}" as="c">
+<section aria-label="{{ c.name }}" style="position: absolute; top: {{c.top}}px; left: {{c.left}}px; width: 304px; display: grid; gap: 6px">
+<div class="ov-float">
+<div class="ov-bg" aria-hidden="true"></div>
+<div class="ov-grip" style="display: flex; align-items: center; padding: 6px 4px 6px 20px; border-bottom: 1px solid #3a3127">
+<div style="flex: 1; min-width: 0; line-height: 1.3"><div style="font-weight: 600">{{c.owner}}</div><div style="font-size: 13px; color: #bcb09a">{{c.place}}</div></div>
+<sc-if value="{{ c.full }}"><button onClick="{{ c.pin }}" aria-pressed="{{ c.pinned }}" aria-label="Pin the card" title="Pin: stays on screen when the overlay is folded" style="width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: {{c.pinColor}}; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{ c.pinFill }}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 7 4 4H6l4-4zM12 14v7"></path></svg></button></sc-if>
+<button onClick="{{ c.close }}" aria-label="Close the card" style="width: 36px; height: 36px; border: 0; background: none; color: #bcb09a; font: inherit; font-size: 16px; cursor: pointer">✕</button>
+</div>
+<div style="padding: 12px 14px 14px; text-align: center">
+<sc-if value="{{ c.live }}"><img src="{{ c.img }}" alt="" style="display: block; margin: 0 auto 8px; width: 64px; height: 64px; object-fit: contain"></sc-if>
+<div style="font-size: 18px; font-weight: 600; color: {{c.color}}">{{c.name}}</div>
+<div>{{c.base}}</div>
+<div style="font-size: 13px; color: #bcb09a">{{c.meta}}</div>
+<div style="margin-top: 8px"><sc-for list="{{ c.lines }}" as="l"><div>{{l}}</div></sc-for></div>
+<div style="margin-top: 8px; color: #8484ff"><sc-for list="{{ c.props }}" as="l"><div>{{l}}</div></sc-for></div>
+</div>
+<sc-if value="{{ c.ref }}"><div style="padding: 0 10px 10px"><button class="ov-main" onClick="{{ c.toGoal }}" style="width: 100%; height: 36px; font: inherit; font-size: 14px; white-space: nowrap; ">{{c.goalText}}</button></div></sc-if>
+<sc-if value="{{ c.actions }}">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 10px 10px">
+<button class="ov-btn" onClick="{{ c.toBuffer }}" aria-pressed="{{ c.inBuf }}" style="height: 36px; color: {{c.bufColor}}; font: inherit; ">{{c.bufText}}</button>
+<button class="ov-btn" onClick="{{ c.toFav }}" aria-pressed="{{ c.inFav }}" style="height: 36px; color: {{c.favColor}}; font: inherit; ">{{c.favText}}</button>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{ c.more }}">
+<div class="ov-float">
+<div class="ov-bg" aria-hidden="true"></div>
+<div class="ov-band" style="display: flex; padding: 0 6px"><sc-for list="{{ c.tabs }}" as="t"><button class="ov-tab" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="flex: 1 1 auto; height: 36px; padding: 0 6px; font-size: 13.5px">{{t.label}}</button></sc-for></div>
+<div style="padding: 9px 8px 8px">
+<sc-if value="{{ c.isCopies }}">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 62px 62px; padding: 0 6px 5px; font-size: 13px; color: #bcb09a"><span style="font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; color: #e3c98a">{{c.copiesTitle}}</span><span style="text-align: right">{{c.h1}}</span><span style="text-align: right">{{c.h2}}</span></div>
+<sc-for list="{{ c.copies }}" as="k">
+<button onClick="{{ k.go }}" aria-pressed="{{ k.on }}" style="width: 100%; min-height: 42px; padding: 3px 6px; display: grid; grid-template-columns: minmax(0, 1fr) 62px 62px; align-items: center; text-align: left; border: 0; border-bottom: 1px solid #3a3127; background: {{k.bg}}; color: inherit; font: inherit; cursor: pointer"><span style="line-height: 1.25"><span style="display: block; font-weight: 600">{{k.owner}}</span><span style="font-size: 13px; color: #bcb09a">{{k.place}}</span></span><span style="text-align: right; color: {{k.c1}}">{{k.v1}}</span><span style="text-align: right; color: {{k.c2}}">{{k.v2}}</span></button>
+</sc-for>
+</sc-if>
+<sc-if value="{{ c.isRolls }}">
+<div style="padding: 0 6px 4px"><div style="font-size: 15.5px; font-weight: 600; color: {{c.scoreColor}}">{{c.score}}</div>
+<sc-for list="{{ c.rolls }}" as="o"><div style="padding-top: 9px"><div style="display: flex; justify-content: space-between"><span>{{o.k}}</span><span style="font-weight: 600">{{o.v}}</span></div><div style="margin: 4px 0 2px; height: 6px; border-radius: 0; background: rgba(0,0,0,0.5)"><div style="height: 6px; border-radius: 0; width: {{o.pct}}%; background: {{o.color}}"></div></div><div style="display: flex; justify-content: space-between; font-size: 13px; color: #bcb09a"><span>{{o.lo}}</span><span>{{o.hi}}</span></div></div></sc-for></div>
+</sc-if>
+<sc-if value="{{ c.isTry }}">
+<div style="padding: 0 4px 4px"><div style="display: flex; gap: 0"><sc-for list="{{ c.wearers }}" as="t"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="margin-right: -1px; height: 30px; padding: 0 11px; border: 1px solid {{t.line}}; background: {{t.bg}}; color: {{t.color}}; font: inherit; font-size: 13.5px; cursor: pointer">{{t.label}}</button></sc-for></div>
+<p style="margin: 8px 2px 2px; font-weight: 600; color: {{c.canColor}}">{{c.can}}</p><p style="margin: 0 2px 6px; font-size: 13px; color: #bcb09a">{{c.instead}}</p>
+<sc-for list="{{ c.deltas }}" as="d"><div style="height: 28px; padding: 0 2px; display: grid; grid-template-columns: minmax(0, 1fr) 84px 46px; align-items: center; border-top: 1px solid #3a3127"><span style="white-space: nowrap">{{d.k}}</span><span style="text-align: right; font-size: 13.5px; color: #bcb09a">{{d.ab}}</span><span style="text-align: right; font-weight: 600; color: {{d.color}}">{{d.d}}</span></div></sc-for></div>
+</sc-if>
+<sc-if value="{{ c.isSet }}">
+<div style="padding: 0 4px 4px"><div style="padding: 0 2px 4px; font-weight: 600; color: #4fd04f">{{c.setTitle}}</div><sc-for list="{{ c.pieces }}" as="p"><div style="min-height: 42px; padding: 3px 2px; display: grid; align-content: center; border-top: 1px solid #3a3127; line-height: 1.25"><span style="color: {{p.color}}">{{p.name}}</span><span style="font-size: 13px; color: #bcb09a">{{p.where}}</span></div></sc-for></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-for>
+
+<sc-if value="{{ hudOn }}">
+<section class="ov-float" aria-label="Goals" style="position: absolute; top: {{hudTop}}px; left: {{hudX}}px; width: 260px; box-sizing: border-box">
+<div class="ov-bg" aria-hidden="true"></div>
+<h2 class="ov-band" style="margin: 0; padding: 5px 14px; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 13.5px; letter-spacing: 0.06em; color: #e3c98a">Goals</h2>
+<div style="padding: 2px 14px 8px">
+<sc-for list="{{ hud }}" as="g"><div style="padding: 7px 0 4px"><div style="display: flex; justify-content: space-between; font-weight: 600"><span style="color: {{g.color}}">{{g.name}}</span><span>{{g.count}}</span></div><div style="margin: 5px 0 4px; height: 4px; border-radius: 0; background: #3a3127"><div style="height: 4px; border-radius: 0; width: {{g.pct}}%; background: #c9a45c"></div></div><div style="font-size: 13.5px; color: #e9dcc0">{{g.left}}</div></div></sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ toast }}">
+<div class="ov-float" role="status" style="position: absolute; top: 60px; left: {{toastX}}px; width: 340px; box-sizing: border-box; display: grid; grid-template-columns: 64px minmax(0, 1fr) 32px; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; border-color: #c9a45c">
+<div class="ov-bg" aria-hidden="true"></div>
+<img src="{{ toastImg }}" alt="" style="width: 64px; height: 84px; object-fit: contain">
+<div><div style="font-size: 13.5px; color: #9fd49a">New in the Collection</div><div style="font-size: 18px; font-weight: 600; color: #c8b07a">Tyrael's Might</div><div style="font-size: 13.5px">Eikar, Inventory</div><div style="font-size: 13.5px; color: #bcb09a">559 of 676, uniques 372 of 409</div></div>
+<button onClick="{{ noToast }}" aria-label="Close the message" style="align-self: start; width: 32px; height: 32px; border: 0; background: none; color: #bcb09a; font: inherit; font-size: 16px; cursor: pointer">✕</button>
+</div>
+</sc-if>
+
+</div>
+</script>
+<script src="src/runtime.js"></script>
+<script>
+const IMG = {"cap": "img/cap.png", "kiteshield": "img/kiteshield.png", "lightplate": "img/lightplate.png", "crystalsword": "img/crystalsword.png", "sash": "img/sash.png", "lightgauntlets": "img/lightgauntlets.png", "lightplateboots": "img/lightplateboots.png", "chaingloves": "img/chaingloves.png", "ancientarmor": "img/ancientarmor.png", "scythe": "img/scythe.png", "ring1": "img/ring1.png", "amu1": "img/amu1.png", "amu2": "img/amu2.png", "smallcharm01": "img/smallcharm01.png", "hellfiretorch": "img/hellfiretorch.png", "largecharm03": "img/largecharm03.png", "r01": "img/r01.png", "r02": "img/r02.png", "r03": "img/r03.png", "r04": "img/r04.png", "r05": "img/r05.png", "r06": "img/r06.png", "r07": "img/r07.png", "r08": "img/r08.png", "r09": "img/r09.png", "r10": "img/r10.png", "r11": "img/r11.png", "r12": "img/r12.png", "r13": "img/r13.png", "r14": "img/r14.png", "r15": "img/r15.png", "r16": "img/r16.png", "r17": "img/r17.png", "r18": "img/r18.png", "r19": "img/r19.png", "r20": "img/r20.png", "r21": "img/r21.png", "r22": "img/r22.png", "r23": "img/r23.png", "r24": "img/r24.png", "r25": "img/r25.png", "r26": "img/r26.png", "r27": "img/r27.png", "r28": "img/r28.png", "r29": "img/r29.png", "r30": "img/r30.png", "r31": "img/r31.png", "r32": "img/r32.png", "r33": "img/r33.png"};
+const TONE = { unique: '#c8b07a', set: '#4fd04f', runeword: '#c8b07a', rare: '#f2e35a', magic: '#8484ff', normal: '#e6e6e6' };
+const Q = { unique: 'Unique', set: 'Set', runeword: 'Runeword', rare: 'Rare', magic: 'Magic', normal: 'Normal' };
+const cp = (owner, place, v1, v2, more) => ({ owner, place, v1, v2, more });
+const it = (id, name, tone, base, img, meta, lines, props, cols, copies) => ({ id, name, tone, base, img, meta, lines, props, cols, copies });
+const ST = 'Shared stash SC';
+const ITEMS = [
+  it('shako', 'Harlequin Crest', 'unique', 'Shako', 'cap', 'Helms · Elite', ['Defense: {1}', 'Required Strength: 50', 'Required Level: 62'], ['+2 to All Skills', '+2 to all Attributes', '+142 to Life (Based on Character Level)', '+142 to Mana (Based on Character Level)', 'Physical Damage Received Reduced by 10%', '{2} Better Chance of Getting Magic Items'], ['Defense', 'Magic find'], [cp('Eikar', 'Equipped, Head', '102', '74%', 'Socketed: Perfect Topaz'), cp(ST, 'Tab 1', '141', '50%'), cp(ST, 'Tab 5', '128', '50%'), cp('Valhara', 'Equipped, Head', '118', '50%')]),
+  it('arach', 'Arachnid Mesh', 'unique', 'Spiderweb Sash', 'sash', 'Belts · Elite', ['Defense: {1}', 'Required Strength: 50', 'Required Level: 80'], ['+1 to All Skills', '+20% Faster Cast Rate', 'Slows Target by 10%', 'Increase Maximum Mana 5%'], ['Defense', ''], [cp('Eikar', 'Equipped, Belt', '131', '')]),
+  it('mage', 'Magefist', 'unique', 'Light Gauntlets', 'lightgauntlets', 'Gloves · Normal', ['Defense: {1}', 'Required Strength: 45', 'Required Level: 23'], ['+1 to Fire Skills', '+20% Faster Cast Rate', 'Regenerate Mana 25%'], ['Defense', ''], [cp('Eikar', 'Equipped, Gloves', '25', ''), cp('MuleItemV', 'Personal stash', '24', '')]),
+  it('wt', 'War Traveler', 'unique', 'Battle Boots', 'lightplateboots', 'Boots · Exceptional', ['Defense: {1}', 'Required Level: 42'], ['+25% Faster Run/Walk', '+10 to Strength', '+10 to Vitality', '{2} Better Chance of Getting Magic Items'], ['Defense', 'Magic find'], [cp('Ilda', 'Personal stash', '134', '43%'), cp('MuleItemVI', 'Personal stash', '139', '36%')]),
+  it('chance', 'Chance Guards', 'unique', 'Chain Gloves', 'chaingloves', 'Gloves · Normal', ['Required Level: 15'], ['200% Extra Gold from Monsters', '{1} Better Chance of Getting Magic Items'], ['Magic find', ''], [cp('Ilda', 'Personal stash', '38%', '')]),
+  it('soj', 'The Stone of Jordan', 'unique', 'Ring', 'ring1', 'Rings', ['Required Level: 29'], ['+1 to All Skills', 'Adds 1-12 Lightning Damage', '+20 to Mana', 'Increase Maximum Mana 25%'], ['', ''], [cp('Eikar', 'Equipped, Ring', '', ''), cp(ST, 'Tab 1', '', '')]),
+  it('mara', "Mara's Kaleidoscope", 'unique', 'Amulet', 'amu1', 'Amulets', ['Required Level: 67'], ['+2 to All Skills', '+5 to all Attributes', 'All Resistances +{1}'], ['All res.', ''], [cp('Valhara', 'Equipped, Amulet', '22', ''), cp(ST, 'Tab 1', '28', '')]),
+  it('anni', 'Annihilus', 'unique', 'Small Charm', 'smallcharm01', 'Charms', ['Required Level: 70'], ['+1 to All Skills', '+{1} to all Attributes', 'All Resistances +{2}', '+8% to Experience Gained'], ['Attributes', 'All res.'], [cp('Eikar', 'Inventory', '17', '14'), cp('MuleItemV', 'Inventory', '12', '19')]),
+  it('torch', 'Hellfire Torch', 'unique', 'Large Charm', 'hellfiretorch', 'Charms', ['Required Level: 75'], ['+3 to Sorceress Skill Levels', '+{1} to all Attributes', 'All Resistances +{2}', '+8 to Light Radius'], ['Attributes', 'All res.'], [cp('Eikar', 'Inventory', '16', '18')]),
+  it('gheed', "Gheed's Fortune", 'unique', 'Grand Charm', 'largecharm03', 'Charms', ['Required Level: 62'], ['142% Extra Gold from Monsters', 'Reduces all Vendor Prices 12%', '{1} Better Chance of Getting Magic Items'], ['Magic find', ''], [cp('Eikar', 'Inventory', '37%', '')]),
+  it('tal', "Tal Rasha's Adjudication", 'set', 'Amulet', 'amu2', 'Amulets', ['Required Level: 67'], ['+2 to Sorceress Skill Levels', '+50 to Life', '+42 to Mana', 'Lightning Resist +33%'], ['', ''], [cp('Eikar', 'Equipped, Amulet', '', '')]),
+  it('spirit', 'Spirit', 'runeword', 'Monarch', 'kiteshield', 'Shields · Elite', ['Tal · Thul · Ort · Amn', 'Required Strength: 156', 'Required Level: 54'], ['+2 to All Skills', '+{1} Faster Cast Rate', '+55% Faster Hit Recovery', '+22 to Vitality', '+{2} to Mana', 'Cold Resist +35%', 'Lightning Resist +35%', 'Poison Resist +35%'], ['Cast rate', 'Mana'], [cp('Eikar', 'Equipped, Shield', '35%', '104'), cp('Valhara', 'Equipped, Shield', '28%', '111'), cp('MuleItemVI', 'Personal stash', '31%', '92')]),
+  it('enigma', 'Enigma', 'runeword', 'Mage Plate', 'lightplate', 'Body armour · Exceptional', ['Jah · Ith · Ber', 'Required Strength: 55', 'Required Level: 65'], ['+2 to All Skills', '+45% Faster Run/Walk', '+1 to Teleport', 'Increase Maximum Life 5%', 'Damage Reduced by 8%'], ['', ''], [cp('Valhara', 'Equipped, Body', '', '')]),
+  it('cta', 'Call to Arms', 'runeword', 'Crystal Sword', 'crystalsword', 'Swords · Normal', ['Amn · Ral · Mal · Ist · Ohm', 'Required Level: 57'], ['+1 to All Skills', '+40% Increased Attack Speed', '+{1} to Battle Orders', '+3 to Battle Command', '30% Better Chance of Getting Magic Items'], ['Orders', ''], [cp('Eikar', 'Weapon set II', '5', '')]),
+  it('insight', 'Insight', 'runeword', 'Scythe', 'scythe', 'Polearms · Normal', ['Ral · Tir · Tal · Sol', 'Required Level: 27'], ['Level {1} Meditation Aura When Equipped', '+35% Faster Cast Rate', '23% Better Chance of Getting Magic Items'], ['Aura', ''], [cp('Ilda', 'Mercenary, Weapon', '15', '')]),
+  it('lore', 'Lore', 'runeword', 'Shako', 'cap', 'Helms · Elite', ['Ort · Sol', 'Defense: 130', 'Required Level: 43'], ['+1 to All Skills', '+10 to Energy', 'Lightning Resist +30%', 'Damage Reduced by 7'], ['', ''], [cp('Ilda', 'Equipped, Head', '', '')]),
+  it('doom', 'Doom Casque', 'rare', 'Shako', 'cap', 'Helms · Elite', ['Defense: 126', 'Required Level: 51'], ['+30% Faster Hit Recovery', '+38 to Life', 'Fire Resist +27%'], ['', ''], [cp('MuleItemV', 'Personal stash', '', '')]),
+  it('mech', "Mechanic's Shako of the Whale", 'magic', 'Shako', 'cap', 'Helms · Elite', ['Defense: 119', 'Socketed (2)'], ['+87 to Life'], ['', ''], [cp('MuleItemVI', 'Inventory', '', '')]),
+  it('sup', 'Superior Shako', 'normal', 'Shako', 'cap', 'Helms · Elite', ['Defense: 153', 'Socketed (2)'], ['+13% Enhanced Defense'], ['', ''], [cp(ST, 'Tab 2', '', '')]),
+  it('eth', 'Shako (Ethereal)', 'normal', 'Shako', 'cap', 'Helms · Elite', ['Defense: 196'], ['Ethereal (Cannot be Repaired)'], ['', ''], [cp('MuleItemIII', 'Personal stash', '', '')]),
+  it('tyr', "Tyrael's Might", 'unique', 'Sacred Armor', 'ancientarmor', 'Body armour · Elite', ['Indestructible', 'Required Level: 84'], ['+20% Faster Run/Walk', '+120 to 150% Enhanced Defense', '+50 to 100% Damage to Demons', '+20 to 30 to Strength', 'All Resistances +20 to 30', 'Cannot Be Frozen', 'Slain Monsters Rest in Peace', 'Requirements -100%'], ['', ''], []),
+];
+const BY = {}; ITEMS.forEach((i) => { BY[i.id] = i; });
+const RUNES = 'El Eld Tir Nef Eth Ith Tal Ral Ort Thul Amn Sol Shael Dol Hel Io Lum Ko Fal Lem Pul Um Mal Ist Gul Vex Ohm Lo Sur Ber Jah Cham Zod'.split(' ');
+const STOCK = [14, 11, 9, 12, 7, 8, 10, 13, 6, 9, 5, 8, 4, 3, 6, 2, 3, 2, 1, 2, 1, 1, 2, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0];
+const rimg = (n) => IMG['r' + String(RUNES.indexOf(n) + 1).padStart(2, '0')];
+const WORDS = [
+  ['Chains of Honor', 'Dol Um Ber Ist', 'Body armour, 4 sockets', 'Archon Plate, MuleItemV'],
+  ['Infinity', 'Ber Mal Ber Ist', 'Polearm, 4 sockets', 'Thresher, MuleItemV'],
+  ['Enigma', 'Jah Ith Ber', 'Body armour, 3 sockets', 'Mage Plate, MuleItemIII'],
+  ['Grief', 'Eth Tir Lo Mal Ral', 'Sword or axe, 5 sockets', ''],
+  ['Fortitude', 'El Sol Dol Lo', 'Weapon or body armour, 4', 'Archon Plate, MuleItemV'],
+  ['Call to Arms', 'Amn Ral Mal Ist Ohm', 'Weapon, 5 sockets', ''],
+  ['Heart of the Oak', 'Ko Vex Pul Thul', 'Staff or mace, 4 sockets', 'Flail, Shared stash SC'],
+  ['Delirium', 'Lem Ist Io', 'Helm, 3 sockets', ''],
+  ['Treachery', 'Shael Thul Lem', 'Body armour, 3 sockets', 'Mage Plate, MuleItemIII'],
+  ['Obedience', 'Hel Ko Thul Eth Fal', 'Polearm, 5 sockets', ''],
+  ['Smoke', 'Nef Lum', 'Body armour, 2 sockets', ''],
+  ['Rhyme', 'Shael Eth', 'Shield, 2 sockets', ''],
+  ['Lore', 'Ort Sol', 'Helm, 2 sockets', 'Superior Shako, Shared stash SC'],
+  ['Insight', 'Ral Tir Tal Sol', 'Polearm or staff, 4 sockets', 'Thresher, MuleItemV'],
+  ['Spirit', 'Tal Thul Ort Amn', 'Sword or shield, 4 sockets', 'Monarch, Shared stash SC'],
+  ['Stealth', 'Tal Eth', 'Body armour, 2 sockets', ''],
+].map(([name, r, kind, base]) => {
+  const left = {}; let miss = 0;
+  const runes = r.split(' ').map((n) => {
+    if (left[n] === undefined) left[n] = STOCK[RUNES.indexOf(n)];
+    const ok = left[n] > 0; if (ok) left[n] -= 1; else miss += 1;
+    return { name: n, img: rimg(n), dim: ok ? 1 : 0.35, color: ok ? '#e9dcc0' : '#ff6b5e' };
+  });
+  return { name, runes, miss, kind, base: base || 'No base in your saves', bcolor: base ? '#9fd49a' : '#bcb09a' };
+});
+const MISSING = {
+  Uniques: { n: 38, rows: [["Tyrael's Might", 'Sacred Armor', 'Elite'], ["Executioner's Justice", 'Glorious Axe', 'Elite'], ['Arm of King Leoric', 'Tomb Wand', 'Exceptional'], ['Torch of Iro', 'Wand', 'Normal']], tone: 'unique' },
+  Sets: { n: 7, rows: [["Trang-Oul's Guise", 'Bone Visage', 'Elite'], ["Immortal King's Soul Cage", 'Sacred Armor', 'Elite'], ["Griswold's Honor", 'Vortex Shield', 'Elite'], ["Bul-Kathos' Tribal Guardian", 'Mythical Sword', 'Elite']], tone: 'set' },
+  Runewords: { n: 73, rows: [['Last Wish', 'Sword, hammer or axe', '6 sockets'], ['Breath of the Dying', 'Weapon', '6 sockets'], ['Infinity', 'Polearm', '4 sockets'], ['Dream', 'Helm or shield', '3 sockets']], tone: 'runeword' },
+};
+const DATA_ROLLS = { shako: [['Defense', 'v1', 98, 141]], arach: [['Defense', 'v1', 119, 138]], wt: [['Defense', 'v1', 120, 139], ['Magic find', 'v2', 30, 50]], chance: [['Magic find', 'v1', 25, 40]], mara: [['All resistances', 'v1', 20, 30]], anni: [['All attributes', 'v1', 10, 20], ['All resistances', 'v2', 10, 20]], torch: [['All attributes', 'v1', 10, 20], ['All resistances', 'v2', 10, 20]], gheed: [['Magic find', 'v1', 20, 40]], spirit: [['Faster cast rate', 'v1', 25, 35], ['Mana', 'v2', 89, 112]], cta: [['Battle Orders', 'v1', 1, 6]] };
+const score = (i, c) => { const l = DATA_ROLLS[i.id]; return l ? l.reduce((a, [, k, lo, hi]) => a + (parseFloat(c[k]) - lo) / (hi - lo), 0) / l.length : 0; };
+const TRY = {
+  shako: { Eikar: [1, 'Worn now', []], Ilda: [1, 'Instead of Lore', [['All skills', 3, 4], ['Magic find', 118, 168], ['Lightning resist', 75, 51], ['Life', 1840, 1986]]], Valhara: [1, 'Worn now', []] },
+  wt: { Eikar: [1, 'Instead of Waterwalk', [['Magic find', 187, 230], ['Faster run/walk', 20, 25], ['Life', 1204, 1159], ['Dexterity', 65, 50]]], Ilda: [1, 'Instead of Goblin Toe', [['Magic find', 118, 161], ['Faster run/walk', 0, 25], ['Crushing blow', 25, 0]]], Valhara: [1, 'Instead of rare War Boots', [['Magic find', 62, 105], ['Faster run/walk', 30, 25], ['Fire resist', 75, 58]]] },
+  mara: { Eikar: [1, "Instead of Tal Rasha's Adjudication", [['All resistances', 75, 75], ['Life', 1204, 1164], ['Mana', 1410, 1373], ['Tal Rasha pieces', 2, 1]]], Ilda: [1, 'Instead of a rare amulet', [['All skills', 3, 5], ['Fire resist', 48, 61], ['Cold resist', 31, 59]]], Valhara: [1, 'Instead of the same item, +22', [['Cold resist', 66, 72], ['Poison resist', 41, 47]]] },
+  mage: { Eikar: [1, 'Worn now', []], Ilda: [1, 'Instead of Chance Guards', [['Faster cast rate', 0, 20], ['Magic find', 118, 80]]], Valhara: [1, 'Instead of Trang-Oul\'s Claws', [['Fire skills', 0, 1], ['Cold resist', 66, 36]]] },
+  spirit: { Eikar: [1, 'Worn now', []], Ilda: [0, 'Not enough strength: 131 of 156', []], Valhara: [1, 'Worn now', []] },
+};
+const SETS = { tal: ["Tal Rasha's Wrappings: 4 of 5", [["Tal Rasha's Adjudication", 'Eikar, Equipped, Amulet'], ["Tal Rasha's Fire-Spun Cloth", 'Eikar, Personal stash'], ["Tal Rasha's Howling Wind", 'Eikar, Equipped, Body'], ["Tal Rasha's Horadric Crest", 'MuleItemV, Personal stash'], ["Tal Rasha's Lidless Eye", '']]] };
+const GEMS = [...Array(9).fill(''), 'chipped topaz', 'chipped amethyst', 'chipped sapphire', 'chipped ruby', 'chipped emerald', 'chipped diamond', 'flawed topaz', 'flawed amethyst', 'flawed sapphire', 'flawed ruby', 'flawed emerald', 'flawed diamond', 'topaz', 'amethyst', 'sapphire', 'ruby', 'emerald', 'diamond', 'flawless topaz', 'flawless amethyst', 'flawless sapphire', 'flawless ruby', 'flawless emerald'];
+const CUBE = GEMS.map((gem, i) => { const need = i < 20 ? 3 : 2, have = STOCK[i], n = Math.floor(have / need); return { i, n, need, from: RUNES[i], to: RUNES[i + 1], img: rimg(RUNES[i]), img2: rimg(RUNES[i + 1]), gem: gem ? 'with 1 ' + gem : 'no gem needed', color: n ? '#9fd49a' : '#bcb09a', note: n ? `${have} in stock: makes ${n}` : `${have} in stock: ${need - have} missing` }; });
+const CASTS = { a: [[0, 13], [9, 12], [20, 11], [37, 10], [63, 9], [105, 8], [200, 7]], p: [[0, 15], [9, 14], [18, 13], [30, 12], [48, 11], [75, 10], [125, 9]] };
+const HITS = { a: [[0, 15], [5, 14], [9, 13], [14, 12], [20, 11], [30, 10], [42, 9], [60, 8], [86, 7], [142, 6]], p: [[0, 9], [7, 8], [15, 7], [27, 6], [48, 5], [86, 4], [200, 3]] };
+const CHARS = {
+  Eikar: ['Sorceress, level 95', 62, [75, 75, 75, 58], [187, 20, 95], 115, 60, CASTS.a, HITS.a, [['Larzuk, sockets', 'Hell'], ['Charsi, imbue', 'Normal and Nightmare'], ['Waypoints', '3 missing in Hell: Halls of Pain, Arcane Sanctuary, Travincal']]],
+  Ilda: ['Barbarian, level 88', 34, [48, 31, 75, 22], [118, 0, 88], 20, 48, CASTS.a, HITS.p, [['Anya, personalize', 'Nightmare and Hell'], ['Waypoints', 'All activated']]],
+  Valhara: ['Paladin, level 91', 12, [75, 66, 75, 41], [62, 30, 91], 125, 86, CASTS.p, HITS.p, [['Anya, scroll of resistance', 'Hell: +10 to all resistances'], ['Larzuk, sockets', 'Nightmare and Hell']]],
+};
+const speed = (k, v, t) => { const top = t[t.length - 1][0]; const X = (p) => 6 + Math.sqrt(Math.min(p, top) / top) * 258; const at = [...t].reverse().find((e) => e[0] <= v), nx = t.find((e) => e[0] > v); return { k, v, x: X(v), done: `M4 13H${X(v)}`, ticks: t.map((e) => `M${X(e[0])} 5v16`).join(''), now: `${at[1]} frames, step of ${at[0]}%`, next: nx ? `${nx[0] - v}% more for ${nx[1]} frames` : 'Last step reached', label: `${k}: ${v}%, ${at[1]} frames` }; };
+const GOALS = {
+  enigma: { name: 'Enigma', tone: 'runeword', parts: [['Jah', 0], ['Ith', 1], ['Ber', 1], ['Mage Plate, 3 sockets', 1]] },
+  tal: { name: "Tal Rasha's Wrappings", tone: 'set', parts: [['Lidless Eye', 0], ['Adjudication', 1], ['Fire-Spun Cloth', 1], ['Howling Wind', 1], ['Horadric Crest', 1]] },
+  level: { name: 'Eikar to level 96', tone: 'normal', pct: 62, count: '62%', left: 'About 6 sessions like this one', parts: [] },
+  tyr: { name: "Tyrael's Might", tone: 'unique', parts: [['Never found', 0]] },
+};
+const DIM = { shako: 4, arach: 3, mage: 4, wt: 4, chance: 4, soj: 0, mara: 0, anni: 0, torch: 1, gheed: 2, tal: 0, tyr: 5 };
+const FAVS = { 'Magic find': [['shako', 0], ['gheed', 0], ['chance', 0], ['wt', 0]], 'For Ilda': [['mage', 1], ['spirit', 2], ['mara', 1]], Trade: [['soj', 1], ['anni', 1]] };
+const SIZES = [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [2, 4]];
+function fill(seed, w, h, target) {
+  let s = seed; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const g = Array.from({ length: h }, () => Array(w).fill(0)); let used = 0;
+  for (let k = 0; k < 400 && used < target; k++) {
+    const [a, b] = SIZES[Math.floor(rnd() * 7)];
+    let done = false;
+    for (let y = 0; y + b <= h && !done; y++) for (let x = 0; x + a <= w && !done; x++) if (free(g, x, y, a, b)) { mark(g, x, y, a, b); used += a * b; done = true; }
+  }
+  return g;
+}
+function free(g, x, y, a, b) { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) if (g[j][i]) return false; return true; }
+function mark(g, x, y, a, b) { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) g[j][i] = 1; }
+const box = (x, y, a, b) => `M${x * 10 + 1} ${y * 10 + 1}h${a * 10 - 1}v${b * 10 - 1}h${1 - a * 10}z`;
+const MULES = [['MuleItemV', 11, 72, 22], ['MuleItemVI', 29, 90, 31], ['MuleItemIII', 47, 84, 12], ['MuleRunes', 5, 97, 37]].map(([name, seed, a, b]) => ({ name, st: fill(seed, 10, 10, a), inv: fill(seed + 3, 10, 4, b) }));
+function room(g0, a, b) {
+  const g = g0.map((r) => r.slice()); let used = '', fit = '', n = 0, cells = 0;
+  g.forEach((r, y) => r.forEach((c, x) => { if (c) used += box(x, y, 1, 1); else cells += 1; }));
+  for (let y = 0; y + b <= g.length; y++) for (let x = 0; x + a <= 10; x++) if (free(g, x, y, a, b)) { mark(g, x, y, a, b); fit += box(x, y, a, b); n += 1; }
+  return { used: used || 'M0 0', fit: fit || 'M0 0', n, cells };
+}
+const START = {
+  rest: { open: false }, search: { q: '' }, card: { q: 'shako', sel: ['shako', 0] }, missing: { q: 'tyrael' },
+  runes: { view: 'runes', q: '' }, collection: { view: 'collection', q: '' }, room: { view: 'room', q: '' }, favourites: { view: 'favourites', q: '' },
+  buffer: { view: 'buffer', q: '' }, commands: { q: '/' }, reference: { q: 'tyrael', sel: ['tyr', 0] }, rolls: { q: 'war traveler', sel: ['wt', 0], ct: 'Rolls' }, tryon: { q: 'war traveler', sel: ['wt', 0], ct: 'Try on' }, set: { q: 'tal rasha', sel: ['tal', 0], ct: 'Set' },
+  cube: { view: 'runes', q: '', rw: 'Cube upgrades' }, spare: { view: 'room', q: '', mm: 'Spare copies' }, character: { view: 'character', q: '' }, goals: { view: 'goals', q: '' }, session: { view: 'session', q: '' }, hud: { open: false, hud: ['enigma', 'tal', 'level'] }, toast: { open: false, hud: ['enigma'], toast: true }, settings: { view: 'settings', q: '' }, pinned: { open: false, pins: [['spirit', 0]] },
+};
+const BASE = { open: true, view: 'search', q: '', filter: 'All', sel: null, pins: [], rune: '', rw: 'Can be made', miss: 'Uniques', size: 5, fav: 'Magic find', buf: [['mara', 1], ['mage', 1]], stars: ['shako', 'gheed', 'chance', 'wt', 'mage', 'spirit', 'mara', 'soj', 'anni'], op: 50, place: 'Centre', keep: true, ct: '', who: 'Eikar', char: 'Eikar', mm: 'Free room', goals: ['enigma', 'tal', 'level'], hud: ['enigma'], runs: 23, bk: 'Last backup at 21:02', toast: false, thru: true, tell: true };
+const PATHS = {
+  search: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5 21 21', runes: 'M7 3h10l4 6-9 12L3 9zM12 8v7M9 10l3 2 3-2',
+  collection: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v5M8 20h8', room: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  favourites: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+};
+const SEL = 'linear-gradient(#c9a45c,#c9a45c) left/2px 100% no-repeat, linear-gradient(90deg, rgba(120,92,40,0.45), rgba(70,54,26,0.2))';
+const pill = (label, on, go) => ({ label, on, go, line: on ? '#c9a45c' : '#6e5630', bg: on ? 'rgba(120,92,40,0.45)' : 'rgba(8,7,6,calc(var(--a)*.6))', color: on ? '#e3c98a' : '#d3c7b0' });
+const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+
+class Component extends Mockup {
+  state = {};
+  get s() { return { ...BASE, ...(START[this.props.start ?? 'card'] || {}), ...(this.state || {}) }; }
+  find(q, filter) {
+    const alts = q.toLowerCase().split('|').map((a) => a.match(/-?"[^"]*"|\S+/g) || []).filter((a) => a.length);
+    return ITEMS.filter((i) => {
+      if (filter === 'Magic and rare' ? !['magic', 'rare'].includes(i.tone) : filter === 'Bases' ? i.tone !== 'normal' : filter !== 'All' && i.tone !== filter.toLowerCase()) return false;
+      const text = [i.name, i.base, Q[i.tone], i.meta, ...i.lines, ...i.props, ...i.copies.map((c) => c.owner + ' ' + c.place)].join(' ').toLowerCase();
+      return alts.some((ts) => ts.every((t) => { const no = t[0] === '-' && t.length > 1; const w = t.replace(/^-/, '').replace(/"/g, ''); return no ? !text.includes(w) : text.includes(w); }));
+    });
+  }
+  row(i, c, go, on) {
+    const own = [...new Set(i.copies.map((k) => k.owner))];
+    const many = c === null && i.copies.length > 1; const k = i.copies[c || 0];
+    return { go, name: i.name, color: TONE[i.tone], img: IMG[i.img], sub: i.base + ' · ' + Q[i.tone], dim: k ? 1 : 0.4, owner: many ? own.join(', ') : k ? k.owner : 'Never found', place: many ? '' : k ? k.place : 'Missing in the Collection', n: many ? '×' + i.copies.length : '', line: on ? '#c9a45c' : 'transparent', bg: on ? SEL : 'transparent' };
+  }
+  renderVals() {
+    const s = this.s; const set = (o) => this.setState(o);
+    const full = (this.props.scope ?? 'full') !== 'v1'; const isCmd = full && s.q.startsWith('/');
+    const found = s.q.trim() && !isCmd ? this.find(s.q, s.filter) : [];
+    const isSel = (id) => !!s.sel && s.sel[0] === id;
+    const pick = (id, c) => () => set({ sel: [id, c || 0] });
+    const lq = s.q.trim().toLowerCase();
+    const top = found.find((i) => ['unique', 'set'].includes(i.tone) && lq.length > 2 && (i.name + ' ' + i.base).toLowerCase().includes(lq));
+    const tn = top ? top.copies.length : 0;
+    const verdict = !top ? { show: false, text: '', note: '', line: '#3a3127', color: '#e9dcc0' }
+      : tn ? { show: true, text: `${top.name}: you already have ${tn}`, note: 'Found in the Collection', line: '#6e5630', color: '#e9dcc0' }
+        : { show: true, text: `${top.name}: you never found it`, note: 'Keep it: new in the Collection', line: '#9fd49a', color: '#9fd49a' };
+    const dim = top ? DIM[top.id] : 0;
+    Object.assign(verdict, { roomText: `Find room ${SIZES[dim].join('×')}`, room: () => set({ view: 'room', size: dim, sel: null }) });
+    const [zw, zh] = SIZES[s.size];
+    const mules = MULES.map((m) => { const a = room(m.inv, zw, zh), b = room(m.st, zw, zh); const n = a.n + b.n; return { name: m.name, k: n, fit: n ? `Takes ${n} more of ${zw}×${zh}` : 'No room for this size', color: n ? '#9fd49a' : '#bcb09a', free: `${a.cells + b.cells} free cells`, invUsed: a.used, invFit: a.fit, stUsed: b.used, stFit: b.fit }; }).sort((a, b) => b.k - a.k);
+    const bandX = { Left: 24, Centre: 640, Right: 1256 }[s.place];
+    const liveX = { Left: 680, Centre: 1296, Right: 936 }[s.place];
+    const pinX = { Left: [992, 1304], Centre: [320, 8], Right: [624, 312] }[s.place];
+    const mk = (ref, live, left) => {
+      const i = BY[ref[0]], isRef = !i.copies.length, c = i.copies[ref[1]] || { owner: 'Never found', place: 'From the tables of the game', v1: '', v2: '' }; const f = (l) => l.replace('{1}', c.v1).replace('{2}', c.v2);
+      const best = (k) => Math.max(...i.copies.map((x) => parseFloat(x[k]) || 0));
+      const multi = i.copies.length > 1; const bb = [best('v1'), best('v2')];
+      const inBuf = s.buf.some((b) => same(b, ref)), inFav = s.stars.includes(i.id);
+      const hi = (v, b) => (multi && parseFloat(v) === b ? '#9fd49a' : '#e9dcc0');
+      const rolls = DATA_ROLLS[i.id] || [], sc = Math.round(score(i, c) * 100), t = TRY[i.id], w = t && t[s.who], st = SETS[i.id];
+      const names = !live ? [] : [multi && 'Copies', rolls.length && !isRef && 'Rolls', full && t && 'Try on', st && 'Set'].filter(Boolean);
+      const cur = names.includes(s.ct) ? s.ct : names[0];
+      return {
+        ref: live && full && isRef, goalText: s.goals.includes(i.id) ? 'In your goals' : 'Set as a goal', toGoal: () => set({ goals: s.goals.includes(i.id) ? s.goals : [...s.goals, i.id], view: 'goals', sel: null }),
+        more: names.length > 0, hasTabs: names.length > 1, tabs: names.map((n) => pill(n, n === cur, () => set({ ct: n }))), isCopies: cur === 'Copies', isRolls: cur === 'Rolls', isTry: cur === 'Try on', isSet: cur === 'Set',
+        score: sc >= 85 ? `Excellent roll: ${sc}%` : sc >= 50 ? `Good roll: ${sc}%` : `Low roll: ${sc}%`, scoreColor: sc >= 50 ? '#9fd49a' : '#e9dcc0',
+        rolls: rolls.map(([k, key, lo, hi]) => { const v = parseFloat(c[key]); const p = Math.round((v - lo) / (hi - lo) * 100); return { k, v: c[key], lo, hi, pct: Math.max(2, p), color: p >= 85 ? '#9fd49a' : '#c9a45c' }; }),
+        wearers: Object.keys(t || {}).map((n) => pill(n, s.who === n, () => set({ who: n }))), can: w ? (w[0] ? `${s.who} can wear it` : `${s.who} cannot wear it`) : '', canColor: w && w[0] ? '#9fd49a' : '#ff6b5e', instead: w ? w[1] : '',
+        deltas: (w ? w[2] : []).map(([k, a, b]) => ({ k, ab: `${a} → ${b}`, d: b === a ? '=' : (b > a ? '+' : '−') + Math.abs(b - a), color: b > a ? '#9fd49a' : b < a ? '#ff6b5e' : '#bcb09a' })),
+        setTitle: st ? st[0] : '', pieces: (st ? st[1] : []).map(([name, where]) => ({ name, where: where || 'Missing', color: where ? '#4fd04f' : '#ff6b5e' })),
+        live, full, actions: live && full && !isRef, left, top: 60, name: i.name, base: i.base, color: TONE[i.tone], img: IMG[i.img], meta: Q[i.tone] + ' · ' + i.meta, owner: c.owner, place: c.place,
+        lines: i.lines.map(f), props: [...i.props.map(f), ...(c.more ? [c.more] : [])],
+        pinned: !live, pinColor: live ? '#bcb09a' : '#e3c98a', pinFill: live ? 'none' : 'currentColor',
+        pin: () => (live ? set({ pins: [ref, ...s.pins.filter((p) => !same(p, ref))].slice(0, 2), sel: null }) : set({ pins: s.pins.filter((p) => !same(p, ref)), sel: s.open ? ref : s.sel })),
+        close: () => (live ? set({ sel: null }) : set({ pins: s.pins.filter((p) => !same(p, ref)) })),
+        inBuf, bufColor: inBuf ? '#8be0ef' : '#e9dcc0', bufText: inBuf ? 'In the buffer' : 'Put in the buffer', toBuffer: () => set({ buf: inBuf ? s.buf.filter((b) => !same(b, ref)) : [...s.buf, ref] }),
+        inFav, favColor: inFav ? '#f6dc9c' : '#e9dcc0', favText: inFav ? '★ Favourite' : '☆ Favourite', toFav: () => set({ stars: inFav ? s.stars.filter((x) => x !== i.id) : [...s.stars, i.id] }),
+        copiesTitle: i.copies.length + ' copies', h1: i.cols[0], h2: i.cols[1],
+        copies: i.copies.map((x, n) => ({ owner: x.owner, place: x.place, v1: x.v1, v2: x.v2, c1: hi(x.v1, bb[0]), c2: hi(x.v2, bb[1]), on: n === ref[1], bg: n === ref[1] ? SEL : 'transparent', go: () => set({ sel: [i.id, n] }) })),
+      };
+    };
+    const cards = [];
+    if (s.open && s.sel) cards.push(mk(s.sel, true, liveX));
+    if (s.open || s.keep) s.pins.forEach((p, n) => cards.push(mk(p, false, pinX[n])));
+    const group = { goals: 'favourites', buffer: 'favourites' }; const inTab = (id) => (full ? group[s.view] || s.view : s.view) === id;
+    const tab = (id, label) => ({ name: label, label: full && id === 'settings' ? '' : label, pic: !full || id === 'settings', icon: PATHS[id] || PATHS.search, on: inTab(id), flex: full && id === 'settings' ? '0 0 42px' : '1 1 auto', line: inTab(id) ? '#c9a45c' : 'transparent', color: inTab(id) ? '#e3c98a' : '#d3c7b0', go: () => set({ view: id }) });
+    const worn = (c) => /Equipped|set II|Mercenary/.test(c.place) || (c.place === 'Inventory' && !c.owner.startsWith('Mule'));
+    const spare = [], better = [];
+    ITEMS.filter((i) => i.copies.length > 1).forEach((i) => {
+      const ranked = i.copies.map((c, n) => ({ c, n, k: score(i, c) })).sort((a, b) => b.k - a.k || worn(b.c) - worn(a.c)); const best = ranked[0];
+      ranked.slice(1).filter((x) => !worn(x.c)).forEach((x) => { const [a, b] = SIZES[DIM[i.id] ?? 5]; spare.push({ ref: [i.id, x.n], cells: `${a * b} cell${a * b > 1 ? 's' : ''}`, size: a * b, name: i.name, color: TONE[i.tone], img: IMG[i.img], owner: x.c.owner, place: x.c.place, why: DATA_ROLLS[i.id] && Math.round(x.k * 100) !== Math.round(best.k * 100) ? `Roll ${Math.round(x.k * 100)}%, your best is ${Math.round(best.k * 100)}%` : 'As good as your other copy', go: pick(i.id, x.n) }); });
+      const low = ranked.filter((x) => worn(x.c) && x.k < best.k).pop();
+      if (low && !worn(best.c)) better.push({ name: i.name, color: TONE[i.tone], img: IMG[i.img], worn: `${low.c.owner} wears ${i.cols[0].toLowerCase()} ${low.c.v1}`, best: `${best.c.owner}, ${best.c.place}: ${best.c.v1}`, go: pick(i.id, best.n) });
+    });
+    const goalOf = (id) => { const g = GOALS[id]; const ok = g.parts.filter((p) => p[1]).length; const shown = s.hud.includes(id); return { name: g.name, color: TONE[g.tone], pct: g.pct ?? Math.round(ok / g.parts.length * 100), count: g.count ?? `${ok} / ${g.parts.length}`, left: g.left ?? 'Missing: ' + g.parts.filter((p) => !p[1]).map((p) => p[0]).join(', '), parts: g.left ? [{ text: g.left, color: '#bcb09a' }] : g.parts.map(([n, o]) => ({ text: (o ? '✓ ' : '✕ ') + n, color: o ? '#9fd49a' : '#ff6b5e' })), shown, line: shown ? '#c9a45c' : '#6e5630', bg: shown ? 'rgba(120,92,40,0.45)' : 'rgba(8,7,6,calc(var(--a)*.6))', tint: shown ? '#e3c98a' : '#e9dcc0', showText: shown ? 'Shown while playing' : 'Show while playing', show: () => set({ hud: shown ? s.hud.filter((x) => x !== id) : [...s.hud, id] }), out: () => set({ goals: s.goals.filter((x) => x !== id), hud: s.hud.filter((x) => x !== id) }), outLabel: `Remove the goal ${g.name}` }; };
+    const mark = () => set({ bk: 'Backed up just now', view: 'session', q: '' }); const plus = () => set({ runs: s.runs + 1, view: 'session', q: '' });
+    const go = (view, more) => () => set({ view, q: '', sel: null, ...more });
+    const rm = s.q.match(/^\/room\s+(\d)\s*x\s*(\d)/i); const rs = rm ? SIZES.findIndex((z) => z[0] === +rm[1] && z[1] === +rm[2]) : -1;
+    const cmds = [['/run', 'Count one more run', plus], ['/backup', 'Back up the saves now', mark], ['/room 2x3', 'Find a mule with room for this size', go('room', { mm: 'Free room', size: rs >= 0 ? rs : 5 })], ['/spare', 'List the copies you can part with', go('room', { mm: 'Spare copies' })], ['/cube', 'Runes you can upgrade', go('runes', { rw: 'Cube upgrades' })], ['/goals', 'Open your goals', go('goals')], ['/char', 'Resistances, speeds, quests to finish', go('character')], ['/fold', 'Fold the overlay', () => set({ open: false, q: '' })]].filter((k) => k[0].split(' ')[0].startsWith(s.q.trim().toLowerCase().split(/\s+/)[0] || '/')).map(([name, what, f], n) => ({ name, what, go: f, key: n ? '' : 'Enter', bg: n ? 'transparent' : SEL }));
+    const cd = CHARS[s.char];
+    const isCube = s.rw === 'Cube upgrades';
+    const cube = !isCube ? [] : CUBE.filter((u) => (s.rune ? u.from === s.rune || u.to === s.rune : u.n > 0)).reverse();
+    const words = isCube ? [] : WORDS.filter((w) => (s.rw === 'Can be made' ? w.miss === 0 : w.miss === 1) && (!s.rune || w.runes.some((r) => r.name === s.rune))).sort((a, b) => (b.bcolor === '#9fd49a') - (a.bcolor === '#9fd49a'));
+    const mm = MISSING[s.miss];
+    return {
+      open: s.open, folded: !s.open, bandX, restX: { Left: 24, Centre: 886, Right: 1748 }[s.place], alpha: s.op / 100, op: s.op, onOp: (e) => set({ op: +e.target.value }),
+      unfold: () => { set({ open: true }); setTimeout(() => this.inp && this.inp.focus({ preventScroll: true }), 60); }, fold: () => set({ open: false }),
+      inputRef: (el) => { this.inp = el; }, q: s.q, hasQ: !!s.q.trim(), blank: !s.q.trim(), clearQ: () => set({ q: '', sel: null }),
+      onQ: (e) => set({ q: e.target.value, view: 'search', sel: null }),
+      onKey: (e) => {
+        if (e.key === 'Enter' && isCmd && cmds.length) cmds[0].go();
+        if (e.key === 'Escape') set({ open: false });
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found.length) { e.preventDefault(); const own = found.filter((i) => i.copies.length); if (!own.length) return; const at = own.findIndex((i) => isSel(i.id)); const n = at < 0 ? 0 : (at + (e.key === 'ArrowDown' ? 1 : own.length - 1)) % own.length; set({ sel: [own[n].id, 0] }); }
+      },
+      tabs: (full ? [tab('search', 'Search'), tab('character', 'Character'), tab('runes', 'Runes'), tab('collection', 'Collection'), tab('room', 'Mules'), tab('favourites', 'Lists'), tab('session', 'Session'), tab('settings', 'Settings')] : [tab('search', 'Search'), tab('room', 'Mule room')]), full,
+      isCmd, notCmd: !isCmd, cmds, noCmd: !cmds.length, listing: !!s.q.trim() && !isCmd,
+      muleModes: ['Free room', 'Spare copies'].map((m) => pill(m, s.mm === m, () => set({ mm: m }))), roomOn: !full || s.mm === 'Free room', spareOn: full && s.mm === 'Spare copies', spare, better, spareTitle: `Spare copies: ${spare.reduce((a, x) => a + x.size, 0)} cells to free`, spareBuf: () => set({ buf: [...s.buf, ...spare.map((x) => x.ref).filter((f) => !s.buf.some((b) => same(b, f)))], view: 'buffer', sel: null }),
+      listModes: [['favourites', 'Favourites'], ['goals', 'Goals'], ['buffer', 'Move buffer']].map(([id, l]) => pill(l, s.view === id, () => set({ view: id }))),
+      goals: s.goals.map(goalOf), noGoal: !s.goals.length, hud: s.hud.map(goalOf), hudOn: full && s.hud.length > 0 && !s.open, hudX: s.place === 'Right' ? 24 : 1636, hudTop: s.toast ? 196 : 60,
+      toast: s.toast, toastX: s.place === 'Right' ? 24 : 1556, toastImg: IMG.ancientarmor, noToast: () => set({ toast: false }),
+      thru: s.thru, onThru: () => set({ thru: !s.thru }), tell: s.tell, onTell: () => set({ tell: !s.tell }),
+      chars: Object.keys(CHARS).map((n) => pill(n, s.char === n, () => set({ char: n }))),
+      ch: { title: `${s.char}: ${cd[0]}`, xp: cd[1], xpText: `${cd[1]}% of the way to level ${+cd[0].match(/\d+/)[0] + 1}`, stats: [...['Fire', 'Cold', 'Lightning', 'Poison'].map((k, n) => ({ k, v: cd[2][n], color: cd[2][n] >= 75 ? '#9fd49a' : '#e9dcc0' })), { k: 'Magic find', v: cd[3][0] + '%', color: '#e9dcc0' }, { k: 'Run/walk', v: cd[3][1] + '%', color: '#e9dcc0' }, { k: 'Gold', v: { Eikar: '1.4M', Ilda: '620k', Valhara: '905k' }[s.char], color: '#e9dcc0' }], speeds: [speed('Cast rate', cd[4], cd[6]), speed('Hit recovery', cd[5], cd[7])], todo: cd[8].map(([a, b]) => ({ a, b })) },
+      runs: s.runs, runAvg: `${Math.floor(82 / s.runs)} min ${String(Math.floor(82 * 60 / s.runs) % 60).padStart(2, '0')} s per run`, addRun: plus, bkText: s.bk, backup: mark,
+      gains: [['+7%', 'Experience, Eikar'], ['+412,000', 'Gold'], ['+9', 'Runes'], ['5', 'Items kept']].map(([v, k]) => ({ v, k })),
+      news: [['21:14', 'gheed', 'Eikar, Inventory'], ['20:58', '', '1 in stock'], ['20:44', 'wt', 'Ilda, Personal stash'], ['20:31', 'mage', 'MuleItemV, already owned'], ['20:06', 'tal', 'Eikar, one more of the set']].map(([at, id, note]) => (id ? { at, note, name: BY[id].name, img: IMG[BY[id].img], color: TONE[BY[id].tone], go: pick(id, 0) } : { at, note, name: 'Ist', img: rimg('Ist'), color: '#ffa53a', go: go('runes', { rune: 'Ist' }) })),
+      v: { search: s.view === 'search', runes: s.view === 'runes', collection: s.view === 'collection', room: s.view === 'room', favourites: s.view === 'favourites', lists: full && ['favourites', 'goals', 'buffer'].includes(s.view), goals: s.view === 'goals', character: s.view === 'character', session: s.view === 'session', buffer: s.view === 'buffer', settings: s.view === 'settings' },
+      chips: ['All', 'Unique', 'Set', 'Runeword', 'Magic and rare', 'Bases'].map((f) => pill(f, s.filter === f, () => set({ filter: f }))),
+      recents: ['shako', '"all resistances"', 'faster cast', 'charm eikar', 'tyrael'].map((q) => ({ q, n: `${this.find(q, 'All').filter((i) => i.copies.length).length} in your saves`, go: () => set({ q, filter: 'All', sel: null }) })),
+      verdict, rows: found.map((i) => this.row(i, null, pick(i.id), isSel(i.id))), none: !found.length,
+      runes: RUNES.map((n, i) => ({ name: n, n: STOCK[i], img: rimg(n), label: `${n}: ${STOCK[i]} in stock`, on: s.rune === n, line: s.rune === n ? '#e3c98a' : '#3a3127', color: STOCK[i] ? '#e9dcc0' : '#a89c86', ncolor: STOCK[i] ? '#ffa53a' : '#a89c86', dim: STOCK[i] ? 1 : 0.35, go: () => set({ rune: s.rune === n ? '' : n }) })),
+      rwTitle: isCube ? 'Horadric Cube' : s.rune ? `Runewords with ${s.rune}` : 'Runewords', cube, rwModes: ['Can be made', 'One rune missing', 'Cube upgrades'].map((m) => pill(m, s.rw === m, () => set({ rw: m }))), runewords: words, noRw: !words.length && !cube.length,
+      progress: [['Uniques', 371, 409], ['Set items', 128, 135], ['Runes', 33, 33], ['Runewords', 26, 99]].map(([label, a, b]) => ({ label, pct: Math.round(a / b * 100), n: `${a} / ${b}`, color: a === b ? '#9fd49a' : '#c9a45c' })),
+      finds: [['Homunculus', 'unique', 'Nov 18'], ['Mania', 'runeword', 'Nov 18'], ['Eternity', 'runeword', 'Nov 18'], ['Pride', 'runeword', 'Nov 18']].map(([name, t, when]) => ({ name, when, color: TONE[t] })),
+      missModes: Object.keys(MISSING).map((m) => pill(`${m} ${MISSING[m].n}`, s.miss === m, () => set({ miss: m }))), missing: mm.rows.map(([name, base, tier]) => ({ name, base, tier, color: TONE[mm.tone] })), missMore: `${mm.n - mm.rows.length} more in the Collection tab of the application`,
+      sizes: SIZES.map(([a, b], n) => ({ ...pill(`${a}×${b}`, s.size === n, () => set({ size: n })), w: a * 10 + 1, h: b * 10 + 1, vb: `0 0 ${a * 10 + 1} ${b * 10 + 1}`, d: Array.from({ length: a * b }, (_, k) => box(k % a, Math.floor(k / a), 1, 1)).join('') })),
+      mules,
+      favLists: Object.keys(FAVS).map((f) => pill(`${f} ${FAVS[f].length}`, s.fav === f, () => set({ fav: f }))),
+      favRows: FAVS[s.fav].map(([id, c]) => this.row(BY[id], c, pick(id, c), !!s.sel && same(s.sel, [id, c]))),
+      favToBuffer: () => set({ buf: [...s.buf, ...FAVS[s.fav].filter((f) => !s.buf.some((b) => same(b, f)))], view: 'buffer' }),
+      bufRows: s.buf.map((b) => { const i = BY[b[0]], c = i.copies[b[1]]; return { name: i.name, color: TONE[i.tone], img: IMG[i.img], where: `${c.owner}, ${c.place}`, outLabel: `Take ${i.name} out of the buffer`, out: () => set({ buf: s.buf.filter((x) => !same(x, b)) }) }; }),
+      bufEmpty: !s.buf.length, bufLabel: `Move buffer: ${s.buf.length}`, restCount: full && s.buf.length ? String(s.buf.length) : '', goBuffer: () => set({ view: 'buffer' }),
+      places: ['Left', 'Centre', 'Right'].map((p) => pill(p, s.place === p, () => set({ place: p }))), keep: s.keep, onKeep: () => set({ keep: !s.keep }),
+      cards,
+    };
+  }
+}
+
+show(Component);
+</script>
+</body>
+</html>
