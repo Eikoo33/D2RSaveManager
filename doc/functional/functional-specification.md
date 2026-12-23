@@ -170,7 +170,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-pers-03"></a>**EF-PERS-03** Left menu:
   - *Active characters*, with the *Played characters* and *Mules* views, and their counts;
-  - *Shared stash*;
+  - *Shared stash*, which opens the sheet of the stash ([EF-COF-01](#ef-cof-01));
   - then each archive folder.
 
   The menu collapses, and its choices are remembered in the browser.
@@ -304,7 +304,6 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Not on a row**: Hardcore, Ladder, *Reign of the Warlock*, Mule, the number of items and the date. The cards show them.
   - **Open character**: its row has a gold line on its left.
-  - **Shared stashes**: they keep their cards, in a single column.
 
 - <a id="ef-pers-08"></a>**EF-PERS-08** Statistics of the character, in two columns:
 
@@ -491,7 +490,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). There, Escape closes the window of the sheet.
 
-- <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side.
+- <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side. The *Shared stash* view has two windows: the locations and the sheet of the stash ([EF-COF-01](#ef-cof-01)).
   - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
   - The windows of the locations and of the list have a fixed width. An open sheet takes the rest.
 
@@ -694,42 +693,76 @@ The interface is a web application, served on the user's machine by the backend,
     | the room search ([EF-MULE-04](#ef-mule-04)) | the room left for one size |
     | the Transfer tab, for a character that is a mule or not ([EF-DEP-04](#ef-dep-04)) | the free cells and the room left per size |
     | the Transfer tab, for each tab of a shared stash and for all of them together | the free cells only |
+    | the Overview of the shared stash sheet, for the same tabs ([EF-COF-02](#ef-cof-02)) | the free cells only |
 
 ### 4.4 Shared stashes
 
-- <a id="ef-cof-01"></a>**EF-COF-01** The *Shared stash* view lists the `.d2i` of the saves folder that belong to the game mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). Each card gives, as pills hidden when zero:
-  - runes, gems, materials (a stack counts for its quantity);
-  - uniques, sets, runewords;
-  - gold.
+- <a id="ef-cof-01"></a>**EF-COF-01** The *Shared stash* entry of the left menu opens the sheet of the shared stash at once. There is no list to choose from.
+  - A game mode has one shared stash. The sheet shows the one of the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). It is a `.d2i` file of the saves folder.
+  - The sheet takes the whole width beside the menu.
+  - It has no ✕. Another entry of the menu leaves it.
+  - Without a shared stash, the view says so.
 
-- <a id="ef-cof-02"></a>**EF-COF-02** The content of a stash is displayed:
-  - by tab, numbered as in the game, empty ones included, with a filter per tab and a search;
-  - with a collapsible "Layout" block: the 10 × 10 grids of the normal tabs, all side by side or the chosen tab larger;
-  - with the card of the selected item. There is no card on the Runes, Gems and Materials tabs. The place of the card depends on the width of the sheet. The rule is the same whether all tabs or one tab is shown:
+- <a id="ef-cof-02"></a>**EF-COF-02** Sheet of a shared stash. It has a header, then tabs, like the character sheet ([EF-PERS-05](#ef-pers-05)).
+  - **Header**:
+    - the name of the stash;
+    - its number of tabs and of items;
+    - its total gold (sum of the tabs);
+    - the date of its last change. The tooltip of this line gives the name of the file.
+  - **Tabs**: each one gives its number of items. The sheet opens on the Overview.
 
-    | Width of the sheet | Place of the card | When the sheet scrolls |
-    |---|---|---|
-    | enough for two layout grids beside the card | in a column on the right, beside the layout and the list | the card stays at the top of the visible part |
-    | narrower | under the list, over the whole width | the card scrolls with the sheet |
+    | Tab | What it shows |
+    |---|---|
+    | Overview / « Vue d'ensemble » | the grids of the normal tabs of the stash, all together |
+    | Items / « Objets » | the list of the items of these tabs |
+    | Runes / « Runes », Gems / « Gemmes », Materials / « Matériaux » | the stacks ([EF-COF-03](#ef-cof-03)). Only a stash of Reign of the Warlock has these tabs |
 
-    The column on the right runs from the top of the "Layout" block down the whole sheet.
+  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)).
 
-    A narrow sheet is one column over the whole width: the "Layout" block, the list, then the card. Selecting an item there does not scroll the sheet to its card.
+    | Tab | Items that do not match |
+    |---|---|
+    | Overview | they are dimmed, and can still be clicked |
+    | the others | they leave the list |
 
-  - with, in the header, the stash's total gold (sum of the tabs).
+  - **Result of the filter on the Overview**: a sentence beside the field gives the number of items found. It also names the tabs of the stash that hold them.
+    - English: "2 items found: Tab 1, Tab 5. The others are dimmed."
+    - French: « 2 objets trouvés : Onglet 1, Onglet 5. Les autres sont estompés. »
+    - When nothing matches: "No items" / « Aucun objet ».
+  - **Legend of the Overview**: the legend of the character sheet, without "Requirements not met". No requirement is red in a shared stash.
+  - **Grids of the Overview**: one 10 × 10 grid per normal tab, even an empty one. The tabs are numbered as in the game. The title of each grid gives its number of items and its number of free cells. The items cannot be dragged there.
+  - **List of the Items tab**: the items, in one group per tab of the stash. The groups are collapsible, and their state is remembered. No group is collapsed by default. A search expands every group. Each row gives the place of the item: "column 3, row 2" / « colonne 3, ligne 2 ». The row of a stack also gives its quantity.
+  - **Item asked for by another screen**: the sheet empties the filter. It opens the Items tab and expands the group of the item. This expansion is not remembered. For an item of the Runes, Gems or Materials tab, the sheet opens that tab instead.
+  - **Unknown place**: the application may not know the place of an item. No grid shows this item. In the Items tab, each unknown place has its own group. These groups come after those of the tabs of the stash. Their rows give no place.
+  - **Card of the selected item**:
 
-- <a id="ef-cof-03"></a>**EF-COF-03** The materials tab is presented as three tabs:
+    | Tab | Card |
+    |---|---|
+    | Overview | a floating card, beside the grid of the item. It works as on the character sheet ([EF-PERS-12](#ef-pers-12)) |
+    | Items | a card docked at the right of the list. Its ✕ closes it |
+    | Runes, Gems, Materials | none |
+
+  - **Scroll**: the sheet has the height of the browser window.
+
+    | Tab | What scrolls |
+    |---|---|
+    | Overview | the whole sheet, when the grids do not fit |
+    | Items | the list and the docked card, each apart |
+    | Runes, Gems, Materials | the list only |
+
+    In a very low window, the list keeps a minimum height. The whole sheet then scrolls in every tab.
+
+- <a id="ef-cof-03"></a>**EF-COF-03** The materials tab of the stash is presented as three tabs:
   - **Runes**, from El to Zod;
   - **Gems**, by stone then by quality;
   - **Materials**, by subcategory: keys, organs, essences and token, shards, statues.
 
   Each item type has its icon and its quantity, each subcategory and each tab has its total. Empty stacks are ignored.
 
-- <a id="ef-cof-04"></a>**EF-COF-04** Changing tab deselects the item.
-- <a id="ef-cof-05"></a>**EF-COF-05** Keyboard navigation in the item list of the stash sheet, as on the character sheet ([EF-PERS-06](#ef-pers-06)):
-  - ↑ / ↓ move through the items of the expanded tabs, in the displayed order, from one tab to the next. With a tab chosen, only its items;
+- <a id="ef-cof-04"></a>**EF-COF-04** The Overview and Items tabs share the selected item, as on the character sheet. The item stays selected when another tab of the sheet is opened.
+- <a id="ef-cof-05"></a>**EF-COF-05** Keyboard navigation in the Items tab of the stash sheet, as on the character sheet ([EF-PERS-06](#ef-pers-06)):
+  - ↑ / ↓ move through the items of the expanded groups, in the displayed order, from one group to the next;
   - the selection stops at the first and at the last item;
-  - the list scrolls, and the item card and the layout follow;
+  - the list scrolls, and the item card follows;
   - the stacks of the Runes, Gems and Materials tabs are not walked through: they cannot be selected;
   - the arrows also work from the filter field, where typing still works.
 
@@ -1416,7 +1449,7 @@ Moving items between saves, and inside one save.
     | Screen | Place of the bar | When nothing is picked |
     |---|---|---|
     | character sheet | above the tab shown, whatever the tab | no bar |
-    | stash sheet | under its tab and filter bar | no bar |
+    | stash sheet | above the tab shown, whatever the tab | no bar |
     | Transfer tab, Move sub-tab | on the strip of the sub-tabs, after the help line | the bar stays, its buttons are disabled. "Move to {owner}" is not shown |
 
 - <a id="ef-dep-03"></a>**EF-DEP-03** "Move to…" window, for the picked items.
@@ -3059,7 +3092,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 | Tab / screen | Main content | Requirements |
 |---|---|---|
-| Characters | folder menu, cards or rows of the characters, character or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
+| Characters | folder menu, cards or rows of the characters, character sheet or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Collection | three windows. The first holds the list of the collections, their actions and the summary. The second holds the wall, its filter, its search and its legend. The third holds the statistics. The cards of the entries float over the wall | 4.20 |
 | Transfer *(item move)* | two sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards | 4.14, 4.16 |

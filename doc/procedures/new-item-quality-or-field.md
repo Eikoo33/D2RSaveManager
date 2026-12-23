@@ -510,7 +510,7 @@ The front end has no list of qualities. It receives `quality` (key) and `quality
      - the `ItemGrid` and `EquipmentDoll` tiles and their border, via `currentColor`. `ItemGrid` passes an empty category, so a rune tile keeps the border of its quality;
      - the `ItemTooltip` name, picture and base line;
      - the `ItemTypeIcon` tint;
-     - `ItemSearchPicker`, `StashDetail`, `SheetItems`, `FavouriteEntries`.
+     - `ItemSearchPicker`, `StashStacks`, `SheetItems`, `FavouriteEntries`.
    - It also colours the facet chip of the Items tab (`ItemFilters.vue`, `'q-' + f.key`). The chip has this colour only while the search finds an item of this quality.
 2. In `ItemTooltip.vue`, the base line is grey (`q-inferior`) for a runeword or a normal item. Otherwise it takes the quality's colour. Decide whether the new quality follows this rule.
 3. Tests and texts:

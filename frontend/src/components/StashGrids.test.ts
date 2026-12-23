@@ -95,8 +95,21 @@ describe('grids of the normal tabs of a shared stash', () => {
     expect(titles(w).filter((title) => title.includes('refused here'))).toEqual(['Tab 4 (0) 100 free refused here'])
   })
 
-  it('sends the clicked, hovered and dragged item of any tab, and the tab and the cell of a drop', async () => {
+  it('dims the items left out by a filter, hidden ones included, in every tab', () => {
+    const w = open({ hiddenItems: [rec(3, 2)], dimmed: ['/Shared.d2i#2', '/Shared.d2i#3'] })
+    expect(w.findAll('.tile.dimmed').map((b) => b.attributes('title'))).toEqual(['Item 3', 'Item 2'])
+  })
+
+  it('holds its items when its page moves none: nothing to drag, nowhere to drop, a click still selects', async () => {
     const w = open()
+    expect(w.find('.drop-cell').exists()).toBe(false)
+    expect(w.get('.tile').attributes('draggable')).toBe('false')
+    await w.get('.tile').trigger('click')
+    expect(w.emitted('select')).toEqual([[rec(1, 1)]])
+  })
+
+  it('sends the clicked, hovered and dragged item of any tab, and the tab and the cell of a drop', async () => {
+    const w = open({ movable: true })
     const tile = shown(w)[2]!.get('.tile')
     await tile.trigger('click')
     await tile.trigger('mouseenter')

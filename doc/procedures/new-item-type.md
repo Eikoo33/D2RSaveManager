@@ -238,7 +238,7 @@ flowchart TD
 | [`frontend/src/itemFilters.ts`](../../frontend/src/itemFilters.ts) | `SUB_TYPE_CATEGORY = 'char'`: the one category that has base-type chips. `useReferenceValues` reads every value of the filters, and the base types of this category | C, if the new category should have sub-type chips |
 | [`frontend/src/charmTones.ts`](../../frontend/src/charmTones.ts) | the tone of a charm: `category !== 'char'` → no tone | only if a new charm-like category should be toned |
 | [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) (backend) | `STAT_CODES` (`cm1`, `cm2`, `cm3`, `jew`, `cjw`, `rin`, `amu`): the bases whose statistics are shown as icons. `SKILL_TAB_CODE` (`cm3`): the base whose skill tab is shown as an icon | only if the new type should get status icons (by code) |
-| [`frontend/src/components/StashDetail.vue`](../../frontend/src/components/StashDetail.vue) | `MATERIALS` groups the stacks of the materials tab by code into keys, organs, essences, shards, statues, `other` otherwise | a new material code (see [new-item-location.md](new-item-location.md) for a new tab) |
+| [`frontend/src/components/StashStacks.vue`](../../frontend/src/components/StashStacks.vue) | `MATERIALS` groups the stacks of the materials tab by code into keys, organs, essences, shards, statues, `other` otherwise | a new material code (see [new-item-location.md](new-item-location.md) for a new tab) |
 | `frontend/src/locales/*.ts` | the dictionaries of the interface: no category key, the labels come from the backend | never |
 
 The image folders of `itemIcons.ts`:
@@ -497,7 +497,7 @@ Only when a response changes: case C, or a reference item changes category, size
    - Extend the tests of `components/ItemsView.test.ts`, around the `.sub-types` tests. The chips appear for the category, not for another. The click sets `code`.
 2. **Status icons**: the backend chooses them by code, with `STAT_CODES` of [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) and its tests. Nothing to do on the front end, unless a new statistic needs a drawing (`STAT_BADGES` of `itemBadges.ts`).
 3. **Charm tone**: [`charmTones.ts`](../../frontend/src/charmTones.ts), only if the new category is a kind of charm.
-4. **Materials tab** grouping: `MATERIALS` of `StashDetail.vue`, with its i18n labels. `locales/en.ts` defines the key, every `locales/<code>.ts` gets it, `i18n.test.ts` checks parity.
+4. **Materials tab** grouping: `MATERIALS` of `StashStacks.vue`, with its i18n labels. `locales/en.ts` defines the key, every `locales/<code>.ts` gets it, `i18n.test.ts` checks parity.
 5. **i18n**: nothing for the category itself, as the label comes from the backend in the item language. Any new front text goes into every `locales/<code>.ts`.
 
 ### 9. Checks
