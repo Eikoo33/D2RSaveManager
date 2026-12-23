@@ -504,6 +504,8 @@ const messages: Record<Key, string> = {
   'pick.toggle': 'Sélectionner pour le déplacement',
   'pick.clearHint': 'Décoche tous les objets sélectionnés',
   'pick.moveHint': 'Choisir où déplacer les objets sélectionnés',
+  'pick.moveToOwner': 'Déplacer vers {owner}',
+  'pick.moveToOwnerHint': 'Ouvrir « Déplacer vers… » sur {owner}',
   // window that moves items
   'itemMove.title': 'Déplacer {n} objets',
   'itemMove.carryConflict':
@@ -538,6 +540,8 @@ const messages: Record<Key, string> = {
   'moveView.help':
     'Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
   'moveView.notMoved': 'Objet non déplacé : {name}',
+  'moveView.notMovedTo': 'Objet non déplacé vers {place} : {name}',
+  'moveView.refusedHere': 'refusé ici',
   'moveView.hoverHint': 'Survolez un objet pour voir sa fiche',
   'favourite.in': 'Dans : {lists}',
   'favourite.listsTitle': 'Listes de favoris',
@@ -552,6 +556,8 @@ const messages: Record<Key, string> = {
   'favourite.alreadyInNames': 'Déjà dans la liste : {names}.',
   'favourite.cannotNames': 'Ne peut pas être un favori : {names}.',
   'buffer.title': 'Tampon ({n})',
+  'buffer.note':
+    'Objets mis de côté. Ils restent dans leur sauvegarde tant que vous ne les glissez pas sur une grille.',
   'buffer.empty': 'Glissez un objet ici pour le mettre dans le tampon.',
   'buffer.put': 'Mettre dans le tampon',
   'buffer.putOne': 'Objet mis dans le tampon : {name}',
