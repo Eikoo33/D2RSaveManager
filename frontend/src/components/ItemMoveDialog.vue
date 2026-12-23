@@ -385,7 +385,7 @@ async function move() {
   }
   running.value = false
   if (done.length > 0) {
-    justMoved(done.map((p) => ({ ...p, ownerId: owner.value })))
+    justMoved(done.map((p) => ({ to: { ...p, ownerId: owner.value } })))
     changed()
   }
   if (done.length === steps.length) {
