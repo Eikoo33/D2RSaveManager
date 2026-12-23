@@ -1448,13 +1448,13 @@ Each window scrolls inside its frame. The page itself never scrolls.
 - A later read that fails stays silent, and the last state read is kept. The banner of the header already says that the backend is stopped.
 - The Settings window fills its form from the configuration kept ([Configuration kept by the front end](#configuration-kept-by-the-front-end)), never from this read. So this read never replaces what is typed and not saved.
 
-A late read never replaces a newer state. A read is outdated by the first of these events that comes after its start:
+A late read never replaces a newer state. A read becomes outdated when one of these events comes after its start:
 
 - another read starts;
 - the answer of a save of the backup settings arrives;
 - the answer of "Back up now" arrives.
 
-The answer or the failure of an outdated read is dropped. The answer of a save or of "Back up now" is always kept.
+`readBackups` drops the answer or the failure of an outdated read. `keepOverview` always keeps the answer of a save or of "Back up now".
 
 ### Shared state of the backups (`backups.ts`)
 
