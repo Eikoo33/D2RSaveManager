@@ -476,6 +476,22 @@ describe('FavouritesView, floating cards', () => {
     expect(places(w)).toEqual([['1060px', '160px']])
   })
 
+  it('closes when a list scrolls, unless it is pinned; the scrolling of a card closes nothing', async () => {
+    const w = await opened()
+    // the event of the browser does not bubble
+    const scroll = async (el: Element) => {
+      el.dispatchEvent(new Event('scroll'))
+      await flushPromises()
+    }
+    await hover(w, '.entry', 0)
+    await cards(w)[0].get('button.pin').trigger('click')
+    await hover(w, '.entry', 1)
+    await scroll(cards(w)[1].get('.lists').element)
+    expect(names(w)).toEqual(['Venom Grip', 'Harlequin Crest'])
+    await scroll(w.get('.entries-column .window-body').element)
+    expect(names(w)).toEqual(['Venom Grip'])
+  })
+
   it('stays beside its item when the lists are read again', async () => {
     const w = await opened()
     await hover(w, '.entry', 0)

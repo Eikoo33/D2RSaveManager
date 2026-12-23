@@ -14,7 +14,7 @@ import ItemCardColumn from './ItemCardColumn.vue'
  * lists (`FavouriteLists`), the items of the chosen list (`FavouriteEntries`) and the search "Add items"
  * (`FavouriteAddItems`). They all stay without a list. The hovering of an item (its first copy) or of a result opens
  * its floating card beside its row, as in Move: it stays when the pointer leaves the row, the next one replaces it, and
- * it can be pinned or closed. Each window runs its own actions; this view keeps what they share: the chosen list, the
+ * it can be pinned or closed; the scrolling of a list closes it, unless it is pinned. Each window runs its own actions; this view keeps what they share: the chosen list, the
  * filter on an item, the cards.
  * The chosen list is kept as long as the tab stays mounted. The lists are those of the `favourites` module, read again
  * at each change of the saves (a failure to read them is only the toast of the module); a refusal of another action is
@@ -121,7 +121,8 @@ onDeactivated(() => (active.value = false))
 
 <template>
   <div ref="root" class="favourites-view">
-    <div ref="windows" class="layout">
+    <!-- capture: a scroll does not bubble -->
+    <div ref="windows" class="layout" @scroll.capture="closeUnpinned">
       <FavouriteLists
         :lists="shownLists"
         :current="current"
