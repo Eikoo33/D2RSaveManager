@@ -3,6 +3,7 @@ import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMoun
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
 import { formatDate, formatNumber, locale, t, tCount } from '../i18n'
+import { openWindows } from '../escape'
 import { normalizeSearchText } from '../searchText'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -152,7 +153,7 @@ function openStash(s: StashInfo) {
  * nor a search field that holds a text. Listened to on the window, after everything that listens to the page.
  */
 function onEscape(e: KeyboardEvent) {
-  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal]')) return
+  if (e.key !== 'Escape' || e.defaultPrevented || openWindows().length) return
   if ((e.target as Element).closest<HTMLInputElement>('input[type="search"]')?.value) return
   opened.value = null
 }

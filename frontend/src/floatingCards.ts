@@ -11,6 +11,7 @@ import {
 } from 'vue'
 import { config } from './config'
 import type { Offset } from './draggableCard'
+import { floatingAround, openWindows } from './escape'
 import { floatingPlace, measureFloating, raisedPlace, type Place } from './floatingPlace'
 
 /** card open on a page: its item, whatever the page shows, told apart by its id */
@@ -225,10 +226,10 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
    */
   function onEscape(e: KeyboardEvent) {
     if (e.key !== 'Escape' || !drawn.size || !page.origin().isConnected) return
-    if (document.querySelector('[aria-modal]')) return
+    if (openWindows().length) return
     // the window that the key has just closed may be gone from the page, not from the parents of the target; a card can
     // have the look of what floats: it is not above the page like a menu
-    const above = (e.target as Element).closest<HTMLElement>('[aria-modal], .floats')
+    const above = floatingAround(e.target)
     if (above && !elements().includes(above)) return
     e.stopPropagation()
     close(front.value!)

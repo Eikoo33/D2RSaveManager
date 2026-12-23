@@ -1,4 +1,5 @@
 import { onBeforeUnmount, ref, type Ref } from 'vue'
+import { floatingAround, openWindows } from './escape'
 
 /**
  * Home-made drop-down list, shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and
@@ -14,12 +15,12 @@ export function useDropdown(root: Ref<HTMLElement | null>) {
   }
   /**
    * Escape while the list does not have the focus: heard before everything else (capture), it closes the list alone. It
-   * is left to the list that has the focus, whose component closes it, and to a window above the list
+   * is left to the list that has the focus, whose component closes it, and to another menu that has the focus. Nothing
+   * closes under an open window, unless this window holds the list
    */
   function onEscape(e: KeyboardEvent) {
     if (e.key !== 'Escape') return
-    const box = (e.target as Element).closest('[aria-modal], .floats')
-    if (box && !box.contains(root.value)) return
+    if ([...openWindows(), floatingAround(e.target)].some((box) => box && !box.contains(root.value))) return
     e.stopPropagation()
     close()
   }

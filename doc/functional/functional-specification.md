@@ -189,14 +189,14 @@ The interface is a web application, served on the user's machine by the backend,
     | Case when the user presses Escape | Result |
     |---|---|
     | a window is open and has the focus | the window closes. The sheet stays |
-    | a window is open and has lost the focus | nothing closes: the window, the floating cards and the sheet stay |
+    | a window is open and has lost the focus | nothing closes: the window and all that is under it stay |
     | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
     | the pinned detail of a value has the focus | the detail closes. The sheet stays |
     | a floating card is shown ([`EF-PERS-12`](#ef-pers-12)) | the card closes. The sheet stays |
     | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
     | any other case | the sheet closes |
 
-    The next Escape closes the next thing. When nothing else is left to close, it closes the sheet. The docked card of the Items tab does not keep the sheet open. It goes away with the sheet. Escape does not close the sheet of a shared stash.
+    When several cases apply, the first one of the table counts. A message of the last action does not change this order, even when one of its buttons has the focus. The next Escape closes the next thing. When nothing else is left to close, it closes the sheet. The docked card of the Items tab does not keep the sheet open. It goes away with the sheet. Escape does not close the sheet of a shared stash.
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
@@ -552,7 +552,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | the mouse over the value | it shows. It closes when the mouse leaves |
     | a click on the value, or the focus by the keyboard | it stays open until the focus leaves it. Only one stays open at a time |
-    | Escape | it closes. The cards and the window behind stay open |
+    | Escape, with the focus in the cell of the value | it closes. The cards and the window behind stay open |
 
   - **Item links**: in a detail that stays open, the name of an item is a link. A click opens the card of the item over the tab ([`EF-PERS-12`](#ef-pers-12)). The damage of the mercenary has no such link.
   - **Where**: the statistics of the character (weapon set displayed) or of its mercenary, a resistance cell included.

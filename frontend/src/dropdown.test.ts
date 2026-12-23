@@ -100,6 +100,16 @@ describe('useDropdown', () => {
       w.unmount()
     })
 
+    it('closes the list from a toast, which has no use for the key, not from another menu', async () => {
+      const { w, press } = await opened()
+      const floating = document.body.appendChild(document.createElement('div'))
+      floating.className = 'floats'
+      expect(await press(floating)).toEqual({ open: true, heard: true })
+      floating.classList.add('toast')
+      expect(await press(floating)).toEqual({ open: false, heard: false })
+      w.unmount()
+    })
+
     it('is left to a window above the list, not to the window that holds the list', async () => {
       const dialog = document.body.appendChild(document.createElement('div'))
       dialog.setAttribute('aria-modal', 'true')
@@ -110,6 +120,21 @@ describe('useDropdown', () => {
       const held = await opened(dialog.appendChild(document.createElement('div')))
       expect(await held.press(dialog)).toEqual({ open: false, heard: false })
       held.w.unmount()
+    })
+
+    it('leaves the list open under a window without the focus, even when another window holds the list', async () => {
+      const modal = () => {
+        const el = document.createElement('div')
+        el.setAttribute('aria-modal', 'true')
+        return el
+      }
+      const holder = document.body.appendChild(modal())
+      const { w, press } = await opened(holder.appendChild(document.createElement('div')))
+      const above = document.body.appendChild(modal())
+      expect(await press(document.body)).toEqual({ open: true, heard: true })
+      above.remove()
+      expect(await press(document.body)).toEqual({ open: false, heard: false })
+      w.unmount()
     })
   })
 })

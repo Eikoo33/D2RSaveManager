@@ -1244,6 +1244,50 @@ describe('Escape beside the open sheet of a character', () => {
       clearPicks()
     })
 
+    it('closes the menu, then the card, then the sheet, from a button of a toast', async () => {
+      const { w } = await opened()
+      await w.get('.tile[title="Shako"]').trigger('click')
+      await flushPromises()
+      togglePick(item)
+      await flushPromises()
+      await w.get('.add-to-list').trigger('click')
+      await flushPromises()
+      const toast = document.body.appendChild(document.createElement('div'))
+      toast.className = 'toast floats'
+      const button = toast.appendChild(document.createElement('button'))
+      const state = () => [sheetOpen(w), cards(w), w.find('[role="menu"]').exists()]
+      expect(state()).toEqual([true, 1, true])
+      await press(button)
+      expect(state()).toEqual([true, 1, false])
+      await press(button)
+      expect(state()).toEqual([true, 0, false])
+      await press(button)
+      expect(sheetOpen(w)).toBe(false)
+      toast.remove()
+      clearPicks()
+    })
+
+    it('leaves the menu open under a window that has lost the focus', async () => {
+      const { w } = await opened()
+      await w.get('.tile[title="Shako"]').trigger('click')
+      await flushPromises()
+      togglePick(item)
+      await flushPromises()
+      await w.get('.add-to-list').trigger('click')
+      await flushPromises()
+      void confirmDialog('Sure?', '')
+      const dialogs = mount(DialogHost, { attachTo: document.body })
+      await flushPromises()
+      const state = () => [sheetOpen(w), cards(w), w.find('[role="menu"]').exists(), dialog.current?.title]
+      await press(document.body)
+      expect(state()).toEqual([true, 1, true, 'Sure?'])
+      await press(dialogs.get('.dialog').element)
+      expect(state()).toEqual([true, 1, true, undefined])
+      await press(document.body)
+      expect(state()).toEqual([true, 1, false, undefined])
+      clearPicks()
+    })
+
     it('closes the menu of a star first, even when the menu has lost the focus', async () => {
       const { w } = await opened()
       await openTab(w, 'Items')

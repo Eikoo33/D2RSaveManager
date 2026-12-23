@@ -326,6 +326,17 @@ describe('floating cards: card with a look of its own', () => {
   })
 })
 
+describe('floating cards: toast', () => {
+  it('closes the front card with Escape pressed in a toast, which has no use for the key', async () => {
+    await page(['i1'])
+    const toast = document.body.appendChild(document.createElement('div'))
+    toast.className = 'toast floats'
+    toast.appendChild(document.createElement('button')).focus()
+    await escape()
+    expect(ids()).toEqual([])
+  })
+})
+
 describe('floating cards: place', () => {
   const place = (id: string) => [card(id).style.left, card(id).style.top]
   let height: number
