@@ -556,7 +556,7 @@ A click anywhere on the line of the banner calls `toggleGroup`:
 | closed | it opens. Nothing is selected, and the card shown stays |
 | open | it closes. When the selected item is one of its copies, the selection goes, and the card with it |
 
-A new search closes every group. "Show more" leaves them open.
+A new search closes every group. "Show more" leaves them open. The arrows open and close groups too ([Keyboard](#keyboard)).
 
 `copyDifferences(copies)` gives the lines of each copy that are not on every copy, by the id of the copy:
 
@@ -631,18 +631,32 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 
 ### Keyboard
 
-- The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through the visible rows (`navigable`: the single item, the collapsed banner, or the copies of an expanded banner).
+- The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through every item found (`navigable`), the copies of the closed groups included.
+- Each move calls `goTo`. It opens the group of the item reached, and it can close the group left (table below).
 - After each keyboard move, `scrollIntoView({ block: 'nearest' })` brings the selected row (`.row.sel` of the `listEl` list) into view, after `nextTick`. It runs without animation, so as to keep up with key repeat.
 - A click does not scroll the list.
 - Arrows pressed in a drop-down list of the tab (`<select>`: sockets, owner, sort) are left to it (TASK-68).
+
+`expanded` holds the keys of the open groups. `openedByArrow` holds the keys of those that an arrow opened:
+
+| Event | `expanded` | `openedByArrow` |
+|---|---|---|
+| an arrow arrives on a closed group | the key goes in | the key goes in |
+| an arrow leaves a group of `openedByArrow` | the key goes out | the key goes out |
+| an arrow leaves another open group | no change | no change |
+| a click on a banner (`toggleGroup`) | the key goes in or out | the key goes out |
+| a click on a row | no change | no change |
+| a new search | emptied | emptied |
+
+A group that closes can take away the row that had the focus. `keepArrows` then gives the focus to the list. Otherwise the arrows would no longer reach `.layout`.
 
 The ✕ of the card clears the selection, so the card and its ✕ leave the page. Before that, `closeCard` moves the focus:
 
 | Item of the card | The focus goes to |
 |---|---|
 | it has a row | this row |
-| a copy of a closed group chosen with the arrows | the banner |
-| it has no row any more | the list |
+| the first copy of a group that a new search closed | the banner |
+| another copy of such a group | the list |
 
 While this row or this banner keeps the focus, the arrows go on from it.
 
@@ -1996,6 +2010,8 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 - without a selection, goes on from the item that the argument `resume()` gives. If it gives none, takes the first item;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
+
+`ItemsView` gives as `selected` a computed whose setter is `goTo`. Only the arrows go through it, so a click opens and closes no group this way.
 
 The two components give their own `resume`:
 
