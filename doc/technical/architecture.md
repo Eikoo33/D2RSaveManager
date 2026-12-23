@@ -1228,7 +1228,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller. `Invalidate`: a port. A service that changed the saves calls it, and the library forgets its snapshot |
 | `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists, then the record of the collections)", under its own `recording` lock |
 | `scan_scheduler` | the schedule of the scans |
-| `scan_history` | the history of the scans |
+| `scan_history` | the history of the scans. `ScanFilter`: the scans shown by a page, all of them or without the unchanged ones |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
@@ -1362,7 +1362,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 | Module | What it does |
 |---|---|
-| `history_store` | the generic port `HistoryStore<T>`; `RunPage` and `page_of`, the page of a history (page from 0, size a `HistoryPageSize`; a page beyond the last one is empty) |
+| `history_store` | the generic port `HistoryStore<T>`; `RunPage` and `page_of`, the page of a history (page from 0, size a `HistoryPageSize`; a page beyond the last one is empty). `page_of` takes the records already filtered, and counts them |
 | `guarded` | `Guarded<D>`, private to the crate (below) |
 
 - `Guarded<D>` holds the content of a history, read once from the store. An absent one is empty. An unreadable one is logged and empty.

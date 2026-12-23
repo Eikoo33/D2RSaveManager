@@ -119,6 +119,8 @@ The interface is a web application, served on the user's machine by the backend,
 
   So a scan can report more changed saves than characters and stashes read. A note above the rows of the history says so.
 
+  The history can be read without its unchanged scans. A scan without a change but with unreadable files is still shown. The pages then count only the scans shown.
+
 - <a id="ef-scan-09"></a>**EF-SCAN-09** The Scans tab is one screen. It shows two windows together:
 
   | Window (en / fr) | Content |

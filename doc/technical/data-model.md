@@ -729,7 +729,7 @@ GitRepo         { gitFound, repo, branch, upstream, error }
 RunPage<T>      { items: T[], total, page, size }
 ```
 
-A page of a history (`/api/scans`, `/api/backup/runs`), most recent first.
+A page of a history (`/api/scans`, `/api/backup/runs`), most recent first. `total` counts the records of all the pages. With `hideUnchanged=true`, `/api/scans` counts only the scans left by the filter ([api.md](api.md#histories)).
 
 ```ts
 BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs, createdFolder, copiedFiles,

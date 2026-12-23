@@ -286,11 +286,12 @@ impl Application for FakeApp {
 
     fn scan_page(
         &self,
-        _filter: ScanFilter,
+        filter: ScanFilter,
         page: u32,
         size: HistoryPageSize,
     ) -> RunPage<ScanRecord> {
-        page_of(&self.scan_runs, page, size)
+        let runs = self.scan_runs.iter();
+        page_of(runs.filter(|run| filter.shows(run)), page, size)
     }
 
     fn is_backup_running(&self) -> bool {

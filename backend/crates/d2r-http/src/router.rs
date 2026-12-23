@@ -544,12 +544,30 @@ fn page_and_size<const LARGEST: u32, const USUAL: u32>(
     read().map_err(|error: InvalidParameter| app_error(&error, &state.app.settings()))
 }
 
-/// `GET /api/scans?page=&size=`: a page of the history of the scans, their read errors in the
-/// interface language.
-fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanRun>, Failure> {
-    let (page, size) = page_and_size(state, paging.page, paging.size)?;
+/// Parameters of `GET /api/scans`: those of [`Paging`], then the filter of the scans.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ScansParams {
+    #[serde(default, deserialize_with = "number")]
+    page: Option<i32>,
+    #[serde(default, deserialize_with = "number")]
+    size: Option<i32>,
+    #[serde(default, deserialize_with = "boolean")]
+    hide_unchanged: Option<bool>,
+}
+
+/// `GET /api/scans?page=&size=&hideUnchanged=`: a page of the history of the scans, their read
+/// errors in the interface language; `hideUnchanged=true` leaves out the scans that
+/// [`ScanFilter::HideUnchanged`] hides.
+fn scans(state: &ApiState, Query(params): Query<ScansParams>) -> Result<RunPage<ScanRun>, Failure> {
+    let (page, size) = page_and_size(state, params.page, params.size)?;
+    let filter = if params.hide_unchanged == Some(true) {
+        ScanFilter::HideUnchanged
+    } else {
+        ScanFilter::All
+    };
     let language = state.app.settings().language;
-    let runs = state.app.scan_page(ScanFilter::All, page, size);
+    let runs = state.app.scan_page(filter, page, size);
     Ok(RunPage {
         items: runs
             .items
