@@ -9,7 +9,7 @@ const DONE: QuestStatus = { state: 'done', reward: null }
 const STARTED: QuestStatus = { state: 'started', reward: null }
 const NOT_STARTED: QuestStatus = { state: 'notStarted', reward: null }
 
-/** deux actes : quêtes dans les trois états, chaque récompense, une quête d'identifiant inconnu (sans image) */
+/** two acts: quests in the three states, each reward, a quest with an unknown id (without an image) */
 const ACTS: QuestAct[] = [
   {
     act: 1,
@@ -53,12 +53,12 @@ beforeEach(() => {
 const panel = (quests: QuestAct[] = ACTS, selectedId: string | null = null) =>
   mount(QuestsPanel, { props: { quests, selectedId } })
 type W = ReturnType<typeof panel>
-/** texte d'une cellule, espaces regroupés */
+/** text of a cell, its spaces grouped */
 const text = (s: string) => s.replace(/\s+/g, ' ').trim()
-/** lignes d'un tableau : texte de chaque cellule */
+/** rows of a table: text of each cell */
 const rows = (w: W, table: string) =>
   w.findAll(`table.${table} tr`).map((tr) => tr.findAll('th, td').map((c) => text(c.text())))
-/** marques (état, récompense) d'une ligne de quête : leur libellé accessible, cellule par cellule */
+/** marks (state, reward) of a quest row: their accessible label, cell by cell */
 const marks = (w: W, name: string) =>
   w
     .findAll('table.quests tbody tr')
@@ -68,15 +68,15 @@ const marks = (w: W, name: string) =>
       td.findAll('[role="img"]').map((m) => [m.classes()[0], m.attributes('aria-label'), m.attributes('title')]),
     )
 
-describe('panneau des quêtes', () => {
-  it('sans quêtes lues, un court message discret', () => {
+describe('panel of the quests', () => {
+  it('shows a short discreet message without a quest read', () => {
     const w = panel([])
     expect(w.get('.none').text()).toBe('Quests unreadable for this character')
     expect(w.get('.none').classes()).toContain('muted')
     expect(w.find('table').exists()).toBe(false)
   })
 
-  it('une grille des quêtes : en-tête des trois difficultés, chaque acte en titre puis ses quêtes', () => {
+  it('shows a grid of the quests: a header of the three difficulties, each act as a title then its quests', () => {
     const w = panel()
     expect(rows(w, 'quests')).toEqual([
       ['Quest', 'Normal', 'Nightmare', 'Hell'],
@@ -92,7 +92,7 @@ describe('panneau des quêtes', () => {
     expect(w.get('table.quests tbody tr.act th').attributes('colspan')).toBe('4')
   })
 
-  it('l’icône de chaque quête devant son nom, rien pour une quête inconnue', () => {
+  it('shows the icon of each quest before its name, nothing for an unknown quest', () => {
     const w = panel()
     const icons = w.findAll('table.quests img.quest-icon')
     expect(icons.map((i) => [i.attributes('src'), i.attributes('alt')])).toEqual([
@@ -104,7 +104,7 @@ describe('panneau des quêtes', () => {
     ])
   })
 
-  it('l’état de chaque difficulté et la récompense à prendre, en mots au survol et pour les lecteurs d’écran', () => {
+  it('tells the state of each difficulty and the reward to collect in words, on hover and to screen readers', () => {
     const w = panel()
     expect(marks(w, 'Den of Evil')).toEqual([
       [['state', 'Completed', 'Completed']],
@@ -135,7 +135,7 @@ describe('panneau des quêtes', () => {
     ])
   })
 
-  it('après les quêtes (à côté ou dessous), la grille des points de passage par acte, ✔ quand il est activé', () => {
+  it('shows after the quests (beside or below) the grid of the waypoints by act, ✔ when activated', () => {
     const w = panel()
     expect(w.get('table.quests').element.nextElementSibling).toBe(w.get('table.waypoints').element)
     expect(rows(w, 'waypoints')).toEqual([
@@ -154,7 +154,7 @@ describe('panneau des quêtes', () => {
     ])
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = panel()
     expect(rows(w, 'quests')[0]).toEqual(['Quête', 'Normal', 'Cauchemar', 'Enfer'])
@@ -175,11 +175,11 @@ describe('panneau des quêtes', () => {
   })
 })
 
-describe('choix d’une quête', () => {
-  /** lignes de quêtes (sans les titres d'acte) */
+describe('choice of a quest', () => {
+  /** rows of the quests (without the titles of the acts) */
   const questRows = (w: W) => w.findAll('table.quests tbody tr:not(.act)')
 
-  it('chaque ligne de quête se choisit au clavier ; la quête choisie est marquée', () => {
+  it('lets the keyboard reach each quest row, and marks the chosen one', () => {
     const w = panel(ACTS, 'a1q3')
     expect(questRows(w).map((tr) => [tr.attributes('tabindex'), tr.attributes('aria-selected')])).toEqual([
       ['0', 'false'],
@@ -194,7 +194,7 @@ describe('choix d’une quête', () => {
     expect(w.findAll('table.waypoints tr[tabindex]')).toHaveLength(0)
   })
 
-  it('un clic, Entrée ou Espace sur une ligne la choisit', async () => {
+  it('chooses a row on a click, Enter or Space', async () => {
     const w = panel()
     await questRows(w)[0].trigger('click')
     await questRows(w)[2].trigger('keydown', { key: 'Enter' })
@@ -202,14 +202,14 @@ describe('choix d’une quête', () => {
     expect(w.emitted('select')).toEqual([['a1q1'], ['a5q2'], ['a5q3']])
   })
 
-  it('choisir de nouveau la quête choisie revient au résumé', async () => {
+  it('goes back to the summary when the chosen quest is chosen again', async () => {
     const w = panel(ACTS, 'a1q1')
     await questRows(w)[0].trigger('click')
     await questRows(w)[0].trigger('keydown', { key: 'Enter' })
     expect(w.emitted('select')).toEqual([[null], [null]])
   })
 
-  it('Espace ne fait pas défiler la page', () => {
+  it('does not scroll the page on Space', () => {
     const w = panel()
     const e = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
     questRows(w)[0].element.dispatchEvent(e)

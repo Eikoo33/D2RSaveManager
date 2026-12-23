@@ -9,7 +9,7 @@ const DONE: QuestStatus = { state: 'done', reward: null }
 const STARTED: QuestStatus = { state: 'started', reward: null }
 const NOT_STARTED: QuestStatus = { state: 'notStarted', reward: null }
 
-/** deux actes : récompenses à prendre en Normal et en Cauchemar, quêtes commencées, Enfer jamais commencé */
+/** two acts: rewards to collect in Normal and in Nightmare, quests started, Hell never started */
 const ACTS: QuestAct[] = [
   {
     act: 1,
@@ -36,7 +36,7 @@ const ACTS: QuestAct[] = [
   },
 ]
 
-/** toutes les quêtes terminées, sans récompense à prendre */
+/** every quest completed, without a reward to collect */
 const FINISHED: QuestAct[] = [
   { act: 1, quests: [{ id: 'a1q1', name: 'Den of Evil', difficulties: [DONE, DONE, DONE] }], waypoints: [] },
 ]
@@ -48,16 +48,16 @@ beforeEach(() => {
 const details = (quests: QuestAct[] = ACTS, selectedId: string | null = null) =>
   mount(QuestDetails, { props: { quests, selectedId } })
 type W = ReturnType<typeof details>
-/** texte affiché, espaces regroupés */
+/** text shown, its spaces grouped */
 const text = (s: string) => s.replace(/\s+/g, ' ').trim()
-/** blocs d'une partie du résumé : titre de la difficulté puis chacune de ses lignes */
+/** blocks of a part of the summary: title of the difficulty then each of its lines */
 const blocks = (w: W, part: string) =>
   w
     .findAll(`.${part} .difficulty`)
     .map((d) => [text(d.get('h5').text()), ...d.findAll('li').map((li) => text(li.text()))])
 
-describe('résumé des quêtes', () => {
-  it('les récompenses à prendre, par difficulté, avec l’étoile, le nom de la quête et la récompense', () => {
+describe('summary of the quests', () => {
+  it('lists the rewards to collect by difficulty, with the star, the name of the quest and the reward', () => {
     const w = details()
     expect(text(w.get('.rewards h4').text())).toBe('Rewards to collect')
     expect(blocks(w, 'rewards')).toEqual([
@@ -66,7 +66,7 @@ describe('résumé des quêtes', () => {
     ])
   })
 
-  it('puis les quêtes non terminées, par difficulté, avec la marque de leur état', () => {
+  it('then lists the unfinished quests by difficulty, with the mark of their state', () => {
     const w = details()
     expect(text(w.get('.unfinished h4').text())).toBe('Unfinished quests')
     expect(blocks(w, 'unfinished')).toEqual([
@@ -79,7 +79,7 @@ describe('résumé des quêtes', () => {
     ])
   })
 
-  it('une difficulté sans quête terminée mais avec une quête commencée reste listée en entier', () => {
+  it('keeps the whole list of a difficulty without a completed quest but with a started one', () => {
     const w = details([{ act: 1, quests: [ACTS[0].quests[0], ACTS[1].quests[0]], waypoints: [] }])
     expect(blocks(w, 'unfinished')).toEqual([
       ['Nightmare', '◐ Den of Evil', '○ Prison of Ice'],
@@ -87,7 +87,7 @@ describe('résumé des quêtes', () => {
     ])
   })
 
-  it('une ligne discrète quand il n’y a plus rien à prendre ni à terminer', () => {
+  it('shows a discreet line when nothing is left to collect nor to finish', () => {
     const w = details(FINISHED)
     expect(w.findAll('.difficulty')).toHaveLength(0)
     expect(w.findAll('.all-done').map((p) => [p.text(), p.classes('muted')])).toEqual([
@@ -96,13 +96,13 @@ describe('résumé des quêtes', () => {
     ])
   })
 
-  it('sans quêtes lues, le même message que le panneau', () => {
+  it('shows the same message as the panel without a quest read', () => {
     const w = details([])
     expect(w.get('.none').text()).toBe('Quests unreadable for this character')
     expect(w.find('.rewards').exists()).toBe(false)
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = details()
     expect(text(w.get('.rewards h4').text())).toBe('Récompenses à prendre')
@@ -113,8 +113,8 @@ describe('résumé des quêtes', () => {
   })
 })
 
-describe('détail d’une quête', () => {
-  it('icône, nom, acte, ce que donne la quête, puis son état et sa récompense dans chaque difficulté', () => {
+describe('detail of a quest', () => {
+  it('shows its icon, name, act, what it gives, then its state and its reward in each difficulty', () => {
     const w = details(ACTS, 'a1q3')
     expect(w.find('.rewards').exists()).toBe(false)
     const d = w.get('.quest-detail')
@@ -129,7 +129,7 @@ describe('détail d’une quête', () => {
     ])
   })
 
-  it('le bouton « ← Résumé » demande le retour au résumé', async () => {
+  it('asks for the summary with the button "← Summary"', async () => {
     const w = details(ACTS, 'a5q3')
     const back = w.get('.quest-detail button')
     expect(back.text()).toBe('← Summary')
@@ -138,13 +138,13 @@ describe('détail d’une quête', () => {
     expect(w.emitted('back')).toEqual([[]])
   })
 
-  it('une quête choisie absente des quêtes lues : le résumé', () => {
+  it('shows the summary when the chosen quest is not among the quests read', () => {
     const w = details(ACTS, 'a2q1')
     expect(w.find('.quest-detail').exists()).toBe(false)
     expect(w.find('.rewards').exists()).toBe(true)
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const d = details(ACTS, 'a5q3').get('.quest-detail')
     expect(d.get('button').text()).toBe('← Résumé')
@@ -155,17 +155,17 @@ describe('détail d’une quête', () => {
   })
 })
 
-describe('légende des marques', () => {
-  /** entrées de la légende : classes et texte de la marque (décorative), puis son libellé */
+describe('legend of the marks', () => {
+  /** entries of the legend: classes and text of the mark (decorative), then its label */
   const entries = (w: W) =>
     w.findAll('.legend li').map((li) => {
       const mark = li.get('[aria-hidden="true"]')
       return [mark.classes(), mark.text(), text(li.text().replace(mark.text(), ''))]
     })
-  /** panneaux encadrés de la colonne, dans l'ordre : leur classe propre */
+  /** framed panels of the column, in order: their own class */
   const panels = (w: W) => w.findAll('.panel').map((p) => p.classes().find((c) => c !== 'panel'))
 
-  it('sous le résumé, dans son propre cadre titré, chaque marque dans la couleur des grilles', () => {
+  it('shows under the summary, in its own titled frame, each mark in the colour of the grids', () => {
     const w = details()
     expect(panels(w)).toEqual(['rewards', 'unfinished', 'legend'])
     expect(text(w.get('.legend h4.panel-title').text())).toBe('Legend')
@@ -178,11 +178,11 @@ describe('légende des marques', () => {
     expect(w.findAll('.legend [role="img"]')).toHaveLength(0)
   })
 
-  it('sous le détail d’une quête choisie aussi', () => {
+  it('stays under the detail of a chosen quest', () => {
     expect(panels(details(ACTS, 'a1q3'))).toEqual(['quest-detail', 'legend'])
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = details()
     expect(text(w.get('.legend h4').text())).toBe('Légende')
@@ -194,7 +194,7 @@ describe('légende des marques', () => {
     ])
   })
 
-  it('aucune légende sans quêtes lues', () => {
+  it('shows no legend without a quest read', () => {
     expect(details([]).find('.legend').exists()).toBe(false)
   })
 })
