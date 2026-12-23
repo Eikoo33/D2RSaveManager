@@ -1035,6 +1035,20 @@ mod tests {
     }
 
     #[test]
+    fn a_barbarian_holds_a_one_or_two_handed_sword_with_a_grimoire_as_any_class_item() {
+        // 2hs (Two-Handed Sword): 1or2handed, held in one hand
+        let class_warning = Ok(vec![EquipWarning::Class {
+            required_class_id: WARLOCK,
+        }]);
+        for (taken, free) in HANDS {
+            let wielding = character(BARBARIAN, &[("2hs", taken)]);
+            assert_eq!(check(&wielding, "wa6", free), class_warning, "{free:?}");
+            let reading = character(BARBARIAN, &[("wa6", taken)]);
+            assert_eq!(check(&reading, "2hs", free), Ok(vec![]), "{free:?}");
+        }
+    }
+
+    #[test]
     fn a_warlock_holds_no_bow_nor_crossbow_with_a_grimoire() {
         // sbw (Short Bow); am1 (Stag Bow), of a type that descends from the bows; lxb (Light
         // Crossbow)
