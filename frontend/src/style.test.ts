@@ -395,12 +395,18 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('DialogHost'), 'h3')).toContain('color: var(--gold-pale);')
   })
 
-  it.each([
-    ['FavouritesPanel', '.head'],
-    ['FavouritesView', '.entries-head'],
-  ])('centres the title of %s in a strip that also holds a button', (component, row) => {
-    expect(template(component)).toContain(`<div class="${row.slice(1)} title-strip">`)
-    expect(rule(scoped(component), row)).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
+  it('centres the title of the chosen favourite list in a strip that also holds a button', () => {
+    expect(template('FavouritesView')).toContain('<div class="entries-head title-strip">')
+    expect(rule(scoped('FavouritesView'), '.entries-head')).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
+  })
+
+  it('shows the favourites of the Transfer tab on one row that scrolls sideways, its controls after its title', () => {
+    expect(rule(scoped('FavouritesPanel'), '.head')).toContain('display: flex;')
+    const row = rule(scoped('FavouritesPanel'), '.entries')
+    expect(row).toContain('grid-auto-flow: column;')
+    expect(row).toContain('grid-template-rows: var(--tile-height);')
+    expect(row).toContain('grid-auto-columns: minmax(200px, 250px);')
+    expect(row).toContain('overflow-x: auto;')
   })
 
   it('keeps the button of a strip on one line next to a long title, which wraps', () => {

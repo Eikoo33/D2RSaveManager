@@ -516,7 +516,7 @@ input::placeholder {
 }
 
 /* title strip of a window, between the inner hairlines: the negative margins take back the padding, down to the 4 px of
-   the frame. .title-strip: row that holds the title and a button (buffer, favourites) */
+   the frame. .title-strip: row that holds the title and a button (favourites) */
 .window > .window-title,
 .window > .title-strip,
 .dialog > .dialog-title {

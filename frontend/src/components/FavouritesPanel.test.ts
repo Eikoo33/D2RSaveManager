@@ -18,7 +18,7 @@ import FavouritesPanel from './FavouritesPanel.vue'
 
 enableAutoUnmount(afterEach)
 
-/** exemplaire d'un favori, avec l'objet décrit de sa fiche et sa place */
+/** copy of a favourite, with the described item of its card and its place */
 const copy = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
   ({
     id,
@@ -31,7 +31,7 @@ const copy = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
     ...over,
   }) as ItemRecord
 
-/** favori : l'instantané de l'objet et ses exemplaires */
+/** favourite: the snapshot of the item and its copies */
 const entry = (id: string, name: string, quality: string, ...copies: ItemRecord[]): FavouriteItem => ({
   id,
   name,
@@ -57,7 +57,7 @@ const SHAKO = entry(
   copy('/Lydia#0badc0de', 'Harlequin Crest', { ownerName: 'Lydia', folder: 'Archive', archived: true }),
 )
 const RING = entry('deadbeef', 'Bul-Kathos Wedding Band', 'set')
-/** dernier endroit où un scan a vu un favori */
+/** last place where a scan saw a favourite */
 const SEEN: FavouriteLastSeen = {
   ownerType: 'character',
   ownerId: 'Season 1/Lydia',
@@ -99,8 +99,8 @@ const choose = async (w: Wrapper, name: string) => {
   await flushPromises()
 }
 
-describe('FavouritesPanel, repli', () => {
-  it('est replié par défaut : son titre et ▸, sans les listes', async () => {
+describe('favourites panel: fold', () => {
+  it('is folded by default: its title and ▸, without the lists', async () => {
     const w = await panel()
     expect(read).toHaveBeenCalledOnce()
     expect(w.get('.panel-title').text()).toBe('Favourites')
@@ -113,7 +113,7 @@ describe('FavouritesPanel, repli', () => {
     expect(w.find('.body').exists()).toBe(false)
   })
 
-  it("s'ouvre et se replie avec ▸ / ▾, et s'en souvient", async () => {
+  it('opens and folds with ▸ / ▾, and remembers it', async () => {
     const w = await panel()
     await w.get('button.fold').trigger('click')
     expect(w.get('button.fold').text()).toBe('▾')
@@ -130,8 +130,22 @@ describe('FavouritesPanel, repli', () => {
   })
 })
 
-describe('FavouritesPanel, liste choisie', () => {
-  it('propose les listes, la première choisie, et montre ses objets en tuiles', async () => {
+describe('favourites panel: chosen list', () => {
+  it('holds the choice of the list and its button in the title strip, only when it is open', async () => {
+    const w = await opened()
+    const strip = w.get('.title-strip')
+    expect([...strip.element.children].map((e) => e.classList[0])).toEqual([
+      'ghost',
+      'panel-title',
+      'list-select',
+      'small',
+    ])
+    await w.get('button.fold').trigger('click')
+    expect(w.find('select.list-select').exists()).toBe(false)
+    expect(w.find('button.to-buffer').exists()).toBe(false)
+  })
+
+  it('offers the lists, the first one chosen, and shows its items as tiles', async () => {
     const w = await opened()
     const select = w.get('select.list-select')
     expect(select.attributes('title')).toBe('Favourite list')
@@ -148,7 +162,7 @@ describe('FavouritesPanel, liste choisie', () => {
     expect(ring.get('.name').classes()).toContain('q-set')
   })
 
-  it('dispose ses tuiles comme celles du tampon : nom, propriétaire, puis place, chacun sur sa ligne', async () => {
+  it('lays out its tiles like those of the buffer: name, owner, then place, each on its line', async () => {
     const w = await opened()
     expect(w.get('ul.entries').classes()).toContain('tile-grid')
     const [grip, shako, ring] = entries(w)
@@ -162,7 +176,7 @@ describe('FavouritesPanel, liste choisie', () => {
     expect(ring.get('.place').text()).toBe('')
   })
 
-  it('donne sur deux lignes le dernier endroit où un introuvable a été vu : propriétaire, puis place', async () => {
+  it('gives on two lines the last place where a missing item was seen: owner, then place', async () => {
     read.mockResolvedValue({ lists: [list('Build', { ...RING, lastSeen: SEEN })] })
     const w = await opened()
     const [ring] = entries(w)
@@ -170,13 +184,13 @@ describe('FavouritesPanel, liste choisie', () => {
     expect(ring.get('.place').text()).toBe('Equipment — Right ring')
   })
 
-  it('donne à l’image d’un objet haut la hauteur de sa taille, comme le tampon', async () => {
+  it('gives the image of a tall item the height of its size, like the buffer', async () => {
     read.mockResolvedValue({ lists: [list('Build', { ...GRIP, invHeight: 3 })] })
     const w = await opened()
     expect(entries(w)[0].get('.type-icon').attributes('style')).toContain('height: 48px')
   })
 
-  it('écrit le nom dans la police de l’interface, comme le tampon, pas dans celle des noms d’objets', async () => {
+  it('writes the name in the font of the interface, like the buffer, not in the one of the item names', async () => {
     const w = await opened()
     expect(entries(w).map((e) => e.get('.name').classes())).toEqual([
       expect.not.arrayContaining(['item-name']),
@@ -185,7 +199,7 @@ describe('FavouritesPanel, liste choisie', () => {
     ])
   })
 
-  it('choisit une autre liste, et s’en souvient ; une liste disparue laisse la place à la première', async () => {
+  it('chooses another list, and remembers it; a list that is gone gives way to the first one', async () => {
     const w = await opened()
     await choose(w, 'runes')
     expect(localStorage.getItem('favouritesPanelList')).toBe('runes')
@@ -199,7 +213,7 @@ describe('FavouritesPanel, liste choisie', () => {
     expect((gone.get('select.list-select').element as HTMLSelectElement).value).toBe('Build')
   })
 
-  it('dit ne pas encore avoir de liste', async () => {
+  it('says that there is no list yet', async () => {
     read.mockResolvedValue({ lists: [] })
     const w = await opened()
     expect(w.get('.empty').text()).toBe('No favourite list yet.')
@@ -207,7 +221,7 @@ describe('FavouritesPanel, liste choisie', () => {
     expect(w.find('button.to-buffer').exists()).toBe(false)
   })
 
-  it('signale le survol d’un objet trouvé, pas celui d’un introuvable', async () => {
+  it('signals the hovering of an item found, not the one of a missing item', async () => {
     const w = await opened()
     await entries(w)[1].trigger('mouseenter')
     await entries(w)[2].trigger('mouseenter')
@@ -215,8 +229,8 @@ describe('FavouritesPanel, liste choisie', () => {
   })
 })
 
-describe('FavouritesPanel, mise dans le tampon', () => {
-  it('met la liste choisie dans le tampon, par un bouton encadré', async () => {
+describe('favourites panel: put in the buffer', () => {
+  it('puts the chosen list in the buffer, by a framed button', async () => {
     const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '/Eikar#1a2b3c4d' } as BufferedItem
     const put = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
       favourites: VIEW,
@@ -241,7 +255,7 @@ describe('FavouritesPanel, mise dans le tampon', () => {
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Put in the buffer: Venom Grip.']])
   })
 
-  it("ne la propose pas pour une liste sans objet trouvé", async () => {
+  it('does not offer it for a list without an item found', async () => {
     const w = await opened()
     expect(w.get('button.to-buffer').attributes('disabled')).toBeUndefined()
     for (const name of ['Lost', 'runes']) {
@@ -250,7 +264,7 @@ describe('FavouritesPanel, mise dans le tampon', () => {
     }
   })
 
-  it('affiche son refus, effacé par le choix d’une autre liste', async () => {
+  it('shows its refusal, cleared by the choice of another list', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await opened()
     await w.get('button.to-buffer').trigger('click')
