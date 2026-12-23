@@ -656,7 +656,17 @@ The interface is a web application, served on the user's machine by the backend,
     - Each shows its icon, level square and name.
     - Only those with a level for the weapon set displayed. The frame is hidden when none has one.
     - An aura given by an item ("Level 1 Fanaticism Aura When Equipped") is shown there too, at the level written on the item, with the mention "Aura" under its name.
-  - **Composition of a level**: a click on the skill shows it in the side window ([`RG-SKL-03`](#rg-skl-03)).
+  - **Composition of a level** ([`RG-SKL-02`](#rg-skl-02)): the tab gives it for the weapon set displayed. It gives it for the skills of the trees, the skills from items and the auras from items.
+
+    | The user | What happens |
+    |---|---|
+    | puts the pointer on the level | a bubble shows the composition, without links |
+    | moves the pointer off the level | the bubble closes |
+    | puts the pointer on a level without a source | no bubble |
+    | clicks the level or the icon of a skill not chosen yet | the side window shows the detail of the skill ([`RG-SKL-03`](#rg-skl-03)). It holds the same composition, with its links |
+    | clicks the level or the icon of the chosen skill | the side window goes back to the summary |
+
+    The bubble opens beside the level. The edges of the sheet do not cut it when the visible part of the sheet has room for it. A bubble too high passes the bottom edge. A bubble too wide passes the right edge.
   - **Languages of the tab**:
 
     | Language | Texts |
@@ -688,13 +698,13 @@ The interface is a web application, served on the user's machine by the backend,
     - an item aura is worded as in the game: "Level 1 Fanaticism Aura When Equipped";
     - a bonus is listed even when no point is invested in the skills it would raise;
     - the line of a bonus given by a charm is coloured as in the detail of a statistic ([`RG-PERS-05`](#rg-pers-05)). An own set bonus is in set green, a whole set in the game's gold.
-  - **Detail**: a click on a skill icon (or Enter / Space) shows there:
+  - **Detail**: a click on the icon or on the level of a skill chooses it. Enter / Space on the icon does the same. The side window then shows:
     - icon, name and tree, or "Given by items", or "Aura given by an item" for an item aura (without points invested);
     - its type: the element of its damage (fire, cold, lightning, poison or magic), in the game colour of that damage. No type for a skill without such damage;
     - required level and prerequisites;
     - points invested;
     - level with weapon sets I and II, the displayed one highlighted;
-    - the composition of the displayed level.
+    - the composition of the displayed level. A skill at level 0 has none.
   - **Back to the summary**: "← Summary" / « ← Résumé », or a click on the chosen skill again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
   - **Item links**: in the summary and in the composition, the name of an item is a link. A click opens the **Items** tab with that item selected and its card shown, as the rows of the set and unique panels. A whole-set bonus is not a link.
@@ -894,6 +904,16 @@ The interface is a web application, served on the user's machine by the backend,
   - life and mana leech, life, mana;
   - gold found, magic find…
 
+  What an icon shows beside its drawing:
+
+  | Icon | Always | When the row is wide enough |
+  |---|---|---|
+  | a statistic, the sockets | its number | its meaning in short words: "faster cast", "life", "sockets" |
+  | ethereal | nothing | the word "ethereal" |
+  | skills of a grand charm | the bonus and its skill tree: "+1 to Bow and Crossbow Skills" | nothing more |
+
+  The words show in the results of the Items tab and in the Items tab of a sheet. The meaning is always in the tooltip of the icon.
+
 - <a id="rg-obj-01"></a>**RG-OBJ-01** Miscellaneous items are hidden by default.
   - **Which items**: potions, tomes, scrolls, keys, arrows and bolts (magic quivers included), throwing potions, ears and the real quest items (Scroll of Inifuss, Key to the Cairn Stones, Potion of Life, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Malah's Potion, Scroll of Resistance).
   - **Not concerned**: the other quest items stay listed (Horadric Cube, keys of Terror, Hate and Destruction, organs, essences, Token of Absolution, Standard of Heroes, Worldstone shards, materials of the Ancients).
@@ -1022,7 +1042,7 @@ The interface is a web application, served on the user's machine by the backend,
     5. its buttons: the buffer button ([EF-DEP-05](#ef-dep-05)) and the star of the favourite lists ([EF-FAV-03](#ef-fav-03)).
   - **Differences**: in an open group, the lines that differ between the copies are under the status icons.
   - **Buttons**: the place of a missing button stays empty. The banner of a group has no button.
-  - **Status icon**: it gives its number, then its meaning in short words: "faster cast", "life", "sockets". The words show when the column is wide enough. The meaning is always in the tooltip of the icon.
+  - **Status icon**: its number, its words and its tooltip are described in [EF-OBJ-04](#ef-obj-04). The words show when the column is wide enough.
   - **Narrow window**: an open card takes the place of the status icons. The icons come back when the card closes. The lines that differ stay.
 
 - <a id="ef-rech-10"></a>**EF-RECH-10** Card of the chosen item. It is a column at the right of the rows, inside the window "Items". It cannot be moved.

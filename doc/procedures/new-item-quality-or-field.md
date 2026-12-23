@@ -660,7 +660,7 @@ For **B2 and beyond**, keep the value:
    | a line of the item card | `components/ItemTooltip.vue`, with **`tItem()`** (item language), not `t()` | `ItemTooltip.test.ts` |
    | a filter | four files (see below) | `ItemFilters.test.ts`, `ItemsView.test.ts` |
 
-   A badge rule is a `Rule` added to `RULES`. The order of `RULES` is the display order. The rule gives a colour, paths, and a `title` from `t('badge.<name>')`. It can also give `words`, from `t('badge.words.<name>')`. They say the meaning of the badge in short words. The Items tab writes them after the text of the badge, when the column is wide enough (`ItemBadges.vue`).
+   A badge rule is a `Rule` added to `RULES`. The order of `RULES` is the display order. The rule gives a colour, paths, and a `title` from `t('badge.<name>')`. It can also give `words`, from `t('badge.words.<name>')`. They say the meaning of the badge in short words. The Items tab and the list of a sheet write them after the text of the badge, when the column is wide enough (`ItemBadges.vue`).
 
    A filter goes through four files:
 

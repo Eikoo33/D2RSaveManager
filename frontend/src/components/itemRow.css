@@ -1,13 +1,12 @@
 /* row of the results of the Items tab: the same columns for the banner of a group (ItemsView) and for a result
    (ItemResultRow), which both load this file in their scope. A row is a button: its own buttons sit beside it, in a last
    column of the .result that holds them both. The background (hover, open group, copy, selection) is the one of the whole
-   .result, column of the buttons included */
+   .result, column of the buttons included. The line under it is .item-line of style.css */
 .result {
   display: flex;
   align-items: center;
   gap: 12px;
   padding-right: 10px;
-  border-bottom: 1px solid var(--border);
 }
 .result:hover {
   background: var(--panel-2);

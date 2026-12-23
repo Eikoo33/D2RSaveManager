@@ -5,6 +5,7 @@ import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import { skillKey } from '../skillKeys'
 import SkillArrows from './SkillArrows.vue'
+import SkillLevel from './SkillLevel.vue'
 
 /**
  * Skills tab of the sheet: the three trees of the class side by side (wrapping when the tab is too narrow), each in
@@ -15,7 +16,8 @@ import SkillArrows from './SkillArrows.vue'
  * each as in a tree; an aura given by an item is there too, at its level, with the mention "Aura" under its name. The
  * texts of the tab follow the language of the items (`tItem`), except the mention "Aura", which follows the interface.
  * The icon of a skill is a button: it chooses the skill, detailed at the side with the composition of its level
- * (`SkillDetails`). The choice is a key (`skillKey`): a skill and the aura of the same id are chosen separately.
+ * (`SkillDetails`). The level shows this composition under the pointer too (`SkillLevel`). The choice is a key
+ * (`skillKey`): a skill and the aura of the same id are chosen separately.
  */
 const props = defineProps<{
   skills: SkillTrees
@@ -76,7 +78,13 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
                 />
                 <span v-else class="skill-icon no-image">{{ s.name }}</span>
               </button>
-              <span v-if="level(s)" class="level" :class="{ raised: raised(s) }">{{ level(s) }}</span>
+              <SkillLevel
+                v-if="level(s)"
+                :level="level(s)"
+                :lines="s.sources[weaponSet]"
+                :raised="raised(s)"
+                @choose="choose(skillKey(s))"
+              />
               <span class="name">{{ s.name }}</span>
             </div>
           </div>
@@ -109,7 +117,12 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
               />
               <span v-else class="skill-icon no-image">{{ s.name }}</span>
             </button>
-            <span class="level raised">{{ level(s) }}</span>
+            <SkillLevel
+              :level="level(s)"
+              :lines="s.sources[weaponSet]"
+              raised
+              @choose="choose(skillKey(s))"
+            />
             <span class="name">{{ s.name }}</span>
             <span v-if="s.aura" class="aura faint">{{ t('skills.aura') }}</span>
           </div>
@@ -230,7 +243,8 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 .pick:hover:not(:disabled) {
   background: none;
 }
-.pick:hover .skill-icon {
+.pick:hover .skill-icon,
+.skill:has(> .level:hover) .skill-icon {
   border-color: var(--gold-dim);
 }
 .selected .skill-icon {
@@ -247,32 +261,7 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 .from-items .skill-icon {
   filter: grayscale(0.35) brightness(0.72);
 }
-/* level: small opaque square on the bottom right corner of the icon, framed in dim gold; a click goes through it to the
-   icon */
-.level {
-  position: absolute;
-  top: 30px;
-  left: calc(50% + 9px);
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  min-width: 18px;
-  height: 16px;
-  padding: 0 2px;
-  border: 1px solid var(--gold-dim);
-  background: var(--panel-3);
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  pointer-events: none;
-}
-/* in blue when the items raise it, like the statistics */
-.raised {
-  color: var(--blue);
-}
-.from-items .level {
+.from-items :deep(.level) {
   border-style: dashed;
 }
 /* name: small, on several lines when needed, never against the names of the next columns; a word

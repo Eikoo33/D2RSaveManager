@@ -267,8 +267,24 @@ describe('Skills tab and its summary, 250 px wide', () => {
     expect(source('SkillTreesPanel')).toMatch(/\(width < 562px\) \{[^@]*\.tree \.name \{\s*letter-spacing: -0\.2px;/)
   })
 
-  it('lays the level on the corner of its icon, which stays clickable under it', () => {
-    expect(rule('SkillTreesPanel', '.level')).toMatch(/position: absolute;[^}]*pointer-events: none;/)
+  it('lays the level on the corner of its icon: it shows its composition and is clicked like the icon', () => {
+    expect(rule('SkillLevel', '.level')).toMatch(/position: absolute;[^}]*cursor: pointer;/)
+    expect(rule('SkillLevel', '.level')).not.toContain('pointer-events')
+    // the frame of the icon answers to a pointer on the level too
+    expect(rule('SkillTreesPanel', '.pick:hover .skill-icon,\n.skill:has(> .level:hover) .skill-icon')).toContain(
+      'border-color: var(--gold-dim);',
+    )
+  })
+
+  it('opens the composition of a level beside it, over the levels of the other skills', () => {
+    // the bubble keeps the z-index and the pointer-events of StatSources, and takes its place from the measures
+    expect(rule('SkillLevel', '.sources.bubble')).toMatch(/right: auto;\s*margin: 0;/)
+    expect(rule('SkillLevel', '.sources.bubble')).not.toMatch(/z-index|pointer-events/)
+    // a cell is not a stacking context, and no tree cuts what goes past it
+    expect(rule('SkillTreesPanel', '.skill')).toContain('position: relative;')
+    expect(rule('SkillTreesPanel', '.skill')).not.toContain('z-index')
+    for (const selector of ['.skill-trees', '.trees-block', '.trees', '.tree', '.grid', '.cells'])
+      expect(rule('SkillTreesPanel', selector)).not.toContain('overflow')
   })
 
   it('writes the source of a bonus under it, and lets the lines of a composition wrap', () => {

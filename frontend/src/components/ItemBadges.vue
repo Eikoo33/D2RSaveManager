@@ -4,8 +4,9 @@ import type { DescribedItem } from '../api'
 import { itemBadges } from '../itemBadges'
 
 /**
- * Status icons of an item (ethereal, sockets…), defined in itemBadges.ts. Their words are hidden, unless a parent
- * allows them with `container: badge-words / inline-size;`: they then show when that parent is wide enough.
+ * Status icons of an item (ethereal, sockets…), defined in itemBadges.ts. Their words are hidden, unless a parent, or
+ * the class given to this component, allows them with `container: badge-words / inline-size;`: they then show when
+ * that element is wide enough.
  */
 const props = defineProps<{ item: DescribedItem }>()
 const badges = computed(() => itemBadges(props.item))
@@ -103,7 +104,7 @@ svg {
 .badge-sockets {
   color: var(--text);
 }
-/* the words need a parent that is a container of this name. The longest mark is under 200 px; from three marks on, they
+/* the words need a container of this name around them. The longest mark is under 200 px; from three marks on, they
    wait for a wider parent, so that they do not pile up on many lines */
 @container badge-words (width >= 200px) {
   .item-badges:not(:has(> :nth-child(3))) .words {

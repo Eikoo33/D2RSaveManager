@@ -69,11 +69,13 @@ The application follows the mockup, except on these points of the character shee
 | scroll of the Items page at 1100 px | the whole sheet | the list and the card, each apart |
 | place of the weapon set | three places | always at the right end of the bar under the tabs |
 | marks explained on the Overview | two | the four marks of a tile |
-| rows of the Items page | the tick box, the name, the place | also the status icons, the buffer button and the star |
+| rows of the Items page | the tick box, the name, the place | also the status icons with their words in a wide window, the buffer button and the star |
+| line between the rows of the Items page | `#221e19` | the ordinary border colour, `--border`, as in the general Items tab |
 | auras of the mercenary | in the page, under its card | in a side window |
 | waypoints counted per difficulty | a box in the side window | no box. The choice of the view gives the total |
 | tabs in French at 1100 px | not drawn | on two lines |
 | side window of the Skills page at 1440 px | at the right of the trees | under the trees, which are wider. It is at the right in a window of about 1580 px |
+| composition of the level of a skill | in the side window | also in a bubble under the pointer |
 | Quests page at 1440 px | two columns of acts, small rows | one column, rows of 40 px. The sheet scrolls |
 | Character page at 1440 px | three blocks on one line | two rows, the doll at its full size |
 

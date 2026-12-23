@@ -9,8 +9,8 @@ import StatSources from './StatSources.vue'
  * right column of the Skills tab: the detail of the chosen skill, its tree (or "given by the items", null `tree`, or
  * "aura given by an item" for an aura of an item), then its type (the element of its damage, in its game colour, if it
  * has one), for a tree skill, its required level, its prerequisites and its points spent, finally its level with each
- * weapon set, the one shown highlighted, and the composition of this level (`StatSources`, which the trees do not
- * show). Its labels ("← Summary", "Type", "Required level"…, the title of the composition) follow the
+ * weapon set, the one shown highlighted, and the composition of this level (`StatSources`, which the trees show under
+ * the pointer, without its links). Its labels ("← Summary", "Type", "Required level"…, the title of the composition) follow the
  * language of the interface (`t`, user request, 2026-12-15); what comes from the game follows the one of the items:
  * names of the skill, of its tree and of its prerequisites (from the server), value of the element (`tItem`) and lines
  * of the composition (`item-texts`). The name of an item of the composition is clickable: `pick` asks to show the item
