@@ -1,0 +1,174 @@
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { h, ref } from 'vue'
+import { api, type BufferedItem, type FavouriteLastSeen, type Status } from '../api'
+import { favourites } from '../favourites'
+import { entry, GRIP, list, RING, SHAKO, VIEW } from '../favourites.fixture'
+import { moveBuffer } from '../moveBuffer'
+import { store } from '../store'
+import FavouriteEntries from './FavouriteEntries.vue'
+
+enableAutoUnmount(afterEach)
+
+const refusal = ref<string | null>(null)
+
+beforeEach(() => {
+  store.status = { language: 'en', itemLanguage: 'en' } as Status
+  favourites.lists = VIEW.lists
+  refusal.value = null
+})
+
+/** the window of the first list of the module, whose parent keeps the refusal */
+const view = () =>
+  mount(() =>
+    h(FavouriteEntries, {
+      list: favourites.lists[0],
+      refusal: refusal.value,
+      'onUpdate:refusal': (r: string | null) => (refusal.value = r),
+    }),
+  )
+type Wrapper = ReturnType<typeof view>
+const entries = (w: Wrapper) => w.findAll('.entries li')
+
+describe('FavouriteEntries, items shown', () => {
+  it('shows each item: image, name in the colour of its quality, copies, greyed when not found', async () => {
+    const w = view()
+    const [grip, shako, ring] = entries(w)
+    expect(grip.get('.type-icon').classes()).toContain('q-unique')
+    expect(grip.get('.type-icon img').attributes('src')).toMatch(/\.png$/)
+    expect(grip.get('.name').classes()).toContain('q-unique')
+    expect(grip.get('.name').text()).toBe('Venom Grip')
+    expect(grip.findAll('.copy').map((c) => c.text())).toEqual(['Eikar · Personal stash'])
+    expect(grip.find('.times').exists()).toBe(false)
+    expect(grip.find('.duplicate-mark').exists()).toBe(false)
+    expect(grip.classes()).not.toContain('missing')
+
+    expect(shako.get('.times').text()).toBe('×2')
+    expect(shako.find('.duplicate-mark').exists()).toBe(true)
+    expect(shako.findAll('.copy').map((c) => c.text())).toEqual([
+      'Eikar · Inventory',
+      'Lydia (Archive) · Equipment — Head',
+    ])
+
+    expect(ring.classes()).toContain('missing')
+    expect(ring.get('.not-found').text()).toBe('Not found')
+    expect(ring.findAll('.copy')).toHaveLength(0)
+  })
+
+  it('gives the last place where an item not found was seen', async () => {
+    const lastSeen: FavouriteLastSeen = {
+      ownerType: 'character',
+      ownerId: 'Season 1/Lydia',
+      ownerName: 'Lydia',
+      folder: 'Season 1',
+      archived: true,
+      location: 'equipped',
+      x: 6,
+      y: 0,
+    }
+    favourites.lists = [list('Build', [{ ...RING, lastSeen }])]
+    const w = view()
+    expect(entries(w)[0].get('.not-found').text()).toBe(
+      'Not found — last seen: Lydia (Season 1) · Equipment — Right ring',
+    )
+  })
+
+  it('writes the names in the font of the item names of the Items tab', async () => {
+    const w = view()
+    expect(entries(w).every((e) => e.get('.name').classes().includes('item-name'))).toBe(true)
+  })
+
+  it('shows the own image of an item not found from its snapshot', async () => {
+    favourites.lists = [list('Build', [entry({ code: 'hax', category: 'weap', uniqueId: 0 })])]
+    const w = view()
+    expect(entries(w)[0].get('img').attributes('src')).toMatch(/\/uniques\/thegnasher\.png$/)
+  })
+
+  it('highlights the items that have a copy with the asked id, and only them', () => {
+    const highlighted = (askedId: string | null) =>
+      mount(FavouriteEntries, { props: { list: VIEW.lists[0], askedId } })
+        .findAll('.entry')
+        .map((e) => e.classes().includes('target'))
+    expect(highlighted('Archive/Lydia#0badc0de')).toEqual([false, true, false])
+    expect(highlighted(null)).toEqual([false, false, false])
+  })
+
+  it('carries on each row the id of its first copy, none on the row of an item not found', () => {
+    const ids = entries(view()).map((e) => e.attributes('data-item-id'))
+    expect(ids).toEqual(['1a2b3c4d', '/Eikar#0badc0de', undefined])
+  })
+
+  it('signals the hovering of an item found, not the one of a missing item', async () => {
+    const w = view()
+    await entries(w)[1].trigger('mouseenter')
+    await entries(w)[2].trigger('mouseenter')
+    expect(w.getComponent(FavouriteEntries).emitted('hover')).toEqual([[SHAKO]])
+  })
+
+  it('ends with what its parent puts under the items', () => {
+    const w = mount(FavouriteEntries, { props: { list: VIEW.lists[1] }, slots: { default: '<b class="under" />' } })
+    expect(w.element.lastElementChild).toBe(w.get('.under').element)
+  })
+})
+
+describe('FavouriteEntries, actions on the items', () => {
+  beforeEach(() => {
+    moveBuffer.entries = []
+    moveBuffer.notices = []
+    store.toasts = []
+  })
+
+  it('removes an item from the list with ✕', async () => {
+    const remove = vi
+      .spyOn(api, 'removeFavourite')
+      .mockResolvedValue({ lists: [list('Build', [GRIP, RING]), list('runes')] })
+    const w = view()
+    const cross = entries(w)[1].get('button.remove')
+    expect(cross.text()).toBe('✕')
+    expect(cross.classes()).toContain('ghost')
+    expect(cross.attributes('title')).toBe('Remove from the list')
+    await cross.trigger('click')
+    await flushPromises()
+    expect(remove).toHaveBeenCalledWith('Build', '0badc0de')
+    expect(entries(w).map((e) => e.get('.name').text())).toEqual(['Venom Grip', 'Bul-Kathos Wedding Band'])
+  })
+
+  it('shows the refusal of the removal above the items', async () => {
+    vi.spyOn(api, 'removeFavourite').mockRejectedValue(new Error('Not in the list.'))
+    const w = view()
+    await entries(w)[0].get('button.remove').trigger('click')
+    await flushPromises()
+    expect(w.get('.entries-column .refused.error-text').text()).toBe('Not in the list.')
+  })
+
+  it('puts the chosen list in the buffer by the module (what happens to the items: favourites.test.ts)', async () => {
+    const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '1a2b3c4d' } as BufferedItem
+    const toBuffer = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
+      favourites: { lists: [list('Build', [GRIP])] },
+      buffer: { entries: [buffered], removed: [], unverified: [] },
+      added: ['Venom Grip'],
+      alreadyInBuffer: [],
+      notFound: [],
+      firstCopyOnly: [],
+    })
+    const w = view()
+    const put = w.get('.entries-head button.to-buffer')
+    expect(put.text()).toBe('Put in the buffer')
+    expect(put.classes()).not.toContain('ghost')
+    expect(put.attributes('title')).toBe(
+      'Add the items of this list found in the saves to the buffer; the list is unchanged',
+    )
+    await put.trigger('click')
+    await flushPromises()
+    expect(toBuffer).toHaveBeenCalledWith('Build')
+    expect(moveBuffer.entries).toEqual([buffered])
+    expect(entries(w)).toHaveLength(1)
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Put in the buffer: Venom Grip.']])
+  })
+
+  it('does not offer the buffer for a list none of whose items is found', async () => {
+    favourites.lists = [list('Lost', [RING])]
+    const w = view()
+    expect(w.get('button.to-buffer').attributes('disabled')).toBeDefined()
+  })
+})

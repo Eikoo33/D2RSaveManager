@@ -1,22 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { FavouriteItem, FavouriteList, ItemRecord } from '../api'
-import {
-  favourites,
-  favouritesToBuffer,
-  followFavourites,
-  removeFromList,
-  toggleFavourite,
-} from '../favourites'
+import { favourites, followFavourites, toggleFavourite } from '../favourites'
 import { t } from '../i18n'
-import { notFoundText, recordPlace } from '../ownerLabel'
-import { keepRefusal } from '../refusal'
-import { qualityClass, store } from '../store'
-import DuplicateMark from './DuplicateMark.vue'
+import { store } from '../store'
+import FavouriteEntries from './FavouriteEntries.vue'
 import FavouriteLists from './FavouriteLists.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
-import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
  * Favourites sub-tab of the Transfer tab, in three columns: the lists (in the order of the API, with their number of
@@ -57,10 +48,6 @@ function choose(name: string) {
 /** refusal of the last action on the items of the chosen list */
 const entryRefusal = ref<string | null>(null)
 
-function removeEntry(l: FavouriteList, e: FavouriteItem) {
-  void keepRefusal(entryRefusal, () => removeFromList(l.name, e.id))
-}
-
 /**
  * mark of a search result already in the list shown (one of its items has a copy with this id): its click does nothing.
  * An item can be in any number of lists: an item of another list is not marked.
@@ -72,14 +59,6 @@ function addResult(l: FavouriteList, r: ItemRecord) {
   void toggleFavourite(l.name, r, true)
 }
 
-/**
- * puts the items found of the list into the buffer (the list does not change; offered as soon as an item is found, as
- * in the favourites panel); a refusal is shown above its items
- */
-function toBuffer(l: FavouriteList) {
-  void keepRefusal(entryRefusal, () => favouritesToBuffer(l.name))
-}
-
 /** game identifier of the hovered item, whose card (first copy) is shown */
 const hoveredId = ref<string | null>(null)
 /** search result hovered or taken by the keyboard: its card goes before the one of the hovered item */
@@ -87,9 +66,6 @@ const hoveredResult = ref<ItemRecord | null>(null)
 const hovered = computed(
   () => hoveredResult.value ?? current.value?.entries.find((e) => e.id === hoveredId.value)?.copies[0],
 )
-function hover(e: FavouriteItem) {
-  if (e.copies.length > 0) hoveredId.value = e.id
-}
 </script>
 
 <template>
@@ -102,46 +78,13 @@ function hover(e: FavouriteItem) {
       @follow="(name) => (chosenName = name)"
       @show-all="itemFilter = null"
     />
-    <section v-if="current" class="entries-column window">
-      <div class="entries-head title-strip">
-        <h3>{{ current.name }}</h3>
-        <button
-          type="button"
-          class="small to-buffer"
-          :disabled="!current.entries.some((e) => e.copies.length > 0)"
-          :title="t('favourites.toBufferHint')"
-          @click="toBuffer(current)"
-        >
-          {{ t('buffer.put') }}
-        </button>
-      </div>
-      <p v-if="entryRefusal" class="refused error-text">{{ entryRefusal }}</p>
-      <ul v-if="current.entries.length > 0" class="entries">
-        <li
-          v-for="e in current.entries"
-          :key="e.id"
-          class="entry"
-          :class="{ missing: e.copies.length === 0, target: holdsItem(e) }"
-          @mouseenter="hover(e)"
-        >
-          <span class="icon-box">
-            <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" />
-            <DuplicateMark v-if="e.copies.length > 1" class="corner" />
-          </span>
-          <span class="text">
-            <span class="title">
-              <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
-              <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
-            </span>
-            <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ recordPlace(c) }}</span>
-            <span v-if="e.copies.length === 0" class="not-found">{{ notFoundText(e) }}</span>
-          </span>
-          <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(current, e)">
-            ✕
-          </button>
-        </li>
-      </ul>
-      <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
+    <FavouriteEntries
+      v-if="current"
+      v-model:refusal="entryRefusal"
+      :list="current"
+      :asked-id="itemFilter"
+      @hover="(e) => (hoveredId = e.id)"
+    >
       <div class="add-items">
         <h4>{{ t('favourites.addItems') }}</h4>
         <ItemSearchPicker
@@ -150,7 +93,7 @@ function hover(e: FavouriteItem) {
           @hover="(r) => (hoveredResult = r)"
         />
       </div>
-    </section>
+    </FavouriteEntries>
     <aside class="item-card">
       <ItemCardColumn
         v-if="hovered"
@@ -181,9 +124,6 @@ function hover(e: FavouriteItem) {
 h4 {
   margin: 0;
 }
-.entries-column {
-  --window-pad: 12px;
-}
 /* search of items to add, under the items of the chosen list */
 .add-items {
   display: flex;
@@ -193,78 +133,6 @@ h4 {
 }
 p {
   margin: 0;
-}
-ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-/* asked item: its row is outlined in gold */
-.entry.target {
-  border-color: var(--gold);
-}
-.entries-column {
-  gap: 10px;
-}
-/* the name of the list centred in the strip, its button at the right edge */
-.entries-head {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, auto) 1fr;
-  align-items: center;
-  gap: 12px;
-}
-.entries-head h3 {
-  grid-column: 2;
-}
-.to-buffer {
-  justify-self: end;
-}
-.entry {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-float);
-}
-.entry:hover {
-  background: var(--panel-3);
-}
-/* item not found in the saves: greyed */
-.entry.missing {
-  opacity: 0.5;
-}
-/* the image, and the mark of a duplicated identifier set in its top left corner (like ItemTile) */
-.icon-box {
-  position: relative;
-  display: flex;
-  flex: none;
-}
-.corner {
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  padding: 1px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-}
-.text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-.times {
-  margin-left: 6px;
-  color: var(--duplicate);
-}
-.copy,
-.not-found {
-  font-size: 12px;
-  line-height: 1.3;
 }
 /* the column of the card stops under its content and stays in view, at the top, while the tab scrolls */
 .item-card {

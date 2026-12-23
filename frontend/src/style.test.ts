@@ -407,8 +407,8 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 
   it('centres the title of the chosen favourite list in a strip that also holds a button', () => {
-    expect(template('FavouritesView')).toContain('<div class="entries-head title-strip">')
-    expect(rule(scoped('FavouritesView'), '.entries-head')).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
+    expect(template('FavouriteEntries')).toContain('<div class="entries-head title-strip">')
+    expect(rule(scoped('FavouriteEntries'), '.entries-head')).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
   })
 
   it('shows the favourites of the Transfer tab on one row that scrolls sideways, its controls after its title', () => {
