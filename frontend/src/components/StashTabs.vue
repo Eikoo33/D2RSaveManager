@@ -92,6 +92,7 @@ function dragOver(tab: string) {
       :alone="open"
       :refused-at="refusedAt"
       :selected-id="selectedId"
+      movable
       @select="emit('select', $event)"
       @drag="emit('drag', $event)"
       @hover="emit('hover', $event)"
