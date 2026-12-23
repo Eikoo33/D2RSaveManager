@@ -22,7 +22,7 @@ let wrapper: VueWrapper | undefined
 /** the view of a tab, while every reading is pending */
 const show = (view: Component) => (wrapper = mount(view, { attachTo: document.body }))
 
-/** the windows of a view, in the order of the page: the name of the block, then the title of its strip */
+/** the windows of a view, in the order of the page: the name of the block if it has one, then the title of its strip */
 const windows = (w: VueWrapper) =>
   w
     .findAll('.window')
@@ -79,7 +79,7 @@ describe('windows of the tabs', () => {
 
   it('frames the scans, with their state and their history, and their settings', () => {
     expect(windows(show(ScansView))).toEqual([
-      ['card', 'Scans of the saves'],
+      [undefined, 'Scans of the saves'],
       ['settings', 'Settings'],
     ])
   })

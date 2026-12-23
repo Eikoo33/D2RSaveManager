@@ -76,10 +76,10 @@ describe('page of the Scans tab', () => {
 
   it('scrolls the list of the scans alone: the state, the title and the pager stay visible', async () => {
     const w = await view()
-    const body = w.get('.card > .window-body')
+    const body = w.get('.window:not(.settings) > .window-body')
     expect(body.findAll('li.history-row')).toHaveLength(2)
     expect(body.find('.scan, .intro, .list-title, .columns, .pager').exists()).toBe(false)
-    expect(w.find('.card > .window-foot').exists()).toBe(true)
+    expect(w.find('.window:not(.settings) > .window-foot').exists()).toBe(true)
   })
 
   it('is translated into French', async () => {

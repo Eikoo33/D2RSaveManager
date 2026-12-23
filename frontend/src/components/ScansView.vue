@@ -29,7 +29,7 @@ watch(() => store.revision, readOwners, { immediate: true })
   <div class="scans-view">
     <div class="settings-page">
       <div class="settings-grid">
-        <section class="card window">
+        <section class="window">
           <h2 class="window-title">{{ t('scans.title') }}</h2>
           <ScanState />
           <ScanHistory />
