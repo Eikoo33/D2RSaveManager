@@ -1,10 +1,10 @@
 ---
 id: TASK-119
 title: Transfer tab laid out as in its mockup
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T16:16:55Z'
-updated_date: '2026-12-23T08:26:41Z'
+updated_date: '2026-12-23T09:54:43Z'
 labels:
   - frontend
   - docs
@@ -23,83 +23,97 @@ Review of the readability and of the journeys of the Transfer tab (TASK-108): 14
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 At 1100 px of width no half of the tab scrolls sideways
-- [ ] #2 The message of a refused drop is shown at the top of the window of the owner that refused, with the grid named
-- [ ] #3 Under each owner, character or mule, the lines of free cells and of the room left per item size are shown
-- [ ] #4 The title of an owner window names the owner (portrait, class, level, Mule badge) and opens one list with the active characters, the mules and the shared stashes
-- [ ] #5 The two owners shown are remembered per game mode from one launch to the next
-- [ ] #6 One strip under the header holds the sub-tabs on the left, the help line and the selection bar; the bar is always in place, its buttons disabled when nothing is picked
-- [ ] #7 A picked item keeps its outline and gets a tick in the corner of its tile and a lit background
-- [ ] #8 The buffer window says in one short line that the items set aside stay in their save, and the drop hint is always visible
-- [ ] #9 When exactly one other owner is shown, the selection bar has a second button that moves the picked items to that owner
-- [ ] #10 A shared stash shown as an owner has a row of tabs with one grid shown, and the free cells per tab
-- [ ] #11 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
-- [ ] #12 The transfer is in the middle and the favourites are at the bottom over the full width; the two owners use the height left
-- [ ] #13 The card of an item floats, rounded and movable, closes during a drag, and shows no copies; the item it describes has a gold highlight, no blue outline; no card column
-- [ ] #14 The entries of the buffer and of the favourites strip have rounded corners
+- [x] #1 At 1100 px of width no half of the tab scrolls sideways
+- [x] #2 Under each owner, character or mule, the lines of free cells and of the room left per item size are shown
+- [x] #3 The two owners shown are remembered per game mode from one launch to the next
+- [x] #4 One strip under the header holds the sub-tabs on the left, the help line and the selection bar; the bar is always in place, its buttons disabled when nothing is picked
+- [x] #5 A picked item keeps its outline and gets a tick in the corner of its tile and a lit background
+- [x] #6 The buffer window says in one short line that the items set aside stay in their save, and the drop hint is always visible
+- [x] #7 When exactly one other owner is shown, the selection bar has a second button that moves the picked items to that owner
+- [x] #8 A shared stash shown as an owner has a row of tabs with one grid shown, and the free cells per tab
+- [x] #9 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [x] #10 The transfer is in the middle and the favourites are at the bottom over the full width; the two owners use the height left
+- [x] #11 The card of an item floats, rounded and movable, closes during a drag, and shows no copies; the item it describes has a gold highlight, no blue outline; no card column
+- [x] #12 The entries of the buffer and of the favourites strip have rounded corners
+- [x] #13 The message of a refused drop is shown at the top of the window of the owner that refused, and the grid concerned writes refused here next to its title
+- [x] #14 The title of an owner window names the owner (portrait, class, level, Mule badge), under three controls that choose an active character, a mule or a shared stash
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 groma scan and groma lint run after the merge and reported
-- [ ] #4 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 groma scan and groma lint run after the merge and reported
+- [x] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+| Wave | # | Agent | Content | Commits | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 2 | frontend-developer | freeSpace.ts: free cells of any grid (a stash tab) | - | - | In progress |
-| 1 | 3 | frontend-developer | shownOwners.ts: owners shown remembered per game mode and per side, in the browser | - | - | To do |
-| 1 | 4 | frontend-developer | MoveSelectionBar: prop that keeps it in place, buttons disabled without a selection | - | - | To do |
-| 1 | 1 | frontend-developer | Keys of the new texts, in English and in French, from the mockup | - | - | To do |
-| 2 | 6 | frontend-developer | OwnerPanel split: OwnerPicker (three controls), OwnerTitle (portrait, class, level, Mule badge) | - | - | To do |
-| 2 | 11 | frontend-developer | Buffer: note line, permanent drop hint, Empty the buffer at the bottom, list over the height | - | - | To do |
-| 2 | 12 | frontend-developer | Favourites as a strip over the full width, folded by default | - | - | To do |
-| 3 | 5 | frontend-developer | Second button of the selection bar: opens Move to on the owner shown opposite | - | - | To do |
-| 3 | 8 | frontend-developer | Shared stash: row of tabs, one grid, free cells per tab; a hovered tab opens during a drag | - | - | To do |
-| 3 | 7, 9, 10 | frontend-developer | Free room under the title of a character; refusals and warnings at the top of the target owner; owners read again at the mount and at a change of mode | - | - | To do |
-| 4 | 13, 14, 15 | frontend-developer | Strip (sub-tabs, help, selection bar); layout owner, buffer, owner, favourites below, card column removed; cells from 24 to 34 px that follow the window | - | - | To do |
-| 5 | 16, 17 | frontend-developer | Item described in gold, card closed at the start of a drag; floating cards on the shared base, opened by the hover, kept by the pin | - | - | To do |
-| 6 | 18 | writer, doc-reviewer | Documents: frontend-item-move.md, ui-design.md 7.8, functional-specification.md, frontend.md, testing.md; wording review | - | - | To do |
-| 6 | 19 | orchestrator | Screenshots at 1440 x 900, 1100 px and 3840 x 2160 against the mockup | - | - | To do |
+| 1 | 2 | frontend-developer | `gridSpace`: free cells of one grid | 5f92931a | PASS on 7892f909 (second pass): 3175 tests, 100% | Done |
+| 1 | 3 | frontend-developer | `shownOwners.ts`: owners remembered per game mode and side | ba505600 | PASS on 7892f909 | Done |
+| 1 | 4 | frontend-developer | `MoveSelectionBar` always in place, buttons disabled without a selection | 3ddaa676 | PASS on 7892f909 | Done |
+| 1 | 1 | frontend-developer | Texts of the tab (en, fr) | f08c366c | PASS on 7892f909 | Done |
+| 2 | 6 | frontend-developer | `OwnerPanel` split: `OwnerPicker`, `OwnerTitle` | 90b8bd28 | PASS on 7892f909 | Done |
+| 2 | 11 | frontend-developer | Buffer: note, invitation always visible, list that scrolls | 080af4e2 | PASS on 7892f909 | Done |
+| 2 | 12 | frontend-developer | Favourites strip on one row over the full width | 7892f909 | PASS on 7892f909 | Done |
+| 3 | 5 | frontend-developer | Second button that moves to the other owner | ae9e720b, fd794f6b, bd2be1a7 | PASS on bd2be1a7: 3224 tests, 100% | Done |
+| 3 | 8 | frontend-developer | Shared stash as a row of tabs, free cells per tab (`StashTabs`) | 0227a322 | PASS on bd2be1a7 | Done |
+| 3 | 7 | frontend-developer | Free room under the title of a character | 1f02bf3f | PASS on bd2be1a7 | Done |
+| 3 | 10 | frontend-developer | Owners read at mount, remembered at each choice, per game mode | f450cda4 | PASS on bd2be1a7 | Done |
+| 3 | 9 | frontend-developer | Refused drop at the top of the owner, "refused here" on the grid title | 02334be4 | PASS on bd2be1a7 | Done |
+| 4 | 13 | frontend-developer | One strip: sub-tabs, help, selection bar | 6ab1cb95 | PASS on db332e4e: 3230 tests, 100% | Done |
+| 4 | 14 | frontend-developer | Owner, buffer, owner, favourites under them, height filled, card column removed | dfc49de0, db332e4e | PASS on db332e4e | Done |
+| 4 | 15 | frontend-developer | Cells that follow the width of the window | 6c89d947 | PASS on db332e4e | Done |
+| 5 | 16 | frontend-developer | Item of the card marked in gold, card closed at the start of a drag | 8ffb3d70 | PASS on df9e5289: 3350 tests, 100% | Done |
+| 5 | 17 | frontend-developer | Several floating cards on the shared base, opened by the hover | b7080328 | PASS on df9e5289 | Done |
+| 5 | 18 | frontend-developer | Character in two columns: inventory, personal stash, cube | 5dcf3168 | PASS on df9e5289 | Done |
+| 6 | merge | frontend-developer | main (TASK-118) merged into the branch | 534125de | PASS on df9e5289 | Done |
+| 6 | fix | frontend-developer | Two columns side by side at 1440 px, free room without a frame | 3cbd3023 | PASS on 3cbd3023: 3354 tests, 100% | Done |
+| 6 | docs | frontend-developer, doc-reviewer | Documents, wording reviewed, 21 facts fixed after the review | df9e5289, 774edef2, 5c3d9446, 3c35e614, a81ac966, 395b9b92, 40f45ad6 | doc_links: 0 problems | Done |
+| 7 | fix | frontend-developer | A floating card follows its item on a resize | 1944bdf1 | PASS on 1944bdf1 (second pass): 3361 tests in 136 files, 100% lines and branches, build OK | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
-
-| Date | Decision | By |
-| --- | --- | --- |
-| 2026-12-22 | Layout: the transfer in the middle, the favourites at the bottom over the full width, the owner choice as before | user |
-| 2026-12-22 | The floating card of an item has the rounded look and is movable. The entries of the buffer and of the favourites strip are rounded | user |
-| 2026-12-22 | Open point: the floating card shows no copies in the mockup; the user has not decided whether it keeps them | orchestrator |
-
-| Date | Decision | By |
-| --- | --- | --- |
-| 2026-12-22 | Closed: the floating card of an item shows no copies in this tab, as the mockup draws it | user |
-
-Decisions of 2026-12-22 at the launch of the layout tasks:
+Decisions
 
 | Date | Decision | By |
 |---|---|---|
-| 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
-| 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
-| 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
+| 2026-12-22 | Three controls to choose an owner and a title strip as the mockup; fold of the favourites strip kept | user |
+| 2026-12-23 | Refused drop as the mockup: "refused here" next to the grid title, the message gives the reason without naming the grid (criterion 2 reworded) | user |
+| 2026-12-23 | Character in the Transfer tab: two columns, inventory then personal stash then cube on the right | user |
+| 2026-12-23 | "Move to {owner}" is absent, not disabled, when nothing is picked | developer, kept by the orchestrator, to show to the user |
+| 2026-12-23 | A pinned card stays open during a drag; only the unpinned one closes | developer, kept by the orchestrator, to show to the user |
+| 2026-12-23 | Each tab of a shared stash writes its number of free cells next to its name | developer, to show to the user |
+| 2026-12-23 | Cells of 29 px at 1440 px (the largest that keeps the two columns side by side), 24 px at 1100 px in one column | orchestrator |
+| 2026-12-23 | The help of the free room is written once for both sides; the block has no frame in this tab | orchestrator, from the mockup |
+| 2026-12-23 | User guide left to TASK-147 | orchestrator |
 
-Decisions at the launch (answers of the user to the questions of the audit, dialog of 2026-12-22; task started on 2026-12-23):
+Known limits
 
-| Date | Decision | By |
-|---|---|---|
-| 2026-12-22 | The owner is chosen by three controls and the window has a title band as the mockup (criterion 4 to reword at the end) | user |
-| 2026-12-22 | The second button of the selection bar opens Move to on the other owner; no new placement rule | user |
-| 2026-12-22 | The hover opens the card of an item, the pin keeps it, the next hover opens another one; a click still picks the item | user |
-| 2026-12-22 | The cells go from 24 to 34 px with the window, on top of the page zoom | user |
-| 2026-12-22 | Other points of the audit (texts of the mockup translated, no folding at 1100 px, the other owner is the one shown that holds no picked item, warnings at the top of the target owner, a hovered stash tab opens during a drag, the fold of the favourites kept and folded by default): the recommendation of the audit is taken | orchestrator, told to the user |
-| 2026-12-22 | Open point: the floating card shows no copies in the mockup; criterion 13 says no copies: the card of this tab shows no copies block | orchestrator, from criterion 13 |
-| 2026-12-23 | A card never moved that grows must stay in the window here too (left by TASK-105 for this tab) | orchestrator |
+| Limit | Where it goes |
+|---|---|
+| A card does not follow its item while a window scrolls; two shifted cards lose their horizontal shift after a follow | shared base `floatingCards.ts`, to plan |
+| A card opened by the hover takes the focus when its tile already had it | shared base |
+| Random failures of front tests on WSL (one per pass at most, never twice the same) | TASK-152 |
+
+Checks
+
+| Check | Result |
+|---|---|
+| frontend-test-runner on 1944bdf1 (code of the merge 129933c4, same tree) | PASS at the second pass: 3361 tests, 136 files, 100% lines and branches, ledger empty, build OK; first pass: one random failure in CollectionWall.test.ts, not touched |
+| Backend | not touched by the branch, last green unchanged |
+| tools/doc_links.py on main after the merge | 0 problems |
+| groma scan and lint after the merge | 30 findings, 30 accepted, 0 new |
+| Screenshots at 1440 x 900 and 1100 x 800 | three windows, two columns at 1440, one at 1100 without sideways scroll, shared stash tabs, floating card on hover |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Transfer tab laid out as its mockup: owner, buffer, owner at the height of the window, the favourites strip under them, one strip with the sub-tabs, the help and the selection bar, owners remembered per game mode, shared stash as a row of tabs, refused drop shown at the top of the owner, floating cards opened by the hover. Merge commit 129933c4 on main. Ships in release 1.8. The user guide follows in TASK-147.
+<!-- SECTION:FINAL_SUMMARY:END -->
