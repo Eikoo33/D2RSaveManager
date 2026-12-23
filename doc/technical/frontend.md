@@ -3160,8 +3160,11 @@ flowchart TD
 
 The item is kept when `idAt` does not find it at its new place. This happens in these cases:
 
+- the new place is not known yet. At the drop, `drop` gives `from` alone;
 - the page has not read it there yet;
+- the reading of its owner has failed;
 - no side shows its owner;
+- the item has left this place since, for example in the game. A new move in the application replaces the whole list instead;
 - the page gives no `idAt`, like `FavouritesView`.
 
 Two more facts:
