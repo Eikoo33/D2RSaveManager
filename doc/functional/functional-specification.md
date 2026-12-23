@@ -1606,10 +1606,12 @@ Moving items between saves, and inside one save.
       | a two-handed weapon, except a bow or a crossbow | a shield | "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." |
       | a two-handed weapon, except a bow or a crossbow | any weapon, bows and crossbows included | the same |
       | a two-handed weapon, except a bow or a crossbow | arrows or bolts | "Arrows go with a bow, bolts with a crossbow." |
+      | a bow | bolts | "Arrows go with a bow, bolts with a crossbow." |
+      | a crossbow | arrows | the same |
       | a bow or a crossbow | a shield, a grimoire, a one-handed weapon, another bow or crossbow | "A two-handed weapon needs the other hand free." |
 
     - The rule of the two-handed weapon comes before the rule of the two weapons.
-    - This table applies when the item goes to a free hand. An item dragged onto a taken slot gives "This slot already holds an item."
+    - This table applies when the item goes to a free hand. An item dragged onto a taken slot gives "This slot already holds an item.", if the slot accepts the type of the item. If not, the first two rows of the table of the rules give the message.
     - The other classes cannot hold a grimoire next to a two-handed weapon. Only a barbarian with a one-or-two-handed sword can. Its other hand takes the grimoire, with the class warning.
   - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused. The table gives the message, for every class and for the mercenary:
 
@@ -1617,6 +1619,15 @@ Moving items between saves, and inside one save.
     |---|---|
     | a rule refuses the item on at least one of them | the message of the first slot refused by a rule |
     | all are taken, and no rule refuses the item | "This slot already holds an item." |
+    | there is none: the item goes on no slot | "This item cannot be equipped." |
+    | there is none: the mercenary takes this type nowhere | "The mercenary cannot use this item." |
+
+    Two more cases concern the mercenary only. They come before the others:
+
+    | Case | Message |
+    |---|---|
+    | the character has no mercenary | "The character has no mercenary." |
+    | the application does not know the type of the mercenary | "The mercenary of this character is unknown." |
 
     Example: a character holds a staff in its right hand. Its left hand is free. The two hands of its second weapon set are taken. The server refuses a shield:
 

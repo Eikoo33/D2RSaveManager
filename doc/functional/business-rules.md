@@ -1564,22 +1564,24 @@ When no slot is both free and accepted, the item is refused. The refusal depends
 |---|---|
 | a rule refuses the item on at least one slot that takes its type | the refusal of that rule |
 | every slot that takes its type is taken, and no rule refuses the item | the slot is taken |
-| no slot takes the item | the refusal every slot gives |
+| no slot takes the item | the reason of the situation, in the list below |
 
 The first case concerns these rules:
 
-- the other hand;
-- two weapons;
-- a quiver;
-- a class item of the mercenary.
+| Rule | Slots on which it counts |
+|---|---|
+| the other hand of a two-handed weapon, two weapons, a quiver | a free slot only. A taken slot is refused as taken, before these rules |
+| a class item that the mercenary refuses | a free slot or a taken one |
 
 When rules refuse the item on several slots, the refusal of the first of these slots counts.
 
 No slot takes the item in these situations:
 
+- the base of the item is unknown;
 - the item goes on no slot;
-- the mercenary uses none of this type;
-- the character has no mercenary.
+- the mercenary uses none of this type. Only the slots a mercenary has count here;
+- the character has no mercenary;
+- the type of the mercenary is unknown.
 
 ### Hands
 
