@@ -201,6 +201,8 @@ The interface is a web application, served on the user's machine by the backend,
     | Quests and Waypoints | the summary, or the chosen quest ([`RG-QUE-02`](#rg-que-02)) |
 
     In a wide sheet, it is at the right of the tab, and stays at the top of the visible part. In a narrow sheet, it goes under the tab, over the whole width. The Skills tab puts it under the trees sooner, so that the trees keep their room.
+
+    When it is under the tab, the choice of a skill or of a quest scrolls the sheet to its detail, unless the detail is already visible.
   - **What scrolls**: on the Items tab, the list and the card scroll apart, and the header stays in view. On the other tabs, the whole sheet scrolls.
   - **Modification date**: one short line under the header, "modified {date}" / "modifié le {date}". The names of the files of the character are in its tooltip: "Files: {files}" / "Fichiers : {files}".
 

@@ -189,7 +189,9 @@ While the sheet is read, every tab but Items shows "Loading…".
 | height | the whole height of the body | the height of its content |
 | content | sticky. It scrolls inside itself when it is longer than the window | not sticky, scrolls with the sheet |
 
-In one column, a choice in the tab does not scroll the sheet to the side window. It may be out of view, under a long tab.
+In one column, the side window may be out of view, under a long tab. The choice of a skill or of a quest then scrolls the sheet smoothly to its detail, no further than needed. The sheet does not move when the whole detail is already visible, nor when the choice is removed.
+
+The choice of an aura does not scroll the sheet: the auras are already in the side window.
 
 **What scrolls:**
 

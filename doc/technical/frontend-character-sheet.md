@@ -718,7 +718,15 @@ The CSS that does it:
 | `.preview-column` | `contain: size` | `contain: none` |
 | `.preview` | `position: sticky`, `max-height: min(100%, 100cqh)` | `position: static`, `max-height: none` |
 
-In one column, `align-content: start` keeps the rows of the body at the height of their content. A choice in the tab does not scroll the sheet to the side window.
+In one column, `align-content: start` keeps the rows of the body at the height of their content.
+
+**The detail of a choice.** A watcher of `CharacterDetail` on `selectedSkill` and `selectedQuest` brings the detail into view, once it is drawn (`flush: 'post'`):
+
+1. Without a choice, it does nothing.
+2. It compares the top of `.preview-column` with the bottom of `.tabs-column`. The side window is under the tab when its top is lower.
+3. Under the tab, it calls `scrollIntoView({ behavior: 'smooth', block: 'nearest' })` on `.preview`. `nearest` leaves the sheet where it is when the whole detail is already visible.
+
+The waypoints have no detail, so they scroll nothing.
 
 #### Widths
 
