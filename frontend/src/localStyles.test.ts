@@ -228,7 +228,7 @@ describe('Skills and Quests tabs beside their summary, 250 px wide', () => {
   })
 
   it('keeps the name of a skill in its column, apart from the next names', () => {
-    expect(rule('SkillTreesPanel', '.name')).toContain('max-width: calc(100% - 3px);')
+    expect(rule('SkillTreesPanel', '.name')).toContain('max-width: calc(100% - 8px);')
     // a word is never cut: the longest ones take their whole column
     expect(rule('SkillTreesPanel', '.name')).toContain('min-width: min-content;')
     expect(rule('SkillTreesPanel', '.name')).not.toContain('overflow-wrap')

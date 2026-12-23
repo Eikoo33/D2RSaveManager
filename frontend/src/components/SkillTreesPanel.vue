@@ -278,7 +278,7 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 .name {
   position: relative;
   min-width: min-content;
-  max-width: calc(100% - 3px);
+  max-width: calc(100% - 8px);
   background: var(--panel);
   color: var(--text);
   font-size: 10px;
