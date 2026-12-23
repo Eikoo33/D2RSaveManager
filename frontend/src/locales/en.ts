@@ -530,7 +530,7 @@ const messages = {
   'backup.gitSshKeyHint':
     'Path of the private key (without a passphrase) used for the push. Empty: SSH configuration of the account running the application.',
   'backup.gitHint':
-    'Only the saves folder is committed (git add / commit limited to it), with the git command of the machine running the application (bundled with the Windows setup) and the SSH key set above. Push only if the branch tracks a remote branch; a failed push is retried at the next backup.',
+    'You must install Git for Windows on the machine running the application: the setup does not include it. Only the saves folder is committed (git add / commit limited to it). The push uses the SSH key set above. Push only if the branch tracks a remote branch; a failed push is retried at the next backup.',
   'backup.gitRepo': 'Git repository: {repo}, branch {branch}',
   'backup.gitUpstream': 'push to {upstream}',
   'backup.gitNoUpstream': 'no remote branch: commit only',

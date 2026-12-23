@@ -1815,6 +1815,8 @@ The "Git" block is a `fieldset`. While automatic backup is not ticked, it is dis
 | "Commit message" field `gitMessage` | 200 characters; see below |
 | "SSH key (push)" field `gitSshKey` | path of a private key without a passphrase. Empty: the ssh configuration of the account running the application. Disabled like the message when `git` is not ticked |
 
+The hint `backup.gitHint` ends the block. It says that the user must install Git for Windows, what is committed and when the push happens.
+
 The line of the detected repository (`small.git-repo`) shows one of three texts:
 
 | Text | Look |
@@ -1876,6 +1878,8 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the b
 | `scanNow()` | the immediate scan, for **Scan now** and for the ⟳ button of the header (see [Immediate scan](#immediate-scan)) |
 | `triggerLabel(trigger)` | the text of a trigger. An unknown trigger is written as it is |
 | `contentRead(run)` | the content read by a scan: "3 characters · 1 stash · 1,234 items" |
+
+Only the last reading started counts, for the history and for `last`. The late answer or failure of an older reading is dropped.
 
 `ScansView` calls the readings:
 
@@ -2055,6 +2059,9 @@ The two components give their own `resume`:
 `usePagedHistory`:
 
 - `load()` goes back to the last page when the current one became empty. It rejects when the API fails;
+- only the last request started counts;
+- the late answer of an older request is dropped. It changes neither the rows nor the page;
+- the late failure of an older request is dropped too. `load()` does not reject, and no error is shown;
 - `setPage` / `setSize` serve `HistoryPager`, and they show the error;
 - `setSize` keeps the first displayed row visible.
 
