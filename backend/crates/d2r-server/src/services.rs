@@ -151,6 +151,7 @@ mod tests {
     use d2r_app::logs::recent_logs::LogQuery;
     use d2r_app::scan::item_key::ItemKey;
     use d2r_app::scan::library::ScanSettings;
+    use d2r_app::scan::scan_history::ScanFilter;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::testing::folder_opener::FakeFolderOpener;
     use d2r_app::testing::trash::FakeTrash;
@@ -327,7 +328,11 @@ mod tests {
         assert_eq!(
             fixture
                 .services()
-                .scan_page(0, HistoryPageSize::new(10).expect("a page size"))
+                .scan_page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(10).expect("a page size")
+                )
                 .total,
             1
         );

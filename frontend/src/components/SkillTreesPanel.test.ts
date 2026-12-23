@@ -274,14 +274,32 @@ describe('skill trees', () => {
     expect(panel().findComponent({ name: 'ViewSelector' }).exists()).toBe(false)
   })
 
-  it('leaves the composition of a level to the detail at the side: the level itself opens nothing', async () => {
-    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] })
-    for (const level of [skill(w, 'Fire Ball').get('.level'), w.get('.item-skill .level')]) {
-      expect(level.attributes('tabindex')).toBeUndefined()
+  describe('composition of a level, under the pointer', () => {
+    const composition = (w: W) => w.findComponent({ name: 'StatSources' })
+
+    it('shows the composition of the level for the weapon set shown, until the pointer leaves', async () => {
+      const w = panel(SKILLS, 1)
+      const level = skill(w, 'Fire Ball').get('.level')
+      expect(composition(w).exists()).toBe(false)
       await level.trigger('mouseenter')
-      await level.trigger('focus')
-      expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
-    }
+      expect(composition(w).props()).toMatchObject({ lines: FIRE_BALL.sources[1], total: 21 })
+      await w.setProps({ weaponSet: 0 })
+      expect(composition(w).props()).toMatchObject({ lines: FIRE_BALL.sources[0], total: 23 })
+      await level.trigger('mouseleave')
+      expect(composition(w).exists()).toBe(false)
+    })
+
+    it('shows the one of a skill given by the items and of an aura of the same id, each on its own', async () => {
+      const aura: ItemSkillLine = { ...TELEPORT, aura: true, levels: [3, 0], sources: [[item('Faith', 3)], []] }
+      const w = panel({ ...SKILLS, itemSkills: [TELEPORT, aura] })
+      for (const [i, s] of [TELEPORT, aura].entries()) {
+        const level = w.findAll('.item-skill .level')[i]
+        await level.trigger('mouseenter')
+        expect(w.findAllComponents({ name: 'StatSources' })).toHaveLength(1)
+        expect(composition(w).props()).toMatchObject({ lines: s.sources[0], total: s.levels[0] })
+        await level.trigger('mouseleave')
+      }
+    })
   })
 })
 
@@ -293,6 +311,13 @@ describe('choice of a skill, detailed in the right column', () => {
     await button.trigger('click')
     await skill(w, 'Warmth').get('button.pick').trigger('click')
     expect(w.emitted('select')).toEqual([['tree-47'], ['tree-37']])
+  })
+
+  it('chooses the skill by its level too, on the corner of the icon', async () => {
+    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] })
+    await skill(w, 'Fire Ball').get('.level').trigger('click')
+    await w.get('.item-skill .level').trigger('click')
+    expect(w.emitted('select')).toEqual([['tree-47'], ['item-54']])
   })
 
   it('marks the skill chosen; choosing it again sends null', async () => {

@@ -272,7 +272,7 @@ frontend/src/
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
-  scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead()
+  scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead()
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
@@ -1228,7 +1228,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller. `Invalidate`: a port. A service that changed the saves calls it, and the library forgets its snapshot |
 | `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists, then the record of the collections)", under its own `recording` lock |
 | `scan_scheduler` | the schedule of the scans |
-| `scan_history` | the history of the scans |
+| `scan_history` | the history of the scans. `ScanFilter`: which scans a page shows, all of them, or only those with a change or with unreadable files |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
@@ -1362,7 +1362,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 | Module | What it does |
 |---|---|
-| `history_store` | the generic port `HistoryStore<T>`; `RunPage` and `page_of`, the page of a history (page from 0, size a `HistoryPageSize`; a page beyond the last one is empty) |
+| `history_store` | the generic port `HistoryStore<T>`; `RunPage` and `page_of`, the page of a history (page from 0, size a `HistoryPageSize`; a page beyond the last one is empty). `page_of` takes the records already filtered, and counts them |
 | `guarded` | `Guarded<D>`, private to the crate (below) |
 
 - `Guarded<D>` holds the content of a history, read once from the store. An absent one is empty. An unreadable one is logged and empty.
@@ -2117,6 +2117,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
 | Skills and Quests tabs | `SkillTreesPanel` | Skills tab: the three trees with the name of each skill, the skills from items |
 | Skills and Quests tabs | `SkillArrows` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
+| Skills and Quests tabs | `SkillLevel` | level of a skill on the corner of its icon. The pointer on it shows its composition (`StatSources`). A click chooses the skill |
 | Skills and Quests tabs | `SkillDetails` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
 | Skills and Quests tabs | `QuestDetails` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
 | Skills and Quests tabs | `QuestsPanel` | Quests tab: the quests or the waypoints, one block per act |
@@ -2156,7 +2157,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `BackupSheet` | read-only sheet of a character of a backup (CharacterDetail), in a window over the tab, on PopWindow. It restores the character after a confirmation |
 | Backups and Scans tabs | `ScansView` | Scans tab: one page of two windows. It reads the history and the owners for its parts (scans.ts) |
 | Backups and Scans tabs | `ScanState` | head of the main window: last and next scans, "Scan now" |
-| Backups and Scans tabs | `ScanHistory` | history of the scans in the main window: the scans grouped by day, their detail with links to the sheets, HistoryPager in the foot |
+| Backups and Scans tabs | `ScanHistory` | history of the scans in the main window: the box that hides the unchanged scans, the scans grouped by day, their detail with links to the sheets, HistoryPager in the foot |
 | Backups and Scans tabs | `ScanSettings` | Settings window: the scan interval and the live scan, "Save" in the foot |
 | Backups and Scans tabs | `HistoryPager` | pagination of a history, in the foot of its window |
 | Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |

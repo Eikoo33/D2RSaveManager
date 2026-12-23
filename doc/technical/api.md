@@ -138,7 +138,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/status` | `Status`, including `version`, the version of the application (`1.2.0`, the version of the Cargo workspace), and `collectionNovelties`, the novelties of the collection of the mode shown, or of its dated collection (see [Collection](#collection)) |
 | GET / PUT | `/settings` | the settings, see [Settings](#settings) |
 | POST | `/rescan` | manual scan |
-| GET | `/scans?page=&size=` | page of the scan history, most recent first: `RunPage<ScanRun>`, see [Histories](#histories) |
+| GET | `/scans?page=&size=&hideUnchanged=` | page of the scan history, most recent first: `RunPage<ScanRun>`, see [Histories](#histories) |
 | GET | `/backup` | `BackupOverview`, see [Backup](#backup) |
 | GET | `/backup/runs?page=&size=` | page of the backup history: `RunPage<BackupRun>`, see [Histories](#histories) |
 | PUT | `/backup` | changes the backup settings, see [Backup](#backup) |
@@ -315,6 +315,22 @@ The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the readin
 | `size` | integer from 1 to 100 | 20 |
 
 A value outside these ranges is refused, see [Page and size out of range](#page-and-size-out-of-range). A page beyond the last one is answered empty. It is not an error.
+
+`GET /scans` takes one more parameter, `hideUnchanged`. It is a boolean, `false` by default:
+
+| `hideUnchanged` | Scans answered |
+|---|---|
+| absent, empty or `false` | every scan |
+| `true` | the scans that changed something (`changed`), and the scans with unreadable files (`errorCount` above 0) |
+
+- The filter applies before the paging. The pages hold only the scans left by the filter. `total` counts only these scans.
+- The answer does not say how many scans are hidden.
+- An invalid value (`hideUnchanged=maybe`) is refused with 400 [`BAD_REQUEST`](#bad-request): `Invalid value of hideUnchanged: 'maybe' (true or false expected)`.
+- The message names one wrong parameter only, the first in this order:
+  1. a wrongly typed `page` or `size`;
+  2. an invalid `hideUnchanged`;
+  3. a `page` or a `size` out of its range.
+- The rule is `ScanFilter::shows` (`d2r-app`, `scan::scan_history`).
 
 `ScanRun` holds, among others, `changed`, `writtenFiles`, `removedFiles`, `reparsedFiles`, `cachedFiles`, `fullRewrite`, `details`, `itemLanguage` and `build`. See [storage.md](storage.md) for their meaning.
 

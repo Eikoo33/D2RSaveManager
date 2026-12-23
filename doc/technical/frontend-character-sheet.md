@@ -126,7 +126,7 @@ flowchart TD
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
   panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, three StatsPanel"]
   panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, three StatsPanel"]
-  panel --> skills["SkillTreesPanel: one SkillArrows per tree"]
+  panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
   panel --> items["SheetItems: filter, list, docked ItemCardColumn"]
   character --> values["StatsPanel: each value in a SourcedValue"]
@@ -344,9 +344,10 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 |---|---|
 | `SkillTreesPanel` | draws the three trees and the frame of the skills from items |
 | `SkillArrows` | draws the arrows of one tree, under its cells |
+| `SkillLevel` | draws the level square of a skill, and its composition under the pointer |
 | `SkillsSummary` | side window when no skill is chosen |
 | `SkillDetails` | side window for the chosen skill |
-| `StatSources` | the composition of a level, laid in the side window |
+| `StatSources` | the composition of a level, laid in the side window or in the bubble of `SkillLevel` |
 
 Their props and events:
 
@@ -356,6 +357,10 @@ Their props and events:
 | `SkillTreesPanel` | prop `weaponSet` | the weapon set of the sheet |
 | `SkillTreesPanel` | prop `selectedId`, event `select` | the chosen skill |
 | `SkillArrows` | props `tree`, `index` | the tree and its number |
+| `SkillLevel` | prop `level` | the level for the weapon set shown |
+| `SkillLevel` | prop `lines` | its composition, `sources[weaponSet]` |
+| `SkillLevel` | prop `raised` | true when the items raise the level |
+| `SkillLevel` | event `choose` | the level was clicked |
 | `SkillsSummary` | props `skills`, `weaponSet` | the same as for `SkillTreesPanel` |
 | `SkillsSummary` | prop `classId` | `character.classId` |
 | `SkillsSummary` | event `pick` | an item was clicked |
@@ -366,7 +371,7 @@ Their props and events:
 | `SkillDetails` | event `pick` | an item was clicked |
 | `StatSources` | the source lines | `sources[weaponSet]` here |
 | `StatSources` | prop `total` | the level |
-| `StatSources` | prop `pickable` | the item names are links |
+| `StatSources` | prop `pickable` | the item names are links. Off in the bubble |
 | `StatSources` | prop `itemTexts` | the labels are in the item language |
 
 #### Trees
@@ -382,7 +387,7 @@ Their props and events:
 A cell (`.skill`) holds, in order:
 
 1. the icon, 40 px (`skillIcon(icon)`, the skill name as `alt` and `title`). Without an image, the name is written in the same frame (`.no-image`);
-2. the level square (`.level`), on the bottom right corner of the icon;
+2. the level square (`.level` of `SkillLevel`), on the bottom right corner of the icon;
 3. the name of the skill (`.name`), under the icon.
 
 The icon is dimmed (`.unlearned`) when the level is 0 for the weapon set shown.
@@ -404,7 +409,7 @@ The icon is dimmed (`.unlearned`) when the level is 0 for the weapon set shown.
 
 #### Level square
 
-The level `levels[weaponSet]` is written in a small square on the corner of the icon, over the arrows.
+`SkillLevel` writes the level `levels[weaponSet]` in a small square on the corner of the icon, over the arrows.
 
 | Case | Display |
 |---|---|
@@ -412,7 +417,25 @@ The level `levels[weaponSet]` is written in a small square on the corner of the 
 | level above `base` | `.raised` (blue) |
 | `base` 0 and level above 0 | `.from-items` on the cell: icon half-dimmed, level square dashed |
 
-The square does not take the mouse: a click on it reaches the icon. Its composition is in the side window only.
+| Action on the square | Effect |
+|---|---|
+| the pointer enters it, with `lines` not empty | the bubble shows the composition: `StatSources` with the class `.bubble` |
+| the pointer enters it, with `lines` empty | no bubble |
+| the pointer leaves it | the bubble goes away |
+| a click | `SkillLevel` emits `choose`. `SkillTreesPanel` then chooses the skill, as for a click on the icon |
+
+The square is not a button and takes no focus. The keyboard reaches the same composition through the icon and the side window.
+
+A click on a [`SourcedValue`](#sourcedvalue) pins its detail. So `SkillLevel` does not use it.
+
+**Bubble:**
+
+- It stands beside the square in the cell, not inside it. Inside, the squares of the other skills would cover it.
+- It lets the pointer through (`pointer-events: none` of `StatSources`).
+- `measureFloating` and `floatingPlace` give its place. See [Opening place of a floating card](frontend.md#opening-place-of-a-floating-card-floatingplacets).
+- The anchor is the square, with a gap of 4 px. The origin is the cell (`.skill`).
+- The room is the visible part of the sheet, less 12 px on each side. The scroll bar of the sheet takes 10 px, so a bubble that fits in the room does not touch it.
+- The place is measured again when the lines change, for example with the weapon set.
 
 #### Skills from items
 
@@ -424,7 +447,7 @@ The frame `section.item-skills.panel` "Skills from items" / « Compétences des 
 - Its cells `.skill.item-skill` form a grid `.cells` of equal columns, 60 px at least. A row holds as many as the width of the trees allows.
 - Each cell holds, in order:
   1. the `button.pick` icon;
-  2. the `.level` square, always `.raised`. The cell is always `.from-items`, since an `ItemSkillLine` has no points;
+  2. the `.level` square (`SkillLevel`), always `.raised`. The cell is always `.from-items`, since an `ItemSkillLine` has no points;
   3. the `.name`.
 
 An item aura is a cell of the same frame:
@@ -442,7 +465,7 @@ The same skill id may come twice (the skill from items, then the aura). Each cel
 
 - A real `button.pick` (`type="button"`, `aria-pressed`) wraps the icon of each tree skill, learned or not. It also wraps the icon of each skill from items.
 - Enter and Space work natively.
-- A click emits `select` with the selection key of the skill, or `null` on the skill already chosen.
+- A click on the icon or on the level emits `select` with the selection key of the skill, or `null` on the skill already chosen.
 - The chosen cell (`.skill`) or line (`.item-skill`) has the class `selected`.
 
 The selection key is `skillKey(skill)` of `skillKeys.ts`:
@@ -1312,6 +1335,7 @@ With the prop `pickable`, the label of a line with an `itemId` is a `button.link
 
 | Where | `pickable` | A click on the item |
 |---|---|---|
+| bubble of a level (`SkillLevel`) | never | none: the name is text |
 | side window of the Skills tab | always | opens the Items tab on this item (`showItem`) |
 | detail of the chosen aura | always | opens the card of the item over the tab (`selectItem`) |
 | detail of a value (`SourcedValue`) | when the detail is pinned | opens the card of the item over the tab (`selectItem`) |

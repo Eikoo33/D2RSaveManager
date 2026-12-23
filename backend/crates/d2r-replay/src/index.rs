@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 224] = [
+pub const API_REQUESTS: [&str; 226] = [
     "status",
     "settings",
     "backup",
@@ -16,6 +16,7 @@ pub const API_REQUESTS: [&str; 224] = [
     "backup-copies-open-folder",
     "scans",
     "scans-page0-size100",
+    "scans-hide-unchanged",
     "folders",
     "characters",
     "characters-folder-active",
@@ -95,6 +96,7 @@ pub const API_REQUESTS: [&str; 224] = [
     "error-scans-size-not-a-number",
     "error-scans-page-negative",
     "error-scans-size-over-maximum",
+    "error-scans-hide-unchanged-invalid",
     "error-backup-runs-size-zero",
     "error-backup-characters-unknown-day",
     "error-backup-characters-invalid-day",

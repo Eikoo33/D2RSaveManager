@@ -1809,27 +1809,29 @@ The tab is one page of two windows, in the shared layout [`.settings-page`](#sha
 |---|---|
 | `ScansView` | the page. It holds the main window "Scans of the saves" (`scans.title`) and `ScanSettings` |
 | `ScanState` | the head of the main window: the last scan, the next one, **Scan now**, the introduction `scans.intro` |
-| `ScanHistory` | the rest of the main window: the title, the headers, the list of the scans, the pager |
+| `ScanHistory` | the rest of the main window: the title, the box that hides the unchanged scans, the headers, the list of the scans, the pager |
 | `ScanSettings` | the settings window: the scan interval, the live scan, **Save** |
 
-Only the list of the scans scrolls (`.window-body`). The state, the title, the headers and the pager stay visible.
+Only the list of the scans scrolls (`.window-body`). The state, the title, the box, the hint on the counts, the headers and the pager stay visible.
 
 ### Reading of the scans
 
-`scans.ts` holds the state shared by the parts of the tab. `scans` is a reactive object with five fields:
+`scans.ts` holds the state shared by the parts of the tab. `scans` is a reactive object with six fields:
 
 | Field | What it holds |
 |---|---|
 | `runs` | the paged history (`usePagedHistory`, see [Shared composables](#shared-composables)) |
-| `last` | the last scan recorded, whatever the page shown. It is `null` before the first reading, or without a scan |
+| `hideUnchanged` | the history leaves out the unchanged scans (see [Filter of the scans](#filter-of-the-scans)) |
+| `last` | the last scan recorded, whatever the page and the filter of the history. It is `null` before the first reading, or without a scan |
 | `owners` | the owners that the Characters tab can open: those of the game mode shown. The key is the identifier of the owner, the value its type (`character` or `stash`) |
 | `opened` | the Scans tab asked for the history at least once. `readScans()` sets it |
 | `scanning` | an immediate scan was asked, and its answer is awaited |
 
 | Function | What it does |
 |---|---|
-| `readScans()` | reads the current page of the history and, at the same time, the first line of the whole history (`api.scans(0, 1)`). It rejects when one of the two readings fails |
+| `readScans()` | reads the current page of the history and, at the same time, the first line of the whole history (`api.scans(0, 1)`, never filtered). It rejects when one of the two readings fails |
 | `refreshScans()` | does the same. On a failure, what was known stays, without a message |
+| `setHideUnchanged(hide)` | turns the filter of the history on or off (see [Filter of the scans](#filter-of-the-scans)) |
 | `readOwners()` | reads `api.characters()` and `api.stashes()`. On a failure, the known owners stay, without a message |
 | `scanNow()` | the immediate scan, for **Scan now** and for the ⟳ button of the header (see [Immediate scan](#immediate-scan)) |
 | `triggerLabel(trigger)` | the text of a trigger. An unknown trigger is written as it is |
@@ -1869,6 +1871,25 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the h
 
 When the scan fails, an error toast replaces steps 3 to 5. The page shown stays the same.
 
+### Filter of the scans
+
+The box **Hide the unchanged scans** (`.filter`, `scans.hideUnchanged`) stands under the title of the history. Its hint is `scans.hideUnchangedHint`. The box is always shown, even above an empty list.
+
+`setHideUnchanged(hide)` turns the filter on or off:
+
+1. It sets `scans.hideUnchanged`.
+2. It writes `true` or `false` in `localStorage`, key `d2r.scanHideUnchanged`.
+3. It reads the first page of the history (`setPage(0)`).
+
+When this reading fails, an error toast shows. The box keeps its new state, and the browser remembers it. The list and the pager still show the last page read, until a reading succeeds. The refresh every 5 s tries again.
+
+When the interface loads, only the stored value `true` turns the filter on. Any other value leaves it off.
+
+The server does the filtering:
+
+- `api.scans(page, size, hideUnchanged)` sends `hideUnchanged=true` when the filter is on. It sends nothing when the filter is off.
+- The server filters the scans before it cuts the pages ([api.md](api.md#histories)). So `HistoryPager` counts only the scans shown.
+
 ### Rows of the scans
 
 Above the list, a hint (`scans.countsHint`) says what the counts cover:
@@ -1876,7 +1897,12 @@ Above the list, a hint (`scans.countsHint`) says what the counts cover:
 - the content read is that of the game mode shown during the scan;
 - the changed and removed saves count every mode.
 
-The headers of the columns follow the hint (`scans.column.*`). While the history is empty, the hint and the headers are hidden. The list then says "No scan recorded." (`scans.historyEmpty`).
+The headers of the columns follow the hint (`scans.column.*`). While the history is empty, the hint and the headers are hidden. The list then gives one of these texts:
+
+| Filter | Text |
+|---|---|
+| off | "No scan recorded." (`scans.historyEmpty`) |
+| on | "No recorded scan has a change." (`scans.changedEmpty`) |
 
 `li.day` gives the day of the scans under it (`formatDayOf`). It stands above the first scan of each day in the page.
 
@@ -3187,6 +3213,7 @@ The module also exports two functions, shared with `floatingPlace.ts`:
 
 - The first two functions read no element of the page.
 - The measures are in pixels before the zoom. They count from `origin`, the element that places the card.
+- `SkillLevel` also uses `floatingPlace` and `measureFloating`, for its bubble. See [Level square](frontend-character-sheet.md#level-square).
 
 The values that these functions use:
 

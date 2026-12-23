@@ -1493,9 +1493,11 @@ describe('page of the scans', () => {
     expect(page).toContain('--side-width-narrow: 264px;')
   })
 
-  it('keeps the state and the title of the history above the list, which scrolls alone', () => {
+  it('keeps the state, the title of the history and its filter above the list, which scrolls alone', () => {
     expect(rule(scoped('ScanState'), '.card-head')).toContain('flex: none;')
-    expect(rule(scoped('ScanHistory'), '.list-title')).toContain('flex: none;')
+    for (const part of ['.list-title', '.filter']) {
+      expect(rule(scoped('ScanHistory'), part)).toContain('flex: none;')
+    }
   })
 
   it('gives the list of the scans the height left by what stays above it, whatever the height of the window', () => {

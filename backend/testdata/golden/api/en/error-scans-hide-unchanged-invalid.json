@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/scans",
+    "params": {
+      "hideUnchanged": "maybe"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid value of hideUnchanged: 'maybe' (true or false expected)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

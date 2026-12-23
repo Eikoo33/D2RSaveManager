@@ -119,6 +119,8 @@ The interface is a web application, served on the user's machine by the backend,
 
   So a scan can report more changed saves than characters and stashes read. A note above the rows of the history says so.
 
+  A box of the Scans tab hides the unchanged scans of the history ([EF-SCAN-09](#ef-scan-09)). An unchanged scan with unreadable files is still shown. The pages then count only the scans shown.
+
 - <a id="ef-scan-09"></a>**EF-SCAN-09** The Scans tab is one screen. It shows two windows together:
 
   | Window (en / fr) | Content |
@@ -139,6 +141,20 @@ The interface is a web application, served on the user's machine by the backend,
     - the result: the saves changed and removed, or "unchanged". The unreadable files follow, if any;
     - the content read;
     - the duration.
+  - **Filter of the history.** The box "Hide the unchanged scans" / « Masquer les scans inchangés » stands above the list. It follows the rule of [EF-SCAN-08](#ef-scan-08).
+    - It is not ticked at the first opening. The browser then remembers the choice of the user.
+    - A note beside it says that a scan with unreadable files stays in the list.
+    - When the user ticks or unticks it, the history goes back to the first page.
+    - The pager counts only the scans shown. The tab does not give the number of hidden scans.
+    - The box stays visible above an empty list. The text of the empty list depends on the box only:
+
+      | Box | Text (en / fr) |
+      |---|---|
+      | not ticked | "No scan recorded." / « Aucun scan enregistré. » |
+      | ticked | "No recorded scan has a change." / « Aucun scan enregistré ne contient de changement. » |
+
+      So the second text also shows when no scan was ever recorded. The list is empty too until the history is read for the first time.
+    - The box does not change the state above the history. The state always shows the last scan, even a hidden one.
   - **Detail of a scan.** A click on a row opens it. The unreadable saves come first, each with its reason. The other saves follow.
     - When the scan has neither, the detail says "No save added, modified or removed." / « Aucune sauvegarde ajoutée, modifiée ou retirée. »
     - The last line gives the number of saves read from disk, the number taken from the cache, and the saves folder. It also says "Every save was counted again" / « Toutes les sauvegardes ont été recomptées » when it is the case ([RG-LANG-01](#rg-lang-01)).
@@ -640,7 +656,17 @@ The interface is a web application, served on the user's machine by the backend,
     - Each shows its icon, level square and name.
     - Only those with a level for the weapon set displayed. The frame is hidden when none has one.
     - An aura given by an item ("Level 1 Fanaticism Aura When Equipped") is shown there too, at the level written on the item, with the mention "Aura" under its name.
-  - **Composition of a level**: a click on the skill shows it in the side window ([`RG-SKL-03`](#rg-skl-03)).
+  - **Composition of a level** ([`RG-SKL-02`](#rg-skl-02)): the tab gives it for the weapon set displayed. It gives it for the skills of the trees, the skills from items and the auras from items.
+
+    | The user | What happens |
+    |---|---|
+    | puts the pointer on the level | a bubble shows the composition, without links |
+    | moves the pointer off the level | the bubble closes |
+    | puts the pointer on a level without a source | no bubble |
+    | clicks the level or the icon of a skill not chosen yet | the side window shows the detail of the skill ([`RG-SKL-03`](#rg-skl-03)). It holds the same composition, with its links |
+    | clicks the level or the icon of the chosen skill | the side window goes back to the summary |
+
+    The bubble opens beside the level. The edges of the sheet do not cut it when the visible part of the sheet has room for it. A bubble too high passes the bottom edge. A bubble too wide passes the right edge.
   - **Languages of the tab**:
 
     | Language | Texts |
@@ -672,13 +698,13 @@ The interface is a web application, served on the user's machine by the backend,
     - an item aura is worded as in the game: "Level 1 Fanaticism Aura When Equipped";
     - a bonus is listed even when no point is invested in the skills it would raise;
     - the line of a bonus given by a charm is coloured as in the detail of a statistic ([`RG-PERS-05`](#rg-pers-05)). An own set bonus is in set green, a whole set in the game's gold.
-  - **Detail**: a click on a skill icon (or Enter / Space) shows there:
+  - **Detail**: a click on the icon or on the level of a skill chooses it. Enter / Space on the icon does the same. The side window then shows:
     - icon, name and tree, or "Given by items", or "Aura given by an item" for an item aura (without points invested);
     - its type: the element of its damage (fire, cold, lightning, poison or magic), in the game colour of that damage. No type for a skill without such damage;
     - required level and prerequisites;
     - points invested;
     - level with weapon sets I and II, the displayed one highlighted;
-    - the composition of the displayed level.
+    - the composition of the displayed level. A skill at level 0 has none.
   - **Back to the summary**: "← Summary" / « ← Résumé », or a click on the chosen skill again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
   - **Item links**: in the summary and in the composition, the name of an item is a link. A click opens the **Items** tab with that item selected and its card shown, as the rows of the set and unique panels. A whole-set bonus is not a link.
@@ -3231,6 +3257,8 @@ The histories of the Backups and Scans tabs:
 
 - are paginated: 20, 50 or 100 per page, size remembered;
 - refresh every 5 s as long as the tab is displayed.
+
+The history of the Scans tab can also hide the unchanged scans ([EF-SCAN-09](#ef-scan-09)).
 
 API errors are rendered in the interface language.
 

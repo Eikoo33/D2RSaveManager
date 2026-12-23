@@ -19,7 +19,7 @@ use crate::export::inventory::ExportFile;
 use crate::export::table::ExportWriteError;
 use crate::history::history_store::{HistoryPageSize, RunPage};
 use crate::scan::library::{ScanSettings, ScanTrigger};
-use crate::scan::scan_history::ScanRecord;
+use crate::scan::scan_history::{ScanFilter, ScanRecord};
 use crate::scan::snapshot::Snapshot;
 use crate::settings::{Settings, VersionedSettings};
 use crate::time::timestamp::Timestamp;
@@ -86,9 +86,14 @@ pub trait Application:
     /// Whether the continuous scan is active, the game running (`ScanScheduler`).
     fn is_live_scan(&self) -> bool;
 
-    /// The page `page` of `size` scans, the most recent first; a page beyond the last one is
-    /// empty (`ScanHistory`).
-    fn scan_page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord>;
+    /// The page `page` of `size` scans among those `filter` shows, the most recent first; a
+    /// page beyond the last one is empty (`ScanHistory`).
+    fn scan_page(
+        &self,
+        filter: ScanFilter,
+        page: u32,
+        size: HistoryPageSize,
+    ) -> RunPage<ScanRecord>;
 
     /// Whether a copy of the saves is running or being recorded (`RecordedBackups`).
     fn is_backup_running(&self) -> bool;

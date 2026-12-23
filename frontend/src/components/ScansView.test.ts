@@ -56,16 +56,17 @@ async function fiveSeconds() {
 describe('page of the Scans tab', () => {
   it('shows the state of the scan above its history, then the settings in a window on their right', async () => {
     const w = await view()
-    expect(pages()).toEqual([[0, 20]])
+    expect(pages()).toEqual([[0, 20, false]])
     expect(w.findAll('.settings-page > .settings-grid > .window > h2').map((title) => title.text())).toEqual([
       'Scans of the saves',
       'Settings',
     ])
-    const blocks = w.findAll('.scan, .intro, .list-title, .columns, li.history-row, .pager, form')
+    const blocks = w.findAll('.scan, .intro, .list-title, .filter, .columns, li.history-row, .pager, form')
     expect(blocks.map((e) => e.classes()[0])).toEqual([
       'scan',
       'intro',
       'section-title',
+      'filter',
       'columns',
       'history-row',
       'history-row',
@@ -78,7 +79,7 @@ describe('page of the Scans tab', () => {
     const w = await view()
     const body = w.get('.window:not(.settings) > .window-body')
     expect(body.findAll('li.history-row')).toHaveLength(2)
-    expect(body.find('.scan, .intro, .list-title, .columns, .pager').exists()).toBe(false)
+    expect(body.find('.scan, .intro, .list-title, .filter, .columns, .pager').exists()).toBe(false)
     expect(w.find('.window:not(.settings) > .window-foot').exists()).toBe(true)
   })
 
@@ -100,16 +101,34 @@ describe('page of the Scans tab', () => {
     const w = await view()
     await w.get('.pager button[title="Next page"]').trigger('click')
     await flushPromises()
-    expect(pages().at(-1)).toEqual([1, 20])
+    expect(pages().at(-1)).toEqual([1, 20, false])
     await w.get('button.scan-now').trigger('click')
     await flushPromises()
     expect(store.revision).toBe(1)
-    expect(pages().at(-1)).toEqual([0, 20])
+    expect(pages().at(-1)).toEqual([0, 20, false])
     expect(toasts()).toEqual([['info', 'Scan done']])
   })
 })
 
 describe('refresh of the history', () => {
+  it('keeps the real last scan in the state while the history hides the unchanged scans', async () => {
+    const lastAt = (hour: number) => scanRun(9, { startedAt: new Date(2026, 11, 8, hour).toISOString() })
+    let last = lastAt(9)
+    read.mockImplementation(async (_page, size) => scanPage(size === 1 ? [last] : []))
+    const w = await view()
+    await w.get('.filter input').setValue(true)
+    await flushPromises()
+    expect(w.get('.scan .last').text()).toContain('09:00 AM')
+    last = lastAt(10)
+    await fiveSeconds()
+    expect(pages().at(-1)).toEqual([0, 20, true])
+    expect(read.mock.calls.filter(([, size]) => size === 1)).toEqual([
+      [0, 1],
+      [0, 1],
+    ])
+    expect(w.get('.scan .last').text()).toContain('10:00 AM')
+  })
+
   it('reads the history every 5 s, without an error when the server is stopped, and stops on unmount', async () => {
     const w = await view()
     expect(pages()).toHaveLength(1)

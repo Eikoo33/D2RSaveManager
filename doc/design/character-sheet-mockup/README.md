@@ -75,6 +75,7 @@ The application follows the mockup, except on these points of the character shee
 | waypoints counted per difficulty | a box in the side window | no box. The choice of the view gives the total |
 | tabs in French at 1100 px | not drawn | on two lines |
 | side window of the Skills page at 1440 px | at the right of the trees | under the trees, which are wider. It is at the right in a window of about 1580 px |
+| composition of the level of a skill | in the side window | also in a bubble under the pointer |
 | Quests page at 1440 px | two columns of acts, small rows | one column, rows of 40 px. The sheet scrolls |
 | Character page at 1440 px | three blocks on one line | two rows, the doll at its full size |
 

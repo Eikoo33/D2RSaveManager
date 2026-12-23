@@ -13,7 +13,7 @@ use crate::game_process::GameProbe;
 use crate::history::history_store::{HistoryPageSize, RunPage};
 use crate::inbound::Application;
 use crate::scan::library::{ScanSettings, ScanTrigger};
-use crate::scan::scan_history::ScanRecord;
+use crate::scan::scan_history::{ScanFilter, ScanRecord};
 use crate::scan::snapshot::Snapshot;
 use crate::settings::{Settings, VersionedSettings};
 use crate::time::clock::Clock;
@@ -42,8 +42,13 @@ impl<P: Ports> Application for AppFacade<P> {
         self.scan_schedule.is_live()
     }
 
-    fn scan_page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
-        self.scans.page(page, size)
+    fn scan_page(
+        &self,
+        filter: ScanFilter,
+        page: u32,
+        size: HistoryPageSize,
+    ) -> RunPage<ScanRecord> {
+        self.scans.page(filter, page, size)
     }
 
     /// Running until the copy is in the history: a copy no longer seen running is the
