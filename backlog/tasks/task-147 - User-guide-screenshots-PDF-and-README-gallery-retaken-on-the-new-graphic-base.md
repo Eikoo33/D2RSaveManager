@@ -1,10 +1,10 @@
 ---
 id: TASK-147
 title: User guide screenshots, PDF and README gallery retaken on the new graphic base
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T14:57:58Z'
-updated_date: '2026-12-22T15:55:55Z'
+updated_date: '2026-12-23T18:02:51Z'
 labels:
   - docs
   - frontend
