@@ -16,6 +16,8 @@ beforeEach(() => {
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
+const GRIP = { id: '1a2b3c4d', name: 'Venom Grip' }
+
 /** the Transfer tab, its Move sub-tab (tested apart) replaced by a stub */
 const view = () => mount(TransferView, { global: { stubs: { MoveView: true } } })
 
@@ -62,7 +64,42 @@ describe('TransferView', () => {
       'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
     )
     await tabs(w)[1].trigger('click')
-    expect(strip()).toEqual(['subtabs'])
+    expect(strip()).toEqual(['subtabs', 'help'])
+  })
+
+  it.each([
+    [
+      'en',
+      'A list follows its items wherever they move. Click an owner to open it on the item.',
+      'Lists of Venom Grip',
+      'Show every list',
+    ],
+    [
+      'fr',
+      'Une liste suit ses objets où qu’ils aillent. Cliquez sur un propriétaire pour l’ouvrir sur l’objet.',
+      'Listes de Venom Grip',
+      'Montrer toutes les listes',
+    ],
+  ])('explains the favourites, and names the item whose lists are shown until all are asked (%s)', async (...texts) => {
+    const [language, help, filter, all] = texts
+    store.status = { language } as Status
+    const w = view()
+    await tabs(w)[1].trigger('click')
+    expect(w.get('.strip .help').text()).toBe(help)
+    expect(w.find('.strip .item-filter').exists()).toBe(false)
+    openFavourites(GRIP)
+    await flushPromises()
+    expect(w.get('.strip .item-filter span').text()).toBe(filter)
+    const button = w.get('.strip .item-filter button')
+    expect(button.text()).toBe(all)
+    expect(button.classes()).not.toContain('ghost')
+    await button.trigger('click')
+    expect(w.find('.item-filter').exists()).toBe(false)
+    expect(selected(w)).toEqual([tabs(w)[1].text()])
+    openFavourites(GRIP)
+    await flushPromises()
+    await tabs(w)[0].trigger('click')
+    expect(w.find('.item-filter').exists()).toBe(false)
   })
 
   it('explains in French how to move and to pick an item', () => {
@@ -123,7 +160,7 @@ describe('TransferView', () => {
 
   it('goes to Favourites when another view asks for it, and remembers it', async () => {
     const w = view()
-    openFavourites('1a2b3c4d')
+    openFavourites(GRIP)
     await flushPromises()
     expect(selected(w)).toEqual(['Favourites'])
     expect(localStorage.getItem('transferTab')).toBe('favourites')
@@ -135,7 +172,7 @@ describe('TransferView', () => {
 
   it('opens on Favourites when the request comes before its opening', () => {
     localStorage.setItem('transferTab', 'move')
-    openFavourites('1a2b3c4d')
+    openFavourites(GRIP)
     expect(selected(view())).toEqual(['Favourites'])
   })
 })

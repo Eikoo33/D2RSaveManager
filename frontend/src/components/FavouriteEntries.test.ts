@@ -147,12 +147,12 @@ describe('FavouriteEntries, items shown', () => {
   })
 
   it('highlights the items that have a copy with the asked id, and only them', () => {
-    const highlighted = (askedId: string | null) =>
+    const highlighted = (askedId?: string) =>
       mount(FavouriteEntries, { props: { list: VIEW.lists[0], askedId } })
         .findAll('.entry')
         .map((e) => e.classes().includes('target'))
     expect(highlighted('Archive/Lydia#0badc0de')).toEqual([false, true, false])
-    expect(highlighted(null)).toEqual([false, false, false])
+    expect(highlighted()).toEqual([false, false, false])
   })
 
   it('marks the row of the item whose card is shown', () => {

@@ -5,39 +5,45 @@ export interface Toast {
   id: number
   kind: 'ok' | 'error' | 'info'
   text: string
-  /** la notification reste jusqu'à ce que l'utilisateur la ferme : elle a un bouton de fermeture */
+  /** the notification stays until the user closes it: it has a close button */
   closable: boolean
+}
+
+/** item whose favourite lists are asked: its id (`ItemRecord.id`), and its name to write */
+export interface AskedItem {
+  id: string
+  name: string
 }
 
 export const store = reactive({
   status: null as Status | null,
   offline: false,
-  /** incrémenté après chaque modification pour que les vues se rechargent */
+  /** one more after each change, so that the views load again */
   revision: 0,
   toasts: [] as Toast[],
-  /** fiche à ouvrir dans l'onglet Characters (clic sur un nom de personnage ou de coffre, n'importe où) */
+  /** sheet to open in the Characters tab (click on the name of a character or of a stash, anywhere) */
   navigate: null as { kind: 'character' | 'stash'; id: string; itemId?: string } | null,
   /**
-   * demande d'ouverture de l'onglet Transfer, sous-onglet Favourites : un nouvel objet à chaque demande ; `itemId`
-   * (`ItemRecord.id`) montre les listes de cet objet
+   * request to open the Transfer tab on its Favourites sub-tab: a new object at each request. With `item`, it is also
+   * the filter of the sub-tab, which shows only the lists of this item until the request is cleared (null)
    */
-  openFavourites: null as { itemId?: string } | null,
+  openFavourites: null as { item?: AskedItem } | null,
 })
 
 /**
- * Ouvre la fiche d'un propriétaire d'objet : personnage, ou coffre partagé.
- * Avec `itemId`, l'objet est sélectionné et son emplacement (onglet du coffre, groupe du personnage) affiché.
+ * Opens the sheet of the owner of an item: a character, or a shared stash.
+ * With `itemId`, the item is selected and its place (tab of the stash, group of the character) shown.
  */
 export function openOwner(ownerType: string, ownerId: string, itemId?: string) {
   store.navigate = { kind: ownerType === 'stash' ? 'stash' : 'character', id: ownerId, itemId }
 }
 
-/** Ouvre Transfer › Favourites, sur les listes de l'objet `itemId` (`ItemRecord.id`) s'il est donné. */
-export function openFavourites(itemId?: string) {
-  store.openFavourites = { itemId }
+/** Opens Transfer › Favourites, on the lists of this item when it is given. */
+export function openFavourites(item?: AskedItem) {
+  store.openFavourites = { item }
 }
 
-/** motif des mules (réglage), null si vide ou invalide ; mis en cache tant que le réglage ne change pas */
+/** pattern of the mules (setting), null when it is empty or invalid; kept as long as the setting does not change */
 let muleCache: { src: string; re: RegExp | null } | null = null
 export function muleRegex(): RegExp | null {
   const src = store.status?.muleRegex?.trim() ?? ''
@@ -53,21 +59,21 @@ export function muleRegex(): RegExp | null {
   return muleCache.re
 }
 
-/** vrai si le nom du personnage correspond au motif des mules */
+/** true when the name of the character matches the pattern of the mules */
 export function isMule(name: string): boolean {
   return muleRegex()?.test(name) ?? false
 }
 
 let toastId = 0
 
-/** montre une notification, retirée après `ms` millisecondes ; `ms` null la garde jusqu'à sa fermeture */
+/** shows a notification, taken away after `ms` milliseconds; with `ms` null it stays until it is closed */
 export function toast(text: string, kind: Toast['kind'] = 'ok', ms: number | null = 4500) {
   const id = ++toastId
   store.toasts.push({ id, kind, text, closable: ms === null })
   if (ms !== null) setTimeout(() => closeToast(id), ms)
 }
 
-/** retire la notification `id`, si elle est encore là */
+/** takes the notification `id` away, if it is still there */
 export function closeToast(id: number) {
   const i = store.toasts.findIndex((t) => t.id === id)
   if (i >= 0) store.toasts.splice(i, 1)
@@ -93,8 +99,8 @@ export function changed() {
 }
 
 /**
- * Couleurs des qualités, inspirées du jeu : un mot runique dans la sienne, une rune (catégorie `rune`) en orange,
- * sinon la couleur de sa qualité.
+ * Colours of the qualities, inspired by the game: a runeword in its own, a rune (category `rune`) in orange, otherwise
+ * the colour of its quality.
  */
 export function qualityClass(quality: string, runeword: boolean, category: string): string {
   if (runeword) return 'q-runeword'

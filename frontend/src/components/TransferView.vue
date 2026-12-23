@@ -9,8 +9,8 @@ import { store } from '../store'
 /**
  * Transfer tab: two sub-tabs, Move (by default) and Favourites; the last one chosen is remembered. A request to
  * open the favourites from another view (`openFavourites`), even made before the tab was opened, switches to
- * Favourites. A strip under the header holds the sub-tabs, then what the sub-tab shown puts there: for Move, its
- * help and the bar of the selection, always in place.
+ * Favourites. A strip under the header holds the sub-tabs, the help of the one shown, then, for Move, the bar of the
+ * selection, always in place, and for Favourites, the item whose lists alone are shown, with "Show every list".
  */
 
 type SubTab = 'move' | 'favourites'
@@ -56,6 +56,15 @@ watch(
         <p class="help muted">{{ t('moveView.help') }}</p>
         <MoveSelectionBar always :owners="owners" />
       </template>
+      <template v-else>
+        <p class="help muted">{{ t('favourites.help') }}</p>
+        <div v-if="store.openFavourites?.item" class="item-filter">
+          <span>{{ t('favourites.itemFilter', { item: store.openFavourites.item.name }) }}</span>
+          <button type="button" class="small" @click="store.openFavourites = null">
+            {{ t('favourites.itemFilterClear') }}
+          </button>
+        </div>
+      </template>
     </div>
     <div class="tab-panel" role="tabpanel">
       <!-- KeepAlive: the owners chosen and the open cards survive a visit to Favourites -->
@@ -87,6 +96,18 @@ watch(
   flex: 1 1 320px;
   margin: 0;
   font-size: 13px;
+}
+/* same frame as the bar of the selection of Move */
+.item-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--gold-dim);
+  color: var(--gold-pale);
+}
+.item-filter button {
+  white-space: nowrap;
 }
 .tab-panel {
   flex: 1;

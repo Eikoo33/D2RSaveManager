@@ -18,15 +18,14 @@ const props = defineProps<{
   /** lists shown, in the order of the API */
   lists: FavouriteList[]
   current: FavouriteList | undefined
-  /** only the lists of an item are shown: ✕ asks for all of them */
-  filtered: boolean
+  /** only the lists of an item are given: the number of all the lists */
+  filteredFrom?: number
 }>()
 const emit = defineEmits<{
   /** name of the list clicked */
   choose: [name: string]
   /** name to follow without a click: the list just created, or the new name of the chosen one */
   follow: [name: string]
-  showAll: []
 }>()
 
 /** number of items of the list not found in the saves */
@@ -77,12 +76,9 @@ async function remove(l: FavouriteList) {
   <aside class="lists-column window side">
     <h2 class="window-title">{{ t('favourites.title') }}</h2>
     <div class="window-body">
-      <div v-if="filtered" class="item-filter">
-        {{ t('favourites.itemFilter') }}
-        <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="emit('showAll')">
-          ✕
-        </button>
-      </div>
+      <p v-if="filteredFrom && lists.length > 0" class="holding muted">
+        {{ tCount('favourites.holding', lists.length, { n: lists.length, total: filteredFrom }) }}
+      </p>
       <ul v-if="lists.length > 0" class="lists">
         <li v-for="l in lists" :key="l.name" :class="{ on: l === current }" @click="emit('choose', l.name)">
           <ListRename
@@ -117,7 +113,7 @@ async function remove(l: FavouriteList) {
           </template>
         </li>
       </ul>
-      <p v-else-if="filtered" class="no-list muted">{{ t('favourites.itemInNoList') }}</p>
+      <p v-else-if="filteredFrom" class="no-list muted">{{ t('favourites.itemInNoList') }}</p>
       <p v-else class="empty muted">{{ t('favourites.empty') }}</p>
     </div>
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
@@ -219,17 +215,9 @@ ul {
   flex: 1;
   min-width: 0;
 }
-/* filter of the lists of the asked item: a small box, closed by ✕ */
-.item-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.holding {
   margin-bottom: 8px;
-  padding: 2px 4px 2px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  color: var(--gold);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .refused {
   padding: 6px 14px;

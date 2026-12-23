@@ -218,15 +218,13 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
   const VIEW3: View = {
     lists: [list('Build', [GRIP, SHAKO]), list('Gear', [RING, entry({ ...SHAKO })]), list('runes')],
   }
+  const asked = (id: string) => ({ id, name: 'Harlequin Crest' })
   beforeEach(() => favourites.mockResolvedValue(VIEW3))
 
   it('shows only the lists that hold the asked item, and highlights it', async () => {
-    openFavourites('Archive/Lydia#0badc0de')
+    openFavourites(asked('Archive/Lydia#0badc0de'))
     const w = await view()
-    const chip = w.get('.item-filter')
-    expect(chip.text()).toContain('Lists of this item')
-    expect(chip.get('button').text()).toBe('✕')
-    expect(chip.get('button').attributes('title')).toBe('Show every list')
+    expect(w.get('.holding').text()).toBe('2 of 3 lists hold this item.')
     expect(lists(w)).toEqual(['Build 2', 'Gear 2'])
     expect(chosen(w)).toEqual(['Build'])
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, true])
@@ -237,38 +235,39 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
   it('keeps the chosen list if it holds the item, otherwise takes the first one that holds it', async () => {
     const w = await view()
     await w.findAll('.lists li')[1].trigger('click')
-    openFavourites('1a2b3c4d')
+    openFavourites(asked('1a2b3c4d'))
     await flushPromises()
     expect(lists(w)).toEqual(['Build 2'])
     expect(chosen(w)).toEqual(['Build'])
-    openFavourites('/Eikar#0badc0de')
+    openFavourites(asked('/Eikar#0badc0de'))
     await flushPromises()
     await w.findAll('.lists li')[1].trigger('click')
-    openFavourites('Archive/Lydia#0badc0de')
+    openFavourites(asked('Archive/Lydia#0badc0de'))
     await flushPromises()
     expect(chosen(w)).toEqual(['Gear'])
   })
 
-  it('says that an item is in no list, then shows every list with ✕', async () => {
-    openFavourites('cafebabe')
+  it('says that an item is in no list, then shows every list when the request is cleared', async () => {
+    openFavourites(asked('cafebabe'))
     const w = await view()
     expect(w.findAll('.lists li')).toHaveLength(0)
     expect(w.get('.no-list').text()).toBe('This item is in no list.')
     expect(w.find('.empty').exists()).toBe(false)
     expect(w.get('.entries-column .window-body').text()).toBe('No list is open.')
     expect(w.get('.add-items input[type=search]').attributes('disabled')).toBeDefined()
-    await w.get('.item-filter button').trigger('click')
-    expect(w.find('.item-filter').exists()).toBe(false)
+    store.openFavourites = null
+    await flushPromises()
+    expect(w.find('.no-list').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, false])
   })
 
   it('shows every list for a request without an item', async () => {
-    openFavourites('1a2b3c4d')
+    openFavourites(asked('1a2b3c4d'))
     const w = await view()
     openFavourites()
     await flushPromises()
-    expect(w.find('.item-filter').exists()).toBe(false)
+    expect(w.find('.holding').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
   })
 })

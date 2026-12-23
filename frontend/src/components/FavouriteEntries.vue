@@ -21,7 +21,7 @@ const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
   list?: FavouriteList
   /** API id of an item: the favourite that has this copy is highlighted */
-  askedId?: string | null
+  askedId?: string
   /** API id of the item whose card is shown: the row of the favourite that has this copy is marked */
   shownId?: string
 }>()
@@ -32,7 +32,7 @@ const emit = defineEmits<{
   hover: [entry: FavouriteItem]
 }>()
 
-const holds = (e: FavouriteItem, id?: string | null) => e.copies.some((c) => c.id === id)
+const holds = (e: FavouriteItem, id?: string) => e.copies.some((c) => c.id === id)
 
 function removeEntry(e: FavouriteItem) {
   void keepRefusal(refusal, () => removeFromList(props.list!.name, e.id))

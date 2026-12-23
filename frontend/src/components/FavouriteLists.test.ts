@@ -13,17 +13,17 @@ beforeEach(() => {
   dialog.current = null
 })
 
-/** the window of the lists of `VIEW`, the first one chosen, without a filter */
-const lists = () => mount(FavouriteLists, { props: { lists: VIEW.lists, current: VIEW.lists[0], filtered: false } })
+/** the window of the lists of `VIEW`, the first one chosen, not limited to an item */
+const lists = () => mount(FavouriteLists, { props: { lists: VIEW.lists, current: VIEW.lists[0] } })
 type Wrapper = ReturnType<typeof lists>
 const rows = (w: Wrapper) => w.findAll('.lists li')
 
 describe('FavouriteLists, parts of the window', () => {
-  it('scrolls the lists and their filter alone, the creation of a list in the foot under them', async () => {
+  it('scrolls the lists and the number of lists of an item alone, the creation of a list in the foot under them', async () => {
     const w = lists()
-    await w.setProps({ filtered: true })
+    await w.setProps({ filteredFrom: 3 })
     expect([...w.element.children].map((e) => e.classList[0])).toEqual(['window-title', 'window-body', 'window-foot'])
-    expect(w.find('.window-body .item-filter').exists()).toBe(true)
+    expect(w.find('.window-body .holding').exists()).toBe(true)
     expect(w.find('.window-body .lists').exists()).toBe(true)
     expect(w.find('.window-foot .new-list').exists()).toBe(true)
   })
@@ -41,7 +41,7 @@ describe('FavouriteLists, parts of the window', () => {
 describe('FavouriteLists, numbers of items', () => {
   const view = [list('Build', [GRIP, GRIP, RING]), list('Lost', [RING, RING]), list('One', [GRIP]), list('Empty')]
   const counts = (lists: FavouriteList[]) =>
-    mount(FavouriteLists, { props: { lists, current: undefined, filtered: false } })
+    mount(FavouriteLists, { props: { lists, current: undefined } })
       .findAll('.count')
       .map((c) => c.text())
 
@@ -65,12 +65,20 @@ describe('FavouriteLists, choice of a list', () => {
     expect(w.emitted('choose')).toEqual([['runes']])
   })
 
-  it('asks for every list with the ✕ of the filter, shown only under a filter', async () => {
+  it.each([
+    ['en', '2 of 3 lists hold this item.', '1 of 3 lists holds this item.', 'This item is in no list.'],
+    ['fr', '2 listes sur 3 contiennent cet objet.', '1 liste sur 3 contient cet objet.', 'Cet objet n’est dans aucune liste.'],
+  ])('says above them how many lists hold the asked item (%s)', async (language, two, one, none) => {
+    store.status = { language, itemLanguage: 'en' } as Status
     const w = lists()
-    expect(w.find('.item-filter').exists()).toBe(false)
-    await w.setProps({ filtered: true })
-    await w.get('.item-filter button').trigger('click')
-    expect(w.emitted('showAll')).toHaveLength(1)
+    expect(w.find('.holding').exists()).toBe(false)
+    await w.setProps({ filteredFrom: 3 })
+    expect(w.get('.window-body').element.firstElementChild).toBe(w.get('.holding').element)
+    expect(w.get('.holding').text()).toBe(two)
+    await w.setProps({ lists: VIEW.lists.slice(0, 1) })
+    expect(w.get('.holding').text()).toBe(one)
+    await w.setProps({ lists: [] })
+    expect(w.get('.window-body').text()).toBe(none)
   })
 })
 
@@ -164,7 +172,7 @@ describe('FavouriteLists, management of the lists', () => {
 
   it('puts the cursor in the name to change, selected whole', async () => {
     const w = mount(FavouriteLists, {
-      props: { lists: VIEW.lists, current: undefined, filtered: false },
+      props: { lists: VIEW.lists, current: undefined },
       attachTo: document.body,
     })
     await rows(w)[0].get('button.rename').trigger('click')
@@ -176,7 +184,7 @@ describe('FavouriteLists, management of the lists', () => {
   it('gives up the renaming with ✕ or with a click elsewhere, not inside, and takes its refusal away', async () => {
     const rename = vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('Name already taken.'))
     const w = mount(FavouriteLists, {
-      props: { lists: VIEW.lists, current: undefined, filtered: false },
+      props: { lists: VIEW.lists, current: undefined },
       attachTo: document.body,
     })
     const editing = () => w.find('input.rename-input').exists()

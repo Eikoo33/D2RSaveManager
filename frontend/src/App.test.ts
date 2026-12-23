@@ -414,7 +414,7 @@ describe('tabs', () => {
   it('switches to the Transfer tab to open the favourites requested elsewhere', async () => {
     const w = await open()
     await tabButton(w, 'Items').trigger('click')
-    openFavourites('1a2b3c4d')
+    openFavourites({ id: '1a2b3c4d', name: 'Venom Grip' })
     await flushPromises()
     expect(shownView(w)).toEqual(['transfer'])
     expect(localStorage.getItem('tab')).toBe('transfer')

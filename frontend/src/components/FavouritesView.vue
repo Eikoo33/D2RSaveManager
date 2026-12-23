@@ -23,18 +23,13 @@ import ItemCardColumn from './ItemCardColumn.vue'
 followFavourites()
 
 /**
- * item asked by `openFavourites` (★ of a row): only the lists that hold it (one of their items has a copy with this id)
- * are shown, and its rows highlighted, until ✕ shows all the lists
+ * id of the item asked by `openFavourites`: only the lists that hold it (one of their items has a copy with this id) are
+ * shown, and its rows highlighted, until the request is cleared ("Show every list", in the strip of `TransferView`)
  */
-const itemFilter = ref<string | null>(null)
-watch(
-  () => store.openFavourites,
-  (request) => (itemFilter.value = request?.itemId ?? null),
-  { immediate: true },
-)
-const holdsItem = (e: FavouriteItem) => e.copies.some((c) => c.id === itemFilter.value)
+const askedId = computed(() => store.openFavourites?.item?.id)
+const holdsItem = (e: FavouriteItem) => e.copies.some((c) => c.id === askedId.value)
 const shownLists = computed(() =>
-  itemFilter.value === null ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
+  askedId.value === undefined ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
 )
 
 /** name of the chosen list; the first one shown when it is not (or no longer) shown */
@@ -126,15 +121,14 @@ onDeactivated(() => (active.value = false))
       <FavouriteLists
         :lists="shownLists"
         :current="current"
-        :filtered="itemFilter !== null"
+        :filtered-from="askedId === undefined ? undefined : favourites.lists.length"
         @choose="choose"
         @follow="(name) => (chosenName = name)"
-        @show-all="itemFilter = null"
       />
       <FavouriteEntries
         v-model:refusal="entryRefusal"
         :list="current"
-        :asked-id="itemFilter"
+        :asked-id="askedId"
         :shown-id="front?.item.id"
         @hover="(e) => hover({ favourite: e.id })"
       />
