@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:44:23Z'
+updated_date: '2026-12-23T16:45:13Z'
 labels:
   - backend
   - frontend
@@ -14,6 +14,7 @@ labels:
 dependencies: []
 references:
   - doc/technical/architecture.md
+  - https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf
 priority: low
 type: spike
 ordinal: 156000
@@ -55,6 +56,7 @@ Points the study must check:
 - [ ] #3 The study states what the overlay reads and how fresh it is during a game session, and that it never touches the game process
 - [ ] #4 The open points of the description are asked to the user and their answers recorded in the task
 - [ ] #5 The study ends with a recommendation and, if the user keeps the idea, a feature task with its acceptance criteria
+- [ ] #6 The feature task that follows the study requires a transparency the user can adjust: one opacity setting for every surface of the overlay, kept between two launches, 50% by default
 <!-- AC:END -->
 
 ## Definition of Done
@@ -230,4 +232,10 @@ Test window, throw-away and out of Git: .run/overlay-test/ (lancer-essai.cmd). A
 | 2026-12-23 | Back to 50% by default for the opacity of the overlay ("revenir a 50"), in place of the 30% tried above | user |
 
 Kept from the 30% trial, to be validated by the user: the setting from 10% to 100% and the stronger dark shadow under the texts. The mockup and the test window start at 50%.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The transparency of the overlay must be adjustable by the user. It is a requirement of the first version, no longer a choice of the mockup | user |
+
+State of the look to build: one opacity setting for every surface of the overlay, 50% by default. The range from 10% to 100% is the one of the mockup, still to be validated by the user. The setting is in the board Settings of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf.
 <!-- SECTION:NOTES:END -->
