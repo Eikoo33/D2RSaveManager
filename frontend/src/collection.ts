@@ -39,7 +39,7 @@ export const collection = reactive({
   error: null as string | null,
   /** collection shown: the global one, as long as the user chooses no other */
   choice: { which: 'global' } as CollectionChoice,
-  /** dated collection and trophies of the mode shown; null as long as they are not read, or when their reading failed */
+  /** dated collection and trophies of the mode shown; null until they are read, or when their reading failed */
   dated: null as DatedCollections | null,
 })
 

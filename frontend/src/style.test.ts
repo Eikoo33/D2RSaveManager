@@ -190,13 +190,14 @@ describe('fonts', () => {
     expect(title).not.toMatch(/font-weight|text-transform/)
   })
 
-  it('writes each copy of a collection entry on one line, its place in grey and shortened when it is too long', () => {
+  it('writes each copy of a collection entry on one line: the owner in pale gold, its place in grey, shortened when too long', () => {
     const style = scoped('CollectionEntryDetail')
     expect(rule(style, '.copies li')).toContain('display: flex;')
     const owner = rule(style, '.owner')
     for (const text of ['min-width: 0;', 'overflow: hidden;', 'text-overflow: ellipsis;', 'white-space: nowrap;']) {
       expect(owner).toContain(text)
     }
+    expect(rule(style, '.owner :deep(.name)')).toContain('color: var(--gold-pale);')
     expect(rule(style, '.owner :deep(.detail)')).toContain('color: var(--muted);')
   })
 

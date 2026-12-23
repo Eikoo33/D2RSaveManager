@@ -12,9 +12,9 @@ import OwnerLink from './OwnerLink.vue'
  * Detail of a found entry of the collection wall: its picture and its name, its find (date, origin, source), then where
  * its copies are according to the last scan, one short line each, those socketed in the same item on one line followed
  * by "×n" (`groupCopies`). A place too long for its line is shortened: the tip of the line gives it whole. Each line
- * opens the sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel takes the
- * focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is rounded and moves
- * by its head.
+ * opens the sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel
+ * takes the focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is rounded
+ * and moves by its head.
  */
 const props = defineProps<{ entry: CollectionEntry; originLabels: Record<FindOrigin, string>; floating?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -180,6 +180,9 @@ dd {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.owner :deep(.name) {
+  color: var(--gold-pale);
 }
 .owner :deep(.detail) {
   color: var(--muted);
