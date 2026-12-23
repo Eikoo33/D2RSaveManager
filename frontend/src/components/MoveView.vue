@@ -234,7 +234,7 @@ function clearResult() {
 async function drop(side: number, dest: MoveDestination) {
   const r = take()
   // drop that does not come from an item dragged here (a file, a text), or on its own place: nothing at all, the
-    // message of the previous drop stays
+  // message of the previous drop stays
   if (!r || isHere(r, dest)) return
   clearResult()
   const { place } = dest
