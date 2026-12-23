@@ -50,7 +50,8 @@ const GAP = 10
 /**
  * Floating item cards of a page, several at the same time. A click on an item calls `open`, which replaces the card not
  * pinned that was opened last; the pinned ones stay. Beyond the number of cards of the settings, the oldest one closes.
- * The page draws `cards` with `v-for`, keyed by the id of the item, in `ItemCardColumn` with `v-bind="bind(card)"`.
+ * The page draws `cards` with `v-for`, keyed by the id of the item, in `ItemCardColumn` or `CollectionEntryDetail`, with
+ * `v-bind="bind(card)"`.
  * `front` is the card that had the focus last: it is drawn above the others and Escape closes it. A click outside
  * closes the cards that are not pinned. A page that no longer draws its cards keeps them open, and finds them again as
  * they were; meanwhile neither Escape nor a click closes them. A page that reads its items again calls `hold` before,
@@ -159,7 +160,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     if (card === focused) focused = undefined
   }
 
-  /** attributes and listeners of the `ItemCardColumn` that shows a card */
+  /** attributes and listeners of the component that shows a card */
   function bind(card: FloatingCard<T>) {
     const toFront = () => bringToFront(card)
     const zIndex = cards.value.filter((c) => c.rank <= card.rank).length
@@ -184,13 +185,20 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     }
   }
 
+  /** the drawn cards, whatever component draws them */
+  const elements = () => [...drawn.values()]
+
   /** Escape closes the front card, unless it closes a window or a menu above the page */
   function onEscape(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !drawn.size || (e.target as Element).closest('[aria-modal], .floats')) return
+    if (e.key !== 'Escape' || !drawn.size) return
+    // a card can have the look of what floats: it is not above the page like a menu
+    const above = (e.target as Element).closest<HTMLElement>('[aria-modal], .floats')
+    if (above && !elements().includes(above)) return
     close(front.value!)
   }
 
-  const isOutside = (e: MouseEvent) => !(e.target as Element).closest(`.card-column.floating, ${page.keep}`)
+  const isOutside = ({ target }: MouseEvent) =>
+    !(target as Element).closest(page.keep) && !elements().some((el) => el.contains(target as Element))
   /**
    * Click outside the cards: a control that has been clicked keeps the focus. The press counts as much as the click: a
    * text selected in a card can end outside.

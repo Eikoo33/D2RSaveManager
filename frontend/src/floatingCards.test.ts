@@ -201,6 +201,34 @@ describe('floating cards: closing', () => {
   })
 })
 
+describe('floating cards: card with a look of its own', () => {
+  // card of a collection entry: no .card-column, and the class of what floats over the page
+  const entryCard = async (id: string) => {
+    await page([id])
+    card(id).className = 'entry-detail floats'
+  }
+
+  it('stays open on a click inside it', async () => {
+    await entryCard('i1')
+    await click(card('i1'))
+    expect(ids()).toEqual(['i1'])
+  })
+
+  it('closes with Escape pressed inside it, not inside a menu open over it', async () => {
+    await entryCard('i1')
+    const menu = document.createElement('div')
+    menu.className = 'floats'
+    menu.tabIndex = -1
+    card('i1').append(menu)
+    menu.focus()
+    await escape()
+    expect(ids()).toEqual(['i1'])
+    card('i1').focus()
+    await escape()
+    expect(ids()).toEqual([])
+  })
+})
+
 describe('floating cards: place', () => {
   const place = (id: string) => [card(id).style.left, card(id).style.top]
   let height: number

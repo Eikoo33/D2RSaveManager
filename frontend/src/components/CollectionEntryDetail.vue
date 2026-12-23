@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, type Ref } from 'vue'
 import type { CollectionCopy, CollectionEntry, FindOrigin } from '../api'
 import { entryTone, groupCopies } from '../collectionWall'
 import { formatDate, t, tCount } from '../i18n'
-import { useDraggableCard } from '../draggableCard'
+import { useDraggableCard, type Offset } from '../draggableCard'
+import CardTools from './CardTools.vue'
 import CollectionPicture from './CollectionPicture.vue'
 import FolderBadge from './FolderBadge.vue'
 import OwnerLink from './OwnerLink.vue'
@@ -13,15 +14,26 @@ import OwnerLink from './OwnerLink.vue'
  * its copies are according to the last scan, one short line each, those socketed in the same item on one line followed
  * by "×n" (`groupCopies`). A place too long for its line is shortened: the tip of the line gives it whole. Each line
  * opens the sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel
- * takes the focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is rounded
- * and moves by its head.
+ * takes the focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is a
+ * rounded dialog that moves by its head, with a pin when the page listens to `pin` (several cards at once:
+ * `floatingCards.ts`).
  */
-const props = defineProps<{ entry: CollectionEntry; originLabels: Record<FindOrigin, string>; floating?: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+const props = defineProps<{
+  entry: CollectionEntry
+  originLabels: Record<FindOrigin, string>
+  floating?: boolean
+  /** pinned card, which stays when another entry is chosen */
+  pinned?: boolean
+  /** listener of `pin`, declared as a prop to know whether the page can pin the card */
+  onPin?: () => void
+  /** move of the card, kept by its page */
+  offset?: Ref<Offset>
+}>()
+const emit = defineEmits<{ close: []; pin: [] }>()
 
 const titleId = useId()
 const card = ref<HTMLElement | null>(null)
-const { dragging, style, startDrag } = useDraggableCard(card, () => props.floating)
+const { dragging, style, startDrag } = useDraggableCard(card, () => props.floating, props.offset)
 const find = computed(() => props.entry.find!)
 const lines = computed(() => groupCopies(props.entry.copies))
 
@@ -37,6 +49,7 @@ const place = (c: CollectionCopy) =>
     :class="{ floats: floating, dragging }"
     :style="style"
     tabindex="-1"
+    :role="floating ? 'dialog' : undefined"
     :aria-labelledby="titleId"
   >
     <header class="head" :class="{ grip: floating }" @pointerdown="startDrag">
@@ -44,9 +57,13 @@ const place = (c: CollectionCopy) =>
         <CollectionPicture class="picture" :entry="entry" />
         <h3 :id="titleId" :class="entryTone(entry.key)">{{ entry.name }}</h3>
       </div>
-      <button class="ghost close" type="button" :title="t('close')" :aria-label="t('close')" @click="emit('close')">
-        ✕
-      </button>
+      <CardTools
+        :pinnable="floating && !!onPin"
+        :pinned="pinned"
+        closable
+        @pin="emit('pin')"
+        @close="emit('close')"
+      />
     </header>
     <dl class="facts">
       <div>
@@ -98,25 +115,19 @@ const place = (c: CollectionCopy) =>
   border: 1px solid var(--gold-deep);
   background: var(--well);
 }
-/* the mark of the grip is in the padding of the card */
-.head.grip::before {
-  top: -4px;
-  left: -10px;
-}
 .entry-detail:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
+/* its buttons are in the corner of the card, over its padding */
 .head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  position: relative;
+  margin: -12px -16px 0;
+  padding: 12px 64px 0 16px;
 }
 /* the picture before the name; the runes of a long runeword push the name under them */
 .heading {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;

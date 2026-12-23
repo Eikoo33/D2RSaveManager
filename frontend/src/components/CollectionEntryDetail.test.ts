@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import type { CollectionCopy, CollectionEntry, EntryFind, FindOrigin, Status } from '../api'
 import { formatDate } from '../i18n'
 import { itemIcon, itemImage } from '../itemIcons'
@@ -198,5 +199,25 @@ describe('detail of a found entry of the collection', () => {
     expect(w.get('.head').classes()).toContain('grip')
     expect(await dragged(w)).toBe('translate(20px, 15px)')
     expect(w.get('.entry-detail').classes()).toContain('dragging')
+  })
+
+  it('is a dialog when it floats, with a pin when its page can pin it, and keeps the move its page gives', async () => {
+    const onPin = vi.fn()
+    const props = { entry: entry(), originLabels, floating: true, onPin, offset: ref({ x: 5, y: 6 }) }
+    const w = mount(CollectionEntryDetail, { props })
+    expect(w.get('.entry-detail').attributes('role')).toBe('dialog')
+    expect(w.get<HTMLElement>('.entry-detail').element.style.transform).toBe('translate(5px, 6px)')
+    const pin = w.get('button.pin')
+    expect(pin.attributes('aria-label')).toBe('Pin this card')
+    await pin.trigger('click')
+    expect(onPin).toHaveBeenCalledOnce()
+    await w.setProps({ pinned: true })
+    expect(pin.attributes('aria-pressed')).toBe('true')
+  })
+
+  it('has no pin and is no dialog when it is docked', () => {
+    const w = mount(CollectionEntryDetail, { props: { entry: entry(), originLabels, onPin: () => {} } })
+    expect(w.find('button.pin').exists()).toBe(false)
+    expect(w.get('.entry-detail').attributes('role')).toBeUndefined()
   })
 })
