@@ -303,7 +303,7 @@ td {
   text-align: right;
   white-space: nowrap;
 }
-/* narrow column (230 px at least): maximum under the label, smaller base in brackets, padding of 2 px */
+/* narrow column (about 227 px in French): maximum under the label, smaller base in brackets, padding of 2 px */
 .resistances tbody th {
   line-height: 1.2;
 }

@@ -65,7 +65,7 @@ The application follows the mockup, except on these points of the character shee
 
 | Subject | The mockup | The application |
 |---|---|---|
-| help sentences | one on several pages | only two: one on the Skills tab, one on the free room of a mule |
+| help sentences | the one of the Character page explains the colours | the legend of the tab explains them. The sentence only says what a click does |
 | scroll of the Items page at 1100 px | the whole sheet | the list and the card, each apart |
 | place of the weapon set | three places | always at the right end of the bar under the tabs |
 | marks explained on the Overview | two | the four marks of a tile |

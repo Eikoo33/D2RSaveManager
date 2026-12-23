@@ -16,6 +16,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Tabs](#tabs)
   - [Bar under the tabs](#bar-under-the-tabs)
   - [Legends of the sheet](#legends-of-the-sheet)
+  - [Help sentences of the sheet](#help-sentences-of-the-sheet)
   - [Layout panels](#layout-panels)
   - [Item list](#item-list)
   - [Character tab](#character-tab)
@@ -160,8 +161,8 @@ A grid under the tab bar, or under the bar of the tab when there is one.
 | under 800 px, or under 1000 px on the Skills tab | one column, over the full width: the tab shown, then the side window, 14 px under it |
 
 - The width of the sheet is measured inside its padding, as for the tabs.
-- In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1382 px. The 1382 px are computed from the widths of the columns.
-- On the Skills tab, the limit is 1000 px. The side window stays at the side only when the columns of the trees have 76 px. In the drawer, it takes a window of about 1580 px.
+- In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1382 px.
+- On the Skills tab, the limit is 1000 px. The side window stays at the side only when the columns of the trees have 76 px. In the drawer, it takes a window of about 1582 px.
 - The sheet of a backup is as wide as its window over the Backups tab, 900 px at most. It is in two columns at that width, except on the Skills tab.
 - 800 px is also the width under which the tabs take their small size.
 
@@ -172,7 +173,7 @@ A grid under the tab bar, or under the bar of the tab when there is one.
 | the tab | all the width the side window leaves |
 | the side window | **250 px**, in every window, when it is at the side |
 | the gap, on the Skills tab | 16 px: the trees take the room |
-| the gap, on the other tabs | 32 px, or 14 px in a window of 1200 px or less |
+| the gap, on the other tabs | 32 px. The sheet of a backup has 14 px in a window of 1200 px or less |
 
 In the side window, a long name of a source goes on two lines.
 
@@ -260,7 +261,7 @@ At the small size, the six tabs need about 540 px in English and 661 px in Frenc
 
 **Items**:
 
-- the filter, over the whole width of the list, 160 px at least;
+- the filter, 160 px at least, then the help sentence beside it. The sentence goes under the filter when the list is narrow;
 - then the list, which takes the rest of the height;
 - the card of the chosen item at the right of both;
 - ↑ / ↓ move through the list when the focus is in this tab.
@@ -273,7 +274,7 @@ This bar is a line between the tab bar and the body. It takes the whole width of
 |---|---|---|
 | Overview | "Archive to…" or "Move to…" (`MoveMenu`), then the filter: 220 px, 160 px at least | the choice of the weapon set |
 | Character | the level and the experience | the choice of the weapon set |
-| Skills | | the choice of the weapon set |
+| Skills | the help sentence, on two lines when it is too long | the choice of the weapon set |
 
 The other tabs have no bar. The bar is also absent when it has nothing to show.
 
@@ -321,6 +322,24 @@ A legend is a line of samples that starts with the word "Legend" (`LegendRow`, [
 
 The marks of the quests have their legend in the side window (see "Side window of the Quests tab").
 
+Each legend ends with the help sentence of its tab, at the right end of the line. The sentence goes on the next line when it does not fit.
+
+### Help sentences of the sheet
+
+Each tab says in one line what a click does. The sentence is 12.5 px, in `--muted`. It is near what it explains:
+
+| Tab | Place |
+|---|---|
+| Overview, Character | at the end of the legend |
+| Mercenary | under the card of the mercenary, 10 px above the doll |
+| Skills | above the trees, in the bar under the tabs. It explains the blue and the dashed levels |
+| Quests and Waypoints | beside the choice of the view |
+| Items | beside the filter |
+
+- The Character tab does not repeat the colours: its legend gives them.
+- The Mercenary tab has no legend, only the sentence.
+- The sentences are in the interface language. Their texts are in [`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05).
+
 ### Layout panels
 
 `CharacterLayout`, in the Overview tab, with no collapsible title. The `MoveSelectionBar` *(item move)* is above the tab shown.
@@ -355,7 +374,7 @@ Which panels appear:
 - Larger cells (64 px) would be too big: they push the item list out of reach.
 - In the Transfer tab, the cells go from **24 to 34 px** with the width of the owner window. The columns have a width of `cols` cells, and wrap without shrinking.
 - The Overview takes the whole width of the sheet. So its columns reach their 34 px width by themselves.
-- The doll of the Character tab takes its share of the row (see "Character tab").
+- The doll of the Character tab has a set width of 272 px. It only shrinks when the tab is narrower (see "Character tab").
 - The doll of the Mercenary tab forces its ideal width. The width of the screen (`--screen-width`) is the width of the window divided by the zoom of the page. Its `.column` gets this width, capped by its maximum width. So its `max-content` is the 34 px width.
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
@@ -485,7 +504,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 | the doll | 272 px (cells of 34 px) |
 | Statistics | 340 px |
 | Resistances | 440 px |
-| Others | 340 px |
+| Others, titled "Other" in English | 340 px |
 
 - The gaps are 16 px between two blocks and 12 px between two rows.
 - The width of the tab chooses the rows:
@@ -508,7 +527,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 
 ### Wearer blocks
 
-*(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. The Character tab has three blocks on one line (see "Character tab" above). The Mercenary tab has the identity card, then two rows:
+*(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. The Character tab has four blocks, on one to four rows (see "Character tab" above). The Mercenary tab has the identity card, then two rows:
 
 - **First row**: the doll, then the main statistics. They wrap. The doll keeps its ideal width (cells of 34 px). It shrinks down to cells of 18 px before the statistics go under it.
 - **Second row**, 12 px below: Resistances and Others side by side.
@@ -604,7 +623,7 @@ How the largest elemental part is chosen:
 - one column per difficulty, Normal / Nightmare / Hell (headers 11 px, muted), no difficulty switch;
 - the first header says how to read a cell: "with items (base)" / « avec objets (base) »;
 - each cell reads "with items (base)", `-48 (-100)`, without the percent sign. The base in parentheses is 11 px and muted;
-- padding 2 px on its labels and cells. The narrowest French table is 226 px, with `-110 (-100)` on a line;
+- padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`);
 - the label may wrap, the cells never do. So the table stays readable in a narrow column.
 
@@ -886,10 +905,10 @@ Without quests read: a muted line.
 
 **Summary** (no skill chosen). It is built like the summary of the quests:
 
-1. The muted invitation "Click a skill to see the detail of its level." (12.5 px).
-2. Two thin boxes (`.panel`, gap 10), under panel titles:
-   - **"Points invested" / « Points investis »**: one row per tree (its name, then its points right-aligned in tabular figures), then a semi-bold "Total" row;
-   - **"Skill bonuses from items, weapon set I" / « Bonus de compétences des objets, jeu d'armes I »**: one row per bonus of the shown set, or a muted line "No skill bonus from items." when there is none.
+Two thin boxes (`.panel`, gap 10), under panel titles:
+
+- **"Points invested" / « Points investis »**: one row per tree (its name, then its points right-aligned in tabular figures), then a semi-bold "Total" row;
+- **"Skill bonuses from items, weapon set I" / « Bonus de compétences des objets, jeu d'armes I »**: one row per bonus of the shown set, or a muted line "No skill bonus from items." when there is none.
 
 A bonus row shows the bonus ("+2 to All Skills", "+1 to Sorceress Skills", "+2 to Fire Spells", "+1 to Teleport"), then its source under it, muted:
 
@@ -947,7 +966,7 @@ On the Overview, Character and Mercenary tabs, the card of an item floats over t
 | it does not fit there | on the left |
 | it fits above the bottom of the sheet | its top is level with the top of the grid |
 | it would pass the bottom of the sheet | higher |
-| it would open exactly on another card | shifted by 24 px, down and to the right |
+| it would open exactly on another card | shifted by 24 px, down and to the right. It goes up or to the left when there is no room. When the next place is taken too, the shift grows by steps of 24 px |
 | the tab does not draw the item | beside the whole layout, or beside the tab when it has no layout |
 
 The card never opens above the tab bar. The shift keeps the band of the other card visible. The card focused last is above the others.

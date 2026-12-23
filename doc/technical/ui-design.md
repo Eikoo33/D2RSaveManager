@@ -563,7 +563,9 @@ In the Items tab, the card of the item is not a window. It is a column of the wi
 | Collection | the collections, the statistics |
 | Transfer › Favourites | the lists |
 
-No other tab has a side window.
+No other tab has such a window.
+
+The character sheet has a **side window** too, on three of its tabs (section 7.3). It is a column inside the window of the sheet, not a `.window`. It has no frame of its own, and no class `side`.
 
 The floating card of an item is never a window (section 7.9).
 
@@ -767,7 +769,9 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | Window width | What changes |
 |---|---|
 | 1600 px and less | the application name leaves the header, the logo stays (section 7.1) |
-| about 1382 px and less | in the character sheet of the Characters tab, the side window goes under the tab. The tabs take their small size (section 7.3) |
+| about 1582 px and less | in the character sheet of the Characters tab, the side window of the Skills tab goes under the trees (section 7.3) |
+| about 1584 px and less | in the Items tab of the character sheet, the card takes 306 px instead of 336 px (section 7.3) |
+| about 1382 px and less | in the character sheet of the Characters tab, the side window of the other tabs goes under the tab. The tabs take their small size (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
 | 1300 px and less | in the Items tab, the card takes 306 px instead of 336 px (section 7.5) |
@@ -776,7 +780,7 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | 1300 px and less | a floating card of the character sheet takes 268 px instead of 300 px (section 7.3) |
 | 1300 px and less | in the Collection tab, the window "Statistics" takes 244 px instead of 264 px (section 7.10) |
 | 1300 px and less | a card of the collection wall takes 272 px instead of 292 px (section 7.12) |
-| 1200 px and less | the gap between a tab of the character sheet and its side window narrows from 32 to 14 px (section 7.3) |
+| 1200 px and less | in the character sheet of a backup, the gap between a tab and its side window narrows from 32 to 14 px. It stays at 16 px on the Skills tab. In the Characters tab, the side window is already under the tab (section 7.3) |
 | 1200 px and less | the sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
 
@@ -818,7 +822,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background, lighter on hover. A rune keeps the white border of a normal item | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
 | Item shown (selected, its card displayed) | **gold** frame and gold background of its tile; **gold** highlight of its row, with a gold mark on its left (details below) | sheets, layouts, Items tab, collection wall |
 | Ethereal item | tile at 70 % opacity | layouts |
-| Item that does not match the filter | tile at 22 % opacity, still clickable | layouts of the character sheet |
+| Item that does not match the filter | tile at 22 % opacity, still clickable | Overview of the character sheet |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
 | Cells taken by a hidden item that is not served (no record) | hatched cells, dashed border (`.hidden-cell`), tooltip "Miscellaneous item (not listed)" | layouts |
 | Free spots of a size | cells outlined with 2 px **green dashes** (`--spot-line`) over a very light green fill (`--spot-bg`), shown while a size is hovered (`.spot`). The border is drawn inside the spot, so the spot keeps the size of its cells | character sheet of a mule, Transfer tab |
@@ -3248,7 +3252,10 @@ The floating card of an item can be moved, so that it never hides what the user 
 | click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
 - The move of a replaced card is forgotten.
-- On another tab of the sheet, each open card stands beside the grid or the doll of this tab, unless the user has moved it.
+- On another tab of the sheet, each open card finds a new place, unless the user has moved it:
+  - beside the grid or the doll that holds its item;
+  - beside the whole layout, when the tab does not draw the item;
+  - beside the tab, when it has no layout (Character and Mercenary tabs of a mule).
 - At most 10 cards are open. The next one closes the oldest, even pinned. The number is changed [in the settings file only](configuration.md#number-of-floating-cards).
 - A card takes the keyboard focus when it opens. When it closes, it gives the focus back to the item in the layout.
 - After a scan, the cards of the items still there stay as they were.

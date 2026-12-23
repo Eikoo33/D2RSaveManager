@@ -1768,7 +1768,12 @@ Each scan expands, from `ScanRun.details`:
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
-`ItemsView` and `SheetItems` give `resume`. It serves after the ✕ of the card: the row of the item keeps the focus, and the arrows go on from it.
+Two components give `resume`:
+
+| Component | Function | Item it gives |
+|---|---|---|
+| `ItemsView` | `resumeFrom` | the item whose card the ✕ has just closed, while its row keeps the focus |
+| `SheetItems` | `focusedItem` | the item of the row that has the focus, even when no card was closed |
 
 `usePagedHistory`:
 
@@ -2522,7 +2527,9 @@ The character sheet hides the selector of `CharacterLayout` (`hideWeaponSets`).
 `LegendRow` is a row of samples. It starts with the word "Legend" (`legend.title`, « Légende »). So the small squares and marks read as samples, not as boxes to tick.
 
 - It is a `div.legend-row` with `role="note"`, named by `legend.title`.
-- It has no prop and no event. The samples go in its default slot. Each sample and its text stay on one line.
+- It has no prop and no event.
+- The samples go in its default slot. Each sample and its text stay on one line.
+- The slot `help` is optional. It ends the row with a sentence (`span.help`) that says what a click does. The sentence is at the right end of the row, or on the next line when it does not fit.
 
 Three components mount it:
 
@@ -2639,10 +2646,12 @@ The page places the column and gives its width. A moved card keeps its place whe
 - Without a card, the list has the whole width.
 - It is the query container `card-beside`, measured on its width. So the threshold does not depend on the zoom of the page.
 
-| Width of `.card-beside` | In the Items tab | Card |
-|---|---|---|
-| more than 1002 px | a window of more than 1300 px | 336 px |
-| 1002 px or less | a window of 1300 px or less | 306 px |
+| Width of `.card-beside` | Window, for `ItemsView` | Window, for `SheetItems` in the Characters tab | Card |
+|---|---|---|---|
+| more than 1002 px | more than 1300 px | more than about 1584 px | 336 px |
+| 1002 px or less | 1300 px or less | about 1584 px or less | 306 px |
+
+The sheet of a backup is 900 px wide at most. Its card always takes 306 px.
 
 When the blocks are higher than the room, they shrink in this order:
 
@@ -2877,7 +2886,7 @@ A card keeps its place in two cases:
 - Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
-- While the page draws no card, Escape and the clicks close none. This is the case on the Skills, Quests and Items tabs of the sheet.
+- While the page draws no card, Escape and the clicks close none. This is the case on the Skills, Quests and Waypoints, and Items tabs of the sheet.
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
 
@@ -3043,6 +3052,7 @@ Six of these windows are side windows:
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
 | `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
 | `.chip-list` | names shown as chips: the favourite lists of an item, the active filters of the Items tab |
+| `.help-line` | the help sentence of a tab of the character sheet: 12.5 px, `--muted`, no margin |
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |

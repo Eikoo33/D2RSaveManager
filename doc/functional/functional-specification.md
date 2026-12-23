@@ -139,7 +139,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Shift+click** on a card or a row extends the range like its checkbox.
 
 - <a id="ef-pers-05"></a>**EF-PERS-05** Character sheet.
-  - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. An archived character has the badge "Archived in {folder}" / « Archivé dans {folder} ». On every tab of its sheet, a button on the right puts it back in play ([EF-ARC-02](#ef-arc-02)).
+  - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. An archived character has the badge "Archived in {folder}" / « Archivé dans {folder} ». On every tab of its sheet, a button on the right puts it back in play ([EF-ARC-02](#ef-arc-02)). The sheet of a backup has no such button.
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
@@ -157,9 +157,22 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Overview | the list "Archive to…" or "Move to…", the filter, the weapon set |
     | Character | the level and the experience, the weapon set |
-    | Skills | the weapon set |
+    | Skills | the help sentence, the weapon set |
 
-    The list "Archive to…" or "Move to…" moves the character.
+    The list "Archive to…" or "Move to…" moves the character. The sheet of a backup has no such list.
+  - **Help sentences**: each tab says in one line what a click does.
+
+    | Tab | Sentence (en / fr) | Place |
+    |---|---|---|
+    | Overview | "Click an item to see its properties." / « Cliquez sur un objet pour voir ses propriétés. » | at the end of the legend |
+    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend |
+    | Mercenary | the same as on the Character tab | under the card of the mercenary |
+    | Skills | "Click a skill to see the detail of its level. Blue: raised by items. Dashed: from items only." / « Cliquez sur une compétence pour voir le détail de son niveau. Bleu : augmenté par les objets. Pointillés : donné seulement par les objets. » | above the trees |
+    | Quests | "Click a quest to see what it gives. What is done is dimmed. What is left stands out." / « Cliquez sur une quête pour voir ce qu'elle donne. Ce qui est fait est estompé. Ce qui reste ressort. » | beside the choice of the view |
+    | Waypoints | "What is done is dimmed. What is left stands out." / « Ce qui est fait est estompé. Ce qui reste ressort. » | beside the choice of the view |
+    | Items | "Tick items to move them. Click a row to see the item and where it sits." / « Cochez des objets pour les déplacer. Cliquez sur une ligne pour voir l'objet et son emplacement. » | beside the filter |
+
+    On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
   - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it. It is shown only when the second set holds an item. It is never shown for a mule.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
 
@@ -263,10 +276,10 @@ The interface is a web application, served on the user's machine by the backend,
     | Attributes | strength, dexterity, vitality, energy, unused stat points, unused skill points |
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Speeds and find ("Others") | increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced |
+    | Speeds and find ("Other" / « Autres ») | increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
-  - **Speeds and find**: their base is always 0. In the "Others" panel, they show only the "with its items" column. The "Others" panel of the mercenary does the same ([`EF-PERS-09`](#ef-pers-09)).
+  - **Speeds and find**: their base is always 0. In the "Other" panel, they show only the "with its items" column. The "Other" panel of the mercenary does the same ([`EF-PERS-09`](#ef-pers-09)).
   - **Weapon set**: the "with its items" column follows the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
@@ -283,9 +296,9 @@ The interface is a web application, served on the user's machine by the backend,
     1. its equipment doll;
     2. its statistics;
     3. its resistances;
-    4. its others.
+    4. its other statistics.
 
-    The blocks keep their size. The width of the window decides the number of rows.
+    A mule has no doll. The blocks keep their size. The width of the window decides the number of rows.
 
     The mercenary's are in the **Mercenary** tab. Nothing of it is collapsible.
 
@@ -305,7 +318,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Layout**:
     1. its identity card;
     2. a first row: its equipment doll, then a **Statistics** panel, with its defense and its damage;
-    3. a second row: **Resistances** and **Others** side by side, one under the other on a narrow window.
+    3. a second row: **Resistances** and **Other** side by side, one under the other on a narrow window.
 
     Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
 
@@ -454,7 +467,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
-- <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: a value "with its items" gives its detail. The detail has one line per source. The lines add up to the value. The value is underlined.
+- <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: a value "with its items" gives its detail. The detail has one line per source. The lines add up to the value. Only a value that has a detail is underlined.
   - **Opening**:
 
     | Action | Detail |
@@ -529,7 +542,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Tab**: **Skills** of the character sheet (« Compétences » in French), between **Mercenary** and **Quests and Waypoints**, not for mules. It shows the three skill trees of the class as in the game.
   - **A tree**: a grid of 6 rows × 3 columns, with the icon of each skill at its place.
     - An arrow comes from each prerequisite. It starts under the name of the prerequisite.
-    - No name covers an arrow or another name.
+    - No name covers another name. No arrow is drawn over a name.
     - The arrow is grey when the skill it leads to has no point invested, even when items give it a level.
   - **Layout**: the trees side by side, over the whole free room of the tab. The third goes below the first two on a narrow window. The levels follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)).
   - **Name** of each skill, under its icon.
