@@ -105,7 +105,7 @@ Each key has one anchor in this table. Every other mention of a key links to it,
 
 | Where in the interface | Label in the interface (en) | Key | Meaning |
 |---|---|---|---|
-| ⚙ Settings | "Saves folder" | <a id="savesdir"></a>`savesDir` | the saves folder |
+| ⚙ Settings | "Saves folder" | <a id="savesdir"></a>`savesDir` | the saves folder. A folder given at the start wins over it, see [Priority](#priority) |
 | ⚙ Settings | "Interface language" | <a id="language"></a>`language` | the interface language |
 | ⚙ Settings | "Item language" | <a id="itemlanguage"></a>`itemLanguage` | the language of the items |
 | ⚙ Settings | "Mule pattern" | <a id="muleregex"></a>`muleRegex` | the pattern of the names of the mules |
@@ -171,7 +171,8 @@ The properties only give the default values. A key present in `settings.json` wi
 
 **Saves folder given at the start.** `--d2r.saves-dir` or `D2R_SAVES_DIR` gives this folder. The field "Saves folder" of the Settings window then works like this:
 
-- `GET /api/settings` answers the folder in use, in [`savesDir`](#savesdir). No field says that it was given at the start. So the window shows this folder and cannot tell where it comes from.
+- `GET /api/settings` answers the folder in use, in [`savesDir`](#savesdir).
+- The same answer holds `savesDirImposed`, which is then true. This field is not a key of `settings.json`.
 - A folder saved in the window applies at once. The application writes it to `settings.json`.
 - At the next start, the folder given at the start wins again. The saved folder stays in the file, unused.
 - "Save" sends every field of the window. So saving another setting also writes the folder in use to `settings.json`.
@@ -280,6 +281,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | Event | Level | Line |
 |---|---|---|
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
+| The folder of the saves used, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
 | The dated collections turned off or on ([`datedCollections`](#datedcollections), [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`). Nothing is logged when the value does not change |

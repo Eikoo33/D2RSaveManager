@@ -89,6 +89,9 @@ pub struct VersionedSettings {
     /// Version of these values: 1 at start-up, 1 more at each change of the settings in
     /// memory. It is not written to the file of the settings.
     pub version: u64,
+    /// Whether the folder of the saves is imposed at start-up by the configuration: it comes
+    /// before the one of the file. It is not written to the file of the settings.
+    pub saves_dir_imposed: bool,
 }
 
 /// Copy of the saves into `dir/YYYYMMDD` (only the new or modified files are copied).
@@ -280,12 +283,22 @@ impl<S: SettingsStore> AppSettings<S> {
             .clone()
             .or(saved_dir)
             .unwrap_or_else(detect_saves_dir);
-        tracing::info!("Saves folder: {}", read.saves_dir.display());
+        let saves_dir_imposed = configured_dir.is_some();
+        tracing::info!(
+            "Saves folder: {}{}",
+            read.saves_dir.display(),
+            if saves_dir_imposed {
+                " (given at the start)"
+            } else {
+                ""
+            }
+        );
         AppSettings {
             store,
             current: Mutex::new(VersionedSettings {
                 settings: read,
                 version: 1,
+                saves_dir_imposed,
             }),
             log_levels: None,
             configured: settings,
@@ -1136,7 +1149,13 @@ mod tests {
         };
         let (settings, logged) = captured(|| settings(&configured, &FakeSettingsStore::empty()));
         assert_eq!((settings.language, settings.item_language), (Fr, Fr));
-        assert_eq!(logged, [(Level::INFO, "Saves folder: saves".to_owned())]);
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Saves folder: saves (given at the start)".to_owned()
+            )]
+        );
     }
 
     #[test]
@@ -1159,7 +1178,10 @@ mod tests {
                 warning(
                     "Unknown language 'de' for the setting itemLanguage of the configuration, English used"
                 ),
-                (Level::INFO, "Saves folder: saves".to_owned()),
+                (
+                    Level::INFO,
+                    "Saves folder: saves (given at the start)".to_owned()
+                ),
             ]
         );
     }
@@ -1173,7 +1195,13 @@ mod tests {
         };
         let (settings, logged) = captured(|| settings(&configured, &FakeSettingsStore::empty()));
         assert_eq!((settings.language, settings.item_language), (En, En));
-        assert_eq!(logged, [(Level::INFO, "Saves folder: saves".to_owned())]);
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Saves folder: saves (given at the start)".to_owned()
+            )]
+        );
     }
 
     #[test]
@@ -1201,7 +1229,10 @@ mod tests {
                 warning(
                     "Unknown language 'DE' for the setting itemLanguage of the settings file, English used"
                 ),
-                (Level::INFO, "Saves folder: saves".to_owned()),
+                (
+                    Level::INFO,
+                    "Saves folder: saves (given at the start)".to_owned()
+                ),
             ]
         );
     }
@@ -1220,7 +1251,13 @@ mod tests {
         };
         let (settings, logged) = captured(|| settings(&configured, &store));
         assert_eq!((settings.language, settings.item_language), (Fr, En));
-        assert_eq!(logged, [(Level::INFO, "Saves folder: saves".to_owned())]);
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Saves folder: saves (given at the start)".to_owned()
+            )]
+        );
     }
 
     #[test]
@@ -1494,6 +1531,51 @@ mod tests {
     }
 
     #[test]
+    fn the_folder_of_the_saves_is_imposed_only_when_it_is_configured() {
+        let saved = StoredSettings {
+            saves_dir: Some("saved".to_owned()),
+            ..StoredSettings::default()
+        };
+        for (dir, store, folder, imposed) in [
+            ("variable", FakeSettingsStore::empty(), "variable", true),
+            (
+                "variable",
+                FakeSettingsStore::holding(saved.clone()),
+                "variable",
+                true,
+            ),
+            (" ", FakeSettingsStore::holding(saved), "saved", false),
+            ("", FakeSettingsStore::empty(), "detected", false),
+        ] {
+            let settings = AppSettings::new(&configured(dir), store, detected);
+            let update = SettingsUpdate {
+                scan_interval_minutes: Some(25),
+                ..SettingsUpdate::default()
+            };
+            // at start-up, then after a change and after a new reading of the file
+            let start_up = settings.versioned();
+            assert_eq!(settings.update(&update), Ok(()));
+            let changed = settings.versioned();
+            settings.reloaded_after(|| ());
+            for read in [start_up, changed, settings.versioned()] {
+                assert_eq!(read.settings.saves_dir, PathBuf::from(folder), "{dir:?}");
+                assert_eq!(read.saves_dir_imposed, imposed, "{dir:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_start_up_logs_whether_the_folder_of_the_saves_is_imposed() {
+        for (dir, line) in [
+            ("saves", "Saves folder: saves (given at the start)"),
+            ("", "Saves folder: detected"),
+        ] {
+            let (_, logged) = captured(|| settings(&configured(dir), &FakeSettingsStore::empty()));
+            assert_eq!(logged, [(Level::INFO, line.to_owned())], "{dir:?}");
+        }
+    }
+
+    #[test]
     fn the_values_absent_from_the_file_are_the_configured_ones() {
         let store = FakeSettingsStore::holding(StoredSettings::default());
         let expected = settings(&configured(""), &FakeSettingsStore::empty());
@@ -1604,7 +1686,10 @@ mod tests {
                     Level::WARN,
                     "Unreadable settings: settings.json: expected value".to_owned()
                 ),
-                (Level::INFO, "Saves folder: saves".to_owned())
+                (
+                    Level::INFO,
+                    "Saves folder: saves (given at the start)".to_owned()
+                )
             ]
         );
     }
@@ -2613,6 +2698,7 @@ mod tests {
             VersionedSettings {
                 settings: configured_settings(),
                 version: 1,
+                saves_dir_imposed: true,
             }
         );
     }

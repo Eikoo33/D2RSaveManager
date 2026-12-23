@@ -62,6 +62,8 @@ pub(crate) struct Status {
 pub(crate) struct SettingsView {
     /// The save folder.
     pub saves_dir: String,
+    /// Whether the save folder is imposed at start-up by the configuration.
+    pub saves_dir_imposed: bool,
     /// Language of the interface.
     pub language: Language,
     /// Language of the items.
@@ -182,6 +184,7 @@ mod tests {
         // golden `api/en/settings.json`
         let settings = SettingsView {
             saves_dir: "C:/saves".to_owned(),
+            saves_dir_imposed: true,
             language: Language::Fr,
             item_language: Language::En,
             scan_interval_minutes: 5,
@@ -198,7 +201,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":6,"settingsVersion":3}"#
+            r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":6,"settingsVersion":3}"#
         );
     }
 

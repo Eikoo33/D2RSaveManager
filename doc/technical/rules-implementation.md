@@ -661,6 +661,7 @@ The lines logged, category `data`:
 |---|---|
 | the settings file | `settings.json` of the data folder ([storage.md](storage.md)) |
 | the environment variable of the saves folder | `D2R_SAVES_DIR` |
+| the saves folder comes from that variable or from its property | `savesDirImposed` of the settings answered by the API, `saves_dir_imposed` of `VersionedSettings` (`d2r-app` `settings.rs`) |
 | the environment variables of the other settings | `D2R_…`, listed in [configuration.md](configuration.md) |
 
 ## Description of an item

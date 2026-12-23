@@ -14,8 +14,8 @@ use crate::ports::ApiState;
 use crate::views::{SettingsView, Status};
 
 /// Body of `PUT /api/settings`: each field absent or `null` is
-/// unchanged. `maxFloatingCards`, set only in the file of the settings, is ignored like an
-/// unknown field.
+/// unchanged. `maxFloatingCards`, set only in the file of the settings, and `savesDirImposed`,
+/// known at start-up, are ignored like an unknown field.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct SettingsBody {
@@ -44,7 +44,9 @@ pub(super) fn update_settings(
     let body: SettingsBody = json_body(body)?;
     // settings changed since the version sent: refused before the values (checked again by the
     // change, under the lock of the settings)
-    let VersionedSettings { settings, version } = state.app.versioned_settings();
+    let VersionedSettings {
+        settings, version, ..
+    } = state.app.versioned_settings();
     check_version(body.settings_version, version).map_err(|error| app_error(&error, &settings))?;
     // a refused language changes nothing
     let language = |value: Option<&str>| {
@@ -187,7 +189,7 @@ mod tests {
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":10,"settingsVersion":8}"#
+            r#"{"savesDir":"C:/saves","savesDirImposed":false,"language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":10,"settingsVersion":8}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -260,6 +262,28 @@ mod tests {
                 ..SettingsUpdate::default()
             };
             assert_eq!(received, Some(SettingsCommand::Update(update)), "{body}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_imposed_folder_flag_of_the_body_is_ignored_and_the_one_of_the_start_up_served() {
+        for imposed in [true, false] {
+            let mut app = FakeApp::new();
+            app.saves_dir_imposed = imposed;
+            let app = Arc::new(app);
+            for value in ["true", "false", "null", r#""text""#] {
+                let body = format!(r#"{{"hardcore":true,"savesDirImposed":{value}}}"#);
+                let answer = put_settings(&app, &body).await;
+                assert_eq!(answer.status, 200, "{body}");
+                let served: Value = serde_json::from_str(&answer.body).unwrap();
+                assert_eq!(served["savesDirImposed"], imposed, "{body}");
+                let received = app.settings_commands.received.lock().unwrap().pop();
+                let update = SettingsUpdate {
+                    hardcore: Some(true),
+                    ..SettingsUpdate::default()
+                };
+                assert_eq!(received, Some(SettingsCommand::Update(update)), "{body}");
+            }
         }
     }
 
@@ -620,6 +644,12 @@ mod tests {
                     "/api/settings",
                     json,
                     Some(r#"{"maxFloatingCards":3}"#),
+                ),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"savesDirImposed":true}"#),
                 ),
                 ("PUT", "/api/settings", json, Some("{")),
                 ("PUT", "/api/settings", None, Some("{}")),

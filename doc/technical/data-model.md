@@ -642,7 +642,7 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan, version, gameMode, gameModes: GameMode[], settingsVersion, collectionNovelties }
-Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
+Settings        { savesDir, savesDirImposed, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
                   showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked,
                   maxFloatingCards, settingsVersion }
 GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
@@ -660,6 +660,7 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
 | `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the [`datedCollections`](configuration.md#datedcollections) setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings. 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings. In a change request: the number the client read them at (optional) |
+| `Settings` | `savesDirImposed` | the saves folder was given at the start of the application (`d2r.saves-dir`, `D2R_SAVES_DIR`). It keeps its value until the application stops. It is never written to `settings.json`. A change request ignores it |
 | `Settings` | [`gameKind`](configuration.md#gamekind), [`hardcore`](configuration.md#hardcore) | the game mode chosen. `rotw` and false by default |
 | `Settings` | [`gameModeLocked`](configuration.md#gamemodelocked) | the game mode cannot be changed while true. False by default |
 | `Settings` | [`showMiscItems`](configuration.md#showmiscitems) | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |

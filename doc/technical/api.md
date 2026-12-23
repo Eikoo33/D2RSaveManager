@@ -210,7 +210,8 @@ Each function of the interface goes through these routes (types: [data-model.md]
 
 | Field | Values | Meaning |
 |---|---|---|
-| [`savesDir`](configuration.md#savesdir) | a path | the saves folder |
+| [`savesDir`](configuration.md#savesdir) | a path | the saves folder in use |
+| `savesDirImposed` | boolean | whether the saves folder was [given at the start](configuration.md#priority) of the application. Served only: a change request ignores it |
 | [`language`](configuration.md#language) | `en` / `fr` | the interface language |
 | [`itemLanguage`](configuration.md#itemlanguage) | `en` / `fr` | the language of the items |
 | [`scanIntervalMinutes`](configuration.md#scanintervalminutes) | 0–1440 | the interval of the scheduled scan |
@@ -236,6 +237,7 @@ Rules of `PUT /settings`:
 - `settingsVersion` is checked first, see [Version of the settings](#version-of-the-settings);
 - an absent or `null` field is unchanged;
 - [`maxFloatingCards`](configuration.md#maxfloatingcards) is accepted and ignored, whatever its value. So a client can send back whole the settings it read. The value is set [in the file only](configuration.md#number-of-floating-cards);
+- `savesDirImposed` is accepted and ignored, whatever its value. Only the start of the application decides it;
 - a blank [`savesDir`](configuration.md#savesdir) is unchanged;
 - [`language`](configuration.md#language) and [`itemLanguage`](configuration.md#itemlanguage) accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
