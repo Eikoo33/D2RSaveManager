@@ -147,7 +147,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items, with the resistances for the three difficulties.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items, with the resistances for the three difficulties. The card of the clicked amulet floats over the sheet.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
@@ -155,15 +155,15 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
-*The **Overview** tab: the equipment of the character and of its mercenary, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item opens its card over the sheet: a requirement the character does not meet is red. Here the staff and the boots, whose dexterity and strength Eikar lacks, are on a red background: they give nothing, as in the game. The helm and the belt, in favourite lists, carry a small gold ★ in their bottom right corner.*
+*The **Overview** tab: the equipment of the character and of its mercenary, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item opens its card over the sheet, here the card of Flame Rift. The staff and the boots, whose dexterity and strength Eikar lacks, are on a red background: they give nothing, as in the game. The helm and the belt, in favourite lists, carry a small gold ★ in their bottom right corner.*
 
 ![The skills of a character](images/user-guide/skills-summary.png)
 
-*The **Skills** tab: the three trees of a sorceress, the level of each skill on the corner of its icon, blue when items raise it. The side window gives the points invested per tree and the skill bonuses of her items, each with its item (a link to it).*
+*The **Skills** tab: the three trees of a sorceress, the level of each skill on the corner of its icon, blue when items raise it. The sheet is narrow here, so the side window is under the trees. It gives the points invested per tree and the skill bonuses of her items, each with its item (a link to it).*
 
 ![The detail of a skill](images/user-guide/skills.png)
 
-*Clicking **Nova** shows its detail in the side window: 16 points invested, raised to 21 with weapon set I by Tal Rasha's Adjudication, the bonus of the Tal Rasha set and Spirit.*
+*Clicking **Nova** shows its detail in the side window: 16 points invested, raised to 24 with weapon set I. The composition names what raises it: Tal Rasha's Adjudication, the set bonus of Tal Rasha's Lidless Eye, Spirit, and the bonus of the five pieces of the set.*
 
 ![The quests of a character](images/user-guide/quests.png)
 
@@ -220,7 +220,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The Items tab](images/user-guide/items.png)
 
-*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of each row, the buffer button and the star of the favourite lists. The star is gold when the item is in a list: Aldur's Advance is in one, also marked by the small ★ after its name. The group of Andariel's Visage shows ★×2, both copies being in a list.*
+*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of each row, the buffer button and the star of the favourite lists. The star is gold when the item is in a list: Aldur's Advance is in one, also marked by the small ★ after its name. The group of Andariel's Visage shows ★×2, both copies being in a list. The menu of the lists is open on the star of Aldur's Advance.*
 
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
