@@ -16,6 +16,7 @@ import {
   t,
   tCount,
   tItem,
+  tItemCount,
   type Key,
 } from './i18n'
 import { store } from './store'
@@ -95,6 +96,14 @@ describe('translations', () => {
     settings('en', 'fr')
     expect(tItem('tip.socketed', { n: 4 })).toBe('Serti (4)')
     expect(t('tip.socketed', { n: 4 })).toBe('Socketed (4)')
+  })
+
+  it('counts what describes an item with the plural rule of the language of the items', () => {
+    const counted = () => [0, 1, 2].map((n) => tItemCount('badge.socketCount', n, { n }))
+    settings('en', 'fr')
+    expect(counted()).toEqual(['0 châsse', '1 châsse', '2 châsses'])
+    settings('fr', 'en')
+    expect(counted()).toEqual(['0 sockets', '1 socket', '2 sockets'])
   })
 
   it('offers search examples in each language of the items', () => {

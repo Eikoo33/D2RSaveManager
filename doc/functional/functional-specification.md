@@ -912,7 +912,7 @@ The interface is a web application, served on the user's machine by the backend,
   | ethereal | nothing | the word "ethereal" |
   | skills of a grand charm | the bonus and its skill tree: "+1 to Bow and Crossbow Skills" | nothing more |
 
-  The words show in the results of the Items tab and in the Items tab of a sheet. The meaning is always in the tooltip of the icon.
+  The words show in the results of the Items tab and in the Items tab of a sheet. The meaning is always in the tooltip of the icon. The words and the tooltip are in the item language ([EF-LANG-01](#ef-lang-01)).
 
 - <a id="rg-obj-01"></a>**RG-OBJ-01** Miscellaneous items are hidden by default.
   - **Which items**: potions, tomes, scrolls, keys, arrows and bolts (magic quivers included), throwing potions, ears and the real quest items (Scroll of Inifuss, Key to the Cairn Stones, Potion of Life, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Malah's Potion, Scroll of Resistance).
@@ -1447,7 +1447,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-lang-01"></a>**EF-LANG-01** Two independent settings, English or French:
   - the **interface language** (English by default): texts, locations, tabs, classes, errors;
-  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet and searched text.
+  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, and searched text.
 
 - <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access. That scan describes the items again. It also counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
 

@@ -660,7 +660,7 @@ For **B2 and beyond**, keep the value:
    | a line of the item card | `components/ItemTooltip.vue`, with **`tItem()`** (item language), not `t()` | `ItemTooltip.test.ts` |
    | a filter | four files (see below) | `ItemFilters.test.ts`, `ItemsView.test.ts` |
 
-   A badge rule is a `Rule` added to `RULES`. The order of `RULES` is the display order. The rule gives a colour, paths, and a `title` from `t('badge.<name>')`. It can also give `words`, from `t('badge.words.<name>')`. They say the meaning of the badge in short words. The Items tab and the list of a sheet write them after the text of the badge, when the column is wide enough (`ItemBadges.vue`).
+   A badge rule is a `Rule` added to `RULES`. The order of `RULES` is the display order. The rule gives a colour, paths, and a `title` from `tItem('badge.<name>')`. It can also give `words`, from `tItem('badge.words.<name>')`. A text with a count goes through `tItemCount`. These texts describe the item, so they are in the item language. They say the meaning of the badge in short words. The Items tab and the list of a sheet write them after the text of the badge, when the column is wide enough (`ItemBadges.vue`).
 
    A filter goes through four files:
 
@@ -722,7 +722,7 @@ For **B2 and beyond**, keep the value:
 | Pitfall | What to know |
 |---|---|
 | **Exact widths or nothing** | A bit too many or too few gives no error at that place. The error comes later, on another field or another item, or never. Always prove the width with an item followed by a rune in the tests, and on a real save with the next item. |
-| **Two languages** | `qualityLabel` and every text of `DescribedItem` are in the **item language** (`itemLanguage`, `Languages.items` of the scan). The export headers and sheet names, the facet title and the errors are in the **interface language**. On the front, the item card uses `tItem()`, the rest `t()`. |
+| **Two languages** | `qualityLabel` and every text of `DescribedItem` are in the **item language** (`itemLanguage`, `Languages.items` of the scan). The export headers and sheet names, the facet title and the errors are in the **interface language**. On the front, the item card and the status icons use `tItem()` (`tItemCount()` for a count), the rest `t()`. |
 | **Runeword label** | A runeword keeps its quality key but takes the label "Runeword" (`quality()`). The facet, the sort and the class use `runeword`. Keep this order of precedence for a new quality. |
 | **Translations of the backend** | `en.json` and `fr.json` have the same keys and `{parameters}`, with the keys sorted. Each key is written as a literal in `crates/*/src`. Otherwise the `translations` tests fail. |
 | **Contract** | `Quality`, `QualityFacetKey`, the export sheet enum and the closed objects must follow the code. The two copies of `openapi.yaml` must stay identical. |
