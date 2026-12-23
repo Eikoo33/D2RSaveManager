@@ -4,7 +4,7 @@ title: No floating card opens on an item that has just been moved
 status: Done
 assignee: []
 created_date: '2026-12-23T12:12:39Z'
-updated_date: '2026-12-23T14:06:06Z'
+updated_date: '2026-12-23T15:13:43Z'
 labels:
   - frontend
   - docs
@@ -73,6 +73,20 @@ Decisions and checks at the end of the task (2026-12-23):
 Documents modified: functional-specification.md (EF-DEP-04), frontend.md (table, diagram, section Items just moved), frontend-item-move.md, ui-design.md, architecture.md, testing.md.
 
 Definition of Done item 3 left unchecked: the user guide does not describe this hover; it is redone in TASK-147. Two code comments say drawn / shows where the documents now say read (`hoverCards.ts`, `MoveView.vue`): left as is.
+
+Fix after the user's try with a real mouse (2026-12-23):
+
+| Date | Finding or decision | By |
+|---|---|---|
+| 2026-12-23 | The user saw the rule work from the right panel to the left one only; it must hold for every way and for the buffer | user |
+| 2026-12-23 | Cause: with the same owner on both sides, the first mouse move outside the item lifted the rule as soon as one panel had reread it (the left one is reread first); the rule also fell when the item arrived beside the pointer, as in the buffer | developer |
+| 2026-12-23 | Fix: no mouse move counts before the item has arrived; then the rule falls once the pointer has been on the item and left it, or goes on another item | developer |
+
+| Check | Result |
+|---|---|
+| Runner | PASS on d90a4643: 3740 tests in 155 files, 100% lines (4623) and branches (3548), build OK; two documents changed afterwards |
+| Headless Chromium with a simulated mouse and a mocked API (developer) | old code: the card opens from left to right with the same owner on both sides; new code: no card at the arrival in every way tried; drop on the doll and Move to… tried in Vitest only |
+| Merge | c4761fb7 on main (branch fix/no-card-after-move-all-ways); groma lint 29 findings, 29 accepted, 0 new |
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

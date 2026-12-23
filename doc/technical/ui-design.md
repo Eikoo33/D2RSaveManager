@@ -3427,7 +3427,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer or of the favourites panel, the card opens beside its tile;
 - the start of a drag closes the card without a pin. It does not come back;
-- an item just moved does not open its card when it arrives under the pointer. The pointer must leave it and come back;
+- an item just moved does not open its card the first time the pointer is on it. This also holds when the item arrives beside the pointer. The card opens again once the pointer has left the item and come back, or has been on another item;
 - the cards of the sub-tab are counted apart.
 
 **In Transfer › Favourites**, the hover of a row opens the card of its item ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)). The gestures are those of Move. The differences are:

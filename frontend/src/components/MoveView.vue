@@ -125,7 +125,7 @@ function describe(source: Source): Described | undefined {
   return r && { id: r.id, item: r.item, place: r, source }
 }
 
-/** id of the item that a side shows at this spot */
+/** id of the item that a side has read at this spot */
 const idAt = (spot: ItemSpot) =>
   ownerItems.value
     .flat()
@@ -242,7 +242,7 @@ async function drop(side: number, dest: MoveDestination) {
   const { place } = dest
   let moved = false
   // it can still be drawn under the pointer until the move ends: dropped on a cell next to its own
-  justMoved([r])
+  justMoved([{ from: r }])
   try {
     const preview = await api.previewItemMove(r.id, dest)
     if (preview.warnings.length > 0) {
@@ -252,7 +252,7 @@ async function drop(side: number, dest: MoveDestination) {
     }
     const arrival = await api.moveItem(r.id, r.contentHash, dest)
     moved = true
-    justMoved([r, { ...arrival, ownerId: dest.owner }])
+    justMoved([{ from: r, to: { ...arrival, ownerId: dest.owner } }])
     unpick(r.id)
     try {
       // removed from the buffer before everything is read again: otherwise the reading would report it gone
@@ -281,7 +281,8 @@ async function putDragged() {
   if (!r || r.reference) return
   const text = await putInBuffer(r)
   if (text) bufferRefusal.value = { text, warnings: [] }
-  else justMoved([r])
+  // it stays at its place in its save
+  else justMoved([{ to: r }])
 }
 </script>
 
