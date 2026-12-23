@@ -9,9 +9,9 @@ import BinIcon from './BinIcon.vue'
 
 /**
  * Window of the lists of the Favourites sub-tab: the lists given, with their number of items and of items not found,
- * the chosen one marked; a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation. The lists scroll alone; the
- * foot of the window stays in place, with the field that creates a list. A refusal of one of these actions is shown
- * between the lists and the foot, until the next one.
+ * the chosen one marked; a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation. The lists
+ * scroll alone; the foot of the window stays in place, with the field that creates a list. A refusal of one of these
+ * actions is shown between the lists and the foot, until the next one.
  */
 const props = defineProps<{
   /** lists shown, in the order of the API */

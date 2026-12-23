@@ -483,6 +483,12 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('FavouritesView'), '.item-card > .card-column')).toContain('pointer-events: auto;')
   })
 
+  it('hides the note of a duplicated favourite in a narrow page, where the hint of its ×2 gives it', () => {
+    expect(scoped('FavouriteEntries')).toMatch(
+      /@container favourites-view \(width <= 1300px\) \{\s*\.first-copy \{\s*display: none;/,
+    )
+  })
+
   it('gives the feet of the favourite lists and of the open list the same height', () => {
     expect(rule(scoped('FavouritesView'), '.layout')).toContain('--foot-height: 74px;')
     for (const window of ['FavouriteLists', 'FavouriteEntries']) {

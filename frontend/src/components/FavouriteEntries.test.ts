@@ -16,6 +16,7 @@ beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
   favourites.lists = VIEW.lists
   refusal.value = null
+  store.navigate = null
 })
 
 /** the window of the first list of the module, whose parent keeps the refusal */
@@ -75,6 +76,27 @@ describe('FavouriteEntries, items shown', () => {
     expect(ring.classes()).toContain('missing')
     expect(ring.get('.not-found').text()).toBe('Not found')
     expect(ring.findAll('.copy')).toHaveLength(0)
+  })
+
+  it('opens the owner of a copy on the item, from its link', async () => {
+    const w = view()
+    const links = entries(w)[1].findAll('.copy .owner-link')
+    expect(links.map((l) => l.get('.name').text())).toEqual(['Eikar', 'Lydia (Archive)'])
+    await links[1].trigger('click')
+    expect(store.navigate).toEqual({ kind: 'character', id: 'Archive/Lydia', itemId: 'Archive/Lydia#0badc0de' })
+    expect(entries(w)[2].find('.owner-link').exists()).toBe(false)
+  })
+
+  it('says which copy of a duplicated item goes to the buffer, on the row and in the hint of its ×2', () => {
+    const note = 'Duplicated identifier: the first copy goes to the buffer'
+    const [grip, shako, ring] = entries(view())
+    expect(shako.get('.first-copy').text()).toBe(note)
+    expect(shako.get('.times').attributes('title')).toBe(note)
+    expect([grip, ring].some((e) => e.find('.first-copy').exists())).toBe(false)
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(entries(view())[1].get('.first-copy').text()).toBe(
+      'Identifiant en double : le premier exemplaire va au tampon',
+    )
   })
 
   it('gives the last place where an item not found was seen', async () => {

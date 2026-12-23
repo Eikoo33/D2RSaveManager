@@ -362,6 +362,7 @@ const messages: Record<Key, string> = {
   'favourites.alreadyInBuffer': 'Déjà dans le tampon : {names}.',
   'favourites.notFoundNames': 'Introuvables : {names}.',
   'favourites.firstCopyOnly': 'Premier exemplaire seulement (identifiant en double) : {names}.',
+  'favourites.firstCopyGoes': 'Identifiant en double : le premier exemplaire va au tampon',
   'favourites.itemFilter': 'Listes de cet objet',
   'favourites.itemFilterClear': 'Montrer toutes les listes',
   'favourites.itemInNoList': 'Cet objet n’est dans aucune liste.',

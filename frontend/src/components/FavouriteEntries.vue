@@ -2,17 +2,20 @@
 import type { FavouriteItem, FavouriteList } from '../api'
 import { favouritesToBuffer, removeFromList } from '../favourites'
 import { t } from '../i18n'
-import { notFoundText, recordPlace } from '../ownerLabel'
+import { locationLabel, notFoundText, recordOwner } from '../ownerLabel'
 import { keepRefusal } from '../refusal'
 import { qualityClass } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
+import OwnerLink from './OwnerLink.vue'
 
 /**
  * Window of the chosen list of the Favourites sub-tab: its name, then its items (image and name of their snapshot,
  * copies found at the last scan, "not found" greyed, with the last place where it was seen), each with a ✕ that removes
- * it from the list. The items scroll alone; "Put in the buffer" stays in the foot. The row of an item found carries the
- * id of its first copy (`data-item-id`), and its hovering is signalled, to show the card of this copy.
+ * it from the list. The owner of a copy is a link that opens its sheet on the item. An item with several copies says
+ * that the first one goes to the buffer. The items scroll alone; "Put in the buffer" stays in the foot. The row of an
+ * item found carries the id of its first copy (`data-item-id`), and its hovering is signalled, to show the card of this
+ * copy.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
@@ -64,9 +67,20 @@ function toBuffer() {
           <span class="text">
             <span class="title">
               <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
-              <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
+              <template v-if="e.copies.length > 1">
+                <span class="times" :title="t('favourites.firstCopyGoes')">×{{ e.copies.length }}</span>
+                <span class="first-copy">{{ t('favourites.firstCopyGoes') }}</span>
+              </template>
             </span>
-            <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ recordPlace(c) }}</span>
+            <span v-for="c in e.copies" :key="c.id" class="copy">
+              <OwnerLink
+                :owner-type="c.ownerType"
+                :owner-id="c.ownerId"
+                :name="recordOwner(c)"
+                :item-id="c.id"
+                :detail="locationLabel(c.location, c.x)"
+              />
+            </span>
             <span v-if="e.copies.length === 0" class="not-found">{{ notFoundText(e) }}</span>
           </span>
           <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
@@ -155,6 +169,17 @@ ul {
 .times {
   margin-left: 6px;
   color: var(--duplicate);
+}
+/* the hint of ×N gives it too: it is hidden where the row has no room for it */
+.first-copy {
+  margin-left: 8px;
+  color: var(--duplicate);
+  font-size: 12.5px;
+}
+@container favourites-view (width <= 1300px) {
+  .first-copy {
+    display: none;
+  }
 }
 .copy,
 .not-found {

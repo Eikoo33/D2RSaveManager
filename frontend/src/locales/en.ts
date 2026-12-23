@@ -361,6 +361,7 @@ const messages = {
   'favourites.alreadyInBuffer': 'Already in the buffer: {names}.',
   'favourites.notFoundNames': 'Not found: {names}.',
   'favourites.firstCopyOnly': 'First copy only (duplicated identifier): {names}.',
+  'favourites.firstCopyGoes': 'Duplicated identifier: the first copy goes to the buffer',
   'favourites.itemFilter': 'Lists of this item',
   'favourites.itemFilterClear': 'Show every list',
   'favourites.itemInNoList': 'This item is in no list.',
