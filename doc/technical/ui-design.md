@@ -1296,11 +1296,11 @@ Its content:
 | more than 1900 px | the logo and the application name. Tabs of 15.5 px, 11 px on each side. Gap 18 |
 | 1900 px and less | the application name leaves the screen and the logo stays alone. A screen reader still reads the name |
 | 1439 px and less | tighter tabs: 13 px, 7 px on each side. Gap 10 |
-| 1260 px and less | tabs with 5 px on each side. Buttons 46 px wide, without gap, their word at 11 px |
+| 1270 px and less | side padding 8. Tabs with 5 px on each side, without gap. Buttons 44 px wide, without gap, their word at 11 px |
 
 - With its name, the header needs up to 1651 px to stay on one line. At the first zoom step, a window of 1900 px gives a page of 1652 px.
 - At their normal size, the tabs need up to 1435 px. So they keep it in a window of 1440 px.
-- In a window of 1100 px, the French header stays on one line without the two badges.
+- In a window of 1100 px, the French header stays on one line with the badge of the new finds. With the "game running" badge, it takes two lines.
 
 On a narrower window the header wraps (`flex-wrap`) instead of overflowing. The tabs themselves wrap if needed.
 
@@ -1878,7 +1878,7 @@ Top → bottom:
 4. two groups of links, "Help" then "Sources and licenses":
    - the title of a group is a `.section-title`;
    - one link per line, `--gold-pale` and underlined, with its hint at the right end (muted, 12.5 px). A `--border` line separates two links;
-   - a link that opens another site ends with a 12 px muted arrow (`aria-hidden`);
+   - a link that opens another site ends with a 12 px arrow in its colour (`aria-hidden`);
 5. a single "Close" text button, in the foot. It has the focus on opening: the window has no field, so Escape closes it at once.
 
 The whole window shows without a scroll at 1440 × 900 and at 1100 × 800. In a lower window, the content scrolls inside the frame.

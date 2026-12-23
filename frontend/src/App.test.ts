@@ -349,16 +349,20 @@ describe('header in a narrow window', () => {
     expect(upTo(1439)).toContain('--tab-inset: 7px;')
   })
 
-  it('up to 1260 px, brings the buttons and the tabs closer: the French header holds on one line at 1100 px', () => {
-    expect(upTo(1260)).toContain('--tab-inset: 5px;')
-    expect(upTo(1260)).toMatch(/\.icons \{\s*gap: 0;/)
-    expect(upTo(1260)).toContain('width: 46px;')
+  it('up to 1270 px, brings everything closer: the French header with new finds holds on one line at 1100 px', () => {
+    expect(upTo(1270)).toContain('padding-inline: 8px;')
+    expect(upTo(1270)).toMatch(/\.tabs \{\s*--tab-inset: 5px;\s*gap: 0;/)
+    expect(upTo(1270)).toMatch(/\.icons \{\s*gap: 0;/)
+    expect(upTo(1270)).toContain('width: 44px;')
     const thresholds = [...source.matchAll(/@media \(max-width: (\d+)px\)/g)].map(([, width]) => width)
-    expect(thresholds).toEqual(['1900', '1439', '1260'])
+    expect(thresholds).toEqual(['1900', '1439', '1270'])
   })
 
   it('gives the same width to the four buttons, whatever their word', () => {
-    expect(/\n\.icons \.ghost \{([^}]*)\}/.exec(source)![1]).toContain('width: 52px;')
+    const box = /\n\.icons \.ghost \{([^}]*)\}/.exec(source)![1]
+    expect(box).toContain('width: 52px;')
+    // the whole width for the word: "Réglages" takes 45 px
+    expect(box).toContain('padding: 2px 0;')
   })
 })
 

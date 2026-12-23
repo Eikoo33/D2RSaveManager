@@ -341,7 +341,7 @@ onUnmounted(() => clearTimeout(poll))
   display: grid;
   justify-items: center;
   width: 52px;
-  padding: 2px;
+  padding: 2px 0;
 }
 .sign {
   font-size: 17px;
@@ -449,16 +449,20 @@ onUnmounted(() => clearTimeout(poll))
     font-size: 13px;
   }
 }
-/* narrower: the French header, without new finds nor game running, still holds on one line at 1100 px */
-@media (max-width: 1260px) {
+/* narrower: the French header with new finds still holds on one line at 1100 px; only the game running wraps it */
+@media (max-width: 1270px) {
+  .top {
+    padding-inline: 8px;
+  }
   .tabs {
     --tab-inset: 5px;
+    gap: 0;
   }
   .icons {
     gap: 0;
   }
   .icons .ghost {
-    width: 46px;
+    width: 44px;
   }
   .word {
     font-size: 11px;

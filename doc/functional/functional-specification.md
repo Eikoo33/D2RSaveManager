@@ -1220,7 +1220,7 @@ The interface is a web application, served on the user's machine by the backend,
   | more than 1900 px | the logo, then the name "D2R Save Manager" |
   | 1900 px or less | the logo alone. A screen reader still reads the name |
   | 1439 px or less | the tabs are also closer together, and their text is smaller |
-  | 1260 px or less | the tabs and the four buttons are closer still |
+  | 1270 px or less | the tabs and the four buttons are closer still |
 
 - <a id="ef-etat-02"></a>**EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface. The French tooltip says so ("Guide utilisateur (PDF, en anglais)").
 
