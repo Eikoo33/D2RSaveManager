@@ -47,7 +47,7 @@ The application differs from the mockup on these points:
 | Name of an item not found | It keeps its colour: only the image is dimmed |
 | Row of an item not found | It has the plain border of the other rows, not a dashed one |
 | Corners of an item row | They have a radius of 12 px, not 9 px |
-| Row of an item, in the open list | It is 72 px high at least. Its background is lighter, the one of the tiles of the buffer |
+| Row of an item, in the open list | It is 72 px high at least. Its background is lighter. The tiles of the buffer have the same one |
 | Image of an item, in the open list | Its frame is taller than 40 px for an item of three rows or more, up to 60 px. The frame has straight corners |
 | Row of a result, in "Add items" | It has the same background as a row of the open list |
 | Image of a result, in "Add items" | Its frame is 26 px wide, not 30 px. It is taller for an item of three rows or more |
