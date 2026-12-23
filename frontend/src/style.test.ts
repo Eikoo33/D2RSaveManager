@@ -396,7 +396,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 
   it.each([
-    ['BufferPanel', '.head'],
     ['FavouritesPanel', '.head'],
     ['FavouritesView', '.entries-head'],
   ])('centres the title of %s in a strip that also holds a button', (component, row) => {
@@ -435,6 +434,16 @@ describe('frame of the windows of the page and of the dialogs', () => {
   it('keeps the title of the Horadric Cube, whose grid is only three cells wide, on one line', () => {
     expect(template('CharacterLayout')).toContain('<div class="panel-title" :class="{ narrow: p.cols < 4 }">')
     expect(rule(scoped('CharacterLayout'), '.panel-title.narrow')).toContain('white-space: nowrap;')
+  })
+
+  it('scrolls the items of the buffer in the height left, its invitation right under them', () => {
+    const body = rule(scoped('BufferPanel'), '.window-body')
+    expect(body).toContain('flex: 0 1 auto;')
+    expect(body).not.toContain('height')
+    expect(rule(css, '.window-body')).toContain('overflow: auto;')
+    expect(rule(scoped('BufferPanel'), '.note')).toContain('flex: none;')
+    expect(rule(scoped('BufferPanel'), '.drop-hint')).toContain('flex: none;')
+    expect(rule(scoped('BufferPanel'), '.drop-hint')).toContain('border-radius: var(--radius-float);')
   })
 
   it('outlines the whole buffer in white under a dragged item, its gold frame hidden', () => {

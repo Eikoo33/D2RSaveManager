@@ -10,10 +10,12 @@ import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } f
 import ItemTile from './ItemTile.vue'
 
 /**
- * Buffer panel of the Transfer tab: the items set aside (they stay in their save), as tiles (image, name, owner, and
- * place under it); the hovering of a tile is signalled, to show its card. An item dragged onto the panel enters it; an
- * item of the buffer is dragged onto a cell or a slot to be moved there. The messages of the references removed or not
- * verified stay until they are closed. The buffer is read again at each change of the saves.
+ * Buffer panel of the Transfer tab: the items set aside, as tiles (image, name, owner, and place under it). A note says
+ * that they stay in their save. The hovering of a tile is signalled, to show its card. An item dragged onto the panel
+ * enters it; an item of the buffer is dragged onto a cell or a slot to be moved there. The messages and the tiles scroll
+ * in the height left; the invitation to drop an item and the button that empties the buffer stay in view under them. The
+ * messages of the references removed or not verified stay until they are closed. The buffer is read again at each change
+ * of the saves.
  */
 const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
 const emit = defineEmits<{
@@ -60,7 +62,7 @@ async function clear() {
  * the passage from one tile to the other), except an entry of the buffer, which is already there. A compact item (rune,
  * gem, potion…) never goes into the buffer: neither the drop nor the outline is offered to it.
  */
-const zone = Symbol('tampon')
+const zone = Symbol('buffer')
 /** an entry of the buffer is being dragged */
 const ownDrag = ref(false)
 /** the dragged item is a compact item */
@@ -97,66 +99,64 @@ function dragEnd() {
     @dragover="over"
     @drop.prevent="dropHere"
   >
-    <div class="head title-strip">
-      <div class="panel-title">{{ t('buffer.title', { n: moveBuffer.entries.length }) }}</div>
-      <button
-        v-if="moveBuffer.entries.length > 0 || moveBuffer.unverified.length > 0"
-        type="button"
-        class="small clear"
-        :title="t('buffer.clearHint')"
-        @click="clear"
-      >
-        {{ t('buffer.clear') }}
-      </button>
-    </div>
+    <h2 class="window-title">{{ t('buffer.title', { n: moveBuffer.entries.length }) }}</h2>
+    <p class="note">{{ t('buffer.note') }}</p>
     <p v-if="moveBuffer.loadError" class="load-error error-text">{{ moveBuffer.loadError }}</p>
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-    <ul v-if="moveBuffer.notices.length > 0" class="notices">
-      <li v-for="n in moveBuffer.notices" :key="n.key" class="notice" :class="n.kind">
-        <span class="text">{{
-          n.kind === 'removed'
-            ? t('buffer.removed', { name: n.name, message: n.message! })
-            : t('buffer.unverified', { name: n.name, file: n.file! })
-        }}</span>
-        <button
-          v-if="n.kind === 'unverified'"
-          type="button"
-          class="small remove-reference"
-          :title="t('buffer.removeUnverifiedHint')"
-          @click="remove(n.reference!, n.name)"
+    <div class="window-body">
+      <ul v-if="moveBuffer.notices.length > 0" class="notices">
+        <li v-for="n in moveBuffer.notices" :key="n.key" class="notice" :class="n.kind">
+          <span class="text">{{
+            n.kind === 'removed'
+              ? t('buffer.removed', { name: n.name, message: n.message! })
+              : t('buffer.unverified', { name: n.name, file: n.file! })
+          }}</span>
+          <button
+            v-if="n.kind === 'unverified'"
+            type="button"
+            class="small remove-reference"
+            :title="t('buffer.removeUnverifiedHint')"
+            @click="remove(n.reference!, n.name)"
+          >
+            {{ t('buffer.remove') }}
+          </button>
+          <button type="button" class="ghost close" :title="t('close')" @click="closeNotice(n.key)">✕</button>
+        </li>
+      </ul>
+      <ul v-if="moveBuffer.entries.length > 0" class="entries tile-grid">
+        <li
+          v-for="e in moveBuffer.entries"
+          :key="e.reference"
+          class="entry"
+          draggable="true"
+          @mouseenter="emit('hover', e)"
+          @dragstart="dragStart($event, e)"
+          @dragend="dragEnd"
         >
-          {{ t('buffer.remove') }}
-        </button>
-        <button type="button" class="ghost close" :title="t('close')" @click="closeNotice(n.key)">✕</button>
-      </li>
-    </ul>
-    <ul v-if="moveBuffer.entries.length > 0" class="entries tile-grid">
-      <li
-        v-for="e in moveBuffer.entries"
-        :key="e.reference"
-        class="entry"
-        draggable="true"
-        @mouseenter="emit('hover', e)"
-        @dragstart="dragStart($event, e)"
-        @dragend="dragEnd"
-      >
-        <ItemTile :item="e.item" :owner="entryOwner(e)" :place="e.locationLabel" :duplicate-id="e.duplicateId" />
-        <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
-          ✕
-        </button>
-      </li>
-    </ul>
-    <p v-else class="empty muted">{{ t('buffer.empty') }}</p>
+          <ItemTile :item="e.item" :owner="entryOwner(e)" :place="e.locationLabel" :duplicate-id="e.duplicateId" />
+          <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
+            ✕
+          </button>
+        </li>
+      </ul>
+    </div>
+    <p class="drop-hint">{{ t('buffer.empty') }}</p>
+    <button
+      v-if="moveBuffer.entries.length > 0 || moveBuffer.unverified.length > 0"
+      type="button"
+      class="clear small"
+      :title="t('buffer.clearHint')"
+      @click="clear"
+    >
+      {{ t('buffer.clear') }}
+    </button>
   </section>
 </template>
 
 <style scoped>
-/* each block on its line; the list and the invitation of the empty buffer have the same height (three rows of tiles),
-   so that the panel keeps its size with or without items (size of the tiles: .tile-grid of style.css) */
 .buffer-panel {
-  --entries-height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
   --window-pad: 12px;
-  gap: 10px;
+  gap: 8px;
 }
 /* item dragged over it: white frame of 2 px, like the footprint, in the place of the gold frame, without changing the
    size of the panel */
@@ -167,33 +167,41 @@ function dragEnd() {
 .buffer-panel.drop-target::before {
   content: none;
 }
-/* empty buffer: the invitation, centred in the place of the list */
-.buffer-panel > .empty {
-  height: var(--entries-height);
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-/* title centred in the strip, "Empty" at its right edge; same height with or without the button */
-.head {
+/* the title and the note are as high as the choice and the title of an owner, next to them: their gold lines run
+   level */
+.window-title {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  place-items: center;
+  min-height: 46px;
+}
+/* a band of the full width, like the title: the negative margins take back the padding of the window. 6 px under the
+   title */
+.note {
+  flex: none;
+  display: grid;
   align-items: center;
-  gap: 12px;
-  min-height: 42px;
-}
-/* panel title (.panel-title of style.css) in the title strip, without a margin under it */
-.panel-title {
-  grid-column: 2;
-  margin: 0;
-}
-.clear {
-  justify-self: end;
+  min-height: 48px;
+  margin: -2px calc(4px - var(--window-pad)) 0;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  background: var(--bg);
+  border-top: 1px solid var(--gold-deep);
+  border-bottom: 1px solid var(--gold);
 }
 p {
   margin: 0;
+}
+/* as high as its content, so that the invitation comes right under the tiles; in a window that is too low, it shrinks
+   and scrolls */
+.window-body {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.window-body > * {
+  flex: none;
 }
 .notices {
   list-style: none;
@@ -203,21 +211,38 @@ p {
   flex-direction: column;
   gap: 4px;
 }
+/* in a narrow window, the buttons of a message go under its text */
 .notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 4px 10px;
 }
 .notice .text {
-  flex: 1;
+  flex: 1 1 140px;
   color: var(--warn);
 }
-/* three rows of tiles high; beyond, the list scrolls */
+/* a tile is never wider than the window */
 .entries {
-  height: var(--entries-height);
-  overflow-y: auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-width)), 1fr));
 }
 .entry {
   cursor: grab;
+}
+.drop-hint {
+  flex: none;
+  padding: 7px 8px;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-float);
+}
+.drop-target .drop-hint {
+  color: var(--text);
+}
+.clear {
+  flex: none;
 }
 </style>
