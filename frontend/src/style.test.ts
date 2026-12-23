@@ -412,8 +412,13 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 
   it('gives each owner list the width of its prompt, on several lines in a narrow window', () => {
-    expect(rule(scoped('OwnerPanel'), '.owners')).toContain('flex-wrap: wrap;')
-    expect(rule(scoped('OwnerPanel'), '.owner')).toContain('flex: 1 1 165px;')
+    expect(rule(scoped('OwnerPicker'), '.owners')).toContain('flex-wrap: wrap;')
+    expect(rule(scoped('OwnerPicker'), '.owner')).toContain('flex: 1 1 165px;')
+  })
+
+  it('shows the control of the owner of a side in gold', () => {
+    expect(rule(scoped('OwnerPicker'), '.owner:not(.unset)')).toContain('border-color: var(--gold);')
+    expect(rule(scoped('OwnerPicker'), '.stash-owner.on')).toContain('border-color: var(--gold-dim);')
   })
 
   it('puts the button of a new favourite list under its name when the row is too narrow for both', () => {

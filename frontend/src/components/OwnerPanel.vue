@@ -10,18 +10,20 @@ import {
   type StashInfo,
 } from '../api'
 import { t } from '../i18n'
-import { ownerLabel } from '../ownerLabel'
 import { prunePicks, togglePick } from '../selection'
-import { isMule, store } from '../store'
+import { store } from '../store'
 import CarryConflicts from './CarryConflicts.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import ItemGrid from './ItemGrid.vue'
+import OwnerPicker from './OwnerPicker.vue'
+import OwnerTitle from './OwnerTitle.vue'
 import { unservedCells } from '../hiddenItems'
 
 /**
- * Panel of an owner of the Transfer tab: a character or a shared stash is chosen, and its grids are shown (equipment,
- * mercenary, inventory, personal stash and cube; or the normal tabs of the stash). An item can be dragged to be dropped
- * elsewhere; a click picks it for "Move to…". The owner is read again each time the saves change.
+ * Panel of an owner of the Transfer tab: a character or a shared stash is chosen (`OwnerPicker`), named in a title strip
+ * (`OwnerTitle`), and its grids are shown (equipment, mercenary, inventory, personal stash and cube; or the normal tabs
+ * of the stash). An item can be dragged to be dropped elsewhere; a click picks it for "Move to…". The owner is read again
+ * each time the saves change.
  */
 const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
 const emit = defineEmits<{
@@ -57,19 +59,8 @@ interface Reading {
 
 const character = computed(() => props.characters.find((c) => c.id === owner.value))
 const stash = computed(() => props.stashes.find((s) => s.id === owner.value))
-
-/**
-  * lists of owners, side by side: active characters, mules, shared stashes, each with its prompt. An empty list is not
-  * shown; only the one of the chosen owner shows it, the others stay on their prompt
- */
-const lists = computed(() =>
-  [
-    { key: 'active', prompt: t('itemMove.chooseActive'), owners: props.characters.filter((c) => !isMule(c.name)) },
-    { key: 'mules', prompt: t('itemMove.chooseMule'), owners: props.characters.filter((c) => isMule(c.name)) },
-  ]
-    .filter((l) => l.owners.length > 0)
-    .map((l) => ({ ...l, value: l.owners.some((o) => o.id === owner.value) ? owner.value : '' })),
-)
+/** the owner named by the title */
+const shown = computed(() => character.value ?? stash.value)
 
 /** normal tabs of the stash, empty ones included, with their hidden items and the hidden cells without a served item */
 const tabs = computed(() =>
@@ -141,32 +132,9 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
 
 <template>
   <div class="owner-panel window">
+    <OwnerPicker v-model="owner" :characters="characters" :stashes="stashes" />
+    <OwnerTitle v-if="shown" :owner="shown" />
     <div class="window-body">
-      <div class="owners">
-        <select
-          v-for="l in lists"
-          :key="l.key"
-          class="owner"
-          :class="{ unset: l.value === '' }"
-          :value="l.value"
-          @change="owner = ($event.target as HTMLSelectElement).value"
-        >
-          <option value="">{{ l.prompt }}</option>
-          <option v-for="o in l.owners" :key="o.id" :value="o.id">{{ ownerLabel(o) }}</option>
-        </select>
-        <!-- shared stashes of the mode shown: a button with their name -->
-        <button
-          v-for="s in stashes"
-          :key="s.id"
-          type="button"
-          class="stash-owner"
-          :class="{ on: owner === s.id }"
-          :aria-pressed="owner === s.id"
-          @click="owner = s.id"
-        >
-          {{ s.name }}
-        </button>
-      </div>
       <!-- duplicated items of a character: never with the message of a failure (successful reading only) -->
       <CarryConflicts :conflicts="carryConflicts" :items="items" />
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
@@ -212,33 +180,6 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
   gap: 10px;
   padding: 10px;
   /* the content stays in its window: the grids wrap, and scroll only when the window is narrower than a grid */
-}
-/* the lists share the width of the row, each one wide enough for its prompt; a narrow window takes several rows */
-.owners {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.owner {
-  flex: 1 1 165px;
-  min-width: 0;
-}
-/* a list on its prompt is grey; its options stay in the colour of the text */
-.owner.unset {
-  color: var(--muted);
-}
-.owner option {
-  color: var(--text);
-}
-/* button of a shared stash: at its own width, after the lists; chosen, in gold like an open tab */
-.stash-owner {
-  flex: none;
-  white-space: nowrap;
-  color: var(--muted);
-}
-.stash-owner.on {
-  color: var(--gold);
-  border-color: var(--gold-dim);
 }
 .load-error {
   margin: 0;

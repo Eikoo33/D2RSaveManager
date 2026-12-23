@@ -41,8 +41,28 @@ const rec = (ownerId: string, n: number, location: string, x = 0, y = 0, code = 
   }) as ItemRecord
 
 const CHARACTERS = [
-  { id: '/Azula', name: 'Azula', folder: '', archived: false, hasMercenary: true, hasCube: true },
-  { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, hasMercenary: false, hasCube: false },
+  {
+    id: '/Azula',
+    name: 'Azula',
+    folder: '',
+    archived: false,
+    classId: 1,
+    className: 'Sorceress',
+    level: 80,
+    hasMercenary: true,
+    hasCube: true,
+  },
+  {
+    id: 'Mules/Bob',
+    name: 'Bob',
+    folder: 'Mules',
+    archived: true,
+    classId: 4,
+    className: 'Barbarian',
+    level: 1,
+    hasMercenary: false,
+    hasCube: false,
+  },
 ] as CharacterInfo[]
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 3 }] as StashInfo[]
 
@@ -128,39 +148,6 @@ const titles = (w: VueWrapper) => w.findAll('.panel-title').map((p) => p.text())
 const dispatch = (el: Element, type: string) => el.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))
 
 describe('panel of an owner: choice', () => {
-  /** each list: its value, then its options (value, text) */
-  const shown = (w: VueWrapper) =>
-    lists(w).map((l) => [l.element.value, ...[...l.element.options].map((o) => [o.value, o.textContent!.trim()])])
-
-  it('offers side by side the active characters and the mules, each with its prompt, then the shared stash', () => {
-    store.status = { language: 'en', muleRegex: '^Azu' } as Status
-    const w = open()
-    expect(shown(w)).toEqual([
-      ['', ['', 'Active character…'], ['Mules/Bob', 'Bob (Mules)']],
-      ['', ['', 'Mule…'], ['/Azula', 'Azula']],
-    ])
-    expect(lists(w).map((l) => l.classes('unset'))).toEqual([true, true])
-    // the shared stash of the mode shown: a framed button with its name, after the lists
-    const [button] = stashButtons(w)
-    expect(stashButtons(w)).toHaveLength(1)
-    expect(button.text()).toBe('Shared stash')
-    expect(button.attributes('type')).toBe('button')
-    expect(button.classes()).not.toContain('ghost')
-    expect(button.attributes('aria-pressed')).toBe('false')
-    expect(button.element.previousElementSibling).toBe(lists(w)[1].element)
-    expect(w.find('.grid-block').exists()).toBe(false)
-    expect(characterSheet).not.toHaveBeenCalled()
-  })
-
-  it('a button per shared stash returned, none when there is none', () => {
-    const other = { ...STASHES[0], id: '/Other.d2i', name: 'Shared stash HC' }
-    let w = mount(OwnerPanel, { props: { characters: CHARACTERS, stashes: [...STASHES, other] } })
-    expect(stashButtons(w).map((b) => b.text())).toEqual(['Shared stash', 'Shared stash HC'])
-    w = mount(OwnerPanel, { props: { characters: CHARACTERS, stashes: [] } })
-    expect(stashButtons(w)).toHaveLength(0)
-    expect(lists(w)).toHaveLength(1)
-  })
-
   it('keeps the choice in a single list: the others go back to their prompt', async () => {
     store.status = { language: 'en', muleRegex: '^Azu' } as Status
     const w = open()
@@ -178,18 +165,6 @@ describe('panel of an owner: choice', () => {
     expect(stashItems).toHaveBeenCalledWith('/Shared.d2i')
     await choose(w, '/Azula')
     expect(stashButtons(w)[0].attributes('aria-pressed')).toBe('false')
-  })
-
-  it('keeps the order of the characters in their list, and does not show an empty list', () => {
-    const w = open()
-    expect(shown(w).map((l) => l.slice(1).map((o) => o[1]))).toEqual([['Active character…', 'Azula', 'Bob (Mules)']])
-    store.status = { language: 'en', muleRegex: '.' } as Status
-    expect(shown(open()).map((l) => l[1][1])).toEqual(['Mule…'])
-  })
-
-  it('names the prompts of the lists in French', () => {
-    store.status = { language: 'fr', muleRegex: '^Azu' } as Status
-    expect(shown(open()).map((l) => l[1][1])).toEqual(['Personnage actif…', 'Mule…'])
   })
 
   it('shows the equipment, the mercenary, the inventory, the cube and the personal stash of a character', async () => {
@@ -582,5 +557,24 @@ describe('panel of an owner: selection and drag and drop', () => {
       await w.findAll('section.grid-block')[1].findAll('.drop-cell')[55].trigger('dragenter')
       expect(isBad(w.get('.footprint'))).toBe(false)
     })
+  })
+})
+
+describe('panel of an owner: title', () => {
+  /** strips of the window, in their order: the choice, then the title */
+  const strips = (w: VueWrapper) => [...w.get('.owner-panel').element.children].map((e) => e.classList[0])
+
+  it('names the owner shown in a title strip between its choice and its grids, none without an owner', async () => {
+    const w = open()
+    expect(strips(w)).toEqual(['owners', 'window-body'])
+    await choose(w, 'Mules/Bob')
+    expect(strips(w)).toEqual(['owners', 'owner-title', 'window-body'])
+    expect(w.get('.window-title .name').text()).toBe('Bob (Mules)')
+    await choose(w, '/Shared.d2i')
+    expect(w.get('.window-title').text()).toBe('Shared stash')
+    await choose(w, '/Azula')
+    expect(w.get('.window-title .name').text()).toBe('Azula')
+    await choose(w, '')
+    expect(strips(w)).toEqual(['owners', 'window-body'])
   })
 })
