@@ -14,12 +14,23 @@ use crate::view::View;
 pub enum Event {
     /// The player pressed the shortcut.
     ShortcutPressed,
-    /// The page of a window sent a message.
-    Page(PageMessage),
+    /// The page of this window sent a message. The window says what its page may ask for.
+    Page(Window, PageMessage),
     /// The player chose an entry in the menu of the notification-area icon.
     Tray(TrayOrder),
     /// The backend no longer answers.
     BackendLost,
+}
+
+/// A window of the overlay.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Window {
+    /// The folded overlay.
+    Band,
+    /// The search or the settings.
+    Panel,
+    /// The card of an item.
+    Card,
 }
 
 /// An order of the menu of the notification-area icon.
@@ -96,24 +107,33 @@ impl Overlay {
                 commands.extend(self.open());
                 commands
             }
-            (State::Folded, Event::ShortcutPressed | Event::Page(PageMessage::Toggle)) => {
-                self.open()
-            }
-            // sent before the fold, and received after it
-            (State::Folded, Event::Page(_)) => vec![],
+            (
+                State::Folded,
+                Event::ShortcutPressed | Event::Page(Window::Band, PageMessage::Toggle),
+            ) => self.open(),
             (
                 State::Open,
-                Event::ShortcutPressed | Event::Page(PageMessage::Toggle | PageMessage::Fold),
+                Event::ShortcutPressed
+                | Event::Page(Window::Band, PageMessage::Toggle)
+                | Event::Page(Window::Panel | Window::Card, PageMessage::Fold),
             ) => self.fold(),
-            (State::Open, Event::Page(PageMessage::OpenCard(id))) => {
+            (State::Open, Event::Page(Window::Panel | Window::Card, PageMessage::CloseCard)) => {
+                self.close_card()
+            }
+            (State::Open, Event::Page(Window::Panel, PageMessage::OpenCard(id))) => {
                 self.card_shown = true;
                 vec![Command::ShowCard(
                     View::Card(id).address(&self.interface_url),
                 )]
             }
-            (State::Open, Event::Page(PageMessage::CloseCard)) => self.close_card(),
-            (State::Open, Event::Page(PageMessage::OpenSettings)) => self.navigate(View::Settings),
-            (State::Open, Event::Page(PageMessage::OpenSearch)) => self.navigate(View::Search),
+            (State::Open, Event::Page(Window::Panel, PageMessage::OpenSettings)) => {
+                self.navigate(View::Settings)
+            }
+            (State::Open, Event::Page(Window::Panel, PageMessage::OpenSearch)) => {
+                self.navigate(View::Search)
+            }
+            // sent for another window, or sent before the fold and received after it
+            (_, Event::Page(..)) => vec![],
         }
     }
 
@@ -153,7 +173,7 @@ impl Overlay {
 
 #[cfg(test)]
 mod tests {
-    use super::{Command, Event, Overlay, TrayOrder};
+    use super::{Command, Event, Overlay, TrayOrder, Window};
     use crate::page_message::PageMessage;
 
     const SEARCH: &str = "http://127.0.0.1:8080/overlay.html#/panel";
@@ -162,16 +182,22 @@ mod tests {
     const CARD_2: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%232";
 
     const SHORTCUT: Event = Event::ShortcutPressed;
-    const TOGGLE: Event = Event::Page(PageMessage::Toggle);
-    const FOLD: Event = Event::Page(PageMessage::Fold);
-    const CLOSE_CARD: Event = Event::Page(PageMessage::CloseCard);
-    const OPEN_SETTINGS: Event = Event::Page(PageMessage::OpenSettings);
-    const OPEN_SEARCH: Event = Event::Page(PageMessage::OpenSearch);
+    const TOGGLE: Event = page(Window::Band, PageMessage::Toggle);
+    const FOLD: Event = page(Window::Panel, PageMessage::Fold);
+    const FOLD_FROM_CARD: Event = page(Window::Card, PageMessage::Fold);
+    const CLOSE_CARD: Event = page(Window::Card, PageMessage::CloseCard);
+    const CLOSE_CARD_FROM_PANEL: Event = page(Window::Panel, PageMessage::CloseCard);
+    const OPEN_SETTINGS: Event = page(Window::Panel, PageMessage::OpenSettings);
+    const OPEN_SEARCH: Event = page(Window::Panel, PageMessage::OpenSearch);
     const TRAY_SETTINGS: Event = Event::Tray(TrayOrder::OpenSettings);
     const TRAY_STOP: Event = Event::Tray(TrayOrder::Stop);
 
+    const fn page(from: Window, message: PageMessage) -> Event {
+        Event::Page(from, message)
+    }
+
     fn open_card(id: &str) -> Event {
-        Event::Page(PageMessage::OpenCard(id.to_owned()))
+        page(Window::Panel, PageMessage::OpenCard(id.to_owned()))
     }
 
     fn navigate(address: &str) -> Command {
@@ -207,6 +233,74 @@ mod tests {
     fn the_shortcut_the_band_or_a_fold_hides_the_open_panel() {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
             assert_eq!(last_commands(&[SHORTCUT, gesture]), [Command::HidePanel]);
+        }
+    }
+
+    /// Each message is received by an overlay where it has an effect: the panel is open on the
+    /// settings, with a card.
+    #[test]
+    fn a_page_only_acts_for_its_own_window() {
+        use Window::{Band, Card, Panel};
+        let fold = [Command::CloseCard, Command::HidePanel];
+        for (message, senders, commands) in [
+            (PageMessage::Toggle, &[Band][..], &fold[..]),
+            (PageMessage::Fold, &[Panel, Card], &fold),
+            (
+                PageMessage::OpenCard("/Eikar#2".to_owned()),
+                &[Panel],
+                &[show_card(CARD_2)],
+            ),
+            (
+                PageMessage::CloseCard,
+                &[Panel, Card],
+                &[Command::CloseCard],
+            ),
+            (PageMessage::OpenSearch, &[Panel], &[navigate(SEARCH)]),
+        ] {
+            for from in [Band, Panel, Card] {
+                let expected = if senders.contains(&from) {
+                    commands
+                } else {
+                    &[]
+                };
+                let event = page(from, message.clone());
+                assert_eq!(
+                    last_commands(&[TRAY_SETTINGS, open_card("/Eikar#1"), event.clone()]),
+                    expected,
+                    "{event:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn only_the_panel_goes_to_its_settings() {
+        for (from, commands) in [
+            (Window::Band, &[][..]),
+            (Window::Panel, &[navigate(SETTINGS)]),
+            (Window::Card, &[]),
+        ] {
+            let event = page(from, PageMessage::OpenSettings);
+            assert_eq!(
+                last_commands(&[SHORTCUT, open_card("/Eikar#1"), event]),
+                commands,
+                "{from:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_the_band_opens_the_folded_overlay() {
+        for (from, commands) in [
+            (Window::Band, &[Command::ShowPanel][..]),
+            (Window::Panel, &[]),
+            (Window::Card, &[]),
+        ] {
+            assert_eq!(
+                last_commands(&[page(from, PageMessage::Toggle)]),
+                commands,
+                "{from:?}"
+            );
         }
     }
 
@@ -352,15 +446,19 @@ mod tests {
         }
     }
 
-    /// Every event, with two cards.
-    fn every_event() -> [Event; 11] {
+    /// Every event, with two cards. The messages come from each window that may send them, and
+    /// one comes from a window that may not.
+    fn every_event() -> [Event; 14] {
         [
             SHORTCUT,
             TOGGLE,
+            page(Window::Panel, PageMessage::Toggle),
             FOLD,
+            FOLD_FROM_CARD,
             open_card("/Eikar#1"),
             open_card("/Eikar#2"),
             CLOSE_CARD,
+            CLOSE_CARD_FROM_PANEL,
             OPEN_SETTINGS,
             OPEN_SEARCH,
             TRAY_SETTINGS,
@@ -385,17 +483,11 @@ mod tests {
         })
     }
 
-    /// A window of the overlay that can be given the keyboard.
-    #[derive(Clone, Copy, Debug, PartialEq)]
-    enum Surface {
-        Panel,
-    }
-
     /// The window that `command` gives the keyboard to. Every command is listed, so that a new
     /// one has to say it.
-    fn keyboard_given_to(command: &Command) -> Option<Surface> {
+    fn keyboard_given_to(command: &Command) -> Option<Window> {
         match command {
-            Command::ShowPanel => Some(Surface::Panel),
+            Command::ShowPanel => Some(Window::Panel),
             Command::HidePanel
             | Command::NavigatePanel(_)
             | Command::ShowCard(_)
@@ -411,7 +503,7 @@ mod tests {
         panel_address: String,
         card: Option<String>,
         /// The window that has the keyboard, the game when there is none.
-        keyboard: Option<Surface>,
+        keyboard: Option<Window>,
         stopped: bool,
     }
 
@@ -471,7 +563,7 @@ mod tests {
     #[test]
     fn the_panel_has_the_keyboard_when_it_opens_and_the_game_when_it_is_folded() {
         at_each_event(|event, before, _, after| {
-            let keyboard = after.panel_shown.then_some(Surface::Panel);
+            let keyboard = after.panel_shown.then_some(Window::Panel);
             assert_eq!(after.keyboard, keyboard, "{event:?} from {before:?}");
         });
     }
@@ -480,7 +572,7 @@ mod tests {
     fn folding_always_gives_the_keyboard_back_to_the_game() {
         at_each_event(|event, before, _, after| {
             let open = before.panel_shown && !before.stopped;
-            if open && [SHORTCUT, TOGGLE, FOLD].contains(event) {
+            if open && [SHORTCUT, TOGGLE, FOLD, FOLD_FROM_CARD].contains(event) {
                 let windows = (after.panel_shown, after.keyboard);
                 assert_eq!(windows, (false, None), "{event:?} from {before:?}");
             }

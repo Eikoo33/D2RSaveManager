@@ -10,7 +10,7 @@ mod page_message;
 mod placement;
 mod view;
 
-pub use overlay::{Command, Event, Overlay, TrayOrder};
+pub use overlay::{Command, Event, Overlay, TrayOrder, Window};
 pub use page_message::{PageMessage, RefusedMessage};
 pub use placement::{Place, Places, Screen};
 pub use view::View;
