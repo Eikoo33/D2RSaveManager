@@ -1993,7 +1993,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 
 ### Window of the settings
 
-The window is a `PopWindow` with `tall`, 1000 px wide on every tab (see [Window over the page](#window-over-the-page-popwindow)).
+The window is a `PopWindow` with `tall` and `closable`, 1000 px wide on every tab (see [Window over the page](#window-over-the-page-popwindow)).
 
 - It is a `role="dialog"`, named by its title "Settings" (`settings.title`).
 - It takes the focus when it opens. So Escape works at once, and Tab stays inside it.
@@ -2078,6 +2078,7 @@ For the miscellaneous items, the backend filters the item lists through the scan
 **Closing.** `requestClose()` closes the window. These actions call it:
 
 - Cancel and Close;
+- the ✕ of the title;
 - Escape;
 - a press on the veil;
 - the links of the note.
@@ -2112,7 +2113,7 @@ flowchart TD
 
   Cancelled, nothing is saved and the window stays open. Turning them on, or leaving them as they are, saves without a confirmation.
 - After a save, `changed()` moves the revision: the Collection tab consults again. The backend scans at once when `datedCollections` changes.
-- Cancel, Escape and a press on the veil close without saving. With changes, a question comes first (see [Changes not saved](#changes-not-saved)).
+- Cancel, the ✕ of the title, Escape and a press on the veil close without saving. With changes, a question comes first (see [Changes not saved](#changes-not-saved)).
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
 - The foot of the window is the same on the three tabs. Its buttons depend on the changes:
 
@@ -2684,15 +2685,17 @@ It renders, from the outside in:
 1. `div.backdrop`: the veil, which covers the page;
 2. the window `.dialog`: a `div`, or a `form` with `tag="form"`. It has `tabindex="-1"`, its `role` and `aria-modal="true"`;
 3. `h3.dialog-title`: the title strip, only with a `title`;
-4. the slot `head`;
-5. `div.dialog-body`: the content, which scrolls inside the window;
-6. `div.dialog-foot`: the slot `message`, then `div.actions` with the slot `foot`. The foot stays visible. A window with a `height` has no foot.
+4. `button.ghost.close`: the ✕ over the right end of the strip, only with `closable`. Its name is "Close" (`close`), as `aria-label` and `title`;
+5. the slot `head`;
+6. `div.dialog-body`: the content, which scrolls inside the window;
+7. `div.dialog-foot`: the slot `message`, then `div.actions` with the slot `foot`. The foot stays visible. A window with a `height` has no foot.
 
 | Prop | Type | What it does |
 |---|---|---|
 | `width` | number, required | the width of the window in px. The window is narrower in a page that is too narrow |
 | `height` | number, optional | the height of the window in px, for a content that is a whole sheet. The window is lower when the page is not high enough. Without it, the window has the height of its content |
 | `title` | text, optional | the title of the strip. It names the window (`aria-labelledby`). Without it, there is no strip and the caller gives an `aria-label` |
+| `closable` | boolean | shows the ✕ of the title strip. The window then has a `title` |
 | `tag` | `'div'` (default) or `'form'` | with `form`, the window is a form, submitted by a button of its foot |
 | `role` | `'dialog'` (default) or `'alertdialog'` | the role of the window |
 | `nested` | boolean | the window is inside another window: Escape closes this one only (the event is stopped) |
@@ -2708,7 +2711,7 @@ It renders, from the outside in:
 
 | Event | When |
 |---|---|
-| `close` | Escape, or a press on the veil. A press inside the window does not close it |
+| `close` | Escape, a press on the veil, or a click on the ✕. A press inside the window does not close it |
 
 - The attributes and the other listeners that the caller gives go to the window, not to the veil. This is how `DialogHost` gives its `aria-label` and its `@submit`.
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
@@ -2808,7 +2811,7 @@ Seven components open a `PopWindow`. A guard test of `style.test.ts` holds this 
 | `DataImportDialog` | 640 | `data.import.title` | `nested` | "Cancel" | "Cancel", "Import" (`danger`) |
 | `DialogHost` | 500 | none: named by its question | `tag="form"`, `above`, `role` | the field of a prompt, otherwise the action button | "Cancel", the action button |
 | `ItemMoveDialog` | 560 | `itemMove.title` or `itemMove.titleOne` | | the window itself | "Cancel", "Move" (`primary`) |
-| `SettingsDialog` | 1000 | `settings.title` | `tall` | the window itself | "Cancel" and "Save" (`primary`) with changes, otherwise "Close" |
+| `SettingsDialog` | 1000 | `settings.title` | `tall`, `closable` | the window itself | "Cancel" and "Save" (`primary`) with changes, otherwise "Close" |
 
 - Every window is a dialog named by its title, by its question, or by its `aria-label`.
 - `SettingsDialog`, `ItemMoveDialog` and `BackupSheet` mark no element `autofocus`. The window itself takes the focus, so Escape works at once.

@@ -387,6 +387,12 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('PopWindow'), '.tall > .dialog-body')).toContain('flex: 1;')
   })
 
+  it('puts the cross of a dialog at the right end of its title strip, without moving the title', () => {
+    const cross = rule(scoped('PopWindow'), '.close')
+    expect(cross).toContain('position: absolute;')
+    expect(cross).toContain('right: 12px;')
+  })
+
   it('gives a dialog a deep shadow', () => {
     expect(rule(css, '.dialog')).toContain('box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);')
   })

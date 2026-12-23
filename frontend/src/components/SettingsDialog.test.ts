@@ -340,15 +340,16 @@ describe('settings', () => {
     vi.mocked(api.settings).mockClear()
   })
 
-  it('closes at once without a change: Close, Escape or a click on the veil, not a click in the window', async () => {
+  it('closes at once without a change: Close, the cross, Escape or the veil, not a click in the window', async () => {
     const save = vi.spyOn(api, 'saveSettings')
     const w = await open()
     await w.get('form').trigger('mousedown')
     expect(w.emitted('close')).toBeUndefined()
     await w.get('.actions button[type="button"]').trigger('click')
+    await w.get('.dialog-title + .close').trigger('click')
     await w.get('input[type="text"]').trigger('keydown', { key: 'Escape' })
     await w.get('.backdrop').trigger('mousedown')
-    expect(w.emitted('close')).toHaveLength(3)
+    expect(w.emitted('close')).toHaveLength(4)
     expect(dialog.current).toBeNull()
     expect(save).not.toHaveBeenCalled()
   })
@@ -524,6 +525,7 @@ describe('changes not saved', () => {
 
   it.each([
     ['Cancel', (w: W) => w.get('.actions button[type="button"]').trigger('click')],
+    ['The cross', (w: W) => w.get('.dialog-title + .close').trigger('click')],
     ['Escape', (w: W) => w.get('.dialog').trigger('keydown', { key: 'Escape' })],
     ['a click on the veil', (w: W) => w.get('.backdrop').trigger('mousedown')],
   ])('%s asks before the changes are lost', async (_name, close) => {

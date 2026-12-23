@@ -1694,7 +1694,7 @@ Every dialog opens in the shared window `PopWindow`. No other component draws a 
 | window | the gold double frame of the windows of a page (section 3), square, with a deep shadow. Its background is the plain `--panel`, without texture. Centred |
 | width | its own width in px, or the window width minus 32 px when that is less |
 | height | the window height minus 32 px at most |
-| title strip | the centred title, as on a window of a page: the ornament band, closed by the gold strip. A question has none |
+| title strip | the centred title, as on a window of a page: the ornament band, closed by the gold strip. A question has none. The Settings window has a `ghost` ✕ at the right end of its strip. No other dialog has one there |
 | head | optional, above the content: the tab bar of the Settings window |
 | content | one column, gap 12, padding 16 × 18. It scrolls alone, inside the frame |
 | foot | under a 1 px `--border` line, padding 10 × 18 × 12. It stays visible while the content scrolls |
@@ -1728,7 +1728,7 @@ Size of the Settings window:
 
 Top → bottom:
 
-1. the title;
+1. the title, with the ✕ at its right end. The ✕ does the same as "Close" or "Cancel";
 2. the three tabs: General, Log and Data. They are a sub-tab bar (`.subtabs`, section 5), in the head of the window;
 3. the content of the tab;
 4. the foot, the same on the three tabs.

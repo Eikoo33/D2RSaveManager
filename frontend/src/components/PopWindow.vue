@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, useId } from 'vue'
 import { trapFocus } from '../focusTrap'
+import { t } from '../i18n'
 
 /**
  * Window that opens over a page: a veil, then a square framed window with its title strip, its content, which scrolls
@@ -23,6 +24,8 @@ const props = withDefaults(
     height?: number
     /** title of the strip, which names the window; none: no strip, the caller gives an `aria-label` */
     title?: string
+    /** a ✕ at the right end of the strip, which emits `close` too */
+    closable?: boolean
     /** `form`: the window is a form, submitted by a button of its foot */
     tag?: 'div' | 'form'
     role?: 'dialog' | 'alertdialog'
@@ -77,6 +80,16 @@ function onEscape(e: KeyboardEvent) {
       v-bind="$attrs"
     >
       <h3 v-if="title" :id="titleId" class="dialog-title">{{ title }}</h3>
+      <button
+        v-if="closable"
+        type="button"
+        class="ghost close"
+        :title="t('close')"
+        :aria-label="t('close')"
+        @click="emit('close')"
+      >
+        ✕
+      </button>
       <slot name="head" />
       <div class="dialog-body"><slot /></div>
       <div v-if="!height" class="dialog-foot">
@@ -109,6 +122,12 @@ function onEscape(e: KeyboardEvent) {
 /* 36 px of the page stay in view above and below */
 .dialog.tall {
   height: calc(var(--screen-height) - 72px);
+}
+/* over the title strip, which keeps its height and its centred title */
+.close {
+  position: absolute;
+  top: 6px;
+  right: 12px;
 }
 /* the content scrolls alone, inside the frame; its blocks keep their height */
 .dialog-body {

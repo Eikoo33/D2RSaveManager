@@ -138,7 +138,7 @@ async function goToTab(target: 'scans' | 'backup') {
 
 <template>
   <!-- same size on every tab: the window does not change from one tab to another -->
-  <PopWindow :title="t('settings.title')" :width="1000" tall @close="requestClose">
+  <PopWindow :title="t('settings.title')" :width="1000" tall closable @close="requestClose">
     <template #head>
       <!-- tab bar: shared style of style.css (.subtabs) -->
       <div class="subtabs" role="tablist">

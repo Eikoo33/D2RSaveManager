@@ -1217,6 +1217,8 @@ The interface is a web application, served on the user's machine by the backend,
   - when a tab is taller than the window, its content scrolls;
   - the buttons at the bottom of the window stay visible.
 
+  The title of the window has a ✕ at its right end. It closes the window, like "Close" or "Cancel" ([EF-REG-04](#ef-reg-04)).
+
   Every general setting is in view without scrolling in a page of 1440 × 900.
 
 - <a id="ef-reg-04"></a>**EF-REG-04** Changes not saved. The window shows them on its three tabs:
@@ -1230,7 +1232,7 @@ The interface is a web application, served on the user's machine by the backend,
   - The bottom of the window has "Cancel" and "Save" while there is a change. "Save" works from the three tabs.
   - Without a change, it says "No change to save" / "Aucune modification à enregistrer" and has one "Close" button.
   - A value put back to its saved value is not a change.
-  - Closing the window with changes asks first: "Close without saving?" / "Fermer sans enregistrer ?". The question names the changes that will be lost. "Cancel", Escape, a click outside the window and the links to the Scans and Backups tabs all bring this question.
+  - Closing the window with changes asks first: "Close without saving?" / "Fermer sans enregistrer ?". The question names the changes that will be lost. "Cancel", the ✕ of the title, Escape, a click outside the window and the links to the Scans and Backups tabs all bring this question.
 
 - <a id="ef-reg-02"></a>**EF-REG-02** Settings apply without a restart and are saved in the settings file of the data folder ([storage.md](../technical/storage.md#data-folder)).
 
