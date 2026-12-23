@@ -3210,6 +3210,7 @@ The module also exports two functions, shared with `floatingPlace.ts`:
 
 - The first two functions read no element of the page.
 - The measures are in pixels before the zoom. They count from `origin`, the element that places the card.
+- `SkillLevel` also uses `floatingPlace` and `measureFloating`, for its bubble. See [Level square](frontend-character-sheet.md#level-square).
 
 The values that these functions use:
 

@@ -2117,6 +2117,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
 | Skills and Quests tabs | `SkillTreesPanel` | Skills tab: the three trees with the name of each skill, the skills from items |
 | Skills and Quests tabs | `SkillArrows` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
+| Skills and Quests tabs | `SkillLevel` | level of a skill on the corner of its icon. The pointer on it shows its composition (`StatSources`). A click chooses the skill |
 | Skills and Quests tabs | `SkillDetails` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
 | Skills and Quests tabs | `QuestDetails` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
 | Skills and Quests tabs | `QuestsPanel` | Quests tab: the quests or the waypoints, one block per act |
