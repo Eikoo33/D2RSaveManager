@@ -22,18 +22,33 @@ export function newBackups() {
 
 export const backups = reactive(newBackups())
 
-/** keeps a state served by the API: a read, or the answer of a save or of a run */
+/** number of the last event that outdates the reads already started: another read started, or a state kept */
+let lastEvent = 0
+
+/**
+ * keeps a state served by the API: a read, or the answer of a save or of a run. The reads still awaited started before
+ * it: they are outdated
+ */
 export function keepOverview(o: BackupOverview) {
+  lastEvent++
   // the first state known tells nothing new: its last run is an old one
   const finished = backups.overview && o.lastRun?.id !== backups.overview.lastRun?.id
   backups.overview = o
   if (finished) backups.finishedRuns++
 }
 
-/** reads the state and the current page of the history; rejects if one of them fails, the last known state is kept */
+/**
+ * reads the state and the current page of the history; rejects if one of them fails, the last known state is kept. The
+ * answer or the failure of an outdated read is dropped
+ */
 export async function readBackups() {
-  const [o] = await Promise.all([api.backup(), backups.runs.load()])
-  keepOverview(o)
+  const read = ++lastEvent
+  try {
+    const [o] = await Promise.all([api.backup(), backups.runs.load()])
+    if (read === lastEvent) keepOverview(o)
+  } catch (e) {
+    if (read === lastEvent) throw e
+  }
 }
 
 /** why files, or the whole run, could not be copied: every cause as the API serves it, empty without a failure */
