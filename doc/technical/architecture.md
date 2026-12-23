@@ -294,9 +294,9 @@ frontend/src/
                     closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
                     that its page moves.
                     Used by sheetCards.ts, by CollectionWall and by hoverCards.ts
-  sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item, shared by its tabs. They float
-                    over the tabs that draw the items and are docked on the Items tab. Built on
-                    useFloatingCards(). Shared by CharacterDetail and StashDetail
+  sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item. The tabs of the sheet share them.
+                    The cards float over the tabs that draw the items. They are docked on the Items tab.
+                    Built on useFloatingCards(). Shared by CharacterDetail and StashDetail
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
                     hover() alone decides whether a card opens. After a new read, refresh() shows
                     each item as the page gives it, and closes the card of an item that is gone.
@@ -319,7 +319,7 @@ frontend/src/
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, itemMatch.ts and collectionWall.ts
-  itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out, dimmed by CharacterLayout and StashOverview
+  itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out. CharacterLayout and StashOverview dim them
   itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
                     slotName(): name of an equipment slot, shared by itemPlace.ts and locationLabel()

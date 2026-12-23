@@ -685,13 +685,13 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 | prop `wearer` | the wearer of the chosen item, for its card |
 | prop `readOnly` | the sheet of a backup |
 | `v-model:filter` | the text of the filter |
-| prop `places` | the groups of the list, in their order. Without it, those of a character (`ORDER`). Only `StashDetail` gives it |
+| prop `places` | the groups of the list, in their order. Only `StashDetail` gives it. By default, the groups of a character (`ORDER`) |
 | prop `quantities` | the quantity of a stack follows its name. Only `StashDetail` gives it |
 | event `select` | an item was chosen |
 | event `toggleGroup` | the title of a group was clicked |
 | event `close` | the ✕ of the card was clicked |
 
-The filter, the folded groups and the chosen item belong to the sheet, `CharacterDetail` or `StashDetail`. So they stay when the tab changes.
+The sheet (`CharacterDetail` or `StashDetail`) holds the filter, the folded groups and the chosen item. So they stay when the tab changes.
 
 ### Selection and width of the columns
 
@@ -1535,7 +1535,7 @@ The card of an item. See [frontend.md, Item card](frontend.md#item-card-itemcard
 - `CharacterDetail` renders it floating, once per open card, on the Overview, Character and Mercenary tabs (see [Floating cards of the sheet](#floating-cards-of-the-sheet)).
 - `SheetItems` renders it docked, for the chosen item (see [Docked card of the Items tab](#docked-card-of-the-items-tab)).
 - In both, its band shows the owner, the place and the size.
-- The stash sheet uses it the same way: `StashDetail` renders it floating on its Overview, `SheetItems` docked.
+- On the stash sheet, `StashDetail` renders it floating on the Overview. `SheetItems` renders it docked, as on the character sheet.
 
 #### `CopyList` and `CopiesPanel`
 
@@ -1584,7 +1584,7 @@ Where the sheet uses `ViewSelector`:
 | the drawing of the buffer (`BUFFER_ICON` of `moveBuffer.ts`) | `buffer.in` | "In the buffer" / « Dans le tampon » | not shown |
 | ⧉ | `layout.legend.duplicate` | "Duplicate" / « Doublon » | shown |
 
-A second prop, `noWearer`, leaves out "Requirements not met". The sheet of a shared stash gives it: no one wears its items.
+A second prop, `noWearer`, leaves out "Requirements not met". The sheet of a shared stash gives this prop, because no one wears its items.
 
 **The legend of the Character tab** is a `LegendRow` of `SheetCharacter`. It explains the colours of the values:
 

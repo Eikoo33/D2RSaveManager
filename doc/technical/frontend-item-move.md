@@ -478,7 +478,7 @@ The free cells come from `stashSpace` of `freeSpace.ts`. This function counts ea
 | `alone` | the key of the only tab shown (`stash-tab-N`). Without it, or empty, the overview is shown |
 | `refusedAt` | the tab that refused the last drop |
 | `selectedId` | the item whose card is shown |
-| `dimmed` | the ids of the items left out by a filter. Their tiles are dimmed |
+| `dimmed` | the ids of the items that a filter leaves out. Their tiles are dimmed |
 | `movable` | the items can be dragged and dropped. `StashTabs` sets it. The shared stash sheet does not |
 
 | Event | When |

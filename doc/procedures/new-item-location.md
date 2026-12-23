@@ -200,11 +200,11 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/CharacterLayout.vue` | `grid(...)` calls | the character layout: equipment doll, mercenary doll, grids `inventory` 10 × 4, `cube` 3 × 4, `stash` 10 × 10 |
 | `weaponSets.ts` | `hasSecondWeaponSet(items)` | whether slots 11 / 12 hold an item: the choice of the weapon set is then shown. Used by `CharacterLayout.vue` (`hasSwap`) and `CharacterDetail.vue` (`hasWeaponSets`) |
 | `ownerLabel.ts` | `slotName(slot)` | the name of an equipment slot, from `SLOTS` |
-| `itemPlace.ts` | `itemPlace(record)`, `GRID` | the place written on a row of the Items tab of a sheet: the slot of a worn item, the column and the row in a location that `GRID` lists as a grid, nothing elsewhere |
+| `itemPlace.ts` | `itemPlace(record)`, `GRID` | the place written on a row of the Items tab of a sheet: the slot of a worn item, the column and the row of an item in a grid, nothing elsewhere. `GRID` lists the locations that are grids |
 | `components/SheetItems.vue` | `ORDER` | the groups of the item list of a character: `equipped`, `mercenary`, `inventory`, `belt`, `cube`, `stash`, `corpse`, `golem`, `cursor`, `other` |
 | `components/StashDetail.vue` | `STACK_TABS` | the runes / gems / materials tabs and their locations. The key of a tab is also its i18n key, `stash.<key>` |
 | `components/StashDetail.vue` | `tabs`, `places`, `placeOrder` | the tabs of the sheet, the groups of its Items tab, and the order of these groups |
-| `components/StashStacks.vue` | `stackOrder`, `subgroupOf` | the order and the sub-groups of the stacks of the runes, gems and materials |
+| `components/StashStacks.vue` | `stackOrder`, `subgroupOf` | the order of the stacks (runes, gems, materials), and the sub-group of a stack |
 | `components/StashTabs.vue` | `tabs` | Transfer tab: the bar of the tabs of a stash. Overview comes first, then the normal tabs |
 | `components/StashGrids.vue` | `tabs` | Transfer tab and Overview of the stash sheet: the grids of the normal tabs of a stash, all together or one alone. A character goes through `CharacterLayout` |
 | `components/StashGrids.vue` | its style | the sizes of these grids, written for 10 columns |
@@ -495,14 +495,18 @@ First ask the user, and record the answers in `business-rules.md`:
    | `locales/en.ts`, `locales/fr.ts` | `en.ts` defines the key. `fr.ts` is typed `Record<Key, string>`, so `npm run build` fails without it |
 
    In `StashDetail.vue`:
-   - a tab shown like Runes / Gems / Materials: its key and its location in `STACK_TABS`, its i18n key `stash.<key>`, and its order in `stackOrder` of `StashStacks.vue`;
-   - otherwise: its place in `placeOrder`, for the groups of the Items tab;
-   - a tab with a grid: in `stashSpace` of `freeSpace.ts`, with its size. `StashGrids.vue` then draws it.
+   - a tab shown like Runes / Gems / Materials:
+     - add its key and its location to `STACK_TABS`;
+     - add its i18n key, `stash.<key>`;
+     - add the order of its stacks to `stackOrder` of `StashStacks.vue`;
+   - any other tab: add its place to `placeOrder`, which orders the groups of the Items tab;
+   - a tab with a grid: add it, with its size, to `stashSpace` of `freeSpace.ts`. `StashGrids.vue` then draws it.
 
    An unknown location still shows, in the last group of the Items tab and without a grid.
 
    Tests first:
-   - `StashDetail.test.ts`: the tab, its count, its list. `StashStacks.test.ts` for the stacks;
+   - `StashDetail.test.ts`: the tab, its count, its list;
+   - `StashStacks.test.ts`: the stacks;
    - `ownerLabel.test.ts`: the label;
    - `selection.test.ts`;
    - `ItemMoveDialog.test.ts` / `StashTabs.test.ts` / `StashGrids.test.ts`, if it is a destination;

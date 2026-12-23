@@ -1464,7 +1464,7 @@ States of a card:
 - A window, full height, without a title strip.
 - The sheet scrolls inside its frame, as a whole when it does not fit.
 - It slides in from 30 px on the right with a fade (0.18 s).
-- It holds `CharacterDetail`. The stash sheet is not a drawer: it takes the place of the list.
+- It holds `CharacterDetail`. The stash sheet is not a drawer. It takes the place of the list.
 
 **Closing.**
 
@@ -1477,7 +1477,7 @@ Described in [ui-design-character-sheet.md](ui-design-character-sheet.md#73-char
 
 ### 7.4 Shared stash sheet (`StashDetail`)
 
-Same layout as the character sheet (padding 16 × 18, gap 10; 10 px at the sides in a window of 1200 px or less). It has no side window. It is in a window of stone, beside the left menu. Top → bottom:
+The sheet is in a window of stone, beside the left menu. It has the same layout as the character sheet, without a side window. Its padding is 16 × 18 and its gap 10. In a window of 1200 px or less, the padding at the sides is 10 px. Top → bottom:
 
 1. **Header**: no portrait and no ✕. It holds:
    - the name: display font, 22 px, `--gold` (`.sheet-name`);
@@ -1496,15 +1496,15 @@ Top → bottom, gap 10:
 1. **Filter**: a field of 220 px, 160 px at least. The result of the filter is beside it (12.5 px, muted).
 2. **Legend** (`LayoutLegend`): Favourite, In the buffer, Duplicate, then the help sentence at the right end.
 3. **Free cells** of the whole stash.
-4. **Grids** (`StashGrids`): the overview of the Transfer tab (section 7.8), aligned on the left. A row holds three grids. The cells go from 16 to 34 px.
+4. **Grids** (`StashGrids`): the same overview as in the Transfer tab (section 7.8), but aligned on the left. A row holds three grids. The cells go from 16 to 34 px.
 
 - A tile that the filter leaves out is dimmed, as on the character sheet.
-- The whole sheet scrolls when the grids do not fit. At 1440 × 900, the cells have their full size, and the second row of grids is partly out of view.
-- The card of an item floats beside its grid. It is 300 px wide, 268 px in a window of 1300 px or less.
+- The whole sheet scrolls when the grids do not fit. At 1440 × 900, the cells have their full size. The second row of grids is then partly out of view.
+- The card of an item floats beside its grid. It is 300 px wide, or 268 px in a window of 1300 px or less.
 
 #### Items tab of the stash sheet
 
-It is the Items tab of the character sheet: the filter, its help sentence, the list by group, and the docked card at the right.
+It is the same as the Items tab of the character sheet. It holds the filter, its help sentence and the list by group. The docked card is at the right.
 
 - One group per tab of the stash. None is collapsed by default.
 - The quantity `×N` follows the name.
@@ -1512,11 +1512,17 @@ It is the Items tab of the character sheet: the filter, its help sentence, the l
 
 #### Runes, Gems and Materials tabs
 
-The filter, with "N types · M in total" beside it, then the **stacks**. The list scrolls alone.
+Top → bottom:
 
-- Subgroups have a gold title in the display font (13.5 px, underlined by a border) and their total.
+1. **Filter**, with "N types · M in total" beside it.
+2. **Stacks**. Their list scrolls alone.
+
+Look of the stacks:
+
+- Each subgroup has a title and its total. The title is gold, in the display font, 13.5 px, underlined by a border.
 - The tiles are on a grid, `repeat(auto-fill, minmax(170px, 1fr))`, gap 4.
-- Each tile is square, with a `--panel-2` background and a `--border` line. It holds a 28 px image, the name (ellipsis), and `×quantity` in bold gold on the right.
+- Each tile has square corners, a `--panel-2` background and a `--border` line.
+- A tile holds a 28 px image, the name (ellipsis), and `×quantity` in bold gold on the right.
 
 ### 7.5 Items tab (`ItemsView`)
 
@@ -3330,7 +3336,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - **The distance is exact on a zoomed page**: the card follows the pointer at every zoom step (section 3).
 - **Pointer only.** The card has no keyboard way to be moved.
 
-**On the character sheet** (Overview, Character and Mercenary tabs), a click on an item opens its card. The Overview of the stash sheet works the same way. A click on the name of an item opens its card too. These names are in the detail of a value and in the auras of the mercenary. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
+**On the character sheet** (Overview, Character and Mercenary tabs), a click on an item opens its card. A click on the name of an item opens its card too. These names are in the detail of a value and in the auras of the mercenary. On the Overview of the stash sheet, a click on an item opens its card in the same way. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
 
 | Gesture | Effect |
 |---|---|

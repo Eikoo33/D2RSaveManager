@@ -55,7 +55,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 ### Columns of the Characters tab
 
-`CharactersView` is a grid (`.layout`) of two or three windows. `opened` is the character whose sheet is open. When it is, `.layout` has the class `has-drawer`.
+`CharactersView` is a grid (`.layout`) of two or three windows. `opened` is the character whose sheet is open. When a character sheet is open, `.layout` has the class `has-drawer`.
 
 | State | List | Characters drawn by |
 |---|---|---|
@@ -64,8 +64,9 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 | the Shared stash location | none: `main.main.window` holds `StashDetail`, over the rest of the width | none |
 
 - The left-hand menu is 240 px wide in every state.
-- `stash` is the shared stash shown: the first one of `api.stashes()`. A game mode has one at most. Without it, the window holds its title `stash.section` and a text: `loading`, `noSaveInMode` or `stash.none`.
-- `focus` is the item asked for by another screen. Another location forgets it.
+- `stash` is the shared stash shown. It is the first one of `api.stashes()`. A game mode has one at most.
+- Without a shared stash, the window holds its title `stash.section` and a text: `loading`, `noSaveInMode` or `stash.none`.
+- `focus` is the item that another screen asks for. A change of location clears it.
 - One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
 
@@ -281,41 +282,49 @@ Described in [frontend-item-move.md](frontend-item-move.md#favourite-lists).
 
 | Prop | What it is |
 |---|---|
-| `stash` | the `StashInfo` of the stash. The parent replaces it on each scan, and the sheet is read again |
-| `focus` | the item asked for by another screen |
+| `stash` | the `StashInfo` of the stash |
+| `focus` | the item that another screen asks for |
+
+The parent replaces `stash` on each scan. `StashDetail` then reads the sheet again.
 
 ### Header of the stash sheet
 
-- The name, then "N tabs · M items", then a `GoldLine` with `place="stash"`. Its amount is `StashInfo.gold`, the total gold of the tabs. See [Gold line](#gold-line-goldline).
-- `.files` gives the date of the last change (`detail.modified`). Its `title` is the name of the file.
+From top to bottom:
+
+1. the name;
+2. "N tabs · M items";
+3. a `GoldLine` with `place="stash"`. Its amount is `StashInfo.gold`, the total gold of the tabs. See [Gold line](#gold-line-goldline);
+4. `.files`, the date of the last change (`detail.modified`). Its `title` is the name of the file.
 
 ### Tabs of the stash sheet
 
-`tab` is the tab shown. The sheet opens on `overview`, and another stash goes back to it.
+`tab` is the tab shown. The sheet opens on `overview`. It goes back to `overview` when it shows another stash.
 
 | Tab | Shown when | Component | Items |
 |---|---|---|---|
 | `overview` | always | `StashOverview` | `listedItems`, and the hidden items |
 | `items` | always | `SheetItems` | `listedItems` |
-| `runes`, `gems`, `materials` | `StashInfo.materialsTab` | `StashStacks` | those of the location that `STACK_TABS` gives |
+| `runes`, `gems`, `materials` | `StashInfo.materialsTab` | `StashStacks` | the stacks of the tab. `STACK_TABS` gives their location |
 
-- `listedItems` holds the items that are in no stack: those of the normal tabs, and those of an unknown place.
-- Each tab gives its count, once the stash is read. The count of the Overview is the one of the Items tab.
-- `filter` is shared by every tab.
-- `selected` is the chosen item, shared by the Overview and the Items tab. It comes from `useSheetCards` of `sheetCards.ts`, like the one of the character sheet (see [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs)).
-- `applyFocus` shows the item asked for by another screen. It opens the tab of its stack, or the Items tab. In the Items tab, it also opens the group of the item, selects it and scrolls to its row.
+- `listedItems` holds the items of the normal tabs and those of an unknown place. It leaves out the items of the Runes, Gems and Materials tabs.
+- Each tab shows its count once the stash is read. The Overview and the Items tab have the same count.
+- Every tab shares `filter`, the text of the filter.
+- The Overview and the Items tab share `selected`, the chosen item. `useSheetCards` of `sheetCards.ts` gives it, as on the character sheet (see [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs)).
+- `applyFocus` shows the item that another screen asks for. It opens the tab of its stack, or the Items tab. In the Items tab, it also opens the group of the item, selects it and scrolls to its row.
 
 ### Overview of the stash (`StashOverview`)
 
 From top to bottom:
 
-1. the filter and, beside it, `p.help-line` with the result of the filter (`stash.found`, `detail.noItems`);
+1. the filter. Beside it, `p.help-line` gives its result (`stash.found`, `detail.noItems`);
 2. `LayoutLegend` with `no-wearer`;
-3. [`StashGrids`](frontend-item-move.md#grids-of-a-shared-stash-stashgrids), without `movable`: all the grids together.
+3. all the grids together, in [`StashGrids`](frontend-item-move.md#grids-of-a-shared-stash-stashgrids) without `movable`.
 
-- `leftOut` of `itemMatch.ts` gives the tiles to dim. Hidden items are dimmed too, but never counted.
+How it works:
+
+- `leftOut` of `itemMatch.ts` gives the tiles to dim. The filter also dims the hidden items. It never counts them.
 - The panel is the query container (`container-type: inline-size`) that sizes the cells of the grids.
-- `StashDetail` draws the floating cards over the tab, in `.item-cards`, like the character sheet (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+- `StashDetail` draws the floating cards over the tab, in `.item-cards`. The character sheet does the same. See [Several floating cards](#several-floating-cards-usefloatingcards).
 
 ### Items tab of the stash
 
@@ -323,11 +332,14 @@ It is the `SheetItems` of the character sheet, with two more props:
 
 | Prop | Value | Effect |
 |---|---|---|
-| `places` | the tabs of the stash that hold items, with the `locationLabel` that the API sends | the groups of the list. The normal tabs come first, by number, then the unknown places (TASK-54) |
+| `places` | the places that hold items | they are the groups of the list |
 | `quantities` | true | the quantity `×N` of a stack follows its name |
 
-- No group is collapsed by default. Their state is in `localStorage`, under its own key `d2r.collapsedGroups.stash`.
-- Both sheets share the collapsed-groups logic: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search. Only the wall of the collection uses its `setCollapsed`, which replaces every folded group at once.
+- The name of a group is the `locationLabel` that the API sends.
+- The normal tabs of the stash come first, by number. The unknown places come after them (TASK-54).
+- No group is collapsed by default. `localStorage` keeps the state of the groups, under the key `d2r.collapsedGroups.stash`. The character sheet has other keys.
+- Both sheets use `useCollapsedGroups` of `collapsedGroups.ts` for the collapsed groups. It handles the `localStorage` reading and writing, the groups opened by force, and the search.
+- `setCollapsed` of `useCollapsedGroups` replaces every folded group at once. Only the wall of the collection uses it.
 
 ### Runes, Gems and Materials tabs (`StashStacks`)
 
@@ -346,15 +358,17 @@ The total of the stacks shown is beside the filter (`stash.stackSummary`).
 `api.stash` returns `StashDetail { items, hiddenCells, hiddenItems }`.
 
 - The list and the tab counts read `items` only.
-- Each grid also draws the hidden items of its tab. They are selectable, with their card. A selected or picked hidden item survives a reread.
-- Each grid also gets the hidden cells of its tab that have no served item (`unservedCells`). They are drawn hatched and taken.
+- Each grid also draws the hidden items of its tab. They can be selected, and they have a card. A selected or picked hidden item survives a reread.
+- `unservedCells` gives the hidden cells of a tab that have no served item. The grid draws them hatched and taken.
 
 ### Scrolling of the stash sheet
 
 | Tab | What scrolls |
 |---|---|
 | Overview | the whole sheet (`section.detail.scroll`), when the grids do not fit in the window |
-| the others | the list, and the docked card apart. The body has the class `own-scroll`, as on the [character sheet](frontend-character-sheet.md#scrolling) |
+| the others | the list, and the docked card apart |
+
+Outside the Overview, the body has the class `own-scroll`, as on the [character sheet](frontend-character-sheet.md#scrolling).
 
 ## Items tab
 
@@ -2463,7 +2477,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `draggableCard.ts` | a floating card moved by its top band |
 | `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
 | `floatingCards.ts` | several floating cards on one page: opening, pin, fold, limit, front card, closing |
-| `sheetCards.ts` | the cards of a sheet, of a character or of a shared stash, and its chosen item. See [Several floating cards](#several-floating-cards-usefloatingcards) |
+| `sheetCards.ts` | the cards and the chosen item of a sheet (character or shared stash). See [Several floating cards](#several-floating-cards-usefloatingcards) |
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
@@ -2757,7 +2771,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `ItemsView`, card of the selected item | `place`, `onClose` |
 | `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `folded`, `offset`, `onPin`, `onFold`, `onClose` |
 | `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
-| `StashDetail`, cards of the Overview | the same ones, without `wearer` nor `read-only` |
+| `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives |
 
@@ -2933,7 +2947,14 @@ How `raisedPlace` chooses the `top`:
 
 ### Several floating cards (`useFloatingCards`)
 
-`useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count. `MoveView` and `FavouritesView` do not call it themselves. They call [`useHoverCards`](#cards-of-the-hovered-items-usehovercards), which calls `useFloatingCards`. `CharacterDetail` and `StashDetail` call it through `useSheetCards` of `sheetCards.ts`. `useSheetCards` adds the chosen item that their tabs share (see [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs)).
+`useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count. Only `CollectionWall` calls it directly. The other pages go through another function:
+
+| Page | Function | What it adds |
+|---|---|---|
+| `MoveView`, `FavouritesView` | [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) of `hoverCards.ts` | the opening at the hover of an item |
+| `CharacterDetail`, `StashDetail` | `useSheetCards` of `sheetCards.ts` | the chosen item that the tabs share. See [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs) |
+
+The cards of each page:
 
 | Page | Card | What it shows |
 |---|---|---|
@@ -3062,7 +3083,7 @@ A card keeps its place in two cases:
 4. A card whose item is not found closes. All the cards close when another character is read.
 5. The card that had the focus gets it back, unless another element took it meanwhile.
 
-`StashDetail` calls `reread` alone: its grids and its cards stay drawn during the read.
+`StashDetail` calls `reread`, without `hold`. Its grids and its cards stay drawn during the read.
 
 ### Cards of the hovered items (`useHoverCards`)
 
@@ -3566,7 +3587,7 @@ A function needed by several components lives in one module of `src/`, never cop
 |---|---|---|---|
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, `itemFilter`, the search by name of the collection wall (`collectionWall.ts`) |
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
-| `leftOut(text, items)` | `itemMatch.ts` | gives the ids of the items that the filter leaves out. None for an empty text | `CharacterLayout` and `StashOverview` (the dimmed tiles) |
+| `leftOut(text, items)` | `itemMatch.ts` | gives the ids of the items that the filter leaves out. An empty text leaves none out | `CharacterLayout` and `StashOverview` (the dimmed tiles) |
 | `itemPlace(record)` | `itemPlace.ts` | gives the place of an item in its group, see below | `SheetItems` |
 | `slotName(slot)` | `ownerLabel.ts` | names an equipment slot (1 to 12), followed by " (Weapon set 2)" for a secondary weapon | `itemPlace`, `locationLabel` |
 | `ownerLabel(owner)` | `ownerLabel.ts` | names an owner in the owner lists: its name, or `itemMove.archivedOwner` ("name (folder)") when it is archived | `ItemMoveDialog`, `OwnerPicker`, `OwnerTitle`, `MoveView`, `BufferPanel` |

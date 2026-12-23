@@ -490,7 +490,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). There, Escape closes the window of the sheet.
 
-- <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side. In the *Shared stash* view, there are two: the locations and the sheet of the stash ([EF-COF-01](#ef-cof-01)).
+- <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side. The *Shared stash* view has two windows: the locations and the sheet of the stash ([EF-COF-01](#ef-cof-01)).
   - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
   - The windows of the locations and of the list have a fixed width. An open sheet takes the rest.
 
@@ -697,7 +697,8 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.4 Shared stashes
 
-- <a id="ef-cof-01"></a>**EF-COF-01** The *Shared stash* entry of the left menu opens the sheet of the shared stash at once, without a list to choose from. A game mode has one shared stash: the `.d2i` of the saves folder that belongs to the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)).
+- <a id="ef-cof-01"></a>**EF-COF-01** The *Shared stash* entry of the left menu opens the sheet of the shared stash at once. There is no list to choose from.
+  - A game mode has one shared stash. The sheet shows the one of the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). It is a `.d2i` file of the saves folder.
   - The sheet takes the whole width beside the menu.
   - It has no ✕. Another entry of the menu leaves it.
   - Without a shared stash, the view says so.
@@ -723,14 +724,14 @@ The interface is a web application, served on the user's machine by the backend,
     | Overview | they are dimmed, and can still be clicked |
     | the others | they leave the list |
 
-  - **Result of the filter on the Overview**: a sentence beside the field gives the number of items found and the tabs of the stash that hold them.
+  - **Result of the filter on the Overview**: a sentence beside the field gives the number of items found. It also names the tabs of the stash that hold them.
     - English: "2 items found: Tab 1, Tab 5. The others are dimmed."
     - French: « 2 objets trouvés : Onglet 1, Onglet 5. Les autres sont estompés. »
     - When nothing matches: "No items" / « Aucun objet ».
-  - **Legend of the Overview**: the one of the character sheet, without "Requirements not met". No requirement is red in a shared stash.
-  - **Grids of the Overview**: the 10 × 10 grids of the normal tabs, numbered as in the game, empty ones included. Each title gives the number of items and of free cells. The items cannot be dragged there.
-  - **List of the Items tab**: the items by tab of the stash, in collapsible groups whose state is remembered. No group is collapsed by default. Each row gives the quantity of a stack and the place of the item: "column 3, row 2" / « colonne 3, ligne 2 ».
-  - **Unknown place**: an item whose place the application does not know has no grid. Its group comes last in the Items tab.
+  - **Legend of the Overview**: the legend of the character sheet, without "Requirements not met". No requirement is red in a shared stash.
+  - **Grids of the Overview**: one 10 × 10 grid per normal tab, even an empty one. The tabs are numbered as in the game. The title of each grid gives its number of items and its number of free cells. The items cannot be dragged there.
+  - **List of the Items tab**: the items, in one group per tab of the stash. The groups are collapsible, and their state is remembered. No group is collapsed by default. Each row gives the place of the item: "column 3, row 2" / « colonne 3, ligne 2 ». The row of a stack also gives its quantity.
+  - **Unknown place**: the application may not know the place of an item. This item is in no grid. Its group comes last in the Items tab.
   - **Card of the selected item**:
 
     | Tab | Card |
@@ -739,7 +740,13 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | a card docked at the right of the list. Its ✕ closes it |
     | Runes, Gems, Materials | none |
 
-  - **Scroll**: the sheet has the height of the browser window. In the Items, Runes, Gems and Materials tabs, only the list scrolls, and the docked card apart. In the Overview, the whole sheet scrolls when the grids do not fit.
+  - **Scroll**: the sheet has the height of the browser window.
+
+    | Tab | What scrolls |
+    |---|---|
+    | Overview | the whole sheet, when the grids do not fit |
+    | Items | the list and the docked card, each apart |
+    | Runes, Gems, Materials | the list only |
 
 - <a id="ef-cof-03"></a>**EF-COF-03** The materials tab of the stash is presented as three tabs:
   - **Runes**, from El to Zod;
@@ -748,7 +755,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   Each item type has its icon and its quantity, each subcategory and each tab has its total. Empty stacks are ignored.
 
-- <a id="ef-cof-04"></a>**EF-COF-04** The Overview and Items tabs share the selected item, as on the character sheet. Another tab of the sheet keeps it selected.
+- <a id="ef-cof-04"></a>**EF-COF-04** The Overview and Items tabs share the selected item, as on the character sheet. The item stays selected when another tab of the sheet is opened.
 - <a id="ef-cof-05"></a>**EF-COF-05** Keyboard navigation in the Items tab of the stash sheet, as on the character sheet ([EF-PERS-06](#ef-pers-06)):
   - ↑ / ↓ move through the items of the expanded groups, in the displayed order, from one group to the next;
   - the selection stops at the first and at the last item;
