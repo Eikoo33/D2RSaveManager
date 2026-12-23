@@ -46,6 +46,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   location.hash = ''
+  // the panel keeps its last view once folded: back to the search
+  showView({ name: 'panel' })
   showView({ name: 'band' })
   document.documentElement.removeAttribute('style')
 })
