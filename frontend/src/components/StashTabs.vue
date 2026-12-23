@@ -6,6 +6,7 @@ import { unservedCells } from '../hiddenItems'
 import { formatNumber, t, tCount } from '../i18n'
 import { itemDrag } from '../itemDrag'
 import ItemGrid from './ItemGrid.vue'
+import RefusedHere from './RefusedHere.vue'
 
 /**
  * Normal tabs of a shared stash in the Transfer tab: a row of tabs, each with its number of free cells, and one grid
@@ -22,6 +23,8 @@ const props = defineProps<{
   hidden: OccupiedCells[]
   /** the stash has been read: its free cells are known */
   read: boolean
+  /** tab that refused the last drop: "refused here" is written next to its title */
+  refusedAt?: string
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -84,7 +87,10 @@ function dragOver(tab: number) {
     </div>
     <section v-for="(g, i) in tabs" v-show="open === i" :key="g.key" class="grid-block" role="tabpanel">
       <p v-if="g.freeText && open === i" class="free-line">{{ g.freeText }}</p>
-      <div class="panel-title">{{ g.label }} <span class="faint">({{ g.items.length }})</span></div>
+      <div class="panel-title">
+        {{ g.label }} <span class="faint">({{ g.items.length }})</span>
+        <RefusedHere v-if="refusedAt === g.key" />
+      </div>
       <ItemGrid
         :items="[...g.items, ...g.hiddenItems]"
         :cols="COLS"

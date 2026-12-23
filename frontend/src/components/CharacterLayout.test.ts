@@ -519,6 +519,26 @@ describe('drag and drop (Transfer tab)', () => {
   })
 })
 
+describe('refused drop (Transfer tab)', () => {
+  /** titles of the panels that say "refused here" */
+  const refusedAt = (w: ReturnType<typeof layout>) =>
+    w.findAll('.panel-title').filter((p) => p.find('.refused-here').exists()).map((p) => p.text())
+
+  it('writes "refused here" next to the title of the place that refused the drop, and there only', async () => {
+    const w = layout({ items: [rec('s', 'stash', 0)], hasMercenary: true, movable: true })
+    expect(refusedAt(w)).toEqual([])
+    const places = { equipped: 'Equipment (0)', mercenary: 'Mercenary (0)', stash: 'Personal stash (1)' }
+    for (const [refusedAtPlace, title] of Object.entries(places)) {
+      await w.setProps({ refusedAt: refusedAtPlace })
+      expect(refusedAt(w)).toEqual([`${title} refused here`])
+    }
+    expect(w.get('.refused-here').classes()).toContain('error-text')
+    store.status = { language: 'fr' } as Status
+    await w.vm.$nextTick()
+    expect(w.get('.refused-here').text()).toBe('refusé ici')
+  })
+})
+
 describe('layout of a backup copy, read-only', () => {
   it('passes read-only to each doll and to each grid (no buffer mark, no favourite mark)', () => {
     const items = [rec('h', 'equipped', 1), rec('m', 'mercenary', 1), rec('i', 'inventory', 0), BOX]

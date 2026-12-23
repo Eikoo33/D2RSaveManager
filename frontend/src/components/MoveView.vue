@@ -26,16 +26,18 @@ import FavouritesPanel from './FavouritesPanel.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import OwnerPanel from './OwnerPanel.vue'
+import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
 
 /**
- * Transfer tab: two owners side by side. An item dragged onto a cell or a slot, from one panel to the other or inside
- * the same one, is first checked by the preview; it is moved only when the preview accepts it without a warning,
- * otherwise the reason is shown. A running game opens an alert, without a way to force the move. The panel of the
- * buffer takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
- * removed from the buffer. The panel of the favourites, under the buffer, puts a list in the buffer. A column on the
- * right of the tab shows the card of the last hovered item: of the buffer, of a grid, or the first copy of a favourite.
- * The owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
- * application, and at each change of the mode shown.
+ * Transfer tab: two owners side by side. An item dragged onto a cell or a slot, from one panel to the other or
+ * inside the same one, is first checked by the preview; it is moved only when the preview accepts it without a
+ * warning, otherwise the reason is shown at the top of the window of the owner that refused it, whose grid is
+ * marked. A running game opens an alert, without a way to force the move. The panel of the buffer takes the items
+ * dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then removed from the
+ * buffer. The panel of the favourites, under the buffer, puts a list in the buffer. A column on the right of the
+ * tab shows the card of the last hovered item: of the buffer, of a grid, or the first copy of a favourite. The
+ * owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of
+ * the application, and at each change of the mode shown.
  */
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
@@ -70,9 +72,17 @@ const fromBuffer = (e: BufferedItem) =>
 /** the destination is the current place of the dragged item: same owner, same place, same cell or slot */
 const isHere = (r: Dragged, dest: MoveDestination) =>
   dest.owner === r.ownerId && dest.place === r.location && isOwnSpot(dest, r)
-/** last drop that moved nothing: warnings of the preview, or refusal that names the item */
-const warned = ref<{ name: string; warnings: string[] } | null>(null)
-const refusal = ref<string | null>(null)
+/** last drop refused by the buffer, or whose item could not be taken out of it */
+const bufferRefusal = ref<DropRefusal | null>(null)
+/** last drop refused by the owner of a side: warnings of the preview, or reason; `place`: its grid, doll or tab */
+const ownerRefusal = ref<(DropRefusal & { side: number; place: string }) | null>(null)
+// the message goes with the owner that refused the drop
+watch(
+  () => ownerRefusal.value && owners.value[ownerRefusal.value.side],
+  (owner, former) => {
+    if (former && owner !== former) ownerRefusal.value = null
+  },
+)
 
 /** items read by each panel, left then right */
 const ownerItems = ref<ItemRecord[][]>([[], []])
@@ -154,23 +164,28 @@ function take() {
 }
 /** clears the message of the previous drop */
 function clearResult() {
-  warned.value = null
-  refusal.value = null
+  bufferRefusal.value = null
+  ownerRefusal.value = null
 }
 
-async function drop(dest: MoveDestination) {
+/** drop on the owner of the side `side` */
+async function drop(side: number, dest: MoveDestination) {
   const r = take()
   // drop that does not come from an item dragged here (a file, a text), or on its own place: nothing at all, the
     // message of the previous drop stays
   if (!r || isHere(r, dest)) return
   clearResult()
+  const { place } = dest
+  let moved = false
   try {
     const preview = await api.previewItemMove(r.id, dest)
     if (preview.warnings.length > 0) {
-      warned.value = { name: r.name, warnings: preview.warnings.map((w) => w.message) }
+      const text = t('moveView.notMoved', { name: r.name })
+      ownerRefusal.value = { side, place, text, warnings: preview.warnings.map((w) => w.message) }
       return
     }
     await api.moveItem(r.id, r.contentHash, dest)
+    moved = true
     unpick(r.id)
     try {
       // removed from the buffer before everything is read again: otherwise the reading would report it gone
@@ -182,7 +197,11 @@ async function drop(dest: MoveDestination) {
     }
   } catch (e) {
     if ((e as ApiError).code === 'GAME_RUNNING') void alertDialog(t('move.gameTitle'), t('itemMove.gameText'))
-    else refusal.value = t('itemMove.refused', { name: r.name, message: (e as Error).message })
+    else {
+      const refusal = { text: t('itemMove.refused', { name: r.name, message: (e as Error).message }), warnings: [] }
+      if (moved) bufferRefusal.value = refusal
+      else ownerRefusal.value = { side, place, ...refusal }
+    }
   }
 }
 
@@ -191,7 +210,8 @@ async function putDragged() {
   const r = take()
   clearResult()
   if (!r || r.reference) return
-  refusal.value = await putInBuffer(r)
+  const text = await putInBuffer(r)
+  if (text) bufferRefusal.value = { text, warnings: [] }
 }
 </script>
 
@@ -203,15 +223,7 @@ async function putDragged() {
       <!-- the mode shown has no save: no owner to choose, the panels stay empty -->
       <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
       <MoveSelectionBar :owners="shownOwners" />
-      <div v-if="warned || refusal" class="drop-result">
-        <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-        <template v-else>
-          <p class="not-moved">{{ t('moveView.notMoved', { name: warned!.name }) }}</p>
-          <ul class="warnings">
-            <li v-for="(w, i) in warned!.warnings" :key="i">{{ w }}</li>
-          </ul>
-        </template>
-      </div>
+      <RefusedDrop v-if="bufferRefusal" :refusal="bufferRefusal" @close="clearResult" />
       <BufferPanel
         :characters="characters"
         :stashes="stashes"
@@ -231,7 +243,9 @@ async function putDragged() {
           @drag="fromOwner"
           @hover="hover({ id: $event.id })"
           @items="ownerItems[i] = $event"
-          @drop="drop"
+          :refusal="ownerRefusal?.side === i ? ownerRefusal : undefined"
+          @drop="drop(i, $event)"
+          @close-refusal="clearResult"
         />
       </div>
     </div>
@@ -268,11 +282,6 @@ async function putDragged() {
 }
 p {
   margin: 0;
-}
-.warnings {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  color: var(--warn);
 }
 /* the column of the card stops under its content and stays in view, at the top, while the tab scrolls */
 .item-card {

@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import { isMule } from '../store'
 import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll from './EquipmentDoll.vue'
+import RefusedHere from './RefusedHere.vue'
 import ViewSelector from './ViewSelector.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
@@ -36,6 +37,8 @@ const props = defineProps<{
   highlight?: Spot[]
   /** drag and drop (Transfer tab): movable items, cells and slots where to drop */
   movable?: boolean
+  /** place that refused the last drop (Transfer tab): "refused here" is written next to its title */
+  refusedAt?: string
   /** owner of the cells and slots (Transfer tab): a compact item of another one would not fit there */
   owner?: string
   /**
@@ -153,6 +156,7 @@ const columns = computed(() => {
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
+            <RefusedHere v-if="refusedAt === p.key" />
             <div v-if="hasSwap" class="swap">
               <ViewSelector
                 v-model="weaponSet"
@@ -184,6 +188,7 @@ const columns = computed(() => {
           <div class="panel-title">
             {{ part === 'mercenary' ? t('layout.equipment') : t('group.mercenary') }}
             <span class="faint">({{ merc.length }})</span>
+            <RefusedHere v-if="refusedAt === p.key" />
           </div>
           <EquipmentDoll
             :items="merc"
@@ -204,6 +209,7 @@ const columns = computed(() => {
         <template v-else>
           <div class="panel-title" :class="{ narrow: p.cols < 4 }">
             {{ p.title }} <span class="faint">({{ p.list.length }})</span>
+            <RefusedHere v-if="refusedAt === p.key" />
           </div>
           <ItemGrid
             :items="[...p.list, ...hiddenIn(p.key)]"

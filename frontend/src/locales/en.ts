@@ -536,7 +536,6 @@ const messages = {
   'itemMove.rearrangeNote': 'Rearranged: the items already there move only when you confirm with “Move”.',
   'moveView.help': 'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
   'moveView.notMoved': '{name} not moved:',
-  'moveView.notMovedTo': '{name} not moved to {place}:',
   'moveView.refusedHere': 'refused here',
   'moveView.hoverHint': 'Hover an item to see its card',
   'favourite.in': 'In: {lists}',

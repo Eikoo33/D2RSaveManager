@@ -239,7 +239,6 @@ describe('formats', () => {
 describe('texts of the Transfer tab', () => {
   const texts = () => [
     t('buffer.note'),
-    t('moveView.notMovedTo', { name: 'Arachnid Mesh', place: t('group.inventory') }),
     t('moveView.refusedHere'),
     t('pick.moveToOwner', { owner: 'Eikar' }),
     t('pick.moveToOwnerHint', { owner: 'Eikar' }),
@@ -249,7 +248,6 @@ describe('texts of the Transfer tab', () => {
     settings('en')
     expect(texts()).toEqual([
       'Items set aside. They stay in their save until you drag them onto a grid.',
-      'Arachnid Mesh not moved to Inventory:',
       'refused here',
       'Move to Eikar',
       'Open “Move to…” on Eikar',
@@ -257,7 +255,6 @@ describe('texts of the Transfer tab', () => {
     settings('fr')
     expect(texts()).toEqual([
       'Objets mis de côté. Ils restent dans leur sauvegarde tant que vous ne les glissez pas sur une grille.',
-      'Objet non déplacé vers Inventaire : Arachnid Mesh',
       'refusé ici',
       'Déplacer vers Eikar',
       'Ouvrir « Déplacer vers… » sur Eikar',

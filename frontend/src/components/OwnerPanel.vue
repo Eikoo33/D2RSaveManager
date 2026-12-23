@@ -17,15 +17,21 @@ import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
 import OwnerPicker from './OwnerPicker.vue'
 import OwnerTitle from './OwnerTitle.vue'
+import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
 import StashTabs from './StashTabs.vue'
 
 /**
- * Panel of an owner of the Transfer tab: a character or a shared stash is chosen (`OwnerPicker`), named in a title strip
- * (`OwnerTitle`), and its grids are shown (equipment, mercenary, inventory, personal stash and cube; or the tabs of
- * the stash, `StashTabs`). The free space of a character is above its grids. An item can be dragged to be dropped elsewhere; a click picks it for "Move to…". The owner is read again
- * each time the saves change.
+ * Panel of an owner of the Transfer tab: a character or a shared stash is chosen (`OwnerPicker`), named in a title
+ * strip (`OwnerTitle`), and its grids are shown (equipment, mercenary, inventory, personal stash and cube; or the
+ * tabs of the stash, `StashTabs`). The free space of a character is above its grids. An item can be dragged to be
+ * dropped elsewhere; a click picks it for "Move to…". The owner is read again each time the saves change.
  */
-const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
+const props = defineProps<{
+  characters: CharacterInfo[]
+  stashes: StashInfo[]
+  /** last drop that this side refused, and the place where it was dropped */
+  refusal?: DropRefusal & { place: string }
+}>()
 const emit = defineEmits<{
   /** dragged item */
   drag: [item: ItemRecord]
@@ -35,6 +41,8 @@ const emit = defineEmits<{
   items: [items: ItemRecord[]]
   /** complete destination of the drop */
   drop: [destination: MoveDestination]
+  /** the message of the refused drop is closed */
+  closeRefusal: []
 }>()
 /** API id of the owner shown, '' for none */
 const owner = defineModel<string>('owner', { default: '' })
@@ -125,6 +133,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
     <OwnerPicker v-model="owner" :characters="characters" :stashes="stashes" />
     <OwnerTitle v-if="shown" :owner="shown" />
     <div class="window-body">
+      <RefusedDrop v-if="refusal" :refusal="refusal" @close="emit('closeRefusal')" />
       <!-- duplicated items of a character: never with the message of a failure (successful reading only) -->
       <CarryConflicts :conflicts="carryConflicts" :items="items" />
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
@@ -144,6 +153,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         :highlight="highlight"
         movable
         :owner="owner"
+        :refused-at="refusal?.place"
         @select="togglePick"
         @drag="emit('drag', $event)"
         @hover="emit('hover', $event)"
@@ -157,6 +167,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         :hidden="hidden"
         :hidden-items="hiddenItems"
         :read="loaded"
+        :refused-at="refusal?.place"
         @select="togglePick"
         @drag="emit('drag', $event)"
         @hover="emit('hover', $event)"

@@ -11,7 +11,15 @@ const STASH = { id: '/Shared.d2i', name: 'Shared stash', normalTabs: 3 } as Stas
 const rec = (n: number, tab: number) =>
   ({
     id: `/Shared.d2i#${n}`,
-    item: { name: `Item ${n}`, code: 'hax', category: 'weap', quality: 'magic', invWidth: 2, invHeight: 3, equipSlots: [] },
+    item: {
+      name: `Item ${n}`,
+      code: 'hax',
+      category: 'weap',
+      quality: 'magic',
+      invWidth: 2,
+      invHeight: 3,
+      equipSlots: [],
+    },
     ownerId: '/Shared.d2i',
     location: `stash-tab-${tab}`,
     x: 0,
@@ -96,6 +104,14 @@ describe('tabs of a shared stash in the Transfer tab', () => {
     expect(tile.element.isConnected).toBe(true)
     await tile.trigger('dragend')
     expect(itemDrag.item).toBeNull()
+  })
+
+  it('writes "refused here" next to the title of the tab that refused the drop, and there only', async () => {
+    const w = open()
+    expect(w.find('.refused-here').exists()).toBe(false)
+    await w.setProps({ refusedAt: 'stash-tab-2' })
+    expect(w.findAll('.panel-title').map((p) => p.text())).toEqual(['Tab 1 (1)', 'Tab 2 (0) refused here', 'Tab 3 (1)'])
+    expect(w.get('.refused-here').classes()).toContain('error-text')
   })
 
   it('sends the clicked, dragged and hovered item, and the tab and the cell of a drop', async () => {

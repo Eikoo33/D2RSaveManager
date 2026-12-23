@@ -387,7 +387,7 @@ describe('Transfer tab: owners remembered', () => {
     expect(w.find('.load-error').exists()).toBe(false)
   })
 
-  it('waits for the mode when the tab opens before the status is read; a choice made before is not remembered', async () => {
+  it('waits for the mode when the tab opens before the status is read, then shows its owners', async () => {
     ;(await open()).unmount()
     const status = store.status
     store.status = null
@@ -539,6 +539,50 @@ describe('Transfer tab: drag and drop', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
+  it('shows the refusal at the top of the window of the target owner, its grid marked', async () => {
+    previewMove.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 2, 9, 9))
+    expect(w.findAll('.drop-result')).toHaveLength(1)
+    expect(panels(w)[1].get('.window-body').element.firstElementChild!.classList).toContain('drop-result')
+    expect(panels(w)[1].findAll('.panel-title').map((p) => p.text())).toEqual(['Tab 1 (0)', 'Tab 2 (0) refused here'])
+    expect(panels(w)[0].find('.refused-here').exists()).toBe(false)
+  })
+
+  it('shows the warnings in the window that received the drop, even with the same owner on both sides', async () => {
+    previewMove.mockResolvedValue(
+      preview({ warnings: [{ kind: 'level', message: 'Requires level 60', required: 60, actual: 42, base: null }] }),
+    )
+    const w = await open()
+    await panels(w)[1].get('select.owner').setValue('/Azula')
+    await flushPromises()
+    await dragTo(tile(w, 'Shako'), panels(w)[1].findAll('.slot')[1])
+    expect(panels(w).map((p) => p.find('.drop-result').exists())).toEqual([false, true])
+    expect(panels(w)[1].get('.panel-title').text()).toContain('refused here')
+    expect(panels(w)[0].find('.refused-here').exists()).toBe(false)
+  })
+
+  it('closes the message of a refused drop by its cross, or when its side shows another owner', async () => {
+    previewMove.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 9, 9))
+    const close = w.get('.drop-result button.ghost')
+    expect(close.attributes('title')).toBe('Close the message')
+    expect(close.attributes('aria-label')).toBe('Close the message')
+    await close.trigger('click')
+    expect(w.find('.drop-result').exists()).toBe(false)
+    expect(w.find('.refused-here').exists()).toBe(false)
+
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 9, 9))
+    // the other side changes: the message stays
+    await panels(w)[0].get('select.owner').setValue('')
+    expect(w.find('.drop-result').exists()).toBe(true)
+    await panels(w)[1].get('select.owner').setValue('/Azula')
+    await panels(w)[1].get('button.stash-owner').trigger('click')
+    await flushPromises()
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
   it('warns in a window that the game is running, at the preview, without moving anything nor offering to force', async () => {
     previewMove.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
     const w = await open()
@@ -637,6 +681,14 @@ describe('Transfer tab: buffer', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
+  it('closes the refusal of an addition by its cross', async () => {
+    bufferAdd.mockRejectedValueOnce(new ApiError(409, 'ALREADY_IN_BUFFER', 'The item is already in the buffer.'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    await w.get('.drop-result button.ghost').trigger('click')
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
   it('marks with a small icon the tile of an item of the buffer, as soon as it enters it', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }] }))
     bufferAdd.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }, { ...CHARM, itemId: '/Azula#1' }] }))
@@ -686,7 +738,10 @@ describe('Transfer tab: drop from the buffer', () => {
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
     expect(store.revision).toBe(1)
     expect(store.toasts.map((t) => t.text)).toEqual(['Ruby Small Charm moved to Shared stash'])
+    // the item is moved: the message is about the buffer, no window of an owner refused it
     expect(w.get('.drop-result .refused').text()).toBe('Ruby Small Charm: This reference is not in the buffer.')
+    expect(panels(w)[1].find('.drop-result').exists()).toBe(false)
+    expect(w.find('.refused-here').exists()).toBe(false)
   })
 
   it('neither moves nor removes from the buffer an item whose preview has warnings', async () => {

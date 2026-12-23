@@ -540,7 +540,6 @@ const messages: Record<Key, string> = {
   'moveView.help':
     'Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
   'moveView.notMoved': 'Objet non déplacé : {name}',
-  'moveView.notMovedTo': 'Objet non déplacé vers {place} : {name}',
   'moveView.refusedHere': 'refusé ici',
   'moveView.hoverHint': 'Survolez un objet pour voir sa fiche',
   'favourite.in': 'Dans : {lists}',
