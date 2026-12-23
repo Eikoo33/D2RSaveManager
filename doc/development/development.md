@@ -285,7 +285,7 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 ### Page of the overlay in a browser
 
-The overlay has its own page, `overlay.html`. `npm run build` writes it in `frontend/dist/`, beside `index.html`. The backend serves it without any new route.
+The overlay has its own page, `overlay.html`. `npm run build` writes it in `frontend/dist/`, beside `index.html`. The backend serves it without a route of its own.
 
 Open it in an ordinary browser:
 
@@ -294,11 +294,15 @@ Open it in an ordinary browser:
 | the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
 | the Vite development server | `http://localhost:5173/overlay.html` |
 
-A browser has no window of the overlay. The [fake shell](../technical/frontend.md#fake-shell) takes its place and shows every surface in one page:
+An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. It shows every surface in one page.
 
-- a click on the band opens the panel, a second one folds it;
-- Escape folds the panel;
-- `overlay.html#/panel`, `#/settings` and `#/card/<item id>` open the page on a view. This serves a screenshot.
+| Action | What happens |
+|---|---|
+| a click on the band | the panel opens |
+| a second click on the band | the panel folds |
+| Escape | the panel folds |
+
+The addresses `overlay.html#/panel`, `#/settings` and `#/card/<item id>` open the page on a view. They are useful to take a screenshot.
 
 The page has no background of its own. The browser shows its default colour behind the surfaces.
 

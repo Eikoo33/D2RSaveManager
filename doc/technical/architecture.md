@@ -225,13 +225,13 @@ backend/
 frontend/src/
   main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css
                     (global styles, see ui-design.md)
-  overlay.ts        entry point of the page of the overlay (overlay.html): mounts OverlayApp and imports the same two
+  overlay.ts        entry point of the page of the overlay (overlay.html). It mounts OverlayApp and imports the same two
                     style sheets (see frontend.md, Page of the overlay)
-  overlayViews.ts   viewOf(): view of a window of the overlay, read in the hash of its address
-  overlayShell.ts   bridge between a page of the overlay and its window: sendToShell() posts a message,
+  overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address
+  overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
-  overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser: what is open, and what each
-                    message does. Used by overlayShell.ts and OverlayStage
+  overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
+                    what each message asks. Used by overlayShell.ts and OverlayStage
   overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
@@ -397,7 +397,7 @@ frontend/src/
   vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
 frontend/index.html, overlay.html  the two pages: the application, and the overlay above the game
 frontend/vite.config.ts          build of the application, and development server
-frontend/vite.overlay.config.ts  build of the page of the overlay, run by npm run build after the one of the application
+frontend/vite.overlay.config.ts  build of the page of the overlay. npm run build runs it after the build of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
@@ -2185,7 +2185,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayBand` | the folded band |
 | Overlay | `OverlayPanel` | the search of the overlay, empty for now |
 | Overlay | `OverlaySettings` | the settings of the overlay, empty for now |
-| Overlay | `OverlayCard` | the card of an item in the overlay, empty for now. Its ✕ is the one of `CardTools` |
+| Overlay | `OverlayCard` | the card of an item in the overlay, empty for now. `CardTools` draws its ✕ |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | icon button of the head of a surface |

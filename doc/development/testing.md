@@ -420,10 +420,10 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
-- **The page of the overlay** is tested through `OverlayApp`, in two ways (`src/components/OverlayApp.test.ts`):
-  - with a `window.ipc` of the test, as in a window: the test reads the messages posted;
-  - without it, as in an ordinary browser: the fake shell opens and closes the surfaces.
-- `src/overlayHtml.test.ts` guards the build of the overlay page. It stays apart from the one of the application.
+- `src/components/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
+  - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
+  - As in an ordinary browser. There is no `window.ipc`. The fake shell opens and closes the surfaces.
+- `src/overlayHtml.test.ts` guards the build of the overlay page. This build stays apart from the build of the application.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
   - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.

@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-The page of the overlay exists, with empty views: see [Page of the overlay](../technical/frontend.md#page-of-the-overlay). The rest is not built. The [mockup of the first version](overlay-v1-mockup/README.md) shows what it looks like. The decisions and their dates are in the Backlog task TASK-148.
+The page of the overlay exists, but its views are empty. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes it. The rest is not built. The [mockup of the first version](overlay-v1-mockup/README.md) shows what it looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -230,8 +230,8 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html`, built by Vite after the first one | exists. `npm run build` writes it. It has a build of its own ([why](../technical/frontend.md#build-of-the-overlay-page)) |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per kind of window: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>`, `#/hud` (proposed name) | the first four exist, empty. `#/hud` is to build |
-| Shell bridge | a module `overlayShell.ts` between the page and its window | exists: its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
+| Views | one address per kind of window: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>`, `#/hud` (proposed name) | the first four exist, but they are empty. `#/hud` is to build |
+| Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
 The page reuses these parts of the front end:

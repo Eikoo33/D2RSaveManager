@@ -689,7 +689,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 | the `ghost` icon buttons, a button presented as a link (`button.link`) | they have no background |
 | the buffer button (`.buffer-toggle`) and the star of the favourite lists (`.star`) | they stand side by side on an item row, so they look alike: both are flat (below) |
 | the chips (`.chip`), the choices of a view selector (`.views`), the shared stash button of an owner panel (`.stash-owner`), the button of `SizeSelect` (`.trigger`), the `danger` buttons | their texts are too dark for the button stone (below) |
-| the band of the overlay (`.overlay-band`) | its texture is on a layer of its own, which takes the opacity ([Surfaces of the overlay](#surfaces-of-the-overlay)) |
+| the band of the overlay (`.overlay-band`) | its texture is on a layer of its own. That layer takes the opacity ([Surfaces of the overlay](#surfaces-of-the-overlay)) |
 | the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`) | they are not plates |
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
 | menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
@@ -805,23 +805,33 @@ The screens are checked at 1440 px and at 1100 px of width. Under that, the head
 
 The overlay above the game has the look of the application: its colours, its fonts, its frame and its textures. The reference is the [mockup of the overlay](../design/overlay-v1-mockup/README.md).
 
-| Surface | Outline | Texture |
-|---|---|---|
-| the folded band | a `--gold-dim` line, without a top side | worn metal, closed by the gold strip |
-| the panel: search, settings | the gold frame of a window, square corners | head in worn metal closed by the gold strip, content in the stone of a window |
-| the card of an item | a `--gold-dim` line, corners of `--radius-float` | head with the ornament band, content in very dark stone |
+The panel shows the search or the settings.
 
-**Opacity.** Every surface is transparent. One value drives them all, `--overlay-opacity`: 10 % to 100 %, 50 % by default.
+| Surface | Outline |
+|---|---|
+| the folded band | a `--gold-dim` line, without a top side |
+| the panel | the gold frame of a window, square corners |
+| the card of an item | a `--gold-dim` line, corners of `--radius-float` |
+
+| Part of a surface | Texture |
+|---|---|
+| the folded band | worn metal, closed by the gold strip |
+| the head of the panel | worn metal, closed by the gold strip |
+| the content of the panel | the stone of a window |
+| the head of the card | the ornament band |
+| the content of the card | very dark stone |
+
+**Opacity.** Every surface is transparent. `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default.
 
 - The opacity applies to the texture of a surface, with its gold strip.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
-**Readable texts.** A dark shadow surrounds the texts, so they stay readable above a bright scene of the game.
+**Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 
-**Buttons.** The band and the icon buttons have no plate, even hovered. A plate would be an opaque surface above the game.
+**Buttons.** The band and the icon buttons have no plate, even under the pointer. A plate would be an opaque surface above the game.
 
-The tiles and their drawn sizes are those of the [Textures](#textures).
+The section [Textures](#textures) gives the tiles and their drawn sizes.
 
 ## 4. Meaning of the outlines and marks
 

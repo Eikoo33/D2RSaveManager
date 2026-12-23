@@ -3782,7 +3782,7 @@ What the file holds:
 | Part | What it does |
 |---|---|
 | `--plate-top`, `--plate-bottom`, `--plate-relief` | variables of `:root`: the veil and the relief of the plate of a button. The hovered and pressed states only change these variables |
-| `#app .overlay-surface`, `.overlay-texture.metal`, `.stone`, `.ornament`, `.dark-stone` | the surfaces of the overlay: no background on the surface, one texture on the layer under its texts (see [Opacity of the surfaces](#opacity-of-the-surfaces)) |
+| `#app .overlay-surface`, `.overlay-texture.metal`, `.stone`, `.ornament`, `.dark-stone` | the surfaces of the overlay, without background. The texture is on a layer under the texts (see [Opacity of the surfaces](#opacity-of-the-surfaces)) |
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
 | `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title`, `.card-band` | the ornament band of the title strips and of the title band of a card block |
@@ -3810,7 +3810,7 @@ The `:not(…)` list of the button rule:
 | `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPicker`, the button of `SizeSelect` |
 | `.buffer-toggle`, `.star` | the buffer button (`BufferToggle`) and the star of the favourite lists (`FavouriteButtons`). They keep the flat plate and the hairline of `style.css` |
 | `.copy`, `.fold`, `.group-title`, `.item`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
-| `.overlay-band` | the folded band of the overlay, whose texture is on its own layer |
+| `.overlay-band` | the folded band of the overlay. Its texture is on its own layer |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
 
 Two rules for a new screen:
@@ -4318,11 +4318,11 @@ The clickable search examples (`searchExamples` of the language) follow the item
 
 ## Page of the overlay
 
-`overlay.html` is the second page of the front end. The windows of the overlay above the game load it. The [study of the overlay](../design/overlay-study.md) describes these windows. The program that opens them, `d2r-overlay.exe`, does not exist yet. The page already runs in an ordinary browser (see [development.md](../development/development.md#page-of-the-overlay-in-a-browser)).
+`overlay.html` is the second page of the front end. The windows of the overlay above the game load it. The [study of the overlay](../design/overlay-study.md) describes these windows. `d2r-overlay.exe` is the program that opens them. It does not exist yet. The page already runs in an ordinary browser (see [development.md](../development/development.md#page-of-the-overlay-in-a-browser)).
 
 - Its entry `overlay.ts` mounts `OverlayApp`, then reads `style.css` and `textures.css`. It loads nothing else of the application: no tab, no header.
-- `OverlayApp` reads the status once. The status gives the language of the user. The language is the last known one while the backend does not answer.
-- The page has no background. The class `overlay` of its `<html>` removes the one of `style.css`. The game shows around the surfaces.
+- `OverlayApp` reads the status once. The status gives the language of the user. While the backend does not answer, the page keeps the last known language.
+- The page has no background. The class `overlay` of its `<html>` removes the background of `style.css`. The game shows around the surfaces.
 
 ### Views of the overlay
 
@@ -4336,12 +4336,13 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/card/<item id>` | `OverlayCard`: the card of an item | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
-- The item id is written with `encodeURIComponent`. An empty or badly encoded id is not the address of a card.
+- `encodeURIComponent` encodes the item id in the address. An empty or badly encoded id is not the address of a card.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
-- The search, the settings and the card are empty for now. They show their frame and their title. The band shows "–" in place of its count, and its dot has no meaning yet.
+- The search, the settings and the card are empty for now. They show their frame and their title.
+- The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card: a head with the title and the buttons, then the content.
+`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons.
 
 ### Bridge to the window
 
@@ -4355,7 +4356,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the panel |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
-| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the one open | nothing yet |
+| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | nothing yet |
 | `{"type":"closeCard"}` | close the card | the ✕ of the card |
 
 A view never changes by itself after a message. The shell answers with a new address or with an order.
@@ -4376,7 +4377,9 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 
 - `OverlayStage` shows every surface in one page: the band at the top, the open panel under it, the card beside the panel.
 - `fakeShell` holds what is open. `receiveMessage` does what a message asks.
-- It follows the rules of the shell. While the overlay is folded, only `toggle` does something. Folding closes the card and leaves the settings, so the next opening shows the search.
+- The fake shell follows the rules of the shell:
+  - While the overlay is folded, only `toggle` does something.
+  - Folding closes the card and leaves the settings. The next opening shows the search.
 - An address or an order opens the page on a view, with what this view needs. For example, `#/card/<item id>` opens the panel and the card.
 - The views are the same components as in the windows. They only know `sendToShell`.
 
@@ -4388,7 +4391,7 @@ Only `OverlayTexture` reads this variable. This component is the background of a
 
 A new surface of the overlay follows two rules:
 
-1. It has no background of its own. It holds an `OverlayTexture`, and it is positioned and isolated (`isolation: isolate`).
+1. It has no background of its own. It holds an `OverlayTexture`. It is positioned and isolated (`isolation: isolate`).
 2. The tile of the texture is written in `textures.css`.
 
 ### Build of the overlay page
@@ -4400,4 +4403,4 @@ A new surface of the overlay follows two rules:
 | the application | `vite.config.ts` | `index.html` |
 | the overlay | `vite.overlay.config.ts`, over `vite.config.ts` | `overlay.html` |
 
-A single build of the two pages would put `style.css` in a file that both share. The application would then read it before the styles of its components. Today it reads it after them, and some rules of equal weight rely on this order.
+A single build of the two pages would put `style.css` in a file that both share. The application would then read it before the styles of its components. With two builds, the application reads `style.css` after them. Some rules of equal weight rely on this order.
