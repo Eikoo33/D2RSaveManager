@@ -1196,6 +1196,7 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | the window of an owner of the Move sub-tab |
 | `OwnerPicker`, `OwnerTitle` | the choice of the owner and the title of this window |
 | `StashTabs` | the tabs of a shared stash in this window |
+| `StashGrids` | the grids of these tabs: all of them together (overview), or one alone |
 | `RefusedDrop`, `RefusedHere` | the message of a refused drop, the words "refused here" next to the title of a grid |
 | `FavouritesView` | the Favourites sub-tab: its three windows and its floating cards |
 | `FavouriteLists`, `ListRename` | the window of the lists, the renaming of a list |
@@ -2384,7 +2385,7 @@ The two lists share the width. Each one keeps at least 165 px, the width of its 
 |---|---|
 | a character | two columns, 16 px apart (below) |
 | a mule | the same, without the equipment nor the cube. The mercenary stays when the mule has one |
-| a shared stash | one tab at a time (below) |
+| a shared stash | its tabs together, or one at a time (below) |
 
 The columns of a character:
 
@@ -2393,16 +2394,45 @@ The columns of a character:
 
 A shared stash, top → bottom:
 
-1. a sub-tab bar. The number of free cells follows the name of each tab, in `--faint`;
-2. the sentence of the free cells of the open tab;
-3. the title of the open tab, with its number of items: "Tab 1 (12)". "refused here" follows it when this tab refused the last drop;
-4. the grid of the open tab.
+1. the sub-tab bar;
+2. the sentence of the free cells;
+3. the grids.
+
+| Open tab | Free cells in the sentence | Grids shown |
+|---|---|---|
+| "Overview" | those of all the tabs | all of them |
+| a normal tab | its own | its own |
+
+The sub-tab bar:
+
+- "Overview" comes first, then the normal tabs.
+- A stash opens on Overview.
+- The number of free cells follows the name of each normal tab, in `--faint`.
+- The tabs have 8 px on each side (`--tab-side`). So the bar holds on one line at 1440 px in English. It wraps in French and in a narrower window.
+
+The title of a grid is above it. It holds, in this order:
+
+1. the name of the tab and its number of items: "Tab 1 (12)";
+2. in Overview only, its free cells, in `--faint`: "33 free";
+3. "refused here", when this tab refused the last drop.
+
+The grids of Overview:
+
+- **Three per row**, with cells from **16 to 34 px**. A narrow window has two per row, then one. A cell is never under 16 px.
+- The gap is 16 px between two grids of a row, 12 px between two rows.
+- The grids follow the order of the tabs. Each row starts on the left. The grids of a row are aligned at their bottom.
+- At 1440 px, a cell is 17 px. The five grids are in view in a window 900 px high, with the favourites panel collapsed. With this panel open, a short scroll reaches the end of the second row.
+- At 1100 px, there are two grids per row, with cells of about 18 px. The window scrolls to the third row.
+- What does not fit scrolls inside the window, never the page.
+- An image is always whole inside its tile.
+- In cells under 24 px, the tile has no padding. The marks of its corners are drawn at 60 %. Each mark stays in its corner.
 
 Size and place of the grids:
 
 - **Size of the cells**: from **24 to 34 px** (`--cell`). It follows the width of the window. So the 8 cells of the equipment and the 10 cells of the inventory stay side by side.
 - In a window too narrow for this, the columns wrap.
-- The grids are **centred horizontally**, wrapped rows included (`safe center`). The character sheet keeps its layout aligned to the left.
+- The Overview of a stash has its own sizes of cells (above).
+- The grids are **centred horizontally** (`safe center`). For a character, the wrapped rows are centred too. The character sheet keeps its layout aligned to the left.
 - The window scrolls sideways only when it is narrower than one grid. Then the grid starts at the left edge (`safe`), so the scroll reaches it.
 
 #### Favourites panel

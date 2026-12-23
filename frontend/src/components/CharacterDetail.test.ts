@@ -289,7 +289,7 @@ describe('sheet of the character', () => {
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
       expect(tabLabels(w)).toEqual([
-        'Vue globale',
+        "Vue d'ensemble",
         'Personnage',
         'Mercenaire',
         'Compétences',

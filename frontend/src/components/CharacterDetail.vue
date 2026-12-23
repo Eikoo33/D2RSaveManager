@@ -759,12 +759,12 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
-/* tabs at the sizes of the mockup. The letters of the six French tabs take 709 px: their twelve sides share what is
-   left of the sheet, from 6 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar,
-   hence 724 px). Narrower than 800 px, the small size of the mockup (below): about 540 px in English, one line in a
-   window of 1100 px (552 px); 661 px in French, two lines there */
+/* tabs at the sizes of the mockup. The letters of the six French tabs take 734 px: their twelve sides share what is
+   left of the sheet, from 4 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar,
+   hence 749 px). Narrower than 800 px, the small size of the mockup (below): about 540 px in English, one line in a
+   window of 1100 px (552 px); 680 px in French, two lines there */
 .subtabs {
-  --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
+  --tab-side: clamp(4px, calc((100cqi - 749px) / 12), 12px);
 }
 /* bar under the tabs: on the Overview, the move of the character then the filter; on the Character tab, its experience;
    on the Skills tab, the help sentence; the choice of the weapon set at its right end, on each tab */
