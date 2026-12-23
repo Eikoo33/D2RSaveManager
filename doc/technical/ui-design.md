@@ -3412,6 +3412,7 @@ A toast is the message of the last action.
 ### Keyboard
 
 - ↑ / ↓ walk through the items of a sheet and the rows of the Items tab, bounded to the first and the last.
+- In the Items tab, an arrow that arrives on a closed group of copies opens it. The group closes when an arrow leaves it. A group opened by a click stays open. The arrows only undo what they did.
 - The selected row is brought into view without animation (`scrollIntoView({ block: 'nearest' })`), so as to keep up with key repeat.
 - A click does not scroll the list.
 - Arrows typed in a native list are left to it.

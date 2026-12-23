@@ -910,29 +910,169 @@ describe('search', () => {
     })
 
     it('the down arrow starts at the first item and stops at the last one; the other keys are ignored', async () => {
-      const GROUP = [rec('s1', { name: 'Shako' }), rec('s2', { name: 'Shako' })]
-      items.mockResolvedValue(page([[rec('a')], GROUP, [rec('b')]]))
+      items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
       const w = await view()
       await key(w, 'Enter')
       expect(w.find('item-tooltip-stub').exists()).toBe(false)
-      await key(w, 'ArrowDown')
-      expect(selected(w)).toBe('a')
-      // closed group: a single step, on the first copy
-      await key(w, 'ArrowDown')
-      expect(selected(w)).toBe('s1')
-      await key(w, 'ArrowDown')
-      expect(selected(w)).toBe('b')
-      await key(w, 'ArrowDown')
-      expect(selected(w)).toBe('b')
-      await key(w, 'ArrowUp')
-      expect(selected(w)).toBe('s1')
+      for (const [k, id] of [['ArrowDown', 'a'], ['ArrowDown', 'b'], ['ArrowDown', 'b'], ['ArrowUp', 'a']]) {
+        await key(w, k)
+        expect(selected(w)).toBe(id)
+      }
+    })
 
-      // open group: each copy is a step
-      await w.get('.group-row').trigger('click')
-      await key(w, 'ArrowDown')
-      expect(selected(w)).toBe('s2')
-      await key(w, 'ArrowDown')
-      expect(selected(w)).toBe('b')
+    describe('on a group of copies', () => {
+      const opened = (w: W) => w.findAll('.group-row').map((b) => b.attributes('aria-expanded') === 'true')
+      /** a row, a group of three copies, a row; `chosen` is the row clicked first */
+      const around = async (chosen: 'a' | 'b') => {
+        items.mockResolvedValue(page([[rec('a')], [rec('s1'), rec('s2'), rec('s3')], [rec('b')]]))
+        const w = await view(document.body)
+        await w.findAll('.list .row').at(chosen === 'a' ? 0 : -1)!.trigger('click')
+        return w
+      }
+
+      it.each([
+        { from: 'a', arrow: 'ArrowDown', copies: ['s1', 's2', 's3'] },
+        { from: 'b', arrow: 'ArrowUp', copies: ['s3', 's2', 's1'] },
+      ] as const)('from $from, $arrow opens the group and walks through $copies', async ({ from, arrow, copies }) => {
+        const w = await around(from)
+        for (const id of copies) {
+          await key(w, arrow)
+          expect(selected(w)).toBe(id)
+          expect(opened(w)).toEqual([true])
+          expect(w.findAll('.row.sel').map((r) => r.classes('child'))).toEqual([true])
+        }
+      })
+
+      it('closes the group when an arrow takes the selection out of it, by either end', async () => {
+        const w = await around('a')
+        for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown']) await key(w, k)
+        expect(selected(w)).toBe('b')
+        expect(opened(w)).toEqual([false])
+        for (const k of ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']) await key(w, k)
+        expect(selected(w)).toBe('a')
+        expect(opened(w)).toEqual([false])
+      })
+
+      it('from a group to the next one, closes the first and opens the second', async () => {
+        items.mockResolvedValue(page([[rec('s1'), rec('s2')], [rec('t1'), rec('t2')]]))
+        const w = await view()
+        for (const id of ['s1', 's2', 't1']) {
+          await key(w, 'ArrowDown')
+          expect(selected(w)).toBe(id)
+        }
+        expect(opened(w)).toEqual([false, true])
+      })
+
+      it('stays open at the end of the list, where the arrow keeps the last copy', async () => {
+        items.mockResolvedValue(page([[rec('s1'), rec('s2')]]))
+        const w = await view()
+        for (const id of ['s1', 's2', 's2']) {
+          await key(w, 'ArrowDown')
+          expect(selected(w)).toBe(id)
+          expect(opened(w)).toEqual([true])
+        }
+      })
+
+      it('a group opened by an arrow, closed then opened again by a click, stays open', async () => {
+        const w = await around('a')
+        await key(w, 'ArrowDown')
+        await w.get('.group-row').trigger('click')
+        expect(opened(w)).toEqual([false])
+        expect(w.find('.card-column').exists()).toBe(false)
+        await w.get('.group-row').trigger('click')
+        for (const id of ['a', 's1', 's2', 's3', 'b']) {
+          await key(w, 'ArrowDown')
+          expect(selected(w)).toBe(id)
+        }
+        expect(opened(w)).toEqual([true])
+      })
+
+      it('a group opened by an arrow, closed by new results then opened by a click, stays open', async () => {
+        const w = await around('a')
+        await key(w, 'ArrowDown')
+        store.revision++
+        await flushPromises()
+        expect(opened(w)).toEqual([false])
+        await w.get('.group-row').trigger('click')
+        for (let i = 0; i < 3; i++) await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('b')
+        expect(opened(w)).toEqual([true])
+      })
+
+      it('goes on from the copy chosen when new results closed its group, and opens the group again', async () => {
+        const w = await around('a')
+        await key(w, 'ArrowDown')
+        await key(w, 'ArrowDown')
+        store.revision++
+        await flushPromises()
+        expect(selected(w)).toBe('s2')
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('s3')
+        expect(opened(w)).toEqual([true])
+      })
+
+      it('a click on another row leaves the group open; it closes the next time an arrow leaves it', async () => {
+        const w = await around('a')
+        await key(w, 'ArrowDown')
+        await w.findAll('.list .row').at(-1)!.trigger('click')
+        expect(opened(w)).toEqual([true])
+        await key(w, 'ArrowUp')
+        expect(selected(w)).toBe('s3')
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('b')
+        expect(opened(w)).toEqual([false])
+      })
+
+      it('scrolls to the chosen row once the group left is closed and the next one open', async () => {
+        items.mockResolvedValue(page([[rec('s1'), rec('s2')], [rec('t1'), rec('t2'), rec('t3')]]))
+        const w = await view()
+        await key(w, 'ArrowDown')
+        await key(w, 'ArrowDown')
+        const seen: string[] = []
+        const scrolled: Element[] = []
+        Element.prototype.scrollIntoView = function () {
+          seen.push(`${names(w.get('.row.sel'))}, ${w.findAll('.row.child').length} copies`)
+          scrolled.push(this)
+        }
+        await key(w, 'ArrowDown')
+        expect(seen).toEqual(['t1 | Normal, 3 copies'])
+        expect(scrolled).toEqual([w.get('.row.sel').element])
+      })
+
+      it.each([
+        ['the row clicked', () => {}],
+        ['the row of the card closed by its cross', (w: W) => w.get('.card-column button.close').trigger('click')],
+      ])('gives the focus to the list when it closes the group with %s', async (_, act) => {
+        const w = await around('a')
+        await key(w, 'ArrowDown')
+        const copy = w.findAll('.row.child')[2]
+        ;(copy.element as HTMLElement).focus()
+        await copy.trigger('click')
+        await act(w)
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('b')
+        expect(opened(w)).toEqual([false])
+        expect(document.activeElement).toBe(w.get('.list').element)
+      })
+
+      it('leaves the focus in the search field when it closes a group', async () => {
+        const w = await around('b')
+        const field = w.get<HTMLInputElement>('input[type=search]').element
+        field.focus()
+        for (let i = 0; i < 4; i++) await key(w, 'ArrowUp')
+        expect(opened(w)).toEqual([false])
+        expect(document.activeElement).toBe(field)
+      })
+
+      it('a group opened by a click stays open when the arrows cross it and leave it', async () => {
+        const w = await around('a')
+        await w.get('.group-row').trigger('click')
+        for (const id of ['s1', 's2', 's3', 'b', 's3']) {
+          await key(w, id === 's3' && selected(w) === 'b' ? 'ArrowUp' : 'ArrowDown')
+          expect(selected(w)).toBe(id)
+          expect(opened(w)).toEqual([true])
+        }
+      })
     })
 
     it('the up arrow starts at the first item too', async () => {
@@ -974,14 +1114,17 @@ describe('search', () => {
         expect(selected(w)).toBe('a')
       })
 
-      it('the banner of a closed group has the focus when the arrows had stopped on it', async () => {
+      it('the banner has the focus when new results closed the group on its first copy; the arrows go on', async () => {
         items.mockResolvedValue(page([[rec('a')], [rec('s1'), rec('s2')], [rec('b')]]))
         const w = await chosen(0)
         await key(w, 'ArrowDown')
+        store.revision++
+        await flushPromises()
         await close(w)
         expect(document.activeElement).toBe(w.get('.group-row').element)
         await key(w, 'ArrowDown')
-        expect(selected(w)).toBe('b')
+        expect(selected(w)).toBe('s2')
+        expect(w.get('.group-row').attributes('aria-expanded')).toBe('true')
       })
 
       it('the list has the focus when the copy shown has no row, its group being closed', async () => {
