@@ -20,6 +20,7 @@ use crate::inbound::{
     Application, BackupCommands, CollectionCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
 use crate::settings::SettingsUpdate;
+use crate::testing::bounded_wait::received;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
@@ -321,7 +322,10 @@ fn a_collection_is_not_restored_while_a_copy_runs() {
     });
     facade.run_backup(BackupTrigger::Manual).expect("copied");
     assert_eq!(
-        restored_rx.recv().expect("asked during the copy"),
+        received(
+            &restored_rx,
+            "the answer asked during the copy of the backup"
+        ),
         Err(CollectionCopyError::BackupRunning)
     );
     // once the copy is over
