@@ -50,12 +50,15 @@ The overlay is a set of small windows above the game. The player searches an ite
 | Constraint | Consequence |
 |---|---|
 | The overlay reads nothing from the game: no process, no memory, no window, no network | all its data come from the backend of the application |
+| The overlay never simulates a key press | the panel gets the keyboard by another way than `set_focus` of `tao`: see [A key sent by the window library](#a-key-sent-by-the-window-library) |
 | The overlay only talks to our backend | its page loads nothing from the internet |
 | An item never moves while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the overlay prepares a move. The player does it once the game is closed |
 | Every surface is transparent | one opacity setting drives them all, 50 % by default |
 | The overlay follows the look of the application | it uses the [textures](../technical/ui-design.md#textures) and the components of the front end |
 
 The backend already looks for the process `D2R.exe` to know whether the game runs. It reads nothing inside that process. The overlay only reads the answer of the backend.
+
+**One question to Windows is accepted.** The window library asks Windows which window is in the foreground. That window can be the one of the game. The library only compares the answer with its own window. It reads nothing of the game and keeps nothing.
 
 The data are as old as the last save written by the game. The overlay always shows when the saves were read.
 
@@ -264,15 +267,18 @@ Windows lets the mouse go through a whole window, or not at all. `tao` sets it w
 
 The small windows are therefore the only choice with this technology.
 
-The table gives the behaviour to build. The behaviour of the cards towards the keyboard and the alert are proposals.
+The table gives the behaviour to build. Two parts of it are proposals, which nobody has decided:
+
+- a card takes the keyboard when the player clicks in it;
+- the alert never takes the keyboard.
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
-| band | the folded overlay, at the top of the screen | never | a click opens the panel |
+| band | the folded overlay, at the top centre of the main screen. TASK-180 adds the choice of the place and of the screen | never | a click opens the panel |
 | panel | search, views, settings | when the player opens it | normal |
-| card, one window each | the card of an item | when the player clicks in it | normal. It goes through once pinned, according to a setting |
-| goals | the goals shown while playing | never | goes through, according to a setting |
-| alert | a new find | never | the alert of the mockup has a close button |
+| card | the card of an item. One card at a time in the first wave, then one window per card | when the player clicks in it | normal. Once the card is pinned, the mouse goes through it, according to a setting |
+| goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
+| alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
 
 ### Window properties
 
@@ -292,12 +298,13 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | Situation | Behaviour | Means |
 |---|---|---|
 | band folded | visible, never takes the keyboard. A click opens the panel | to find: the non-focusable window of the prototype took the keyboard |
-| opening | the shortcut, or a click on the band. The search field receives the keys | the panel is shown, then it takes the keyboard |
+| opening | the shortcut, or a click on the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
+| choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
 | folding | Escape, the shortcut or the arrow | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken | the overlay says so in its settings, and offers to choose another one | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken | the overlay reports it. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
-The shortcut is Ctrl + Space in the mockup. While the overlay runs, no other program receives this shortcut.
+The shortcut is Ctrl + Space. It is fixed in the first wave. While the overlay runs, no other program receives this shortcut.
 
 The overlay does not remember which window had the keyboard. That would mean keeping a trace of the window of the game. In the test, hiding the panel was enough while the panel had the keyboard.
 
@@ -329,7 +336,12 @@ sequenceDiagram
     Note over Game: no click needed
 ```
 
-**Rule for the tests.** No window of the overlay takes the keyboard without a gesture of the player. The section [The keyboard pitfall](#the-keyboard-pitfall) tells why.
+**Rules for the tests.** A test checks each of these rules:
+
+| Rule | Why |
+|---|---|
+| no window of the overlay takes the keyboard without a gesture of the player | [The keyboard pitfall](#the-keyboard-pitfall) |
+| the overlay never simulates a key press | [A key sent by the window library](#a-key-sent-by-the-window-library) |
 
 ### Freshness of the data
 
@@ -344,11 +356,18 @@ The game writes its saves only from time to time. The overlay shows the last sav
 
 | Data | Where |
 |---|---|
-| opacity, place, shortcut, pinned cards kept, mouse going through, alert, automatic start | new keys of `settings.json`. The setup does not set them, so its list `IsSetupKey` does not change |
+| opacity, start with the game, place, screen, shortcut, pinned cards kept, mouse going through, alert | new keys of `settings.json`. The setup does not set them, so its list `IsSetupKey` does not change |
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
 | files of WebView2 | a folder of the data folder |
+
+The player edits these settings in a view of the overlay.
+
+| Settings | Task |
+|---|---|
+| opacity, start with the game | TASK-179 |
+| place, screen, shortcut | TASK-180 |
 
 **The folder of WebView2.** WebView2 keeps a cache and the local storage of the pages in a folder.
 
@@ -389,7 +408,7 @@ The presence of WebView2 on the machine of the CI is not verified.
 
 ### Installer
 
-The setup does not know the overlay yet. It needs:
+The first wave does not change the setup. The overlay is then tried from a local build. TASK-180 adds the overlay to the setup, which needs:
 
 - the new executable;
 - the licence notice generated again by `cargo about`. It was not tried with the new crates;
@@ -522,7 +541,7 @@ The remedy has two parts:
 - `with_focused(false)` on the page too, not only on the window;
 - a non-focusable window for every surface that the player does not type in.
 
-**The band took the keyboard in the game.** Its window is non-focusable, and `with_focused(false)` is set on its page. The log of the prototype still shows three moments when the band had the keyboard:
+**The band took the keyboard in the game.** This is a defect to explain in the first wave, with a test. The window of the band is non-focusable, and `with_focused(false)` is set on its page. The log of the prototype still shows three moments when the band had the keyboard:
 
 | Moments | What the log shows |
 |---|---|
@@ -543,7 +562,21 @@ The remedy has two parts:
 2. It asks Windows to put its window in the foreground.
 3. When Windows refuses, it simulates a press of the left Alt key, then asks again.
 
-The prototype calls `set_focus` when the panel opens. The overlay would do the same. After a refusal, the game could receive an Alt key that the player did not press. Nobody saw it happen, and nobody looked for it. TASK-179 has to check it.
+The prototype calls `set_focus` when the panel opens. After a refusal, the game could receive an Alt key that the player did not press. In the game, Alt shows the items on the ground. Nobody saw it happen, and nobody looked for it.
+
+| Step of `set_focus` | For the overlay |
+|---|---|
+| the question about the foreground window | accepted: see [The overlay and its constraints](#the-overlay-and-its-constraints) |
+| the simulated Alt key | forbidden |
+
+The first wave has to give the keyboard to the panel by another way. A test checks that no key is sent.
+
+A way to try (read in the sources, never tried):
+
+1. `set_visible(true)` of `tao` shows the panel with the Windows function `ShowWindow`. It asks for a normal display, which normally activates the window (deduced).
+2. `focus` of `wry` then gives the keyboard to the page. It sends no key.
+
+Windows can still refuse the foreground to the panel. What the overlay does then is to decide in the first wave.
 
 ### What remains to measure
 
@@ -553,8 +586,10 @@ The prototype calls `set_focus` when the panel opens. The overlay would do the s
 | suspended page | the same, and how long the page takes to wake up. A way to suspend it is needed first | TASK-177 |
 | panel destroyed, then created again | how much memory comes back, and how long does the reopening take? | TASK-177 |
 | `BroadcastChannel` and local storage between two windows | do the windows share a state without the process? | TASK-177 |
-| the keyboard taken by the band, and lost by the open panel | what causes them, and how to prevent them? | TASK-177 |
+| the keyboard lost by the open panel | what causes it? | TASK-177 |
+| the keyboard taken by the band | what causes it, and how to prevent it? | TASK-179 |
 | click on the band in game | does the panel open, and does the game stay as it is? | TASK-179 |
+| opening of the panel without `set_focus` | does the panel always get the keyboard in game? | TASK-179 |
 | bright scene, life bar of an enemy | do the texts read well, and does the band cover the bar? | no task yet |
 | `--disable-gpu` in game | do the transparency and the smoothness hold? | TASK-179 |
 | memory and start-up with the real pages | the real cost | TASK-186 |
@@ -576,18 +611,18 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `commands` | nothing | the eight commands below |
 | `settings` | the settings of the application | the settings of the overlay |
 
-The front end reads the commands. Each one opens a view or calls an existing function.
+The front end reads the commands. Each command arrives with the view or the function it needs.
 
-| Command | What it does |
-|---|---|
-| `/run` | counts one more run |
-| `/backup` | backs up the saves now |
-| `/room 2x3` | finds a mule with room for this size |
-| `/spare` | lists the spare copies |
-| `/cube` | lists the runes to upgrade |
-| `/goals` | opens the goals |
-| `/char` | opens the character |
-| `/fold` | folds the overlay |
+| Command | What it does | What it needs |
+|---|---|---|
+| `/run` | counts one more run | the counter of runs, which is missing |
+| `/backup` | backs up the saves now | the route `/backup/run`, which exists |
+| `/room 2x3` | finds a mule with room for this size | the view of the free room |
+| `/spare` | lists the spare copies | the rule of a spare copy, which is missing |
+| `/cube` | lists the runes to upgrade | the list of the possible upgrades, which is missing |
+| `/goals` | opens the goals | the goals, which are missing |
+| `/char` | opens the character | the view of the character |
+| `/fold` | folds the overlay | the panel |
 
 ### States that judge a find
 
@@ -616,7 +651,7 @@ The front end reads the commands. Each one opens a view or calls an existing fun
 | `character` | the resistances, the speeds, the magic find, the gold, the quests with a pending reward, the waypoints, the experience of the level and of the next one (`CharacterDetail`) | the speed breakpoints, the display |
 | `collection` | the progress, the last finds, the missing entries | the display |
 | `goals` | nothing | the storage and the computing of the goals: a runeword, a set, a level |
-| `session` | a backup now, the last backup | the runs, the gains, the new items of the saves |
+| `session` | a backup now, the last backup | the [counter of runs](#runs-of-a-session), the gains, the new items of the saves |
 | `favourites` | the favourite lists | the display |
 
 ### States seen while fighting
@@ -637,12 +672,12 @@ These rules serve the overlay and the ordinary application. Each one goes into [
 | score of the rolls | the ranges | medium: to define with the user |
 | reference card | the ranges | medium: a second way to describe an item, without a real item |
 | try-on | the [statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer) | high: the whole computing runs again with one item replaced |
-| runewords that can be made | the runes, and the columns of the accepted and refused item types (`itype1` to `itype6`, `etype1` to `etype3`) of `runes.txt`, and the sockets of the bases | medium: the code only reads the runes |
+| runewords that can be made | the runes and the bases of the saves, compared with the recipes of `runes.txt`: see [Runewords that can be made](#runewords-that-can-be-made) | medium: the code reads the runes of a recipe, not its base types |
 | cube upgrades | `cubemain.txt`, the cube recipes of the game, to embed with its licence | low |
 | spare copies | the copies and the score | medium: to write with the user |
 | speed breakpoints | not in the embedded tables. Tables known to the players, to cite as a source | high: they depend on the class, the shape and the weapon |
 | goals | a choice of the application | medium |
-| runs of a session | the writes of the saves | not known: TASK-178 studies it |
+| runs of a session | the writes of the saves: see [Runs of a session](#runs-of-a-session) | high: no reliable sign is known |
 | gains of a session | the state at its start, compared with the present one | medium |
 
 Three points need care:
@@ -650,6 +685,45 @@ Three points need care:
 - **Speeds and cube.** The mockup wrote these figures from memory. They are not a source.
 - **Rune Pul.** The mockup takes 2 Pul for one Um. The [rule of the collection](../functional/business-rules.md#a-rune-made-in-the-horadric-cube-is-not-a-find) takes 3. The table `cubemain.txt` has to settle it.
 - **Score.** Some values are not rolls: those changed by a socketed item, by the ethereal state or by the level of the character.
+
+### Runewords that can be made
+
+The rule compares what the saves hold with the recipes of the game.
+
+| What is needed | Where it comes from |
+|---|---|
+| the runes in stock | the items of the saves, over every owner. A stack of the materials tab counts its quantity |
+| the runes of a runeword, in order | the columns `Rune1` to `Rune6` of `runes.txt`. The code reads them |
+| the base types it accepts | the columns `itype1` to `itype6` of `runes.txt`. They hold type codes of `itemtypes.txt`, such as `tors` for a body armour. The code does not read them |
+| the base types it refuses | the columns `etype1` to `etype3` of `runes.txt`. They are empty in both embedded files |
+| the free bases | the items of the saves, with their number of sockets and nothing in them |
+
+The role of the `etype` columns comes from general knowledge of the game files. No embedded row confirms it.
+
+### Runs of a session
+
+A run is one game played by a character. Nothing is read from the game, so the counter can only rely on the writes of the saves.
+
+**The counter to build:**
+
+- each character has its own counter;
+- the player can always count by hand, whatever the detection is worth;
+- if the detection works, the application proposes a count. The player corrects it with +1 or -1;
+- a visit to a mule does not count as a run.
+
+**What TASK-178 found:**
+
+| Fact | Proof |
+|---|---|
+| no known field of a save says that the player left the game | read in the sources and in the reference saves |
+| the reference saves cannot settle the question: each character exists at one moment only | read in the repository |
+| the seed of the map is probably not usable offline. The map would stay the same at the same difficulty | general knowledge, not verified |
+| the date of the last save probably changes at each write, periodic saves included | general knowledge, not verified |
+| the last write can be seen late. The live scan stops with the game | read in the sources |
+| two writes between two checks count as one | read in the sources |
+| the application writes saves too, for an archive or a restore. These writes must not count | read in the sources |
+
+**What is missing.** A capture during play has to show which files the game writes, and when. No detection rule is chosen before it. The most promising sign is a file written only when the player leaves the game. Nobody knows yet whether one exists.
 
 ## Waves
 
@@ -659,8 +733,8 @@ The work is cut into eight waves. Each wave is one Backlog task. The task holds 
 |---|---|---|
 | TASK-177 | this study and the remaining measurements | |
 | TASK-178 | study: can the writes of the saves tell a run? | |
-| TASK-179 | wave 1, skeleton: windows, shortcut, menu of the icon, opacity, setup | TASK-177 |
-| TASK-180 | wave 2, search: results, item card, commands, settings | TASK-179 |
+| TASK-179 | wave 1, the overlay in game, item search and item card | TASK-177 |
+| TASK-180 | wave 2, card window, search extras, commands, settings and installer | TASK-179 |
 | TASK-181 | wave 3, judge a find: already owned, reference card, rolls, try-on, sets | TASK-180 |
 | TASK-182 | wave 4, store: free room, buffer, favourites, spare copies | TASK-181 |
 | TASK-183 | wave 5, craft: runes, runewords, cube | TASK-180 |
@@ -670,8 +744,8 @@ The work is cut into eight waves. Each wave is one Backlog task. The task holds 
 
 ```mermaid
 flowchart LR
-    T177["TASK-177 study"] --> T179["TASK-179 skeleton"]
-    T179 --> T180["TASK-180 search"]
+    T177["TASK-177 study"] --> T179["TASK-179 overlay, search and card"]
+    T179 --> T180["TASK-180 extras and installer"]
     T180 --> T181["TASK-181 judge a find"]
     T181 --> T182["TASK-182 store"]
     T180 --> T183["TASK-183 craft"]
@@ -681,6 +755,20 @@ flowchart LR
     T182 --> T186["TASK-186 finish"]
     T185 --> T186
 ```
+
+### The first two waves
+
+| Part | TASK-179 | TASK-180 |
+|---|---|---|
+| windows | band and panel, at the top centre of the main screen | choice of the place and of the screen |
+| shortcut | Ctrl + Space, fixed | choice of the shortcut |
+| search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, commands |
+| card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |
+| freshness | time of the last reading, content read again when it changes | |
+| menu of the icon | start, stop, settings | |
+| start | with the game, according to a setting | |
+| settings view | opacity, start with the game | place, screen, shortcut |
+| installation | tried from a local build | the setup installs the overlay, and offers to install WebView2 |
 
 ### Dependencies between the parts
 
@@ -699,11 +787,11 @@ The rules of the backend do not need the window. They can be built before it.
 | Task | Events |
 |---|---|
 | TASK-179 | overlay started, stopped or crashed. Shortcut refused. WebView2 missing. Settings of the overlay written |
-| TASK-182 | item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
-| TASK-184 | goal created, changed or deleted. Session started. Backup asked from the overlay |
+| TASK-180 | settings of the overlay written. Item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
+| TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 
-The other waves only add reads.
+The study found no event to log for the other waves.
 
 **The log file.** The events of the overlay get a category of their own. Where they are written is to decide. Today one process writes `d2r-save-manager.log` and renames it when it is full. Two processes on this file could disturb each other.
 
@@ -714,30 +802,32 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Point | Proposal | Task |
 |---|---|---|
 | range of the opacity | 10 % to 100 %, as in the mockup | TASK-179 |
-| shortcut | Ctrl + Space, which the user can change | TASK-179 |
-| check of the foreground window by `tao` | none yet: see [Risks](#risks) | TASK-179 |
+| panel that Windows refuses to put in the foreground | none yet | TASK-179 |
 | file that receives the log of the overlay | none yet | TASK-179 |
 | number of open cards | 4 at most. The application has its own limit, [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), 10 by default | TASK-180 |
+| choice of the shortcut | Ctrl + Space stays the default | TASK-180 |
+| choice of the screen | the main screen stays the default | TASK-180 |
 | score of a roll | the plain mean of the variable values, runewords included | TASK-181 |
-| item put in the buffer from the overlay | yes. The buffer is a list of intentions, and nothing moves while the game runs | TASK-182 |
 | source of the speed breakpoints | the tables known to the players, cited and validated by the user | TASK-184 |
+| detection rule of a run | none before the capture | TASK-178 |
 | how long a session lasts | it is lost when the application stops | TASK-184 |
-| screen of the overlay | the main screen first, then a choice | TASK-186 |
+| mouse on the alert | none yet | TASK-185 |
 
 ## Risks
 
 | Risk | Level | Answer |
 |---|---|---|
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. Medium when the band has it | a mandatory test of the overlay |
-| a window of the overlay takes the keyboard without being asked | medium: the band did it at three moments | a mandatory test, and the search for their cause in TASK-177 |
-| the game receives an Alt key when the panel opens | not known: read in the sources of `tao`, never observed | to check in TASK-179 |
-| `set_focus` of `tao` asks which window is in the foreground. That window can be the one of the game | to decide: the overlay must read no window of the game | ask the user whether this check of the library is acceptable |
+| a window of the overlay takes the keyboard without being asked | medium: the band did it at three moments | a mandatory test, and the search for the cause in TASK-179 |
+| the game receives an Alt key when the panel opens | not known: read in the sources of `tao`, never observed | the overlay never simulates a key press. TASK-179 finds another way to open the panel, and tests it |
+| Windows refuses the foreground to the panel, and the keys stay in the game | not known: never observed | to try in game in TASK-179 |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |
 | the overlay costs frames | low with three small, nearly empty windows, judged by eye | small windows, then a counter with the real pages |
 | the memory during the game | medium | run only during the game, try `--disable-gpu`, measure the real pages |
 | the terms of use of the game | to read: no official text was found on this case | read them before the release. The overlay neither reads nor changes the game |
+| the detection of the runs is wrong | high: no reliable sign is known | the count is only proposed, and the count by hand always exists |
 | rules written from memory | medium | a rule has a source, or it does not enter |
-| the size of the first version | high | waves, each one usable from TASK-180 on |
+| the size of the first version | high | waves. The first one already gives the search and the card |
 
 The new crates also make the build and the licence notice longer. This is a cost, not a risk.
 
