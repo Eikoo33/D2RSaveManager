@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 
 /**
- * Text of the interface with elements inside it (a link, a word in bold): each `{name}` of `text` gives its place to the
- * slot `name`. The sentence stays whole in the dictionaries, where each language orders it as it needs.
+ * Text of the interface with elements inside it (a link, a word in bold): each `{name}` of `text` gives its place to
+ * the slot `name`. The sentence stays whole in the dictionaries, where each language orders it as it needs.
  */
 const props = defineProps<{ text: string }>()
 

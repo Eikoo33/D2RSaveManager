@@ -455,7 +455,9 @@ describe('changes not saved', () => {
   type W = Awaited<ReturnType<typeof open>>
   const foot = (w: W) => w.get('.dialog-foot')
   const buttons = (w: W) => w.findAll('.actions button').map((b) => b.text())
-  const marked = (w: W) => w.findAll('.changed').map((m) => [m.text(), m.element.parentElement!.querySelector(LABELS)!.textContent])
+  /** each mark of a changed setting, with the name of its setting */
+  const marked = (w: W) =>
+    w.findAll('.changed').map((m) => [m.text(), m.element.parentElement!.querySelector(LABELS)!.textContent])
   const pattern = (w: W) => w.get('input[placeholder="^(Mule|Toto)"]')
 
   it('says that there is no change to save, with one Close button', async () => {
@@ -515,7 +517,9 @@ describe('changes not saved', () => {
     expect(w.get('.unsaved').text()).toBe('1 modification non enregistrée : Motif des mules')
     expect(marked(w)).toEqual([['modifié', 'Motif des mules']])
     await w.get('input.lock').setValue(true)
-    expect(w.get('.unsaved').text()).toBe('2 modifications non enregistrées : Motif des mules, Verrouiller le mode de jeu')
+    expect(w.get('.unsaved').text()).toBe(
+      '2 modifications non enregistrées : Motif des mules, Verrouiller le mode de jeu',
+    )
   })
 
   it.each([

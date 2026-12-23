@@ -19,10 +19,10 @@ import ImportRule from './ImportRule.vue'
 import PopWindow from './PopWindow.vue'
 
 // Window "Import data" of the Data tab of the settings: what the chosen zip holds (`inspection`, read by the backend
-// without writing anything) and what it replaces, the warning and the question first. The import only happens on "Import" (danger: nothing is kept of what
-// is replaced); on success, a toast gives the numbers and the window closes; when refused, the message stays in the
-// window, still open. Mounted inside the settings window: Escape closes this one only. The content scrolls alone: the
-// title and the foot (progress, refusal, buttons) stay visible.
+// without writing anything) and what it replaces, the warning and the question first. The import only happens on
+// "Import" (danger: nothing is kept of what is replaced); on success, a toast gives the numbers and the window closes;
+// when refused, the message stays in the window, still open. Mounted inside the settings window: Escape closes this one
+// only. The content scrolls alone: the title and the foot (progress, refusal, buttons) stay visible.
 const props = defineProps<{ file: File; inspection: DataImportInspection }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -215,7 +215,8 @@ async function confirm() {
       <ul>
         <li v-for="tr in trophies" :key="`${tr.mode.gameKind}-${tr.mode.hardcore}`">
           <span
-            ><span class="mode">{{ modeName(tr.mode) }}</span> · <span class="count">{{ trophiesInFile(tr) }}</span></span
+            ><span class="mode">{{ modeName(tr.mode) }}</span> ·
+            <span class="count">{{ trophiesInFile(tr) }}</span></span
           >
           <span class="fate">{{ trophiesNew(tr) }}</span>
         </li>

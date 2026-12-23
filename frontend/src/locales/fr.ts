@@ -159,6 +159,7 @@ const messages: Record<Key, string> = {
   'data.import.datedFate.alreadyTrophy': 'pas remise en place : un trophée a sa date de début',
   'data.import.datedFate.sameStart': 'remplace celle en cours, qui a la même date de début',
   'data.import.datedFate.choice': 'votre choix plus haut',
+  'data.import.datedFate.choiceUnreadable': 'une autre est en cours, illisible : votre choix plus bas',
   'data.import.datedInProgress': 'une autre est en cours, commencée le {started}',
   'data.import.datedInProgressUnreadable': 'une autre est en cours, illisible',
   'data.import.datedWon':

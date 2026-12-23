@@ -161,6 +161,7 @@ const messages = {
   'data.import.datedFate.alreadyTrophy': 'not put back: a trophy has its start date',
   'data.import.datedFate.sameStart': 'replaces the one in progress, which has the same start date',
   'data.import.datedFate.choice': 'your choice above',
+  'data.import.datedFate.choiceUnreadable': 'another one is in progress and cannot be read: your choice below',
   'data.import.datedInProgress': 'another one is in progress, started on {started}',
   'data.import.datedInProgressUnreadable': 'another one is in progress and cannot be read',
   'data.import.datedWon':

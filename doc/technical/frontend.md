@@ -2558,6 +2558,7 @@ It renders, from the outside in:
 | `role` | `'dialog'` (default) or `'alertdialog'` | the role of the window |
 | `nested` | boolean | the window is inside another window: Escape closes this one only (the event is stopped) |
 | `above` | boolean | the window is above the other windows, and keeps the focus over a window opened after it |
+| `top` | boolean | the window starts at a fixed distance from the top of the page, instead of the middle. It does not move when the height of its content changes. No window uses it at present |
 | `tall` | boolean | the window fills the height of the page, less 72 px. Its foot stays at the bottom. It does not move when the height of its content changes |
 
 | Slot | Where it goes |
@@ -2575,7 +2576,7 @@ It renders, from the outside in:
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
 - The size of the window is counted with `--screen-width` and `--screen-height` (see [Zoom of the page](#zoom-of-the-page)).
 - With a `height`, the window has the class `sized`. Its `.dialog-body` fills the window, has no padding and does not scroll: the sheet inside has its own padding and its own scroll.
-- A scoped rule of a parent reaches the root of a child component. So the veil only has the classes `backdrop` and `above`, which no scoped style uses.
+- The class of the top placement is `at-top`, not `top`. The scoped style of `App.vue` has a rule `.top` for its header. A scoped rule of a parent reaches the root of a child component.
 
 The focus:
 

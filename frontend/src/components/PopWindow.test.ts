@@ -168,7 +168,7 @@ describe('window that opens over a page', () => {
   })
 
   it('has a veil that no scoped style of a component around it reaches: they apply to the root of a child', () => {
-    const veil = open({ above: true }).classes()
+    const veil = open({ top: true, above: true }).classes()
     const around = Object.entries(sources).filter(
       ([path, text]) => path === '../App.vue' || text.includes('<PopWindow'),
     )
@@ -180,8 +180,9 @@ describe('window that opens over a page', () => {
     }
   })
 
-  it('can fill the height of the page, or open above the other windows', () => {
+  it('can stay at the top of the page, fill its height, or open above the other windows', () => {
     expect(open().classes()).toEqual(['backdrop'])
+    expect(open({ top: true }).classes()).toEqual(['backdrop', 'at-top'])
     expect(open({ tall: true }).get('.dialog').classes()).toEqual(['dialog', 'tall'])
     expect(open({ above: true }).classes()).toEqual(['backdrop', 'above'])
   })
