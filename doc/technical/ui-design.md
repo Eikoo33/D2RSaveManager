@@ -1643,7 +1643,7 @@ The buttons follow in a last column of 68 px: the buffer button, then the star, 
 
 - The column is always there, even empty. It is the same on every row and on a group banner. So the owners start at the same place on every row.
 - The buttons are at the right of the column. A missing buffer button leaves its hole on the left.
-- A `div.result` wraps the row and this column. It carries the line under the row and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole line, buttons included.
+- A `div.result` wraps the row and this column. It carries the line under the row and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole width, buttons included.
 - The line is 1 px. The rows of the character sheet and of the stash sheet have the same one (`.item-line` of `style.css`).
 - Selected row: the gold highlight and the 2 px gold bar on its left (section 4).
 

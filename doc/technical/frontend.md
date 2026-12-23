@@ -3655,7 +3655,7 @@ Seven of these windows are side windows:
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
 | `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
 | `.chip-list` | names shown as chips: the favourite lists of an item, the active filters of the Items tab |
-| `.item-line` | the 1 px `--border` line under a row of a list of items: a result and a group banner of the Items tab (`ItemResultRow`, `ItemsView`), a row of a sheet (`SheetItems`). Its rule starts with `#app`, so it wins over the transparent border of a row of a sheet |
+| `.item-line` | the line under a row of a list of items: 1 px, `--border`. It is on the results and the group banners of the Items tab (`ItemResultRow`, `ItemsView`) and on the rows of a sheet (`SheetItems`). Its rule starts with `#app`: it wins over the transparent border of a row of a sheet |
 | `.help-line` | the help sentence of a tab of the character sheet: 12.5 px, `--muted`, no margin |
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |

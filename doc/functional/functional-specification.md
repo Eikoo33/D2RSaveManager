@@ -904,7 +904,15 @@ The interface is a web application, served on the user's machine by the backend,
   - life and mana leech, life, mana;
   - gold found, magic find…
 
-  Each icon gives its number, then its meaning in short words. The words show in the results of the Items tab and in the Items tab of a sheet, when the row is wide enough. The meaning is always in the tooltip of the icon.
+  What an icon shows beside its drawing:
+
+  | Icon | Always | When the row is wide enough |
+  |---|---|---|
+  | a statistic, the sockets | its number | its meaning in short words: "faster cast", "life", "sockets" |
+  | ethereal | nothing | the word "ethereal" |
+  | skills of a grand charm | the bonus and its skill tree: "+1 to Bow and Crossbow Skills" | nothing more |
+
+  The words show in the results of the Items tab and in the Items tab of a sheet. The meaning is always in the tooltip of the icon.
 
 - <a id="rg-obj-01"></a>**RG-OBJ-01** Miscellaneous items are hidden by default.
   - **Which items**: potions, tomes, scrolls, keys, arrows and bolts (magic quivers included), throwing potions, ears and the real quest items (Scroll of Inifuss, Key to the Cairn Stones, Potion of Life, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Malah's Potion, Scroll of Resistance).
@@ -1020,7 +1028,7 @@ The interface is a web application, served on the user's machine by the backend,
     5. its buttons: the buffer button ([EF-DEP-05](#ef-dep-05)) and the star of the favourite lists ([EF-FAV-03](#ef-fav-03)).
   - **Differences**: in an open group, the lines that differ between the copies are under the status icons.
   - **Buttons**: the place of a missing button stays empty. The banner of a group has no button.
-  - **Status icon**: it gives its number, then its meaning in short words: "faster cast", "life", "sockets". The words show when the column is wide enough. The meaning is always in the tooltip of the icon.
+  - **Status icon**: its number, its words and its tooltip are described in [EF-OBJ-04](#ef-obj-04). The words show when the column is wide enough.
   - **Narrow window**: an open card takes the place of the status icons. The icons come back when the card closes. The lines that differ stay.
 
 - <a id="ef-rech-10"></a>**EF-RECH-10** Card of the chosen item. It is a column at the right of the rows, inside the window "Items". It cannot be moved.
