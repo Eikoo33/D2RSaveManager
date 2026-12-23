@@ -5,7 +5,6 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
-use std::time::Duration;
 
 use d2r_core::game_mode::{GameKind, GameMode};
 use tracing::Level;
@@ -39,6 +38,7 @@ use crate::inbound::{
 };
 use crate::scan::library::ScanTrigger;
 use crate::settings::SettingsUpdate;
+use crate::testing::bounded_wait::received;
 use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
@@ -447,7 +447,10 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
     });
     facade.run_backup(BackupTrigger::Manual).expect("copied");
     assert_eq!(
-        answers_rx.recv().expect("asked during the backup"),
+        received(
+            &answers_rx,
+            "the answer asked during the copy of the backup"
+        ),
         refused_while(None, "a backup is running")
     );
 
@@ -459,9 +462,10 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
         .restore_collection("20261216-ROTW", None)
         .expect("restored");
     assert_eq!(
-        answers_rx
-            .recv_timeout(Duration::from_secs(10))
-            .expect("asked during the restore"),
+        received(
+            &answers_rx,
+            "the answer asked during the restore of the collection"
+        ),
         refused_while(
             Some(ExclusiveWork::CollectionRestore),
             "a restore of the collection is running"
@@ -479,7 +483,10 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
         .import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]), None)
         .expect("imported");
     assert_eq!(
-        answers_rx.recv().expect("asked during the import"),
+        received(
+            &answers_rx,
+            "the answer asked during the import of the data"
+        ),
         refused_while(
             Some(ExclusiveWork::DataImport),
             "an import of the data is running"

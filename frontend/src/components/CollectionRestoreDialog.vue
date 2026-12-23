@@ -129,7 +129,8 @@ onMounted(async () => {
     <p v-if="loading" class="loading muted">{{ t('loading') }}</p>
     <p v-else-if="error" class="error-text">{{ error }}</p>
     <p v-else-if="copies.length === 0" class="empty muted">{{ t('collection.restore.none') }}</p>
-    <ul v-else class="copies">
+    <!-- reached with Tab even when none of its rows can be chosen: the arrows then scroll the content of the window -->
+    <ul v-else class="copies" tabindex="0" :aria-label="t('collection.restore.title')">
       <li v-for="c in copies" :key="c.day">
         <button type="button" class="copy" :disabled="!c.readable || restoring || !!choosing" @click="choose(c)">
           <span class="date">{{ formatDay(c.date) }}</span>
@@ -195,7 +196,8 @@ onMounted(async () => {
 p {
   margin: 0;
 }
-/* list of the copies: one frame, one line per copy (date on the left, start and finds on the right) */
+/* list of the copies: one frame, one line per copy (date on the left, start and finds on the right). It keeps its whole
+   height: the content of the window scrolls (PopWindow) */
 .copies {
   list-style: none;
   margin: 0;
@@ -203,7 +205,10 @@ p {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel);
-  overflow: hidden;
+}
+.copies:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
 }
 .copies li + li {
   border-top: 1px solid var(--border);

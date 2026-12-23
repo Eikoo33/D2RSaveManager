@@ -847,7 +847,13 @@ The window is a `PopWindow`, 520 px wide (see [Window over the page](#window-ove
 | `.restore-error.error-text` | the message of the last refused restore. It wraps anywhere (`overflow-wrap: anywhere`), so a long path stays in the window | none: the message of `ApiError` |
 | "Close" button, in the foot | closes the window; it is marked `autofocus`, so it takes the focus at opening | `close` |
 
-Escape and a press on the veil close the window too. The list of the backups scrolls inside the window when it is taller than the window.
+Escape and a press on the veil close the window too.
+
+The list of the backups, `ul.copies`, can be taller than the window:
+
+- The list keeps its whole height. The content of the `PopWindow` scrolls. The title and "Close" stay visible.
+- The list has `tabindex="0"`, so Tab reaches it even when every `button.copy` is disabled. The arrows then scroll the content.
+- Its `aria-label` is `collection.restore.title`.
 
 The block `.dated-choice` holds:
 
