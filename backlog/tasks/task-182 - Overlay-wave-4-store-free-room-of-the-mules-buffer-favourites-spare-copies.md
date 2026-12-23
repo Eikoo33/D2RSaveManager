@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
+updated_date: '2026-12-23T22:34:44Z'
 labels:
   - backend
   - frontend
@@ -27,10 +28,9 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 For a chosen size, the mules are listed by free room, with the number of items of that size that still fit and the free spots on their grids
-- [ ] #2 An item can be put in the move buffer from the overlay; nothing moves while the game runs
-- [ ] #3 The favourite star of the card and the view of the lists work in the overlay
-- [ ] #4 The rule of a spare copy and of an item better than the worn one is defined with the user, documented and shown
-- [ ] #5 Each rule is also shown in the matching screen of the ordinary application
+- [ ] #2 The rule of a spare copy and of an item better than the worn one is defined with the user, documented and shown
+- [ ] #3 Each rule is also shown in the matching screen of the ordinary application
+- [ ] #4 The Lists view of the overlay shows the favourite lists and the move buffer (the buttons of the card come with TASK-180)
 <!-- AC:END -->
 
 ## Definition of Done
