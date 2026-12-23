@@ -147,7 +147,7 @@ The sheet stands in a window of its page. The parent gives the frame, with the g
 
 | Parent | Element |
 |---|---|
-| `CharactersView` | `aside.drawer.window` |
+| `CharactersView` | `aside.drawer.window`. Escape closes it: see [frontend.md](frontend.md#escape-and-the-character-sheet) |
 | `BackupSheet` | a `PopWindow` with a set height: the dialog is the frame |
 
 ### Header of the sheet
@@ -1336,7 +1336,7 @@ A value with a detail is a `button.link.value`, underlined with dots. Its cell h
 |---|---|
 | the pointer enters the cell | the detail shows. It leaves with the pointer. It holds no link and lets the clicks through |
 | a click in the cell, or the focus by the keyboard | the detail is pinned (class `pinned`). It stays until the focus leaves the cell. Its item names are links |
-| Escape | closes the detail alone, and gives the focus back to the value. The event goes no further, so no card closes with it |
+| Escape, with the focus in the cell | closes the detail alone, and gives the focus back to the value. The event goes no further, so no card closes with it |
 
 - The focus is in one cell at a time, so one detail is pinned at a time.
 - A detail shown by the pointer opens above the pinned one (`z-index` 21 over 20).

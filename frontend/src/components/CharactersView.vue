@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
 import { formatNumber, locale, t, tCount } from '../i18n'
+import { openWindows } from '../escape'
 import { normalizeSearchText } from '../searchText'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -135,6 +136,24 @@ function openCharacter(c: CharacterInfo) {
   focus.value = null
   opened.value = c
 }
+
+/**
+ * Escape closes the sheet of a character, like its cross, when nothing else has a use for the key: neither a card, a
+ * menu nor a window that has just closed (it stops the event, or prevents its default action), nor a window still open,
+ * nor a search field that holds a text. Listened to on the window, after everything that listens to the page.
+ */
+function onEscape(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || e.defaultPrevented || openWindows().length) return
+  if ((e.target as Element).closest<HTMLInputElement>('input[type="search"]')?.value) return
+  opened.value = null
+}
+const listen = () => window.addEventListener('keydown', onEscape)
+const ignore = () => window.removeEventListener('keydown', onEscape)
+// the tab is kept alive behind the others
+onMounted(listen)
+onActivated(listen)
+onDeactivated(ignore)
+onBeforeUnmount(ignore)
 
 // classes present in the saves, with their number of characters in the current folder
 const classes = computed(() => {

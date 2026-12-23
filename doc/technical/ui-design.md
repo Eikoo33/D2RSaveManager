@@ -1516,6 +1516,7 @@ States of a card:
 
 **Closing.**
 
+- ✕ closes the sheet. Escape closes the sheet of a character too. What is above the sheet closes first (section 10, "Keyboard").
 - On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
 - While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
 
@@ -3400,6 +3401,19 @@ A toast is the message of the last action.
 - Arrows typed in a native list are left to it.
 - In the Items tab, ✕ of the card gives the focus back to the row of the item. The arrows go on from it.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
+- **Escape closes one thing at a time**, the one on top first:
+  1. one of these:
+     - the window that has the focus;
+     - the pinned detail of the value that has the focus;
+     - the open menu or list, with or without the focus;
+  2. on the sheet of a character or of the shared stash, the floating card focused last;
+  3. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
+- A window can hold the pinned detail of a value, as the sheet of a backup character does. The detail then closes first, and the window stays open.
+- A window that has lost the focus does not close with Escape. While it is open, all that is under it stays open too: menus, lists, floating cards and the sheet.
+- A toast does not listen to Escape. With the focus on a button of a toast, the order stays the same.
+- The mouse alone can open the detail of a value. Escape does not close this detail. The key goes to the next thing to close.
+- Escape never closes the sheet of the shared stash. This sheet has no ✕. The user leaves it by another location of the left column.
+- Escape pressed in a search field that holds a text leaves the sheet open.
 
 ### Multiple selection of characters
 
@@ -3474,7 +3488,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |
-| Escape | closes the card focused last, even pinned |
+| Escape | closes the card focused last, even pinned. It closes no card while a window is open |
 | click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
 - The move of a replaced card is forgotten.

@@ -1,9 +1,10 @@
 ---
 id: TASK-164
 title: 'Settings window: say when the saves folder is imposed at start-up'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T15:58:23Z'
+updated_date: '2026-12-23T16:11:12Z'
 labels:
   - backend
   - frontend
@@ -36,3 +37,15 @@ Found during TASK-130 (settings window): when the saves folder is given at the s
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Answers of the user at the launch (dialog, 2026-12-23):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | With an imposed folder, the field shows the folder in use (the imposed one), greyed, not editable | user |
+| 2026-12-23 | Hint under the field, short: "This folder is set when the application starts. It cannot be changed here." / « Ce dossier est fixé au lancement de l application. Il ne peut pas être changé ici. » | user |
+| 2026-12-23 | The other settings can still be saved; the folder saved in the file does not change | user |
+<!-- SECTION:NOTES:END -->
