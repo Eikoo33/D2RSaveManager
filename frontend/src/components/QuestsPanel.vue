@@ -106,22 +106,18 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 </template>
 
 <style scoped>
-.quests-panel {
-  container: quests / inline-size;
-}
 .choice {
   margin-bottom: 10px;
 }
-/* the blocks fill a column, then the next one: two columns when there is room for two blocks of 260 px, otherwise one.
-   A block is never cut between two columns */
+/* the blocks fill a column, then the next one: two columns when there is room for two blocks of 340 px and
+   their frame, otherwise one. A block is never cut between two columns */
 .acts {
-  columns: 260px 2;
+  columns: calc(340px + var(--panel-frame)) 2;
   column-gap: 16px;
 }
 .act {
   break-inside: avoid;
-  margin-bottom: 6px;
-  padding: 4px 10px;
+  margin-bottom: 16px;
 }
 table {
   width: 100%;
@@ -131,14 +127,14 @@ table {
 }
 th,
 td {
-  padding: 1px 0;
+  padding: 2px 4px;
   font-weight: normal;
   vertical-align: middle;
 }
 /* columns of the difficulties: a fixed width aligns them from one block to the other, the column of the names takes the
-   rest. « Cauchemar » (55 px) goes past its column, over the empty sides of its neighbours */
+   rest. The widest header, « Cauchemar » (55 px), holds in it with its padding */
 thead th {
-  width: 54px;
+  width: 64px;
   font-size: 11px;
   color: var(--muted);
   text-align: center;
@@ -158,16 +154,16 @@ thead .act-title {
 /* name of a quest too long: it wraps (never cut), next to its icon, which stays centred */
 .quests .name {
   position: relative;
-  height: 24px;
-  padding-left: 26px;
+  height: 40px;
+  padding-left: 46px;
   overflow-wrap: break-word;
 }
 .quest-icon {
   position: absolute;
   top: 50%;
-  left: 0;
-  width: 20px;
-  height: 20px;
+  left: 4px;
+  width: 36px;
+  height: 36px;
   transform: translateY(-50%);
 }
 /* name of a waypoint: on one line, a long one ends with "…" (its tooltip gives the whole name) */
@@ -216,12 +212,5 @@ tbody tr.selected {
 }
 tbody tr.selected > :first-child {
   box-shadow: inset 2px 0 0 var(--gold);
-}
-/* two columns at their narrowest: the difficulties give some room to the names */
-@container quests (width < 592px) {
-  thead th {
-    width: 48px;
-    font-size: 10px;
-  }
 }
 </style>

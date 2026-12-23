@@ -701,11 +701,22 @@ describe('sheet in a narrow window', () => {
     expect(threshold - SCROLL_BAR - card).toBeGreaterThanOrEqual(ITEM_ROW)
   })
 
-  it('puts the blocks of the acts in one column where the summary leaves no room for two, never cutting one', () => {
-    const [, width, count] = /columns: (\d+)px (\d);/.exec(rule(scoped('QuestsPanel'), '.acts')!)!
-    expect(Number(width)).toBeLessThanOrEqual(ITEM_ROW)
-    expect(count).toBe('2')
-    expect(rule(scoped('QuestsPanel'), '.act')).toContain('break-inside: avoid;')
+  it('puts the blocks of the acts in one column where there is no room for two of 340 px, never cutting one', () => {
+    const quests = scoped('QuestsPanel')
+    expect(rule(quests, '.acts')).toContain('columns: calc(340px + var(--panel-frame)) 2;')
+    expect(rule(quests, '.act')).toContain('break-inside: avoid;')
+    // the frame and the padding are the ones of every panel
+    expect(rule(quests, '.act')).not.toContain('padding')
+  })
+
+  it('gives room to the rows of the quests: icons of 36 px, rows of 40 px, difficulties of 64 px', () => {
+    const quests = scoped('QuestsPanel')
+    expect(rule(quests, '.quests .name')).toMatch(/height: 40px;\s*padding-left: 46px;/)
+    expect(rule(quests, '.quest-icon')).toMatch(/left: 4px;\s*width: 36px;\s*height: 36px;/)
+    expect(rule(quests, 'th,\ntd')).toContain('padding: 2px 4px;')
+    // the same width everywhere: « Cauchemar » holds in it (55 px and its padding)
+    expect(quests.match(/width: 64px;/g)).toHaveLength(1)
+    expect(quests).not.toContain('@container')
   })
 
   it('stacks the layout, the list and the card of the shared stash', () => {
