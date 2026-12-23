@@ -821,6 +821,18 @@ The panel shows the search or the settings.
 | the head of the card | the ornament band |
 | the content of the card | very dark stone |
 
+**Card of an item.** The card is 304 px wide. It has three parts, from top to bottom:
+
+| Part | Look |
+|---|---|
+| head | the owner in bold, with the badges of a mule and of an archive folder. The place is under it, in `--muted`. The ✕ is in the corner |
+| description | the one of the item card of the application |
+| copies | their number in `--gold`, in the display font. Then two lines per copy, like the head, with a hairline between two copies |
+
+- The copy described has the gold bar of a selection at its left. Its owner is in `--gold-pale`. It has no background: a background would hide the game.
+- The list of the copies scrolls after five copies and a half. The half copy tells that the list goes on.
+- A message in place of the item is centred. The card then shrinks to its message.
+
 **Opacity.** Every surface is transparent. `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default.
 
 - The opacity applies to the texture of a surface, with its gold strip.
@@ -888,6 +900,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open row of the narrow list of characters | `CharacterRow` |
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
+| the copy described on the card of the overlay | `OverlayCard` |
 | the collection shown | `CollectionSelector` |
 | the chosen quest | `QuestsPanel` |
 | the level row of the shown weapon set, in the detail of a skill | `SkillDetails` |

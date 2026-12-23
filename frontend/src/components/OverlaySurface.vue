@@ -2,8 +2,9 @@
 import OverlayTexture from './OverlayTexture.vue'
 
 /**
- * Framed surface of the overlay: its head (the title, then the buttons of the slot `tools`) and its content. The panel
- * has the gold frame of a window, a card the rounded corners of what floats. Its width is the one of its window.
+ * Framed surface of the overlay: its head (the title, or the slot `title` in its place, then the buttons of the slot
+ * `tools`) and its content. The panel has the gold frame of a window, a card the rounded corners of what floats. Its
+ * width is the one of its window.
  */
 defineProps<{ kind: 'panel' | 'card'; title: string }>()
 </script>
@@ -12,7 +13,9 @@ defineProps<{ kind: 'panel' | 'card'; title: string }>()
   <section class="overlay-surface" :class="kind === 'panel' ? 'window' : 'floats'" :aria-label="title">
     <header class="overlay-head">
       <OverlayTexture :tile="kind === 'panel' ? 'metal' : 'ornament'" />
-      <h2 class="window-title">{{ title }}</h2>
+      <slot name="title"
+        ><h2 class="window-title">{{ title }}</h2></slot
+      >
       <slot name="tools" />
     </header>
     <div class="overlay-content">
@@ -32,6 +35,8 @@ defineProps<{ kind: 'panel' | 'card'; title: string }>()
 /* the rounded corners cut the textures */
 .overlay-surface.floats {
   width: 304px;
+  /* in a window too low for the card, the page scrolls: its scroll bar takes some of the width */
+  max-width: 100%;
   overflow: hidden;
 }
 .overlay-head,
@@ -60,5 +65,10 @@ defineProps<{ kind: 'panel' | 'card'; title: string }>()
 .overlay-content {
   min-height: 120px;
   padding: 12px;
+}
+/* a card is as high as its text, whose blocks have their own margins */
+.floats .overlay-content {
+  min-height: 0;
+  padding: 0;
 }
 </style>

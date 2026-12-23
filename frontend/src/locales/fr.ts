@@ -1109,6 +1109,7 @@ const messages: Record<Key, string> = {
   // overlay above the game (overlay.html)
   'overlay.toggle': "Ouvrir ou replier l'overlay",
   'overlay.fold': 'Replier (Échap)',
+  'overlay.itemGone': "Cet objet n'est plus dans les sauvegardes.",
 }
 
 export default {

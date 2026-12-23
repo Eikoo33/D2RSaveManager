@@ -1,17 +1,141 @@
 <script setup lang="ts">
-import { t } from '../i18n'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { api, type ItemRecord } from '../api'
+import { t, tCount } from '../i18n'
+import { usePostedHeight } from '../overlayHeight'
 import { sendToShell } from '../overlayShell'
+import { store } from '../store'
 import CardTools from './CardTools.vue'
+import ItemTooltip from './ItemTooltip.vue'
+import OverlayPlace from './OverlayPlace.vue'
 import OverlaySurface from './OverlaySurface.vue'
 
-/** Card of an item, in its own window beside the panel. */
-defineProps<{ itemId: string }>()
+/**
+ * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
+ * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, then
+ * lists the copies when there are several. It is read again at each revision.
+ */
+const props = defineProps<{ itemId: string }>()
+
+/** copies of the item, null before the first answer, empty when the saves no longer hold any */
+const copies = shallowRef<ItemRecord[] | null>(null)
+/** why the last reading failed, empty when it did not */
+const failure = ref('')
+const described = computed(() => (failure.value ? undefined : copies.value?.[0]))
+
+/** number of the last reading: the answer of an older one is out of date */
+let lastReading = 0
+/** content of the item first read under this key */
+let firstContent: string | undefined
+
+/**
+ * whether the first copy read is still the item of the card. A key `item:<owner>#<number>` can name another item after
+ * the next save: only the content tells it
+ */
+function isSameItem([first]: ItemRecord[]) {
+  firstContent ??= first?.contentHash
+  return !/^item:.*#/.test(props.itemId) || first?.contentHash === firstContent
+}
+
+async function read() {
+  const reading = ++lastReading
+  try {
+    // without a key, the search would answer every item
+    const entries = props.itemId.trim() ? (await api.items({ key: props.itemId })).entries : []
+    if (reading !== lastReading) return
+    const found = entries.flatMap((group) => group.items)
+    copies.value = isSameItem(found) ? found : []
+    failure.value = ''
+  } catch (e) {
+    if (reading === lastReading) failure.value = (e as Error).message
+  }
+}
+
+watch(
+  () => props.itemId,
+  () => {
+    copies.value = null
+    failure.value = ''
+    firstContent = undefined
+    void read()
+  },
+  { immediate: true },
+)
+watch(() => store.revision, read)
+// the revision does not change when the backend comes back with the same saves
+watch(
+  () => store.offline,
+  () => {
+    if (failure.value && !store.offline) void read()
+  },
+)
+
+const surface = useTemplateRef('surface')
+usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 </script>
 
 <template>
-  <OverlaySurface kind="card" :title="t('itemCard.label')" :data-item="itemId">
+  <OverlaySurface ref="surface" kind="card" :title="t('itemCard.label')" :data-item="itemId">
+    <template v-if="described" #title><OverlayPlace class="described" :copy="described" /></template>
     <template #tools>
       <CardTools closable @close="sendToShell({ type: 'closeCard' })" />
     </template>
+    <p v-if="failure" class="note error-text">{{ failure }}</p>
+    <p v-else-if="!copies" class="note faint">{{ t('loading') }}</p>
+    <p v-else-if="!described" class="note">{{ t('overlay.itemGone') }}</p>
+    <template v-else>
+      <ItemTooltip :item="described.item" />
+      <section v-if="copies.length > 1" class="copies">
+        <h3 class="sub-title">{{ tCount('unique.copies', copies.length, { n: copies.length }) }}</h3>
+        <ul class="scroll">
+          <li v-for="copy in copies" :key="copy.id" :aria-current="copy === described || undefined">
+            <OverlayPlace :copy="copy" />
+          </li>
+        </ul>
+      </section>
+    </template>
   </OverlaySurface>
 </template>
+
+<style scoped>
+/* room for the ✕, in the corner of the head */
+.described {
+  flex: 1;
+  padding-right: 28px;
+}
+.note {
+  margin: 0;
+  padding: 14px 16px;
+  text-align: center;
+}
+.copies {
+  border-top: 1px solid var(--gold-deep);
+  padding: 8px 0 6px;
+}
+.copies h3 {
+  padding: 0 14px 4px;
+  font-size: 13px;
+  color: var(--gold);
+}
+/* five copies and a half, which tells that the list scrolls: the number of copies never makes the card too high */
+.copies ul {
+  max-height: 240px;
+  margin: 0;
+  padding: 0 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+.copies li {
+  padding: 4px 8px;
+}
+.copies li + li {
+  border-top: 1px solid var(--border);
+}
+/* the copy described: the gold bar of a selection, no background over the game */
+.copies li[aria-current] {
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
+}
+.copies li[aria-current] :deep(.owner) {
+  color: var(--gold-pale);
+}
+</style>

@@ -1,0 +1,268 @@
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { api, ApiError, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
+import { stubResizeObserver } from '../resizeObserver.fixture'
+import { store } from '../store'
+import OverlayCard from './OverlayCard.vue'
+
+enableAutoUnmount(afterEach)
+
+const shako = (over: Partial<DescribedItem> = {}) =>
+  ({
+    name: 'Harlequin Crest',
+    baseName: 'Shako',
+    code: 'uap',
+    category: 'helm',
+    categoryLabel: 'Helms',
+    quality: 'unique',
+    qualityLabel: 'Unique',
+    properties: ['+2 to All Skills'],
+    setBonuses: [],
+    socketed: [],
+    levelReq: 62,
+    ...over,
+  }) as unknown as DescribedItem
+
+const copy = (over: Partial<ItemRecord> = {}): ItemRecord =>
+  ({
+    id: '1a2b3c4d',
+    item: shako(),
+    ownerType: 'character',
+    ownerId: '/Eikar',
+    ownerName: 'Eikar',
+    folder: '',
+    archived: false,
+    location: 'equipped',
+    locationLabel: 'Equipped, Head',
+    contentHash: 'aa',
+    ...over,
+  }) as ItemRecord
+
+const inStash = copy({
+  id: '2',
+  item: shako({ properties: ['Better copy'] }),
+  ownerType: 'stash',
+  ownerId: 'SharedStash',
+  ownerName: 'MuleStash',
+  locationLabel: 'Tab 2',
+})
+const onMule = copy({
+  id: '3',
+  ownerId: 'Old/MuleHelms',
+  ownerName: 'MuleHelms',
+  folder: 'Old',
+  archived: true,
+  locationLabel: 'Inventory',
+})
+
+/** answer of the search for one key: its group, or nothing when no copy is left */
+const found = (...items: ItemRecord[]) => ({ entries: items.length ? [{ key: 'k', items }] : [] }) as unknown as ItemPage
+
+let items: MockInstance<typeof api.items>
+
+async function open(itemId = 'unique:248') {
+  const w = mount(OverlayCard, { props: { itemId }, attachTo: document.body })
+  await flushPromises()
+  return w
+}
+/** the saves have changed: the views read their data again */
+async function reread() {
+  store.revision++
+  await flushPromises()
+}
+const texts = (w: VueWrapper, selector: string) => w.findAll(selector).map((e) => e.text())
+
+beforeEach(() => {
+  store.status = { language: 'en', itemLanguage: 'en', muleRegex: '^Mule' } as Status
+  store.offline = false
+  items = vi.spyOn(api, 'items').mockResolvedValue(found(copy(), inStash, onMule))
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('item of the card', () => {
+  it('is asked by the key of its group, and described as on the card of the application', async () => {
+    const w = await open('runeword:call to arms:weap')
+    expect(items.mock.calls).toEqual([[{ key: 'runeword:call to arms:weap' }]])
+    expect(w.get('.tooltip .name').text()).toBe('Harlequin Crest')
+    expect(w.get('.tooltip').text()).toContain('+2 to All Skills')
+  })
+
+  it('is asked by its key alone, encoded: a "#" would cut the address', async () => {
+    items.mockRestore()
+    const fetched = vi.fn((_url: string) => new Promise(() => {}))
+    vi.stubGlobal('fetch', fetched)
+    await open('item:/Eikar#4')
+    expect(fetched.mock.calls.map(([url]) => url)).toEqual(['/api/items?key=item%3A%2FEikar%234'])
+  })
+
+  it.each(['', ' '])('is never asked with the blank key "%s", which would find every item', async (key) => {
+    const w = await open(key)
+    expect(items).not.toHaveBeenCalled()
+    expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
+  })
+
+  it('is described in the language of the items, its copies in the language of the interface', async () => {
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    const w = await open()
+    expect(w.get('.tooltip').text()).toContain('Niveau requis : 62')
+    expect(w.get('.copies h3').text()).toBe('3 copies')
+  })
+
+  it('is the first copy, whose owner and place are in the head', async () => {
+    const w = await open()
+    expect(w.get('.tooltip').text()).not.toContain('Better copy')
+    expect(texts(w, '.overlay-head .owner, .overlay-head .place')).toEqual(['Eikar', 'Equipped, Head'])
+    expect(w.get('section').attributes('aria-label')).toBe('Item card')
+  })
+
+  it('waits for the answer under the title of the card', async () => {
+    items.mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    expect(w.get('h2').text()).toBe('Item card')
+    expect(w.get('.overlay-content').text()).toBe('Loading…')
+  })
+})
+
+describe('copies of the item', () => {
+  it('gives the owner and the place of each one, with the badge of a mule and the folder of an archive', async () => {
+    const w = await open()
+    expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
+    expect(texts(w, '.copies .place')).toEqual(['Equipped, Head', 'Tab 2', 'Inventory'])
+    expect(w.findAll('.copies li').map((li) => li.findAll('.badge').map((b) => b.text()))).toEqual([
+      [],
+      [],
+      ['Mule', 'Old'],
+    ])
+  })
+
+  it('marks the copy described, and none can be clicked', async () => {
+    const w = await open()
+    expect(w.findAll('.copies li').map((li) => li.attributes('aria-current'))).toEqual(['true', undefined, undefined])
+    expect(w.findAll('.copies button, .copies a, .copies [role=link]')).toHaveLength(0)
+  })
+
+  it('has no list for a single copy: the head already gives its owner and its place', async () => {
+    items.mockResolvedValue(found(onMule))
+    const w = await open('item:3')
+    expect(w.find('.copies').exists()).toBe(false)
+    expect(w.get('.overlay-head').text()).toContain('MuleHelms')
+    expect(texts(w, '.overlay-head .badge')).toEqual(['Mule', 'Old'])
+  })
+})
+
+describe('content of the card read again', () => {
+  it('shows the new item when the key changes, and forgets the late answer of the previous one', async () => {
+    let answerLate!: (page: ItemPage) => void
+    items.mockReturnValueOnce(new Promise((resolve) => (answerLate = resolve)))
+    const w = await open('item:slow')
+    items.mockResolvedValue(found(copy({ item: shako({ name: 'Lore' }) })))
+    await w.setProps({ itemId: 'item:fast' })
+    await flushPromises()
+    answerLate(found(copy()))
+    await flushPromises()
+    expect(w.get('.tooltip .name').text()).toBe('Lore')
+  })
+
+  it('forgets the late failure of the previous key', async () => {
+    let failLate!: (e: Error) => void
+    items.mockReturnValueOnce(new Promise((_, reject) => (failLate = reject)))
+    const w = await open('item:slow')
+    await w.setProps({ itemId: 'item:fast' })
+    await flushPromises()
+    failLate(new ApiError(0, 'OFFLINE', 'stopped'))
+    await flushPromises()
+    expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it('leaves the previous item as soon as the key changes', async () => {
+    const w = await open()
+    items.mockReturnValue(new Promise(() => {}))
+    await w.setProps({ itemId: 'item:9' })
+    expect(w.find('.tooltip').exists()).toBe(false)
+  })
+
+  it('follows the saves, and keeps the item shown while it reads them', async () => {
+    const w = await open()
+    let answer!: (page: ItemPage) => void
+    items.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    await reread()
+    expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
+    answer(found(inStash, onMule))
+    await flushPromises()
+    expect(texts(w, '.copies .owner')).toEqual(['MuleStash', 'MuleHelms'])
+  })
+
+  it('says that the item is gone when no copy is left', async () => {
+    const w = await open()
+    items.mockResolvedValue(found())
+    await reread()
+    expect(w.find('.tooltip').exists()).toBe(false)
+    expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
+    expect(w.get('h2').text()).toBe('Item card')
+  })
+})
+
+describe('key that the next save can give to another item', () => {
+  it('says that the item is gone when the key names another content, until the item is back', async () => {
+    items.mockResolvedValue(found(copy({ id: '/Eikar#4' })))
+    const w = await open('item:/Eikar#4')
+    items.mockResolvedValue(found(copy({ id: '/Eikar#4', contentHash: 'bb' })))
+    await reread()
+    expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
+    await reread()
+    expect(w.find('.tooltip').exists()).toBe(false)
+    items.mockResolvedValue(found(copy({ id: '/Eikar#4' })))
+    await reread()
+    expect(w.find('.tooltip').exists()).toBe(true)
+  })
+
+  it('compares nothing with the item of the previous key', async () => {
+    const w = await open('item:/Eikar#4')
+    items.mockResolvedValue(found(copy({ contentHash: 'bb' })))
+    await w.setProps({ itemId: 'item:/Eikar#5' })
+    await flushPromises()
+    expect(w.find('.tooltip').exists()).toBe(true)
+  })
+
+  it.each(['item:1a2b3c4d', 'unique:248'])('follows a changed item under the lasting key %s', async (key) => {
+    const w = await open(key)
+    items.mockResolvedValue(found(copy({ contentHash: 'bb', item: shako({ name: 'Changed' }) })))
+    await reread()
+    expect(w.get('.tooltip .name').text()).toBe('Changed')
+  })
+})
+
+describe('backend that does not answer', () => {
+  beforeEach(() => void items.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable')))
+
+  it('gives the reason in place of the item', async () => {
+    const w = await open()
+    expect(w.get('.overlay-content .error-text').text()).toBe('Backend unreachable')
+    expect(w.get('h2').text()).toBe('Item card')
+  })
+
+  it('reads the item again once the backend is back', async () => {
+    const w = await open()
+    store.offline = true
+    await flushPromises()
+    expect(items).toHaveBeenCalledTimes(1)
+    items.mockResolvedValue(found(copy()))
+    store.offline = false
+    await flushPromises()
+    expect(w.find('.error-text').exists()).toBe(false)
+    expect(w.find('.tooltip').exists()).toBe(true)
+  })
+})
+
+describe('window of the card', () => {
+  it('receives the height of the card', async () => {
+    const postMessage = vi.fn()
+    vi.stubGlobal('ipc', { postMessage })
+    const { resized } = stubResizeObserver()
+    const w = await open()
+    const surface = w.get('.overlay-surface').element
+    vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 520 } as DOMRect)
+    resized(surface)
+    expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":520}']])
+  })
+})

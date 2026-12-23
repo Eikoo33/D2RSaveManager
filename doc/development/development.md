@@ -302,7 +302,7 @@ An ordinary browser does not have the windows of the overlay. The [fake shell](.
 | a second click on the band | the panel folds |
 | Escape | the panel folds |
 
-The addresses `overlay.html#/panel`, `#/settings` and `#/card/<item id>` open the page on a view. They are useful to take a screenshot.
+The addresses `overlay.html#/panel`, `#/settings` and `#/card/<key>` open the page on a view. They are useful to take a screenshot.
 
 The page has no background of its own. The browser shows its default colour behind the surfaces.
 

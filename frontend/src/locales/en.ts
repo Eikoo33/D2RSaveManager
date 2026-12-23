@@ -1104,6 +1104,7 @@ const messages = {
   // overlay above the game (overlay.html)
   'overlay.toggle': 'Open or fold the overlay',
   'overlay.fold': 'Fold (Esc)',
+  'overlay.itemGone': 'This item is no longer in the saves.',
 }
 
 export type Key = keyof typeof messages

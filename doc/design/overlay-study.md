@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists, but its views are empty. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes it. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists. Its card shows an item. Its search and its settings are empty. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes it. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -230,7 +230,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html`, built by Vite after the first one | exists. `npm run build` writes it. It has a build of its own ([why](../technical/frontend.md#build-of-the-overlay-page)) |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per view, see the table of the views below | the first four exist, but they are empty. `#/hud` is to build |
+| Views | one address per view, see the table of the views below | the first four exist. The card is built, the search and the settings are empty. `#/hud` is to build |
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
@@ -241,7 +241,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | `#/band` | the band |
 | `#/panel` | the search, in the panel |
 | `#/settings` | the settings, in the panel |
-| `#/card/<id>` | the card of an item. The id is encoded |
+| `#/card/<id>` | the card of an item. The id is the key of a row of the search results, encoded |
 | `#/hud` (proposed name) | the goals |
 
 The page reuses these parts of the front end:
@@ -313,6 +313,7 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 
 - The widths and the places come from the mockup.
 - The heights of the panel and of the card come from the state `card` of the mockup.
+- The real height of a card depends on its item. Among the 439 rows of the test data, the median card is 293 high. 5 cards are higher than 728. The highest one is 930 (runeword Ice, two copies).
 - A window larger than the screen takes the size of the screen.
 - When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
 
@@ -536,7 +537,7 @@ What these figures say:
 - A hidden window gives nothing back by itself.
 - At rest, the application page used 110 ms of processor in 6 s. That is about 2 % of one core.
 
-No page of the overlay exists yet, so its own memory is not known.
+Nobody measured the memory of the pages of the overlay yet.
 
 ### Start-up
 
@@ -646,7 +647,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)) | keeping the recent searches |
-| `card` | the search, the item card, the copies of a unique ([`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) or a runeword ([`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06)), the lines that differ between copies | two chosen values shown for each copy, the card window |
+| `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)), the lines that differ between copies | two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
 | `settings` | the settings of the application | the settings of the overlay |
 

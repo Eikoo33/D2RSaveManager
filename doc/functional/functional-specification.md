@@ -3304,6 +3304,18 @@ The data of the application live in its data folder ([storage.md](../technical/s
     When the setting "Dated collections" is off, the message gives neither the dated collections nor the number of trophies, unless the user made a choice. The message stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
+### 4.22 Overlay above the game
+
+The overlay is a small window above Diablo II: Resurrected. The program that opens it does not exist yet. Its page already runs in a browser.
+
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. It opens beside the panel, one card at a time. Another item takes the place of the previous one.
+  - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character has the name of its folder.
+  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). An item with several copies shows its first copy, active owners first.
+  - **Copies**: the number of copies, then the owner and the place of each one. The copy described is marked. A single copy has no list. A click on a copy does nothing.
+  - **Changes**: the card follows the saves. When no copy is left, it says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes.".
+  - **Without an answer** of the application, the card gives the reason in red. It reads the item again when the application answers.
+  - **Closing**: the ✕ closes the card. Escape folds the whole overlay, and the card closes with it.
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |

@@ -238,6 +238,7 @@ frontend/src/
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay
+  overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by OverlayCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
@@ -2223,7 +2224,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayBand` | the folded band |
 | Overlay | `OverlayPanel` | the search of the overlay, empty for now |
 | Overlay | `OverlaySettings` | the settings of the overlay, empty for now |
-| Overlay | `OverlayCard` | the card of an item in the overlay, empty for now. `CardTools` draws its ✕ |
+| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), then its copies. `CardTools` draws its ✕ |
+| Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | icon button of the head of a surface |

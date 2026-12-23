@@ -41,6 +41,8 @@ beforeEach(() => {
   store.status = null
   localStorage.clear()
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
+  // the card keeps its title while it waits for its item
+  vi.spyOn(api, 'items').mockReturnValue(new Promise(() => {}))
 })
 
 afterEach(() => {

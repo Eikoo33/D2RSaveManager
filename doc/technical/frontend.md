@@ -4333,16 +4333,52 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/band` | `OverlayBand`: a dot, an arrow and the place of a count | 148 × 26 px |
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
-| `overlay.html#/card/<item id>` | `OverlayCard`: the card of an item | 304 px × its content |
+| `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
-- `encodeURIComponent` encodes the item id in the address. An empty or badly encoded id is not the address of a card.
+- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
-- The search, the settings and the card are empty for now. They show their frame and their title.
+- The search and the settings are empty for now. They show their frame and their title.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons.
+`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` puts something else in place of the title.
+
+### Card of an item in the overlay
+
+`OverlayCard` receives the key of a row of the search results. It asks for the copies of this row with `api.items({ key })`. This request is `GET /api/items?key=<key>`, without any other parameter. It answers one row at most. A blank key is never sent: the search would answer every item.
+
+What the card shows, from top to bottom:
+
+| Part | Component | Content |
+|---|---|---|
+| head | `OverlayPlace` | the owner and the place of the copy described, then the ✕ |
+| description | `ItemTooltip` | the first copy of the row, in the item language |
+| copies | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API. `aria-current` marks the copy described |
+
+- `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
+- A single copy has no list. The head already gives its owner and its place.
+- The list shows five copies and a half, then it scrolls.
+
+**When the card reads its item.** It reads it in three cases:
+
+1. The key changes. The previous item leaves at once.
+2. `store.revision` changes. The item stays in view during the reading.
+3. `store.offline` becomes false after a failed reading.
+
+The answer of an older reading is ignored.
+
+**What the card shows in place of an item:**
+
+| Case | Text |
+|---|---|
+| the first answer is not there yet | `loading` |
+| no copy is left, or the key is blank | `overlay.itemGone` |
+| the reading failed | the message of the error, in the class `.error-text` |
+
+**Keys that do not last.** A key `item:<owner>#<number>` can name another item after the next save. The card then compares `contentHash` with its first reading. Another content counts as no copy left. The card follows the item of any other key, even when its content changes. The key of a runeword holds its name in the item language. After a change of this language, the card may find no copy left.
+
+**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the card is shown, then at each change. The height is in logical pixels, rounded up. It is the height that the card needs, not the one of its window. In a window that is too low, the page scrolls.
 
 ### Bridge to the window
 
@@ -4356,8 +4392,9 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the panel |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
-| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | nothing yet |
+| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card. `itemId` is the key of a row of the search results | nothing yet |
 | `{"type":"closeCard"}` | close the card | the ✕ of the card |
+| `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the card, when it is shown and when its height changes |
 
 A view never changes by itself after a message. The shell answers with a new address or with an order.
 
@@ -4380,7 +4417,8 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 - The fake shell follows the rules of the shell:
   - While the overlay is folded, only `toggle` does something.
   - Folding closes the card and leaves the settings. The next opening shows the search.
-- An address or an order opens the page on a view, with what this view needs. For example, `#/card/<item id>` opens the panel and the card.
+- An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
+- `contentHeight` does nothing: in one page, a surface already has the height of its content.
 - The views are the same components as in the windows. They only know `sendToShell`.
 
 ### Opacity of the surfaces
