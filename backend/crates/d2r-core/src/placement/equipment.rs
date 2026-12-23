@@ -126,8 +126,11 @@ pub enum EquipRefusal {
     /// The slot already holds an item.
     SlotTaken,
     /// A two-handed weapon needs the other hand of its set free, but for the quiver of a bow
-    /// or a crossbow, and for the grimoire of a warlock next to any other weapon.
+    /// or a crossbow. A warlock gets [`EquipRefusal::OnlyAGrimoire`] for any other weapon.
     NeedsBothHands,
+    /// A warlock holds only a grimoire next to a two-handed weapon other than a bow or a
+    /// crossbow.
+    OnlyAGrimoire,
     /// The class cannot hold two weapons (barbarian only) or two claws (assassin only).
     TwoWeaponsNotAllowed,
     /// Arrows go only with a bow, bolts only with a crossbow.
@@ -485,10 +488,17 @@ fn check_hands(class: Option<&str>, item: &ItemBase, other: &ItemBase) -> Result
             Err(EquipRefusal::QuiverMismatch)
         };
     }
-    if [(item, other), (other, item)].iter().any(|(base, beside)| {
+    let hands = [(item, other), (other, item)];
+    if hands.iter().any(|(base, beside)| {
         in_both_hands(class, base) && !held_with_a_grimoire(class, base, beside)
     }) {
-        return Err(EquipRefusal::NeedsBothHands);
+        return Err(
+            if hands.iter().any(|(base, _)| takes_a_grimoire(class, base)) {
+                EquipRefusal::OnlyAGrimoire
+            } else {
+                EquipRefusal::NeedsBothHands
+            },
+        );
     }
     let weapon = |base: &ItemBase| TYPES.weapons.contains(&base.type_code);
     let claw = |base: &ItemBase| TYPES.claws.contains(&base.type_code);
@@ -511,12 +521,16 @@ fn in_both_hands(class: Option<&str>, base: &ItemBase) -> bool {
     base.two_handed && !(base.one_or_two_handed && class == Some(BARBARIAN))
 }
 
-/// `class` holds the two-handed `weapon` with `beside` in the other hand: a warlock holds any
-/// of them but a bow or a crossbow with a grimoire.
+/// `beside` is a grimoire that `class` holds next to the two-handed `weapon`
+/// ([`takes_a_grimoire`]).
 fn held_with_a_grimoire(class: Option<&str>, weapon: &ItemBase, beside: &ItemBase) -> bool {
-    class == Some(WARLOCK)
-        && TYPES.grimoires.contains(&beside.type_code)
-        && !TYPES.is_launcher(weapon)
+    takes_a_grimoire(class, weapon) && TYPES.grimoires.contains(&beside.type_code)
+}
+
+/// `base` is a two-handed weapon that `class` can hold with a grimoire: any of them but a bow
+/// or a crossbow, for a warlock.
+fn takes_a_grimoire(class: Option<&str>, base: &ItemBase) -> bool {
+    class == Some(WARLOCK) && in_both_hands(class, base) && !TYPES.is_launcher(base)
 }
 
 /// Code of the barbarian class, the only one that holds two weapons.
@@ -1072,22 +1086,87 @@ mod tests {
 
     #[test]
     fn a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon() {
-        // a shield, the class shields of the paladin and of the necromancer, a one-handed weapon
+        // 6cs (Elder Staff): 2handed; 2hs (Two-Handed Sword): 1or2handed too; a shield, the
+        // class shields of the paladin and of the necromancer, a one-handed weapon, another
+        // two-handed weapon, a bow
         for (taken, free) in HANDS {
-            for code in ["buc", "pa1", "ne1", "hax"] {
-                let wielding = character(WARLOCK, &[("6cs", taken)]);
+            for weapon in ["6cs", "2hs"] {
+                for code in ["buc", "pa1", "ne1", "hax", "lax", "sbw"] {
+                    let wielding = character(WARLOCK, &[(weapon, taken)]);
+                    assert_eq!(
+                        check(&wielding, code, free),
+                        Err(EquipRefusal::OnlyAGrimoire),
+                        "{code} next to {weapon} on {taken:?}"
+                    );
+                    let holding = character(WARLOCK, &[(code, taken)]);
+                    assert_eq!(
+                        check(&holding, weapon, free),
+                        Err(EquipRefusal::OnlyAGrimoire),
+                        "{weapon} next to {code} on {taken:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_bow_or_a_crossbow_of_a_warlock_needs_the_other_hand_free() {
+        for (taken, free) in HANDS {
+            for launcher in ["sbw", "am1", "lxb"] {
+                for code in ["buc", "hax"] {
+                    let shooting = character(WARLOCK, &[(launcher, taken)]);
+                    assert_eq!(
+                        check(&shooting, code, free),
+                        Err(EquipRefusal::NeedsBothHands),
+                        "{code} next to {launcher} on {taken:?}"
+                    );
+                    let holding = character(WARLOCK, &[(code, taken)]);
+                    assert_eq!(
+                        check(&holding, launcher, free),
+                        Err(EquipRefusal::NeedsBothHands),
+                        "{launcher} next to {code} on {taken:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_two_handed_weapon_of_another_class_needs_the_other_hand_free() {
+        for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
+            for (taken, free) in HANDS {
+                let wielding = character(class_id, &[("6cs", taken)]);
                 assert_eq!(
-                    check(&wielding, code, free),
+                    check(&wielding, "buc", free),
                     Err(EquipRefusal::NeedsBothHands),
-                    "{code} on {free:?}"
+                    "class {class_id}, a shield on {free:?}"
                 );
-                let holding = character(WARLOCK, &[(code, taken)]);
+                let shielded = character(class_id, &[("buc", taken)]);
                 assert_eq!(
-                    check(&holding, "6cs", free),
+                    check(&shielded, "6cs", free),
                     Err(EquipRefusal::NeedsBothHands),
-                    "a staff next to {code} on {taken:?}"
+                    "class {class_id}, a staff on {free:?}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn a_quiver_next_to_a_two_handed_weapon_of_a_warlock_still_asks_for_its_launcher() {
+        // aqv (Arrows)
+        for (taken, free) in HANDS {
+            let wielding = character(WARLOCK, &[("6cs", taken)]);
+            assert_eq!(
+                check(&wielding, "aqv", free),
+                Err(EquipRefusal::QuiverMismatch),
+                "arrows on {free:?}"
+            );
+            let loaded = character(WARLOCK, &[("aqv", taken)]);
+            assert_eq!(
+                check(&loaded, "6cs", free),
+                Err(EquipRefusal::QuiverMismatch),
+                "a staff on {free:?}"
+            );
         }
     }
 

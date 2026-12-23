@@ -138,6 +138,7 @@
   "error.itemMove.equip.noMercenary": "Le personnage n'a pas de mercenaire.",
   "error.itemMove.equip.notAMercenarySlot": "Le mercenaire n'utilise pas cet emplacement.",
   "error.itemMove.equip.notEquippable": "Cet objet ne peut pas être équipé.",
+  "error.itemMove.equip.onlyAGrimoire": "Avec une arme à deux mains, un démoniste ne peut tenir qu'un grimoire dans l'autre main.",
   "error.itemMove.equip.quiverMismatch": "Les flèches vont avec un arc, les carreaux avec une arbalète.",
   "error.itemMove.equip.slotTaken": "Cet emplacement contient déjà un objet.",
   "error.itemMove.equip.twoWeaponsNotAllowed": "Seul un barbare tient deux armes, et seule une assassine deux griffes.",
