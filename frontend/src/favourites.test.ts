@@ -283,7 +283,7 @@ describe('putting a list in the buffer', () => {
     moveBuffer.notices = []
   })
 
-  it('shows the new buffer, applies the lists received, and gives what became of the items, without a toast', async () => {
+  it('shows the new buffer, applies the lists received, and gives what became of the items', async () => {
     favourites.lists = VIEW.lists
     const put = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue(
       result({

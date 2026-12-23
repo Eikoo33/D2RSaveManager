@@ -1,7 +1,14 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
-import { api, type BufferedItem, type FavouriteItem, type FavouriteLastSeen, type FavouritesBufferResult, type Status } from '../api'
+import {
+  api,
+  type BufferedItem,
+  type FavouriteItem,
+  type FavouriteLastSeen,
+  type FavouritesBufferResult,
+  type Status,
+} from '../api'
 import { dialog } from '../dialogs'
 import { favourites } from '../favourites'
 import { entry, GRIP, list, RING, SHAKO, VIEW } from '../favourites.fixture'
