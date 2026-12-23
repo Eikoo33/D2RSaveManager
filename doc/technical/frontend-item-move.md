@@ -704,7 +704,7 @@ What a hover does (`hover` of `useHoverCards`):
 |---|---|
 | an item is being dragged (`itemDrag.item`) | nothing |
 | `describe` gives no item for the source | no card opens. The cards without a pin close |
-| the item has just been moved, and the pointer has not left it since | nothing |
+| the item has just been moved, and `justMoved` still holds it | nothing |
 | the card of the item is open | this card comes to the front. It does not take the focus |
 | otherwise | the card opens. It replaces the last one without a pin |
 

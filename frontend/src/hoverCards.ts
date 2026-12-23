@@ -18,14 +18,19 @@ export interface ItemSpot {
   y: number
   contentHash: string
 }
-/** items just moved, which the pointer has not left yet */
-let moved: ItemSpot[] = []
+/** item just moved: the place it leaves, and the one where it arrives, known once the move is done */
+export interface MovedItem {
+  from?: ItemSpot
+  to?: ItemSpot
+}
+/** items just moved; `reached`: the pointer has been on the item since its arrival */
+let moved: (MovedItem & { reached?: boolean })[] = []
 /**
- * These items have just been moved, or are about to be: none of them opens its card while the pointer stays on it. An
- * item can be given at its former place and at its new one. Replaces the items given before.
+ * These items have just been moved, or are about to be: the first time the pointer is on one of them, it opens no card.
+ * Replaces the items given before.
  */
-export function justMoved(items: ItemSpot[]) {
-  moved = items
+export function justMoved(items: MovedItem[]) {
+  moved = items.map((item) => ({ ...item }))
 }
 
 /** what the cards of the hovered items need from their page */
@@ -40,7 +45,7 @@ export interface HoverPage<S, T extends HoveredItem<S>> {
   anchor: string
   /** selector of what can be clicked outside the cards without closing them: what opens a card, at least */
   keep: string
-  /** id of the item that the page draws at this spot, undefined when there is none; left out by a page without moves */
+  /** id of the item read at this spot, undefined when there is none; left out by a page without moves */
   idAt?: (spot: ItemSpot) => string | undefined
 }
 
@@ -66,35 +71,48 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
     keep: page.keep,
   })
 
+  const idAt = (spot?: ItemSpot) => spot && page.idAt?.(spot)
+  /**
+   * The pointer is on this item, or on none. A moved item is forgotten, and opens its card at the next hover, once the
+   * pointer has been on it then has left it, or is on another item. Nothing counts before its arrival: every panel has
+   * read it away from its former place, and one at its new place, in any order.
+   */
+  function pointAt(pointed?: string) {
+    moved = moved.filter((item) => {
+      if (idAt(item.from)) return true
+      // if it goes back there later, it is no longer a moved item
+      item.from = undefined
+      const id = idAt(item.to)
+      if (!id) return true
+      if (id !== pointed) return !pointed && !item.reached
+      item.reached = true
+      return true
+    })
+  }
+
   let lastKey = 0
   /**
    * An item is hovered: the only place that decides whether its card opens. Nothing during a drag. A card already open
    * comes to the front, without the focus. A source without an item closes the card that is not pinned. Nothing for an
-   * item just moved, which has come under the pointer.
+   * item just moved, until the pointer has left it.
    */
   function hover(source: S) {
     if (itemDrag.item) return
     const item = describe(source, ++lastKey)
     if (!item) return closeUnpinned()
-    if (moved.some((spot) => page.idAt?.(spot) === item.id)) return
+    pointAt(item.id)
+    if (moved.some(({ from, to }) => [idAt(from), idAt(to)].includes(item.id))) return
     const already = cardOf(item.id)
     if (already) bind(already).onMousedown()
     else open(item)
   }
 
-  /**
-   * The mouse moves over the page: a moved item that is drawn elsewhere than under the pointer opens its card again at
-   * the next hover. The one not drawn yet can still come under the pointer.
-   */
-  function forgetLeft({ target }: MouseEvent) {
-    const pointed = (target as Element).closest<HTMLElement>('[data-item-id]')?.dataset.itemId
-    moved = moved.filter((spot) => {
-      const id = page.idAt?.(spot)
-      return !id || id === pointed
-    })
-  }
   // on the page only: the mouse over a window above it, such as "Move to…", does not tell that it has left the item
-  onMounted(() => page.root().addEventListener('mousemove', forgetLeft as EventListener))
+  onMounted(() =>
+    page.root().addEventListener('mousemove', ({ target }) =>
+      pointAt((target as Element).closest<HTMLElement>('[data-item-id]')?.dataset.itemId),
+    ),
+  )
 
   return {
     cards,

@@ -1508,14 +1508,14 @@ Moving items between saves, and inside one save.
     | Case | Result |
     |---|---|
     | an item is being dragged | nothing |
-    | the item has just been moved, and the mouse has not left it since | nothing. Its pinned card, if it has one, stays open but does not come to the front |
+    | the item has just been moved, and the mouse goes on it for the first time since its arrival | nothing. Its pinned card, if it has one, stays open but does not come to the front |
     | the card of the item is already open | this card comes to the front. It does not take the focus |
     | a card without a pin is open | the new card replaces it |
     | every open card is pinned | the new card opens in addition |
 
-    **Item just moved**: no card opens on it when it arrives under the mouse. Its card opens again when the mouse leaves the item and comes back. This holds for:
+    **Item just moved**: no card opens on it when it arrives under the mouse. No card opens either when it arrives beside the mouse and the mouse then goes on it. Its card opens again when the mouse leaves the item and comes back, or once the mouse has been on another item. This holds for:
 
-    - a drop on a grid or on a doll;
+    - a drop on a grid or on a doll, from one side to the other or inside one side;
     - a drop into the buffer or out of it;
     - "Move to…".
 
