@@ -3013,7 +3013,7 @@ A card keeps its place in two cases:
 
 | View | What is read |
 |---|---|
-| `MoveView` | the owners, the buffer or the favourite lists |
+| `MoveView` | the items of the owners shown, the buffer, the favourite lists, or the lists of characters and of shared stashes. These two lists give the place of a buffer item |
 | `FavouritesView` | the favourite lists |
 
 **After a new read of the owner**, in `CharacterDetail` (a scan, for example):
@@ -3035,10 +3035,19 @@ A **source** tells where an item was hovered. It names a window, and what finds 
 | Field | What it gives | In `MoveView` | In `FavouritesView` |
 |---|---|---|---|
 | `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` |
-| `describe(source)` | the item of the source as it is now, with its `id` and its `source`. `undefined` without an item | `Described` | `Shown` |
+| `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` |
 | `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results |
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
+
+The item that `describe` gives:
+
+| View | Source | Item |
+|---|---|---|
+| `MoveView` | a tile of an owner | the item as the last read gives it (`rereadItem`) |
+| `MoveView` | an entry of the buffer | the entry as it is now |
+| `MoveView`, `FavouritesView` | an entry of a favourite list | its first copy as it is now |
+| `FavouritesView` | a search result | the record received at the hover, always the same |
 
 The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item. The card opens beside the first of these elements that exists:
 
@@ -3051,7 +3060,7 @@ The element that opens a card is the one of `openers` whose `data-item-id` is th
 | Function | What it does |
 |---|---|
 | `hover(source)` | decides whether a card opens (diagram below). No other function decides it |
-| `refresh()` | to call after a new read of the items. Each card shows its item as `describe` gives it now. A card without an item closes |
+| `refresh()` | to call after a new read of the items. It calls `describe` again for each card. The card shows the item given, or closes without one. The card of a search result never changes nor closes here, since `describe` gives the same record |
 
 **An item is hovered:**
 

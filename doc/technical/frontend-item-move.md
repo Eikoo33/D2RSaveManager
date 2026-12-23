@@ -650,6 +650,7 @@ What a hover does (`hover` of `useHoverCards`):
 | Case | What happens |
 |---|---|
 | an item is being dragged (`itemDrag.item`) | nothing |
+| `describe` gives no item for the source | no card opens. The cards without a pin close |
 | the card of the item is open | this card comes to the front. It does not take the focus |
 | otherwise | the card opens. It replaces the last one without a pin |
 
@@ -1415,6 +1416,8 @@ flowchart TD
 | an entry without a copy | none. The card without a pin closes |
 | a search result, hovered or focused | the result |
 
+The other cases of a hover are those of [Hover of an item](#hover-of-an-item). For example, the card already open of an item comes to the front.
+
 What `FavouritesView` adds:
 
 - The card opens beside its row. `rowsOf` gives the rows of the window. `useHoverCards` finds the row by its `data-item-id`:
@@ -1425,7 +1428,6 @@ What `FavouritesView` adds:
   | an entry with a copy | the id of its first copy |
   | an entry without a copy | none |
 
-- Hovering an item whose card is open brings this card to the front.
 - A scroll in a window closes the card without a pin. The listener is on `.layout`, in the capture phase, since a scroll does not bubble.
 - A press on a row closes no card: `keep` is `.entry, .result`.
 - A new read of the lists refreshes the cards (`describe`):
