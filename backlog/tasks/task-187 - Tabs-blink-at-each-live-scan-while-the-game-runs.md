@@ -4,10 +4,10 @@ title: Tabs blink at each live scan while the game runs
 status: To Do
 assignee: []
 created_date: '2026-12-23T23:28:30Z'
-updated_date: '2026-12-23T23:29:23Z'
+updated_date: '2026-12-23T23:44:39Z'
 labels:
   - frontend
-milestone: m-12
+milestone: m-14
 dependencies: []
 type: bug
 ordinal: 195000

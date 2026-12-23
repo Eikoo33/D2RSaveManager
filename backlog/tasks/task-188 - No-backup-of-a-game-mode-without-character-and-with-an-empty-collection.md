@@ -4,9 +4,10 @@ title: No backup of a game mode without character and with an empty collection
 status: To Do
 assignee: []
 created_date: '2026-12-23T23:43:32Z'
+updated_date: '2026-12-23T23:44:39Z'
 labels:
   - backend
-milestone: m-12
+milestone: m-14
 dependencies: []
 type: bug
 ordinal: 196000
