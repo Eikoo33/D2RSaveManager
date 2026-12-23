@@ -4,7 +4,7 @@ title: 'Overlay wave 2: card window, search extras, commands, settings and insta
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:10:36Z'
-updated_date: '2026-12-23T22:26:54Z'
+updated_date: '2026-12-23T22:34:43Z'
 labels:
   - frontend
   - backend
@@ -20,7 +20,7 @@ ordinal: 188000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Second wave: the overlay becomes useful in game with the search and the card of an item. Part of the overlay above the game (study and decisions: TASK-148). The overlay is the executable d2r-overlay.exe (Rust, tao, wry / WebView2) showing a dedicated page of the Vue front end; it reads nothing from the game and never moves an item while the game runs. Work goes to the long-lived branch feature/overlay; main only gets it for 2.0.
+Second wave: what moved out of the first wave (TASK-179) to keep it small: moving and pinning the card, several cards, recent searches, commands, the buffer and favourite buttons of the card, the settings of place, screen and shortcut, and the installer. Part of the overlay above the game (study and decisions: TASK-148; reference document: doc/design/overlay-study.md on feature/overlay). Work goes to the long-lived branch feature/overlay; main only gets it for 2.0.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

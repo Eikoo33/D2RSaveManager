@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-23T22:30:54Z'
+updated_date: '2026-12-23T22:34:43Z'
 labels:
   - backend
   - frontend
@@ -21,7 +21,7 @@ ordinal: 187000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-First wave: an overlay that opens above the game from end to end, showing nothing useful yet. Part of the overlay above the game (study and decisions: TASK-148). The overlay is the executable d2r-overlay.exe (Rust, tao, wry / WebView2) showing a dedicated page of the Vue front end; it reads nothing from the game and never moves an item while the game runs. Work goes to the long-lived branch feature/overlay; main only gets it for 2.0.
+First wave of the overlay above the game: the overlay opens in game from end to end, searches an item and shows its card. Part of the overlay above the game (study and decisions: TASK-148; reference document: doc/design/overlay-study.md on feature/overlay). The overlay is the executable d2r-overlay.exe (Rust, tao, wry / WebView2), a new crate of the backend workspace, showing a dedicated page of the Vue front end; it reads nothing from the game and never moves an item while the game runs. Work goes to the long-lived branch feature/overlay; main only gets it for 2.0.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -75,4 +75,8 @@ Scope of the first wave, decided by the user on 2026-12-23
 | 2026-12-23 | The overlay must never simulate a key press: the wave finds a way to give the keyboard to the panel that does not go through the simulated left Alt of `tao` `set_focus` | user |
 | 2026-12-23 | The band took the keyboard at three moments of the in-game test: the wave finds why and tests it | finding of the developer, kept by the orchestrator |
 | 2026-12-23 | The tray menu needs its own channel to the overlay: the named pipe of `--quit` carries no message | finding of the developer |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The executable is a new crate `backend/crates/d2r-overlay/` of the existing Cargo workspace; the page is a second entry of `frontend/`; no top-level `overlay/` folder | user |
 <!-- SECTION:NOTES:END -->

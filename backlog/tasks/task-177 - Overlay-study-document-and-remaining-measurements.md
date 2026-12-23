@@ -4,7 +4,7 @@ title: 'Overlay: study document and remaining measurements'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:21Z'
-updated_date: '2026-12-23T22:14:13Z'
+updated_date: '2026-12-23T22:34:45Z'
 labels:
   - docs
   - backend
@@ -51,3 +51,14 @@ The study of TASK-148 lives in a French working note outside git. Its results, i
 | 2 | 3 | orchestrator, with the user's go-ahead | remaining measurements with the throw-away lab program: low memory level, suspended page, destroy and recreate, BroadcastChannel, keyboard anomalies | | | waits for the go-ahead |
 | 2 | 4 | rust-developer | measurements written into the document | | | to do |
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The keyboard anomaly of the band (it took the keyboard at three moments of the in-game test) is explained and fixed in TASK-179; this task keeps the anomaly of the open panel that loses then takes the keyboard again | orchestrator |
+| 2026-12-23 | The suspension of a hidden page cannot be measured: `wry` does not support it on Windows; criterion 3 keeps the low memory level and the destroy-then-recreate measurements | finding of the developer |
+
+Increment 1 and 2 done: document written (commits cdca6915, 83fa3aa2, efa25644 on wt/t177), reviewed by doc-reviewer (19 passages), merged into feature/overlay (b92f2fed); doc_links 0 problem. Remaining: the measurements, which wait for the user's go-ahead.
+<!-- SECTION:NOTES:END -->
