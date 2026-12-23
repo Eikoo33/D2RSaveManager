@@ -817,7 +817,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | State | Mark | Where |
 |---|---|---|
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background, lighter on hover. A rune keeps the white border of a normal item | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
-| Item shown (selected, its card displayed) | **gold** frame and gold background of its tile; **gold** highlight of its row, with a gold bar on its left (details below) | sheets, layouts, Items tab, collection wall, Favourites sub-tab |
+| Item shown (selected, its card displayed) | on a tile, a **gold** frame and a gold background. On a row, a **gold** highlight and a gold bar on the left (details below) | sheets, layouts, Items tab, collection wall, Favourites sub-tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Item that does not match the filter | tile at 22 % opacity, still clickable | Overview of the character sheet |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
@@ -841,7 +841,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 - It is 2 px wide everywhere. The variable `--selection-bar` of `style.css` gives this width. A guard test refuses any other width.
 - It takes no room: the text of the line does not move.
-- On a line with a border, the bar starts at the outer edge of the border. It covers the 1 px of the border and 1 px inside the line. A gold border does not make it wider.
+- On a line with a border, the bar starts at the outer edge of the border. It covers the 1 px of the border and 1 px inside the line. A gold border does not make the bar wider.
 
 | Line | Component |
 |---|---|
@@ -877,7 +877,7 @@ These two vertical lines are not this bar:
     - a row of a sheet;
     - a row of the Items tab;
     - a closed group banner that holds the item shown;
-    - a row of the open list, in the Favourites sub-tab. It also has a gold border;
+    - a row of the open list, in the Favourites sub-tab (it also has a gold border);
     - a result of "Add items", in the same sub-tab.
   - In the Items tab, a copy listed under its group is indented. Its bar and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).

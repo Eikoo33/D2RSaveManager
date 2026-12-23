@@ -3449,7 +3449,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 - In the Items tab, the banner of a closed group has the bar and the highlight too, when the item shown is one of its copies.
 - An unusable item (`.unusable`) keeps its red background under the gold frame.
 - A copy listed under its group (`.row.child.sel`) has its bar after the indent.
-- The bar starts at the edge of the row, under its border (`background-origin: border-box`). So the gold border of a row of the open list does not make it wider.
+- The bar starts at the edge of the row, under its border (`background-origin: border-box`). So the gold border of a row of the open list does not make the bar wider.
 - No mark is a blue frame.
 
 Every vertical gold bar of a selection reads its width from the variable `--selection-bar` of `style.css`. The list of these bars is in [ui-design.md, Details of some marks](ui-design.md#details-of-some-marks).
