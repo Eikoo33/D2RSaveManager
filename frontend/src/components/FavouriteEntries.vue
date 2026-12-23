@@ -189,13 +189,7 @@ watch(
         <p class="to-buffer-help muted">
           {{ found > 0 ? tCount('favourites.toBufferHelp', found, { n: found }) : t('favourites.noneFound') }}
         </p>
-        <button
-          type="button"
-          class="primary to-buffer"
-          :disabled="found === 0"
-          :title="t('favourites.toBufferHint')"
-          @click="toBuffer"
-        >
+        <button type="button" class="primary to-buffer" :disabled="found === 0" @click="toBuffer">
           {{ t('buffer.put') }}
         </button>
       </template>

@@ -454,9 +454,6 @@ describe('FavouriteEntries, actions on the items', () => {
     const put = w.get('.window-foot button.to-buffer')
     expect(put.text()).toBe('Put in the buffer')
     expect(put.classes()).not.toContain('ghost')
-    expect(put.attributes('title')).toBe(
-      'Add the items of this list found in the saves to the buffer; the list is unchanged',
-    )
     await put.trigger('click')
     await flushPromises()
     expect(toBuffer).toHaveBeenCalledWith('Build')
