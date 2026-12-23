@@ -3246,6 +3246,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
+- a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it, unless the user has moved the card;
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer or of the favourites panel, the card opens beside its tile;
 - the start of a drag closes the card without a pin. It does not come back;

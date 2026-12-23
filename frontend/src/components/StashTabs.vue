@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { ItemRecord, MoveDestination, OccupiedCells, StashInfo } from '../api'
 import { gridSpace } from '../freeSpace'
 import { unservedCells } from '../hiddenItems'
@@ -36,6 +36,8 @@ const emit = defineEmits<{
   hover: [item: ItemRecord]
   /** tab and cell where the item is dropped */
   drop: [target: Omit<MoveDestination, 'owner'>]
+  /** another tab is open: its grid is drawn in the place of the former one */
+  moved: []
 }>()
 
 const STASH_COLS = 10
@@ -43,6 +45,11 @@ const STASH_ROWS = 10
 
 /** position of the open tab */
 const open = ref(0)
+watch(open, async () => {
+  // `v-show` has then hidden the grid of the former tab
+  await nextTick()
+  emit('moved')
+})
 
 /** normal tabs of the stash, empty ones included; `free`: their free cells, once the stash is read */
 const tabs = computed(() =>

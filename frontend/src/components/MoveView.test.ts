@@ -1041,6 +1041,7 @@ describe('Transfer tab: card of the hovered items', () => {
       items: [SHAKO],
       hiddenCells: [],
       hiddenItems: [potion],
+      inventoryCarryConflicts: [],
     })
     const w = await open()
     await tile(w, 'Super Healing Potion').trigger('mouseenter')
@@ -1050,7 +1051,13 @@ describe('Transfer tab: card of the hovered items', () => {
   it('marks in gold the item of the card wherever it is drawn: grid, doll, buffer, favourites', async () => {
     const helm = { ...rec(3, 'Helm', 'equipped', 1), id: '/Azula#3' }
     const items = [SHAKO, helm]
-    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items, hiddenCells: [], hiddenItems: [] })
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items,
+      hiddenCells: [],
+      hiddenItems: [],
+      inventoryCarryConflicts: [],
+    })
     const entries = [{ ...CHARM, itemId: SHAKO.id }, { ...CHARM, reference: 'x' }]
     bufferRead.mockResolvedValue(bufferView({ entries }))
     const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm', copies: [SHAKO] }
@@ -1199,17 +1206,22 @@ describe('Transfer tab: several floating cards', () => {
   function rect(this: Element): DOMRect {
     if (this.matches('.card-column')) return new DOMRect(0, 0, 300, cardHeight)
     if (this.matches('.move-view')) return new DOMRect(0, 100, 1440, 800)
-    if (this.matches('.buffer-panel .entry')) return new DOMRect(610, 250, 220, 64)
-    if (this.matches('.owner-panel:first-child .cells')) return new DOMRect(20, 300, 300, 120)
-    if (this.matches('.owner-panel:last-child .cells')) return new DOMRect(1000, 700, 340, 340)
+    if (this.matches('.buffer-panel .entry')) return new DOMRect(610, 250 + down, 220, 64)
+    if (this.matches('.owner-panel:first-child .cells')) return new DOMRect(20 + across, 300 + down, 300, 120)
+    if (this.matches('.owner-panel:last-child .cells')) return new DOMRect(1000, 700 + down, 340, 340)
     return new DOMRect()
   }
   let cardHeight = 200
+  /** move of the grids and of the buffer tiles since the opening of the tab */
+  let across = 0
+  let down = 0
   let resize: ReturnType<typeof stubResizeObserver>
 
   beforeEach(() => {
     endItemDrag()
     cardHeight = 200
+    across = 0
+    down = 0
     resize = stubResizeObserver()
     vi.stubGlobal('innerWidth', 1440)
     vi.stubGlobal('innerHeight', 900)
@@ -1283,6 +1295,98 @@ describe('Transfer tab: several floating cards', () => {
     expect(places(w)).toEqual([['690px', '300px']])
   })
 
+  describe('when what opens the cards moves', () => {
+    it('keeps the card beside the grid of its item when the windows change their size', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      across = 40
+      down = 30
+      const windows = w.get('.transfer').element
+      resize.resized(windows)
+      await flushPromises()
+      expect(places(w)).toEqual([['370px', '230px']])
+      w.unmount()
+      expect(resize.isObserved(windows)).toBe(false)
+    })
+
+    it('leaves where it is a card moved by the user', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      const band = cards(w)[0]!.get('.grip')
+      await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+      await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+      await band.trigger('pointerup')
+      down = 30
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '200px']])
+    })
+
+    it('leaves the card of an item whose stash tab closes, and puts it beside its grid when the tab opens', async () => {
+      const w = await page()
+      await hoverTile(w, 'Amulet')
+      const stashTabs = panels(w)[1].findAll('[role="tab"]')
+      down = -100
+      await stashTabs[1]!.trigger('click')
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '600px']])
+      await stashTabs[0]!.trigger('click')
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '500px']])
+    })
+
+    it('follows the grid that the message of a refused drop pushes down', async () => {
+      previewMove.mockRejectedValue(new ApiError(409, 'OCCUPIED', 'No room here'))
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      await pin(w, 0)
+      down = 50
+      await dragTo(tile(w, 'Ring'), azulaCell(w, 'Inventory', 5, 0))
+      expect(places(w)).toEqual([['330px', '250px']])
+      down = 0
+      await w.get('.drop-result .close').trigger('click')
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '200px']])
+    })
+
+    it('follows the grid that the help of the free room pushes down', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      down = -20
+      await panels(w)[1].get('select.owner').setValue('/Azula')
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '180px']])
+    })
+
+    it('follows the grid that a new carry-limit warning pushes down', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      characterSheet.mockResolvedValue({
+        character: CHARACTERS[0],
+        items: [SHAKO, RING],
+        hiddenCells: [],
+        hiddenItems: [],
+        inventoryCarryConflicts: [{ itemIds: [SHAKO.id, RING.id] }],
+      })
+      down = 40
+      store.revision++
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '240px']])
+    })
+
+    it('follows the tile of the buffer when another one leaves it', async () => {
+      const first = { ...CHARM, reference: 'first', itemId: '/Azula#6', item: { ...CHARM.item, name: 'First' } }
+      bufferRead.mockResolvedValue(bufferView({ entries: [first, CHARM] }))
+      const w = await page()
+      await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+      await flushPromises()
+      down = -70
+      moveBuffer.entries = [CHARM]
+      await flushPromises()
+      expect(places(w)).toEqual([['840px', '80px']])
+    })
+  })
+
   it('keeps the pinned card when another item is hovered, and marks the item of the card in front', async () => {
     const w = await page()
     await hoverTile(w, 'Shako')
@@ -1353,6 +1457,7 @@ describe('Transfer tab: several floating cards', () => {
       items: [{ ...RING, id: '/Azula#1' }],
       hiddenCells: [],
       hiddenItems: [],
+      inventoryCarryConflicts: [],
     })
     store.revision++
     await flushPromises()

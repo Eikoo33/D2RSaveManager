@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onActivated, onDeactivated, onMounted, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import {
   api,
   type ApiError,
@@ -132,11 +132,11 @@ function windowOf(source: Source): Element {
   if ('side' in source) return root.value!.querySelectorAll('.owner-panel')[source.side]
   return root.value!.querySelector('reference' in source ? '.buffer-panel' : '.favourites-panel')!
 }
-/** tile that has opened the card of this item, in the window where it was hovered */
+/** tile that has opened the card of this item, in the window where it was hovered; none in a closed tab of a stash */
 function tileOf(id: string): HTMLElement | undefined {
   const { source } = cards.value.find((c) => c.item.id === id)!.item
   const tiles = windowOf(source).querySelectorAll<HTMLElement>('[data-item-id]')
-  return [...tiles].find((tile) => tile.dataset.itemId === id)
+  return [...tiles].find((tile) => tile.dataset.itemId === id && tile.checkVisibility())
 }
 /** floating cards of the hovered items: beside their grid or their doll, or beside their tile */
 const {
@@ -145,6 +145,7 @@ const {
   open: openCard,
   closeUnpinned,
   refresh: refreshCards,
+  follow: followTiles,
   bind: bindCard,
 } = useFloatingCards<Described>({
   origin: () => root.value!,
@@ -168,6 +169,13 @@ watch(
   () => [ownerItems.value.flat(), moveBuffer.entries, favourites.lists, characters.value, stashes.value],
   () => refreshCards(({ source, key }) => describe(source, key)),
 )
+// what opens the cards moves when the windows change their size, or when a tile or a message goes from the buffer; each
+// owner panel tells when its grids move (`moved`)
+const windows = ref<HTMLElement | null>(null)
+const resizes = new ResizeObserver(followTiles)
+onMounted(() => resizes.observe(windows.value!))
+onBeforeUnmount(() => resizes.disconnect())
+watch([() => moveBuffer.entries.length, () => moveBuffer.notices.length], followTiles, { flush: 'post' })
 /** the tab is shown: another one takes the cards away, and finds them open when it comes back */
 const active = ref(true)
 onActivated(() => (active.value = true))
@@ -283,7 +291,7 @@ async function putDragged() {
     <!-- the mode shown has no save: no owner to choose, the windows of the owners stay empty -->
     <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
     <RefusedDrop v-if="bufferRefusal" :refusal="bufferRefusal" @close="clearResult" />
-    <div class="transfer">
+    <div ref="windows" class="transfer">
       <template v-for="(side, i) in SIDES" :key="side">
         <!-- between the two owners -->
         <BufferPanel
@@ -308,6 +316,7 @@ async function putDragged() {
           @items="ownerItems[i] = $event"
           @drop="drop(i, $event)"
           @close-refusal="clearResult"
+          @moved="followTiles"
         />
       </template>
     </div>

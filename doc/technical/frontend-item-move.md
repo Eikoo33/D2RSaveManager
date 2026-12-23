@@ -664,6 +664,19 @@ What a hover does:
 - `.item-cards` has `z-index: 5`. So the cards are drawn above the frames of the windows.
 - The cards never pass the top of the sub-tab.
 
+**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile.
+
+| What moves it | How `MoveView` knows |
+|---|---|
+| the windows change their size | a `ResizeObserver` on `.transfer` |
+| an item or a message enters or leaves the buffer | the number of entries and of notices of `moveBuffer` |
+| a refused drop, a carry-limit warning or the help line comes or goes above the grids | the event `moved` of `OwnerPanel` |
+| another tab of a shared stash opens | the event `moved` of `StashTabs`, relayed by `OwnerPanel` |
+
+- A card that the user has moved keeps its place.
+- The card of an item in a closed tab of the stash stays where it is. `tileOf` gives no tile for it. The card goes back beside the grid when the tab opens again.
+- Scrolling a window does not move the cards.
+
 #### Band of a card
 
 The top band shows the same lines for every item:

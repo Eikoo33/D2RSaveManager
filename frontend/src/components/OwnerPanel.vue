@@ -47,6 +47,8 @@ const emit = defineEmits<{
   drop: [destination: MoveDestination]
   /** the message of the refused drop is closed */
   closeRefusal: []
+  /** the grids have moved in the window, or another tab of the stash is open */
+  moved: []
 }>()
 /** API id of the owner shown, '' for none */
 const owner = defineModel<string>('owner', { default: '' })
@@ -129,6 +131,11 @@ async function load() {
 
 watch([owner, () => store.revision], load)
 
+// what is written above the grids pushes them down
+watch([() => props.refusal, () => props.spaceHelp, () => carryConflicts.value.length], () => emit('moved'), {
+  flush: 'post',
+})
+
 const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: owner.value, ...target })
 </script>
 
@@ -180,6 +187,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         @drag="emit('drag', $event)"
         @hover="emit('hover', $event)"
         @drop="drop"
+        @moved="emit('moved')"
       />
     </div>
   </div>
