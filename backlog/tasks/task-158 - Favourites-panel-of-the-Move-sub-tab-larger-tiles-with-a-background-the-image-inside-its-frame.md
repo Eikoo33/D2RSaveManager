@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:12:12Z'
+updated_date: '2026-12-23T13:12:58Z'
 labels:
   - frontend
   - docs
@@ -28,6 +29,7 @@ User request of 2026-12-23, with a screenshot of the Favourites panel of the Mov
 - [ ] #2 The tiles of the panel are slightly larger than before and have a background that sets them off from the window
 - [ ] #3 The texts of a tile (name, owner, place, x2 mark) stay readable and cut with an ellipsis when too long
 - [ ] #4 The look is described in ui-design.md and a test guards the frame of the image
+- [ ] #5 The tiles of the buffer panel of the Move sub-tab get the same three changes (image inside its frame, slightly larger, a background)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +40,9 @@ User request of 2026-12-23, with a screenshot of the Favourites panel of the Mov
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-23, user: the same for the buffer panel.
+<!-- SECTION:NOTES:END -->
