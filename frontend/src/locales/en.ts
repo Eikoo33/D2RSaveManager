@@ -1104,6 +1104,9 @@ const messages = {
   // overlay above the game (overlay.html)
   'overlay.toggle': 'Open or fold the overlay',
   'overlay.fold': 'Fold (Esc)',
+  'overlay.opacity': 'Opacity',
+  'overlay.startWithGame': 'Start the overlay with the game',
+  'overlay.stopsWithGame': 'The overlay always stops when the game closes.',
 }
 
 export type Key = keyof typeof messages

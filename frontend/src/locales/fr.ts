@@ -1109,6 +1109,9 @@ const messages: Record<Key, string> = {
   // overlay above the game (overlay.html)
   'overlay.toggle': "Ouvrir ou replier l'overlay",
   'overlay.fold': 'Replier (Échap)',
+  'overlay.opacity': 'Opacité',
+  'overlay.startWithGame': "Lancer l'overlay avec le jeu",
+  'overlay.stopsWithGame': "L'overlay s'arrête toujours à la fermeture du jeu.",
 }
 
 export default {
