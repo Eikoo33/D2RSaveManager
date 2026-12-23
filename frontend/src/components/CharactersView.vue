@@ -428,9 +428,6 @@ function onMoved() {
 .layout.has-drawer .drawer {
   width: auto;
 }
-.layout.has-drawer .grid {
-  grid-template-columns: minmax(0, 1fr);
-}
 .toolbar {
   display: flex;
   /* the controls on one line, whether they have a label above them or not */
