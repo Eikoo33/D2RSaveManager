@@ -499,13 +499,22 @@ First ask the user, and record the answers in `business-rules.md`:
    1. `StashDetail.vue`, `STACK_TABS`: add the key of the tab and its location.
    2. `StashDetail.vue`, `tabs`: today, the tabs of `STACK_TABS` show only when `stash.materialsTab` is true. If the new tab has its own field in `StashInfo`, give it its own condition there.
    3. `locales/en.ts` and `locales/fr.ts`: add `stash.<key>`, the name of the tab.
-   4. `StashStacks.vue`, `stackOrder`: add the order of its stacks. To show them in sub-groups with a title, change `subgroupOf` too.
+   4. `StashStacks.vue`, `stackOrder`: add the order of its stacks.
+   5. `StashStacks.vue`, `subgroupOf`: give the sub-group of its stacks. Without a change, their codes fall into `other`, and the title is "Other".
+
+      | Stacks wanted | Change |
+      |---|---|
+      | without a title, like the runes | `subgroupOf` returns `null` for their codes |
+      | in a new sub-group | `subgroupOf` returns its key. Add this key to `SUBGROUP_ORDER`, and its title `stash.sub.<key>` to `locales/en.ts` and `locales/fr.ts` |
 
    **A tab with a grid**:
    1. `StashDetail.vue`, `placeOrder`: give the place of its group in the Items tab. This function puts the groups `stash-tab-<n>` first, by number. The other groups come after them.
    2. `freeSpace.ts`, `stashSpace`: add the grid of the tab, with its key and its size. Today, this function only builds the keys `stash-tab-<n>`, from the number of normal tabs.
    3. `StashGrids.vue`, `tabs`: give the title of the grid. Today, every title is `stash.tabN` with the rank of the grid.
-   4. `StashGrids.vue`, style: change the width of `.grid-block` if the grid does not have 10 columns. Today, this width is 10 columns.
+   4. `StashGrids.vue`, style: if the grid does not have 10 columns, change what counts 10 columns:
+      - the width of `.grid-block`;
+      - the size of a cell in the Overview, `--cell` of `.stash-grids.overview`;
+      - the widths 524, 348 and 240 px of the container queries.
    5. `StashTabs.vue`, `tabs`: give the label of the tab. This list reads `stashSpace` too, so the new tab also shows in the Transfer tab. If the tab is not a destination, leave it out.
 
    **Any other tab**: change only `placeOrder` of `StashDetail.vue`. It gives the place of the group.

@@ -731,7 +731,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Legend of the Overview**: the legend of the character sheet, without "Requirements not met". No requirement is red in a shared stash.
   - **Grids of the Overview**: one 10 × 10 grid per normal tab, even an empty one. The tabs are numbered as in the game. The title of each grid gives its number of items and its number of free cells. The items cannot be dragged there.
   - **List of the Items tab**: the items, in one group per tab of the stash. The groups are collapsible, and their state is remembered. No group is collapsed by default. A search expands every group. Each row gives the place of the item: "column 3, row 2" / « colonne 3, ligne 2 ». The row of a stack also gives its quantity.
-  - **Item asked for by another screen**: the sheet opens the Items tab and expands the group of the item. This expansion is not remembered. For an item of the Runes, Gems or Materials tab, the sheet opens that tab instead.
+  - **Item asked for by another screen**: the sheet empties the filter. It opens the Items tab and expands the group of the item. This expansion is not remembered. For an item of the Runes, Gems or Materials tab, the sheet opens that tab instead.
   - **Unknown place**: the application may not know the place of an item. No grid shows this item. In the Items tab, each unknown place has its own group. These groups come after those of the tabs of the stash. Their rows give no place.
   - **Card of the selected item**:
 

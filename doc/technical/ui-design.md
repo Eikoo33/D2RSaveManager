@@ -1396,7 +1396,7 @@ A CSS grid, full height. Each column is a window (section 3). The windows are 8 
 
 - The menu stays 240 px whatever the window width, so its labels keep their room.
 - The Shared stash entry opens the sheet at once. A game mode has one shared stash, so there is nothing to choose.
-- During the load, or without a shared stash, the window has the title strip "Shared stash" and a text in the place of the sheet.
+- During the first load, or without a shared stash, the window has the title strip "Shared stash" and a text in the place of the sheet.
 
 #### Left menu (`FolderSidebar`)
 
@@ -1554,7 +1554,7 @@ Top → bottom, gap 10:
 
 It is the same as the Items tab of the character sheet. It holds the filter, its help sentence and the list by group. The docked card is at the right.
 
-- One group per tab of the stash. An item of an unknown place has a group after them.
+- One group per tab of the stash. Each unknown place has its own group, after them.
 - No group is collapsed by default. The browser remembers the collapsed groups. A search expands every group.
 - The quantity `×N` follows the name.
 - The list and the card scroll apart. The header stays in view. In a very low window, the whole sheet scrolls, header included.

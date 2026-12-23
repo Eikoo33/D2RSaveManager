@@ -344,7 +344,7 @@ It is the `SheetItems` of the character sheet, with two more props:
 - The normal tabs of the stash come first, by number. The unknown places come after them (TASK-54).
 - No group is collapsed by default. `localStorage` keeps the state of the groups, under the key `d2r.collapsedGroups.stash`. The character sheet has other keys.
 - A search expands every group.
-- The browser may still hold the key `stashLayout`, written by an older version. Nothing reads it.
+- The browser may still hold the key `stashLayout`. Nothing reads it.
 - Both sheets use `useCollapsedGroups` of `collapsedGroups.ts` for the collapsed groups. It handles the `localStorage` reading and writing, the groups opened by force, and the search.
 - `setCollapsed` of `useCollapsedGroups` replaces every folded group at once. Only the wall of the collection uses it.
 
@@ -1896,7 +1896,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 | Composable | File | What it does |
 |---|---|---|
 | `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
-| `useListKeys(navigable, selected, listEl, rowSelector)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
+| `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
 
