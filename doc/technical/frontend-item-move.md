@@ -41,7 +41,7 @@ The item move of the web application, with its buffer and the favourite lists: c
   - [Drops on the buffer panel](#drops-on-the-buffer-panel)
 - [Favourite lists](#favourite-lists)
   - [Shared module](#shared-module)
-  - [Buttons of an item row](#buttons-of-an-item-row)
+  - [Star of an item row](#star-of-an-item-row)
   - [Navigation to the favourites](#navigation-to-the-favourites)
   - [Favourites sub-tab](#favourites-sub-tab)
   - [Search of items to add](#search-of-items-to-add)
@@ -105,7 +105,8 @@ The bar holds, in order:
 
 "Add to a list…" opens `FavouriteListMenu` under it, without `checked`:
 
-- one plain button per list, then "New list…";
+- it shows one plain button per list, with the number of items of the list;
+- the field of a new list comes after these buttons;
 - it uses `useDropdown`;
 - it closes on Escape, on a click elsewhere, on a second click, and after each choice. Escape gives the focus back to the button;
 - the list chosen, or created, receives the picked items through `addToFavouriteList(list, pickedItems(), create)`;
@@ -617,7 +618,7 @@ A compact item:
 
 A duplicated identifier is shown by `DuplicateMark` (orange ⧉, key `badge.duplicateId`):
 
-- after the name of a row (`ItemsView`, `StashDetail`, `CharacterDetail`);
+- after the name of a row (`ItemResultRow`, `StashDetail`, `CharacterDetail`);
 - on the banner of a group of copies, when one copy has `duplicateId`;
 - in the top left corner of layout tiles and of buffer tiles (`ItemTile` prop `duplicateId`).
 
@@ -666,10 +667,10 @@ An icon-only button `.buffer-toggle`:
 It is rendered only for a movable item (`isPickable`):
 
 - after the item button of each row of the lists of `CharacterDetail` and `StashDetail`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`). The list has a 12 px right padding;
-- after each result or unfolded copy of `ItemsView`. Each is wrapped in a `div.result`, which carries:
+- in the column of the buttons (`.row-buttons`) of each result or unfolded copy of the Items tab (`ItemResultRow`). When the item has no buffer button, the place of the button stays empty. A `div.result` holds the row and this column. This `div.result` carries:
   - the bottom rule;
-  - a right padding of 16 px, which keeps the button away from the scroll bar;
-  - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the button.
+  - a right padding of 10 px;
+  - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the buttons.
 
 A click toggles (`toggleBuffer`):
 
@@ -804,17 +805,17 @@ An entry dropped on a cell or slot:
 | `TransferView` | the Transfer tab, with its Move and Favourites sub-tabs |
 | `FavouritesView` | the Favourites sub-tab: lists, items of the chosen list, card |
 | `FavouritesPanel` | the favourites panel of Transfer › Move |
-| `ItemFavourites` | the favourite buttons of an item row, wired to the module |
-| `FavouriteButtons` | the ★ and + buttons, pure |
+| `ItemFavourites` | the star of an item row, wired to the module |
+| `FavouriteButtons` | the star and the opening of its menu, pure |
 | `FavouriteListMenu` | the menu of the lists, pure |
 | `ItemSearchPicker` | the search of items to add to a list |
-| `ItemFavouriteLists` | the lists box under a card |
+| `ItemFavouriteLists` | the block of the lists in a card |
 
 | Key prefix | Texts |
 |---|---|
 | `transfer.*` | the two sub-tabs |
 | `favourites.*` | the sub-tab, the panel, and the summary of "Put in the buffer" |
-| `favourite.*` | the buttons of a row, the menu of the lists, "Add to a list…" and its summary, the title of the lists box under a card |
+| `favourite.*` | the star of a row, the menu of the lists, "Add to a list…" and its summary, the title of the lists block in a card |
 
 ### Shared module
 
@@ -899,15 +900,19 @@ In the first three views, the set or the copies of the item come after it (`SetP
 Its content:
 
 - a `section.card-block.item-favourite-lists` (look: [ui-design.md, `ItemFavouriteLists`](ui-design.md#itemfavouritelists));
-- a single title band (`.card-band`), which holds the two elements below;
-- a `h4.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the box is not part of the description;
-- a `ul.chip-list`: one `li` per list of `listsOf(itemId)`, in the order of the lists, shown as chips;
-- nothing when the item is in no list;
-- read-only.
+- a title band (`.card-band`), which holds two elements:
+  - a `h4.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
+  - the number of lists, `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
+- under the band, a `ul.chip-list.lists`, which shows the lists as chips:
+  - one `li` per list of `listsOf(itemId)`, in the order of the lists;
+  - a long name is cut with "…". The `title` of its chip gives the whole name;
+  - the chips take three lines at most. Beyond, they scroll.
+
+The block is read-only. It shows nothing when the item is in no list. It appears when the item enters its first list, and disappears when the item leaves its last one.
 
 It does not read the lists itself: the view around it calls `followFavourites()`.
 
-### Buttons of an item row
+### Star of an item row
 
 ([`EF-FAV-03`](../functional/functional-specification.md#ef-fav-03))
 
@@ -917,19 +922,18 @@ Prop `item: ItemRecord`. It stands right after `BufferToggle` on each row of:
 
 - `CharacterDetail`, except in the backup mode, where neither of the two is rendered;
 - `StashDetail`;
-- `ItemsView`: each result and each unfolded copy.
+- `ItemResultRow`: each result and each unfolded copy of the Items tab.
 
 It gives `FavouriteButtons`:
 
-- `listsOf(item.id)`;
-- `listNames()`;
+- `in-lists` = `listsOf(item.id)`;
+- `lists` = `favourites.lists`;
 - `disabled` = `item.compact`.
 
 It answers the events of `FavouriteButtons`:
 
 | Event | Answer |
 |---|---|
-| `open` | `openFavourites(item.id)` |
 | `toggle` | `toggleFavourite` |
 | `create` | `createFavouriteList(name, item)` |
 
@@ -937,38 +941,60 @@ The view calls `followFavourites()` once for all its rows.
 
 #### `FavouriteButtons`
 
-Pure: props `inLists`, `lists`, `disabled`; events `open`, `toggle`, `create`.
+Pure component:
+
+| Prop or event | Type | What it is |
+|---|---|---|
+| `inLists` | `string[]` | the names of the lists that hold the item |
+| `lists` | `FavouriteList[]` | every list |
+| `disabled` | `boolean`, optional | the item cannot be a favourite |
+| event `toggle` | `(list, on)` | the item enters or leaves a list |
+| event `create` | `(name)` | the user asks for a new list |
 
 It is a `span.favourite-buttons`. Its clicks stop there (`@click.stop`), so they never select nor pick a row.
 
-| Button | Look | What it does |
+It holds one button, `button.small.star` (`aria-haspopup="menu"`, `aria-expanded`). This button opens or closes `FavouriteListMenu`, with `checked` = `inLists`.
+
+| Item | Star | `title` and `aria-label` |
 |---|---|---|
-| ★ (`button.ghost.star`) | `★` with the class `on` when `inLists` is not empty, `☆` otherwise. Its `title` and `aria-label` are `favourite.in` with the lists joined by ", ", or `favourite.inNone` | emits `open` |
-| + (`button.ghost.add`, `favourite.add`, `aria-haspopup="menu"`, `aria-expanded`) | | opens or closes `FavouriteListMenu`, with `checked` = `inLists` |
+| in no list | `☆` | `favourite.add` |
+| in a list | `★`, class `on` | `favourite.in`, with the lists joined by ", " |
+| `disabled` | the star stays visible, disabled | `favourite.cannot` |
 
 - The menu uses `useDropdown` of `dropdown.ts`: a click outside closes it.
-- Escape closes it and gives the focus back to +.
+- Escape closes it and gives the focus back to the star.
 - Each `toggle` or `create` closes it.
-- When disabled, both buttons stay visible, with the `title` / `aria-label` `favourite.cannot`.
 
 #### `FavouriteListMenu`
 
 Pure: props `lists`, `checked?`; events `toggle`, `add`, `create`, `escape`.
 
-It is a `div.menu` (`role="menu"`), under its button and aligned on its right edge.
+`lists` is a `FavouriteList[]`. `checked` holds the names of the lists that hold the item.
 
-| Mode | One entry per list | Emits |
+It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-label`. The menu stands under its button, aligned on the right edge of the button. It holds, in order:
+
+1. a title band (`.card-band`): a gold ★, then `favourite.listsTitle`;
+2. one line per list (`.lines`): the name of the list and its number of items (`count.items`). The lines scroll when there are many;
+3. the form `.create-form`, always visible:
+   - a field (`favourites.newPlaceholder`);
+   - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name.
+
+| Mode | One line per list | Emits |
 |---|---|---|
-| with `checked` | a `label` (`role="menuitemcheckbox"`, `aria-checked`) wrapping a checkbox | `toggle(list, checked)` |
-| without it (several items, the pick bar) | a `button.ghost.list` (`role="menuitem"`) | `add(list)` |
+| with `checked` | a `label.line` (`role="menuitemcheckbox"`, `aria-checked`) that holds a checkbox. The line has the class `on` when the checkbox is ticked | `toggle(list, checked)` |
+| without it (several items, the pick bar) | a `button.ghost.line` (`role="menuitem"`) | `add(list)` |
 
-- Then comes `button.ghost.new` "New list…" (`favourite.newList`). On click, it is replaced by a form:
-  - a field (`aria-label` `favourite.newList`, focused);
-  - a `small` "Create" (`favourite.create`). It is disabled while the field is blank. It emits `create` with the trimmed name.
-- At its opening, the keyboard focus goes to its first field or button.
+The keyboard:
+
+- When the menu opens, it scrolls into view as a whole. Its first field or button takes the focus.
+- `trapFocus` of `focusTrap.ts` keeps the focus inside the menu. It gives the focus back to the button when the menu closes.
 - Escape emits `escape`.
+- The keys typed in the menu do not reach the list behind it. Tab is the exception, since `trapFocus` listens to it on the page.
+- ↑ / ↓ do nothing.
 
 ### Navigation to the favourites
+
+No component calls `openFavourites`. The code below still answers it.
 
 `openFavourites(itemId?)` (`store.ts`) sets `store.openFavourites` to a new object `{ itemId }` on each request. Then:
 
@@ -989,7 +1015,7 @@ The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + v
 The column is `aside.lists-column.window`, a window of the page. It holds, in order:
 
 1. the title `favourites.title`, in its title strip (`h2.window-title`);
-2. the filter of an item asked by ★. `itemFilter` is the `itemId` of the last `openFavourites` request, or null without one:
+2. the filter of an item. No request reaches it (see [Navigation to the favourites](#navigation-to-the-favourites)). `itemFilter` is the `itemId` of the last `openFavourites` request, or null without one:
    - `div.item-filter` `favourites.itemFilter`, with a `ghost small` ✕ `favourites.itemFilterClear` that clears it;
    - only the lists that hold the item are shown;
    - `favourites.itemInNoList` when none does;
@@ -1166,7 +1192,8 @@ Prop `itemId: string | string[]`. Built like `BufferMark`:
 It is shown wherever `BufferMark` is, right after it:
 
 - the tiles of `ItemGrid` and `EquipmentDoll`, in the bottom right corner (classes `corner corner-bottom`). The buffer mark is in the top right corner, and `DuplicateMark` in the top left one;
-- the rows of `CharacterDetail` (not in the backup mode), `StashDetail` and `ItemsView` (results and group banners).
+- the rows of `CharacterDetail` (not in the backup mode) and `StashDetail`;
+- the results of the Items tab (`ItemResultRow`) and the banners of its groups (`ItemsView`).
 
 - `ItemGrid`, `EquipmentDoll` and `CharacterLayout` take the optional `readOnly` (a backup sheet). With it, neither mark is rendered on their tiles.
 - It does not read the lists itself: the views around it call `followFavourites()`. In Transfer › Move, `FavouritesPanel` does it for the tiles of `OwnerPanel`. That panel is always mounted under the buffer.

@@ -1,8 +1,10 @@
 # Textured mockup of the Characters tab
 
-This folder holds the study of Backlog task TASK-150. It shows one screen of the application dressed with textures: stone, worn metal and an ornament band. Nothing here is built in the application.
+This folder holds the study of Backlog task TASK-150. It shows one screen of the application dressed with textures: stone, worn metal and an ornament band.
 
-The screen is the Characters tab with a character sheet open. It is the page `e.html` of the [mockup of the Characters tab](../characters-tab-mockup/README.md), with one style layer more.
+The mockup is kept as a reference. Variant B is built in the application. The section [Textures](../../technical/ui-design.md#textures) of the interface design describes what is built.
+
+The screen is the Characters tab with a character sheet open. It is the page `e.html` of the [mockup of the Characters tab](../characters-tab-mockup/README.md). The mockup adds one style layer to it.
 
 The textures come from the internet, under free licences. No file comes from the game.
 
@@ -10,17 +12,25 @@ The textures come from the internet, under free licences. No file comes from the
 
 | File | What it shows |
 |---|---|
-| `current.html` | the current look, without texture |
+| `current.html` | the look without texture, called "current look" below |
 | `textured-a.html`, `textured-a-1440.png` | variant A, restrained, at 1440 × 900 |
 | `textured-a-3840.png` | variant A at 3840 × 2160. The page is enlarged by 1.45 |
 | `textured-b.html`, `textured-b-1440.png` | variant B, stronger, at 1440 × 900 |
 | `compare.html`, `compare-1440.png` | the three looks side by side, each in a pane of 1440 × 900 |
 | `img/` | the texture tiles |
-| `src/` | the style layer `textured.css` and the scripts: `build.py` (pages), `prepare.py` (tiles), `shot.sh` and `shots.sh` (screenshots), `contrast.py`, `measure.sh` and `tiles.py` (contrast) |
+| `src/textured.css` | the style layer |
+| `src/build.py` | the script of the pages |
+| `src/prepare.py` | the script of the tiles |
+| `src/shot.sh`, `src/shots.sh` | the scripts of the screenshots |
+| `src/contrast.py`, `src/measure.sh`, `src/tiles.py` | the scripts of the contrast |
 
 Open a page in a browser to see it. It loads nothing from the network.
 
-The pages load the fonts and the pictures of the items from the folder of the mockup of the Characters tab. They lose them when that folder moves.
+The pages load the fonts and the pictures of the items from the folder of the mockup of the Characters tab. If that folder moves, the pages lose the fonts and the pictures.
+
+## Difference with the application
+
+Some pages and screenshots show "In no list" in the card of an item that is in no favourite list. The application does not. It hides the block of the favourite lists of such an item. The pages and the screenshots stay as they are.
 
 ## The two variants
 
@@ -67,7 +77,7 @@ Every texture is under CC0 1.0. No attribution is required. The attribution text
 
 The sources offer finer files. ambientCG gives each texture up to 8192 px. Poly Haven gives the fabric at 7694 × 11668 px.
 
-Each tile keeps its whole width, so it joins itself from left to right. The square tiles keep their whole height too. The script wraps the edges of a tile before it reduces it. The seam was looked at on each tile of `img/` laid four times, at full scale and brightened, and on the screenshots. No seam shows. The slot of a cell has its own edges: it is one cell, not a seamless tile.
+Each tile keeps its whole width, so it joins itself from left to right. The square tiles keep their whole height too. The script wraps the edges of a tile before it reduces it. To check the seams, each tile of `img/` was laid four times and looked at, at full scale and brightened. The screenshots were looked at too. No seam shows. The slot of a cell has its own edges: it is one cell, not a seamless tile.
 
 ## Other free sources found, not used
 
@@ -115,7 +125,13 @@ No public site was found that publishes the original interface textures as PNG f
 
 The main texts must reach 4.5:1 against what is behind them.
 
-The measure is taken on the pages, not on the tiles alone. A probe page records every text with its colour and its place, then hides the texts. A screenshot of it at 1440 × 900 shows only the backgrounds. For each text, the background is read in the rectangle of the text and smoothed over 3 × 3 px. The rectangle loses 15% of its height at the top and at the bottom, where no letter is drawn, and 1 px on each side. The ratio is computed against the lightest and against the darkest point.
+The measure is taken on the pages, not on the tiles alone. It follows these steps:
+
+1. A probe page records every text with its colour and its place. Then it hides the texts.
+2. A screenshot of the probe page at 1440 × 900 shows only the backgrounds.
+3. The script `src/contrast.py` smooths the background over 3 × 3 px.
+4. For each text, the script reads the background in the rectangle of the text. It leaves out 15% of the height at the top and at the bottom, where no letter is drawn. It also leaves out 1 px on each side.
+5. The script computes the ratio against the lightest point and against the darkest point.
 
 The table gives, for each surface, the text with the lowest ratio. The first figure is against the lightest point, the second against the darkest point.
 
@@ -136,7 +152,11 @@ Every text of the screen reaches 4.5:1 in the two variants. The lowest ratio is 
 
 ### On the tiles
 
-The first measure only knows the places where this screen has a text. A second measure reads each whole tile, so that it also holds for a text placed anywhere. The tile is darkened by the lightest veil that the style layer lays over it, laid with its seams inside, and smoothed over 3 × 3 px. The script is `src/tiles.py`.
+The first measure only knows the places where this screen has a text. A second measure reads each whole tile. It also holds for a text placed anywhere. The script is `src/tiles.py`. It prepares each tile in three steps:
+
+1. It lays the tile several times, so that the seams are measured too.
+2. It smooths the result over 3 × 3 px.
+3. It darkens the result by the lightest veil that the style layer lays over the tile.
 
 The first figure is against the lightest point of the tile, the second against the darkest point.
 
@@ -178,19 +198,23 @@ To measure the contrast again:
 
 ## Notes on the build
 
-- The style layer `src/textured.css` sits between `components.css` and `screen.css` of the [shared base](../common/README.md). It uses no size that follows the window: every tile has a size in px. The built pages still hold `100vh` and `100vw`: they come from the shared layers and from the body of the page `e.html`.
+- The style layer `src/textured.css` sits between `components.css` and `screen.css` of the [shared base](../common/README.md). It uses no size that follows the window. Every tile has a size in px. The built pages still hold `100vh` and `100vw`. These sizes come from the shared layers and from the body of the page `e.html`.
 - The file of a tile is twice as fine as its drawn size. It stays sharp when the page grows by 1.45.
-- A large window would show the tile as a regular pattern. Two wide dark veils with other periods shade the stone of the windows. A veil only darkens: it never lowers the contrast of a light text.
-- The file `screen.css` of the shared base still holds the steps 1.7 and 2. The build drops them, like the built pages of the other mockups: the zoom stops at 1.45. A rebuild of another mockup from that file would bring the two steps back.
+- A large window would show the tile as a regular pattern. Two wide dark veils with other periods shade the stone of the windows. A veil only darkens. It never lowers the contrast of a light text.
+- The file `screen.css` of the shared base still holds the steps 1.7 and 2. The build drops them, so the zoom stops at 1.45. It stops there too in the built pages of the other mockups. A rebuild of another mockup from that file would bring the two steps back.
 
-## Open points for the user
+## Choices made
 
-| # | Question |
+| Topic | Choice |
 |---|---|
-| 1 | Which variant goes on: A, B, or A with some parts of B (for example the metal header alone)? |
-| 2 | Are ambientCG, Poly Haven and OpenGameArt accepted as sources? All the textures kept are under CC0. |
-| 3 | CC0 asks for no credit. Should the About window credit the three sources anyway? |
-| 4 | The ornament band is a row of an embossed fabric. Is it close enough to the bands of the game, or should a band be drawn for the project? |
-| 5 | The stone stays dark, so that the red and blue texts keep their contrast. Should the stone be lighter, with the red of the Warlock and of the unmet requirements made lighter too? |
-| 6 | Do the textures go into the application? The seven tiles weigh 400 KB together. |
-| 7 | The pictures of the interface of the game found on the internet carry no licence. Are they set aside for good? |
+| Variant | variant B |
+| Tabs of the header and of the sheet | no plate |
+| Sources | ambientCG, Poly Haven and OpenGameArt. All the textures kept are under CC0 |
+| Credit | none in the About window. The sources and the licences are in the documentation |
+| Ornament band | the row of embossed fabric of the mockup |
+| Stone | as dark as in the mockup, so that the red and blue texts keep their contrast |
+| Use in the application | seven tiles, 400 KB together, in `frontend/src/assets/textures/` |
+
+## Open point
+
+The pictures of the interface of the game found on the internet carry no licence. No texture of the application comes from them. Are these pictures set aside for good?

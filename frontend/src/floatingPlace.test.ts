@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { floatingPlace, measureFloating } from './floatingPlace'
+import { floatingPlace, measureFloating, raisedPlace } from './floatingPlace'
 
 const box = (left: number, top: number, width: number, height: number) => new DOMRect(left, top, width, height)
 
@@ -161,5 +161,20 @@ describe('measures of a floating card read in the page', () => {
     })
     // in the window: 100 + 160 × 2 = 420 px, that is the right of the anchor (400 px) and the enlarged gap
     expect(floatingPlace({ ...measures, gap: 10 })).toEqual({ left: '160px', top: '100px' })
+  })
+})
+
+describe('place of an open card whose height changes', () => {
+  const room = { left: 0, top: 20, right: 1000, bottom: 700 }
+  const raised = (height: number, ceiling?: number) =>
+    raisedPlace({ left: '150px', top: '450px' }, { card: { width: 300, height }, room, ceiling })
+
+  it.each([
+    ['stays while its bottom is in the room', 250, undefined, '450px'],
+    ['goes up just enough to show its bottom', 300, undefined, '400px'],
+    ['stops at the top of the room', 900, undefined, '20px'],
+    ['stops at the ceiling', 900, 60, '60px'],
+  ])('%s', (_, height, ceiling, top) => {
+    expect(raised(height, ceiling)).toEqual({ left: '150px', top })
   })
 })

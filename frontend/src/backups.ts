@@ -30,11 +30,6 @@ export function keepOverview(o: BackupOverview) {
   if (finished) backups.finishedRuns++
 }
 
-/** reads the state alone; rejects if the API fails, the last known state is kept */
-export async function readOverview() {
-  keepOverview(await api.backup())
-}
-
 /** reads the state and the current page of the history; rejects if one of them fails, the last known state is kept */
 export async function readBackups() {
   const [o] = await Promise.all([api.backup(), backups.runs.load()])
@@ -61,12 +56,9 @@ export function triggerLabel(run: BackupRun): string {
   return t(`backup.trigger.${run.triggerType}` as Key)
 }
 
-/** backs up now with the saved settings, then shows the first page of the history; returns the run */
-export async function runBackup(): Promise<BackupRun> {
-  const o = await api.runBackup()
-  keepOverview(o)
+/** backs up now with the saved settings, then shows the first page of the history */
+export async function runBackup() {
+  keepOverview(await api.runBackup())
   backups.runs.page = 0
   await backups.runs.load()
-  // a manual run is always recorded: the last one is the one that has just ended
-  return o.lastRun as BackupRun
 }

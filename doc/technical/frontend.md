@@ -51,7 +51,33 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 ## Characters tab
 
-([`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-04`](../functional/functional-specification.md#ef-pers-04), [`EF-PERS-07`](../functional/functional-specification.md#ef-pers-07), [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02))
+([`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-04`](../functional/functional-specification.md#ef-pers-04), [`EF-PERS-07`](../functional/functional-specification.md#ef-pers-07), [`EF-PERS-13`](../functional/functional-specification.md#ef-pers-13), [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02))
+
+### Columns of the Characters tab
+
+`CharactersView` is a grid (`.layout`) of two or three windows. `opened` is the character whose sheet is open. `openedStash` is the shared stash whose sheet is open. When a sheet is open, `.layout` has the class `has-drawer`.
+
+| State | List | Characters drawn by |
+|---|---|---|
+| no sheet | the rest of the width, in a `.grid` of cards | `CharacterCard` |
+| a character sheet open | a `.rows` block, `--list-width` wide: 264 px, or 236 px in a window of 1300 px or less | `CharacterRow` |
+| a stash sheet open (class `stash-view`) | `--list-width`: 300 px at every width | the cards of the stashes |
+
+- The left-hand menu is 240 px wide in every state.
+- One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
+- `.layout` has the height of the tab. Each window scrolls inside its frame.
+
+### Toolbar of the list
+
+| Control | State | Label |
+|---|---|---|
+| filter by name (`input type="search"`) | `filter` | its placeholder `chars.filter` |
+| list of the classes | `classFilter`, -1 for all | its `title` `chars.classFilter` |
+| `SizeSelect`, see [Room search on mules](#room-search-on-mules) | `spaceSize` | `chars.spaceLabel` ("Free space" / « Place libre ») above it |
+| sort list | `sort`: `name`, `level` or `date` | `chars.sort` ("Sort" / « Trier ») above it |
+
+- A control with a label above it is a `.form-field`: a one-column grid, with its `.field-label`. Its column follows its longest value, so no value is cut.
+- With a sheet open, the name and the class take one line each. The two labelled controls share the next line. In a window of 1300 px or less, they have tighter paddings.
 
 ### Left-hand menu
 
@@ -72,22 +98,19 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 
 ### Character card (`CharacterCard`)
 
-`CharacterCard` is the card of one character. `CharactersView` uses it.
+`CharacterCard` is the card of one character. `CharactersView` uses it while no character sheet is open.
 
 | Prop or event | What it is |
 |---|---|
 | prop `character` | the character shown (`CharacterInfo`) |
-| prop `selectable` | shows the selection checkbox and makes the card a `.hover-check-host` |
-| prop `draggable` | the card can be dragged |
 | prop `selected` | the card is ticked |
-| prop `open` | the card is the one whose sheet is open |
 | event `click` | click on the card |
 | event `toggle` | click on the checkbox, which does not reach the card |
 | event `dragstart` | start of a drag |
 | default slot | placed after the Mule badge; receives the `.badge.space` free-space badge of `CharactersView` |
 
 - The parent decides what the events do.
-- Without `selectable` nor `draggable`, the card is read-only: no checkbox, `draggable="false"`.
+- The card is always a `.hover-check-host` with a selection checkbox. It is always `draggable="true"`.
 - The stash cards stay in `CharactersView`, with a copy of the card styles.
 - A hardcore character carries a `HardcoreBanner` in the top right corner of its card ([`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04)), see [Hardcore banner](#hardcore-banner). On such a card the checkbox stands to the left of the banner.
 
@@ -120,7 +143,7 @@ The title of `CharacterDetail` uses the same class colour. A name that is too lo
 The Shared stash view differs:
 
 - with no sheet open, it stacks its cards in a single column, all as wide as the widest (at least 230 px), with the stash name in full on one line (`.stash-view .grid`: `stash-view` class of `.layout`);
-- with a stash sheet open, the rule of `.layout.has-drawer .grid` wins: the column is 300 px wide, as for the characters, and a long stash name wraps (`.layout.has-drawer .card.stash .name`);
+- with a stash sheet open, the rule of `.layout.has-drawer .grid` wins. The cards are in one column, in a list 300 px wide (`--list-width` of `.stash-view`). A long stash name wraps (`.layout.has-drawer .card.stash .name`);
 - under "N tabs · N items", a stash card carries `.badge` pills, which wrap (`stashBadges`). Their keys are `stash.card.*`, their values are fields of `StashInfo`, and their numbers go through `formatNumber`. A pill shows only when its value is non-zero:
 
   | Pill | Value | Colour class |
@@ -135,7 +158,10 @@ The Shared stash view differs:
 
 ### Character row (`CharacterRow`)
 
-`CharacterRow` is the row of one character in a narrow list. The Restore window of the Backups tab uses it for the characters of a backup (see [Characters of a backup](#characters-of-a-backup)).
+`CharacterRow` is the row of one character in a narrow list. Two views use it:
+
+- `CharactersView`, for the list beside an open character sheet;
+- the Restore window of the Backups tab, for the characters of a backup (see [Characters of a backup](#characters-of-a-backup)).
 
 It is an `article.character-row.hover-check-host`. From left to right:
 
@@ -150,7 +176,7 @@ It is an `article.character-row.hover-check-host`. From left to right:
    | ⚠ (`.warn`, `detail.partial`) | the save was only partly read (`character.error`) |
    | `HomonymBadge` with `compact` | the character is also in other folders (`homonymFolders`) |
 
-5. the default slot;
+5. the default slot. `CharactersView` puts there the free spots of a mule;
 6. the level (`.level`, `chars.level`);
 7. the checkbox (`label.check.hover-check`).
 
@@ -169,7 +195,7 @@ It is an `article.character-row.hover-check-host`. From left to right:
 
 ### Multiple selection
 
-Checkboxes select several cards (`selection`).
+Checkboxes select several characters (`selection`). The cards and the rows follow the same rules. In the tables below, "card" stands for both.
 
 | Action | Effect |
 |---|---|
@@ -188,22 +214,29 @@ The toolbar always carries two buttons, gathered in `.select-actions` so that li
 
 - They are `small` buttons, preceded by a decorative SVG icon (ticked box / empty box, `aria-hidden`). Look: [ui-design.md, Rules](ui-design.md#rules) (framed text button, decorative icon).
 - They have the height of the neighbouring drop-down lists, with the label on a single line (`white-space: nowrap`).
-- When a sheet is open, `.select-actions` takes its own line under the filters, left-aligned.
-
-When a sheet is open, the list moves to a 300 px column and the sheet takes the rest of the width.
+- When a sheet is open, `.select-actions` takes its own line under the filters, left-aligned. The two buttons have tighter paddings. They wrap one under the other when their labels are too long.
 
 ### Room search on mules
 
 ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04))
 
-The "Room for" selector (`SizeSelect`, value `spaceSize`) keeps only the mules that have room for an item size. It is hidden in the Played characters view.
+The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules that have room for an item size. It is hidden in the Played characters view.
 
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
+- Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
+- Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
 - Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. It listens to the `mousedown` of the page only while the list is open.
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
-- Each mule kept gets a `.badge.space` badge. The i18n keys are `chars.space*`.
+- Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
+
+  | Drawn by | Text after the shape |
+  |---|---|
+  | `CharacterCard` | `chars.spaceBadge`: "{n} free spots" |
+  | `CharacterRow` | the number alone (`formatNumber`) |
+
+  Its `title` is `chars.spaceCount` in both cases.
 
 ## Character sheet
 
@@ -317,24 +350,107 @@ On a narrow sheet (one column):
 
 ## Items tab
 
-([`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-06`](../functional/functional-specification.md#ef-rech-06), [`EF-OBJ-03`](../functional/functional-specification.md#ef-obj-03), [`EF-OBJ-04`](../functional/functional-specification.md#ef-obj-04))
+([`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-10`](../functional/functional-specification.md#ef-rech-10), [`EF-OBJ-03`](../functional/functional-specification.md#ef-obj-03), [`EF-OBJ-04`](../functional/functional-specification.md#ef-obj-04))
+
+### Parts of the tab
+
+`ItemsView` holds the query, the results and the item chosen. The other files:
+
+| File of `src/` | What it does |
+|---|---|
+| `components/ItemFilters.vue` | the "Search" window: the text, its help, its examples, the filters and the export |
+| `components/ItemResultRow.vue` | a result: its row, then the column of its buttons |
+| `components/itemRow.css` | the columns of a row. `ItemsView` (banner of a group) and `ItemResultRow` both load it in their scoped style |
+| `itemFilters.ts` | the empty filters, and the values that the filters can take |
+| `copyDifferences.ts` | the lines that differ between the copies of a group |
+
+The two windows:
+
+| Window | Title | Scrolls |
+|---|---|---|
+| `aside.filters-window.window.side` (`ItemFilters`) | `items.searchLabel`: "Search" / « Recherche » | `.filters`, between the search field and the export |
+| `main.results.window` | `tab.items`: "Items" / « Objets » | `.list`, between the active filters and the foot |
+
+In `main.results`, the list and the card of the chosen item stand side by side in `.card-beside` (see [Card beside a list](#card-beside-a-list-card-beside)).
+
+`ItemFilters` keeps no value:
+
+| Prop or event | Type | What it is |
+|---|---|---|
+| `filters` | `ItemFilterValues` | the values of the filters |
+| `facets` | the `qualities`, `categories`, `codes` and `owners` of the last results, or null | the values found, null before the first results |
+| event `change` | `Partial<ItemFilterValues>` | the filter that changes, alone, with its new value |
+
+Before the first results, the blocks Quality and Type are absent.
 
 ### Search and filters
 
-- Search with facets.
-- For the Charms type, Small / Large / Grand Charm sub-filters (`code` parameter, `SUB_TYPE_CATEGORIES` list).
-- The empty filters are the constant `NO_FILTER`: the initial state of the query, restored by "Reset filters". The sort stays.
+- `NO_FILTER` of `itemFilters.ts` holds the empty value of every filter. It is the initial state of the query. "Reset filters" restores it. The type `ItemFilterValues` comes from it. The sort is not a filter, so it stays.
+- The search runs 220 ms after the last keystroke, and at once after another change. Only the answer of the last request counts.
+- The search field takes the focus when the tab opens. Its ✕ (`items.clearSearch`) shows only when the field holds a text. It empties the field and gives it the focus. The style hides the ✕ of the browser.
+- The help (`items.help`) holds HTML. Each sign is in a `kbd`. Each rule is in a `span` that never breaks.
+- An example button (`searchExamples` of the item language) replaces the text.
+- The block All / Active / Archived is a [`ViewSelector`](#view-selector-viewselector) named `items.location`: "Saves" / « Sauvegardes ».
+- For the Charms type (`SUB_TYPE_CATEGORY`, category `char`), the block Type also offers the sizes: Small, Large, Grand Charm (`code` parameter).
+- A change of the type clears the size, in a single search.
 
-The Options block holds, under "Ethereal only", the checkbox "In the buffer only" / "Dans le tampon uniquement" (`items.bufferedOnly`):
+**Values without item.** The API does not serve a value that no item has. So the front end reads the whole list of the values itself.
+
+1. `useReferenceValues()` of `itemFilters.ts` sends two searches without text, of one item each. The first has no filter. The second is inside the category of the charms, because the API gives the sizes only there.
+2. It sends them when the view opens, at each `store.revision` and when the item language changes. A failure keeps the values already read, without a message.
+3. `withReference(reference, served)` gives every value of the reference, in the order of the reference. Each value has its number of items in the last results, or 0. The values that the reference does not know yet come after.
+4. `sameValue(a, b)` compares two values. The key of a size joins the bases found, so `cm3` (grand charm) and `cm3,cs2` (with the Sunder Charm) are the same size.
+
+| Chip | Class | Clickable |
+|---|---|---|
+| with items | | yes |
+| at 0 | `zero` | no (`disabled`) |
+| chosen | `on` | yes, even at 0, so that a click removes it |
+
+The list of the owners only offers the owners of the results.
+
+**"In the buffer only"** / « Dans le tampon uniquement » (`items.bufferedOnly`), under "Ethereal only":
 
 - it is sent as `buffered=true`, only when checked, like `ethereal`;
 - the server keeps only the items of the move buffer. The text and the other filters, the sort, the paging and the counts apply as usual;
 - while it is checked, a change of the buffer runs the search again. A change is an item put in or taken out (the `itemId`s of `moveBuffer.entries`);
 - when it is not checked, a change of the buffer does nothing more.
 
+### Results bar and foot
+
+Above the list:
+
+| Element | Content |
+|---|---|
+| `.toolbar` | the count, "searching…" while a search runs, the sort |
+| `.filter-strip` | the active filters, then the help line `items.listHelp` |
+
+- The count joins two texts. `items.count` gives the items, the `total` of the answer. `items.rows` gives the rows, its `entryTotal`. A group is one row, open or not. Before the first answer, it shows "…".
+- `activeFilters` lists the filters that have a value, in the order of the search window. Each one is a `li` of a `.chip-list`. It holds the name of the filter when its value needs it, then the value, then a ✕ (`button.ghost.remove`, `items.removeFilter`).
+- The label of a chosen value comes from the results already read (`labels`). The last results may stop offering this value.
+- "Reset filters" (`items.reset`) follows them. Without any filter, `items.noFilter` stands there.
+- A ✕ or "Reset filters" leaves the page with its filter. So the list takes the focus, and the arrows keep working.
+
+Under the list, `.results-foot` stays visible:
+
+- `items.rowsShown` with the rows shown and `entryTotal`, once the first answer is there;
+- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list.
+
 ### Results
 
-- Each row has a type-icon column and status icons.
+`ItemResultRow` is a `div.result`: a `button.row`, then the column of the buttons `.row-buttons` beside it. A button cannot hold another one.
+
+| Prop or event | Type | What it is |
+|---|---|---|
+| `record` | `ItemRecord` | the item |
+| `selected` | `boolean`, optional | its card is shown: class `sel` |
+| `child` | `boolean`, optional | a copy of an open group: class `child` |
+| `differences` | `string[]`, optional | its lines that are not the same on every copy |
+| event `select` | | a click on the row |
+
+- The columns of a row are the image, the name, the status icons (`.col-props`), the owner.
+- `.row-buttons` has a fixed width and is always there: `BufferToggle`, then `ItemFavourites`. So the other columns line up on every row, the banner of a group included.
+- `.col-props` is the query container `badge-words`. It lets `ItemBadges` write the words of the icons (see [Words of the status icons](#words-of-the-status-icons)).
 - The image of an item comes from `itemTypeIcon(code, category, hints)`. `hints` is the item itself (`graphic`, `uniqueId`, `setItemId`): it picks the variant of a charm, ring, amulet or jewel, or the own image of a unique or set piece.
 
 Copies of the same unique, set item or runeword are grouped in an expandable banner. The copies of a runeword are grouped by family of their base (weapon, body armour, helm, shield): Spirit on a sword and Spirit on a shield are two banners. The key of a row (`ItemGroup.key`) is opaque to the front end, which never builds nor reads it.
@@ -343,7 +459,38 @@ The banner of a group:
 
 - its chevron is an inline SVG (`svg.chevron`, 14 px, stroked in `--faint`, turned −90° while closed);
 - it is not the "▾" character. Once turned, that character fell small on the baseline and read as a comma (TASK-26);
-- after the name come `BufferMark` and `FavouriteMark`, given the ids of the copies.
+- `BufferMark` and `FavouriteMark` follow the name. They get the ids of the copies. `DuplicateMark` follows too when a copy has a `duplicateId`;
+- its column of buttons is empty.
+
+A click anywhere on the line of the banner calls `toggleGroup`:
+
+| Group | What happens |
+|---|---|
+| closed | it opens. Nothing is selected, and the card shown stays |
+| open | it closes. When the selected item is one of its copies, the selection goes, and the card with it |
+
+A new search closes every group. "Show more" leaves them open.
+
+`copyDifferences(copies)` gives the lines of each copy that are not on every copy, by the id of the copy:
+
+- it compares the defense, then the properties, as the card of the item writes them;
+- it compares the texts and never parses them;
+- it leaves out the durability and the requirements.
+
+`ItemResultRow` writes these lines in one text, under the status icons. A "·" separates them.
+
+### Words of the status icons
+
+`ItemBadge.words` of `itemBadges.ts` is the meaning of an icon in short words (keys `badge.words.*`): "faster cast", "life", "sockets". `ItemBadges` writes it after the number, in `span.words`. The badge of a skill tree has no words: its text already says it.
+
+The words are hidden, unless a parent declares `container: badge-words / inline-size;`. They then follow the width of this parent:
+
+| Icons of the item | The words show from |
+|---|---|
+| one or two | 200 px |
+| three or more | 360 px |
+
+Only the results of the Items tab declare this container.
 
 ### Copies of a unique or a runeword
 
@@ -402,14 +549,26 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 - A click does not scroll the list.
 - Arrows pressed in a drop-down list of the tab (`<select>`: sockets, owner, sort) are left to it (TASK-68).
 
+The ✕ of the card clears the selection, so the card and its ✕ leave the page. Before that, `closeCard` moves the focus:
+
+| Item of the card | The focus goes to |
+|---|---|
+| it has a row | this row |
+| a copy of a closed group chosen with the arrows | the banner |
+| it has no row any more | the list |
+
+While this row or this banner keeps the focus, the arrows go on from it.
+
+New results can remove the row that has the focus. The list then takes it.
+
 ### Inventory export
 
 (`ExportMenu`, [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01))
 
-- A framed **Full export** button (`Export complet` in French, key `items.export`), at the end of the toolbar, after the sort, with the hint `items.exportHint`.
+- A framed **Full export** button (`Export complet` in French, key `items.export`) stands at the bottom of the "Search" window. It is as wide as the window. `items.exportHint` is its tooltip. `ItemFilters` also writes this text under the button.
 - `white-space: nowrap`, so that the label stays on one line.
 - The button is always active. The export ignores the search and the filters.
-- It opens a menu under it (`role="menu"`), with the same pattern as the list of `SizeSelect`, without the arrow keys: the links are reached with Tab.
+- It opens a menu above it (`role="menu"`). The menu has the same pattern as the list of `SizeSelect`, but without the arrow keys. Tab reaches the links.
 - The menu closes on a second click, Escape, a click elsewhere, or the choice of a format.
 - Each format of `EXPORT_FORMATS` (`api.ts`: `csv`, `json`, `xlsx`, type `ExportFormat`) is a download link `<a :href="api.exportUrl(format)" download>` to `/api/items/export?format=…`, without `fetch`: the backend names the file.
 - Keys `items.export`, `items.exportHint`, `items.exportFormat.*`.
@@ -1003,9 +1162,8 @@ Each window scrolls inside its frame. The page itself never scrolls.
 |---|---|
 | `newBackups()` | builds the state before the first read |
 | `keepOverview(overview)` | keeps a `BackupOverview` served by the API: a read, or the answer of a save or of a run. It raises `finishedRuns` when the `id` of `lastRun` changed. The first state known raises nothing |
-| `readOverview()` | reads `api.backup()` alone and keeps it |
 | `readBackups()` | reads `api.backup()` and the current page of the history together. It rejects when one of them fails |
-| `runBackup()` | calls `api.runBackup()`, keeps the answer, goes back to the first page of the history and reads it. It returns the run |
+| `runBackup()` | calls `api.runBackup()`, keeps the answer, goes back to the first page of the history and reads it |
 | `causes(run)` | the causes of the failures of a run: `BackupRun.failures` |
 | `nothingCopied(run)` | the result of a run that copied no file: "No change ({n} files up to date)" (`backup.nothing`, `backup.nothingOne`, chosen by `tCount` on `unchangedFiles`) |
 | `copyDay(copy)` | the day of a dated backup in full, in the interface locale: `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`. "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 » |
@@ -1117,8 +1275,9 @@ A run that failed as a whole has an `error`. It counts no file, copied or up to 
 **Detail.** A run that has `copiedNames` or a `gitMessage` expands. Its `summary` then starts with ▸, or ▾ once open. The detail `.files` holds:
 
 1. the title "Copied files" (`backup.files`), the folders filled (`ul.dirs`, one path per line) and the list of the files (`ul.names`), when files were copied;
-2. the `error` of the run in `.error-text`, when it has one;
-3. the git message (`.git-msg`), in `.error-text` when `gitStatus` is `ERROR`.
+2. the git message (`.git-msg`), in `.error-text` when `gitStatus` is `ERROR`.
+
+The detail does not repeat the causes of a failure. They are already under the row.
 
 A run with nothing to detail has the class `plain` and does not expand.
 
@@ -1440,7 +1599,8 @@ Each scan expands, from `ScanRun.details`:
 `useListKeys` is used by `CharacterDetail`, `StashDetail` and `ItemsView`. Its handler:
 
 - selects the previous or the next item of `navigable()`;
-- stops at the first and at the last item, and takes the first when nothing is selected;
+- stops at the first and at the last item;
+- without a selection, goes on from the item that the optional argument `resume()` gives. When there is no such item, it takes the first item. Only `ItemsView` gives `resume`. It serves the row that keeps the focus after the ✕ of the card;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
@@ -1511,6 +1671,8 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | Scans tab | it is filled again only when the scan interval or the live scan changed |
 | `BackupSettings` | a form without change is filled again entirely. Of a modified form, only the commit message follows, and only if it was not edited |
 | `GameModePicker`, `LogPanel` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
+
+`useFloatingCards` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in `config.settings`, at each opening of a card. No form changes this key.
 
 ### Window of the settings
 
@@ -1834,6 +1996,7 @@ The ✕ hides the banner and stores the version in `localStorage` (`d2r.dismisse
 ([`EF-NAV-01`](../functional/functional-specification.md#ef-nav-01), [`EF-NAV-02`](../functional/functional-specification.md#ef-nav-02))
 
 - Every owner name is an `OwnerLink`: a clickable character or shared stash name that opens its sheet.
+- The name has a permanent thin underline. The place that follows it (`detail`) is underlined only on hover and focus.
 - In the read-only sheet of a backup, it is plain text, with its `plain` prop (see the [backup mode](frontend-character-sheet.md#backup-mode) of the character sheet).
 - `openOwner(type, id, itemId?)` opens the sheet, selects the item and expands its group or tab.
 
@@ -1853,7 +2016,7 @@ It is used by:
 
 - the header of `CharacterDetail` ("Archived: …");
 - the hidden-folder badge of `CharactersView`;
-- the result rows of `ItemsView`;
+- the result rows of the Items tab (`ItemResultRow`);
 - the top band of an item card (`ItemCardColumn`), for an item of an archived owner;
 - the copies of `SetPanel`, `UniquePanel` and `RunewordPanel` (through `CopyList`);
 - the copies of a collection entry (`CollectionEntryDetail`).
@@ -1884,7 +2047,7 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 - The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters.
-- A request to open the favourites (`store.openFavourites`) switches to Transfer.
+- A request to open the favourites (`store.openFavourites`) switches to Transfer. No component makes this request.
 
 The badge of the novelties:
 
@@ -2008,6 +2171,9 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
+| `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
+| `floatingCards.ts` | several floating item cards on one page: opening, pin, limit, front card, closing |
+| `rereadItem.ts` | an item found again in a new read of its owner |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
@@ -2173,7 +2339,7 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 
 | Where | Model | Options | Props |
 |---|---|---|---|
-| `ItemsView`, filters column | the location of the search (`query.scope`) | All, Active, Archived (`items.all`, `items.active`, `items.archived`), without counts | `wide`, `label` `items.location` |
+| `ItemFilters`, block "Saves" | the saves of the search (`scope` of the filters) | All, Active, Archived (`items.all`, `items.active`, `items.archived`), without counts | `wide`, `label` `items.location` |
 | `CollectionWall` | the filter of the wall | All, Missing, Found, No longer owned, each with its count | `show-label`, `label` `collection.wall.filterLabel` |
 | `CharacterLayout`, in the title of the equipment | the weapon set shown | `weaponSetOptions()` | `compact`, `label` `layout.weaponSets` |
 | `SkillTreesPanel` | the weapon set of the skills | `weaponSetOptions()` | `show-label`, `label` `layout.weaponSets` |
@@ -2222,7 +2388,7 @@ It emits no event.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls | never |
+| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except beside a list (see [Card beside a list](#card-beside-a-list-card-beside)) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
 
@@ -2236,8 +2402,18 @@ It emits no event.
 | `size` | `boolean`, optional | without `place`: the band shows the size alone |
 | `copies` | `boolean`, true by default | false hides the third block |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
+| `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
+| `offset` | `Ref<Offset>`, optional | the move of the card, kept by a page that shows the card again later |
+| `onClose`, `onPin` | functions, optional | the listeners of the events `close` and `pin` |
 
-- It emits no event.
+| Event | Sent by | The button shows |
+|---|---|---|
+| `close` | ✕ of the band (`button.ghost.close`) | when the page listens to `close` |
+| `pin` | the pin of the band (`button.ghost.pin`, `aria-pressed`), left of ✕ | when the card floats and the page listens to `pin` |
+
+- `onClose` and `onPin` are declared as props, so that the card knows whether its page listens.
+- The title of the pin is `itemCard.pin` ("Pin this card" / « Épingler cette fiche »). On a pinned card, it is `itemCard.unpin` ("Unpin this card" / « Détacher cette fiche »).
+- A floating card has `role="dialog"` and the name `itemCard.label` ("Item card" / « Carte de l'objet »).
 - `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
 
 The top band:
@@ -2248,11 +2424,11 @@ The top band:
 | `size` given, and the item has an inventory size | the size alone |
 | otherwise | no band, even on a floating card |
 
-A floating card without a band has no grip. So it cannot be moved. Both floating cards of the application get a `place`.
+A floating card without a band has no grip, no pin and no ✕. So it cannot be moved. Every floating card of the application gets a `place`.
 
 With `place`, the band shows:
 
-1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses;
+1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses. With `readOnly`, the owner is plain text;
 2. the place (`items.locationLabel`, `locationLabel`);
 3. the size (`ItemSize`);
 4. for an archived owner, a `FolderBadge` (`items.archivedIn`).
@@ -2268,11 +2444,33 @@ The page places the column and gives its width. A moved card keeps its place whe
 
 | Where | Props given |
 |---|---|
-| `ItemsView`, card of the selected item | `place` |
-| `CharacterDetail`, card of the selected item | `wearer`, `read-only`, `size` |
+| `ItemsView`, card of the selected item | `place`, `onClose` |
+| `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `floating`, `pinned`, `offset`, `onPin`, `onClose` |
+| `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
+
+#### Card beside a list (`.card-beside`)
+
+`.card-beside` of `style.css` puts a docked card at the right of a list. Its first child is the list, its second one the `ItemCardColumn`. Only `ItemsView` uses it.
+
+- It takes the height left in its window. The list and the card scroll apart.
+- Without a card, the list has the whole width.
+- It is the query container `card-beside`, measured on its width. So the threshold does not depend on the zoom of the page.
+
+| Width of `.card-beside` | In the Items tab | Card |
+|---|---|---|
+| more than 1002 px | a window of more than 1300 px | 336 px |
+| 1002 px or less | a window of 1300 px or less | 306 px |
+
+When the blocks are higher than the room, they shrink in this order:
+
+1. the third block (set or copies), down to 93 px: its band and two lines. Its list scrolls;
+2. the description, down to 160 px. It scrolls;
+3. then the whole column scrolls.
+
+The favourite lists keep their height.
 
 ### List of copies (`CopyList`)
 
@@ -2293,19 +2491,24 @@ A line is a `li`. It holds:
 
 ### Floating card moved by its band (`useDraggableCard`)
 
-`useDraggableCard(card, floating)` of `draggableCard.ts` lets the pointer move a floating card by its top band.
+`useDraggableCard(card, floating, offset)` of `draggableCard.ts` lets the pointer move a floating card by its top band.
 
 | Argument | What it is |
 |---|---|
 | `card` | the template ref of the card |
 | `floating` | a function that tells whether the card floats. A card docked in its page does not move |
+| `offset` | optional: a ref of the move (`Offset`: `{ x, y }`, or null for a card not moved) |
+
+A page can take the card away and show it again. It then keeps the move of the card in `offset`.
 
 | Result | What the component does with it |
 |---|---|
 | `startDrag` | the handler of `pointerdown` on the band |
 | `style` | the style of the card: its translation (`transform: translate(…)`), null until the card is moved |
 | `dragging` | true while the card is moved; the card takes the class `dragging` |
-| `keepInside` | to call when the content of the card changes: it brings a moved card back inside |
+| `keepInside` | brings a moved card back inside |
+
+The composable itself calls `keepInside` when the size of the card changes. A component can also call it when it changes the content of the card.
 
 How a move runs:
 
@@ -2322,7 +2525,9 @@ The limits of the move:
 - The card stays inside the window of the browser.
 - Some elements around the card scroll or cut their content (`overflow` `auto`, `scroll`, `hidden` or `clip`). The card also stays inside each of them. Such an element would cut the band. In the Transfer tab this is the tab itself, so the band never slides under the header.
 - The left and top edges win. A card taller than its room keeps its band in view.
-- A window made smaller brings a moved card back inside (`resize` of the window). A card that was never moved stays where its page puts it.
+- A window made smaller brings a moved card back inside (`resize` of the window).
+- A card that grows brings a moved card back inside too. A `ResizeObserver` watches the size of the card, from its mount to its unmount. A card that still fits keeps its place.
+- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the Overview, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
 The zoom of the page:
 
@@ -2337,6 +2542,144 @@ The move is for the pointer only: there is no keyboard way.
 | `CollectionEntryDetail` with `floating` | the detail | its head |
 
 The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
+
+The module also exports two functions, shared with `floatingPlace.ts`:
+
+| Function | What it gives |
+|---|---|
+| `visibleRoom(el)` | the part of the window where the element can be seen, inside everything that scrolls or cuts its content around it |
+| `cssZoom(el)` | the zoom of the page around the element, 1 in a browser without `currentCSSZoom` |
+
+### Opening place of a floating card (`floatingPlace.ts`)
+
+| Function | What it does |
+|---|---|
+| `floatingPlace({ anchor, card, room, ceiling, gap, taken })` | computes the place of the card, as its style (`left`, `top`) |
+| `raisedPlace(place, { card, room, ceiling })` | gives the place of an open card whose height has changed: the same `left`, and the same `top` or a higher one |
+| `measureFloating(card, anchor, origin, bar)` | measures the anchor, the card, the room and the ceiling in the page |
+
+- The first two functions read no element of the page.
+- The measures are in pixels before the zoom. They count from `origin`, the element that places the card.
+
+The values that these functions use:
+
+| Value | What it is |
+|---|---|
+| `anchor` | the box beside which the card opens |
+| `card` | the width and the height of the card |
+| `room` | the part of the page where the card can be seen: `visibleRoom` |
+| `ceiling` | the top of `bar`. The card never opens above it |
+| `gap` | the distance between the card and its anchor |
+| `taken` | the places of the cards already open |
+
+How `floatingPlace` chooses:
+
+1. on the right of the anchor when the card fits there, otherwise on its left;
+2. level with the top of the anchor, or higher when the card would pass the bottom;
+3. never above the ceiling, nor out of the left and top edges of the room. A card taller than the room starts at its top and passes its bottom;
+4. when another card has this place, 24 px further right and down. The shift goes on step by step until a place is free. Near an edge, it goes the other way. Without a free place, the card covers the other.
+
+How `raisedPlace` chooses the `top`:
+
+| Card | `top` |
+|---|---|
+| its bottom is in the room | unchanged |
+| it passes the bottom of the room | raised just enough to show its bottom |
+| it is taller than the room | the top of the room, or the ceiling when it is lower. The card passes the bottom |
+
+### Several floating cards (`useFloatingCards`)
+
+`useFloatingCards(page)` of `floatingCards.ts` holds the floating item cards of a page ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Only the Overview of `CharacterDetail` uses it. The floating cards of the Transfer tab do not: each sub-tab shows one, without a pin nor ✕.
+
+**What the page gives** (`CardsPage`):
+
+| Field | What it gives | In `CharacterDetail` |
+|---|---|---|
+| `origin` | the positioned element that places the cards | `.body` |
+| `bar` | an element of the page. No card opens above its top | the tab bar `.subtabs` |
+| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) |
+| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` |
+
+**What it returns:**
+
+| Result | What it is |
+|---|---|
+| `cards` | the open cards, the oldest first. The next table gives their fields |
+| `front` | the card that had the focus last. It is drawn above the others |
+| `open(item)` | opens the card of an item (diagram below) |
+| `closeUnpinned()` | closes the cards without a pin |
+| `hold()`, `refresh(find)` | to call before and after a new read of the items |
+| `bind(card)` | the props, the style and the listeners of the `ItemCardColumn` of a card |
+
+| Field of a card | What it is |
+|---|---|
+| `item` | the item shown |
+| `pinned` | the card is pinned |
+| `rank` | the higher it is, the more recently the card had the focus |
+| `place` | the place of the card, as its style |
+| `offset` | its move by its band |
+| `height` | the height for which its place was chosen |
+| `held` | the card was drawn when its page was read again |
+
+**A card opens:**
+
+```mermaid
+flowchart TD
+  click["open(item)"] --> already{"card of this item already open?"}
+  already -- yes --> front["it comes to the front with the focus"]
+  already -- no --> unpinned{"a card without a pin?"}
+  unpinned -- yes --> replace["the one opened last closes, the new one opens"]
+  unpinned -- no --> add["the new one opens in addition"]
+  replace --> limit{"more cards than maxFloatingCards?"}
+  add --> limit
+  limit -- yes --> oldest["the oldest closes, even pinned"]
+  limit -- no --> place["place computed beside its anchor"]
+  oldest --> place
+```
+
+- The limit is [`maxFloatingCards`](configuration.md#maxfloatingcards) of `config.settings`. While the settings are not read, it is 10.
+- The place is computed when the card is drawn (`floatingPlace`, gap 10 px). A new item gets a new card, so the move of the replaced card is forgotten.
+
+**A card grows** (its copies arrive, a list is added): a `ResizeObserver` watches the size of each drawn card.
+
+| Card | What happens |
+|---|---|
+| never moved, higher than its `height` by 1 px or more | `raisedPlace` gives its new place, and `height` takes the new value |
+| never moved, not higher | it keeps its place. This is also the case of a tab left then shown again |
+| moved by its band | `useDraggableCard` brings it back inside |
+
+**A card closes:**
+
+| Cause | Cards closed | Focus |
+|---|---|---|
+| ✕ (`close`) | this card | back to the tile of its item |
+| Escape, listened to on the document | `front` | back to the tile of its item |
+| click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
+
+- Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
+- A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
+- While the page draws no card, Escape and the clicks close none. This is the case on the other tabs of the sheet.
+
+**After a new read of the owner** (a scan, for example):
+
+1. `load` of `CharacterDetail` calls `hold()`. The cards leave the page while the sheet is read.
+2. After the read, it calls `refresh((r) => rereadItem(r, all))`, with the items and the hidden items of the sheet.
+3. A card whose item is found shows the item as it is now. Its place, its move, its pin and its rank stay.
+4. A card whose item is not found closes. All the cards close when another character is read.
+5. The card that had the focus gets it back, unless another element took it meanwhile.
+
+### Item found again after a read (`rereadItem.ts`)
+
+`rereadItem(previous, items)` gives the item `previous` in a new read of its owner, or `undefined`. It only looks at the items of the same `ownerId`.
+
+| `ItemRecord.id` | Found by |
+|---|---|
+| without `#`: the identifier that the game gave to the item | the same id, wherever the item is |
+| with `#`: a compact item, or a duplicated identifier | the same `location`, `x`, `y` and `contentHash` |
+
+- When an id without `#` is not found, `rereadItem` also looks for the item by its place and its content. The reason is that the id gets a `#` when a copy of the item appears elsewhere.
+- The number of a compact item changes when the save is written. So this number does not tell the item.
 
 ### Weapon set options (`weaponSets.ts`)
 
@@ -2447,7 +2790,7 @@ The windows of each tab:
 | View | Windows, in the order of the page |
 |---|---|
 | `CharactersView` | `FolderSidebar` (title `sidebar.title`), the list `main`, and the sheet `aside.drawer` when one is open |
-| `ItemsView` | the filters, the results and the card of the item, without titles |
+| `ItemsView` | the search (`ItemFilters`, title `items.searchLabel`) and the results (title `tab.items`). The card of the item is a column inside the results, not a window |
 | `CollectionView`, `ScansView` | one window, in a `.window-page` |
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the buffer, the favourites panel and the two owner panels. The card of the hovered item is not a window |
@@ -2458,7 +2801,7 @@ Four of these windows are side windows:
 | View | Side windows | Element |
 |---|---|---|
 | `CharactersView` | `FolderSidebar` and the list | `aside.sidebar`, `main.main` |
-| `ItemsView` | the filters | `aside.filters-window` |
+| `ItemsView` | the search | `aside.filters-window` |
 | `FavouritesView` | the lists column | `aside.lists-column` |
 
 ### Shared classes
@@ -2470,7 +2813,8 @@ Four of these windows are side windows:
 | `.section-title` | the title of a part of a window, on a divider: a group of characters, a history |
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
 | `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
-| `.chip-list` | names shown as chips, in the title band of a block: the favourite lists of an item |
+| `.chip-list` | names shown as chips: the favourite lists of an item, the active filters of the Items tab |
+| `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
 | `.tile-grid` | a grid of item tiles: the buffer, the favourites panel |
@@ -2541,6 +2885,7 @@ The `:not(…)` list of the button rule:
 | `.primary` | the main button, which has its own rule |
 | `.danger` | the buttons of an action that cannot be undone |
 | `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPanel`, the button of `SizeSelect` |
+| `.buffer-toggle`, `.star` | the buffer button (`BufferToggle`) and the star of the favourite lists (`FavouriteButtons`). They keep the flat plate and the hairline of `style.css` |
 | `.copy`, `.fold`, `.group-title`, `.item`, `.layout-tab-title`, `.layout-title`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
 
@@ -2589,9 +2934,10 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The status icons change too, see below |
+| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
+- In the Items tab, the banner of a closed group has the mark too, when the item shown is one of its copies.
 - An unusable item (`.unusable`) keeps its red background under the gold frame.
 - A copy listed under its group (`.row.child.sel`) has its mark after the indent.
 - No mark is a blue frame.

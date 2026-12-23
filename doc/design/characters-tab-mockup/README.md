@@ -23,6 +23,10 @@ The card of the item chosen in a grid floats on the right of its grid. It is the
 
 The tick box of a character shows only while the pointer is on its row, with the keyboard focus, or once ticked. The pages draw the row of Ilda under the pointer.
 
+## Difference with the application
+
+Some pages and screenshots show "In no list" in the card of an item that is in no favourite list. The application does not. It hides the block of the favourite lists of such an item. The pages and the screenshots stay as they are.
+
 ## What the mockup takes from the game
 
 The mockup follows the spirit of the interfaces of Diablo II: Resurrected. The frames, the corner flourishes, the slabs and the gems are drawn for this project. No font of the game is copied.

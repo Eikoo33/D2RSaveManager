@@ -1111,7 +1111,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 6. **Badges** (the status icons of charms, jewels, rings and amulets):
    - they come from the statistics, not from the texts: `d2r-core` `describe/badges.rs`, `BadgeStat::of_stat` (the badge of a stat identifier);
    - a changed text has no effect on them;
-   - a new statistic that deserves an icon needs, in order: a `BadgeStat`, its stat identifier, `openapi.yaml`, then its drawing in `STAT_BADGES` of `frontend/src/itemBadges.ts` (`vue-tsc` asks for it once the type of `api.ts` has it).
+   - a new statistic that deserves an icon needs, in order: a `BadgeStat`, its stat identifier, `openapi.yaml`, then its drawing and its short words (`badge.words.*`) in `STAT_BADGES` of `frontend/src/itemBadges.ts` (`vue-tsc` asks for it once the type of `api.ts` has it).
 
 ## Case 2: new base or new stat of a known kind
 

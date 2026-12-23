@@ -304,6 +304,41 @@ The crate `d2r-server` builds **two executables**. Both run the same code, `star
   `cargo deny` needs `git` to download the security advisory database, and the golden replay needs `git` in the `PATH`.
 - The files in `backend/` use `\n` line endings (`rustfmt.toml`, `backend/.gitattributes`). Exceptions, kept as `-text`: the game data (`crates/*/donnees/**`) and the test files (`testdata/**`).
 
+## Front-end tests from WSL
+
+The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. Several runs of Vitest at the same time on this disk overload the machine:
+
+- a run stops with `Failed to start forks worker`;
+- the other runs become very slow.
+
+So run the tests on a copy of the commit, on the Linux disk:
+
+1. Commit the change. The copy only holds what is in the commit.
+2. Create an empty folder on the Linux disk, outside `/mnt/c`:
+   ```bash
+   COPY=$(mktemp -d)
+   ```
+3. Go to the root of the repository. Copy the front end and the contract `openapi.yaml` from the commit `<sha>`. The test `api.test.ts` reads this contract:
+   ```bash
+   git archive <sha> frontend doc/technical/openapi.yaml | tar -x -C "$COPY"
+   ```
+4. Put Node.js on the PATH, then install the dependencies in the copy:
+   ```bash
+   export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"
+   cd "$COPY/frontend" && npm ci
+   ```
+5. Run the tests with their coverage, then the type check and the build:
+   ```bash
+   npm run test:coverage
+   npm run build
+   ```
+6. Leave the folder, then delete it:
+   ```bash
+   cd - && rm -rf "$COPY"
+   ```
+
+Never start several runs at the same time, even on copies. Wait for the end of one run before the next one.
+
 ## Screenshots of the user guide
 
 The screenshots of the [user guide](../functional/user-guide.md) are in `doc/functional/images/user-guide/`: PNG, 1440 px wide.

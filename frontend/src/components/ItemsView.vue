@@ -413,13 +413,4 @@ followFavourites()
   color: var(--muted);
   font-size: 13px;
 }
-/* the window of the card takes the height of its content, without exceeding the tab: the card then scrolls in it */
-.preview-window {
-  align-self: start;
-  max-height: 100%;
-}
-.preview {
-  min-height: 0;
-  padding: 12px;
-}
 </style>

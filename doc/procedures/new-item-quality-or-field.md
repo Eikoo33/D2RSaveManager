@@ -224,7 +224,7 @@ The content hash of the move buffer (`d2r_core::move_buffer::content_hash`) hash
 | | `FavouriteItem` schema | if persisted |
 | | golden files | every `describe/` and `api/` golden file that holds items; `parse/` only if `golden_parse.rs` writes the field |
 | **Front, internal** | `api.ts` | `DescribedItem`, `FavouriteItem` |
-| | the component that shows it | `ItemTooltip.vue`, a badge rule in `itemBadges.ts`, the `ItemsView.vue` filter |
+| | the component that shows it | `ItemTooltip.vue`, a badge rule in `itemBadges.ts`, the `ItemFilters.vue` filter |
 | | i18n `locales/en.ts` and `fr.ts` | its texts |
 | | test fixtures | the new field |
 
@@ -318,7 +318,7 @@ Where: `openapi.yaml` (`Quality`, `QualityFacetKey`).
 
 ### Front
 
-Where: `frontend/src/store.ts`, `style.css`, `ItemsView.vue`, `ItemTypeIcon.vue`.
+Where: `frontend/src/store.ts`, `style.css`, `ItemsView.vue`, `ItemResultRow.vue`, `ItemFilters.vue`, `ItemTypeIcon.vue`.
 
 - `qualityClass('unknown', false, category)` gives `q-unknown`. A rune is the exception: it always gets `q-rune`.
 - `q-unknown` **has no rule** in `style.css`. So these keep the inherited colour, the text colour `--text`:
@@ -506,12 +506,12 @@ The front end has no list of qualities. It receives `quality` (key) and `quality
    - The colour is the game's colour of that quality. The strings give it as a colour code, `ÿc<n>`: the game puts this code in a text to colour what follows.
    - Check its contrast on the tooltip background and on `--panel` (see the comment at the top of `style.css`).
    - This class colours the item name everywhere:
-     - `ItemsView`;
+     - `ItemsView` (banner of a group) and `ItemResultRow` (a result);
      - the `ItemGrid` and `EquipmentDoll` tiles and their border, via `currentColor`. `ItemGrid` passes an empty category, so a rune tile keeps the border of its quality;
      - the `ItemTooltip` name, picture and base line;
      - the `ItemTypeIcon` tint;
      - `ItemSearchPicker`, `StashDetail`, `CharacterDetail`, `FavouritesView`.
-   - It also colours the facet chip of the Items tab (`ItemsView.vue`, `'q-' + f.key`).
+   - It also colours the facet chip of the Items tab (`ItemFilters.vue`, `'q-' + f.key`). The chip has this colour only while the search finds an item of this quality.
 2. In `ItemTooltip.vue`, the base line is grey (`q-inferior`) for a runeword or a normal item. Otherwise it takes the quality's colour. Decide whether the new quality follows this rule.
 3. Tests and texts:
    - no i18n key on the front: the labels come from the backend;
@@ -658,9 +658,16 @@ For **B2 and beyond**, keep the value:
    |---|---|---|
    | a status icon in the lists | one rule in `frontend/src/itemBadges.ts` (see below) | `itemBadges.test.ts` |
    | a line of the item card | `components/ItemTooltip.vue`, with **`tItem()`** (item language), not `t()` | `ItemTooltip.test.ts` |
-   | a filter | `components/ItemsView.vue` (`query`, the `watch` of the query fields, the control), and the query string built by `items()` in `api.ts` | `ItemsView.test.ts` |
+   | a filter | four files (see below) | `ItemFilters.test.ts`, `ItemsView.test.ts` |
 
-   A badge rule is a `Rule` added to `RULES`. The order of `RULES` is the display order. The rule gives a colour, paths, and a `title` from `t('badge.<name>')`.
+   A badge rule is a `Rule` added to `RULES`. The order of `RULES` is the display order. The rule gives a colour, paths, and a `title` from `t('badge.<name>')`. It can also give `words`, from `t('badge.words.<name>')`. They say the meaning of the badge in short words. The Items tab writes them after the text of the badge, when the column is wide enough (`ItemBadges.vue`).
+
+   A filter goes through four files:
+
+   1. `itemFilters.ts`: its empty value, in `NO_FILTER`;
+   2. `components/ItemFilters.vue`: its `field` and its control;
+   3. `components/ItemsView.vue`: the `watch` of the query fields, and `activeFilters`;
+   4. `api.ts`: the query string built by `items()`.
 
 4. i18n: every new key in `locales/en.ts` (which defines the keys) **and** `locales/fr.ts`. `fr.ts` is typed `Record<Key, string>`: a missing key fails `vue-tsc`, and the parity test of `i18n.test.ts` checks it again.
 5. CSS in the component or in `style.css`. A new colour or pattern goes into `ui-design.md`.
