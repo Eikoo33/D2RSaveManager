@@ -1070,33 +1070,65 @@ describe('words of the status marks', () => {
   })
 })
 
+/** a tile of an item: the entries of a grid of tiles, and the tiles of "Move to…", which stand above a reason */
+const TILE = ':is(.tile-grid > li, .item-frame)'
+/** the image of a tile, and the one of a row of the Favourites sub-tab */
+const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon'
+
 describe('tiles of the buffer and of the favourites panel', () => {
   const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
   const declared = (selector: string, name: string) =>
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
-  const image = '#app :is(.tile-grid, .favourites-view .entries) .type-icon'
 
   it('keeps the frame of the tallest image inside the tile, its padding and its border', () => {
-    const padding = px(declared('.tile-grid > li', 'padding')?.split(' ')[0])
+    const padding = px(declared(TILE, 'padding')?.split(' ')[0])
     // without a limit, the icon gives itself 64 px for an item of four rows
-    const frame = px(declared(image, 'max-height') ?? '64px')
+    const frame = px(declared(IMAGE, 'max-height') ?? '64px')
     expect(frame + 2 * padding + 2).toBeLessThanOrEqual(px(root('--tile-height')))
     expect(rule(scoped('ItemTypeIcon'), 'img')).toContain('object-fit: contain;')
   })
 
   it('gives 72 px to a tile, and a frame of 40 px at least to its image', () => {
     expect(root('--tile-height')).toBe('72px')
-    expect(declared('.tile-grid > li', 'padding')).toBe('5px 8px')
-    expect(declared(image, 'width')).toBe('40px')
-    expect(declared(image, 'height')).toBe('40px')
-    expect(declared(image, 'max-height')).toBe('60px')
+    expect(declared(TILE, 'padding')).toBe('5px 8px')
+    expect(declared(IMAGE, 'width')).toBe('40px')
+    expect(declared(IMAGE, 'height')).toBe('40px')
+    expect(declared(IMAGE, 'max-height')).toBe('60px')
   })
 
   it('sets a tile off from the texture of its window, and keeps its hover and its gold mark apart', () => {
-    expect(declared('.tile-grid > li', 'background')).toBe('var(--panel-2)')
-    expect(declared('.tile-grid > li:hover', 'background')).toBe('var(--panel-3)')
+    expect(declared(TILE, 'background')).toBe('var(--panel-2)')
+    expect(declared(`${TILE}:hover`, 'background')).toBe('var(--panel-3)')
     // the gold is translucent: it lies on the background of the tile, not on the texture
     expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
+  })
+})
+
+describe('tiles of "Move to…"', () => {
+  const style = scoped('ItemMoveDialog')
+
+  it('take the frame, the backgrounds and the image of the shared tiles', () => {
+    expect(template('ItemMoveDialog')).toContain('<label class="item-frame">')
+    // written once, in style.css
+    for (const body of [rule(style, '.member label'), rule(style, '.member.excluded label')]) {
+      expect(body).not.toMatch(/background|padding|radius|[^-]height: \d/)
+    }
+    expect(rule(style, '.member label:hover')).toBeUndefined()
+  })
+
+  it('have the measures of the grid of the buffer; a long name or a reason makes them higher, never lower', () => {
+    expect(rule(style, '.member label')).toContain('min-height: var(--tile-height);')
+    const grid = rule(style, '.series')
+    expect(grid).toContain('grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));')
+    expect(grid).toContain('gap: var(--tile-gap);')
+  })
+
+  it('keep their states apart on this background', () => {
+    // included: gold line; excluded: neutral dashes, the tile dimmed; refused: the content alone in grey
+    expect(rule(style, '.member label')).toContain('border-color: var(--gold-dim);')
+    expect(rule(style, '.member.excluded label')).toContain('border: 1px dashed var(--border);')
+    expect(rule(style, '.member.excluded label')).toContain('opacity: 0.45;')
+    expect(rule(style, '.member.blocked .item-tile')).toContain('filter: grayscale(1);')
   })
 })
 
@@ -1107,16 +1139,16 @@ describe('rows of the Favourites sub-tab', () => {
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(source, selector) ?? '')?.[1]
 
   it('gives a row of the open list the measures of a tile, so that its image stays inside', () => {
-    expect(rule(css, '#app :is(.tile-grid, .favourites-view .entries) .type-icon')).toContain('max-height: 60px;')
-    expect(declared(entries, '.entry', 'padding')).toBe(declared(css, '.tile-grid > li', 'padding'))
+    expect(rule(css, IMAGE)).toContain('max-height: 60px;')
+    expect(declared(entries, '.entry', 'padding')).toBe(declared(css, TILE, 'padding'))
     // a row grows with the number of its copies
     expect(declared(entries, '.entry', 'min-height')).toBe('var(--tile-height)')
     expect(declared(entries, '.entry', 'height')).toBeUndefined()
   })
 
   it('sets the rows off from the texture of their window, with the backgrounds of a tile', () => {
-    const background = declared(css, '.tile-grid > li', 'background')
-    const hovered = declared(css, '.tile-grid > li:hover', 'background')
+    const background = declared(css, TILE, 'background')
+    const hovered = declared(css, `${TILE}:hover`, 'background')
     expect(declared(entries, '.entry', 'background')).toBe(background)
     expect(declared(entries, '.entry:hover', 'background')).toBe(hovered)
     expect(declared(results, '.result', 'background')).toBe(background)
