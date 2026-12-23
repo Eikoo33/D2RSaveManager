@@ -4,6 +4,7 @@ title: Front tests fail at random on WSL (clock going backwards suspected)
 status: To Do
 assignee: []
 created_date: '2026-12-23T08:56:59Z'
+updated_date: '2026-12-23T09:15:42Z'
 labels:
   - frontend
 milestone: m-11
@@ -33,3 +34,9 @@ Full passes of the front tests sometimes fail on a few assertions in files the c
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidence of 2026-12-23, from two developers: Date.now() went back by about 712 to 735 ms, up to twice in 60 s, on this WSL machine. trigger() of Vue Test Utils dates its event with Date.now() + 1, and Vue ignores an event dated before its listener was attached. A simulated step back of 700 ms loses the click. Load does not explain the failures: 14 green passes out of 16 repeated ones, failures at a load of 4 as well as 20.
+<!-- SECTION:NOTES:END -->
