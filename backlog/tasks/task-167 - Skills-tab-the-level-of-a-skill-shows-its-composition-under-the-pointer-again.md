@@ -1,9 +1,10 @@
 ---
 id: TASK-167
 title: 'Skills tab: the level of a skill shows its composition under the pointer again'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T17:14:07Z'
+updated_date: '2026-12-23T17:14:29Z'
 labels:
   - frontend
 milestone: m-11
