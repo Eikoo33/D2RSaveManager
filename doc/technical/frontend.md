@@ -631,8 +631,9 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 
 ### Keyboard
 
-- The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through every item found (`navigable`), the copies of the closed groups included.
-- Each move calls `goTo`. It opens the group of the item reached, and it can close the group left (table below).
+- The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through `navigable`. This list holds the items of the rows loaded (`entries`), the copies of the closed groups included.
+- The arrows stop at the last row loaded. They do not load the next page: "Show more" does.
+- Each move calls `goTo`. It opens the group of the item reached. It can also close the group left (table below).
 - After each keyboard move, `scrollIntoView({ block: 'nearest' })` brings the selected row (`.row.sel` of the `listEl` list) into view, after `nextTick`. It runs without animation, so as to keep up with key repeat.
 - A click does not scroll the list.
 - Arrows pressed in a drop-down list of the tab (`<select>`: sockets, owner, sort) are left to it (TASK-68).
@@ -2011,7 +2012,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
-`ItemsView` gives as `selected` a computed whose setter is `goTo`. Only the arrows go through it, so a click opens and closes no group this way.
+`ItemsView` passes a computed as `selected`. Its setter is `goTo`. Only the arrows go through it. A click on a row sets the selection directly, so it opens and closes no group.
 
 The two components give their own `resume`:
 

@@ -977,7 +977,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
   - **Open and close**: a click anywhere on the banner opens the group. Its copies are then listed under the banner. A second click closes it. The arrows of the keyboard open and close a group too ([EF-RECH-06](#ef-rech-06)).
   - **Opening by a click** chooses no copy. The card shown stays.
-  - **Closing by a click** removes the choice when the group holds the chosen copy. Its card closes.
+  - **Closing by a click** removes the choice when the group holds the chosen copy. The card then closes.
   - **Differences**: in an open group, some lines of the description are not the same on every copy. Each copy shows these lines under it. The defense and the properties are compared. The durability and the requirements are not.
   - **New search**: it closes the groups.
 
@@ -987,16 +987,19 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Case | What the arrows do |
     |---|---|
-    | ↓ arrives on a closed group | the group opens. Its first copy is chosen |
-    | ↑ arrives on a closed group | the group opens. Its last copy is chosen |
-    | the chosen copy is in an open group | they go through the copies, then to the next row |
+    | ↓ arrives on a closed group | the group opens with its first copy chosen |
+    | ↑ arrives on a closed group | the group opens with its last copy chosen |
+    | the chosen copy is in an open group | they go through its copies, then leave the group |
     | they leave a group that an arrow opened | the group closes |
     | they leave a group that a click opened | the group stays open |
-    | a new search has closed the group of the chosen copy | they go on from this copy. The group opens again if the next item is one of its copies |
+    | ↓ on the last item of the list, ↑ on the first one | the choice does not move. An open group stays open |
+    | a new search has closed the group of the chosen copy | they go on from this copy |
 
-  - **Click after the arrows**: a click on another row does not close a group that an arrow opened. It closes the next time an arrow leaves it. A click on its banner closes it at once.
+    In the last case, the group opens again if the next item is one of its copies.
+
+  - **Click after the arrows**: a click on another row does not close a group that an arrow opened. This group closes the next time an arrow leaves it. A click on its banner closes it at once.
   - **Look**: the row of the chosen item has a gold highlight. The banner of a closed group that holds the chosen copy has it too.
-  - **New search**: the choice stays while the item is found. Otherwise the card closes.
+  - **New search**: the list starts again with its first page of rows. The choice stays when this page holds the item. Otherwise the card closes, even if "Show more" would bring the item back.
   - **Help line** above the results: "Click a row to see the item. ↑ ↓ to navigate." / "Cliquez sur une ligne pour voir l'objet. ↑ ↓ pour naviguer.".
 
 - <a id="ef-rech-07"></a>**EF-RECH-07** Windows of the Items tab. The tab holds two windows side by side: "Search" / "Recherche" and "Items" / "Objets".
