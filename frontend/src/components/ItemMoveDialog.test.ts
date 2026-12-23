@@ -203,6 +203,15 @@ describe('move window: destinations', () => {
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
+  it('opens on the owner it receives, its place left to choose', async () => {
+    const w = mount(ItemMoveDialog, { props: { items: [SHAKO], owner: 'Mules/Bob' } })
+    await flushPromises()
+    expect(w.get<HTMLSelectElement>('select.owner').element.value).toBe('Mules/Bob')
+    expect(w.get<HTMLSelectElement>('select.place').element.value).toBe('')
+    expect(options(w, 'select.place').map(([value]) => value)).toContain('inventory')
+    expect(seriesPreview).not.toHaveBeenCalled()
+  })
+
   it('says why the owners cannot be read, and then offers no destination', async () => {
     vi.spyOn(api, 'stashes').mockRejectedValue(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
     const w = await open()
@@ -247,7 +256,8 @@ describe('move window: destinations', () => {
 
   it('offers neither the equipment nor the cube of a mule, but its other places', async () => {
     store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
-    vi.spyOn(api, 'characters').mockResolvedValue([...CHARACTERS, { ...CHARACTERS[0], id: '/MuleRunes', name: 'MuleRunes' }])
+    const runes = { ...CHARACTERS[0], id: '/MuleRunes', name: 'MuleRunes' }
+    vi.spyOn(api, 'characters').mockResolvedValue([...CHARACTERS, runes])
     const w = await open()
     await choose(w, '/MuleRunes')
     expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'mercenary'])

@@ -17,6 +17,7 @@ import { noSaveInMode } from '../gameMode'
 import { t } from '../i18n'
 import { isOwnSpot, itemDrag } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
+import { ownerLabel } from '../ownerLabel'
 import { unpick } from '../selection'
 import { changed, store, toast } from '../store'
 import BufferPanel from './BufferPanel.vue'
@@ -36,6 +37,14 @@ import OwnerPanel from './OwnerPanel.vue'
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
 const loadError = ref<string | null>(null)
+/** owner shown by each panel, left then right ('' for none) */
+const owners = ref(['', ''])
+/** the owners shown, each one once, named as in the lists */
+const shownOwners = computed(() =>
+  [...characters.value.map((c) => ({ id: c.id, name: ownerLabel(c) })), ...stashes.value].filter((o) =>
+    owners.value.includes(o.id),
+  ),
+)
 /** dragged item: API id, fingerprint, name, its current place, and its reference when it comes from the buffer */
 interface Dragged {
   id: string
@@ -160,7 +169,7 @@ async function putDragged() {
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
       <!-- the mode shown has no save: no owner to choose, the panels stay empty -->
       <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
-      <MoveSelectionBar />
+      <MoveSelectionBar :owners="shownOwners" />
       <div v-if="warned || refusal" class="drop-result">
         <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
         <template v-else>
@@ -182,6 +191,7 @@ async function putDragged() {
         <OwnerPanel
           v-for="(side, i) in ['left', 'right']"
           :key="side"
+          v-model:owner="owners[i]"
           :characters="characters"
           :stashes="stashes"
           @drag="fromOwner"

@@ -19,6 +19,7 @@ import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
+import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveView from './MoveView.vue'
 import { characterStats } from '../statValues.fixture'
 
@@ -274,8 +275,36 @@ describe('Transfer tab: selection', () => {
     expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual([
       'Unselect all',
       'Move to…',
+      'Move to Shared stash',
       'Add to a list…',
     ])
+  })
+
+  it('opens "Move to…" on the other owner shown, an archived one named with its folder', async () => {
+    const bob = { ...CHARACTERS[0], id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true }
+    characters.mockResolvedValue([...CHARACTERS, bob])
+    const w = await open()
+    await panels(w)[1].get('select.owner').setValue('Mules/Bob')
+    await tile(w, 'Shako').trigger('click')
+    const button = w.get('.move-selection').findAll('button')[2]
+    expect(button.text()).toBe('Move to Bob (Mules)')
+    await button.trigger('click')
+    await flushPromises()
+    expect(w.findComponent(ItemMoveDialog).get<HTMLSelectElement>('select.owner').element.value).toBe('Mules/Bob')
+  })
+
+  it('offers the owner shown on both sides once, never the one that holds the picked item', async () => {
+    const w = await open()
+    await panels(w)[1].get('select.owner').setValue('/Azula')
+    await flushPromises()
+    await tile(w, 'Shako').trigger('click')
+    expect(w.get('.move-selection').findAll('button')).toHaveLength(3)
+    clearPicks()
+    await panels(w)[0].get('button.stash-owner').trigger('click')
+    await panels(w)[1].get('button.stash-owner').trigger('click')
+    togglePick({ ...SHAKO, id: 'Mules/Bob#1', ownerId: 'Mules/Bob' })
+    await flushPromises()
+    expect(w.get('.move-selection').findAll('button')[2].text()).toBe('Move to Shared stash')
   })
 })
 

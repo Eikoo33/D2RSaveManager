@@ -36,11 +36,12 @@ const emit = defineEmits<{
   /** complete destination of the drop */
   drop: [destination: MoveDestination]
 }>()
+/** API id of the owner shown, '' for none */
+const owner = defineModel<string>('owner', { default: '' })
 
 const STASH_COLS = 10
 const STASH_ROWS = 10
 
-const owner = ref('')
 const items = ref<ItemRecord[]>([])
 const hidden = ref<OccupiedCells[]>([])
 /** hidden items of the character or of the stash: drawn, picked and dragged like items, never counted */

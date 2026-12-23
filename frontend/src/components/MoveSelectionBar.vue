@@ -8,6 +8,12 @@ import { clearPicks, pickCount, pickedItems } from '../selection'
 import FavouriteListMenu from './FavouriteListMenu.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 
+/** owner shown: its API id and the name written on the button */
+export interface OwnerChoice {
+  id: string
+  name: string
+}
+
 /**
  * Bar of the selection of items to move: number of picked items, "Unselect all", "Move to…" (the buffer is filled from
  * the row of each item, or by dragging an item onto its panel) and "Add to a list…".
@@ -17,11 +23,19 @@ import ItemMoveDialog from './ItemMoveDialog.vue'
  * that creates a list): the chosen or created list receives the picked items (`addToFavouriteList`, which sums up in a
  * toast). The menu closes with Escape, with a click elsewhere, after each action, which keeps the selection, and when
  * the selection empties.
+ * With `owners`, the owners shown side by side, "Move to {owner}" opens the same window on the one that holds no picked
+ * item, when there is exactly one; the place is still chosen in the window.
  * Without a picked item the bar is hidden; with `always` it stays in place, its buttons disabled.
  */
-defineProps<{ always?: boolean }>()
+const props = defineProps<{ always?: boolean; owners?: OwnerChoice[] }>()
 const nothingPicked = computed(() => pickCount() === 0)
-const moving = ref<ItemRecord[] | null>(null)
+/** open move window: its items, and the owner it opens on ('' for none) */
+const moving = ref<{ items: ItemRecord[]; owner: string } | null>(null)
+/** the only owner shown that holds no picked item */
+const otherOwner = computed(() => {
+  const others = (props.owners ?? []).filter((o) => !pickedItems().some((r) => r.ownerId === o.id))
+  return !nothingPicked.value && others.length === 1 ? others[0] : undefined
+})
 
 followFavourites()
 const root = ref<HTMLElement | null>(null)
@@ -47,9 +61,18 @@ function addTo(list: string, create = false) {
       class="small"
       :disabled="nothingPicked"
       :title="t('pick.moveHint')"
-      @click="moving = pickedItems()"
+      @click="moving = { items: pickedItems(), owner: '' }"
     >
       {{ t('move.to') }}
+    </button>
+    <button
+      v-if="otherOwner"
+      type="button"
+      class="small"
+      :title="t('pick.moveToOwnerHint', { owner: otherOwner.name })"
+      @click="moving = { items: pickedItems(), owner: otherOwner.id }"
+    >
+      {{ t('pick.moveToOwner', { owner: otherOwner.name }) }}
     </button>
     <span ref="root" class="add-to-list-menu">
       <button
@@ -72,7 +95,7 @@ function addTo(list: string, create = false) {
       />
     </span>
   </div>
-  <ItemMoveDialog v-if="moving" :items="moving" @close="moving = null" />
+  <ItemMoveDialog v-if="moving" :items="moving.items" :owner="moving.owner" @close="moving = null" />
 </template>
 
 <style scoped>
