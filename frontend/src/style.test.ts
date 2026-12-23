@@ -1029,7 +1029,7 @@ describe('tiles of the buffer and of the favourites panel', () => {
   const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
   const declared = (selector: string, name: string) =>
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
-  const image = '#app .tile-grid .type-icon'
+  const image = '#app :is(.tile-grid, .favourites-view .entries) .type-icon'
 
   it('keeps the frame of the tallest image inside the tile, its padding and its border', () => {
     const padding = px(declared('.tile-grid > li', 'padding')?.split(' ')[0])
@@ -1052,6 +1052,45 @@ describe('tiles of the buffer and of the favourites panel', () => {
     expect(declared('.tile-grid > li:hover', 'background')).toBe('var(--panel-3)')
     // the gold is translucent: it lies on the background of the tile, not on the texture
     expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
+  })
+})
+
+describe('rows of the Favourites sub-tab', () => {
+  const entries = scoped('FavouriteEntries')
+  const results = scoped('ItemSearchPicker')
+  const declared = (source: string, selector: string, name: string) =>
+    new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(source, selector) ?? '')?.[1]
+
+  it('gives a row of the open list the measures of a tile, so that its image stays inside', () => {
+    expect(rule(css, '#app :is(.tile-grid, .favourites-view .entries) .type-icon')).toContain('max-height: 60px;')
+    expect(declared(entries, '.entry', 'padding')).toBe(declared(css, '.tile-grid > li', 'padding'))
+    // a row grows with the number of its copies
+    expect(declared(entries, '.entry', 'min-height')).toBe('var(--tile-height)')
+    expect(declared(entries, '.entry', 'height')).toBeUndefined()
+  })
+
+  it('sets the rows off from the texture of their window, with the backgrounds of a tile', () => {
+    const background = declared(css, '.tile-grid > li', 'background')
+    const hovered = declared(css, '.tile-grid > li:hover', 'background')
+    expect(declared(entries, '.entry', 'background')).toBe(background)
+    expect(declared(entries, '.entry:hover', 'background')).toBe(hovered)
+    expect(declared(results, '.result', 'background')).toBe(background)
+    expect(declared(results, ".result:has(> .pick:hover:not(:disabled, [aria-disabled='true']))", 'background')).toBe(
+      hovered,
+    )
+  })
+
+  it('lays the gold of the item shown over the background of its row, which nothing hides', () => {
+    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)')
+    expect(mark).toContain('background-image:')
+    expect(mark).not.toMatch(/background(-color)?:/)
+    // the button of a result covers its row: it stays transparent, hovered or not
+    expect(declared(results, '.pick', 'background')).toBe('transparent')
+    expect(declared(results, '.pick:hover:not(:disabled)', 'background')).toBe('transparent')
+  })
+
+  it('never cuts the image of a result: its row has no height of its own', () => {
+    for (const selector of ['.result', '.pick']) expect(rule(results, selector)).not.toContain('height')
   })
 })
 

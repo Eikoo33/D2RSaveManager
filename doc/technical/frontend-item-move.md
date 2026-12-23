@@ -1358,7 +1358,7 @@ The foot depends on the entries:
 
 An entry holds:
 
-- `ItemTypeIcon`, from the snapshot of the entry (`code`, `category`, `quality`, the entry as hints);
+- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. So the frame of the image follows the height of the item. The rule of `.tile-grid .type-icon` in `style.css` limits it;
 - its name, with the global class `.item-name`;
 - with several copies:
   - `DuplicateMark` on its image;

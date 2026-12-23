@@ -132,7 +132,7 @@ watch(
             @mouseenter="emit('hover', e)"
           >
             <span class="icon-box">
-              <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" />
+              <ItemTypeIcon :item="e" />
               <DuplicateMark v-if="e.copies.length > 1" class="corner" />
             </span>
             <span class="text">
@@ -258,15 +258,19 @@ ul {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--tile-gap);
 }
+/* the look of a tile (.tile-grid of style.css, which also gives the size of the image): one height whatever the size
+   of the item, more only when the texts need it */
 .entry {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 6px;
+  min-height: var(--tile-height);
+  padding: 5px 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-float);
+  background: var(--panel-2);
 }
 .entry:hover {
   background: var(--panel-3);

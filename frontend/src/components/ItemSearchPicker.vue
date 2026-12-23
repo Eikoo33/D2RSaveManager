@@ -154,8 +154,14 @@ input:disabled {
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
 }
-/* the row is a button, without a frame nor a background of its own (like the item button of the sheet rows) */
+/* lit where a click adds the item; a row already in the list, or refused, is not */
+.result:has(> .pick:hover:not(:disabled, [aria-disabled='true'])) {
+  background: var(--panel-3);
+}
+/* the row is a button, without a frame nor a background of its own (like the item button of the sheet rows): the
+   background and the gold mark of its line show through, hovered or not */
 .pick {
   display: flex;
   align-items: center;
@@ -168,8 +174,8 @@ input:disabled {
   background: transparent;
   text-align: left;
 }
-.pick:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--panel-3);
+.pick:hover:not(:disabled) {
+  background: transparent;
 }
 /* item already in the list: the row stays readable, ✓ and the reason at its end, a click does nothing */
 .pick[aria-disabled='true'] {
