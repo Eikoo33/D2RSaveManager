@@ -60,7 +60,8 @@ const SKILLS: SkillTrees = {
     { name: 'Lightning Spells', skills: [cell({ id: 38, name: 'Charged Bolt' })] },
     { name: 'Cold Spells', skills: [cell({ id: 39, name: 'Ice Bolt' })] },
   ],
-  itemSkills: [],  bonuses: [[], []],
+  itemSkills: [],
+  bonuses: [[], []],
 }
 
 const panel = (skills: SkillTrees = SKILLS, weaponSet = 0, selectedId: string | null = null): W =>
@@ -209,21 +210,8 @@ describe('skill trees', () => {
     expect(skill(w, 'Fire Ball').get('.level').text()).toBe('21')
   })
 
-  it('shows the choice of the weapon set and sends it', async () => {
-    const w = panel()
-    expect(w.get('.swap .selector-label').text()).toBe('Weapon set')
-    const buttons = w.findAll('.swap button')
-    expect(buttons.map((b) => [b.text(), b.attributes('title'), b.classes().includes('on')])).toEqual([
-      ['I', 'Weapon set I', true],
-      ['II', 'Weapon set II', false],
-    ])
-    await buttons[1].trigger('click')
-    expect(w.emitted('update:weaponSet')).toEqual([[1]])
-  })
-
-  it('puts the choice of the weapon set above the trees, in a block as wide as them', () => {
-    const block = panel().get('.trees-block')
-    expect([...block.element.children].map((c) => c.classList[0])).toEqual(['swap', 'trees'])
+  it('leaves the choice of the weapon set to the sheet', () => {
+    expect(panel().findComponent({ name: 'ViewSelector' }).exists()).toBe(false)
   })
 
   it('leaves the composition of a level to the detail at the side: the level itself opens nothing', async () => {
@@ -278,7 +266,7 @@ describe('skills of the items', () => {
   it('shows them in a frame under the trees, in their block, titled like a tree', () => {
     const w = panel(WITH_ITEMS)
     const block = w.get('.trees-block')
-    expect([...block.element.children].map((c) => c.classList[0])).toEqual(['swap', 'trees', 'item-skills'])
+    expect([...block.element.children].map((c) => c.classList[0])).toEqual(['trees', 'item-skills'])
     expect(list(w).classes()).toContain('panel')
     expect(list(w).get('.panel-title').text()).toBe('Skills from items')
   })
@@ -345,11 +333,9 @@ describe('skills of the items', () => {
     })
   })
 
-  it('follows the language of the items, except the choice of the weapon set', () => {
+  it('titles the skills of the items in the language of the items', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = panel(WITH_ITEMS)
     expect(list(w).get('.panel-title').text()).toBe('Skills from items')
-    expect(w.get('.swap .selector-label').text()).toBe("Jeu d'armes")
-    expect(w.get('.swap button').attributes('title')).toBe("Jeu d'armes I")
   })
 })

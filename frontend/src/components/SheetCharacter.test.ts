@@ -1,4 +1,4 @@
-import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   CHARACTER,
@@ -6,6 +6,8 @@ import {
   layoutPart,
   tabPanel,
   ITEMS,
+  SECOND_WEAPON,
+  chooseWeaponSet,
   sheet,
   answer,
   wearer,
@@ -20,14 +22,15 @@ beforeEach(resetSheet)
 
 describe('Character tab', () => {
   it('Character: its doll and its statistics, then below its resistances and the others side by side', async () => {
-    answer()
+    const items = [...ITEMS, SECOND_WEAPON]
+    answer({ items })
     const w = await sheet(CHARACTER, {}, 'Character')
     expect(tabPanel(w).find('.group-title').exists()).toBe(false)
     expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
     const own = wearer(w, 'character')
     const doll = layoutPart(w, 'equipment')
     expect(own.get('.wearer-body').element.firstElementChild).toBe(doll.element)
-    expect(doll.props()).toMatchObject({ name: 'Azula', items: ITEMS, weaponSet: 0 })
+    expect(doll.props()).toMatchObject({ name: 'Azula', items, weaponSet: 0 })
     expect(layoutPart(w, 'mercenary')).toBeUndefined()
     expect(rows(w)).toEqual([
       ['doll', 'Statistics'],
@@ -37,8 +40,7 @@ describe('Character tab', () => {
     expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining55')
     expect(column(w, 'character', 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
     expect(column(w, 'character', 'Other').get('.none').text()).toBe('—')
-    doll.vm.$emit('update:weaponSet', 1)
-    await flushPromises()
+    await chooseWeaponSet(w, 'II')
     expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
     expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
   })

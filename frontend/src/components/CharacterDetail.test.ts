@@ -25,6 +25,9 @@ import {
   STUBS,
   full,
   ITEMS,
+  SECOND_WEAPON,
+  weaponSetChoice,
+  chooseWeaponSet,
   sheet,
   overview,
   type W,
@@ -296,10 +299,10 @@ describe('sheet of the character', () => {
       })
 
       it('shares the weapon set with the other tabs', async () => {
-        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills: SKILLS } as never)
+        const items = [...ITEMS, SECOND_WEAPON]
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items, skills: SKILLS } as never)
         const w = await sheet(CHARACTER, {}, 'Skills')
-        skillsPanel(w).vm.$emit('update:weaponSet', 1)
-        await flushPromises()
+        await chooseWeaponSet(w, 'II')
         expect(skillsPanel(w).props('weaponSet')).toBe(1)
         await openTab(w, 'Overview')
         expect(overviewLayout(w).props('weaponSet')).toBe(1)
@@ -322,7 +325,8 @@ describe('sheet of the character', () => {
       const FIRE = { name: 'Fire Spells', skills: [BOLT] }
       const WITH_SKILLS = { trees: [FIRE], itemSkills: [TELEPORT], bonuses: [[], []] }
       const withSkills = async (skills: unknown = WITH_SKILLS) => {
-        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills } as never)
+        const items = [...ITEMS, SECOND_WEAPON]
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items, skills } as never)
         return sheet(CHARACTER, {}, 'Skills')
       }
       /** skill chosen in the trees */
@@ -344,8 +348,7 @@ describe('sheet of the character', () => {
         expect(w.find('.preview .empty').exists()).toBe(false)
         expect(detail(w).exists()).toBe(false)
         expect(summary(w).props()).toEqual({ skills: WITH_SKILLS, weaponSet: 0, classId: 1 })
-        skillsPanel(w).vm.$emit('update:weaponSet', 1)
-        await flushPromises()
+        await chooseWeaponSet(w, 'II')
         expect(summary(w).props('weaponSet')).toBe(1)
         await openTab(w, 'Character')
         expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
@@ -363,8 +366,7 @@ describe('sheet of the character', () => {
         expect(skillsPanel(w).props('selectedId')).toBe('tree-36')
         expect(detail(w).props()).toEqual({ skill: BOLT, tree: FIRE, weaponSet: 0 })
         expect(w.get('.preview').findComponent({ name: 'SkillsSummary' }).exists()).toBe(false)
-        skillsPanel(w).vm.$emit('update:weaponSet', 1)
-        await flushPromises()
+        await chooseWeaponSet(w, 'II')
         expect(detail(w).props('weaponSet')).toBe(1)
       })
 
@@ -581,6 +583,66 @@ describe('sheet of the character', () => {
         expect(currentTab(w)).toBe('Overview')
         expect(w.findComponent({ name: 'QuestsPanel' }).exists()).toBe(false)
       })
+    })
+  })
+
+  describe('choice of the weapon set', () => {
+    beforeEach(() => answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] }))
+
+    it('is on the right of a bar under the tabs, with its name, on each tab that depends on it', async () => {
+      const w = await overview()
+      for (const label of ['Overview', 'Character', 'Skills']) {
+        await openTab(w, label)
+        const bar = w.get('.sheet-bar').element
+        // above the columns of the tab, so at the same place whatever their width
+        expect(bar.previousElementSibling, label).toBe(w.get('[role="tablist"]').element)
+        expect(bar.nextElementSibling, label).toBe(w.get('.body').element)
+        const choice = weaponSetChoice(w)
+        expect(choice.get('.selector-label').text(), label).toBe('Weapon set')
+        expect(choice.findAll('button').map((b) => [b.text(), b.attributes('title')])).toEqual([
+          ['I', 'Weapon set I'],
+          ['II', 'Weapon set II'],
+        ])
+      }
+      for (const label of ['Mercenary', 'Quests and Waypoints', 'Items']) {
+        await openTab(w, label)
+        expect(w.find('.sheet-bar').exists(), label).toBe(false)
+      }
+    })
+
+    it('replaces the one of the equipment in the layouts', async () => {
+      const w = await overview()
+      expect(overviewLayout(w).props('hideWeaponSets')).toBe(true)
+      await openTab(w, 'Character')
+      expect(layoutPart(w, 'equipment').props('hideWeaponSets')).toBe(true)
+    })
+
+    it('is not shown when the second set is empty, nor for a mule, which has no equipment', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      expect(weaponSetChoice(await overview({ ...CHARACTER, name: 'MuleA' })).exists()).toBe(false)
+      answer()
+      expect(weaponSetChoice(await overview()).exists()).toBe(false)
+    })
+
+    it('is shown for a second set that holds only a hidden item, a quiver', async () => {
+      const quiver = { ...full('Arrows', 'equipped'), x: 12, y: 0 } as ItemRecord
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, hiddenItems: [quiver] } as never)
+      expect(weaponSetChoice(await overview()).exists()).toBe(true)
+    })
+
+    it('shows the first set of a character whose second one is empty, whatever was chosen before', async () => {
+      const w = await overview()
+      await chooseWeaponSet(w, 'II')
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+      answer()
+      await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+    })
+
+    it('in French', async () => {
+      store.status = { language: 'fr' } as Status
+      expect(weaponSetChoice(await overview()).get('.selector-label').text()).toBe("Jeu d'armes")
     })
   })
 
@@ -903,12 +965,13 @@ describe('sheet of the character', () => {
       } as never)
 
     it('judged for the character, with its items and the weapon set shown', async () => {
+      const items = [...ITEMS, SECOND_WEAPON]
+      vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items } as never)
       const w = await overview()
       await pick(w, ITEMS[2])
       expect(wearer(w)).toEqual({ level: 80, strength: 100, dexterity: 50, classId: 1 })
       expect(overviewLayout(w).props('weaponSet')).toBe(0)
-      overviewLayout(w).vm.$emit('update:weaponSet', 1)
-      await flushPromises()
+      await chooseWeaponSet(w, 'II')
       expect(wearer(w)).toEqual({ level: 80, strength: 120, dexterity: 60, classId: 1 })
     })
 
@@ -966,9 +1029,9 @@ describe('sheet of the character', () => {
     })
 
     it('the weapon set chosen on the Overview is the one of the Character tab', async () => {
-      answer()
+      answer({ items: [...ITEMS, SECOND_WEAPON] })
       const w = await overview()
-      overviewLayout(w).vm.$emit('update:weaponSet', 1)
+      await chooseWeaponSet(w, 'II')
       await openTab(w, 'Character')
       expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
@@ -1124,12 +1187,11 @@ describe('sheet of the character', () => {
     })
 
     it('gives each column the detail by source of its values, the one of the weapon set shown', async () => {
-      answer({ mercenaryStats: MERC })
+      answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] })
       const w = await sheet(CHARACTER, {}, 'Character')
       const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
       expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[0]))
-      layoutPart(w, 'equipment').vm.$emit('update:weaponSet', 1)
-      await flushPromises()
+      await chooseWeaponSet(w, 'II')
       expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[1]))
       await openTab(w, 'Mercenary')
       expect(sources()).toEqual(Array(3).fill(MERC.equippedSources))
@@ -1515,7 +1577,7 @@ describe('item card of the Overview, floating beside the grids', () => {
     vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [...PLACED, bow] } as never)
     const w = await overview()
     await open(w, 'Épée')
-    await click(w.findAll('.swap button')[1].element)
+    await click(weaponSetChoice(w).findAll('button')[1].element)
     expect(w.find('.tile[title="Arc"]').exists()).toBe(true)
     expect(card(w).exists()).toBe(false)
   })

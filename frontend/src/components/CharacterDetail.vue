@@ -37,6 +37,7 @@ import SheetCharacter from './SheetCharacter.vue'
 import SheetItems from './SheetItems.vue'
 import SheetMercenary from './SheetMercenary.vue'
 import SheetOverview from './SheetOverview.vue'
+import ViewSelector from './ViewSelector.vue'
 import FolderBadge from './FolderBadge.vue'
 import HardcoreBanner from './HardcoreBanner.vue'
 import HomonymBadge from './HomonymBadge.vue'
@@ -44,6 +45,7 @@ import { CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { provideSourceTones } from '../charmTones'
 import { skillKey } from '../skillKeys'
+import { hasSecondWeaponSet, weaponSetOptions } from '../weaponSets'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -92,11 +94,20 @@ const experience = ref<CharacterExperience | null>(null)
 const quests = ref<QuestAct[]>([])
 /** skill trees and skills of the items: the Skills tab */
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
-/** weapon set shown by the layout (0 = I, 1 = II): its statistics with items, its strength and its dexterity */
-const weaponSet = ref(0)
 const loading = ref(false)
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
+/** there is a weapon set to choose: the second one holds an item, quiver included; a mule shows no equipment */
+const hasWeaponSets = computed(() => !mule.value && hasSecondWeaponSet([...items.value, ...hiddenItems.value]))
+const chosenWeaponSet = ref(0)
+/**
+ * weapon set shown by the tabs (0 = I, 1 = II): its weapons, its statistics with items, its skill levels; the first one
+ * when there is none to choose
+ */
+const weaponSet = computed({
+  get: () => (hasWeaponSets.value ? chosenWeaponSet.value : 0),
+  set: (set) => (chosenWeaponSet.value = set),
+})
 /** what the floating cards of the Overview are measured from: the tab bar, the body that places them, the Overview */
 const bar = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
@@ -185,6 +196,8 @@ const showMercenary = computed(
 )
 
 type Tab = 'overview' | 'character' | 'mercenary' | 'skills' | 'quests' | 'items'
+/** tabs that depend on the weapon set shown */
+const WEAPON_SET_TABS: Tab[] = ['overview', 'character', 'skills']
 /** chosen tab: the overview when the sheet opens and on each change of character (not remembered) */
 const tab = ref<Tab>('overview')
 /**
@@ -397,6 +410,11 @@ async function restore() {
       </button>
     </div>
 
+    <!-- what acts on the tab, above its columns: at the same place on each tab, whatever their width -->
+    <div v-if="hasWeaponSets && WEAPON_SET_TABS.includes(shownTab)" class="sheet-bar">
+      <ViewSelector v-model="weaponSet" :label="t('layout.weaponSets')" show-label :options="weaponSetOptions()" />
+    </div>
+
     <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
          under the tab. The Overview has one column: the cards of its items float beside the grids -->
     <div
@@ -430,7 +448,7 @@ async function restore() {
         <SheetOverview
           v-else-if="shownTab === 'overview'"
           ref="overview"
-          v-model:weapon-set="weaponSet"
+          :weapon-set="weaponSet"
           v-model:highlight="highlight"
           :character="character"
           :mule="mule"
@@ -445,7 +463,7 @@ async function restore() {
         />
         <SheetCharacter
           v-else-if="shownTab === 'character'"
-          v-model:weapon-set="weaponSet"
+          :weapon-set="weaponSet"
           :character="character"
           :mule="mule"
           :experience="experience"
@@ -459,7 +477,7 @@ async function restore() {
         <!-- Skills: the three trees of the class and the skills of the items, for the weapon set shown -->
         <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
           <SkillTreesPanel
-            v-model:weapon-set="weaponSet"
+            :weapon-set="weaponSet"
             :skills="skills"
             :selected-id="selectedSkill"
             @select="selectedSkill = $event"
@@ -678,6 +696,11 @@ h2 {
    724 px). Narrower than 800 px, the small size of the mockup (below): 661 px in French, then the bar wraps */
 .subtabs {
   --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
+}
+/* bar under the tabs: the choice of the weapon set at its right end */
+.sheet-bar {
+  display: flex;
+  justify-content: flex-end;
 }
 .tab-panel {
   flex: 1 0 auto;

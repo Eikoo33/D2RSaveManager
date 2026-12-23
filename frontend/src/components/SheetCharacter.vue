@@ -15,6 +15,8 @@ defineProps<{
   /** character whose name matches the mule pattern */
   mule: boolean
   experience: CharacterExperience | null
+  /** weapon set of the doll and of the statistics (0 = I, 1 = II), chosen in the sheet */
+  weaponSet: number
   /** none when the sheet could not be read */
   stats: CharacterStats | null
   items: ItemRecord[]
@@ -25,8 +27,6 @@ defineProps<{
   readOnly?: boolean
 }>()
 const emit = defineEmits<{ select: [item: ItemRecord] }>()
-/** weapon set of the doll and of the statistics (0 = I, 1 = II) */
-const weaponSet = defineModel<number>('weaponSet', { required: true })
 </script>
 
 <template>
@@ -48,7 +48,8 @@ const weaponSet = defineModel<number>('weaponSet', { required: true })
           :name="character.name"
           :items="items"
           :hidden-items="hiddenItems"
-          v-model:weapon-set="weaponSet"
+          :weapon-set="weaponSet"
+          hide-weapon-sets
           :selected-id="selectedId"
           :unusable="stats.unusableItems"
           :read-only="readOnly"

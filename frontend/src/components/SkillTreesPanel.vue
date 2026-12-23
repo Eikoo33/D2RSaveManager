@@ -4,27 +4,27 @@ import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
 import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import { skillKey } from '../skillKeys'
-import { weaponSetOptions } from '../weaponSets'
-import ViewSelector from './ViewSelector.vue'
 
 /**
  * Skills tab of the sheet: the three trees of the class side by side (wrapping when the tab is too narrow), each in its
- * grid of 6 rows × 3 columns as in the game, an arrow from each prerequisite to the skill, the choice of the weapon set
- * above their right edge; under each icon the name of the skill, on its corner its level for the weapon set shown
+ * grid of 6 rows × 3 columns as in the game, an arrow from each prerequisite to the skill; under each icon the name of the skill, on its corner its level for the weapon set shown
  * (nothing at 0, in blue when the items raise it, in a dashed square when it comes from the items only). Under the
  * trees, in a frame like theirs, the skills given by the items outside the class that have a level for the weapon set
  * shown (the frame disappears when none has one), each as in a tree; an aura given by an item is there too, at its
  * level, with the mention "Aura" under its name. The texts of the tab follow the language of the items (`tItem`),
- * except the choice of the weapon set and the mention "Aura", which follow the interface. The icon of a skill is a
- * button: it chooses the skill, detailed at the side with the composition of its level (`SkillDetails`). The choice is
- * a key (`skillKey`): a skill and the aura of the same id are chosen separately.
+ * except the mention "Aura", which follows the interface. The icon of a skill is a button: it chooses the skill,
+ * detailed at the side with the composition of its level (`SkillDetails`). The choice is a key (`skillKey`): a skill
+ * and the aura of the same id are chosen separately.
  */
-const props = defineProps<{ skills: SkillTrees; selectedId?: string | null }>()
+const props = defineProps<{
+  skills: SkillTrees
+  /** weapon set shown (0 = I, 1 = II), chosen in the sheet */
+  weaponSet: number
+  selectedId?: string | null
+}>()
 /** key of the chosen skill; null when the one already chosen is chosen again */
 const emit = defineEmits<{ select: [key: string | null] }>()
 const choose = (key: string) => emit('select', key === props.selectedId ? null : key)
-/** weapon set shown (0 = I, 1 = II), shared with the other tabs of the sheet */
-const weaponSet = defineModel<number>('weaponSet', { required: true })
 
 /**
  * grid of a tree, in pixels: columns of 60, so that the three trees hold beside the summary; rows of 84; icon of 40 at
@@ -65,7 +65,7 @@ const arrows = (tree: SkillTree) =>
  * level of the weapon set shown, true if the items raise it above the points spent, and true if it comes from the items
  * only (no point spent)
  */
-const level = (s: SkillCell | ItemSkillLine) => s.levels[weaponSet.value]
+const level = (s: SkillCell | ItemSkillLine) => s.levels[props.weaponSet]
 const raised = (s: SkillCell) => level(s) > s.base
 const fromItems = (s: SkillCell) => !s.base && raised(s)
 
@@ -79,17 +79,8 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 
 <template>
   <div class="skill-trees">
-    <!-- the choice of the weapon set and the trees in a block as wide as the trees: the choice stays above the right
-         edge of the trees of the first line, whatever the width of the tab -->
+    <!-- block as wide as the trees: the skills of the items under them do not go past them -->
     <div class="trees-block">
-      <div class="swap">
-        <ViewSelector
-          v-model="weaponSet"
-          :label="t('layout.weaponSets')"
-          show-label
-          :options="weaponSetOptions()"
-        />
-      </div>
       <div class="trees">
         <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
           <h4 class="panel-title">{{ tree.name }}</h4>
@@ -206,9 +197,9 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   flex-direction: column;
   gap: 12px;
 }
-/* block of the choice of the weapon set and of the trees, as wide as the trees: the choice stays near them. A block
-   whose trees wrap would take the whole width of the tab: its width is limited to the one of the trees that fit on a
-   line (tree of 182 px: grid of 180 and its frame, which two neighbours share) */
+/* block of the trees and of the skills of the items, as wide as the trees. A block whose trees wrap would take the whole
+   width of the tab: its width is limited to the one of the trees that fit on a line (tree of 182 px: grid of 180 and
+   its frame, which two neighbours share) */
 .trees-block {
   display: flex;
   flex-direction: column;
@@ -224,11 +215,6 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   .trees-block {
     max-width: 182px;
   }
-}
-/* choice of the weapon set, as on the doll of the Character tab, aligned on the right above the trees */
-.swap {
-  display: flex;
-  justify-content: flex-end;
 }
 /* three trees of fixed width (the grid of the game), side by side, wrapping when the tab is too narrow */
 .trees {

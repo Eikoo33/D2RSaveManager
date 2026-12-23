@@ -149,6 +149,18 @@ export const ITEMS = [
   full('Jah', 'cube'),
 ]
 
+/** weapon of the second set: with it, the sheet offers the choice of the weapon set */
+export const SECOND_WEAPON = { ...full('Arc', 'equipped'), x: 11, y: 0 } as ItemRecord
+/** choice of the weapon set, in the bar under the tabs */
+export const weaponSetChoice = (w: VueWrapper) => w.find('.sheet-bar .view-selector')
+/** shows a weapon set of the sheet */
+export async function chooseWeaponSet(w: VueWrapper, set: 'I' | 'II') {
+  const button = weaponSetChoice(w)
+    .findAll('button')
+    .find((b) => b.text() === set)!
+  await button.trigger('click')
+}
+
 /** sheet opened then the tab `tab` shown (Items by default, the one of the list) */
 export async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}, tab = 'Items') {
   const w = mount(CharacterDetail, {

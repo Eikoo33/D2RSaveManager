@@ -21,12 +21,13 @@ defineProps<{
   hiddenItems: ItemRecord[]
   stats: CharacterStats | null
   mercenaryStats: MercenaryStats | null
+  /** weapon set shown (0 = I, 1 = II), chosen in the sheet */
+  weaponSet: number
   selectedId?: string
   /** sheet of a backup copy */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{ select: [item: ItemRecord] }>()
-const weaponSet = defineModel<number>('weaponSet', { required: true })
 /** free spots hovered in the free space strip, shown in green in the layout */
 const highlight = defineModel<Spot[]>('highlight', { required: true })
 
@@ -46,7 +47,8 @@ defineExpose({ layout })
       :hidden-items="hiddenItems"
       :has-mercenary="character.hasMercenary"
       :highlight="highlight"
-      v-model:weapon-set="weaponSet"
+      :weapon-set="weaponSet"
+      hide-weapon-sets
       :selected-id="selectedId"
       :unusable="stats?.unusableItems"
       :read-only="readOnly"

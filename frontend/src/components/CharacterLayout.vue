@@ -10,7 +10,7 @@ import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '.
 import type { Spot } from '../freeSpace'
 import { itemFilter } from '../itemMatch'
 import { unservedCells } from '../hiddenItems'
-import { weaponSetOptions } from '../weaponSets'
+import { hasSecondWeaponSet, weaponSetOptions } from '../weaponSets'
 
 /**
  * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
@@ -115,7 +115,7 @@ const merc = computed(() => inLocation('mercenary'))
 const hiddenCellsIn = (loc: string) =>
   unservedCells(props.hidden ?? [], hiddenIn(loc)).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
-const hasSwap = computed(() => worn.value.some((r) => r.x === 11 || r.x === 12))
+const hasSwap = computed(() => hasSecondWeaponSet(worn.value))
 
 const showMerc = computed(() => props.hasMercenary || merc.value.length > 0)
 /** item of the mercenary outside the four usual slots: complete doll */
