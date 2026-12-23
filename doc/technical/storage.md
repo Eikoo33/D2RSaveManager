@@ -109,7 +109,7 @@ Every save counts as `REWRITTEN` (`fullRewrite`, [`RG-LANG-01`](../functional/fu
 
 The ERROR lines keep the typed error. Their text is written when the history is read, in the interface language of that moment.
 
-**Served by the API.** The API serves these histories through `GET /api/scans` and `GET /api/backup/runs` (pages, newest first). A page is read from the history in memory, never from the file. The filter of the unchanged scans works there too. The API serves the last backup in `GET /api/backup` (`lastRun`). It uses the flat shape described in [data-model.md](data-model.md): ISO dates, `details` as text cut at about 3,900 characters.
+**Served by the API.** The API serves these histories through `GET /api/scans` and `GET /api/backup/runs` (pages, newest first). It reads a page from the history in memory, never from the file. It also applies the filter of the unchanged scans in memory. The API serves the last backup in `GET /api/backup` (`lastRun`). It uses the flat shape described in [data-model.md](data-model.md): ISO dates, `details` as text cut at about 3,900 characters.
 
 ## Move buffer
 

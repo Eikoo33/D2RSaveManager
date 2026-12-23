@@ -1809,7 +1809,7 @@ The tab is one page of two windows, in the shared layout [`.settings-page`](#sha
 | `ScanHistory` | the rest of the main window: the title, the box that hides the unchanged scans, the headers, the list of the scans, the pager |
 | `ScanSettings` | the settings window: the scan interval, the live scan, **Save** |
 
-Only the list of the scans scrolls (`.window-body`). The state, the title, the box, the headers and the pager stay visible.
+Only the list of the scans scrolls (`.window-body`). The state, the title, the box, the hint on the counts, the headers and the pager stay visible.
 
 ### Reading of the scans
 
@@ -1872,13 +1872,18 @@ When the scan fails, an error toast replaces steps 3 to 5. The page shown stays 
 
 The box **Hide the unchanged scans** (`.filter`, `scans.hideUnchanged`) stands under the title of the history. Its hint is `scans.hideUnchangedHint`. The box is always shown, even above an empty list.
 
-`setHideUnchanged(hide)` does three things:
+`setHideUnchanged(hide)` turns the filter on or off:
 
-1. it sets `scans.hideUnchanged`;
-2. it writes `true` or `false` in `localStorage`, key `d2r.scanHideUnchanged`;
-3. it reads the first page of the history (`setPage(0)`). A failure shows an error toast.
+1. It sets `scans.hideUnchanged`.
+2. It writes `true` or `false` in `localStorage`, key `d2r.scanHideUnchanged`.
+3. It reads the first page of the history (`setPage(0)`).
 
-- Only the value `true` turns the filter on when the interface loads. Any other value leaves it off.
+When this reading fails, an error toast shows. The box keeps its new state, and the browser remembers it. The list and the pager still show the last page read, until a reading succeeds. The refresh every 5 s tries again.
+
+When the interface loads, only the stored value `true` turns the filter on. Any other value leaves it off.
+
+The server does the filtering:
+
 - `api.scans(page, size, hideUnchanged)` sends `hideUnchanged=true` when the filter is on. It sends nothing when the filter is off.
 - The server filters the scans before it cuts the pages ([api.md](api.md#histories)). So `HistoryPager` counts only the scans shown.
 
