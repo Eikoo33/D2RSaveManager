@@ -302,7 +302,7 @@ The type group of a unique in the collection, for a weapon or armour type:
 | Where | Unknown value | What happens |
 |---|---|---|
 | Contract | a category value outside the `Category` enum of `openapi.yaml` | nothing at run time. `contract_golden.rs` fails if a golden response holds it |
-| Front icon | category without an entry in `CATEGORY_PATHS` | the `misc` scroll pictogram (`CATEGORY_PATHS[category] ?? CATEGORY_PATHS.misc`, [`itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts)). Tested by "prend le parchemin des objets divers pour une catégorie inconnue" in `itemTypeIcons.test.ts` |
+| Front icon | category without an entry in `CATEGORY_PATHS` | the `misc` scroll pictogram (`CATEGORY_PATHS[category] ?? CATEGORY_PATHS.misc`, [`itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts)). Tested by "takes the scroll of the miscellaneous items for an unknown category" in `itemTypeIcons.test.ts` |
 | Front icon | code without image | `itemImage` returns `undefined` ([`itemIcons.ts`](../../frontend/src/itemIcons.ts)), then the code pictogram, then the category pictogram |
 | Front Type facet | new category | a chip with the backend label and count, no sub-type chips (`SUB_TYPE_CATEGORY`) |
 | Favourites | stored `category` of an old snapshot | any string is accepted. The icon falls back to `misc` if unknown. The snapshot is refreshed after the next scan that finds the item |
@@ -473,17 +473,17 @@ Only when a response changes: case C, or a reference item changes category, size
 1. **Pictogram** of a new category (case C), in [`frontend/src/itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts):
    - one entry in `CATEGORY_PATHS`: key = the category code, value = SVG paths in a `0 0 24 24` viewBox, stroke only;
    - the other entries are the model. Write the comments you add in English;
-   - test first in `itemTypeIcons.test.ts`: extend "dessine le pictogramme de la catégorie d'un objet sans image" with the new category. It expects `kind: 'svg'` and the new paths, not those of `misc`.
+   - test first in `itemTypeIcons.test.ts`: extend "draws the pictogram of the category of an item without an image" with the new category. It expects `kind: 'svg'` and the new paths, not those of `misc`.
 2. **Per-code pictogram** (optional, e.g. sizes of a family, like the charms): `CODE_PATHS`.
 3. **Real image** of a new base:
    - a PNG in `frontend/src/assets/bases/` and its line in `assets/bases/index.json` (`"<code>": "<file name without .png>"`);
    - source and rules in `assets/bases/README.md`;
    - a material image goes to `assets/items/<code>.png`;
-   - test: `itemIcons.test.ts` / `itemTypeIcons.test.ts` ("prend l'image réelle quand le projet en a une").
+   - test: `itemIcons.test.ts` / `itemTypeIcons.test.ts` ("takes the real image when the project has one").
 4. **Image variants**, when `VarInvGfx` > 0 in `itemtypes.txt` (the save then carries a `graphic` number):
    - add the code to `VARIANTS` of [`itemIcons.ts`](../../frontend/src/itemIcons.ts), with its images in the order of the game (checked on game screenshots);
    - files in `assets/charms/` or `assets/jewelry/`: the glob only reads these two folders;
-   - test: "tient compte de la variante et de l'unique de l'objet".
+   - test: "takes the variant and the unique of the item into account".
 
 ### 8. Front end: filters and badges
 

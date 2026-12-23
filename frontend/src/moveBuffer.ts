@@ -3,27 +3,29 @@ import { api, type BufferedItem, type BufferReference, type BufferView, type Ite
 import { t } from './i18n'
 import { store, toast } from './store'
 
-/** pictogramme du tampon (un bac où entre une flèche), pour son bouton et sa marque : chemins d'un viewBox 24 × 24 */
+/** pictogram of the buffer (a tray that an arrow enters), for its button and its mark: paths of a 24 × 24 viewBox */
 export const BUFFER_ICON = ['M4 13v6h16v-6', 'M4 13h4.5l1.5 2.5h4l1.5-2.5H20', 'M12 3v9', 'M8.5 8.5 12 12l3.5-3.5']
 
-/** message du panneau du tampon, gardé jusqu'à ce que l'utilisateur le ferme */
+/** message of the panel of the buffer, kept until the user closes it */
 export interface BufferNotice {
-  /** clé anti-doublon : `removed|<nom>|<raison>` ou `unverified|<référence>` */
+  /** key against duplicates: `removed|<name>|<reason>` or `unverified|<reference>` */
   key: string
   kind: 'removed' | 'unverified'
   name: string
-  /** objet retiré : la raison donnée par le backend */
+  /** removed item: the reason given by the backend */
   message?: string
-  /** référence non vérifiée : le fichier illisible, et la référence que le message permet de retirer du tampon */
+  /**
+   * unverified reference: the unreadable file, and the reference that the message lets the user remove from the buffer
+   */
   file?: string
   reference?: BufferReference
 }
 
 /**
- * Tampon de déplacement, partagé par le panneau de l'onglet Transfert, les tuiles des objets et les lignes des fiches
- * et de l'onglet Objets (bouton et marque du tampon). Le tampon est indépendant de la sélection de « Déplacer vers… ».
- * Chaque route du tampon renvoie la vue entière relue par le backend : elle remplace les objets et les références non
- * vérifiées, et ajoute ses messages à ceux encore ouverts, sans doublon. Les messages restent jusqu'à leur fermeture.
+ * Move buffer, shared by the panel of the Transfer tab, the tiles of the items and the rows of the sheets and of the
+ * Items tab (button and mark of the buffer). The buffer is independent of the selection of "Move to…". Each route of
+ * the buffer returns the whole view read again by the backend: it replaces the items and the unverified references, and
+ * adds its messages to the ones still open, without duplicates. The messages stay until they are closed.
  */
 export const moveBuffer = reactive({
   entries: [] as BufferedItem[],
@@ -33,8 +35,8 @@ export const moveBuffer = reactive({
 })
 
 /**
- * applique une vue du backend (routes du tampon, ou liste de favoris mise dans le tampon) ; un message encore ouvert
- * (même clé) n'est pas répété
+ * applies a view of the backend (routes of the buffer, or favourite list put in the buffer); a message still open (same
+ * key) is not repeated
  */
 export function showBuffer(view: BufferView): void {
   moveBuffer.entries = view.entries
@@ -57,7 +59,7 @@ export function showBuffer(view: BufferView): void {
   for (const n of notices) if (!moveBuffer.notices.some((o) => o.key === n.key)) moveBuffer.notices.push(n)
 }
 
-/** lit le tampon ; un échec est gardé jusqu'à la lecture suivante réussie */
+/** reads the buffer; a failure is kept until the next successful reading */
 export async function readBuffer(): Promise<void> {
   try {
     showBuffer(await api.buffer())
@@ -67,7 +69,7 @@ export async function readBuffer(): Promise<void> {
   }
 }
 
-/** met l'objet dans le tampon (dépôt sur le panneau du tampon) ; renvoie le refus, qui nomme l'objet, ou null */
+/** puts the item in the buffer (drop on the panel of the buffer); returns the refusal, which names the item, or null */
 export async function putInBuffer(item: { id: string; name: string }): Promise<string | null> {
   try {
     showBuffer(await api.addToBuffer(item.id))
@@ -77,31 +79,35 @@ export async function putInBuffer(item: { id: string; name: string }): Promise<s
   }
 }
 
-/** ferme un message */
+/** closes a message */
 export function closeNotice(key: string): void {
   moveBuffer.notices = moveBuffer.notices.filter((n) => n.key !== key)
 }
 
-/** retire une référence du tampon (l'objet reste dans sa sauvegarde) et ferme son message s'il en a un */
+/** removes a reference from the buffer (the item stays in its save) and closes its message if it has one */
 export async function takeOutOfBuffer(reference: BufferReference): Promise<void> {
   showBuffer(await api.removeFromBuffer(reference))
   closeNotice(`unverified|${reference}`)
 }
 
-/** vide le tampon ; les messages des références non vérifiées n'ont plus d'objet, ceux des objets retirés restent */
+/**
+ * empties the buffer; the messages of the unverified references no longer have a purpose, the ones of the removed items
+ * stay
+ */
 export async function emptyBuffer(): Promise<void> {
   showBuffer(await api.clearBuffer())
   moveBuffer.notices = moveBuffer.notices.filter((n) => n.kind !== 'unverified')
 }
 
-/** objet du tampon qui a cet id (l'id de l'objet là où il est maintenant) */
+/** item of the buffer that has this id (the id of the item where it is now) */
 export function bufferEntryOf(itemId: string): BufferedItem | undefined {
   return moveBuffer.entries.find((e) => e.itemId === itemId)
 }
 
 /**
- * Bouton du tampon d'une ligne : met l'objet dans le tampon (un toast le confirme), ou l'en retire s'il y est (sans
- * toast : sa marque disparaît). Un refus est un toast d'erreur qui nomme l'objet. La sélection n'est pas touchée.
+ * Button of the buffer on a row: puts the item in the buffer (a toast confirms it), or removes it if it is there
+ * (without a toast: its mark disappears). A refusal is an error toast that names the item. The selection is not
+ * touched.
  */
 export async function toggleBuffer(item: ItemRecord): Promise<void> {
   const name = item.item.name
@@ -117,9 +123,9 @@ export async function toggleBuffer(item: ItemRecord): Promise<void> {
   }
 }
 
-/** nombre de vues ouvertes qui montrent le tampon */
+/** number of open views that show the buffer */
 let followers = 0
-// une seule relecture par changement des sauvegardes, quel que soit le nombre de vues ouvertes
+// a single reading per change of the saves, however many views are open
 watch(
   () => store.revision,
   () => {
@@ -127,7 +133,7 @@ watch(
   },
 )
 
-/** vue qui montre le tampon (panneau, bouton, marques) : elle le lit à son ouverture et le suit ensuite */
+/** view that shows the buffer (panel, button, marks): it reads the buffer when it opens, then follows it */
 export function followBuffer(): void {
   onMounted(() => {
     followers++

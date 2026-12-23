@@ -1,11 +1,11 @@
 import type { DollSlot } from './components/EquipmentDoll.vue'
 
 /**
- * Poupées d'équipement, partagées par la disposition d'un personnage (CharacterLayout) et l'aperçu de « Déplacer
- * vers… » (ItemMoveDialog).
+ * Equipment dolls, shared by the layout of a character (CharacterLayout) and the preview of "Move to…"
+ * (ItemMoveDialog).
  */
 
-// poupée du personnage sur une grille de 8 × 7 cases (la main droite est à gauche de l'écran, comme dans le jeu)
+// doll of the character on a grid of 8 × 7 cells (the right hand is on the left of the screen, as in the game)
 export const DOLL_COLS = 8
 export const DOLL_ROWS = 7
 export const SLOTS: DollSlot[] = [
@@ -21,7 +21,7 @@ export const SLOTS: DollSlot[] = [
   { key: 'boots', locations: [9], x: 6, y: 5, w: 2, h: 2 },
 ]
 
-// mercenaire : arme, tête, torse et main gauche (bouclier), sur une grille de 6 × 5 cases
+// mercenary: weapon, head, torso and left hand (shield), on a grid of 6 × 5 cells
 export const MERC_COLS = 6
 export const MERC_ROWS = 5
 export const MERC_SLOTS: DollSlot[] = [

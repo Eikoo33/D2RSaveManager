@@ -12,8 +12,8 @@ beforeEach(() => {
   config.version = undefined
 })
 
-describe('chargement de la configuration', () => {
-  it('lit les réglages et ceux des sauvegardes une seule fois', async () => {
+describe('loading of the configuration', () => {
+  it('reads the settings and the ones of the backups only once', async () => {
     const settings = vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
     const backup = vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
     await ensureConfig(3)
@@ -24,8 +24,8 @@ describe('chargement de la configuration', () => {
     expect(backup).toHaveBeenCalledTimes(1)
   })
 
-  // statut pas encore lu : version inconnue
-  it('backend injoignable : rien n’est gardé, le prochain appel réessaie', async () => {
+  // status not read yet: unknown version
+  it('backend unreachable: nothing is kept, the next call tries again', async () => {
     const settings = vi.spyOn(api, 'settings').mockRejectedValue(new Error('Backend injoignable'))
     vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
     await ensureConfig(undefined)
@@ -39,8 +39,8 @@ describe('chargement de la configuration', () => {
   })
 })
 
-describe('relecture forcée', () => {
-  it('relit réglages et sauvegardes même à la version gardée (fichiers remplacés par un import)', async () => {
+describe('forced reading', () => {
+  it('reads the settings and the backups again even at the kept version (files replaced by an import)', async () => {
     const settings = vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
     const backup = vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
     await ensureConfig(3)
@@ -53,14 +53,14 @@ describe('relecture forcée', () => {
   })
 })
 
-describe('version des réglages du statut', () => {
-  it('relit la configuration quand la version diffère de celle gardée, plus quand elle est la même', async () => {
+describe('version of the settings in the status', () => {
+  it('reads the configuration again when the version differs from the one kept, not when it is the same', async () => {
     const settings = vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
     const backup = vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
     await ensureConfig(3)
     await ensureConfig(3)
     expect(settings).toHaveBeenCalledTimes(1)
-    // compteur reparti de 1 (backend redémarré) : une version plus petite est aussi un changement
+    // counter started again from 1 (backend restarted): a smaller version is a change too
     const newer = { ...SETTINGS, logLevel: 'debug', settingsVersion: 1 } as Settings
     settings.mockResolvedValue(newer)
     backup.mockResolvedValue({ ...BACKUP, settingsVersion: 1 })
@@ -72,7 +72,7 @@ describe('version des réglages du statut', () => {
     expect(backup).toHaveBeenCalledTimes(2)
   })
 
-  it('relecture en échec : la configuration gardée reste, relue au statut suivant', async () => {
+  it('failed reading: the kept configuration stays and is read again at the next status', async () => {
     const settings = vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
     vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
     await ensureConfig(3)
@@ -84,7 +84,7 @@ describe('version des réglages du statut', () => {
     expect(settings).toHaveBeenCalledTimes(3)
   })
 
-  it('réglages et sauvegardes lus de part et d’autre d’une modification : rien n’est gardé', async () => {
+  it('settings and backups read on either side of a change: nothing is kept', async () => {
     vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
     const backup = vi.spyOn(api, 'backup').mockResolvedValue({ ...BACKUP, settingsVersion: 4 })
     await ensureConfig(4)
@@ -97,8 +97,8 @@ describe('version des réglages du statut', () => {
   })
 })
 
-describe('enregistrement des réglages', () => {
-  it('envoie la version des réglages lus, puis garde celle de la réponse', async () => {
+describe('saving the settings', () => {
+  it('sends the version of the settings read, then keeps the one of the answer', async () => {
     vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
     vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
     await ensureConfig(3)
@@ -109,7 +109,7 @@ describe('enregistrement des réglages', () => {
     expect(save).toHaveBeenLastCalledWith({ logLevel: 'info', settingsVersion: 4 })
   })
 
-  it('garde la réponse, sans relire les sauvegardes si la langue ne change pas', async () => {
+  it('keeps the answer, without reading the backups again if the language does not change', async () => {
     config.settings = SETTINGS
     config.backup = BACKUP
     const saved = { ...SETTINGS, logLevel: 'debug' } as Settings
@@ -122,7 +122,7 @@ describe('enregistrement des réglages', () => {
     expect(backup).not.toHaveBeenCalled()
   })
 
-  it('relit les réglages des sauvegardes quand la langue change (message de commit par défaut)', async () => {
+  it('reads the settings of the backups again when the language changes (default commit message)', async () => {
     config.settings = SETTINGS
     config.backup = BACKUP
     const saved = { ...SETTINGS, language: 'fr' } as Settings
@@ -135,8 +135,8 @@ describe('enregistrement des réglages', () => {
   })
 })
 
-describe('enregistrement des réglages des sauvegardes', () => {
-  it('envoie la version gardée, garde la réponse et sa version', async () => {
+describe('saving the settings of the backups', () => {
+  it('sends the kept version, keeps the answer and its version', async () => {
     config.settings = SETTINGS
     config.backup = BACKUP
     config.version = 3
@@ -150,7 +150,7 @@ describe('enregistrement des réglages des sauvegardes', () => {
   })
 })
 
-describe('réglages modifiés ailleurs (SETTINGS_CHANGED)', () => {
+describe('settings changed elsewhere (SETTINGS_CHANGED)', () => {
   const REFUSED = new ApiError(409, 'SETTINGS_CHANGED', 'Les réglages ont été modifiés ailleurs')
   const NEWER = { ...SETTINGS, logLevel: 'warn', settingsVersion: 5 } as Settings
   const NEWER_BACKUP = { ...BACKUP, dir: 'F:/copies', settingsVersion: 5 }
@@ -163,7 +163,7 @@ describe('réglages modifiés ailleurs (SETTINGS_CHANGED)', () => {
     vi.mocked(api.backup).mockResolvedValue(NEWER_BACKUP)
   })
 
-  it('réglages refusés : la configuration est relue, le refus transmis', async () => {
+  it('settings refused: the configuration is read again, the refusal passed on', async () => {
     vi.spyOn(api, 'saveSettings').mockRejectedValue(REFUSED)
     await expect(saveSettings({ logLevel: 'debug' })).rejects.toBe(REFUSED)
     expect(config.settings).toEqual(NEWER)
@@ -171,14 +171,14 @@ describe('réglages modifiés ailleurs (SETTINGS_CHANGED)', () => {
     expect(config.version).toBe(5)
   })
 
-  it('réglages des sauvegardes refusés : la configuration est relue, le refus transmis', async () => {
+  it('settings of the backups refused: the configuration is read again, the refusal passed on', async () => {
     vi.spyOn(api, 'saveBackup').mockRejectedValue(REFUSED)
     await expect(saveBackup({ dir: 'E:/copies' })).rejects.toBe(REFUSED)
     expect(config.settings).toEqual(NEWER)
     expect(config.backup).toEqual(NEWER_BACKUP)
   })
 
-  it('autre erreur : rien n’est relu', async () => {
+  it('other error: nothing is read again', async () => {
     const other = new ApiError(400, 'BAD', 'Dossier introuvable')
     vi.spyOn(api, 'saveSettings').mockRejectedValue(other)
     await expect(saveSettings({ savesDir: 'X:' })).rejects.toBe(other)
@@ -186,7 +186,7 @@ describe('réglages modifiés ailleurs (SETTINGS_CHANGED)', () => {
     expect(api.settings).toHaveBeenCalledTimes(1)
   })
 
-  it('reconnaît le refus, et seulement lui', () => {
+  it('recognises the refusal, and only it', () => {
     expect(settingsChanged(REFUSED)).toBe(true)
     expect(settingsChanged(new ApiError(400, 'BAD', 'x'))).toBe(false)
     expect(settingsChanged(new Error('x'))).toBe(false)

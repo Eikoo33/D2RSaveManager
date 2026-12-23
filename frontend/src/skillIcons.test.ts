@@ -7,7 +7,7 @@ import tornado from './assets/skills/tornado.png'
 import venom from './assets/skills/venom.png'
 import hexBane from './assets/skills/hexbane.png'
 
-/** compétences de variante des mercenaires (colonne `skill` de skills.txt) */
+/** variant skills of the mercenaries (`skill` column of skills.txt) */
 const VARIANT_SKILLS = [
   'Cold Arrow',
   'Fire Arrow',
@@ -24,21 +24,21 @@ const VARIANT_SKILLS = [
   'Stun',
 ]
 
-describe('icônes des compétences', () => {
-  it('trouve chaque compétence de variante par son identifiant, en minuscules et sans espaces', () => {
+describe('icons of the skills', () => {
+  it('finds each variant skill by its identifier, in lower case and without spaces', () => {
     expect(skillIcon('Holy Freeze')).toBe(holyFreeze)
     expect(skillIcon('Chilling Armor')).toBe(chillingArmor)
     expect(VARIANT_SKILLS.filter((skill) => !skillIcon(skill))).toEqual([])
   })
 
-  it('trouve les compétences des classes : Barbare, Druide, Assassin, Warlock', () => {
+  it('finds the skills of the classes: Barbarian, Druid, Assassin, Warlock', () => {
     expect(skillIcon('Whirlwind')).toBe(whirlwind)
     expect(skillIcon('Tornado')).toBe(tornado)
     expect(skillIcon('Venom')).toBe(venom)
     expect(skillIcon('Hex Bane')).toBe(hexBane)
   })
 
-  it('ne trouve rien pour une compétence sans image ou un identifiant vide', () => {
+  it('finds nothing for a skill without an image or an empty identifier', () => {
     expect(skillIcon('Not A Skill')).toBeUndefined()
     expect(skillIcon('')).toBeUndefined()
   })
