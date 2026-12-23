@@ -2,8 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { instantMs } from '../api'
 import HistoryPager from './HistoryPager.vue'
+import ScanState from './ScanState.vue'
 import { usePolling } from '../polling'
-import { refreshStatus, store, toast, toastError } from '../store'
+import { refreshStatus, toast, toastError } from '../store'
 import { config, saveSettings, settingsChanged } from '../config'
 import { refreshScans, scanNow as scanSaves, scans as state } from '../scans'
 import { formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
@@ -14,15 +15,6 @@ const scanInterval = ref(10)
 const liveSeconds = ref(2)
 const savingScans = ref(false)
 const scanning = ref(false)
-
-const scanStatus = computed(() => {
-  const s = store.status
-  if (!s) return []
-  return [
-    t('scan.last', { date: formatDate(s.scannedAt) }),
-    s.liveScan ? t('scan.live') : s.nextScanAt ? t('scan.next', { date: formatDate(s.nextScanAt) }) : t('scan.off'),
-  ]
-})
 
 /** form filled from the kept configuration, if there is one */
 function fill() {
@@ -110,12 +102,7 @@ function triggerLabel(trigger: string): string {
       <section class="card window">
         <h2 class="window-title">{{ t('scans.title') }}</h2>
         <div class="window-body">
-          <header class="card-head">
-            <p class="intro muted">{{ t('scans.intro') }}</p>
-            <div class="state">
-              <span v-for="line in scanStatus" :key="line" class="state-line">{{ line }}</span>
-            </div>
-          </header>
+          <ScanState />
 
           <form class="form" @submit.prevent="saveScans">
             <div class="line">
@@ -206,30 +193,6 @@ function triggerLabel(trigger: string): string {
 }
 .window-body {
   padding: 14px 16px 18px;
-}
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-}
-.intro {
-  margin: 0;
-  max-width: 720px;
-  font-size: 13px;
-}
-.state {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  font-size: 12.5px;
-  color: var(--muted);
-  text-align: right;
-  flex-shrink: 0;
-  max-width: 380px;
 }
 .form {
   display: flex;
