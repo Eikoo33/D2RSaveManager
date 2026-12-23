@@ -418,16 +418,17 @@ The functions below are the `descfunc` values of `itemstatcost.txt` (see [Codes 
   - `required_class_id("<type>")` gives the new id.
 - The description gets `requiredClass` automatically (`describe/described_item.rs`, `describe_item`).
 
-**Hand rules.** `check_hands`, `in_both_hands` and `held_with_a_grimoire` (`equipment.rs`) name three classes:
+**Hand rules.** `check_hands`, `in_both_hands` and `takes_a_grimoire` (`equipment.rs`) name three classes:
 
 - the barbarian: two weapons, `1or2handed` swords in one hand;
 - the assassin: two claws;
-- the Warlock: a two-handed weapon with a grimoire.
+- the Warlock: a two-handed weapon with a grimoire, and its own refusal (`EquipRefusal::OnlyAGrimoire`).
 
 Try the new class in the game. If it has such a rule, add:
 
 - a constant next to `BARBARIAN` / `ASSASSIN` / `WARLOCK`;
 - a case in `check_hands`, with its test;
+- a variant of `EquipRefusal` if the refusal needs its own text, with its key in `equip_message` (`d2r-app/src/item_move/move_error_reports.rs`) and in the two translation files of `d2r-core/translations/`;
 - a line in `business-rules.md`.
 
 **Magic class items** roll their skills as ordinary stats (`StaffMods` of `itemtypes.txt`): nothing to do.
