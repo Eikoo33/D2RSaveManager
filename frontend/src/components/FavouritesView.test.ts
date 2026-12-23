@@ -296,30 +296,6 @@ describe('FavouritesView, adding from the search', () => {
     expect(empty.find('.add-items').exists()).toBe(false)
   })
 
-  it('refuses only a compact item; an item already in the list shown is marked ✓, without being greyed', async () => {
-    const w = await view()
-    await searched(w, 'x')
-    expect(results(w).map((r) => [r.get('.item-name').text(), r.get('button.pick').attributes('title')])).toEqual([
-      ['Arachnid Mesh', 'Add to a favourite list'],
-      ['Ber Rune', 'Cannot be a favourite'],
-      ['Harlequin Crest', 'Already in the list'],
-    ])
-    const disabled = results(w).map((r) => r.get('button.pick').attributes('disabled') !== undefined)
-    expect(disabled).toEqual([false, true, false])
-    expect(results(w).map((r) => r.find('.mark').exists())).toEqual([false, false, true])
-    expect(results(w)[2].get('.mark').text()).toBe('✓ Already in the list')
-  })
-
-  it('adds a result to the list shown directly on a click, without a menu', async () => {
-    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
-    const w = await view()
-    await searched(w, 'mesh')
-    await results(w)[0].get('button.pick').trigger('click')
-    await flushPromises()
-    expect(add).toHaveBeenCalledWith('Build', OTHER.id)
-    expect(w.find('[role="menu"]').exists()).toBe(false)
-  })
-
   it('does not add an item already in the list shown; one of another list is added to it', async () => {
     const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
     const w = await view()
@@ -332,13 +308,6 @@ describe('FavouritesView, adding from the search', () => {
     await results(w)[2].get('button.pick').trigger('click')
     await flushPromises()
     expect(add).toHaveBeenCalledWith('runes', HELD.id)
-  })
-
-  it('says "Déjà dans la liste" in the mark, in French', async () => {
-    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
-    const w = await view()
-    await searched(w, 'x')
-    expect(results(w)[2].get('.mark').text()).toBe('✓ Déjà dans la liste')
   })
 
   it('shows the refusal of the adding in an error toast, like the + of the rows', async () => {

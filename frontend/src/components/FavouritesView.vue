@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { FavouriteItem, FavouriteList, ItemRecord } from '../api'
-import { favourites, followFavourites, toggleFavourite } from '../favourites'
+import type { FavouriteItem, ItemRecord } from '../api'
+import { favourites, followFavourites } from '../favourites'
 import { t } from '../i18n'
 import { store } from '../store'
+import FavouriteAddItems from './FavouriteAddItems.vue'
 import FavouriteEntries from './FavouriteEntries.vue'
 import FavouriteLists from './FavouriteLists.vue'
-import ItemSearchPicker from './ItemSearchPicker.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
 
 /**
- * Favourites sub-tab of the Transfer tab, in three columns: the lists (in the order of the API, with their number of
- * items), the items of the chosen list (image and name of their snapshot, copies found at the last scan, "not found"
- * greyed, with the last place where it was seen), and the card of the first copy of the hovered item.
- * Under the items, the search "Add items": a click on a result adds it to the list shown (a refusal is a toast), a
- * result already in this list is marked ✓ and its click does nothing; the hovered result shows its card in the right
- * column.
+ * Favourites sub-tab of the Transfer tab, in three columns: the lists (`FavouriteLists`), the items of the chosen list
+ * (`FavouriteEntries`) with the search "Add items" under them (`FavouriteAddItems`), and the card of the first copy of
+ * the hovered item, or of the hovered result. Each window runs its own actions; this view keeps what they share: the
+ * chosen list, the filter on an item, what is hovered.
  * The chosen list is kept as long as the tab stays mounted. The lists are those of the `favourites` module, read again
  * at each change of the saves (a failure to read them is only the toast of the module); a refusal of another action is
  * shown in the column of the action (the lists, or the items), until the next action.
@@ -45,19 +43,8 @@ function choose(name: string) {
   entryRefusal.value = null
 }
 
-/** refusal of the last action on the items of the chosen list */
+/** refusal of the last action on the items of the chosen list, cleared by a click on a list */
 const entryRefusal = ref<string | null>(null)
-
-/**
- * mark of a search result already in the list shown (one of its items has a copy with this id): its click does nothing.
- * An item can be in any number of lists: an item of another list is not marked.
- */
-const alreadyIn = (l: FavouriteList, r: ItemRecord) =>
-  l.entries.some((e) => e.copies.some((c) => c.id === r.id)) ? t('favourites.alreadyInList') : null
-/** adds the clicked result to the list shown; a refusal is an error toast of the module, like the + of the rows */
-function addResult(l: FavouriteList, r: ItemRecord) {
-  void toggleFavourite(l.name, r, true)
-}
 
 /** game identifier of the hovered item, whose card (first copy) is shown */
 const hoveredId = ref<string | null>(null)
@@ -85,14 +72,7 @@ const hovered = computed(
       :asked-id="itemFilter"
       @hover="(e) => (hoveredId = e.id)"
     >
-      <div class="add-items">
-        <h4>{{ t('favourites.addItems') }}</h4>
-        <ItemSearchPicker
-          :marked="(r) => alreadyIn(current!, r)"
-          @pick="(r) => addResult(current!, r)"
-          @hover="(r) => (hoveredResult = r)"
-        />
-      </div>
+      <FavouriteAddItems :list="current" @hover="(r) => (hoveredResult = r)" />
     </FavouriteEntries>
     <aside class="item-card">
       <ItemCardColumn
@@ -120,16 +100,6 @@ const hovered = computed(
   grid-template-columns: 240px minmax(0, 1fr) calc(360px + var(--panel-frame));
   gap: 16px;
   align-items: start;
-}
-h4 {
-  margin: 0;
-}
-/* search of items to add, under the items of the chosen list */
-.add-items {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
 }
 p {
   margin: 0;
