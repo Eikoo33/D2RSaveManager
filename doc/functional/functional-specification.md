@@ -189,14 +189,18 @@ The interface is a web application, served on the user's machine by the backend,
     | Case when the user presses Escape | Result |
     |---|---|
     | a window is open and has the focus | the window closes. The sheet stays |
-    | a window is open and has lost the focus | nothing closes: the window and all that is under it stay |
+    | a window is open and has lost the focus | nothing closes, neither the window nor what is under it |
     | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
     | the pinned detail of a value has the focus | the detail closes. The sheet stays |
     | a floating card is shown ([`EF-PERS-12`](#ef-pers-12)) | the card closes. The sheet stays |
     | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
     | any other case | the sheet closes |
 
-    When several cases apply, the first one of the table counts. A message of the last action does not change this order, even when one of its buttons has the focus. The next Escape closes the next thing. When nothing else is left to close, it closes the sheet. The docked card of the Items tab does not keep the sheet open. It goes away with the sheet. Escape does not close the sheet of a shared stash ([`EF-COF-01`](#ef-cof-01)).
+    - When several cases apply, the first one of the table counts. There is one exception. A window can hold the pinned detail of a value, as the sheet of a backup does ([EF-RST-02](#ef-rst-02)). When this detail has the focus, it closes first. The window stays open.
+    - A message of the last action does not change this order, even when one of its buttons has the focus.
+    - The next Escape closes the next thing. When nothing else is left to close, it closes the sheet.
+    - The docked card of the Items tab does not keep the sheet open. It goes away with the sheet.
+    - Escape does not close the sheet of a shared stash ([`EF-COF-01`](#ef-cof-01)).
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
@@ -714,7 +718,7 @@ The interface is a web application, served on the user's machine by the backend,
   - A game mode has one shared stash. The sheet shows the one of the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). It is a `.d2i` file of the saves folder.
   - The sheet takes the whole width beside the menu.
   - It has no ✕. Another entry of the menu leaves it.
-  - Escape does not leave it. Escape still closes what is open over the sheet: a window, a menu or a floating card.
+  - Escape does not close the sheet. It still closes what is open over it: a window, a menu or a floating card.
   - Without a shared stash, the view says so.
 
 - <a id="ef-cof-02"></a>**EF-COF-02** Sheet of a shared stash. It has a header, then tabs, like the character sheet ([EF-PERS-05](#ef-pers-05)).

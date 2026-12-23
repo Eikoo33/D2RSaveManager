@@ -100,14 +100,16 @@ The code that uses the key can mark the event in two ways:
 | the list of the item sizes that has the focus | `SizeSelect` | prevents the default action |
 | the list of the item sizes that does not have the focus | `useDropdown` | stops the event |
 
-`escape.ts` holds the two rules that `CharactersView`, `useDropdown` and `useFloatingCards` share:
+`escape.ts` holds two functions about Escape. Several parts of the code share them:
 
 | Function | What it gives | Used by |
 |---|---|---|
-| `openWindows()` | the windows open in the page (`[aria-modal]`), with or without the focus. Nothing under them closes | all three |
-| `floatingAround(target)` | the window or the floating element (`.floats`) that holds the target of the key. A toast has the class `.floats` too, but it does not count: it has no use for Escape | `useDropdown`, `useFloatingCards` |
+| `openWindows()` | the windows open in the page (`[aria-modal]`), with or without the focus | `CharactersView`, `useDropdown`, `useFloatingCards` |
+| `floatingAround(target)` | the window or the floating element (`.floats`) that holds the target of the key | `useDropdown`, `useFloatingCards` |
 
-- `onEscape` does nothing on the sheet of the shared stash. `StashDetail` depends on `folder`, not on `opened`. The code that closes a card, a menu or a window works there too.
+Nothing under an open window closes. `floatingAround` ignores a toast. A toast has the class `.floats` too, but it has no use for Escape.
+
+- `onEscape` does nothing on the sheet of the shared stash. `StashDetail` depends on `folder`, not on `opened`. On this sheet too, Escape closes a card, a menu or a window.
 - A new component that closes something with Escape in this tab must stop the event or prevent its default action.
 - `useFloatingCards` stops the event and does not prevent its default action. So the browser can still empty a search field.
 - The tab is kept alive behind the others (`KeepAlive`). It listens to the key only while it is shown.
@@ -266,7 +268,6 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 
 - A window that holds the list is not above it. Escape closes the list first.
 - A toast does not listen to Escape. With the focus in a toast, Escape closes the list.
-
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
@@ -3311,7 +3312,9 @@ A card keeps its place in two cases:
   | `useHoverCards` | at the hover of a source without an item: an entry not found of `FavouritesView` |
 
 - Escape closes no card while the page has a window (`[aria-modal]`), wherever the focus is. So Escape closes the window that holds the sheet of a backup, not a card. When this window has lost the focus, nothing closes.
-- Escape closes no card either when its target is in a window or in a menu (`floatingAround` of `escape.ts`). These close first. A toast has the class `.floats` too, but it is not a menu. So Escape pressed in a toast closes the front card. The code looks for the window among the parents of the target too. The key may have just closed this window. The window is then gone from the page, but it is still a parent of the target.
+- Escape closes no card either when its target is in a window or in a menu (`floatingAround` of `escape.ts`). These close first.
+- The key may have just closed a window. This window is then gone from the page, but it is still a parent of the target. So the code looks for a window among the parents of the target too.
+- A toast has the class `.floats` too, but it is not a menu. So Escape pressed in a toast closes the front card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
 - When Escape closes a card, the event stops at the document. So the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).

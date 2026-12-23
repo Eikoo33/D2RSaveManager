@@ -3408,10 +3408,11 @@ A toast is the message of the last action.
      - the open menu or list, with or without the focus;
   2. on the sheet of a character or of the shared stash, the floating card focused last;
   3. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
+- A window can hold the pinned detail of a value, as the sheet of a backup character does. The detail then closes first, and the window stays open.
 - A window that has lost the focus does not close with Escape. While it is open, all that is under it stays open too: menus, lists, floating cards and the sheet.
 - A toast does not listen to Escape. With the focus on a button of a toast, the order stays the same.
 - The mouse alone can open the detail of a value. Escape does not close this detail. The key goes to the next thing to close.
-- Escape never closes the sheet of the shared stash. This sheet has no ✕. Another location of the left column leaves it.
+- Escape never closes the sheet of the shared stash. This sheet has no ✕. The user leaves it by another location of the left column.
 - Escape pressed in a search field that holds a text leaves the sheet open.
 
 ### Multiple selection of characters
