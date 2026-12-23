@@ -4,7 +4,7 @@ title: 'Settings window: say when the saves folder is imposed at start-up'
 status: Done
 assignee: []
 created_date: '2026-12-23T15:58:23Z'
-updated_date: '2026-12-23T16:52:41Z'
+updated_date: '2026-12-23T17:09:18Z'
 labels:
   - backend
   - frontend
@@ -83,6 +83,8 @@ Decisions and checks at the end of the task (2026-12-23):
 Not proved: no check on screen nor with a real server started with the folder given. A page left open during a restart of the backend keeps its state until the settings version differs. A path longer than the field is probably cut. When the given folder is not found, the Change button of the banner leads to the greyed field and its hint. The user guide does not describe the greyed field yet (TASK-147).
 
 Documents modified: configuration.md, api.md, data-model.md, openapi.yaml (two copies), business-rules.md, rules-implementation.md, architecture.md, functional-specification.md (EF-REG-05, RG-REG-01), frontend.md (diagram), ui-design.md, testing.md, settings-window-mockup/README.md. Definition of Done item 3: the user guide is updated by TASK-147.
+
+Follow-up after the merge (2026-12-23): groma lint reported one new finding, `non_blank` of settings.rs beside `not_blank` and `named`. Decision of the user (dialog): one single function. Done by `not_blank` of `d2r_core::text`, commit 8d472816, merged in main; Rust runner PASS (`GATES OK`, 3387 passed, 2 ignored); groma lint 27 findings, 27 accepted, 0 new, 0 stale.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
