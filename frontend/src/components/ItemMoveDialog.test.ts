@@ -14,6 +14,7 @@ import {
   type StashInfo,
 } from '../api'
 import { dialog } from '../dialogs'
+import { offerUndo } from '../moveUndo'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
 import ItemMoveDialog from './ItemMoveDialog.vue'
@@ -747,6 +748,23 @@ describe('move window: move', () => {
     await flushPromises()
 
     expect(move).toHaveBeenCalledWith('/Azula#1', 'hash-/Azula#1', { owner: '/Azula', place: 'equipped', slot: 1 })
+  })
+
+  it('offers no undo, and takes the offer of a former drop away as soon as it starts', async () => {
+    const undo = vi.fn()
+    const w = await open()
+    await choose(w, '/Azula', 'stash')
+    offerUndo('Ring moved', undo)
+    const former = store.toasts[0].action!
+    let answer = (_: MovePreview) => {}
+    vi.spyOn(api, 'moveItem').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    await moveButton(w).trigger('click')
+    expect(store.toasts).toEqual([])
+    former.run()
+    expect(undo).not.toHaveBeenCalled()
+    answer(preview())
+    await flushPromises()
+    expect(store.toasts).toMatchObject([{ text: 'Shako moved to Azula', action: undefined }])
   })
 
   it('moves several items one by one, in order, and announces it', async () => {

@@ -1596,7 +1596,7 @@ Moving items between saves, and inside one save.
 
     | Answer of the server | Result |
     |---|---|
-    | accepted without warning | the item moves ("{name} moved to {owner}") |
+    | accepted without warning | the item moves ("{name} moved to {owner}"). The message offers to undo the move ([EF-DEP-07](#ef-dep-07)) |
     | with warnings | the item does not move. "{name} not moved:" / "Objet non déplacé : {name}" lists the warnings |
     | refusal | the item does not move. The server message names it |
     | refusal because the game is running | the item does not move. An alert opens, without a message in the windows ([RG-DEP-10](#rg-dep-10)) |
@@ -1634,6 +1634,7 @@ Moving items between saves, and inside one save.
 
     - a drop on a grid or on a doll, from one side to the other or inside one side;
     - a drop into the buffer or out of it;
+    - the undo of a drop ([EF-DEP-07](#ef-dep-07));
     - "Move to…".
 
     A refused move changes nothing. The card then opens as usual.
@@ -1671,6 +1672,46 @@ Moving items between saves, and inside one save.
   - It combines with the text and the other filters. The sort, the pages and the counts apply as usual.
   - "Reset filters" clears it.
   - While it is on, the results are read again when an item enters or leaves the buffer.
+
+- <a id="ef-dep-07"></a>**EF-DEP-07** Undo of a drop. After the drop of an item in the Move sub-tab ([EF-DEP-04](#ef-dep-04)), the message of the move has a button "Undo" / "Annuler". With this button, the message stays 10 seconds.
+  - **What it does**:
+    1. The item goes back to its place of origin: same owner, same grid or doll, same cell or slot.
+    2. The owners shown are read again.
+    3. A message says "Move undone: {name}" / "Déplacement annulé : {name}". This message has no button.
+  - **It is a second move**: it follows the rules of any move. It does not restore the former file.
+  - **Which items**: every movable item can go back, with one exception.
+    - Compact and duplicated items can go back too ([RG-DEP-19](#rg-dep-19)).
+    - The exception is a hidden item taken out of a shared stash. It could not return there ([RG-DEP-18](#rg-dep-18)).
+  - **Warnings** ([RG-DEP-08](#rg-dep-08)): they do not stop the undo. The item was on this slot before the drop.
+  - **Item that came from the buffer**: it goes back to its place in its save. It does not go back into the buffer.
+  - **Last move only**: the button goes away when one of these comes first:
+    - 10 seconds have passed;
+    - another drop is sent to the server, even if it is then refused;
+    - a "Move to…" starts;
+    - another message appears;
+    - the game mode shown changes.
+  - **No button**:
+    - after "Move to…";
+    - after a refused drop;
+    - for a hidden item taken out of a shared stash (see "Which items" above).
+  - **Refused undo**: nothing is written, and the item stays where the drop put it.
+
+    | Reason | What the user sees |
+    |---|---|
+    | another item is on the cell of origin | "{name}: its place of origin is taken" / "{name} : sa place d'origine est prise" |
+    | another item is on the slot of origin, and a side shows it there | the same message |
+    | another item is on the slot of origin, but no side shows it | the name of the item and the message of the server |
+    | the game is running | the same alert as for a drop ([RG-DEP-10](#rg-dep-10)) |
+    | a compact or duplicated item is no longer where the drop put it | "{name}: the item is no longer in {owner}" / "{name} : l'objet n'est plus dans {owner}" |
+    | any other reason | the name of the item and the message of the server, as for a refused drop |
+
+  - **Place of the message of a refused undo**: the running game is not concerned. Its alert opens in every case. The other messages have this place:
+
+    | Case | Place |
+    |---|---|
+    | the Move sub-tab is shown, and a side shows the owner of origin | at the top of its window, as for a refused drop |
+    | the Move sub-tab is shown, but no side shows this owner | above the windows |
+    | the Move sub-tab is no longer shown | at the bottom right, as an error message |
 
 - <a id="rg-dep-01"></a>**RG-DEP-01** The Horadric Cube stays with its character.
 

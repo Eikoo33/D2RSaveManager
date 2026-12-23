@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
+import { defineComponent, h, KeepAlive, ref } from 'vue'
 import {
   api,
   ApiError,
@@ -11,6 +11,7 @@ import {
   type FavouritesView,
   type GameMode,
   type ItemRecord,
+  type MoveDestination,
   type MovePreview,
   type Settings,
   type Status,
@@ -23,7 +24,7 @@ import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { clearPicks, isPicked, togglePick } from '../selection'
-import { store } from '../store'
+import { closeToast, store } from '../store'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveView from './MoveView.vue'
 import { characterStats } from '../statValues.fixture'
@@ -1371,6 +1372,8 @@ describe('Transfer tab: hover of an item that has just been moved', () => {
     const later = <T,>(value: T) => () => new Promise<T>((resolve) => readings.push(() => resolve(value)))
     characterSheet.mockImplementation(later(sheet(after[0])))
     stashItems.mockImplementation(later(read(after[1])))
+    // the drop reads the stash that the item leaves, to know whether it is a hidden one
+    if (way.inStash) stashItems.mockResolvedValueOnce(read([HAT_STORED]))
     bufferRead.mockResolvedValue(bufferView())
     moveItem.mockResolvedValue(preview(arrival))
     const source = way.from(w)
@@ -1786,5 +1789,367 @@ describe('Transfer tab: several floating cards', () => {
       ['330px', '200px'],
       ['0px', '0px'],
     ])
+  })
+})
+
+describe('Transfer tab: undo of a drop', () => {
+  // an identifier of the game follows the item; an id with "#" is a number in its save, given again after each write
+  const HAT = { ...SHAKO, id: 'aabbccdd' }
+  const RUNE = { ...rec(4, 'Ist Rune', 'inventory', 5, 0), compact: true }
+  const { id: itemId, contentHash, item } = HAT
+  const HAT_ENTRY: BufferedItem = { ...CHARM, itemId, contentHash, x: 0, y: 0, name: 'Shako', item }
+  const AZULA = '/Azula'
+  const STASH = '/Shared.d2i'
+  /** items of each save, as the server holds them */
+  let saves: Record<string, ItemRecord[]>
+  /** the server reads these hidden items apart from the others */
+  let hidden: string[]
+
+  /** the save with the numbers of its items given again */
+  const numbered = (owner: string) =>
+    saves[owner].map((r, i) => (r.id.includes('#') ? { ...r, id: `${owner}#${i + 1}` } : r))
+  const readSave = (owner: string) => {
+    const items = numbered(owner)
+    const isHidden = (r: ItemRecord) => hidden.includes(r.item.name)
+    return { items: items.filter((r) => !isHidden(r)), hiddenCells: [], hiddenItems: items.filter(isHidden) }
+  }
+  const whereIs = (name: string) =>
+    Object.values(saves)
+      .flat()
+      .filter((r) => r.item.name === name)
+      .map((r) => [r.ownerId, r.location, r.x, r.y])
+
+  beforeEach(() => {
+    saves = { [AZULA]: [HAT, RING, RUNE, HELM], [STASH]: [] }
+    hidden = []
+    characterSheet.mockImplementation(async () => ({
+      character: CHARACTERS[0],
+      ...readSave(AZULA),
+      inventoryCarryConflicts: [],
+    }))
+    stashItems.mockImplementation(async () => readSave(STASH))
+    moveItem.mockImplementation(async (id: string, contentHash: string, dest: MoveDestination) => {
+      const item = Object.keys(saves)
+        .flatMap(numbered)
+        .find((r) => r.id === id)
+      if (item?.contentHash !== contentHash) throw new ApiError(409, 'ITEM_CHANGED', 'The item changed')
+      const at = { ownerId: dest.owner, location: dest.place, x: dest.slot ?? dest.cell!.x, y: dest.cell?.y ?? 0 }
+      if (saves[dest.owner].some((r) => r.location === at.location && r.x === at.x && r.y === at.y))
+        throw dest.slot
+          ? new ApiError(409, 'EQUIP_REFUSED', 'This slot already holds an item.')
+          : new ApiError(409, 'CELL_REFUSED', 'The item would cover a taken cell.')
+      for (const owner of Object.keys(saves))
+        saves[owner] = numbered(owner).filter((r) => r.id !== id)
+      saves[dest.owner].push({ ...item, ...at })
+      return preview({ ...at, contentHash })
+    })
+  })
+
+  const stashTile = (w: VueWrapper, name: string) => panels(w)[1].findAll(`.tile[title="${name}"]`)[0]
+  const undoButton = () => store.toasts.at(-1)!.action
+  /** the click on the button of the message, as the application handles it */
+  async function clickUndo() {
+    const { id, action } = store.toasts.at(-1)!
+    closeToast(id)
+    action!.run()
+    await flushPromises()
+  }
+  const said = () => store.toasts.map((message) => message.text)
+
+  it.each([
+    ['en', 'Shako moved to Shared stash', 'Undo', 'Move undone: Shako'],
+    ['fr', 'Objet déplacé vers Shared stash : Shako', 'Annuler', 'Déplacement annulé : Shako'],
+  ])('moves the item back to its cell, reads the panels again and says so (%s)', async (language, text, label, end) => {
+    const w = await open()
+    store.status = { ...store.status!, language } as Status
+    vi.spyOn(api, 'status').mockResolvedValue(store.status)
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    expect(store.toasts.at(-1)).toMatchObject({ kind: 'ok', text, action: { label } })
+    expect(tile(w, 'Shako')).toBeUndefined()
+    previewMove.mockClear()
+    togglePick({ ...HAT, ownerId: STASH })
+    await clickUndo()
+    expect(moveItem).toHaveBeenLastCalledWith('aabbccdd', 'hash-1', {
+      owner: AZULA,
+      place: 'inventory',
+      cell: { x: 0, y: 0 },
+    })
+    expect(previewMove).not.toHaveBeenCalled()
+    expect(tile(w, 'Shako').exists()).toBe(true)
+    expect(panels(w)[1].findAll('.tile')).toHaveLength(0)
+    expect(store.revision).toBe(2)
+    expect(said()).toEqual([end])
+    expect(undoButton()).toBeUndefined()
+    expect(isPicked('aabbccdd')).toBe(false)
+  })
+
+  it('stays ten seconds', async () => {
+    const w = await open()
+    vi.useFakeTimers()
+    try {
+      await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
+      await stashCell(w, 1, 4, 2).trigger('drop')
+      await vi.advanceTimersByTimeAsync(9999)
+      expect(said()).toEqual(['Shako moved to Shared stash'])
+      await vi.advanceTimersByTimeAsync(1)
+      expect(said()).toEqual([])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([
+    ['equipped', HELM, 1],
+    ['mercenary', { ...HELM, location: 'mercenary', x: 3 }, 3],
+  ])('puts the item back in its slot, without a preview of its warnings: %s', async (place, helm, slot) => {
+    saves[AZULA] = [helm]
+    characters.mockResolvedValue([{ ...CHARACTERS[0], hasMercenary: true }])
+    const w = await open()
+    await dragTo(tile(w, 'Helm'), stashCell(w, 1, 4, 2))
+    previewMove.mockResolvedValue(preview({ warnings: [WARNING] }))
+    previewMove.mockClear()
+    await clickUndo()
+    expect(moveItem.mock.lastCall![2]).toEqual({ owner: AZULA, place, slot })
+    expect(previewMove).not.toHaveBeenCalled()
+    expect(whereIs('Helm')).toEqual([[AZULA, place, slot, 0]])
+    expect(said()).toEqual(['Move undone: Helm'])
+  })
+
+  it('finds an item without an identifier again by its place, even when its panel shows no owner', async () => {
+    saves[AZULA] = [RUNE, { ...RUNE, x: 6 }, { ...RUNE, x: 7 }]
+    const w = await open()
+    await dragTo(panels(w)[0].findAll('.tile[title="Ist Rune"]')[0], azulaCell(w, 'Personal stash', 8, 8))
+    // the first of the three is now the last one of its save
+    await panels(w)[0].get('select.owner').setValue('')
+    await flushPromises()
+    await clickUndo()
+    expect(moveItem.mock.calls.map(([id]: [string]) => id)).toEqual(['/Azula#1', '/Azula#3'])
+    expect(whereIs('Ist Rune').sort()).toEqual([
+      [AZULA, 'inventory', 5, 0],
+      [AZULA, 'inventory', 6, 0],
+      [AZULA, 'inventory', 7, 0],
+    ])
+  })
+
+  it('finds a duplicated item again in the shared stash, where its id is another one', async () => {
+    saves[AZULA] = [RING, SHAKO]
+    saves[STASH] = [{ ...RUNE, ownerId: STASH, location: 'stash-tab-1', x: 0 }]
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await clickUndo()
+    expect(moveItem.mock.lastCall!.slice(0, 2)).toEqual(['/Shared.d2i#2', 'hash-1'])
+    expect(whereIs('Shako')).toEqual([[AZULA, 'inventory', 0, 0]])
+  })
+
+  it('puts an item of the buffer back to its place, not in the buffer', async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [HAT_ENTRY] }))
+    const w = await open()
+    bufferRead.mockResolvedValue(bufferView())
+    await dragTo(bufferEntry(w, 'Shako'), stashCell(w, 1, 4, 2))
+    expect(bufferRemove).toHaveBeenCalledOnce()
+    await clickUndo()
+    expect(whereIs('Shako')).toEqual([[AZULA, 'inventory', 0, 0]])
+    expect(bufferAdd).not.toHaveBeenCalled()
+    expect(buffered(w)).toEqual([])
+  })
+
+  it('opens no card on the item put back, until the pointer comes back on it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    endItemDrag()
+    await clickUndo()
+    await tile(w, 'Shako').trigger('mouseenter')
+    await tile(w, 'Shako').trigger('mousemove')
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(w.findAll('.item-card')).toHaveLength(0)
+    await w.get('.transfer').trigger('mousemove')
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(w.findAll('.item-card')).toHaveLength(1)
+  })
+
+  /** the Shako has moved to the shared stash; its place of origin is taken meanwhile by this item */
+  async function movedThenTaken(item: ItemRecord) {
+    const w = await open()
+    await dragTo(tile(w, item === HELM ? 'Helm' : 'Shako'), stashCell(w, 1, 4, 2))
+    saves[AZULA].push({ ...item, id: 'eeeeeeee', contentHash: 'other', item: { ...item.item, name: 'Intruder' } })
+    return w
+  }
+
+  it.each([
+    ['en', 'Shako: its place of origin is taken'],
+    ['fr', "Shako : sa place d'origine est prise"],
+  ])('moves nothing and says so when the cell of origin is taken (%s)', async (language, text) => {
+    const w = await movedThenTaken(HAT)
+    store.status = { ...store.status!, language } as Status
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe(text)
+    expect(panels(w)[0].findAll('.refused-here')).toHaveLength(1)
+    expect(whereIs('Shako')).toEqual([[STASH, 'stash-tab-1', 4, 2]])
+    expect(store.revision).toBe(1)
+    expect(said()).toEqual([])
+  })
+
+  it('says it too when the slot of origin is taken', async () => {
+    const w = await movedThenTaken(HELM)
+    store.revision++
+    await flushPromises()
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Helm: its place of origin is taken')
+  })
+
+  it('gives the reason of the server when the slot of origin is refused but not taken', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Helm'), stashCell(w, 1, 4, 2))
+    moveItem.mockRejectedValue(new ApiError(409, 'EQUIP_REFUSED', 'Both hands are needed.'))
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Helm: Both hands are needed.')
+  })
+
+  it('shows any other refusal as the one of a drop, and the next drop clears it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    saves[STASH][0].contentHash = 'played'
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Shako: The item changed')
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 5, 5))
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('clears the message of a former refusal', async () => {
+    const w = await open()
+    bufferRead.mockResolvedValue(bufferView({ entries: [HAT_ENTRY] }))
+    store.revision++
+    await flushPromises()
+    bufferRemove.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'))
+    await dragTo(bufferEntry(w, 'Shako'), stashCell(w, 1, 4, 2))
+    expect(w.find('.drop-result').exists()).toBe(true)
+    await clickUndo()
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('warns in a window that the game is running, without moving anything', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    moveItem.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
+    await clickUndo()
+    expect(dialog.current).toMatchObject({ kind: 'alert', title: 'Diablo II: Resurrected is running' })
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('says that an item without an identifier is no longer where the drop put it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Ist Rune'), azulaCell(w, 'Personal stash', 8, 8))
+    saves[AZULA] = [RING]
+    moveItem.mockClear()
+    await clickUndo()
+    expect(moveItem).not.toHaveBeenCalled()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Ist Rune: the item is no longer in Azula')
+  })
+
+  it('writes the refusal above the windows when no side shows the owner of origin', async () => {
+    const w = await movedThenTaken(HAT)
+    await panels(w)[0].get('select.owner').setValue('')
+    await flushPromises()
+    await clickUndo()
+    expect(w.get('.move-view > .drop-result .refused').text()).toBe('Shako: its place of origin is taken')
+  })
+
+  it('tells the refusal in a message when the sub-tab is no longer shown', async () => {
+    const shown = ref(true)
+    const w = mount(() => h(KeepAlive, () => (shown.value ? h(MoveView) : h('p'))))
+    await flushPromises()
+    await panels(w)[0].get('select.owner').setValue(AZULA)
+    await panels(w)[1].get('button.stash-owner').trigger('click')
+    await flushPromises()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    shown.value = false
+    await flushPromises()
+    moveItem.mockRejectedValue(new ApiError(409, 'CELL_REFUSED', 'The item would cover a taken cell.'))
+    await clickUndo()
+    expect(store.toasts).toMatchObject([{ kind: 'error', text: 'Shako: its place of origin is taken' }])
+    shown.value = true
+    await flushPromises()
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('is not offered for a hidden item taken out of a shared stash, from its panel or from the buffer', async () => {
+    const potion = { ...HAT, ownerId: STASH, location: 'stash-tab-1' }
+    saves = { [AZULA]: [RING], [STASH]: [potion] }
+    hidden = ['Shako']
+    const w = await open()
+    await dragTo(stashTile(w, 'Shako'), azulaCell(w, 'Inventory', 3, 3))
+    expect(store.toasts).toMatchObject([{ text: 'Shako moved to Azula', action: undefined }])
+
+    saves = { [AZULA]: [RING], [STASH]: [potion] }
+    store.toasts.splice(0)
+    bufferRead.mockResolvedValue(
+      bufferView({ entries: [{ ...CHARM, ...potion, itemId: HAT.id, name: 'Shako', reference: 'potion' }] }),
+    )
+    store.revision++
+    await flushPromises()
+    await panels(w)[1].get('select.owner').setValue(AZULA)
+    await flushPromises()
+    await dragTo(bufferEntry(w, 'Shako'), azulaCell(w, 'Inventory', 3, 3))
+    expect(store.toasts).toMatchObject([{ text: 'Shako moved to Azula', action: undefined }])
+  })
+
+  it('is offered for a hidden item of a character, and for an item that a shared stash lists', async () => {
+    saves[STASH] = [{ ...SHAKO, id: 'bbbbbbbb', ownerId: STASH, location: 'stash-tab-1', x: 9, y: 9 }]
+    hidden = ['Ring']
+    const w = await open()
+    await dragTo(tile(w, 'Ring'), azulaCell(w, 'Inventory', 9, 3))
+    expect(undoButton()?.label).toBe('Undo')
+    await clickUndo()
+    expect(whereIs('Ring')).toEqual([[AZULA, 'stash', 4, 4]])
+    await dragTo(stashTile(w, 'Shako'), azulaCell(w, 'Inventory', 9, 3))
+    await clickUndo()
+    expect(moveItem).toHaveBeenLastCalledWith('bbbbbbbb', 'hash-1', {
+      owner: STASH,
+      place: 'stash-tab-1',
+      cell: { x: 9, y: 9 },
+    })
+  })
+
+  it('refuses the drop, with its reason, when the stash that the item leaves cannot be read', async () => {
+    saves[STASH] = [{ ...HAT, ownerId: STASH, location: 'stash-tab-1' }]
+    const w = await open()
+    stashItems.mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'The saves could not be read'))
+    await dragTo(stashTile(w, 'Shako'), azulaCell(w, 'Inventory', 9, 3))
+    expect(moveItem).not.toHaveBeenCalled()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Shako: The saves could not be read')
+    expect(said()).toEqual([])
+  })
+
+  it('undoes the last move only: the button of the former one does nothing', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    const former = undoButton()!
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 5, 5))
+    expect(said()).toEqual(['Ring moved to Shared stash'])
+    moveItem.mockClear()
+    former.run()
+    await flushPromises()
+    expect(moveItem).not.toHaveBeenCalled()
+    await clickUndo()
+    expect(whereIs('Ring')).toEqual([[AZULA, 'stash', 4, 4]])
+    expect(whereIs('Shako')).toEqual([[STASH, 'stash-tab-1', 4, 2]])
+  })
+
+  it('goes once another drop is sent, even a refused one; a drop on its own place keeps it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await dragTo(tile(w, 'Ring'), azulaCell(w, 'Personal stash', 4, 4))
+    expect(said()).toEqual(['Shako moved to Shared stash'])
+    previewMove.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room'))
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 5, 5))
+    expect(said()).toEqual([])
+  })
+
+  it('is no longer offered when the mode shown changes', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true } }
+    await flushPromises()
+    expect(said()).toEqual([])
   })
 })

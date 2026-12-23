@@ -76,7 +76,6 @@ The characters and the layout of their grids follow the screenshot `transfer.png
 | a shared stash | not drawn as an owner | a bar of tabs, one grid at a time |
 | the card of an item | one card | a pin and a ✕ in the corner. Several pinned cards can be open |
 | the card of a favourite | above the strip, on the left | beside its tile |
-| the message of the last move | an "Undo" button | no "Undo" button |
 | the picked items | a gold outline and a tick | the gold frame and background of variant B, and a tick |
 | the message of a refused drop | a red background | a red frame, without a red background |
 

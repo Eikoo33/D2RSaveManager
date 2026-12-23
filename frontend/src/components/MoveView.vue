@@ -18,6 +18,7 @@ import { justMoved, useHoverCards, type ItemSpot } from '../hoverCards'
 import { t } from '../i18n'
 import { isOwnSpot } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
+import { offerUndo, withdrawUndo } from '../moveUndo'
 import { ownerLabel } from '../ownerLabel'
 import { rereadItem } from '../rereadItem'
 import { unpick } from '../selection'
@@ -39,8 +40,9 @@ import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
  * takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
  * removed from the buffer. The panel of the favourites puts a list in the buffer. The hovering of an item opens its
  * floating card (`hoverCards.ts`): an item of the buffer, of a grid, or the first copy of a favourite. The next
- * item replaces it, unless it is pinned. An item just moved opens none while the pointer stays on it. The owner
- * chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
+ * item replaces it, unless it is pinned. An item just moved opens none while the pointer stays on it. The message of
+ * a drop offers for a moment to undo it (`moveUndo.ts`): a second move puts the item back to its place of origin. The
+ * owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
  * application, and at each change of the mode shown.
  */
 const emit = defineEmits<{
@@ -88,8 +90,8 @@ const fromBuffer = (e: BufferedItem) =>
 /** the destination is the current place of the dragged item: same owner, same place, same cell or slot */
 const isHere = (r: Dragged, dest: MoveDestination) =>
   dest.owner === r.ownerId && dest.place === r.location && isOwnSpot(dest, r)
-/** last drop refused by the buffer, or whose item could not be taken out of it */
-const bufferRefusal = ref<DropRefusal | null>(null)
+/** refusal written above the windows: a drop on the buffer, a removal from it, or an undo towards an owner not shown */
+const viewRefusal = ref<DropRefusal | null>(null)
 /** last drop refused by the owner of a side: warnings of the preview, or reason; `place`: its grid, doll or tab */
 const ownerRefusal = ref<(DropRefusal & { side: number; place: string }) | null>(null)
 // the message goes with the owner that refused the drop
@@ -125,11 +127,11 @@ function describe(source: Source): Described | undefined {
   return r && { id: r.id, item: r.item, place: r, source }
 }
 
+/** id of the item at this spot, among those */
+const idIn = (items: ItemRecord[], spot: ItemSpot) =>
+  items.find((r) => (['ownerId', 'location', 'x', 'y', 'contentHash'] as const).every((k) => r[k] === spot[k]))?.id
 /** id of the item that a side has read at this spot */
-const idAt = (spot: ItemSpot) =>
-  ownerItems.value
-    .flat()
-    .find((r) => (['ownerId', 'location', 'x', 'y', 'contentHash'] as const).every((k) => r[k] === spot[k]))?.id
+const idAt = (spot: ItemSpot) => idIn(ownerItems.value.flat(), spot)
 
 const root = ref<HTMLElement | null>(null)
 /** window that shows the item of a source */
@@ -204,7 +206,10 @@ watch(
   [modeKey, () => store.revision],
   ([mode], [formerMode]) => {
     // the owners of the former mode go at once: they are not read again in the new one
-    if (mode !== formerMode) owners.value = ['', '']
+    if (mode !== formerMode) {
+      owners.value = ['', '']
+      withdrawUndo()
+    }
     void loadOwners()
   },
 )
@@ -228,47 +233,118 @@ function take() {
 }
 /** clears the message of the previous drop */
 function clearResult() {
-  bufferRefusal.value = null
+  viewRefusal.value = null
   ownerRefusal.value = null
 }
 
-/** drop on the owner of the side `side` */
+/** moves the item `id`, now at `from`; gives its new spot. It opens no card there until the pointer has left it */
+async function moveTo(dest: MoveDestination, id: string, from: ItemSpot): Promise<ItemSpot> {
+  const arrival = { ...(await api.moveItem(id, from.contentHash, dest)), ownerId: dest.owner }
+  justMoved([{ from, to: arrival }])
+  unpick(id)
+  return arrival
+}
+
+/**
+ * id, now, of an item that had the id `id` and is at `spot`. The identifier of the game stays the same. An id with "#"
+ * is a number in the save, which each write gives again: the save is read, and the item found by its place
+ */
+async function currentId(id: string, spot: ItemSpot): Promise<string> {
+  if (!id.includes('#')) return id
+  const character = characters.value.find((c) => c.id === spot.ownerId)
+  const { items, hiddenItems } = character
+    ? await api.character(character.folder, character.name)
+    : await api.stash(spot.ownerId)
+  const found = idIn([...items, ...hiddenItems], spot)
+  if (!found) throw new Error(t('itemMove.notFound', { owner: ownerName(spot.ownerId) }))
+  return found
+}
+
+/** the running game opens an alert; any other refusal names the item, and `show` writes it */
+function refused(e: unknown, name: string, show: (refusal: DropRefusal) => void, message = (e as Error).message) {
+  if ((e as ApiError).code === 'GAME_RUNNING') void alertDialog(t('move.gameTitle'), t('itemMove.gameText'))
+  else show({ text: t('itemMove.refused', { name, message }), warnings: [] })
+}
+
+/**
+ * the undo of the drop of `r` was refused because another item is on its place of origin. A slot is refused with one
+ * code for every reason: the items read tell whether it is taken (`contentHash`: not by the item itself, read there
+ * before its drop)
+ */
+function originTaken({ code }: ApiError, r: Dragged): boolean {
+  const onOrigin = (o: ItemRecord) => o.ownerId === r.ownerId && o.location === r.location && o.x === r.x
+  return (
+    code === 'CELL_REFUSED' ||
+    (code === 'EQUIP_REFUSED' &&
+      ownerItems.value.flat().some((o) => onOrigin(o) && o.contentHash !== r.contentHash))
+  )
+}
+/** refusal of an undo: in the window of the owner of origin, else above the windows, else in a message */
+function showUndoRefusal(r: Dragged, refusal: DropRefusal) {
+  const side = owners.value.indexOf(r.ownerId)
+  if (!active.value) toast(refusal.text, 'error', 7000)
+  else if (side < 0) viewRefusal.value = refusal
+  else ownerRefusal.value = { side, place: r.location, ...refusal }
+}
+
+/** undoes the drop of `r`, now at `at`: it goes back to its cell or its slot, whatever the warnings: it was there */
+async function undo(r: Dragged, at: ItemSpot) {
+  clearResult()
+  const { ownerId: owner, location: place, x, y } = r
+  const worn = ['equipped', 'mercenary'].includes(place)
+  try {
+    await moveTo({ owner, place, ...(worn ? { slot: x } : { cell: { x, y } }) }, await currentId(r.id, at), at)
+    changed()
+    toast(t('itemMove.undone', { name: r.name }))
+  } catch (e) {
+    const message = originTaken(e as ApiError, r) ? t('itemMove.originTaken') : undefined
+    refused(e, r.name, (refusal) => showUndoRefusal(r, refusal), message)
+  }
+}
+
+/** the item is a hidden one of a shared stash: it can leave it, not go back. Its save says so: the buffer does not */
+async function isHiddenInStash(r: Dragged): Promise<boolean> {
+  if (!stashes.value.some(({ id }) => id === r.ownerId)) return false
+  const { hiddenItems } = await api.stash(r.ownerId)
+  return hiddenItems.some(({ id }) => id === r.id)
+}
+
+/** drop on the owner of the side `side`; once moved, the item can be put back for a moment */
 async function drop(side: number, dest: MoveDestination) {
   const r = take()
   // drop that does not come from an item dragged here (a file, a text), or on its own place: nothing at all, the
   // message of the previous drop stays
   if (!r || isHere(r, dest)) return
   clearResult()
+  withdrawUndo()
   const { place } = dest
   let moved = false
   // it can still be drawn under the pointer until the move ends: dropped on a cell next to its own
   justMoved([{ from: r }])
   try {
-    const preview = await api.previewItemMove(r.id, dest)
+    const [preview, oneWay] = await Promise.all([api.previewItemMove(r.id, dest), isHiddenInStash(r)])
     if (preview.warnings.length > 0) {
       const text = t('moveView.notMoved', { name: r.name })
       ownerRefusal.value = { side, place, text, warnings: preview.warnings.map((w) => w.message) }
       return
     }
-    const arrival = await api.moveItem(r.id, r.contentHash, dest)
+    const arrival = await moveTo(dest, r.id, r)
     moved = true
-    justMoved([{ from: r, to: { ...arrival, ownerId: dest.owner } }])
-    unpick(r.id)
     try {
       // removed from the buffer before everything is read again: otherwise the reading would report it gone
       if (r.reference) await takeOutOfBuffer(r.reference)
     } finally {
       // moved even when the removal from the buffer fails (its refusal is then shown)
       changed()
-      toast(t('itemMove.doneOne', { name: r.name, owner: ownerName(dest.owner) }))
+      const done = t('itemMove.doneOne', { name: r.name, owner: ownerName(dest.owner) })
+      if (oneWay) toast(done)
+      else offerUndo(done, () => void undo(r, arrival))
     }
   } catch (e) {
-    if ((e as ApiError).code === 'GAME_RUNNING') void alertDialog(t('move.gameTitle'), t('itemMove.gameText'))
-    else {
-      const refusal = { text: t('itemMove.refused', { name: r.name, message: (e as Error).message }), warnings: [] }
-      if (moved) bufferRefusal.value = refusal
+    refused(e, r.name, (refusal) => {
+      if (moved) viewRefusal.value = refusal
       else ownerRefusal.value = { side, place, ...refusal }
-    }
+    })
   } finally {
     if (!moved) justMoved([])
   }
@@ -280,7 +356,7 @@ async function putDragged() {
   clearResult()
   if (!r || r.reference) return
   const text = await putInBuffer(r)
-  if (text) bufferRefusal.value = { text, warnings: [] }
+  if (text) viewRefusal.value = { text, warnings: [] }
   // it stays at its place in its save
   else justMoved([{ to: r }])
 }
@@ -291,7 +367,7 @@ async function putDragged() {
     <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
     <!-- the mode shown has no save: no owner to choose, the windows of the owners stay empty -->
     <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
-    <RefusedDrop v-if="bufferRefusal" :refusal="bufferRefusal" @close="clearResult" />
+    <RefusedDrop v-if="viewRefusal" :refusal="viewRefusal" @close="clearResult" />
     <div ref="windows" class="transfer">
       <template v-for="(side, i) in SIDES" :key="side">
         <!-- between the two owners -->
