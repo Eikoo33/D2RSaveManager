@@ -48,8 +48,10 @@ const form = ref<Form>({
 const typed = computed(() => ({ ...form.value, muleRegex: form.value.muleRegex.trim() }))
 /** the same settings when the form was filled */
 const received = ref(typed.value)
-/** settings changed in the form and not saved */
-const changes = computed(() => FIELDS.filter((field) => typed.value[field] !== received.value[field]))
+/** settings changed in the form and not saved: never the folder given at the start, even typed before it was known */
+const changes = computed(() =>
+  FIELDS.filter((field) => typed.value[field] !== received.value[field] && !(field === 'savesDir' && imposed.value)),
+)
 const isChanged = (field: Field) => changes.value.includes(field)
 
 /** syntax error of the pattern, also checked in the browser, where it is applied */
@@ -106,7 +108,9 @@ async function save() {
   }
   saving.value = true
   try {
-    await saveSettings(typed.value)
+    const { savesDir, ...others } = typed.value
+    // a folder given at the start is not a choice of the user: it is not sent
+    await saveSettings(imposed.value ? others : { savesDir, ...others })
     await refreshStatus()
     toast(t('settings.saved'))
     changed()
