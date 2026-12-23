@@ -1,10 +1,10 @@
 ---
 id: TASK-179
 title: 'Overlay wave 1: the overlay in game, item search and item card'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-23T22:34:43Z'
+updated_date: '2026-12-23T22:38:24Z'
 labels:
   - backend
   - frontend
@@ -51,6 +51,32 @@ First wave of the overlay above the game: the overlay opens in game from end to 
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Waits for | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|---|
+| A | 1 | rust-developer | New crate `d2r-overlay`: the pure logic of the overlay, without a window (states folded, open, card, settings; messages of the page; orders of the tray icon; place of the windows) | | | | in progress |
+| A | 2 | rust-developer | Two settings in `settings.json`: opacity of the overlay and start with the game; settings route, `openapi.yaml`, golden files | | | | in progress |
+| A | 3 | frontend-developer | Second Vite entry `overlay.html`; bridge between the page and the window, with its fake; empty band and panel with the textures of the application; opacity applied to every surface | | | | in progress |
+| A | 4 | rust-developer, outside the repository | Keyboard trial on the throw-away prototype: give the keyboard to the panel without a simulated key, explain why the band took the keyboard; tried in game by the user | go-ahead of the user | | | to do |
+| B | 5 | rust-developer | The real windows behind a trait: band, panel, card; transparency, always on top, Ctrl+Space, fold that gives the keyboard back; page limited to the address of the backend; WebView2 data folder in the data folder; `tao`, `wry`, `global-hotkey` added and their licences checked | 1, 4 | | | to do |
+| B | 6 | frontend-developer | Search in the panel: field, quick filters, results, choice with the arrows and Enter, freshness line, reading again when the revision changes | 3 | | | to do |
+| B | 7 | frontend-developer | Card of an item in its window, with its copies and their owners; one card at a time, which can be closed | 3 | | | to do |
+| B | 8 | frontend-developer | Settings view of the overlay: opacity and start with the game | 2, 3 | | | to do |
+| C | 9 | rust-developer | Channel between the tray icon and the overlay (open the settings, stop); one instance of the overlay per data folder | 5 | | | to do |
+| C | 10 | rust-developer | Menu of the tray icon: start, stop, settings, state shown; start when the game starts and stop when it closes, according to the setting | 2, 9 | | | to do |
+| C | 11 | rust-developer | The overlay stops by itself when the backend no longer answers; a crash of the overlay is detected and logged | 9 | | | to do |
+| D | 12 | user | Trial in game from a local build: the three display modes, the keyboard, the band, the search and the card | 5 to 11 | | | to do |
+| D | 13 | user and orchestrator | Trial of `--disable-gpu` in game; the result sets the default | 12 | | | to do |
+| D | 14 | developers, then doc-reviewer | Documents: architecture, front end, configuration, functional specification, design, development, testing | 12 | | | to do |
+| D | 15 | orchestrator | Full check by the two runners, merge into `feature/overlay`, groma scan and lint | 14 | | | to do |
+
+Events to log: overlay started, stopped, crashed; shortcut refused; WebView2 missing; overlay setting written; order received from the tray icon.
+
+Increments 1, 2 and 3 run in parallel, each in its own worktree created from `feature/overlay`. Increments 6, 7 and 8 start once 3 is merged. No window is opened on the user's desktop without their go-ahead (increments 4, 12, 13).
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -79,4 +105,8 @@ Scope of the first wave, decided by the user on 2026-12-23
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-23 | The executable is a new crate `backend/crates/d2r-overlay/` of the existing Cargo workspace; the page is a second entry of `frontend/`; no top-level `overlay/` folder | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Increments table approved; increments 1, 2 and 3 launched | user |
 <!-- SECTION:NOTES:END -->
