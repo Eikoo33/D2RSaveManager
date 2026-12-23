@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:30:50Z'
+updated_date: '2026-12-23T16:32:39Z'
 labels:
   - backend
   - frontend
@@ -163,4 +163,24 @@ Points to decide or to check for the rolls:
 Mockup updated: the row "V1 retenue : six fonctions" of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf has three more screens (V1Reference, V1Rolls, V1Set). The figures of its items are examples.
 
 Pieces of a set, checked on 2026-12-23: EF-OBJ-02 already gives everything the tab needs (all the pieces, the number owned, the holders and the place of each one, archives included). Nothing is missing in the rules; only the display in the overlay is new.
+
+Scope of the first version widened to the whole mockup (2026-12-23). This replaces the scopes of three then six functions, and the line that left the buttons "Set as a goal", "Put in the buffer" and "Favourite" out.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Every function of the full mockup is in the first version ("tout dans la v1") | user |
+
+| Group | Functions | Known need in the backend |
+|---|---|---|
+| Search | Folded band, recent searches, search with card, commands typed after "/", settings of the overlay | Storage of the settings and of the recent searches |
+| Judge a drop | "Do I already have it?", reference card, quality of the rolls, try on a character, pieces of a set | Ranges and score of the rolls, card without a copy, comparison with the item worn |
+| Craft and tidy | Runewords that can be made, cube upgrades, free room of the mules, spare copies, buffer | Rule of the runewords that can be made, cube recipes, rule of the spare copies |
+| Progress | Character, Collection, goals, session, favourite lists | Breakpoints of the speeds, storage of the goals, run counter and comparison of a session |
+| While fighting | Pinned card, goals on screen, alert for a new find of the Collection | None known for the pinned card; the goals and the finds above |
+
+The breakpoints and the cube recipes of the mockup were written from memory. They must be checked against a source before they become rules.
+
+The limits do not change: the overlay reads nothing from the game, its data are those of the last save, and an item is never moved while the game runs.
+
+Mockup: the board Main of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf is now the reference of the first version. The row of the former reduced version is kept, with a title that says so.
 <!-- SECTION:NOTES:END -->
