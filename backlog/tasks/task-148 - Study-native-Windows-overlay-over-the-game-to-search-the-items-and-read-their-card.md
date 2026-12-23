@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:45:13Z'
+updated_date: '2026-12-23T16:52:26Z'
 labels:
   - backend
   - frontend
@@ -15,6 +15,7 @@ dependencies: []
 references:
   - doc/technical/architecture.md
   - https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf
+  - doc/design/overlay-v1-mockup/README.md
 priority: low
 type: spike
 ordinal: 156000
@@ -238,4 +239,10 @@ Kept from the 30% trial, to be validated by the user: the setting from 10% to 10
 | 2026-12-23 | The transparency of the overlay must be adjustable by the user. It is a requirement of the first version, no longer a choice of the mockup | user |
 
 State of the look to build: one opacity setting for every surface of the overlay, 50% by default. The range from 10% to 100% is the one of the mockup, still to be validated by the user. The setting is in the board Settings of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The mockup of the first version is kept in the repository: doc/design/overlay-v1-mockup/ (clickable page, one screenshot per state, README) | user |
+
+It copies the board Main of the online canvas. The boards of the former reduced version are not copied.
 <!-- SECTION:NOTES:END -->
