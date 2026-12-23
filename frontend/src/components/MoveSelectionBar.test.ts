@@ -259,3 +259,42 @@ describe('"Add to a list…" of the selection bar', () => {
     w.unmount()
   })
 })
+
+describe('selection bar that is always in place', () => {
+  const bar = () => mount(MoveSelectionBar, { props: { always: true }, attachTo: document.body })
+  const disabled = (w: ReturnType<typeof bar>) =>
+    w.findAll('.move-selection button').map((b) => [b.text(), b.attributes('disabled') !== undefined])
+
+  it('stays without a picked item, its count at zero and its buttons disabled, then enabled by a pick', async () => {
+    const w = bar()
+    expect(w.get('.move-selection .count').text()).toBe('0 items selected')
+    expect(disabled(w)).toEqual([
+      ['Unselect all', true],
+      ['Move to…', true],
+      ['Add to a list…', true],
+    ])
+
+    togglePick(rec('/Azula#1'))
+    await w.vm.$nextTick()
+
+    expect(w.get('.move-selection .count').text()).toBe('1 item selected')
+    expect(disabled(w)).toEqual([
+      ['Unselect all', false],
+      ['Move to…', false],
+      ['Add to a list…', false],
+    ])
+  })
+
+  it('closes the menu of the lists when the selection empties', async () => {
+    togglePick(rec('/Azula#1'))
+    const w = bar()
+    await w.get('button.add-to-list').trigger('click')
+    expect(w.find('[role="menu"]').exists()).toBe(true)
+
+    clearPicks()
+    await w.vm.$nextTick()
+
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    expect(w.get('button.add-to-list').attributes('aria-expanded')).toBe('false')
+  })
+})

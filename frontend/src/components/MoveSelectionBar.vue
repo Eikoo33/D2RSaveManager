@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { ItemRecord } from '../api'
 import { useDropdown } from '../dropdown'
 import { addToFavouriteList, favourites, followFavourites } from '../favourites'
@@ -15,13 +15,20 @@ import ItemMoveDialog from './ItemMoveDialog.vue'
  * (its stop message must stay readable).
  * "Add to a list…" opens the menu of the favourite lists (`FavouriteListMenu`, one button per list, then the field
  * that creates a list): the chosen or created list receives the picked items (`addToFavouriteList`, which sums up in a
- * toast). The menu closes with Escape, with a click elsewhere and after each action; the selection stays.
+ * toast). The menu closes with Escape, with a click elsewhere, after each action, which keeps the selection, and when
+ * the selection empties.
+ * Without a picked item the bar is hidden; with `always` it stays in place, its buttons disabled.
  */
+defineProps<{ always?: boolean }>()
+const nothingPicked = computed(() => pickCount() === 0)
 const moving = ref<ItemRecord[] | null>(null)
 
 followFavourites()
 const root = ref<HTMLElement | null>(null)
 const dropdown = useDropdown(root)
+watch(nothingPicked, (nothing) => {
+  if (nothing) dropdown.close()
+})
 
 function addTo(list: string, create = false) {
   dropdown.close()
@@ -30,18 +37,25 @@ function addTo(list: string, create = false) {
 </script>
 
 <template>
-  <div v-if="pickCount() > 0" class="move-selection">
+  <div v-if="always || !nothingPicked" class="move-selection">
     <span class="count">{{ tCount('pick.count', pickCount(), { n: pickCount() }) }}</span>
-    <button type="button" class="small" :title="t('pick.clearHint')" @click="clearPicks">
+    <button type="button" class="small" :disabled="nothingPicked" :title="t('pick.clearHint')" @click="clearPicks">
       {{ t('chars.unselectAll') }}
     </button>
-    <button type="button" class="small" :title="t('pick.moveHint')" @click="moving = pickedItems()">
+    <button
+      type="button"
+      class="small"
+      :disabled="nothingPicked"
+      :title="t('pick.moveHint')"
+      @click="moving = pickedItems()"
+    >
       {{ t('move.to') }}
     </button>
     <span ref="root" class="add-to-list-menu">
       <button
         type="button"
         class="small add-to-list"
+        :disabled="nothingPicked"
         :title="t('favourite.addSelectionHint')"
         aria-haspopup="menu"
         :aria-expanded="dropdown.open.value"
