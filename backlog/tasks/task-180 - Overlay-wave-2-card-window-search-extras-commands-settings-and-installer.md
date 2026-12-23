@@ -1,9 +1,10 @@
 ---
 id: TASK-180
-title: 'Overlay wave 2: search, item card and overlay settings'
+title: 'Overlay wave 2: card window, search extras, commands, settings and installer'
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:10:36Z'
+updated_date: '2026-12-23T22:26:54Z'
 labels:
   - frontend
   - backend
@@ -24,12 +25,12 @@ Second wave: the overlay becomes useful in game with the search and the card of 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The panel searches the items with the quick filters and shows the results and their copies
-- [ ] #2 A result opens the card of the item in its own window, which can be moved, closed and pinned
-- [ ] #3 The freshness line shows when the saves were read, and what is shown is read again when the revision changes
-- [ ] #4 Recent searches are kept and offered again
-- [ ] #5 Typing / lists the commands, each one arriving with the screen it opens
-- [ ] #6 The settings view of the overlay edits opacity, place, shortcut and start-up, and opens on the order of the tray menu
+- [ ] #1 The card window can be moved and pinned, and several cards can be open, up to the limit decided at the start of the wave
+- [ ] #2 Recent searches are kept and offered again
+- [ ] #3 Typing / lists the commands, each one arriving with the screen it opens
+- [ ] #4 The settings view also edits the place (left, centre, right), the screen and the keyboard shortcut
+- [ ] #5 The card has its Put in the buffer and Favourite buttons; nothing moves while the game runs
+- [ ] #6 The setup installs d2r-overlay.exe, offers to install WebView2 when it is missing, and the licence notice and the manual test procedure are updated
 <!-- AC:END -->
 
 ## Definition of Done
