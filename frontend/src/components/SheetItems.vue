@@ -95,6 +95,9 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
     <div class="filtered-list">
       <div class="actions">
         <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
+        <p class="help-line">
+          <template v-if="!readOnly">{{ t('detail.help.tick') }}{{ ' ' }}</template>{{ t('detail.help.row') }}
+        </p>
       </div>
       <div ref="listEl" class="list scroll" :class="{ checking }" tabindex="-1">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>

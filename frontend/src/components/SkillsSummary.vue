@@ -7,8 +7,8 @@ import { useSourceTone } from '../charmTones'
 /**
  * right column of the Skills tab without a chosen skill: the summary, like the one of the quests. The points invested
  * by tree then their total, finally the skill bonuses from the items of the weapon set shown, each with its source
- * (item, set bonus), named like the lines of the detail of a statistic. The labels of the site (invitation to choose a
- * skill, titles of the panels, total, line without a bonus) follow the language of the interface (`t`); what comes from
+ * (item, set bonus), named like the lines of the detail of a statistic. The labels of the site (titles of the panels,
+ * total, line without a bonus) follow the language of the interface (`t`); what comes from
  * the game (trees, texts of the bonuses, classes, sources) the one of the items (`tItem`). The name of a source item is
  * clickable: `pick` asks to show the item in the sheet; a complete set stays text. The whole line of a set bonus takes
  * the colour of the game (own bonus of an item in set green, complete set in gold), the one of a bonus from a charm its
@@ -47,7 +47,6 @@ const tone = useSourceTone()
 
 <template>
   <div class="summary">
-    <p class="hint faint">{{ t('skills.detail.pick') }}</p>
     <section class="points panel">
       <h4 class="panel-title">{{ t('skills.summary.points') }}</h4>
       <table class="points">
@@ -90,7 +89,6 @@ const tone = useSourceTone()
   flex-direction: column;
   gap: 10px;
 }
-.hint,
 .none {
   margin: 2px 0;
   font-size: 12.5px;

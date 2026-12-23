@@ -34,9 +34,12 @@ describe('Mercenary tab', () => {
     const card = merc.findComponent({ name: 'MercenaryCard' })
     expect(card.props('mercenary')).toEqual(INFO)
     expect(children.indexOf(card.element)).toBe(0)
-    // the two rows of statistics in a block at the width of the wider one
+    const help = merc.get('.help-line')
+    expect(children.indexOf(help.element)).toBe(1)
+    expect(help.text()).toBe('Click an underlined value to see where it comes from.')
+    // the two rows of statistics
     const body = merc.get('.merc-body')
-    expect(children.indexOf(body.element)).toBe(1)
+    expect(children.indexOf(body.element)).toBe(2)
     expect(rows(w, 'mercenary')).toEqual([
       ['doll', 'Statistics'],
       ['Resistances', 'Other'],
@@ -70,6 +73,12 @@ describe('Mercenary tab', () => {
       })
     expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
     expect(tabPanel(w).find('.group-title').exists()).toBe(false)
+  })
+
+  it('Mercenary: no help on the values without its statistics', async () => {
+    answer({ mercenaryStats: null, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    expect(wearer(w, 'mercenary').find('.help-line').exists()).toBe(false)
   })
 
   it('Mercenary: the auras of its items in the side window; an item clicked there is chosen', async () => {

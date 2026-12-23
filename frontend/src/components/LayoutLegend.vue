@@ -27,6 +27,7 @@ defineProps<{ readOnly?: boolean }>()
       ><span class="duplicate" aria-hidden="true">⧉</span
       ><span class="words">{{ t('layout.legend.duplicate') }}</span></span
     >
+    <template #help>{{ t('detail.pick') }}</template>
   </LegendRow>
 </template>
 

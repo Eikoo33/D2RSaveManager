@@ -85,6 +85,7 @@ describe('Character tab', () => {
       ['lowered', 'Lowered by items'],
       ['capped', 'At its maximum'],
     ])
+    expect(legend.get('.help').text()).toBe('Click an underlined value to see where it comes from.')
   })
 
   it('Character: neither level nor experience bar without a known experience', async () => {

@@ -41,7 +41,10 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 <template>
   <p v-if="!quests.length" class="none muted">{{ t('quests.none') }}</p>
   <div v-else class="quests-panel">
-    <ViewSelector v-model="view" class="choice" :label="t('quests.show')" show-label :options="views" />
+    <div class="choice">
+      <ViewSelector v-model="view" :label="t('quests.show')" show-label :options="views" />
+      <p class="help-line">{{ t(`quests.help.${view}`) }}</p>
+    </div>
     <div class="acts">
       <section v-for="a in quests" :key="a.act" class="act panel">
         <table :class="view">
@@ -107,6 +110,10 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 
 <style scoped>
 .choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 14px;
   margin-bottom: 10px;
 }
 /* the blocks fill a column, then the next one: two columns when there is room for two blocks of 340 px and

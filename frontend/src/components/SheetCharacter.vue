@@ -44,6 +44,7 @@ const SIDE = ['resistances', 'others'] as const
         <span v-for="c in COLOURS" :key="c"
           ><span :class="['sample', c]" aria-hidden="true" />{{ t(`stats.legend.${c}`) }}</span
         >
+        <template #help>{{ t('stats.help') }}</template>
       </LegendRow>
       <section class="wearer character">
         <CharacterLayout

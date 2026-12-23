@@ -17,6 +17,13 @@ describe('legend row', () => {
     expect(children[1].className).toBe('sample')
   })
 
+  it('ends with a help sentence when it is given one', () => {
+    expect(row().find('.help').exists()).toBe(false)
+    const w = mount(LegendRow, { slots: { default: '<span>Found</span>', help: 'Click an entry.' } })
+    expect(w.element.lastElementChild).toBe(w.get('.help').element)
+    expect(w.get('.help').text()).toBe('Click an entry.')
+  })
+
   it('is a note named by the same word for a screen reader, in the language of the interface', () => {
     expect(row().attributes()).toMatchObject({ role: 'note', 'aria-label': 'Legend' })
     store.status = { language: 'fr' } as Status

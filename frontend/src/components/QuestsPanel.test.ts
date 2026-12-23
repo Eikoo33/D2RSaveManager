@@ -90,6 +90,12 @@ describe('choice of the view', () => {
     expect(views(w).map(([, open]) => open)).toEqual([false, true])
   })
 
+  it('says beside the choice how to read the view, and that a quest can be clicked', () => {
+    const help = (view: View) => panel(ACTS, null, view).get('.view-selector + .help-line').text()
+    expect(help('quests')).toBe('Click a quest to see what it gives. What is done is dimmed. What is left stands out.')
+    expect(help('waypoints')).toBe('What is done is dimmed. What is left stands out.')
+  })
+
   it('asks for the other view on a click', async () => {
     const w = panel()
     await w.findAll('.view-selector button')[1].trigger('click')

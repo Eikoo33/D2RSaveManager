@@ -448,7 +448,7 @@ async function restore() {
     </div>
 
     <!-- what acts on the tab, above its columns: at the same place on each tab, whatever their width -->
-    <div v-if="shownTab === 'overview' || shownExperience || offersWeaponSets" class="sheet-bar">
+    <div v-if="shownTab === 'overview' || shownTab === 'skills' || shownExperience || offersWeaponSets" class="sheet-bar">
       <template v-if="shownTab === 'overview'">
         <MoveMenu
           v-if="!readOnly"
@@ -467,6 +467,7 @@ async function restore() {
           :next-level-experience="shownExperience.nextLevelExperience"
         />
       </div>
+      <p v-if="shownTab === 'skills'" class="help-line">{{ t('skills.detail.pick') }}</p>
       <ViewSelector
         v-if="offersWeaponSets"
         v-model="weaponSet"
@@ -770,7 +771,7 @@ h2 {
   --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
 }
 /* bar under the tabs: on the Overview, the move of the character then the filter; on the Character tab, its experience;
-   the choice of the weapon set at its right end, on each tab */
+   on the Skills tab, the help sentence; the choice of the weapon set at its right end, on each tab */
 .sheet-bar {
   display: flex;
   flex-wrap: wrap;
@@ -780,6 +781,10 @@ h2 {
 .filter {
   flex: 0 1 220px;
   min-width: 160px;
+}
+/* it wraps on two lines rather than pushing the weapon set to the next one */
+.sheet-bar > .help-line {
+  flex: 1 1 240px;
 }
 /* level and experience bar of the character: at the width and in the font of the card of the mercenary */
 .character-xp {

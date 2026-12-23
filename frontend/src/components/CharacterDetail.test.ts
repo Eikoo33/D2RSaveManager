@@ -180,7 +180,9 @@ describe('sheet of the character', () => {
     const bar = w.get('[role="tablist"]').element
     const columns = w.get('.body').element
     expect(bar.parentElement).toBe(w.get('section.detail').element)
-    expect(bar.nextElementSibling).toBe(columns)
+    // between them, what acts on the tab
+    expect(bar.nextElementSibling).toBe(w.get('.sheet-bar').element)
+    expect(bar.nextElementSibling!.nextElementSibling).toBe(columns)
     expect([...columns.children].map((c) => c.className)).toEqual(['tabs-column', 'preview-column'])
     const header = w.get('header').element
     expect(header.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -229,6 +231,9 @@ describe('sheet of the character', () => {
       expect(list.firstElementChild).toBe(w.get('.actions').element)
       expect(w.get('.actions').element.nextElementSibling).toBe(w.get('.list').element)
       expect(w.find('.actions input.filter').exists()).toBe(true)
+      expect(w.get('.actions .help-line').text()).toBe(
+        'Tick items to move them. Click a row to see the item and where it sits.',
+      )
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
       await openTab(w, 'Character')
       expect(w.find('input.filter').exists()).toBe(false)
@@ -309,6 +314,15 @@ describe('sheet of the character', () => {
         expect(skillsPanel(w).props()).toEqual({ skills: SKILLS, weaponSet: 0, selectedId: null })
         expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
         expect(w.find('.list').exists()).toBe(false)
+      })
+
+      it('says above the trees what a click does, and what the blue and dashed levels are', async () => {
+        const w = await sheet(CHARACTER, {}, 'Skills')
+        expect(w.get('.sheet-bar > .help-line').text()).toBe(
+          'Click a skill to see the detail of its level. Blue: raised by items. Dashed: from items only.',
+        )
+        await openTab(w, 'Overview')
+        expect(w.find('.sheet-bar > .help-line').exists()).toBe(false)
       })
 
       it('shares the weapon set with the other tabs', async () => {
@@ -2027,8 +2041,9 @@ describe('sheet of a character of a backup copy, read-only', () => {
     expect(w.find('.list button.buffer-toggle').exists()).toBe(false)
     expect(w.find('.list .favourite-buttons').exists()).toBe(false)
     expect(api.favourites).not.toHaveBeenCalled()
-    // the filter stays
+    // the filter stays, and the help without the boxes to tick
     expect(w.find('.actions input.filter').exists()).toBe(true)
+    expect(w.get('.actions .help-line').text()).toBe('Click a row to see the item and where it sits.')
     await openTab(w, 'Overview')
     expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
     expect(w.find('.sheet-bar input.filter').exists()).toBe(true)

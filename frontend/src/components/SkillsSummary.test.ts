@@ -71,10 +71,6 @@ beforeEach(() => {
 })
 
 describe('summary of the skills', () => {
-  it('invites to click a skill for its detail', () => {
-    expect(summary().get('.hint').text()).toBe('Click a skill to see the detail of its level.')
-  })
-
   it('points invested: one line per tree, then the total', () => {
     const w = summary()
     expect(w.get('.points .panel-title').text()).toBe('Points invested')
@@ -194,7 +190,6 @@ describe('summary of the skills', () => {
   it('titles, total and line without a bonus in the language of the interface, the rest in that of the items', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = summary()
-    expect(w.get('.hint').text()).toBe('Cliquez sur une compétence pour voir le détail de son niveau.')
     expect(w.get('.points .panel-title').text()).toBe('Points investis')
     expect(w.get('.bonuses .panel-title').text()).toBe("Bonus de compétences des objets, jeu d'armes I")
     expect(rows(w, 'bonuses')[1]).toEqual(['+1 to Sorceress Skills', 'Tal Rasha’s Adjudication (set bonus)'])

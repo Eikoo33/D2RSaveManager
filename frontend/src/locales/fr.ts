@@ -720,6 +720,8 @@ const messages: Record<Key, string> = {
   'detail.fileList': 'Fichiers : {files}',
   'detail.noItems': 'Aucun objet',
   'detail.pick': 'Cliquez sur un objet pour voir ses propriétés.',
+  'detail.help.tick': 'Cochez des objets pour les déplacer.',
+  'detail.help.row': "Cliquez sur une ligne pour voir l'objet et son emplacement.",
   'detail.tab.overview': 'Vue globale',
   'detail.tab.character': 'Personnage',
   'detail.tab.mercenary': 'Mercenaire',
@@ -739,7 +741,9 @@ const messages: Record<Key, string> = {
   'skills.detail.composition': "Composition du niveau, jeu d'armes {set}",
   'skills.detail.levelNoSet': 'Niveau',
   'skills.detail.compositionNoSet': 'Composition du niveau',
-  'skills.detail.pick': 'Cliquez sur une compétence pour voir le détail de son niveau.',
+  'skills.detail.pick':
+    'Cliquez sur une compétence pour voir le détail de son niveau. Bleu : augmenté par les objets. ' +
+    'Pointillés : donné seulement par les objets.',
   'skills.element.fire': 'Feu',
   'skills.element.cold': 'Froid',
   'skills.element.lightning': 'Foudre',
@@ -781,6 +785,9 @@ const messages: Record<Key, string> = {
   'quests.reward.personalize': 'Personnalisation d’Anya disponible',
   'quests.waypoint.active': 'Activé',
   'quests.waypoint.inactive': 'Non activé',
+  'quests.help.quests':
+    "Cliquez sur une quête pour voir ce qu'elle donne. Ce qui est fait est estompé. Ce qui reste ressort.",
+  'quests.help.waypoints': 'Ce qui est fait est estompé. Ce qui reste ressort.',
   'quests.legend': 'Légende',
   'quests.legend.done': 'Terminée (point de passage : activé)',
   'quests.summary.rewards': 'Récompenses à prendre',
@@ -834,6 +841,7 @@ const messages: Record<Key, string> = {
   'stats.base': 'Base',
   'stats.equipped': 'Avec objets',
   'stats.withItemsBase': 'avec objets (base)',
+  'stats.help': "Cliquez sur une valeur soulignée pour voir d'où elle vient.",
   'stats.legend.raised': 'Augmenté par les objets',
   'stats.legend.lowered': 'Diminué par les objets',
   'stats.legend.capped': 'À son maximum',

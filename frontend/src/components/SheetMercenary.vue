@@ -35,6 +35,7 @@ const emit = defineEmits<{
   <div class="tab-panel" role="tabpanel">
     <section class="wearer mercenary">
       <MercenaryCard v-if="mercenary" :mercenary="mercenary" @pick="emit('pick', $event)" />
+      <p v-if="stats" class="help-line">{{ t('stats.help') }}</p>
       <div class="merc-body">
         <div class="wearer-body">
           <CharacterLayout
@@ -83,6 +84,9 @@ const emit = defineEmits<{
 
 <style scoped src="./wearer.css"></style>
 <style scoped>
+.help-line {
+  margin-bottom: 10px;
+}
 /* Mercenary tab: its two rows of statistics, in a block at the width of the wider row. Explicit widths per
    step of the tab (a fit-content width would count the resistances, flex: 0 1 440px, at the width of their content, and
    the block, too narrow, would push the others under the resistances): by default, the second row, resistances (440 px)

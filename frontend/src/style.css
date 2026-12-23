@@ -974,6 +974,12 @@ kbd {
 .error-text {
   color: var(--error);
 }
+/* help sentence of a tab: what a click does, how to read the tab */
+.help-line {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 /* damage value of a type (class="damage <type>") in the colour of the game, physical damage in the one of the text:
    titles of the types in the damage detail (StatSources), damage line of the mercenary (StatsPanel) */
 .damage.fire {

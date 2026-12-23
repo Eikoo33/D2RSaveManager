@@ -8,7 +8,7 @@ type Props = { readOnly?: boolean }
 /** entries of the legend: class of the sample, then the words */
 const entries = (props: Props = {}) =>
   mount(LayoutLegend, { props })
-    .findAll('.legend-row > :not(.legend-title)')
+    .findAll('.legend-row > :not(.legend-title, .help)')
     .map((entry) => [entry.get('[aria-hidden="true"]').classes()[0], entry.get('.words').text()])
 
 beforeEach(() => {
@@ -33,8 +33,16 @@ describe('legend of the grids', () => {
     ])
   })
 
+  it('ends with the sentence that invites to click an item, on a backup copy too', () => {
+    for (const readOnly of [false, true])
+      expect(mount(LayoutLegend, { props: { readOnly } }).get('.help').text()).toBe(
+        'Click an item to see its properties.',
+      )
+  })
+
   it('in French', () => {
     store.status = { language: 'fr' } as Status
+    expect(mount(LayoutLegend).get('.help').text()).toBe('Cliquez sur un objet pour voir ses propriétés.')
     expect(entries().map(([, words]) => words)).toEqual([
       'Conditions non remplies',
       'Favori',
