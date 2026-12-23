@@ -1993,7 +1993,7 @@ components:
       type: object
       additionalProperties: false
       properties:
-        savesDir: { type: [string, 'null'], description: '"" = unchanged' }
+        savesDir: { type: [string, 'null'], description: '"" = unchanged; ignored while the saves folder is imposed (savesDirImposed of the settings)' }
         savesDirImposed: { type: [boolean, 'null'], description: 'accepted and ignored, so that the settings read can be sent back whole: only the start of the application decides it' }
         language: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         itemLanguage: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }

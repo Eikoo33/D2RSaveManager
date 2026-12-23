@@ -239,6 +239,7 @@ Rules of `PUT /settings`:
 - [`maxFloatingCards`](configuration.md#maxfloatingcards) is accepted and ignored, whatever its value. So a client can send back whole the settings it read. The value is set [in the file only](configuration.md#number-of-floating-cards);
 - `savesDirImposed` is accepted and ignored, whatever its value. Only the start of the application decides it;
 - a blank [`savesDir`](configuration.md#savesdir) is unchanged;
+- while `savesDirImposed` is true, any [`savesDir`](configuration.md#savesdir) is accepted and ignored. The answer gives the folder in use, and the other fields are saved. The saved folder [does not change](configuration.md#priority);
 - [`language`](configuration.md#language) and [`itemLanguage`](configuration.md#itemlanguage) accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
 - [`gameKind`](configuration.md#gamekind) accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown game kind: lod (accepted values: expansion, rotw)`. The check is `d2r-app` `settings::game_kind_update`;

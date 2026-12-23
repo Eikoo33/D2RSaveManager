@@ -1099,6 +1099,12 @@ flowchart TD
 | every setting but the saves folder | 1. the settings file 2. environment variables 3. defaults |
 | the saves folder | 1. its environment variable 2. the settings file 3. the automatic detection of `Saved Games/Diablo II Resurrected` |
 
+While the environment variable gives the saves folder:
+
+- The saves folder cannot be changed. The other settings can.
+- A save of the settings keeps the saves folder of the settings file.
+- When the settings file gives no saves folder, or cannot be read, a save writes the folder of the variable in it.
+
 The name of the settings file and of the variable: [Implementation, Settings priority order](../technical/rules-implementation.md#settings-priority-order).
 
 ## Description of an item

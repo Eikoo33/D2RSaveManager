@@ -328,8 +328,8 @@ impl<S: SettingsStore> AppSettings<S> {
         self.lock().clone()
     }
 
-    /// Changes the settings given by `update` (absent = unchanged; a blank folder too) and
-    /// writes them. Nothing changes if a value is refused. A write that fails is logged, and
+    /// Changes the settings given by `update` (absent = unchanged; a blank folder too, and any
+    /// folder of the saves while one is configured) and writes them. Nothing changes if a value is refused. A write that fails is logged, and
     /// the changes are kept in memory.
     pub fn update(&self, update: &SettingsUpdate) -> Result<(), SettingsError> {
         let mut current = self.lock();
@@ -374,7 +374,12 @@ impl<S: SettingsStore> AppSettings<S> {
             settings.live_scan_seconds = seconds;
         }
         if let Some(dir) = update.saves_dir.as_deref().filter(|d| !d.trim().is_empty()) {
-            settings.saves_dir = local_path(dir);
+            let dir = local_path(dir);
+            if self.configured_dir.is_none() {
+                settings.saves_dir = dir;
+            } else if dir != settings.saves_dir {
+                tracing::info!("Change of the saves folder ignored: it was given at the start");
+            }
         }
         if let Some(language) = update.language {
             // the default message follows the language; a custom one is kept
@@ -464,14 +469,15 @@ impl<S: SettingsStore> AppSettings<S> {
     /// Writes the settings of `current`, a failure logged, and adds 1 to their version if they
     /// differ from `before`, their values before the change. The number of floating cards, set
     /// only in the file, is read from it again first: a value typed there while the application
-    /// runs is taken instead of overwritten.
+    /// runs is taken instead of overwritten. While a folder of the saves is configured, the
+    /// file keeps the one it holds; it gets the configured one if it holds none.
     fn save(&self, current: &mut VersionedSettings, before: &Settings) {
+        let mut file_dir = None;
         match self.store.load() {
             Ok(stored) => {
-                apply_floating_cards(
-                    &mut current.settings,
-                    stored.and_then(|stored| stored.max_floating_cards),
-                );
+                let stored = stored.unwrap_or_default();
+                apply_floating_cards(&mut current.settings, stored.max_floating_cards);
+                file_dir = non_blank(stored.saves_dir);
             }
             Err(reason) => tracing::warn!(
                 "Settings unreadable before their save, maxFloatingCards kept from memory: {reason}"
@@ -480,7 +486,14 @@ impl<S: SettingsStore> AppSettings<S> {
         if current.settings != *before {
             current.version += 1;
         }
-        if let Err(error) = self.store.save(&current.settings) {
+        let mut written = current.settings.clone();
+        if self.configured_dir.is_some()
+            && let Some(dir) = file_dir
+        {
+            // as the file writes it
+            written.saves_dir = PathBuf::from(dir);
+        }
+        if let Err(error) = self.store.save(&written) {
             tracing::warn!("Could not save the settings: {error}");
         }
     }
@@ -955,10 +968,12 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
             tracing::warn!("Invalid mule pattern ignored: {regex}");
         }
     }
-    stored
-        .saves_dir
-        .filter(|dir| !dir.trim().is_empty())
-        .map(|dir| path_of(&dir))
+    non_blank(stored.saves_dir).map(|dir| path_of(&dir))
+}
+
+/// The folder `dir` of the file, none if it is blank.
+fn non_blank(dir: Option<String>) -> Option<String> {
+    dir.filter(|dir| !dir.trim().is_empty())
 }
 
 /// A path with its redundant and trailing separators removed, the separators of the system.
@@ -1575,6 +1590,146 @@ mod tests {
         }
     }
 
+    /// A store whose file holds the folder of the saves `saved`.
+    fn holding_saves_dir(saved: &str) -> FakeSettingsStore {
+        FakeSettingsStore::holding(StoredSettings {
+            saves_dir: Some(saved.to_owned()),
+            ..StoredSettings::default()
+        })
+    }
+
+    /// The folder of the saves of the last write of `store`.
+    fn written_saves_dir(store: &FakeSettingsStore) -> Option<PathBuf> {
+        store
+            .saved()
+            .last()
+            .map(|written| written.saves_dir.clone())
+    }
+
+    #[test]
+    fn another_folder_sent_while_one_is_imposed_is_ignored_and_the_other_settings_are_saved() {
+        let store = holding_saves_dir("saved");
+        let settings = AppSettings::new(&configured("variable"), store.clone(), detected);
+        let update = SettingsUpdate {
+            saves_dir: Some("other".to_owned()),
+            scan_interval_minutes: Some(25),
+            ..SettingsUpdate::default()
+        };
+        let (result, logged) = captured(|| settings.update(&update));
+        assert_eq!(result, Ok(()));
+        let read = settings.versioned();
+        assert_eq!(read.settings.saves_dir, PathBuf::from("variable"));
+        assert!(read.saves_dir_imposed);
+        assert_eq!(read.settings.scan_interval_minutes, 25);
+        assert_eq!(written_saves_dir(&store), Some(PathBuf::from("saved")));
+        assert_eq!(store.saved()[0].scan_interval_minutes, 25);
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Change of the saves folder ignored: it was given at the start".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn the_imposed_folder_sent_back_with_the_other_settings_is_not_logged() {
+        let settings = AppSettings::new(
+            &configured("variable"),
+            holding_saves_dir("saved"),
+            detected,
+        );
+        let update = SettingsUpdate {
+            saves_dir: Some(" variable ".to_owned()),
+            ..SettingsUpdate::default()
+        };
+        let (result, logged) = captured(|| settings.update(&update));
+        assert_eq!(result, Ok(()));
+        assert_eq!(logged, []);
+    }
+
+    #[test]
+    fn a_save_of_the_other_settings_keeps_the_folder_of_the_file_as_it_is_while_one_is_imposed() {
+        // the text of the file is kept, even with redundant separators
+        let store = holding_saves_dir("D:\\saved\\\\");
+        let settings = AppSettings::new(&configured("variable"), store.clone(), detected);
+        for minutes in [25, 30] {
+            let update = SettingsUpdate {
+                scan_interval_minutes: Some(minutes),
+                ..SettingsUpdate::default()
+            };
+            assert_eq!(settings.update(&update), Ok(()));
+            let written = written_saves_dir(&store).expect("written");
+            assert_eq!(written.as_os_str(), "D:\\saved\\\\");
+        }
+        assert_eq!(settings.current().saves_dir, PathBuf::from("variable"));
+    }
+
+    #[test]
+    fn a_save_of_the_copy_keeps_the_folder_of_the_file_while_one_is_imposed() {
+        let store = holding_saves_dir("saved");
+        let settings = AppSettings::new(&configured("variable"), store.clone(), detected);
+        let update = BackupUpdate {
+            kept_copies: Some(5),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&update), Ok(()));
+        assert_eq!(settings.current().saves_dir, PathBuf::from("variable"));
+        assert_eq!(written_saves_dir(&store), Some(PathBuf::from("saved")));
+        assert_eq!(store.saved()[0].backup.kept_copies, 5);
+    }
+
+    #[test]
+    fn the_imposed_folder_is_written_when_the_file_gives_none() {
+        for store in [
+            FakeSettingsStore::empty(),
+            FakeSettingsStore::holding(StoredSettings::default()),
+            holding_saves_dir(" "),
+            FakeSettingsStore::unreadable("settings.json: expected value"),
+        ] {
+            let settings = AppSettings::new(&configured("variable"), store.clone(), detected);
+            assert_eq!(settings.update(&SettingsUpdate::default()), Ok(()));
+            assert_eq!(written_saves_dir(&store), Some(PathBuf::from("variable")));
+        }
+    }
+
+    #[test]
+    fn a_save_after_an_import_keeps_the_imported_folder_in_the_file_while_one_is_imposed() {
+        let store = holding_saves_dir("saved");
+        let settings = AppSettings::new(&configured("variable"), store.clone(), detected);
+        settings.reloaded_after(|| {
+            store.replace(StoredSettings {
+                saves_dir: Some("imported".to_owned()),
+                ..StoredSettings::default()
+            });
+        });
+        assert_eq!(settings.update(&SettingsUpdate::default()), Ok(()));
+        assert_eq!(settings.current().saves_dir, PathBuf::from("variable"));
+        assert_eq!(written_saves_dir(&store), Some(PathBuf::from("imported")));
+    }
+
+    #[test]
+    fn without_an_imposed_folder_the_folder_in_use_is_written_whatever_the_file_holds() {
+        let store = holding_saves_dir("saved");
+        let settings = AppSettings::new(&configured(""), store.clone(), detected);
+        // changed in the file while the application runs
+        store.replace(StoredSettings {
+            saves_dir: Some("typed".to_owned()),
+            ..StoredSettings::default()
+        });
+        assert_eq!(settings.update(&SettingsUpdate::default()), Ok(()));
+        assert_eq!(written_saves_dir(&store), Some(PathBuf::from("saved")));
+        let update = SettingsUpdate {
+            saves_dir: Some("other".to_owned()),
+            ..SettingsUpdate::default()
+        };
+        let (result, logged) = captured(|| settings.update(&update));
+        assert_eq!(result, Ok(()));
+        assert_eq!(logged, []);
+        assert_eq!(settings.current().saves_dir, PathBuf::from("other"));
+        assert_eq!(written_saves_dir(&store), Some(PathBuf::from("other")));
+    }
+
     #[test]
     fn the_values_absent_from_the_file_are_the_configured_ones() {
         let store = FakeSettingsStore::holding(StoredSettings::default());
@@ -1725,7 +1880,9 @@ mod tests {
 
     #[test]
     fn an_update_changes_the_given_values_writes_them_and_is_reloaded() {
-        let (settings, store) = app_settings();
+        // no folder imposed: the one sent is used and written
+        let store = FakeSettingsStore::empty();
+        let settings = AppSettings::new(&configured(""), store.clone(), detected);
         let update = SettingsUpdate {
             saves_dir: Some(" other ".to_owned()),
             language: Some(En),
@@ -2327,7 +2484,7 @@ mod tests {
 
     #[test]
     fn entered_values_are_trimmed_of_the_unicode_whitespace() {
-        let (settings, _) = app_settings();
+        let settings = AppSettings::new(&configured(""), FakeSettingsStore::empty(), detected);
         let update = SettingsUpdate {
             saves_dir: Some("\u{A0}other\u{3000}".to_owned()),
             mule_regex: Some("\u{202F}^Stock\u{A0}".to_owned()),
