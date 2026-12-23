@@ -143,12 +143,14 @@ const messages: Record<Key, string> = {
   'data.import.rules':
     "Les fichiers listés remplacent ceux de l'application, {noCopy}. Ce que le fichier ne contient pas est gardé.",
   'data.import.noCopy': "sans copie de ce qu'ils remplacent",
-  'data.import.settings.true':
-    "Réglages : remplacent les réglages actuels ; les chemins d'un autre ordinateur sont importés tels quels",
-  'data.import.settings.false': 'Réglages : absents du fichier, les réglages actuels sont gardés',
+  'data.import.settings': 'Réglages',
+  'data.import.settings.true': 'remplacent les réglages actuels',
+  'data.import.settings.false': 'absents du fichier : les réglages actuels sont gardés',
+  'data.import.settingsPaths': "les chemins d'un autre ordinateur sont importés tels quels",
   'data.import.collections': 'Collections',
   'data.import.imported': 'importée : {summary}',
   'data.import.current': 'actuelle : {summary}',
+  'data.import.replacesCollection': "remplace l'actuelle",
   'data.import.fewer':
     "Attention : la collection importée contient moins de trouvailles ({imported}) que l'actuelle ({current}).",
   'data.import.dated': 'Collections datées',
@@ -156,12 +158,14 @@ const messages: Record<Key, string> = {
   'data.import.datedFate.putBack': 'remise en place',
   'data.import.datedFate.alreadyTrophy': 'pas remise en place : un trophée a sa date de début',
   'data.import.datedFate.sameStart': 'remplace celle en cours, qui a la même date de début',
-  'data.import.datedFate.choice': 'une autre est en cours, commencée le {started} : votre choix plus bas',
-  'data.import.datedFate.choiceUnreadable': 'une autre est en cours, illisible : votre choix plus bas',
+  'data.import.datedFate.choice': 'votre choix plus haut',
+  'data.import.datedInProgress': 'une autre est en cours, commencée le {started}',
+  'data.import.datedInProgressUnreadable': 'une autre est en cours, illisible',
   'data.import.datedWon':
     'La collection datée en cours prend fin : un trophée du zip a sa date de début. Elle est mise de côté.',
   'data.import.choiceQuestion':
     "Le zip contient d'autres collections datées que celles en cours. Lesquelles gardez-vous ?",
+  'data.import.choiceMissing': 'Choisissez les collections datées à garder.',
   'data.import.choiceKeep': 'Garder celles en cours',
   'data.import.choiceReplace': 'Prendre celles du zip. Celles en cours sont mises de côté.',
   'data.import.trophies': 'Trophées',

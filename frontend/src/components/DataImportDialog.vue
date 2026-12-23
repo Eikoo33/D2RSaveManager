@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useId } from 'vue'
 import {
   ApiError,
   type DataImportInspection,
@@ -19,11 +19,11 @@ import ImportRule from './ImportRule.vue'
 import PopWindow from './PopWindow.vue'
 
 // Window "Import data" of the Data tab of the settings: what the chosen zip holds (`inspection`, read by the backend
-// without writing anything) and what it replaces. The import only happens on "Import" (danger: nothing is kept of what
+// without writing anything) and what it replaces, the warning and the question first. The import only happens on "Import" (danger: nothing is kept of what
 // is replaced); on success, a toast gives the numbers and the window closes; when refused, the message stays in the
 // window, still open. Mounted inside the settings window: Escape closes this one only. The content scrolls alone: the
 // title and the foot (progress, refusal, buttons) stay visible.
-const props = defineProps<{ file: Blob; inspection: DataImportInspection }>()
+const props = defineProps<{ file: File; inspection: DataImportInspection }>()
 const emit = defineEmits<{ close: [] }>()
 
 /** first radio button of the choice between the dated collections: it takes the focus when the backend asks for it */
@@ -35,6 +35,10 @@ const importError = ref('')
 
 /** the imported collection loses finds compared with the current one, already started */
 const fewer = (c: ImportedCollection) => c.current.state === 'started' && c.found < c.current.found!
+
+/** the current collection is not the imported one: another start or another count, or it cannot be read */
+const replaces = (c: ImportedCollection) =>
+  c.current.state !== 'notStarted' && (c.current.startedAt !== c.startedAt || c.current.found !== c.found)
 
 /**
  * the dated collections are shown: setting on, read at the opening (an import can change it). Otherwise, nothing is
@@ -50,6 +54,9 @@ const choiceNeeded = computed(
 )
 /** dated collections kept, chosen by the user; null until they choose */
 const datedChoice = ref<DatedChoice | null>(null)
+/** "Import" waits for that choice; the foot says so */
+const waiting = computed(() => choiceNeeded.value && !datedChoice.value)
+const waitingId = useId()
 
 /** trophies of the file shown, with the dated collections: the modes for which the file has at least one trophy */
 const trophies = computed(() => (datedShown ? props.inspection.trophies.filter((tr) => tr.trophies > 0) : []))
@@ -65,14 +72,20 @@ function trophiesNew(tr: ImportedTrophies): string {
   return tCount('data.import.trophiesNew', tr.trophiesAdded, { count: formatNumber(tr.trophiesAdded) })
 }
 
-/** what becomes of the dated collection brought by the file for its mode (`startedAt` not null) */
-function datedFate(d: ImportedDatedCollection): string {
-  if (d.alreadyTrophy) return t('data.import.datedFate.alreadyTrophy')
-  if (d.currentUnreadable) return t('data.import.datedFate.choiceUnreadable')
-  if (d.choiceRequired) return t('data.import.datedFate.choice', { started: formatDate(d.currentStartedAt!) })
-  if (d.currentStartedAt === d.startedAt) return t('data.import.datedFate.sameStart')
-  return t('data.import.datedFate.putBack')
+/** the dated collection in progress, when the user chooses between it and the one of the file */
+function datedInProgress(d: ImportedDatedCollection): string {
+  if (d.currentUnreadable) return t('data.import.datedInProgressUnreadable')
+  return t('data.import.datedInProgress', { started: formatDate(d.currentStartedAt!) })
 }
+
+/** what becomes of the dated collection brought by the file for its mode (`startedAt` not null) */
+function datedFate(d: ImportedDatedCollection) {
+  if (d.alreadyTrophy) return 'alreadyTrophy'
+  if (d.choiceRequired) return 'choice'
+  return d.currentStartedAt === d.startedAt ? 'sameStart' : 'putBack'
+}
+/** fates that touch the dated collection in progress */
+const DATED_REPLACED = ['choice', 'sameStart']
 
 async function confirm() {
   const choice = datedChoice.value ?? undefined
@@ -129,25 +142,49 @@ async function confirm() {
 
 <template>
   <PopWindow nested :title="t('data.import.title')" :width="640" @close="emit('close')">
-    <p class="origin muted">
-      {{
-        t('data.import.origin', { date: formatDate(inspection.exportedAt), version: inspection.applicationVersion })
-      }}
-    </p>
+    <div class="origin-lines muted">
+      <p class="file-name">{{ file.name }}</p>
+      <p class="origin">
+        {{
+          t('data.import.origin', { date: formatDate(inspection.exportedAt), version: inspection.applicationVersion })
+        }}
+      </p>
+    </div>
     <ImportRule />
-    <p class="settings">{{ t(`data.import.settings.${inspection.settings}`) }}</p>
+    <section v-if="choiceNeeded" class="dated-choice">
+      <p class="question">{{ t('data.import.choiceQuestion') }}</p>
+      <label>
+        <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{
+          t('data.import.choiceKeep')
+        }}
+      </label>
+      <label><input v-model="datedChoice" type="radio" value="replace" />{{ t('data.import.choiceReplace') }}</label>
+    </section>
+    <section class="settings">
+      <h4>{{ t('data.import.settings') }}</h4>
+      <ul>
+        <li>
+          <span>{{ t('data.import.settings') }}</span>
+          <span class="fate" :class="{ replaced: inspection.settings }">{{
+            t(`data.import.settings.${inspection.settings}`)
+          }}</span>
+          <span v-if="inspection.settings" class="sub">{{ t('data.import.settingsPaths') }}</span>
+        </li>
+      </ul>
+    </section>
     <section v-if="inspection.collections.length" class="collections">
       <h4>{{ t('data.import.collections') }}</h4>
       <ul>
         <li v-for="c in inspection.collections" :key="`${c.mode.gameKind}-${c.mode.hardcore}`">
           <span class="mode">{{ modeName(c.mode) }}</span>
-          <span class="imported">{{
+          <span v-if="replaces(c)" class="fate replaced">{{ t('data.import.replacesCollection') }}</span>
+          <span class="sub imported">{{
             t('data.import.imported', { summary: collectionSummary(c.startedAt, c.found) })
           }}</span>
-          <span class="current muted">{{
+          <span class="sub current">{{
             t('data.import.current', { summary: currentCollectionSummary(c.current) })
           }}</span>
-          <span v-if="fewer(c)" class="fewer">
+          <span v-if="fewer(c)" class="sub fewer">
             {{
               t('data.import.fewer', { imported: formatNumber(c.found), current: formatNumber(c.current.found!) })
             }}
@@ -161,12 +198,15 @@ async function confirm() {
         <li v-for="d in inspection.datedCollections" :key="`${d.mode.gameKind}-${d.mode.hardcore}`">
           <span class="mode">{{ modeName(d.mode) }}</span>
           <template v-if="d.startedAt !== null">
-            <span class="imported">{{
+            <span class="fate" :class="{ replaced: DATED_REPLACED.includes(datedFate(d)) }">{{
+              t(`data.import.datedFate.${datedFate(d)}`)
+            }}</span>
+            <span class="sub imported">{{
               t('data.import.datedImported', { started: formatDate(d.startedAt) })
             }}</span>
-            <span class="fate muted">{{ datedFate(d) }}</span>
+            <span v-if="d.choiceRequired" class="sub in-progress">{{ datedInProgress(d) }}</span>
           </template>
-          <span v-if="d.currentWonAsTrophy" class="won">{{ t('data.import.datedWon') }}</span>
+          <span v-if="d.currentWonAsTrophy" class="sub won">{{ t('data.import.datedWon') }}</span>
         </li>
       </ul>
     </section>
@@ -174,9 +214,10 @@ async function confirm() {
       <h4>{{ t('data.import.trophies') }}</h4>
       <ul>
         <li v-for="tr in trophies" :key="`${tr.mode.gameKind}-${tr.mode.hardcore}`">
-          <span class="mode">{{ modeName(tr.mode) }}</span>
-          <span class="count">{{ trophiesInFile(tr) }}</span>
-          <span class="fate muted">{{ trophiesNew(tr) }}</span>
+          <span
+            ><span class="mode">{{ modeName(tr.mode) }}</span> · <span class="count">{{ trophiesInFile(tr) }}</span></span
+          >
+          <span class="fate">{{ trophiesNew(tr) }}</span>
         </li>
       </ul>
     </section>
@@ -184,9 +225,10 @@ async function confirm() {
       <h4>{{ t('data.import.lists') }}</h4>
       <ul>
         <li v-for="l in inspection.favouriteLists" :key="`${l.mode.gameKind}-${l.mode.hardcore}-${l.name}`">
-          <span class="mode muted">{{ modeName(l.mode) }}</span>
-          <span class="name">{{ l.name }}</span>
-          <span class="fate muted">{{ t(`data.import.list.${l.exists}`) }}</span>
+          <span
+            ><span class="mode">{{ modeName(l.mode) }}</span> · <span class="name">{{ l.name }}</span></span
+          >
+          <span class="fate" :class="{ replaced: l.exists }">{{ t(`data.import.list.${l.exists}`) }}</span>
         </li>
       </ul>
     </section>
@@ -195,30 +237,28 @@ async function confirm() {
       <ul>
         <li v-for="h in inspection.histories" :key="h.history">
           <span class="name">{{ t(`data.import.history.${h.history}`) }}</span>
-          <span class="fate muted">{{ t(`data.import.historyFate.${h.exists}`) }}</span>
+          <span class="fate" :class="{ replaced: h.exists }">{{ t(`data.import.historyFate.${h.exists}`) }}</span>
         </li>
       </ul>
-    </section>
-    <section v-if="choiceNeeded" class="dated-choice">
-      <p class="question">{{ t('data.import.choiceQuestion') }}</p>
-      <label>
-        <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{
-          t('data.import.choiceKeep')
-        }}
-      </label>
-      <label><input v-model="datedChoice" type="radio" value="replace" />{{ t('data.import.choiceReplace') }}</label>
     </section>
     <template #message>
       <p v-if="importing" class="progress muted" role="status">{{ t('data.import.running') }}</p>
       <p v-if="importError" class="import-error error-text">{{ importError }}</p>
     </template>
     <template #foot>
+      <span v-if="waiting" :id="waitingId" class="waiting unsaved">{{ t('data.import.choiceMissing') }}</span>
       <!-- the focus goes to Cancel, not to Import: Enter does not start an import that keeps nothing; Escape closes
            at once -->
       <button type="button" class="cancel" autofocus :disabled="importing" @click="emit('close')">
         {{ t('cancel') }}
       </button>
-      <button type="button" class="danger" :disabled="importing || (choiceNeeded && !datedChoice)" @click="confirm">
+      <button
+        type="button"
+        class="danger"
+        :disabled="importing || waiting"
+        :aria-describedby="waiting ? waitingId : undefined"
+        @click="confirm"
+      >
         {{ t('data.import.confirm') }}
       </button>
     </template>
@@ -230,38 +270,45 @@ p,
 h4 {
   margin: 0;
 }
+.origin-lines {
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
 h4 {
   color: var(--muted);
+  font-size: 12.5px;
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
-/* one framed line per element of the file, like the list of the copies of the collection */
+/* one framed row per element of the file: its name, what becomes of it on the right, its details under its name */
 ul {
   list-style: none;
   margin: 0;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
 }
 li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  padding: 8px 14px;
+  display: grid;
+  grid-template-columns: minmax(40%, 1fr) auto;
+  gap: 0 12px;
+  padding: 5px 12px;
 }
 li + li {
   border-top: 1px solid var(--border);
 }
-.collections li,
-.dated li {
-  flex-direction: column;
+.sub {
+  grid-column: 1;
+  font-size: 13px;
+  color: var(--muted);
 }
 .fate {
-  margin-left: auto;
+  grid-area: 1 / 2;
+  font-size: 13px;
+  text-align: right;
+  color: var(--muted);
 }
-.dated .fate {
-  margin-left: 0;
+.fate.replaced {
+  color: var(--warn);
 }
 /* warning: yellow, like the other warnings */
 .fewer,
@@ -270,20 +317,23 @@ li + li {
   padding-left: 8px;
   color: var(--warn);
 }
-/* choice between the dated collections: a frame, one radio button per answer */
+/* choice between the dated collections: a gold frame, one radio button per answer */
 .dated-choice {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--panel);
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold);
+  background: var(--chosen-bg);
 }
 .dated-choice label {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.dated-choice input {
+  margin: 0;
+  accent-color: var(--gold);
 }
 /* a refusal can hold a path without space nor hyphen: it wraps anywhere, like the toasts */
 .import-error {
