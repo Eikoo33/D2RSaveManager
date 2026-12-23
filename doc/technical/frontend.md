@@ -3417,6 +3417,7 @@ Each place is an `ItemSpot`. It gives the owner (`ownerId`), the place (`locatio
 | `MoveView`, `drop` | at the drop | `from`: the former place |
 | `MoveView`, `drop` | the move is done | `from`: the former place. `to`: the place that `api.moveItem` answers |
 | `MoveView`, `drop` | the item has not moved | an empty list, which forgets the former place |
+| `MoveView`, `undo` | the undo is done | `from`: the place where the drop had put it. `to`: its place of origin |
 | `MoveView`, `putDragged` | the item is in the buffer | `to`: its place in its save |
 | `ItemMoveDialog` | the series has ended or a refusal has stopped it, and at least one item has moved | `to`: the new place of each item moved. The items rearranged in the place of arrival are included |
 
@@ -3910,7 +3911,7 @@ The reactive `store`:
 | Function | What it does |
 |---|---|
 | `refreshStatus()` | reads the status and keeps its language in `localStorage` (`lang`) |
-| `toast(text, kind, ms, action?)` | shows a toast. `kind` is `ok` (the default), `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it. `action` adds a button, see below |
+| `toast(text, kind, ms, action?)` | shows a toast. `kind` is `ok` (the default), `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it. `action` adds a button, see below. It returns the id of the toast |
 | `closeToast(id)` | removes the toast `id`, if it is still shown |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
@@ -3922,7 +3923,7 @@ The reactive `store`:
 - Every toast has the same look, whatever its `kind`. A toast carries no class for its kind.
 - Each toast puts its text in `.text`. The text of an `error` toast also has the class `.error-text`. This is the only difference between the kinds.
 - A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`.
-- A toast with an `action` also has `button.action` (`small`). The `action` is a `ToastAction`: `{ label, run }`. The button shows the `label`. A click on it closes the toast, then calls `run`. The removal of a favourite uses it for "Undo".
+- A toast with an `action` also has `button.action` (`small`). The `action` is a `ToastAction`: `{ label, run }`. The button shows the `label`. A click on it closes the toast, then calls `run`. The removal of a favourite uses it for "Undo". So does the [drop of an item](frontend-item-move.md#undo-of-a-drop).
 
 Three toasts stay until closed:
 

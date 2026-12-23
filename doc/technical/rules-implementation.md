@@ -148,6 +148,26 @@ The codes from [`GAME_RUNNING`](api.md#game-running) to [`SAVE_UNREADABLE`](api.
 - The preview of a series is the route `POST /api/items/move/preview-series` ([api.md](api.md#item-move)).
 - The interface finds each item of the series again by its `contentHash` after the previous move.
 
+### Undo of a drop
+
+The undo has no route of its own. It is a second `POST /items/move`.
+
+| Module of `frontend/src` | What it does |
+|---|---|
+| `moveUndo.ts` | the offer: `offerUndo` shows the message with its button, `withdrawUndo` takes it away |
+| `components/MoveView.vue`, `undo` | sends the item back to its place of origin |
+| `components/MoveView.vue`, `currentId` | gives the present id of the item |
+| `components/MoveView.vue`, `originTaken` | tells whether the refusal comes from an item on the place of origin |
+| `components/MoveView.vue`, `isHiddenInStash` | tells whether the item is a hidden one of a shared stash |
+
+- **Warnings**: `MoveService::execute` puts them in its answer, and moves the item. Only the preview lets the interface stop a move. The undo asks for no preview.
+- **Place of origin taken**:
+  - [`CELL_REFUSED`](api.md#cell-refused) for a cell;
+  - [`EQUIP_REFUSED`](api.md#equip-refused) for a slot, when an item read by the interface is on this slot. The code covers every refusal of a slot, so it is not enough.
+- **Hidden item**: `StashDetail.hiddenItems` of the stash that the item leaves.
+
+The whole path: [Undo of a drop](frontend-item-move.md#undo-of-a-drop) of the front end.
+
 ### Packing of a series
 
 | Part | Crate or folder | Module or function |

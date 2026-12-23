@@ -30,6 +30,7 @@ The item move of the web application, with its buffer and the favourite lists: c
   - [Owners remembered (`shownOwners.ts`)](#owners-remembered-shownownersts)
   - [Reading the owners](#reading-the-owners)
   - [Drag and drop](#drag-and-drop)
+  - [Undo of a drop](#undo-of-a-drop)
   - [Floating cards of the Move sub-tab](#floating-cards-of-the-move-sub-tab)
 - [Carry-limit warnings](#carry-limit-warnings)
 - [Tooltips of the item move buttons](#tooltips-of-the-item-move-buttons)
@@ -648,7 +649,7 @@ Each drop is checked by `api.previewItemMove`.
 
 | Answer of the preview | What happens |
 |---|---|
-| accepted without warning | `api.moveItem` with the `contentHash`, then the toast `itemMove.doneOne`, `unpick`, `changed()`, and both panels are read again |
+| accepted without warning | `api.moveItem` with the `contentHash`, then `unpick`, `changed()` and the toast `itemMove.doneOne`. Both panels are read again. The toast offers the [undo](#undo-of-a-drop) |
 | warnings | nothing moves. The message says "{name} not moved:" / "Objet non déplacé : {name}" (`moveView.notMoved`), followed by the warnings |
 | refusal | nothing moves. The message is `itemMove.refused` (`.refused.error-text`) |
 | [`GAME_RUNNING`](api.md#game-running) | the alert opens. The move cannot be forced |
@@ -661,6 +662,7 @@ Each drop is checked by `api.previewItemMove`.
 |---|---|
 | an owner | at the top of the body of its window |
 | the buffer | above the windows, over the whole width |
+| an [undo](#undo-of-a-drop), when no side shows the owner of origin | above the windows, over the whole width |
 | the removal from the buffer, after a move that succeeded | above the windows, over the whole width |
 
 When an owner refuses, `RefusedHere` ("refused here" / « refusé ici ») also stands next to the title of the grid, of the doll or of the tab.
@@ -684,6 +686,76 @@ The message goes away:
 - the message of the previous drop stays shown, as after an ignored drop. Only a drop that reaches the server clears it;
 - a drop on another cell, even overlapping its current place, stays a real move checked by the server;
 - the check is `isOwnSpot(target, at)` (`itemDrag.ts`): `slot === x`, or `cell` equal to `(x, y)`.
+
+### Undo of a drop
+
+([`EF-DEP-07`](../functional/functional-specification.md#ef-dep-07), [business rule](../functional/business-rules.md#undo-of-a-drop))
+
+The toast of a drop that moved its item has a button "Undo" / « Annuler » (`itemMove.undo`). The toast stays 10 seconds.
+
+#### The offer (`moveUndo.ts`)
+
+| Function | What it does |
+|---|---|
+| `offerUndo(text, undo)` | shows the toast with its button. `undo` runs at the click, once |
+| `withdrawUndo()` | takes the toast away. Its button then does nothing |
+
+The module keeps the id of the toast that offers the last undo. The button compares it with its own toast. This check is needed: a toast that fades away can still be clicked.
+
+What withdraws the offer:
+
+| Event | Where |
+|---|---|
+| a newer toast | a `watch` of `moveUndo.ts` on `store.toasts` |
+| another drop, before its preview | `drop` of `MoveView` |
+| the start of a "Move to…" | `move` of `ItemMoveDialog` |
+| another game mode shown | `MoveView` |
+
+- A drop of an item on its own place keeps the offer.
+- A drop on the buffer panel keeps it too: no item moves.
+
+**Hidden item of a shared stash**: the toast has no button, since the item could not go back ([`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18)). `isHiddenInStash` reads the stash that the item leaves, at the same time as the preview. It looks for the item in `hiddenItems`. An entry of the buffer does not say whether it is hidden, so this read covers it too. When this read fails, the drop is refused with its reason.
+
+#### The click
+
+`undo(r, at)` of `MoveView` moves the item back. `r` is the dragged item, with its place of origin. `at` is the place that `api.moveItem` answered.
+
+```mermaid
+flowchart TD
+  click["click on Undo"] --> last{"is it still the last offer?"}
+  last -- no --> nothing["nothing"]
+  last -- yes --> id{"does the id hold a #35;?"}
+  id -- no --> move["api.moveItem to the place of origin,<br/>with the contentHash of the arrival"]
+  id -- yes --> read["the save where the item arrived is read"]
+  read --> found{"is the item at its place of arrival?"}
+  found -- yes, with its present id --> move
+  found -- no --> refusal["refusal: itemMove.notFound"]
+  move --> answer{"what does the server answer?"}
+  answer -- moved --> done["justMoved, unpick, changed()<br/>toast itemMove.undone"]
+  answer -- GAME_RUNNING --> alert["alert, as for a drop"]
+  answer -- place of origin taken --> taken["refusal: itemMove.originTaken"]
+  answer -- another refusal --> reason["refusal: the message of the server"]
+```
+
+- The button is shown at once. The id is resolved at the click, by `currentId`. The panels can then show any owner.
+- The destination has a `slot` for `equipped` and `mercenary`, and a `cell` elsewhere.
+- No preview is asked, so no warning stops the undo.
+- An item that came from the buffer is not put back in it.
+
+`originTaken` recognises a place taken:
+
+| Answer | Taken when |
+|---|---|
+| [`CELL_REFUSED`](api.md#cell-refused) | always: the cell of origin is inside its grid |
+| [`EQUIP_REFUSED`](api.md#equip-refused) | another item is on the slot, in the items read by the panels. Otherwise the message of the server is shown |
+
+A refusal has the text `itemMove.refused`, which names the item. Its place:
+
+| Case | Place |
+|---|---|
+| a side shows the owner of origin | `RefusedDrop` in its window, with `RefusedHere` on the place of origin |
+| no side shows it | `RefusedDrop` above the windows |
+| the sub-tab is not shown | an error toast (7 s) |
 
 ### Floating cards of the Move sub-tab
 

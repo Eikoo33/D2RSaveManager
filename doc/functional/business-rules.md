@@ -130,7 +130,7 @@ The last three are named potions, but they are not potions for the game: their t
 
 (Backlog task TASK-8)
 
-- **User-visible rules**: [`EF-DEP-01`](functional-specification.md#ef-dep-01) to [`EF-DEP-06`](functional-specification.md#ef-dep-06), [`RG-DEP-01`](functional-specification.md#rg-dep-01) to [`RG-DEP-19`](functional-specification.md#rg-dep-19).
+- **User-visible rules**: [`EF-DEP-01`](functional-specification.md#ef-dep-01) to [`EF-DEP-07`](functional-specification.md#ef-dep-07), [`RG-DEP-01`](functional-specification.md#rg-dep-01) to [`RG-DEP-19`](functional-specification.md#rg-dep-19).
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move): one line per module with what it does, and the API code of each refusal.
 
 The whole path of a move, each step detailed in the sections below:
@@ -294,6 +294,43 @@ So a backup never sees an item twice, or not at all, between the two renames of 
 
 - a limited unique placed in the inventory by an earlier item of the series counts for the next ones: a second Gheed's Fortune, or a second renewed sunder charm, is refused;
 - one moved out of the inventory by an earlier item no longer counts.
+
+### Undo of a drop
+
+([`EF-DEP-07`](functional-specification.md#ef-dep-07))
+
+The undo is a rule of the application. The game has no such action.
+
+- The undo is a second move, in the other direction. It goes through the [checks](#check-order) of any move.
+- The destination is the owner, the place and the cell of origin. For the equipment of a character or of its mercenary, it is the slot of origin.
+- The [fingerprint](#fingerprint) of the item is checked, as for any move.
+- The warnings (class, level, strength, dexterity) do not stop the undo. The item was there before the drop.
+- Only the last move can be undone.
+
+The undo is not a roll-back of the file:
+
+- the item goes to the end of its list ([Graft of bytes](#graft-of-bytes)). The save does not get its former bytes back;
+- each save has a single `.bak` copy ([All or nothing and read-back](#all-or-nothing-and-read-back)). The undo replaces the one made before the drop.
+
+The item is named again before the undo ([Item id](#item-id)):
+
+| Item | How the undo names it |
+| --- | --- |
+| a complete item whose identifier is held once | by its identifier, which has not changed |
+| a duplicated item | by its place and its fingerprint, read again in its save |
+| a compact item | by its place and its fingerprint, read again in its save |
+
+Cases without an undo:
+
+| Case | Why |
+| --- | --- |
+| "Move to…" | it can move several items. The undo covers the drop of one item |
+| a refused drop | nothing has moved |
+| a hidden item taken out of a shared stash | a hidden item never goes to a shared stash ([`RG-DEP-18`](functional-specification.md#rg-dep-18)) |
+| another drop or a "Move to…" since | only the last move can be undone |
+| another message, or another game mode, since | the offer goes with its message |
+
+Where the code is: [Implementation, Undo of a drop](../technical/rules-implementation.md#undo-of-a-drop).
 
 ### Packing of a series
 

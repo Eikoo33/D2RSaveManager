@@ -2284,7 +2284,7 @@ The windows fill the height under the strip (`.move-view`). The gap between them
 Top → bottom:
 
 1. the read error, if any, then the line of a mode without any save;
-2. the message of a drop that the buffer refused;
+2. the message of a drop that the buffer refused, or of a refused undo when no side shows the owner of origin;
 3. three windows side by side, in the height left: **owner, buffer, owner**;
 4. *(favourite lists)* the **favourites panel**, over the whole width.
 
@@ -3357,12 +3357,17 @@ A toast is the message of the last action.
   |---|---|
   | a toast, by default | 4.5 s |
   | error | 7 s |
+  | a drop of the Transfer tab that can be undone | 10 s |
   | some information toasts | their own time, for example 2 s after a reload of the saves |
   | success of a restore of a backup of the collection (section 7.13) | until the user closes it |
   | success of an import of the data (section 7.6) | until the user closes it |
   | success of the deletion of a dated collection (section 7.14) | until the user closes it |
 
 - *(favourite lists)* A toast can offer an action. It is a small framed button after its text. In the Favourites sub-tab, the ✕ of an item found gives a toast with "Undo". Unticking a list in the menu of a star gives no toast. The button disappears with the toast, after 4.5 s.
+- *(item move)* The toast of a drop in the Transfer tab has the same "Undo" button. It stays 10 s: the user needs time to look at the result.
+  - Any newer toast replaces it. One "Undo" of a move is shown at most.
+  - The toast of the undo itself has no button.
+  - A refused undo looks like a refused drop (section 7.8).
 - A toast that stays until closed can be long, with full paths. The user needs time to read it.
 - Its close button is an icon-only ✕ (`ghost`), at the top right of the toast. Its accessible name is "Close the message". It is a real button, reached with Tab.
 - A long path wraps inside the toast.

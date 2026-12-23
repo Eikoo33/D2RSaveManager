@@ -336,6 +336,8 @@ frontend/src/
   bufferPlace.ts    bufferPlace(): owner and place of an item of the buffer, from the characters and the shared stashes read
                     by the page; type ItemPlace, where an item is as its card shows it. Shared by BufferPanel, MoveView
                     and ItemCardColumn
+  moveUndo.ts       offerUndo(): message of the last drop, with its button "Undo", for ten seconds. withdrawUndo() takes it
+                    away, as does any newer message. Used by MoveView; ItemMoveDialog withdraws the offer
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
@@ -2119,7 +2121,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Skills and Quests tabs | `ExperienceBar` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
 | Item move | `MoveSelectionBar` | bar of the picked items |
 | Item move | `ItemMoveDialog` | "Move to…" window, on PopWindow |
-| Item move | `MoveView` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops, the floating cards |
+| Item move | `MoveView` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops and their undo, the floating cards |
 | Item move | `OwnerPanel` | window of an owner: its choice, its title, its messages, its free room, its grids |
 | Item move | `OwnerPicker` | choice of the owner of a side: active characters, mules, shared stashes |
 | Item move | `OwnerTitle` | title strip of the owner shown |
