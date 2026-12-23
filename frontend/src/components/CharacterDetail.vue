@@ -20,7 +20,6 @@ import { itemFilter } from '../itemMatch'
 import { moveCharacters } from '../dialogs'
 import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
-import CharacterLayout from './CharacterLayout.vue'
 import GoldLine from './GoldLine.vue'
 import { useFloatingCards } from '../floatingCards'
 import { rereadItem } from '../rereadItem'
@@ -37,15 +36,13 @@ import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
 import CarryConflicts from './CarryConflicts.vue'
-import StatsPanel from './StatsPanel.vue'
-import MercenaryCard from './MercenaryCard.vue'
-import MercenaryAuras from './MercenaryAuras.vue'
 import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
 import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import SkillsSummary from './SkillsSummary.vue'
 import SheetCharacter from './SheetCharacter.vue'
+import SheetMercenary from './SheetMercenary.vue'
 import SheetOverview from './SheetOverview.vue'
 import FolderBadge from './FolderBadge.vue'
 import HardcoreBanner from './HardcoreBanner.vue'
@@ -55,7 +52,6 @@ import { useCollapsedGroups } from '../collapsedGroups'
 import { useListKeys } from '../listKeys'
 import { provideSourceTones } from '../charmTones'
 import { skillKey } from '../skillKeys'
-import { STAT_ROW } from '../statRow'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -551,62 +547,20 @@ async function restore() {
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
           <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
         </div>
-        <!-- Mercenary, laid out like the Character tab: its card, its doll (none for a mule) and its main statistics
-             (with its defence and its damage), below its resistances and the others, then the auras of its items -->
-        <div v-else class="tab-panel" role="tabpanel">
-          <section class="wearer mercenary">
-            <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
-            <div class="merc-body">
-              <div class="wearer-body">
-                <CharacterLayout
-                  v-if="!mule"
-                  class="wearer-doll"
-                  part="mercenary"
-                  :name="character.name"
-                  :items="items"
-                  :has-mercenary="character.hasMercenary"
-                  :selected-id="selected?.id"
-                  :mercenary-unusable="mercenaryStats?.unusableItems"
-                  :read-only="readOnly"
-                  @select="selectMercenaryItem"
-                />
-                <div v-if="mercenaryStats" class="stats-columns">
-                  <div class="stats-column panel stats-main">
-                    <h4 class="panel-title">{{ t('stats.main') }}</h4>
-                    <StatsPanel
-                      only="main"
-                      :base="mercenaryStats.base"
-                      :equipped="mercenaryStats.equipped"
-                      :sources="mercenaryStats.equippedSources"
-                      :defense="mercenaryStats.defense"
-                      :damage="mercenaryStats.damage"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div v-if="mercenaryStats" class="stats-columns stats-row">
-                <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
-                  <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
-                  <StatsPanel
-                    :only="part"
-                    :base="mercenaryStats.base"
-                    :equipped="mercenaryStats.equipped"
-                    :sources="mercenaryStats.equippedSources"
-                  />
-                </div>
-              </div>
-              <!-- auras of its items under the two rows of statistics, at the width of the wider one -->
-              <MercenaryAuras
-                v-if="mercenary"
-                class="merc-auras-row"
-                :auras="mercenary.auras"
-                :selected-id="selectedAura"
-                @pick="selectItem"
-                @select="chooseAura"
-              />
-            </div>
-          </section>
-        </div>
+        <SheetMercenary
+          v-else
+          :character="character"
+          :mule="mule"
+          :mercenary="mercenary"
+          :stats="mercenaryStats"
+          :items="items"
+          :selected-id="selected?.id"
+          :selected-aura="selectedAura"
+          :read-only="readOnly"
+          @select="selectMercenaryItem"
+          @pick="selectItem"
+          @select-aura="chooseAura"
+        />
       </div>
       <!-- not while the sheet is read: the layout beside which they float is not there -->
       <div v-if="shownTab === 'overview' && !loading" class="item-cards">
@@ -671,7 +625,6 @@ async function restore() {
   </section>
 </template>
 
-<style scoped src="./wearer.css"></style>
 <style scoped>
 /* the whole sheet scrolls when it is taller than the window; query container (cqh): the card of the item, stuck at the
    top, never exceeds the visible part */
@@ -938,41 +891,6 @@ h2 {
     position: static;
     max-height: none;
   }
-}
-/* Mercenary tab: its two rows of statistics and the auras of its items below, in a block at the width of the wider row:
-   the auras go from the left edge of the doll to the right edge of the statistics, never beyond. Explicit widths per
-   step of the tab (a fit-content width would count the resistances, flex: 0 1 440px, at the width of their content, and
-   the block, too narrow, would push the others under the resistances): by default, the second row, resistances (440 px)
-   + gap (16 px) + others (340 px), that is 796 px, or the tab if it is narrower */
-.mercenary {
-  container: merc-wearer / inline-size;
-}
-.merc-body {
-  width: min(100%, 796px);
-}
-/* narrower, the second row wraps (resistances, then the others below): the block is bounded to the first row, the doll
-   at its ideal width (six columns of cells of 34 px, 204 px) + gap (16 px) + statistics (340 px), that is 560 px;
-   without a doll (mule), to the resistances (440 px), wider than the statistics */
-@container merc-wearer (width < 796px) {
-  .merc-body {
-    width: min(100%, 560px);
-  }
-  .merc-body:not(:has(.wearer-doll)) {
-    width: min(100%, 440px);
-  }
-}
-/* narrower still, the first row wraps too (doll, then statistics below): the widest column is then the one of the
-   resistances (440 px, wider than the doll, even with eight columns: 272 px), the block is bounded to it, with or
-   without a doll; narrower than 440 px, it fills the tab. After the previous rule, to win over it at equal
-   specificity */
-@container merc-wearer (width < 560px) {
-  .merc-body {
-    width: min(100%, 440px);
-  }
-}
-/* auras of the mercenary's items: separated from the doll + statistics row like two rows of statistics */
-.merc-auras-row {
-  margin-top: 12px;
 }
 @media (max-width: 1300px) {
   .item-card {
