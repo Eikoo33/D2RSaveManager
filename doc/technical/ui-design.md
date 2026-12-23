@@ -126,7 +126,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, panels, text fields, lists |
-| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history |
+| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer or of the favourites panel |
 | `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of a tile, a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
@@ -613,7 +613,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the periods of the pace of the finds (`CollectionProgressChart`) | `.floats` |
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
-| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and has no shadow |
+| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
 | the items of the open list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
@@ -726,7 +726,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 64 / 6 px | the item tiles of `.tile-grid` |
+| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid` |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
 
@@ -1887,7 +1887,7 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 2. **The items of the series**, as tiles, always shown:
    - a grid of columns **220 px** wide at least, stretched to the width (`repeat(auto-fill, minmax(220px, 1fr))`, gap 6). Each tile is as high as its content, aligned to the top;
    - a tile is a clickable `label`: square, min height 64 px, padding 4 × 6, gap 8, pointer cursor, `--panel-3` on hover;
-   - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): 32 px type icon, name in its quality colour, owner, then container. Owner and container are muted, 12 px;
+   - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): type icon, name in its quality colour, owner, then container. The icon keeps its ordinary size of 32 px. Owner and container are muted, 12 px;
    - states: section 4;
    - under a refused or warned tile (gap 3), its reason, 12 px, padding 0 × 6. A refusal is in error text. Warnings are a yellow list, indented 24 px.
 3. **Read error**, if any.
@@ -2261,7 +2261,7 @@ The sub-tab marks the item of the front card in gold, everywhere it draws this i
 | Where | Mark |
 |---|---|
 | a tile of a grid or of a doll | the gold mark of the item shown (section 4) |
-| an entry of the buffer or of the favourites panel | the same frame and background, on `.tile-grid > li.shown` |
+| an entry of the buffer or of the favourites panel | the same frame and gold background, on `.tile-grid > li.shown`. The gold lies over `--panel-2` |
 | a row of the Favourites sub-tab | the background of the row of the item shown. A row of the open list also has a `--gold` border |
 
 #### Buffer panel
@@ -2291,17 +2291,38 @@ In a narrow window, the buttons go under the text.
 - Its frame is a dashed `--border-strong` line with rounded corners.
 - It comes right under the tiles. It always stays in view.
 
-**Tile grid:** the global `.tile-grid`, rows of **64 px**, gap 6. The buffer shows one tile per row. A tile is never wider than the window.
+**Tile grid:** the global `.tile-grid`, rows of **72 px**, gap 6. The buffer shows one tile per row. A tile is never wider than the window.
 
-**A tile**, left → right (padding 4 × 6, a `--border` line, corners of 12 px as what floats, gap 8, drag cursor, `--panel-3` on hover):
+**The look of a tile:**
 
-1. a 32 px type icon;
+- padding 5 × 8, gap 8;
+- a `--border` line, corners of 12 px as what floats;
+- a flat `--panel-2` background, `--panel-3` on hover. It sets the tile off from the stone of the window. The tile of the item shown keeps its gold background on hover;
+- a drag cursor.
+
+**The image of a tile:**
+
+- Its frame is 40 px wide. With a real image, its height follows the rows of the item:
+
+  | Rows of the item | Height of the frame |
+  |---|---|
+  | one or two | 40 px |
+  | three | 48 px |
+  | four | 60 px, the limit (`max-height`) |
+
+- This limit keeps the frame inside the tile.
+- With a pictogram, the frame is always 40 px high.
+- The image shrinks to fit in its frame. It keeps its proportions.
+
+**A tile**, left → right:
+
+1. the image in its frame;
 2. a text column of three lines, each on one line with ellipsis:
    - the name, in its quality colour;
    - the owner;
    - the place (container).
 
-   Owner and place are muted, 12 px, line height 1.3, so that the three lines hold in the 64 px row;
+   Owner and place are muted, 12 px, line height 1.3, so that the three lines hold in the 72 px row;
 3. ✕ (`ghost`).
 
 Shared pieces:
@@ -2309,7 +2330,9 @@ Shared pieces:
 | Piece | Shared with |
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
-| grid and frame: the global `.tile-grid` of `style.css` | sizes `--tile-width` / `--tile-height` / `--tile-gap` on `:root` |
+| grid, frame, background and size of the image: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
+
+The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root`.
 
 #### Owner window
 
@@ -2397,7 +2420,7 @@ Size and place of the grids:
 1. the refusal line (error text);
 2. the entries, as tiles like those of the buffer.
 
-The tiles have the same frame, the same height of 64 px and the same `ItemTile` content as in the buffer. They are on **one row**. Each one is from 200 to 250 px wide. A long list scrolls sideways.
+The tiles have the same frame, background, height (72 px) and `ItemTile` content as in the buffer. They are on **one row**. Each one is from 212 to 262 px wide. A long list scrolls sideways.
 
 Differences with the buffer tiles:
 
@@ -2406,7 +2429,7 @@ Differences with the buffer tiles:
 
 **A tile:**
 
-- the 32 px image, taller for an item of three rows or more, as in the buffer;
+- the image in its frame, with the same sizes as in the buffer;
 - the name in its quality colour, in the body font;
 - `×N` in the orange `--duplicate`, 6 px after it, when the item has several copies;
 - then the owner, then the place, each on its line with ellipsis (12 px, muted).
@@ -2660,7 +2683,7 @@ The third block of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 % |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code` and `hints`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8) |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
