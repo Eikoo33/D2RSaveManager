@@ -1,10 +1,12 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { h, KeepAlive, ref } from 'vue'
 import {
   api,
   type CharacterInfo,
   type FolderInfo,
   type GameMode,
+  type ItemRecord,
   type OccupiedCells,
   type Settings,
   type StashInfo,
@@ -23,6 +25,9 @@ import SizeSelect from './SizeSelect.vue'
 import StashDetail from './StashDetail.vue'
 import GameModePicker from './GameModePicker.vue'
 import { characterStats } from '../statValues.fixture'
+import { EMPTY_SHEET, full, openTab, resetSheet } from '../characterSheet.fixture'
+import { confirmDialog, dialog } from '../dialogs'
+import DialogHost from './DialogHost.vue'
 
 // a view left mounted would react to the store changes (new scan, navigation) of the next tests
 enableAutoUnmount(afterEach)
@@ -1084,5 +1089,133 @@ describe('state badges of the character cards', () => {
     expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Extrême')
     expect(tags(w).map((b) => b.text())).toEqual(['Tournoi', 'RotW', '3 objets'])
     expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
+  })
+})
+
+describe('Escape beside the open sheet of a character', () => {
+  const press = async (target: Element, key = 'Escape') => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    await flushPromises()
+  }
+  /** the tab, beside another one, with the sheet of Brutus open */
+  async function opened() {
+    const shown = ref(true)
+    const w = mount(() => h(KeepAlive, null, [shown.value ? h(CharactersView) : h('p')]), {
+      global: { stubs: ['ItemTooltip'] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    await w.findAll('article.card')[1].trigger('click')
+    await flushPromises()
+    return { w, shown }
+  }
+  type O = Awaited<ReturnType<typeof opened>>['w']
+  const sheetOpen = (w: O) => w.findComponent(CharacterDetail).exists()
+
+  beforeEach(resetSheet)
+
+  it('closes the sheet and shows the cards of the list again; no other key does', async () => {
+    const { w } = await opened()
+    await press(document.body, 'Enter')
+    expect(sheetOpen(w)).toBe(true)
+    await press(document.body)
+    expect(sheetOpen(w)).toBe(false)
+    expect(w.findAll('article.card .name').map((n) => n.text())).toEqual(['Azula', 'Brutus', 'Cyra'])
+  })
+  it('leaves the sheet open while another tab is shown', async () => {
+    const { w, shown } = await opened()
+    shown.value = false
+    await flushPromises()
+    await press(document.body)
+    shown.value = true
+    await flushPromises()
+    expect(sheetOpen(w)).toBe(true)
+    await press(document.body)
+    expect(sheetOpen(w)).toBe(false)
+  })
+
+  it('leaves the sheet open while a window is open, even when the window has lost the focus', async () => {
+    const { w } = await opened()
+    void confirmDialog('Sure?', '')
+    const dialogs = mount(DialogHost, { attachTo: document.body })
+    await flushPromises()
+    await press(document.body)
+    expect([sheetOpen(w), dialog.current?.title]).toEqual([true, 'Sure?'])
+
+    await press(dialogs.get('.dialog').element)
+    expect([sheetOpen(w), dialog.current]).toEqual([true, null])
+    await press(document.body)
+    expect(sheetOpen(w)).toBe(false)
+  })
+
+  it('closes the list of the sizes first', async () => {
+    vi.mocked(api.characters).mockResolvedValue([character('Azula'), character('Mule1')])
+    store.status = { ...store.status!, muleRegex: '^Mule' }
+    const { w } = await opened()
+    await w.get('.size-select .trigger').trigger('click')
+    await flushPromises()
+    await press(w.get('[role="listbox"]').element)
+    expect([sheetOpen(w), w.find('[role="listbox"]').exists()]).toEqual([true, false])
+    await press(w.get('.size-select .trigger').element)
+    expect(sheetOpen(w)).toBe(false)
+  })
+
+  describe('with items', () => {
+    const item = { ...full('Shako', 'inventory'), x: 0, y: 0, ownerId: '/Brutus', ownerType: 'character' } as ItemRecord
+    beforeEach(() => {
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [item] } as never)
+    })
+    const cards = (w: O) => w.findAll('.item-cards .card-column').length
+
+    it('closes the floating card first, wherever the focus is', async () => {
+      const { w } = await opened()
+      for (const from of [() => document.activeElement!, () => document.body]) {
+        await w.get('.tile[title="Shako"]').trigger('click')
+        await flushPromises()
+        expect(cards(w)).toBe(1)
+        await press(from())
+        expect([sheetOpen(w), cards(w)]).toEqual([true, 0])
+      }
+      await press(document.activeElement!)
+      expect(sheetOpen(w)).toBe(false)
+    })
+
+    it('closes the menu of the favourite lists first', async () => {
+      const { w } = await opened()
+      await openTab(w, 'Items')
+      await w.get('.favourite-buttons .star').trigger('click')
+      await flushPromises()
+      await press(document.activeElement!)
+      expect([sheetOpen(w), w.find('[role="menu"]').exists()]).toEqual([true, false])
+      await press(document.activeElement!)
+      expect(sheetOpen(w)).toBe(false)
+    })
+  })
+
+  it('leaves the sheet open from a search field that holds a text, not from an empty one nor from a checkbox', async () => {
+    const { w } = await opened()
+    const field = w.get('.drawer input[type="search"]')
+    await field.setValue('ring')
+    await press(field.element)
+    expect(sheetOpen(w)).toBe(true)
+    await field.setValue('')
+    await press(field.element)
+    expect(sheetOpen(w)).toBe(false)
+
+    await w.findAll('article.card')[1].trigger('click')
+    await flushPromises()
+    await press(w.get('.character-row input[type="checkbox"]').element)
+    expect(sheetOpen(w)).toBe(false)
+  })
+
+  it('leaves the sheet of a shared stash open', async () => {
+    vi.mocked(api.stashes).mockResolvedValue([stashInfo()])
+    vi.spyOn(api, 'stash').mockReturnValue(new Promise(() => {}))
+    const { w } = await opened()
+    w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
+    await flushPromises()
+    await w.get('article.card').trigger('click')
+    await press(document.body)
+    expect(w.findComponent(StashDetail).exists()).toBe(true)
   })
 })
