@@ -103,7 +103,7 @@
   /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps
      this height and the whole sheet scrolls (.detail.scroll) to reach it */
   --list-min-height: 300px;
-  /* maximum width of the centred pages (the one of the Collection and Scans tabs, reused by Transfer › Favourites) */
+  /* maximum width of the centred pages (.centred-page) */
   --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   /* rim and deep shadow of what floats over the page */
@@ -500,21 +500,6 @@ input::placeholder {
   overflow: auto;
 }
 
-/* page of a tab that is a single window, centred, as high as the tab */
-.window-page {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: var(--page-width);
-  height: 100%;
-  min-height: 0;
-  margin: 0 auto;
-  padding: var(--window-gap) 22px;
-}
-.window-page > .window {
-  flex: 1;
-}
-
 /* title strip of a window, between the inner hairlines: the negative margins take back the padding, down to the 4 px of
    the frame. .title-strip: row that holds the title and a button (favourites) */
 .window > .window-title,
@@ -579,6 +564,18 @@ input::placeholder {
   padding: 8px 14px;
   border-top: 1px solid var(--border);
   font-size: 13px;
+}
+
+/* mark of the changes not saved, next to Save: at the left of the foot, it wraps in a narrow window */
+.unsaved {
+  flex: 1;
+  min-width: 0;
+  color: var(--gold-pale);
+}
+.unsaved::before {
+  content: '●';
+  margin-right: 8px;
+  color: var(--gold);
 }
 
 /* field of a form: its label above (.field-label), its input, its hint under it (.field-hint, also used alone under a

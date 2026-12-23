@@ -5,6 +5,8 @@ import {
   formatDate,
   formatDay,
   formatDays,
+  formatDayOf,
+  formatTime,
   formatDuration,
   formatNumber,
   itemLang,
@@ -171,6 +173,16 @@ describe('formats', () => {
     settings('en')
     expect(formatDate(ms)).toBe('12/07/2026, 03:04 PM')
     expect(formatDate(0)).toBe('')
+  })
+
+  it('writes the local time with its seconds, and the local day, of an instant', () => {
+    const ms = new Date(2026, 11, 7, 15, 4, 9).getTime()
+    settings('fr')
+    expect(formatTime(ms)).toBe('15:04:09')
+    expect(formatDayOf(ms)).toBe('07/12/2026')
+    settings('en')
+    expect(formatTime(ms)).toBe('03:04:09 PM')
+    expect(formatDayOf(ms)).toBe('12/07/2026')
   })
 
   it('writes a calendar day without a time, whatever the time zone', () => {

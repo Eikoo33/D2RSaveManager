@@ -32,13 +32,13 @@ let lastRevision = ''
 
 const scanTitle = computed(() => {
   const s = store.status
-  if (!s) return t('rescan')
+  if (!s) return t('scans.runNow')
   const next = s.liveScan
     ? t('scan.live')
     : s.nextScanAt
       ? t('scan.next', { date: formatDate(s.nextScanAt) })
       : t('scan.off')
-  return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
+  return `${t('scans.runNow')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
 })
 
 /** finds of the collection of the mode shown that are not seen yet, from the status */
