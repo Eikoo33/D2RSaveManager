@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import { lang } from '../i18n'
+import { applyOverlayOpacity } from '../overlayOpacity'
+import { followShell, hasNativeShell, sendToShell } from '../overlayShell'
+import { viewOf } from '../overlayViews'
+import { refreshStatus } from '../store'
+import OverlayBand from './OverlayBand.vue'
+import OverlayCard from './OverlayCard.vue'
+import OverlayPanel from './OverlayPanel.vue'
+import OverlaySettings from './OverlaySettings.vue'
+import OverlayStage from './OverlayStage.vue'
+
+/**
+ * Root of the page of the overlay (overlay.html). A window of the overlay shows one view: the one of its address, then
+ * the ones that the shell orders. An ordinary browser shows them all (OverlayStage).
+ */
+const native = hasNativeShell()
+const view = shallowRef(viewOf(location.hash))
+
+const readAddress = () => (view.value = viewOf(location.hash))
+function foldOnEscape(e: KeyboardEvent) {
+  if (e.key === 'Escape') sendToShell({ type: 'fold' })
+}
+
+applyOverlayOpacity()
+// the status carries the language of the user
+void refreshStatus()
+watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
+
+let stopFollowing: () => void
+onMounted(() => {
+  stopFollowing = followShell((ordered) => (view.value = ordered))
+  window.addEventListener('hashchange', readAddress)
+  window.addEventListener('keydown', foldOnEscape)
+})
+onUnmounted(() => {
+  stopFollowing()
+  window.removeEventListener('hashchange', readAddress)
+  window.removeEventListener('keydown', foldOnEscape)
+})
+</script>
+
+<template>
+  <OverlayStage v-if="!native" :view="view" />
+  <OverlayPanel v-else-if="view.name === 'panel'" />
+  <OverlaySettings v-else-if="view.name === 'settings'" />
+  <OverlayCard v-else-if="view.name === 'card'" :item-id="view.itemId" />
+  <OverlayBand v-else />
+</template>

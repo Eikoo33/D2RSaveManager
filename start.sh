@@ -34,7 +34,8 @@ if [ ! -d "$ROOT/frontend/node_modules" ]; then
 fi
 if [ "${REBUILD:-0}" = 1 ] || [ ! -f "$DIST/index.html" ] \
   || [ -n "$(find "$ROOT/frontend/src" "$ROOT/frontend/public" "$ROOT/frontend/index.html" \
-    "$ROOT/frontend/package.json" "$ROOT/frontend/vite.config.ts" -newer "$DIST/index.html" -print -quit)" ]; then
+    "$ROOT/frontend/overlay.html" "$ROOT/frontend/package.json" "$ROOT/frontend/vite.config.ts" \
+    "$ROOT/frontend/vite.overlay.config.ts" -newer "$DIST/index.html" -print -quit)" ]; then
   echo "▸ Building the front end (npm run build)…"
   (cd "$ROOT/frontend" && npm run build)
 fi

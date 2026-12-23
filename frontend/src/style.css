@@ -168,6 +168,12 @@ body {
     var(--bg);
 }
 
+/* page of the overlay above the game (overlay.html): the game shows through its windows, around their surfaces */
+:root.overlay,
+.overlay > body {
+  background: transparent;
+}
+
 h1,
 h2,
 h3 {
