@@ -88,11 +88,17 @@ const messages = {
 
   // settings
   'settings.title': 'Settings',
+  'settings.group.saves': 'Saves',
+  'settings.group.languages': 'Languages',
+  'settings.group.characters': 'Characters and items',
+  'settings.group.gameMode': 'Game mode',
+  'settings.group.collection': 'Collection',
+  'settings.group.log': 'Log',
   'settings.savesDir': 'Saves folder',
   'settings.you': 'you',
   'settings.language': 'Interface language',
   'settings.itemLanguage': 'Item language',
-  'settings.itemLanguageHint': 'Names, types and properties of items, and the text searched in the Items tab.',
+  'settings.itemLanguageHint': 'Item language: names, types and properties of items, and the text searched in the Items tab.',
   'settings.muleRegex': 'Mule pattern',
   'settings.muleHint': 'Regular expression, case-insensitive, matched against the character name (e.g. ^Mule, ^(Mule|Toto)). Matching active characters are listed under “Mules”. Leave empty to disable.',
   'settings.muleInvalid': 'Invalid mule pattern: {error}',
@@ -101,7 +107,7 @@ const messages = {
     'Potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. Hidden, they stay drawn in the layouts.',
   'settings.save': 'Save',
   'settings.saved': 'Settings saved',
-  'settings.tab.settings': 'Settings',
+  'settings.tab.general': 'General',
   'settings.tab.log': 'Log',
   'settings.tab.data': 'Data',
   'data.intro':

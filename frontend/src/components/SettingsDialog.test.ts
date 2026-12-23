@@ -34,6 +34,9 @@ async function open() {
 const value = (w: Awaited<ReturnType<typeof open>>, selector: string) =>
   (w.get(selector).element as HTMLInputElement | HTMLSelectElement).value
 
+/** names of the settings: above a field, or beside a checkbox */
+const LABELS = '.field-label, .check > span'
+
 enableAutoUnmount(afterEach)
 afterEach(() => {
   // the window is filled from the kept configuration: it never reads the settings again
@@ -66,12 +69,12 @@ describe('settings', () => {
     try {
       const w = await open()
       const options = w.findAll('select').map((s) => s.findAll('option').map((o) => [o.attributes('value'), o.text()]))
-      const attendu = [
+      const offered = [
         ['en', 'English'],
         ['fr', 'Français'],
         ['xx', 'Xxlingua'],
       ]
-      expect(options.slice(0, 2)).toEqual([attendu, attendu])
+      expect(options.slice(0, 2)).toEqual([offered, offered])
     } finally {
       delete languages.xx
     }
@@ -80,7 +83,7 @@ describe('settings', () => {
   it('shows the labels and the help in the language of the interface', async () => {
     const w = await open()
     expect(w.get('h3').text()).toBe('Settings')
-    expect(w.findAll('label > span').map((s) => s.text())).toEqual([
+    expect(w.findAll(LABELS).map((s) => s.text())).toEqual([
       'Saves folder',
       'Interface language',
       'Item language',
@@ -90,10 +93,9 @@ describe('settings', () => {
       'Dated collections',
       'Log level',
     ])
-    expect(w.findAll('code').map((c) => c.text())).toEqual([
-      'C:\\Users\\<you>\\Saved Games\\Diablo II Resurrected',
-      '/mnt/c/Users/<you>/Saved Games/Diablo II Resurrected',
-    ])
+    // the application runs on Windows only: no path of another system
+    expect(w.findAll('code').map((c) => c.text())).toEqual(['C:\\Users\\<you>\\Saved Games\\Diablo II Resurrected'])
+    expect(w.text()).not.toContain('WSL')
     expect(w.text()).toContain(
       'Potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. ' +
         'Hidden, they stay drawn in the layouts.',
@@ -102,6 +104,48 @@ describe('settings', () => {
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
     // text button: framed, not "ghost"
     expect(w.get('.actions button').classes()).not.toContain('ghost')
+  })
+
+  it('puts the settings in titled groups on two columns, each hint in the readable secondary colour', async () => {
+    const w = await open()
+    const columns = w.findAll('.columns > div').map((column) =>
+      column.findAll('.group').map((group) => [
+        group.get('h4.group-title').text(),
+        group.findAll(LABELS).map((label) => label.text()),
+      ]),
+    )
+    expect(columns).toEqual([
+      [
+        ['Saves', ['Saves folder']],
+        ['Languages', ['Interface language', 'Item language']],
+        ['Characters and items', ['Mule pattern', 'Show miscellaneous items in the item lists']],
+      ],
+      [
+        ['Game mode', ['Lock the game mode']],
+        ['Collection', ['Dated collections']],
+        ['Log', ['Log level']],
+      ],
+    ])
+    expect(w.find('form .faint').exists()).toBe(false)
+    expect(w.text()).toContain(
+      'Item language: names, types and properties of items, and the text searched in the Items tab.',
+    )
+  })
+
+  it('names the groups in French', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    expect(w.findAll('.group-title').map((title) => title.text())).toEqual([
+      'Sauvegardes',
+      'Langues',
+      'Personnages et objets',
+      'Mode de jeu',
+      'Collection',
+      'Journal',
+    ])
+    expect(w.text()).toContain(
+      "Langue des objets : noms, types et propriétés des objets, et texte cherché dans l'onglet Items.",
+    )
   })
 
   it('shows them in French', async () => {
@@ -167,9 +211,9 @@ describe('settings', () => {
     const w = await open()
     const lock = w.get('input.lock')
     expect((lock.element as HTMLInputElement).checked).toBe(true)
-    const field = lock.element.closest('.field')!
+    const field = lock.element.closest('.form-field')!
     expect(field.querySelector('label')!.textContent!.trim()).toBe('Lock the game mode')
-    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+    expect(field.querySelector('.field-hint')!.textContent!.trim()).toBe(
       'While locked, the mode shown cannot be changed: its selectors are hidden from the header.',
     )
   })
@@ -177,9 +221,9 @@ describe('settings', () => {
   it('explains the lock of the game mode in French', async () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = await open()
-    const field = w.get('input.lock').element.closest('.field')!
+    const field = w.get('input.lock').element.closest('.form-field')!
     expect(field.querySelector('label')!.textContent!.trim()).toBe('Verrouiller le mode de jeu')
-    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+    expect(field.querySelector('.field-hint')!.textContent!.trim()).toBe(
       "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
     )
   })
@@ -310,9 +354,9 @@ describe('settings: dated collections', () => {
   it('a box ticked when they are on, with a line of help', async () => {
     const w = await open()
     expect((box(w).element as HTMLInputElement).checked).toBe(true)
-    const field = box(w).element.closest('.field')!
+    const field = box(w).element.closest('.form-field')!
     expect(field.querySelector('label')!.textContent!.trim()).toBe('Dated collections')
-    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+    expect(field.querySelector('.field-hint')!.textContent!.trim()).toBe(
       'A dated collection counts only what is found after its start. ' +
         'When this setting is off, nothing is recorded in it.',
     )
@@ -321,9 +365,9 @@ describe('settings: dated collections', () => {
   it('in French', async () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = await open()
-    const field = box(w).element.closest('.field')!
+    const field = box(w).element.closest('.form-field')!
     expect(field.querySelector('label')!.textContent!.trim()).toBe('Collections datées')
-    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+    expect(field.querySelector('.field-hint')!.textContent!.trim()).toBe(
       'Une collection datée compte seulement ce qui est trouvé après son début. ' +
         "Quand ce réglage est désactivé, rien n'y est enregistré.",
     )
@@ -404,11 +448,11 @@ describe('settings: dated collections', () => {
 describe('tabs', () => {
   const tabs = (w: Awaited<ReturnType<typeof open>>) => w.findAll('[role="tab"]')
 
-  it('opens the window on Settings, which has the form and its buttons', async () => {
+  it('opens the window on General, which has the form and its buttons', async () => {
     const w = await open()
     expect(w.find('[role="tablist"]').exists()).toBe(true)
     expect(tabs(w).map((b) => [b.text(), b.attributes('aria-selected')])).toEqual([
-      ['Settings', 'true'],
+      ['General', 'true'],
       ['Log', 'false'],
       ['Data', 'false'],
     ])
@@ -434,7 +478,7 @@ describe('tabs', () => {
   it('names them in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
-    expect(tabs(w).map((b) => b.text())).toEqual(['Paramètres', 'Journal', 'Données'])
+    expect(tabs(w).map((b) => b.text())).toEqual(['Général', 'Journal', 'Données'])
   })
 
   it('goes to the Log without the form, with one Close button, then comes back to the text being typed', async () => {
