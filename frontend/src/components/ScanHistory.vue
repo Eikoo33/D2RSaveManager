@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { instantMs } from '../api'
+import { instantMs, type ScanRun } from '../api'
 import HistoryPager from './HistoryPager.vue'
+import OwnerLink from './OwnerLink.vue'
 import { formatDayOf, formatDuration, formatTime, t, tCount, type Key } from '../i18n'
 import { contentRead, scans, triggerLabel } from '../scans'
 
@@ -18,20 +19,36 @@ const rows = computed(() => {
     const day = formatDayOf(at)
     const firstOfDay = day !== last
     last = day
-    return { s, time: formatTime(at), day: firstOfDay ? day : '' }
+    return { s, time: formatTime(at), day: firstOfDay ? day : '', lists: detailOf(s) }
   })
 })
 
-/** lines of the detail of a scan: status, file (identifier of the character or of the stash), error message */
-function detailLines(details: string) {
+/** a line of the detail of a scan: status, owner of the file, why it could not be read */
+interface DetailLine {
+  status: string
+  /** identifier of the owner in the API; '' for "…", the mark of a detail cut by the server */
+  id: string
+  /** the same without the "/" of the root folder */
+  name: string
+  message: string
+}
+
+function detailLines(details: string): DetailLine[] {
   return details.split('\n').map((line) => {
-    const [status, owner, message] = line.split('\t')
-    // "…": truncated detail
-    // "/Azula": character of the root folder, shown without "/"
-    return owner === undefined
-      ? { status: '', owner: status, message: '' }
-      : { status, owner: owner.replace(/^\//, ''), message: message ?? '' }
+    const [status, id, message = ''] = line.split('\t')
+    return id === undefined
+      ? { status: '', id: '', name: status, message }
+      : { status, id, name: id.replace(/^\//, ''), message }
   })
+}
+
+/** lists of the detail of a scan: the files that could not be read, then the others; an empty list is left out */
+function detailOf(run: ScanRun) {
+  const lines = run.details ? detailLines(run.details) : []
+  return [
+    { kind: 'problems', lines: lines.filter((line) => line.status === 'ERROR') },
+    { kind: 'others', lines: lines.filter((line) => line.status !== 'ERROR') },
+  ].filter((list) => list.lines.length)
 }
 
 function statusLabel(status: string): string {
@@ -58,7 +75,7 @@ function statusLabel(status: string): string {
       {{ t('scans.historyEmpty') }}
     </div>
     <ol v-else class="runs">
-      <template v-for="{ s, time, day } in rows" :key="s.id">
+      <template v-for="{ s, time, day, lists } in rows" :key="s.id">
         <li v-if="day" class="day">{{ day }}</li>
         <li class="history-row" :class="{ idle: !s.changed, error: s.errorCount }">
           <details>
@@ -81,20 +98,27 @@ function statusLabel(status: string): string {
               <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
             </summary>
             <div class="files">
+              <ul v-for="list in lists" :key="list.kind" :class="list.kind">
+                <li v-for="d in list.lines" :key="d.id" :class="d.status.toLowerCase()">
+                  <span v-if="d.status" class="status">{{ statusLabel(d.status) }}</span>
+                  {{ ' '
+                  }}<OwnerLink
+                    v-if="scans.owners[d.id]"
+                    :owner-type="scans.owners[d.id]"
+                    :owner-id="d.id"
+                    :name="d.name"
+                  />
+                  <span v-else class="owner">{{ d.name }}</span>
+                  <span v-if="d.message" class="error-text"> — {{ d.message }}</span>
+                </li>
+              </ul>
+              <div v-if="!s.details" class="no-file faint">{{ t('scans.noFileChange') }}</div>
               <div class="files-title faint">
                 {{ tCount('scans.reparsed', s.reparsedFiles, { reparsed: s.reparsedFiles }) }},
                 {{ tCount('scans.cached', s.cachedFiles, { cached: s.cachedFiles }) }}
                 <template v-if="s.fullRewrite"> · {{ t('scans.fullRewrite') }}</template>
                 · <code>{{ s.savesDir }}</code>
               </div>
-              <ul v-if="s.details">
-                <li v-for="(d, i) in detailLines(s.details)" :key="i" :class="d.status.toLowerCase()">
-                  <span v-if="d.status" class="status">{{ statusLabel(d.status) }}</span>
-                  <code>{{ d.owner }}</code>
-                  <span v-if="d.message" class="error-text"> — {{ d.message }}</span>
-                </li>
-              </ul>
-              <div v-else class="faint">{{ t('scans.noFileChange') }}</div>
             </div>
           </details>
         </li>
@@ -211,22 +235,36 @@ summary .when-col::before {
 details[open] > summary .when-col::before {
   content: '▾';
 }
+/* under the trigger of the row: its first column, then the gap */
 .files {
-  padding: 4px 12px 12px 36px;
-  font-size: 12.5px;
-}
-.files-title {
-  margin-bottom: 6px;
+  padding: 8px 12px 14px 140px;
+  font-size: 13px;
 }
 .files ul {
-  margin: 0;
+  margin: 0 0 8px;
   padding: 0;
   list-style: none;
-  columns: 2 320px;
 }
 .files li {
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+/* one unreadable file per line, with its reason; the others in columns */
+.others {
+  columns: 3 220px;
+}
+.others li {
   break-inside: avoid;
-  padding: 1px 0;
+}
+.files .owner-link {
+  color: var(--gold-pale);
+}
+.no-file {
+  margin-bottom: 8px;
+}
+.files-title {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
 }
 code {
   font-size: 11.5px;

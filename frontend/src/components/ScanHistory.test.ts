@@ -93,28 +93,51 @@ describe('history of the scans', () => {
     expect(lines(await view()).slice(0, 2)).toEqual(['08/12/2026', '00:00:00'])
   })
 
-  it('lists the files of a scan: status, character without the "/" of the root, error, truncated detail', async () => {
-    const [first, second] = (await view()).findAll('li.history-row')
-    const title = (li: typeof first) => li.get('.files-title').text().replace(/\s+/g, ' ')
-    expect(title(first)).toBe(
+  /** text on one line, without the spaces of the template */
+  const text = (e: { text(): string }) => e.text().replace(/\s+/g, ' ')
+
+  it('details a scan: the unreadable files with their reason, the others, then what was read and where', async () => {
+    read.mockResolvedValue(
+      scanPage([{ ...CHANGED, details: 'NEW\t/Azula\nERROR\tMules/Toto\tBad header\nREMOVED\t/Ancien\n…' }]),
+    )
+    const detail = (await view()).get('.files')
+    expect([...detail.element.children].map((e) => e.classList[0])).toEqual(['problems', 'others', 'files-title'])
+    // without the "/" of the root folder; "…": detail cut by the server
+    expect(detail.findAll('.problems > li').map(text)).toEqual(['unreadable Mules/Toto — Bad header'])
+    expect(detail.get('.problems .error-text').text()).toBe('— Bad header')
+    expect(detail.findAll('.others > li').map(text)).toEqual(['added Azula', 'removed Ancien', '…'])
+    expect(detail.findAll('.others > li').map((li) => li.classes())).toEqual([['new'], ['removed'], []])
+    expect(text(detail.get('.files-title'))).toBe(
       '3 saves read from disk, 5 from the cache · All saves were rewritten · /saves',
     )
-    expect(
-      first.findAll('.files li').map((li) => [
-        li.classes(),
-        li.find('.status').exists() ? li.get('.status').text() : null,
-        li.get('code').text(),
-        li.find('.error-text').exists() ? li.get('.error-text').text() : null,
-      ]),
-    ).toEqual([
-      [['new'], 'added', 'Azula', null],
-      [['error'], 'unreadable', 'Mules/Toto', '— Bad header'],
-      [['removed'], 'removed', 'Ancien', null],
-      [[], null, '…', null],
+  })
+
+  it('has no list without a file to show, and says when no file changed', async () => {
+    read.mockResolvedValue(scanPage([scanRun(2, { errorCount: 1, details: 'ERROR\t/Toto\tBad header' }), scanRun(1)]))
+    const blocks = (await view()).findAll('.files').map((d) => [...d.element.children].map((e) => e.classList[0]))
+    expect(blocks).toEqual([
+      ['problems', 'files-title'],
+      ['no-file', 'files-title'],
     ])
-    expect(title(second)).toBe('0 saves read from disk, 4 from the cache · /saves')
-    expect(second.find('.files ul').exists()).toBe(false)
-    expect(second.get('.files > .faint:last-child').text()).toBe('No file added, modified or removed.')
+    const last = (await view()).findAll('.files')[1]
+    expect(last.get('.no-file').text()).toBe('No file added, modified or removed.')
+    expect(text(last.get('.files-title'))).toBe('0 saves read from disk, 4 from the cache · /saves')
+  })
+
+  it('opens the sheet of an owner that the Characters tab shows; the others are plain text', async () => {
+    const stash = '/ModernSharedStashSoftCoreV2.d2i'
+    scans.owners = { 'Mules/Toto': 'character', [stash]: 'stash' }
+    const details = `ERROR\tMules/Toto\tBad header\nMODIFIED\t${stash}\nREMOVED\t/Ancien`
+    read.mockResolvedValue(scanPage([scanRun(1, { details })]))
+    store.navigate = null
+    const w = await view()
+    const links = w.findAll('.files .owner-link')
+    expect(links.map((link) => link.text())).toEqual(['Mules/Toto', 'ModernSharedStashSoftCoreV2.d2i'])
+    await links[0].trigger('click')
+    expect(store.navigate).toEqual({ kind: 'character', id: 'Mules/Toto', itemId: undefined })
+    await links[1].trigger('click')
+    expect(store.navigate).toEqual({ kind: 'stash', id: stash, itemId: undefined })
+    expect(w.get('.others li.removed .owner').text()).toBe('Ancien')
   })
 
   it('shows an unknown status or trigger as it is, and the label of the known ones', async () => {
@@ -128,7 +151,7 @@ describe('history of the scans', () => {
     )
     const w = await view()
     expect(w.findAll('.trigger-badge').map((b) => b.text())).toEqual(['FUTUR', 'Automatic', 'Change', 'Continuous'])
-    expect(w.findAll('.files li .status').map((s) => s.text())).toEqual(['BIZARRE', 'modified', 'rewritten'])
+    expect(w.findAll('.others .status').map((s) => s.text())).toEqual(['BIZARRE', 'modified', 'rewritten'])
   })
 
   it('is translated into French', async () => {
