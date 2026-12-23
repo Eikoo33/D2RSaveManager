@@ -11,7 +11,7 @@ import {
   type DatedCollections,
   type DatedOutcome,
 } from './api'
-import { formatDate, formatNumber, t, tCount } from './i18n'
+import { formatDate, formatDays, formatNumber, t, tCount } from './i18n'
 import { changed, store } from './store'
 
 /**
@@ -21,6 +21,7 @@ import { changed, store } from './store'
  * - `collection.view`, `collection.loading`, `collection.error` (reactive): what the view shows;
  * - `collection.choice`, `collection.dated` (reactive): the collection shown (global, dated or trophy), the dated
  *   collection and the trophies of the mode shown;
+ * - `collectionOptions()`, `shownCollectionLabel()`: the collections that can be shown, and the label of the one shown;
  * - `chooseCollection(choice)`: shows another collection;
  * - `restoreCollection(day)`, `markCollectionSeen()`, `startDatedCollection()`, `deleteDatedCollection()`: what the
  *   user changes; each refusal is thrown.
@@ -62,13 +63,54 @@ export async function loadCollection(): Promise<string | null> {
   }
 }
 
-/** whether a collection can be shown: always the global one, a dated collection that reads, a trophy that exists */
-function showable(choice: CollectionChoice): boolean {
-  if (choice.which === 'global') return true
+/** a line of the list of the collections: a collection that can be shown and its label */
+export interface CollectionOption {
+  /** unique in the list */
+  key: string
+  choice: CollectionChoice
+  label: string
+}
+
+/** key of a collection in the list: `global`, `dated` or `trophy:<start>` */
+export const collectionKey = (c: CollectionChoice) => (c.which === 'trophy' ? `trophy:${c.started}` : c.which)
+
+/**
+ * collections of the mode shown that can be shown: always the global one, then the dated one when it reads, then each
+ * trophy, as long as the dated collections are read and turned on
+ */
+export function collectionOptions(): CollectionOption[] {
+  const list: CollectionOption[] = [{ key: 'global', choice: GLOBAL, label: t('collection.choice.global') }]
   const d = collection.dated
-  if (!d?.enabled) return false
-  if (choice.which === 'dated') return ['inProgress', 'paused', 'complete'].includes(d.dated.state)
-  return d.trophies.some((trophy) => trophy.startedAt === choice.started)
+  if (!d?.enabled) return list
+  const { state, startedAt } = d.dated
+  if (state === 'inProgress' || state === 'paused' || state === 'complete') {
+    const label = t('collection.choice.dated', { date: formatDate(startedAt!) })
+    list.push({
+      key: 'dated',
+      choice: { which: 'dated' },
+      label: state === 'inProgress' ? label : t(`collection.choice.${state}`, { label }),
+    })
+  }
+  for (const { startedAt: started, endedAt } of d.trophies) {
+    const choice: CollectionChoice = { which: 'trophy', started }
+    const label = t('collection.choice.trophy', {
+      start: formatDate(started),
+      end: formatDate(endedAt),
+      duration: formatDays(endedAt - started),
+    })
+    list.push({ key: collectionKey(choice), choice, label })
+  }
+  return list
+}
+
+/**
+ * label of the collection shown, the one of its line in the list. A dated collection just started is chosen before it
+ * is read: until then the global collection is still the one on screen, and gives its label
+ */
+export function shownCollectionLabel(): string {
+  const options = collectionOptions()
+  const shown = options.find((o) => o.key === collectionKey(collection.choice)) ?? options[0]
+  return shown.label
 }
 
 /** shows another collection: consults it */
@@ -141,7 +183,8 @@ async function consult(): Promise<void> {
     // not read: nothing of them is shown, the global collection stays
     collection.dated = null
   }
-  if (!showable(collection.choice)) collection.choice = GLOBAL
+  const key = collectionKey(collection.choice)
+  if (!collectionOptions().some((o) => o.key === key)) collection.choice = GLOBAL
   const refused = await loadCollection()
   // gone since: the global collection is read and takes its place (it is never refused this way)
   if (collection.choice.which !== 'global' && GONE.includes(refused)) return chooseCollection(GLOBAL)

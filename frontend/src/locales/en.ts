@@ -208,6 +208,8 @@ const messages = {
   'collection.restore.unreadable': 'cannot be read',
   'collection.restore.none': 'No backup holds the collection yet: it is copied at each save backup.',
   'collection.restore.open': 'Restore a backup…',
+  'collection.restore.helpGlobal': 'A backup is restored from the global collection.',
+  'collection.restore.helpNotRead': 'A backup can be restored once the collection is read.',
   'collection.restore.intro':
     'Each save backup keeps the collection of this game mode, as it was that day. Choose the backup to put back.',
   'collection.restore.notStarted': 'not started',
@@ -247,6 +249,11 @@ const messages = {
     'A dated collection counts only what you find from now on. Nothing the saves hold today counts. When it is complete, it becomes a trophy.',
   'collection.dated.startOk': 'Start',
   'collection.dated.delete': 'Delete the dated collection',
+  'collection.dated.deleteHelp.notShown': 'To delete the dated collection, show it first.',
+  'collection.dated.deleteHelp.none': 'There is no dated collection to delete.',
+  'collection.dated.deleteHelp.complete': 'A complete dated collection cannot be deleted.',
+  'collection.dated.deleteHelp.off': 'The dated collections are turned off in the settings.',
+  'collection.dated.deleteHelp.notRead': 'The dated collection has not been read.',
   'collection.dated.deleteTitle': 'Delete the dated collection of {mode}?',
   'collection.dated.deleteText':
     'Its finds and their dates will be lost. Its file is set aside in the data folder. The global collection and the trophies do not change.',

@@ -208,6 +208,8 @@ const messages: Record<Key, string> = {
   'collection.restore.none':
     'Aucun backup ne contient encore la collection : elle est copiée à chaque backup des sauvegardes.',
   'collection.restore.open': 'Restaurer un backup…',
+  'collection.restore.helpGlobal': 'Un backup se restaure depuis la collection globale.',
+  'collection.restore.helpNotRead': 'Un backup peut être restauré une fois la collection lue.',
   'collection.restore.intro':
     'Chaque backup des sauvegardes garde la collection de ce mode de jeu, telle qu’elle était ce jour-là. Choisissez le backup à remettre en place.',
   'collection.restore.notStarted': 'pas commencée',
@@ -248,6 +250,11 @@ const messages: Record<Key, string> = {
     "Une collection datée compte seulement ce que vous trouvez à partir de maintenant. Rien de ce que les sauvegardes contiennent aujourd'hui ne compte. Une fois complète, elle devient un trophée.",
   'collection.dated.startOk': 'Commencer',
   'collection.dated.delete': 'Supprimer la collection datée',
+  'collection.dated.deleteHelp.notShown': "Pour supprimer la collection datée, affichez-la d'abord.",
+  'collection.dated.deleteHelp.none': "Il n'y a pas de collection datée à supprimer.",
+  'collection.dated.deleteHelp.complete': 'Une collection datée complète ne peut pas être supprimée.',
+  'collection.dated.deleteHelp.off': 'Les collections datées sont désactivées dans les réglages.',
+  'collection.dated.deleteHelp.notRead': "La collection datée n'a pas été lue.",
   'collection.dated.deleteTitle': 'Supprimer la collection datée de {mode} ?',
   'collection.dated.deleteText':
     'Ses trouvailles et leurs dates seront perdues. Son fichier est mis de côté dans le dossier de données. La collection globale et les trophées ne changent pas.',

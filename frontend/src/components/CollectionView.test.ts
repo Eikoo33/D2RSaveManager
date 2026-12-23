@@ -111,7 +111,7 @@ describe('page of the Collection tab', () => {
     expect(w.get('.state').text()).toBe(
       'No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.',
     )
-    expect(w.findAll('button').map((b) => b.text())).toEqual(['Restore a backup…'])
+    expect(w.find('button.start').exists()).toBe(false)
     expect(w.findAll('.to-find li').map((li) => li.text())).toEqual([
       'Uniques: 421 to find',
       'Set items: 159 to find',
@@ -180,7 +180,7 @@ describe('page of the Collection tab', () => {
 })
 
 describe('restoration of a backup from the Collection tab', () => {
-  const restoreButton = (w: Awaited<ReturnType<typeof open>>) => w.find('button.restore-copy')
+  const restoreButton = (w: Awaited<ReturnType<typeof open>>) => w.get('button.restore')
 
   it.each([
     ['not started', view()],
@@ -198,25 +198,6 @@ describe('restoration of a backup from the Collection tab', () => {
     w.getComponent(CollectionRestoreDialog).vm.$emit('close')
     await flushPromises()
     expect(w.findComponent(CollectionRestoreDialog).exists()).toBe(false)
-  })
-
-  it('has no button as long as the collection is not read, nor when its reading fails', async () => {
-    vi.spyOn(api, 'collection')
-      .mockReturnValueOnce(new Promise(() => {}))
-      .mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'Backend unreachable: is it running?'))
-    const w = mount(CollectionView)
-    await flushPromises()
-    expect(restoreButton(w).exists()).toBe(false)
-    collection.view = view()
-    collection.error = 'Backend unreachable: is it running?'
-    await flushPromises()
-    expect(restoreButton(w).exists()).toBe(false)
-  })
-
-  it('follows the language of the interface', async () => {
-    store.status!.language = 'fr'
-    const w = await open(view())
-    expect(restoreButton(w).text()).toBe('Restaurer un backup…')
   })
 })
 
@@ -241,38 +222,35 @@ describe('dated collection and trophies in the Collection tab', () => {
     trophies: [TROPHY],
   })
 
-  it('shows the selector under the header, on the dated collection read', async () => {
+  it('shows the list of the collections, on the dated collection read', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated)
     const w = await open(view({ state: 'started', found: 3 }))
-    expect(w.findComponent(CollectionSelector).exists()).toBe(true)
-    expect(w.findAll('select option').map((o) => o.attributes('value'))).toEqual([
-      'global',
-      'dated',
-      `trophy:${TROPHY.startedAt}`,
-    ])
+    expect(w.getComponent(CollectionSelector).findAll('.choice')).toHaveLength(3)
   })
 
-  it('shows the dated collection and a trophy with the same wall, without a restore button', async () => {
+  it('shows the dated collection and a trophy with the same wall, and restores from the global one only', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated)
     const global = view({ state: 'started', found: 3 })
     const dated = view({ state: 'started', startedAt: STARTED, found: 1 })
     const read = vi.spyOn(api, 'collection').mockResolvedValue(global)
     const w = mount(CollectionView)
     await flushPromises()
-    expect(w.find('button.restore-copy').exists()).toBe(true)
+    const choose = async (line: number) => {
+      await w.findAll('.choice')[line].trigger('click')
+      await flushPromises()
+    }
+    const restorable = () => w.get('button.restore').attributes('disabled') === undefined
+    expect(restorable()).toBe(true)
     read.mockResolvedValue(dated)
-    await w.get('select').setValue('dated')
-    await flushPromises()
+    await choose(1)
     expect(w.getComponent(CollectionWall).props('view')).toEqual(dated)
     expect(w.get('.found').text()).toBe('1 / 688 found (< 1%)')
-    expect(w.find('button.restore-copy').exists()).toBe(false)
-    await w.get('select').setValue(`trophy:${TROPHY.startedAt}`)
-    await flushPromises()
+    expect(restorable()).toBe(false)
+    await choose(2)
     expect(read).toHaveBeenLastCalledWith({ which: 'trophy', started: TROPHY.startedAt })
-    expect(w.find('button.restore-copy').exists()).toBe(false)
-    await w.get('select').setValue('global')
-    await flushPromises()
-    expect(w.find('button.restore-copy').exists()).toBe(true)
+    expect(restorable()).toBe(false)
+    await choose(0)
+    expect(restorable()).toBe(true)
   })
 
   it('shows a dated collection as soon as it is started; the badge of the new finds is read again', async () => {
@@ -288,7 +266,7 @@ describe('dated collection and trophies in the Collection tab', () => {
     await flushPromises()
     expect(read).toHaveBeenLastCalledWith({ which: 'dated' })
     expect(status).toHaveBeenCalledOnce()
-    expect((w.get('select').element as HTMLSelectElement).value).toBe('dated')
+    expect(w.get('.choices [aria-current]').text()).toContain('Dated collection, since ')
     expect(w.find('button.start').exists()).toBe(false)
     expect(w.get('button.delete').text()).toBe('Delete the dated collection')
   })

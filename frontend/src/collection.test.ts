@@ -7,6 +7,7 @@ import {
   chooseCollection,
   collectionPercent,
   collectionPercentText,
+  collectionOptions,
   collectionSummary,
   currentCollectionSummary,
   datedOutcomeSentences,
@@ -15,6 +16,7 @@ import {
   loadCollection,
   markCollectionSeen,
   restoreCollection,
+  shownCollectionLabel,
   startDatedCollection,
 } from './collection'
 import { formatDate } from './i18n'
@@ -517,6 +519,30 @@ describe('new finds of the dated collection', () => {
     store.status = null
     await chooseCollection({ which: 'global' })
     expect(seen).not.toHaveBeenCalled()
+  })
+})
+
+describe('label of the collection shown', () => {
+  it('is the one of its line in the list', () => {
+    collection.dated = withDated('paused')
+    expect(shownCollectionLabel()).toBe('Global collection')
+    collection.choice = { which: 'dated' }
+    expect(shownCollectionLabel()).toBe(`Dated collection, since ${formatDate(STARTED)} (paused)`)
+    collection.choice = { which: 'trophy', started: Date.UTC(2026, 0, 1) }
+    expect(shownCollectionLabel()).toBe(collectionOptions()[2].label)
+    expect(shownCollectionLabel()).toContain('Trophy: ')
+  })
+
+  it('stays the one of the global collection until the dated collection just started is read', () => {
+    collection.dated = overview()
+    collection.choice = { which: 'dated' }
+    expect(shownCollectionLabel()).toBe('Global collection')
+  })
+
+  it('is the one of the global collection when the dated collection is not read or turned off', () => {
+    expect(shownCollectionLabel()).toBe('Global collection')
+    collection.dated = overview({ ...withDated(), enabled: false })
+    expect(collectionOptions().map((o) => o.label)).toEqual(['Global collection'])
   })
 })
 
