@@ -1082,6 +1082,10 @@ describe('page of the scans', () => {
     expect(rule(narrow('ScanHistory'), '.columns .target')).toContain('display: none;')
   })
 
+  it('writes no result nor status in green', () => {
+    for (const component of ['ScanState', 'ScanHistory']) expect(scoped(component)).not.toContain('var(--ok')
+  })
+
   it('keeps the headers over their columns: they leave the same room as the list for the scroll bar', () => {
     for (const part of ['.columns-line', '.window-body']) {
       const css = rule(scoped('ScanHistory'), part)

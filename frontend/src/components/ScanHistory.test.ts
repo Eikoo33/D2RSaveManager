@@ -70,7 +70,7 @@ describe('history of the scans', () => {
       ['badge', 'trigger-badge', 'startup'],
       ['badge', 'trigger-badge', 'manual'],
     ])
-    expect(w.findAll('.result .ok').length).toBe(1)
+    expect(w.findAll('.result .changed').map((r) => r.text())).toEqual(['2 changed, 1 removed'])
     expect(w.find('.pager').text()).toContain('1–2 of 2')
   })
 
@@ -108,7 +108,7 @@ describe('history of the scans', () => {
     expect(detail.findAll('.others > li').map(text)).toEqual(['added Azula', 'removed Ancien', '…'])
     expect(detail.findAll('.others > li').map((li) => li.classes())).toEqual([['new'], ['removed'], []])
     expect(text(detail.get('.files-title'))).toBe(
-      '3 saves read from disk, 5 from the cache · All saves were rewritten · /saves',
+      '3 saves read from disk, 5 from the cache · Every save was counted again · /saves',
     )
   })
 
@@ -151,7 +151,7 @@ describe('history of the scans', () => {
     )
     const w = await view()
     expect(w.findAll('.trigger-badge').map((b) => b.text())).toEqual(['FUTUR', 'Automatic', 'Change', 'Continuous'])
-    expect(w.findAll('.others .status').map((s) => s.text())).toEqual(['BIZARRE', 'modified', 'rewritten'])
+    expect(w.findAll('.others .status').map((s) => s.text())).toEqual(['BIZARRE', 'modified', 'counted again'])
   })
 
   it('is translated into French', async () => {
@@ -169,8 +169,18 @@ describe('history of the scans', () => {
     expect(rows(w)[0][2]).toBe('2 modifiées, 1 retirée · ⚠ 1 fichier illisible')
     expect(rows(w)[0][4]).toBe('1,5 s')
     expect(w.get('li.history-row .files-title').text().replace(/\s+/g, ' ')).toContain(
-      ' · Toutes les sauvegardes ont été réécrites · ',
+      ' · Toutes les sauvegardes ont été recomptées · ',
     )
+  })
+
+  it('writes the statuses of the detail in French', async () => {
+    store.status = scanStatus({ language: 'fr' })
+    const details = 'ERROR\t/A\tErreur\nNEW\t/B\nMODIFIED\t/C\nREWRITTEN\t/D\nREMOVED\t/E'
+    read.mockResolvedValue(scanPage([scanRun(2, { details }), scanRun(1)]))
+    const w = await view()
+    const statuses = w.findAll('.files .status').map((status) => status.text())
+    expect(statuses).toEqual(['illisible', 'ajoutée', 'modifiée', 'recomptée', 'retirée'])
+    expect(w.get('.no-file').text()).toBe('Aucune sauvegarde ajoutée, modifiée ou retirée.')
   })
 
   it.each([

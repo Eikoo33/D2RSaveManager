@@ -85,7 +85,7 @@ function statusLabel(status: string): string {
                 triggerLabel(s.triggerType)
               }}</span>
               <span class="result">
-                <span v-if="s.changed" class="ok"
+                <span v-if="s.changed" class="changed"
                   >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},
                   {{ tCount('scans.removed', s.removedFiles, { removed: s.removedFiles }) }}</span
                 >
@@ -203,8 +203,8 @@ function statusLabel(status: string): string {
 .history-row.idle .target {
   color: var(--muted);
 }
-.ok {
-  color: var(--ok);
+.changed {
+  font-weight: 600;
 }
 .badge.trig {
   justify-self: start;
@@ -271,12 +271,12 @@ code {
 }
 .status {
   display: inline-block;
-  min-width: 74px;
-  font-size: 11.5px;
+  min-width: 92px;
+  font-size: 12px;
   color: var(--muted);
 }
 li.new .status {
-  color: var(--ok);
+  color: var(--text);
 }
 li.modified .status,
 li.rewritten .status {
