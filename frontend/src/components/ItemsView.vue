@@ -26,6 +26,8 @@ const result = ref<ItemPage | null>(null)
 const entries = ref<ItemGroup[]>([])
 /** unfolded groups (group key) */
 const expanded = ref(new Set<string>())
+/** open groups that an arrow opened (group key): an arrow that leaves one closes it. Those opened by a click stay open */
+const openedByArrow = new Set<string>()
 const page = ref(0)
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
@@ -49,6 +51,7 @@ async function search(reset = true) {
     if (reset) {
       if (resumeFrom()) void nextTick(keepFocus)
       expanded.value = new Set()
+      openedByArrow.clear()
       if (selected.value && !res.entries.some((g) => g.items.some((r) => r.id === selected.value!.id))) {
         selected.value = null
       }
@@ -132,6 +135,7 @@ function clear(filters: Partial<ItemFilterValues>) {
  * nothing; closing removes the selection of a copy that leaves the list with it
  */
 function toggleGroup(g: ItemGroup) {
+  openedByArrow.delete(g.key)
   const next = new Set(expanded.value)
   if (!next.delete(g.key)) next.add(g.key)
   else if (groupSelected(g)) selected.value = null
@@ -163,8 +167,8 @@ const counts = computed(() => {
   return `${tCount('items.count', total, { n: total })} · ${tCount('items.rows', entryTotal, { n: entryTotal })}`
 })
 
-/** visible selectable rows, for the keyboard navigation */
-const navigable = computed(() =>
+/** items that have a row: a closed group shows its first copy through its banner */
+const shown = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
 )
 
@@ -175,7 +179,7 @@ const resumeFrom = () => (closed?.row === document.activeElement ? closed!.recor
 
 /** the cross leaves with the card: the row of the item takes the focus, or the list when the item has no row */
 function closeCard() {
-  const record = navigable.value.find((r) => r.id === selected.value!.id)
+  const record = shown.value.find((r) => r.id === selected.value!.id)
   if (record) {
     closed = { record, row: listEl.value!.querySelector<HTMLElement>('.row.sel')! }
     closed.row.focus()
@@ -188,8 +192,39 @@ function keepFocus() {
   if (!resumeFrom()) listEl.value!.focus()
 }
 
+/** every item found, the copies of the closed groups included: an arrow opens the group it arrives on */
+const navigable = computed(() => entries.value.flatMap((g) => g.items))
+const groupOf = ({ id }: ItemRecord) => entries.value.find((g) => g.items.some((r) => r.id === id))
+
+/** a closed group took away the row that had the focus: the list takes it, otherwise the arrows would no longer work */
+function keepArrows() {
+  if (document.activeElement === document.body) listEl.value!.focus()
+}
+
+/** an arrow chooses `next`: it closes the group it leaves and opens the one it arrives on */
+function goTo(next: ItemRecord) {
+  const from = selected.value ?? resumeFrom()
+  const left = from && groupOf(from)
+  const group = groupOf(next)!
+  const open = new Set(expanded.value)
+  if (left && left.key !== group.key && openedByArrow.delete(left.key)) open.delete(left.key)
+  if (isGroup(group) && !open.has(group.key)) {
+    open.add(group.key)
+    openedByArrow.add(group.key)
+  }
+  expanded.value = open
+  selected.value = next
+  void nextTick(keepArrows)
+}
+
 /** keyboard arrows on the results; the drop-down lists of the tab keep their own */
-const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel', resumeFrom)
+const onKey = useListKeys(
+  () => navigable.value,
+  computed({ get: () => selected.value, set: (r) => goTo(r!) }),
+  listEl,
+  '.row.sel',
+  resumeFrom,
+)
 
 // buffer button and mark on each result
 followBuffer()
