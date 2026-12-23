@@ -1473,7 +1473,13 @@ Moving items between saves, and inside one save.
     | an item is being dragged | nothing |
     | the item has just been moved, and the mouse has not left it since | nothing |
 
-    **Item just moved**: no card opens on it when it arrives under the mouse. Its card opens again when the mouse leaves the item and comes back. This holds for a drop on a grid or on a doll, for a drop into or out of the buffer, and for "Move to…". A refused move changes nothing: the card opens as usual.
+    **Item just moved**: no card opens on it when it arrives under the mouse. Its card opens again when the mouse leaves the item and comes back. This holds for:
+
+    - a drop on a grid or on a doll;
+    - a drop into the buffer or out of it;
+    - "Move to…".
+
+    A refused move changes nothing. The card then opens as usual.
 
     What happens to the open cards:
 

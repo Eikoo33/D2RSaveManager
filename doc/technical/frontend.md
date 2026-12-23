@@ -3089,25 +3089,29 @@ After a drop, the moved item arrives under the pointer. The browser then fires `
 
 `justMoved(items)` of `hoverCards.ts` names the items just moved. It replaces the ones named before. Every page shares them, since "Move to…" is a window outside `MoveView`.
 
-Each item is an `ItemSpot`: `ownerId`, `location`, `x`, `y` and `contentHash`. The id is not used, because it can change with the place. The content does not change with a move.
+Each item is an `ItemSpot`. It gives the owner (`ownerId`), the place (`location`), the cell or the slot (`x`, `y`) and the content (`contentHash`). It does not hold the id, because the id can change with the place. The content does not change with a move.
 
 | Caller | When | What it gives |
 |---|---|---|
-| `MoveView`, `drop` | at the drop | the item at its former place. It can still be drawn under the pointer while the move is awaited |
+| `MoveView`, `drop` | at the drop | the item at its former place |
 | `MoveView`, `drop` | the move is done | the item at its former place, and at the place that `api.moveItem` answers |
-| `MoveView`, `drop` | the move is refused | nothing: the item opens its card as usual |
-| `MoveView`, `putDragged` | the item is in the buffer | the item at its place. It has not moved in its save |
+| `MoveView`, `drop` | the move is refused | nothing |
+| `MoveView`, `putDragged` | the item is in the buffer | the item at its place |
 | `ItemMoveDialog` | at the end of a series | each moved item, at its new place |
+
+- While the move is awaited, the item can still be drawn under the pointer at its former place.
+- After a refused move, the item opens its card as usual.
+- An item put in the buffer has not moved in its save.
 
 **The pointer leaves the item.** `useHoverCards` listens to `mousemove` on `root`. At each event, it looks at each item just moved:
 
 | Item | What happens |
 |---|---|
-| `idAt` does not find it: the page has not read it there yet | it is kept |
+| `idAt` does not find it, because the page has not read it there yet | it is kept |
 | the pointer is on an element that carries its id | it is kept |
 | the pointer is elsewhere | it is forgotten. The next hover opens its card |
 
-- The mouse over a window above the page, such as "Move to…", forgets nothing. This window is outside `root`.
+- While the pointer is over a window above the page, such as "Move to…", no item is forgotten. This window is outside `root`.
 - No timer is used.
 
 ### Item found again after a read (`rereadItem.ts`)
