@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-23T22:26:53Z'
+updated_date: '2026-12-23T22:30:54Z'
 labels:
   - backend
   - frontend
@@ -39,6 +39,7 @@ First wave: an overlay that opens above the game from end to end, showing nothin
 - [ ] #11 The WebView2 data folder is inside the data folder; --disable-gpu is tried in game and the result decides the default
 - [ ] #12 Start, stop and crash of the overlay, a refused shortcut, a missing WebView2 and a written overlay setting are logged
 - [ ] #13 The overlay is tried from a local build: the installer is not changed by this wave
+- [ ] #14 The overlay never simulates a key press: giving the keyboard to the panel does not go through a path that sends input to Windows (checked by a test)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,4 +68,11 @@ Scope of the first wave, decided by the user on 2026-12-23
 | 2026-12-23 | Search with the quick filters and keyboard choice; recent searches, the already-owned line and Find room come later | user |
 | 2026-12-23 | Place: top centre of the main screen, fixed for this wave | user |
 | 2026-12-23 | The study document (TASK-177) is finished and reviewed before any code of this wave | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Acceptable: the window library asks Windows which window is in the foreground only to compare it with its own; nothing of the game is read nor kept; the documentation says so | user |
+| 2026-12-23 | The overlay must never simulate a key press: the wave finds a way to give the keyboard to the panel that does not go through the simulated left Alt of `tao` `set_focus` | user |
+| 2026-12-23 | The band took the keyboard at three moments of the in-game test: the wave finds why and tests it | finding of the developer, kept by the orchestrator |
+| 2026-12-23 | The tray menu needs its own channel to the overlay: the named pipe of `--quit` carries no message | finding of the developer |
 <!-- SECTION:NOTES:END -->
