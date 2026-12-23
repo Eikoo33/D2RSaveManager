@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { api, type ScanRun } from './api'
 import { formatNumber, t, tCount, type Key } from './i18n'
 import { usePagedHistory } from './pagedHistory'
@@ -6,11 +6,17 @@ import { changed, toast, toastError } from './store'
 
 // State of the scans shared by the parts of the Scans tab: each part reads it here, none keeps its own copy.
 
-/** state before the first read; the size of a page of the history is the one remembered by the browser */
+/** key of the browser that remembers the filter of the history */
+const HIDE_UNCHANGED_KEY = 'd2r.scanHideUnchanged'
+
+/** state before the first read; the size of a page of the history and its filter are those remembered by the browser */
 export function newScans() {
+  const hideUnchanged = ref(localStorage.getItem(HIDE_UNCHANGED_KEY) === 'true')
   return {
+    /** the history leaves out the unchanged scans; one with unreadable files stays in it */
+    hideUnchanged,
     /** history of the scans, 20 lines a page by default */
-    runs: usePagedHistory<ScanRun>('d2r.scanPageSize', (page, size) => api.scans(page, size)),
+    runs: usePagedHistory<ScanRun>('d2r.scanPageSize', (page, size) => api.scans(page, size, hideUnchanged.value)),
     /** last scan recorded, whatever the page shown; null before the first read or without a scan */
     last: null as ScanRun | null,
     /** type of each owner that the Characters tab can open, by its identifier: those of the game mode shown */
@@ -24,7 +30,7 @@ export function newScans() {
 
 export const scans = reactive(newScans())
 
-/** the first line of the history alone: the page shown may be another one */
+/** the first line of the whole history alone: the page shown may be another one, or may hide the unchanged scans */
 async function readLast() {
   scans.last = (await api.scans(0, 1)).items[0] ?? null
 }
@@ -42,6 +48,13 @@ export async function refreshScans() {
   } catch {
     // backend stopped: the banner of the header already says so
   }
+}
+
+/** turns the filter of the history on or off, remembers it, then shows the first page; a failure of the read is shown */
+export function setHideUnchanged(hide: boolean) {
+  scans.hideUnchanged = hide
+  localStorage.setItem(HIDE_UNCHANGED_KEY, String(hide))
+  scans.runs.setPage(0)
 }
 
 /** reads the owners that the Characters tab can open; those known are kept, without a message, if it fails */

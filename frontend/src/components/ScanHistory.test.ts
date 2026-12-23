@@ -262,7 +262,7 @@ describe('paging of the history', () => {
     read.mockResolvedValue(scanPage([scanRun(2)], 45, 1))
     await w.get('.pager button[title="Next page"]').trigger('click')
     await flushPromises()
-    expect(read).toHaveBeenLastCalledWith(1, 20)
+    expect(read).toHaveBeenLastCalledWith(1, 20, false)
     expect(w.get('.pager').text()).toContain('21–40 of 45')
   })
 
@@ -271,10 +271,10 @@ describe('paging of the history', () => {
     const w = await view()
     await w.get('.pager button[title="Last page"]').trigger('click')
     await flushPromises()
-    expect(read).toHaveBeenLastCalledWith(12, 20)
+    expect(read).toHaveBeenLastCalledWith(12, 20, false)
     await w.get('.pager select').setValue('50')
     await flushPromises()
-    expect(read).toHaveBeenLastCalledWith(4, 50)
+    expect(read).toHaveBeenLastCalledWith(4, 50, false)
     expect(localStorage.getItem('d2r.scanPageSize')).toBe('50')
   })
 
@@ -286,8 +286,8 @@ describe('paging of the history', () => {
     await w.get('.pager button[title="Last page"]').trigger('click')
     await flushPromises()
     expect(read.mock.calls.slice(1)).toEqual([
-      [2, 20],
-      [1, 20],
+      [2, 20, false],
+      [1, 20, false],
     ])
     expect(w.get('.pager').text()).toContain('21–25 of 25')
   })

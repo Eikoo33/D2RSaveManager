@@ -56,7 +56,7 @@ async function fiveSeconds() {
 describe('page of the Scans tab', () => {
   it('shows the state of the scan above its history, then the settings in a window on their right', async () => {
     const w = await view()
-    expect(pages()).toEqual([[0, 20]])
+    expect(pages()).toEqual([[0, 20, false]])
     expect(w.findAll('.settings-page > .settings-grid > .window > h2').map((title) => title.text())).toEqual([
       'Scans of the saves',
       'Settings',
@@ -100,11 +100,11 @@ describe('page of the Scans tab', () => {
     const w = await view()
     await w.get('.pager button[title="Next page"]').trigger('click')
     await flushPromises()
-    expect(pages().at(-1)).toEqual([1, 20])
+    expect(pages().at(-1)).toEqual([1, 20, false])
     await w.get('button.scan-now').trigger('click')
     await flushPromises()
     expect(store.revision).toBe(1)
-    expect(pages().at(-1)).toEqual([0, 20])
+    expect(pages().at(-1)).toEqual([0, 20, false])
     expect(toasts()).toEqual([['info', 'Scan done']])
   })
 })
