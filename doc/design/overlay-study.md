@@ -1,0 +1,766 @@
+# Study of the overlay above the game
+
+[← Index](../../llm.md)
+
+This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
+
+Nothing of the overlay is built. The [mockup of the first version](overlay-v1-mockup/README.md) shows what it looks like. The decisions and their dates are in the Backlog task TASK-148.
+
+## Contents
+
+- [How to read this document](#how-to-read-this-document)
+- [The overlay and its constraints](#the-overlay-and-its-constraints)
+- [Technology](#technology)
+- [Architecture](#architecture)
+- [What was measured and tested](#what-was-measured-and-tested)
+- [The 23 states of the mockup](#the-23-states-of-the-mockup)
+- [New rules and their sources](#new-rules-and-their-sources)
+- [Waves](#waves)
+- [Open points](#open-points)
+- [Risks](#risks)
+- [Sources](#sources)
+
+## How to read this document
+
+Each result has a level of proof.
+
+| Level | Meaning |
+|---|---|
+| measured | a program gave the figure on one machine |
+| tested in game | the user tried the prototype above the game and answered |
+| read in the sources | the code of the library, or of this repository, says it |
+| documented | a page of Microsoft says it |
+| deduced | it follows from other facts, and nobody tried it |
+| estimated | an order of magnitude without a measurement |
+| not verified | nobody checked it |
+
+Two throw-away programs gave the results. They are not in the repository.
+
+| Program | What it does |
+|---|---|
+| the prototype | shows a band, a panel with a text field and pinned cards, with pages that are nearly empty |
+| the lab program | opens one window on a given page, and prints times. A script reads the memory of its processes |
+
+The names of files, views and modules marked "proposed" do not exist yet.
+
+## The overlay and its constraints
+
+The overlay is a set of small windows above the game. The player searches an item of the saves, judges a find and prepares the storage without leaving the game.
+
+| Constraint | Consequence |
+|---|---|
+| The overlay reads nothing from the game: no process, no memory, no window, no network | all its data come from the backend of the application |
+| The overlay only talks to our backend | its page loads nothing from the internet |
+| An item never moves while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the overlay prepares a move, and the player does it once the game is closed |
+| Every surface is transparent | one opacity setting drives them all, 50 % by default |
+| The overlay follows the look of the application | it uses the [textures](../technical/ui-design.md#textures) and the components of the front end |
+
+The backend already looks for the process `D2R.exe` to know whether the game runs. It reads nothing inside that process. The overlay only reads the answer of the backend.
+
+The data are as old as the last save written by the game. The overlay always shows when the saves were read.
+
+## Technology
+
+### The choice
+
+The overlay is written in Rust with three crates. Its interface is a page of the existing Vue front end.
+
+| Crate | Version studied | Role |
+|---|---|---|
+| `tao` | 0.38.0 | creates the windows and runs their event loop. It is a relative of `winit`, the crate behind the notification-area icon |
+| `wry` | 0.58.2 | places a web page in a window, with WebView2 |
+| `global-hotkey` | 0.11.0 | registers a keyboard shortcut that works in all of Windows |
+
+WebView2 is the engine of the Edge browser. Windows installs it apart from the applications. The overlay does not ship it.
+
+### Comparison of the options
+
+The licence results come from `cargo deny check licenses`, run in throw-away projects with the current `backend/deny.toml`. This file lists the licences the project accepts.
+
+| Option | Crates | Licences | Memory | Reuses the front end | Mouse going through |
+|---|---|---|---|---|---|
+| `tao` + `wry` + `global-hotkey`, with a Vue page | 103 | all accepted as they are | 213 MB for two windows (measured) | yes | per whole window |
+| Tauri v2, with a Vue page | 269 | MPL-2.0 refused (5 crates) | the same engine, so the same order (deduced) | yes | per whole window |
+| Rust drawn by hand: `winit`, `softbuffer`, `tiny-skia`, `cosmic-text` | 92 | BSD-2-Clause refused | 30 to 50 MB (estimated) | no | per pixel |
+| egui, through `eframe` | 224 | BSL-1.0, ISC, OFL-1.1 and Ubuntu-font-1.0 refused | 80 to 150 MB (estimated) | no | not verified |
+| WPF, in C# | not concerned | outside the checks of the project | 60 to 100 MB (estimated) | no | not verified |
+
+A second check added the window crates of the backend to the first option. `cargo deny check bans licenses` accepts the whole. It warns about 12 `windows*` crates present in two versions. `backend/deny.toml` only warns about duplicates.
+
+The crates of the options not kept:
+
+| Crate | What it is |
+|---|---|
+| `winit` | creates windows. The backend uses it already |
+| `softbuffer` | puts an image computed by the processor in a window |
+| `tiny-skia` | draws shapes, a small part of the Skia library |
+| `cosmic-text` | lays out text over several lines |
+| `eframe` | the framework that runs an egui interface in a window |
+
+### Why this option
+
+1. **One interface to maintain.** The item card, the badges, the languages, the textures and the fonts exist already.
+2. **No new licence.** Tauri, the hand-drawn option and egui each need one.
+3. **No `unsafe` code.** The rule `unsafe_code = "forbid"` of the workspace holds. The prototype compiles with `#![forbid(unsafe_code)]`.
+4. **A small executable.** The prototype weighs 0.94 MB (measured).
+
+This option has two costs:
+
+- memory, detailed in [Memory](#memory);
+- a mouse setting per whole window, which decides the [cutting into windows](#one-small-window-per-surface).
+
+The choice does not close the desktop client of Backlog task TASK-41. Tauri is built on `tao` and `wry`.
+
+### Routes not kept
+
+**All native.** A native interface can call the same HTTP routes as the front end.
+
+| Reused | To build again |
+|---|---|
+| the descriptions of the items, made by the backend | the 23 states of the mockup: layout, scrolling, text input, tabs, grids |
+| the pictures of the items and the textures | the item card, which exists in Vue |
+| | the texts of the interface, which are in the front end |
+| | the look, which is in CSS, and its alignment with the application at each change |
+
+Its gains are a lower memory, a mouse setting per pixel and no need for WebView2. This route suits a band, a card and a search. It costs too much for the 23 states, and it leaves two interfaces to maintain.
+
+**Mixed.** The parts that stay on the screen while fighting would be native. The panel and the open cards would be web pages. The pinned card would then exist twice, once in each technology. This route stays possible if the memory is a problem in game.
+
+**WPF.** It adds a second language to the project, outside its tests and its coverage.
+
+## Architecture
+
+### Processes
+
+```mermaid
+flowchart TB
+    Player(["Player"])
+    Game["Diablo II: Resurrected"]
+    Saves[("Save files")]
+    subgraph Main["d2r-save-manager.exe"]
+        Icon["Notification-area icon"]
+        Backend["Backend, port 8080"]
+    end
+    subgraph Overlay["d2r-overlay.exe, to build"]
+        Loop["Window loop and global shortcut"]
+        Band["Band window"]
+        Panel["Panel window"]
+        Cards["Card windows"]
+        Hud["Goals and alert windows"]
+    end
+    Engine["WebView2 processes"]
+    Player -->|"menu"| Icon
+    Player -->|"shortcut, click"| Loop
+    Player -->|"plays"| Game
+    Icon -->|"starts, stops, opens the settings"| Loop
+    Loop --> Band
+    Loop --> Panel
+    Loop --> Cards
+    Loop --> Hud
+    Band --> Engine
+    Panel --> Engine
+    Cards --> Engine
+    Hud --> Engine
+    Engine -->|"page and /api, 127.0.0.1"| Backend
+    Game -->|"writes"| Saves
+    Backend -->|"reads"| Saves
+```
+
+No arrow goes from the overlay to the game.
+
+The overlay is a third executable, `d2r-overlay.exe`, in its own process.
+
+| Reason | Detail | Proof |
+|---|---|---|
+| the event loops | the icon runs on `winit`, which allows one loop per process. `tao` needs a loop too | a reasoned fear: the two were not tried together |
+| the failures | when WebView2 crashes or freezes, only the overlay falls. The scans and the backups go on | deduced |
+| the memory | the overlay takes memory only while it runs | measured for its cost |
+| the dependencies | the backend does not depend on `wry` | deduced |
+
+### One icon
+
+The existing icon of `d2r-save-manager.exe` is the only one. Its menu gets three commands. They are to build.
+
+| Command | What it does |
+|---|---|
+| start the overlay | starts `d2r-overlay.exe`. The address of the backend is an argument |
+| stop the overlay | stops that process |
+| open its settings | opens the settings view of the overlay |
+
+The menu also says whether the overlay runs.
+
+### Channel between the processes
+
+Two processes of one machine can talk through a named pipe. This is a channel of Windows, opened by its name like a file.
+
+**What exists.** The backend creates one pipe per data folder. Its name is `\\.\pipe\d2r-save-manager-` followed by a hash of the path of the folder. The module `quit` of `d2r-server` writes it. The document [Windows installer](../installation/windows-installer.md#--quit) describes it.
+
+- The pipe carries no message. A connection alone asks the backend to stop.
+- Only `--quit` uses it.
+- `--open` does not use it. A second launch opens the interface in the browser by itself, at the address of its own configuration.
+
+**What is to build.** The order "open the settings" goes from the icon to the overlay. The proposal is a second pipe:
+
+- the overlay listens on it, and the icon connects to it;
+- it carries a message, from a closed list of orders;
+- its name comes from the data folder, like the first one, so that two installations do not mix.
+
+A pipe is better than an HTTP route here. Any web page could call an HTTP route.
+
+### When the overlay runs
+
+The backend already knows whether the game runs. The field `gameRunning` of `GET /api/status` says it.
+
+| Event | What happens |
+|---|---|
+| the game starts | the overlay starts, when its setting asks for it |
+| the game closes | the overlay stops |
+| the player uses the menu of the icon | the overlay starts or stops by hand |
+| the backend no longer answers | the overlay stops by itself |
+| the player quits the application from its icon | the icon stops the overlay first |
+
+`--quit` keeps its rule. It targets the backend of a data folder.
+
+### The page
+
+| Part | Choice | State |
+|---|---|---|
+| Entry | a second page of the front end, `overlay.html` (proposed name), built by Vite with the first one | to build. `frontend/vite.config.ts` has one entry today |
+| Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
+| Views | one address per kind of window: `#/band`, `#/panel`, `#/card/<id>`, `#/hud` (proposed names) | to build |
+| Shell bridge | a module `overlayShell.ts` (proposed name) between the page and its window | to build |
+| Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
+
+The page reuses these parts of the front end:
+
+| Part | Role |
+|---|---|
+| `api.ts` | the client of the API |
+| `i18n.ts` | the texts in English and French |
+| `ItemTooltip` | the text of an item, as in the game |
+| `itemBadges.ts`, `itemTypeIcons.ts` | the status icons and the type icons |
+| `UniquePanel`, `SetPanel`, `RunewordPanel` | the copies of an item, or the pieces of a set, with their owners |
+| `copyDifferences.ts` | the lines that differ between the copies of an item |
+| `freeSpace.ts` | the free room of a grid, for each item size |
+| `textures.css` | the textures |
+
+**The shell bridge.** The page asks its window to open, fold, pin or move. The bridge carries these requests. It has two forms:
+
+| Form | Where | What it does |
+|---|---|---|
+| real | in the overlay | sends a message to the process, through the handler of `with_ipc_handler` of `wry` |
+| fake | in an ordinary browser | shows every surface in one page, like the mockup |
+
+The fake lets the front end of the overlay be written, tested and captured without any window.
+
+### One small window per surface
+
+Windows lets the mouse go through a whole window, or not at all. `tao` sets it with `set_ignore_cursor_events`. This function gives the window the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED`. `wry` places WebView2 in an ordinary child window. It does not offer the other hosting mode of WebView2, which a setting per pixel would need.
+
+| Option | For | Against |
+|---|---|---|
+| one window over the whole screen | one page, no state to share | it takes every click of the game |
+| **one small window per surface** | the game keeps its clicks everywhere else | one more page process per window, a state to share |
+
+The small windows are therefore the only choice with this technology.
+
+The table gives the behaviour to build. The behaviour of the cards towards the keyboard and the alert are proposals.
+
+| Window | Content | Takes the keyboard | Mouse |
+|---|---|---|---|
+| band | the folded overlay, at the top of the screen | never | a click opens the panel |
+| panel | search, views, settings | when the player opens it | normal |
+| card, one window each | the card of an item | when the player clicks in it | normal. It goes through once pinned, according to a setting |
+| goals | the goals shown while playing | never | goes through, according to a setting |
+| alert | a new find | never | the alert of the mockup has a close button |
+
+### Window properties
+
+| Need | `tao` or `wry` | Effect on Windows |
+|---|---|---|
+| no frame | `with_decorations(false)`, `with_undecorated_shadow(false)` | no title bar, no shadow |
+| above the game | `with_always_on_top(true)` | style `WS_EX_TOPMOST` |
+| not in the taskbar | `with_skip_taskbar(true)` | the taskbar does not list the window |
+| never the keyboard | `with_focusable(false)` | style `WS_EX_NOACTIVATE`. It is not enough: see [The keyboard pitfall](#the-keyboard-pitfall) |
+| transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
+| moved by the player | `drag_window` | the window follows the mouse |
+
+The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity setting is therefore a matter of CSS. Each surface of the page draws itself at the chosen opacity.
+
+### Keyboard and mouse
+
+| Situation | Behaviour | Means |
+|---|---|---|
+| band folded | visible, never takes the keyboard. A click opens the panel | to find: the non-focusable window of the prototype took the keyboard |
+| opening | the shortcut, or a click on the band. The search field receives the keys | the panel is shown, then it takes the keyboard |
+| folding | Escape, the shortcut or the arrow | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
+| pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
+| shortcut already taken | the overlay says so in its settings, and offers to choose another one | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+
+The shortcut is Ctrl + Space in the mockup. While the overlay runs, no other program receives this shortcut.
+
+The overlay does not remember which window had the keyboard. That would mean keeping a trace of the window of the game. In the test, hiding the panel was enough while the panel had the keyboard.
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Win as Windows
+    participant Shell as d2r-overlay.exe
+    participant Page as Panel page
+    participant Api as Backend
+    participant Game
+    Note over Game: the game has the keyboard
+    Player->>Win: Ctrl + Space
+    Win->>Shell: global shortcut
+    Shell->>Win: show the panel and take the keyboard
+    Win-->>Game: loses the keyboard
+    Player->>Page: types a search
+    Page->>Api: GET /api/items
+    Api-->>Page: results
+    alt Escape or the arrow
+        Player->>Page: folds
+        Page->>Shell: message "fold"
+    else the shortcut
+        Player->>Win: Ctrl + Space
+        Win->>Shell: global shortcut
+    end
+    Shell->>Win: hide the panel
+    Win-->>Game: gets the keyboard back
+    Note over Game: no click needed
+```
+
+**Rule for the tests.** No window of the overlay takes the keyboard without a gesture of the player. The section [The keyboard pitfall](#the-keyboard-pitfall) tells why.
+
+### Freshness of the data
+
+1. While the game runs, the backend checks the saves every few seconds and reads those that changed ([`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05)). The setting [`liveScanSeconds`](../technical/configuration.md#livescanseconds) gives the interval.
+2. The page reads `GET /api/status` every few seconds.
+3. When the field `revision` changes, the page reads again what it shows.
+4. The field `scannedAt` gives the line "Saves read at 21:14".
+
+The game writes its saves only from time to time. The overlay shows the last save, not the present instant. The alert for a new find comes after a save of the game, not when the item is picked up.
+
+### Settings and files
+
+| Data | Where |
+|---|---|
+| opacity, place, shortcut, pinned cards kept, mouse going through, alert, automatic start | new keys of `settings.json`. The setup does not set them, so its list `IsSetupKey` does not change |
+| recent searches | the local storage of the page |
+| goals | one file per game mode in the data folder, like the move buffer |
+| session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
+| files of WebView2 | a folder of the data folder |
+
+**The folder of WebView2.** WebView2 keeps a cache and the local storage of the pages in a folder.
+
+- By default, it creates this folder beside the executable (documented, and seen with the prototype).
+- It cannot write in `Program Files`, and then it does not start (documented).
+- The overlay gives the folder with `WebContext::new` of `wry`.
+- The [export of the data](../technical/storage.md#export-of-the-data) leaves this folder out, because it only takes the files it knows.
+- The setup would copy it when the user moves the data ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)).
+
+### Security of the page
+
+The page comes from `127.0.0.1` only.
+
+| Setting of `wry` | Value | Effect |
+|---|---|---|
+| `with_devtools` | `false` | no developer tools in the delivered version |
+| `with_default_context_menus` | `false` | no menu on a right click |
+| `with_browser_accelerator_keys` | `false` | no browser shortcut, such as F5 or Ctrl + P |
+| `with_hotkeys_zoom` | `false` | no zoom by the keyboard |
+| `with_navigation_handler` | a function | refuses every address other than the backend |
+| `with_new_window_req_handler` | a function | refuses every new window |
+| `with_ipc_handler` | a function | accepts a closed list of messages, each one checked |
+
+The backend sends no security header with its pages, such as `Content-Security-Policy`. This is true of the whole application, not only of the overlay.
+
+### Tests and coverage
+
+The rule of 100 % holds with the pattern of the notification-area icon. The logic is pure, and the window is behind a trait.
+
+| Part | Test |
+|---|---|
+| logic: folded, open, cards, places, messages | pure functions, without a window |
+| adapter of `tao` and `wry` | behind a trait, with a fake written by hand |
+| real window | one integration test, alone in its process, like `notification_area.rs` of `d2r-server` |
+| front end | Vitest, with the fake bridge |
+
+It is not verified that WebView2 is present on the machine of the CI.
+
+### Installer
+
+The setup does not know the overlay yet. It needs:
+
+- the new executable;
+- the licence notice generated again by `cargo about`. It was not tried with the new crates;
+- a check of WebView2;
+- new steps in the [manual test of the installer](../procedures/installer-manual-test.md).
+
+| WebView2 | What is known |
+|---|---|
+| Windows 11 | it comes with the system (documented) |
+| Windows 10 | its presence is not confirmed |
+| finding it | the value `pv` of the registry gives its version (documented). This value may be absent. The safe check is to try to start it |
+| finding it from the overlay | `webview_version` of `wry` answers the version, or an error |
+| when it is missing | the setup offers to install it. It then downloads and runs the small installer of Microsoft, about 2 MB |
+| updates | Windows updates the engine by itself. A newer engine may change a behaviour |
+
+The application works without the overlay when WebView2 is absent.
+
+## What was measured and tested
+
+### Conditions
+
+| Condition | Value |
+|---|---|
+| Date | 2026-12-23 |
+| System | Windows 11, 10.0.26300 |
+| WebView2 | 159.0.4402.78. Its files take 852 MB per version, managed by Windows |
+| Number of measurements | one per case |
+
+### Test in the game
+
+The user tried the prototype above Diablo II: Resurrected for 10 minutes, in borderless full screen.
+
+| Question | Result | Proof |
+|---|---|---|
+| Are the band and the pinned card visible above the game? | yes, and the game shows through them | tested in game |
+| Does the shortcut open and close the panel? | yes, 38 times | log of the prototype |
+| Does the panel take the keyboard, then release it? | yes | log of the prototype |
+| Does the band stay without the keyboard? | no: it took it at three moments | log of the prototype |
+| Do the keys go back to the game without a click? | yes, at once | tested in game |
+| Does a click through the pinned card reach the game? | yes | tested in game |
+| Does the frame rate hold? | it looks stable | tested in game, judged by eye |
+
+| Display mode of the game | Result |
+|---|---|
+| borderless full screen | the answers above |
+| windowed | the user says it works, without detail |
+| full screen | the user says it works, without detail |
+
+**Limits of this test:**
+
+- the pages were nearly empty, without the textures of the application;
+- no counter measured the frame rate;
+- no answer covers a click on the band. The log suggests that some took place;
+- nobody checked the reading above a bright scene;
+- nobody checked whether the band covers the life bar of an enemy.
+
+### Memory
+
+WebView2 starts its own processes: a browser, a graphics process, helpers, and one page process per window. The windows of the overlay share all of them except the page process.
+
+**Prototype.** Its pages are nearly empty. The memory was read 6 seconds after the start.
+
+| Windows | Private memory |
+|---|---|
+| a band and a panel | 213 MB. The working set, shared memory included, is 370 MB |
+| the same and three cards | 267 MB, so 18 MB per card |
+
+**Lab program.** It opens one window of 640 × 540. The "application page" is the current front end, served by a test backend on a copy of the reference saves.
+
+| Case | Private memory | Graphics process | Page process |
+|---|---|---|---|
+| empty page | 188 to 192 MB | 114 to 118 MB | 18 MB |
+| application page | 277 MB | 178 MB | 41 MB |
+| application page, not transparent | 283 MB | 182 MB | 43 MB |
+| application page, another launch | 365 MB | 251 MB | 56 MB |
+| application page, with `--disable-gpu` | 117 MB | 14 MB | 44 MB |
+| application page, with `--in-process-gpu`, which moves the graphics work into the browser process | 241 MB | none. The browser process takes 174 MB | 41 MB |
+| application page, window hidden for 11 s | 367 MB | 249 MB | 56 MB |
+
+What these figures say:
+
+- About two thirds of the memory go to the graphics process.
+- The same page took 277 MB, then 365 MB. One measurement is not enough to give a figure.
+- Transparency adds no visible cost.
+- `--disable-gpu` divides the memory by two or three. This argument of the browser engine moves the drawing to the processor.
+- A hidden window gives nothing back by itself.
+- At rest, the application page used 110 ms of processor in 6 s. That is about 2 % of one core.
+
+No page of the overlay exists yet, so its own memory is not known.
+
+### Start-up
+
+| Step | Time |
+|---|---|
+| window created | 0.04 to 0.15 s after the start of the process |
+| WebView2 ready | 0.32 to 0.66 s more |
+| application page loaded | about 0.13 s more |
+| **total** | **0.5 to 1 s** |
+
+### Ways to lower the memory
+
+| Way | What it does | State |
+|---|---|---|
+| `--disable-gpu` | removes most of the graphics process | measured: 117 MB. The transparency and the cost of the drawing in this mode are not verified. TASK-179 tries it in game |
+| low memory level, `set_memory_usage_level` of `wry` | asks WebView2 to give memory back. The page goes on | documented as a best effort, not measured |
+| suspending the hidden page | the page stops | not measured. `wry` does not offer it on Windows, see below |
+| destroying the panel at each fold | gives back the page process | not measured. A reopening of about 0.5 s is expected |
+| a light page | fewer textures in the band and in the pinned cards | to design |
+| fewer windows | 18 MB less per empty page, 41 to 56 MB less per application page | deduced from the page processes |
+
+Microsoft asks to choose between the low level and the suspension, without mixing them.
+
+**Suspension.** WebView2 has a function for it, `TrySuspendAsync`. The setting `with_background_throttling` of `wry` looks like it, but its documentation says "Unsupported" for Windows. The function `TrySuspend` of the crate `webview2-com-sys` is `unsafe`. Calling it needs `unsafe` code, or a crate that wraps the call.
+
+**Arguments of the engine.** `with_additional_browser_args` of `wry` passes `--disable-gpu`. It has two traps:
+
+- it replaces the default arguments of `wry`. The overlay has to pass them again;
+- two pages with different arguments need two different WebView2 folders.
+
+### The keyboard pitfall
+
+The windows of the lab program took the keyboard of the user. The cause is in `wry`.
+
+1. The attribute `focused` of a page is true by default.
+2. At its creation, the page then takes the keyboard.
+3. `with_focused(false)` on the window alone does not prevent it.
+
+The remedy has two parts:
+
+- `with_focused(false)` on the page too, not only on the window;
+- a non-focusable window for every surface that the player does not type in.
+
+**The band took the keyboard in the game.** Its window is non-focusable, and `with_focused(false)` is set on its page. The log of the prototype still shows three moments when the band had the keyboard:
+
+| Moments | What the log shows |
+|---|---|
+| two | the panel is open, the band takes the keyboard, then the panel folds |
+| one | the panel has just folded, then the band takes the keyboard for a while |
+
+- The first two look like a click on the band to fold the panel (deduced). A click on a web page would give it the keyboard, even in a non-focusable window.
+- At these two moments, the band still had the keyboard when the panel folded. The game did not get it back at once.
+- The log has no times. It does not say whether a click or the shortcut folded the panel.
+
+**The open panel sometimes loses the keyboard, then takes it again.** The cause is not known.
+
+### A key sent by the window library
+
+`set_focus` of `tao` works in three steps (read in the sources):
+
+1. It asks Windows which window is in the foreground, only to know whether it is its own.
+2. It asks Windows to put its window in the foreground.
+3. When Windows refuses, it simulates a press of the left Alt key, then asks again.
+
+The prototype calls `set_focus` when the panel opens. The overlay would do the same. After a refusal, the game could receive an Alt key that the player did not press. Nobody saw it happen, and nobody looked for it. TASK-179 has to check it.
+
+### What remains to measure
+
+| Measurement | Question | Task |
+|---|---|---|
+| low memory level on a hidden window | how much memory comes back? | TASK-177 |
+| suspended page | the same, and how long the page takes to wake up. A way to suspend it is needed first | TASK-177 |
+| panel destroyed, then created again | how much memory comes back, and how long does the reopening take? | TASK-177 |
+| `BroadcastChannel` and local storage between two windows | do the windows share a state without the process? | TASK-177 |
+| the keyboard taken by the band, and lost by the open panel | what causes them, and how to prevent them? | TASK-177 |
+| click on the band in game | does the panel open, and does the game stay as it is? | TASK-179 |
+| bright scene, life bar of an enemy | do the texts read well, and does the band cover the bar? | no task yet |
+| `--disable-gpu` in game | do the transparency and the smoothness hold? | TASK-179 |
+| memory and start-up with the real pages | the real cost | TASK-186 |
+| frame rate with a counter | the real cost for the game | TASK-186 |
+
+The study found no reliable source on the frame rate cost of a WebView2 window above a game.
+
+## The 23 states of the mockup
+
+The column "Exists" was checked in this repository. A requirement is linked when it describes the part.
+
+### Search states
+
+| State | Exists | Missing |
+|---|---|---|
+| `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
+| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)) | keeping the recent searches |
+| `card` | the search, the item card, the copies of a unique ([`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) or a runeword ([`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06)), the lines that differ between copies | two chosen values shown for each copy, the card window |
+| `commands` | nothing | the eight commands below |
+| `settings` | the settings of the application | the settings of the overlay |
+
+The front end reads the commands. Each one opens a view or calls an existing function.
+
+| Command | What it does |
+|---|---|
+| `/run` | counts one more run |
+| `/backup` | backs up the saves now |
+| `/room 2x3` | finds a mule with room for this size |
+| `/spare` | lists the spare copies |
+| `/cube` | lists the runes to upgrade |
+| `/goals` | opens the goals |
+| `/char` | opens the character |
+| `/fold` | folds the overlay |
+
+### States that judge a find
+
+| State | Exists | Missing |
+|---|---|---|
+| `missing` | the collection gives each entry, found or not, with its copies ([`EF-COL-06`](../functional/functional-specification.md#ef-col-06)) | one line of answer: the number of copies, or "never found". `/items` only finds items present in the saves |
+| `reference` | the name, the base and the required level of each unique and set item | the description of an item from the game tables alone, with its ranges. The button "Set as a goal" |
+| `rolls` | the minimums and the maximums are in the embedded files | reading these columns, the rule of the score, the values left out |
+| `tryon` | the statistics with and without items, the requirements of an item ([`EF-OBJ-05`](../functional/functional-specification.md#ef-obj-05)) and whether its wearer meets them ([`RG-OBJ-05`](../functional/functional-specification.md#rg-obj-05)) | computing the statistics again with one item in place of another |
+| `set` | the pieces of a set, their holders and their places (`SetInfo` of `/set`, [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) | the display |
+
+### States that craft and tidy
+
+| State | Exists | Missing |
+|---|---|---|
+| `runes` | the runes of a shared stash, the runes of each runeword | the runes counted over every owner, the runewords that can be made, those one rune short |
+| `cube` | the number of runes each upgrade takes, used by the collection ([`EF-COL-09`](../functional/functional-specification.md#ef-col-09)) | the gem of each recipe, the gems in stock, the list of the possible upgrades |
+| `room` | the seven sizes, the mules sorted by room, the number of items that still fit ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04)), the free spots in green ([`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03)) | the display. The application only searches the folder shown, so the folders to search are to choose |
+| `spare` | the copies of an item | the rule of a spare copy, the rule "better than what is worn" |
+| `buffer` | everything. The buffer works while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the display |
+
+### States that follow the progress
+
+| State | Exists | Missing |
+|---|---|---|
+| `character` | the resistances, the speeds, the magic find, the gold, the quests with a pending reward, the waypoints, the experience of the level and of the next one (`CharacterDetail`) | the speed breakpoints, the display |
+| `collection` | the progress, the last finds, the missing entries | the display |
+| `goals` | nothing | the storage and the computing of the goals: a runeword, a set, a level |
+| `session` | a backup now, the last backup | the runs, the gains, the new items of the saves |
+| `favourites` | the favourite lists | the display |
+
+### States seen while fighting
+
+| State | Exists | Missing |
+|---|---|---|
+| `pinned` | the item card | the pinned window, which stays when the overlay is folded |
+| `hud` | nothing | the window of the goals, and the goals themselves |
+| `toast` | each scan records the new finds ([`EF-COL-03`](../functional/functional-specification.md#ef-col-03)) and marks them as new ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | the window, and showing each find once |
+
+## New rules and their sources
+
+These rules serve the overlay and the ordinary application. Each one goes into [business-rules.md](../functional/business-rules.md) with its source. A rule without a source does not enter the application.
+
+| Rule | Possible source | Risk |
+|---|---|---|
+| ranges of the values | the columns `min1` to `max12` of `uniqueitems.txt`, `min1` to `max9` of `setitems.txt`, `T1Min1` to `T1Max7` of `runes.txt` | medium: the files are embedded, but the code does not read these columns |
+| score of the rolls | the ranges | medium: to define with the user |
+| reference card | the ranges | medium: a second way to describe an item, without a real item |
+| try-on | the [statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer) | high: the whole computing runs again with one item replaced |
+| runewords that can be made | the runes, and the columns of the accepted and refused item types (`itype1` to `itype6`, `etype1` to `etype3`) of `runes.txt`, and the sockets of the bases | medium: the code only reads the runes |
+| cube upgrades | `cubemain.txt`, the cube recipes of the game, to embed with its licence | low |
+| spare copies | the copies and the score | medium: to write with the user |
+| speed breakpoints | not in the embedded tables. Tables known to the players, to cite as a source | high: they depend on the class, the shape and the weapon |
+| goals | a choice of the application | medium |
+| runs of a session | the writes of the saves | not known: TASK-178 studies it |
+| gains of a session | the state at its start, compared with the present one | medium |
+
+Three points need care:
+
+- **Speeds and cube.** The mockup wrote these figures from memory. They are not a source.
+- **Rune Pul.** The mockup takes 2 Pul for one Um. The [rule of the collection](../functional/business-rules.md#a-rune-made-in-the-horadric-cube-is-not-a-find) takes 3. The table `cubemain.txt` has to settle it.
+- **Score.** Some values are not rolls: those changed by a socketed item, by the ethereal state or by the level of the character.
+
+## Waves
+
+The work is cut into eight waves. Each wave is one Backlog task, which holds its acceptance criteria.
+
+| Task | Content | Waits for |
+|---|---|---|
+| TASK-177 | this study and the remaining measurements | |
+| TASK-178 | study: can the writes of the saves tell a run? | |
+| TASK-179 | wave 1, skeleton: windows, shortcut, menu of the icon, opacity, setup | TASK-177 |
+| TASK-180 | wave 2, search: results, item card, commands, settings | TASK-179 |
+| TASK-181 | wave 3, judge a find: already owned, reference card, rolls, try-on, sets | TASK-180 |
+| TASK-182 | wave 4, store: free room, buffer, favourites, spare copies | TASK-181 |
+| TASK-183 | wave 5, craft: runes, runewords, cube | TASK-180 |
+| TASK-184 | wave 6, follow: character, breakpoints, collection, goals, session | TASK-183, TASK-178 |
+| TASK-185 | wave 7, while fighting: pinned card, goals on screen, alert | TASK-184 |
+| TASK-186 | wave 8, finish: several screens, measurements, user guide, release | TASK-182, TASK-185 |
+
+```mermaid
+flowchart LR
+    T177["TASK-177 study"] --> T179["TASK-179 skeleton"]
+    T179 --> T180["TASK-180 search"]
+    T180 --> T181["TASK-181 judge a find"]
+    T181 --> T182["TASK-182 store"]
+    T180 --> T183["TASK-183 craft"]
+    T183 --> T184["TASK-184 follow"]
+    T178["TASK-178 runs study"] --> T184
+    T184 --> T185["TASK-185 while fighting"]
+    T182 --> T186["TASK-186 finish"]
+    T185 --> T186
+```
+
+### Dependencies between the parts
+
+| Part | Needs |
+|---|---|
+| reference card, score of the rolls | the ranges of the values |
+| spare copies | the score and the try-on |
+| goal on a runeword | the runewords that can be made |
+| goals on screen | the goals |
+| a command typed after "/" | the view it opens |
+
+The rules of the backend do not need the window. They can be built before it.
+
+### Events to log
+
+| Task | Events |
+|---|---|
+| TASK-179 | overlay started, stopped or crashed. Shortcut refused. WebView2 missing. Settings of the overlay written |
+| TASK-182 | item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
+| TASK-184 | goal created, changed or deleted. Session started. Backup asked from the overlay |
+| TASK-185 | alert of a new find shown |
+
+The other waves only add reads.
+
+**The log file.** The events of the overlay get a category of their own. Where they are written is to decide. Today one process writes `d2r-save-manager.log` and renames it when it is full. Two processes on this file could disturb each other.
+
+## Open points
+
+Each point is asked at the start of its wave. The proposal is the starting point of the question, not a decision.
+
+| Point | Proposal | Task |
+|---|---|---|
+| range of the opacity | 10 % to 100 %, as in the mockup | TASK-179 |
+| shortcut | Ctrl + Space, which the user can change | TASK-179 |
+| check of the foreground window by `tao` | none yet: see [Risks](#risks) | TASK-179 |
+| file that receives the log of the overlay | none yet | TASK-179 |
+| number of open cards | 4 at most. The application has its own limit, [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), 10 by default | TASK-180 |
+| score of a roll | the plain mean of the variable values, runewords included | TASK-181 |
+| item put in the buffer from the overlay | yes. The buffer is a list of intentions, and nothing moves while the game runs | TASK-182 |
+| source of the speed breakpoints | the tables known to the players, cited and validated by the user | TASK-184 |
+| how long a session lasts | it is lost when the application stops | TASK-184 |
+| screen of the overlay | the main screen first, then a choice | TASK-186 |
+
+## Risks
+
+| Risk | Level | Answer |
+|---|---|---|
+| the keyboard does not go back to the game | low when the panel has it: it goes back in the test. Medium when the band has it | a mandatory test of the overlay |
+| a window of the overlay takes the keyboard without being asked | medium: the band did it at three moments | a mandatory test, and the search for their cause in TASK-177 |
+| the game receives an Alt key when the panel opens | not known: read in the sources of `tao`, never observed | to check in TASK-179 |
+| `set_focus` of `tao` asks which window is in the foreground, which can be the one of the game | to decide: the overlay must read no window of the game | ask the user whether this check of the library is acceptable |
+| the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |
+| the overlay costs frames | low with three small, nearly empty windows, judged by eye | small windows, then a counter with the real pages |
+| the memory during the game | medium | run only during the game, try `--disable-gpu`, measure the real pages |
+| the terms of use of the game | to read: no official text was found on this case | read them before the release. The overlay neither reads nor changes the game |
+| rules written from memory | medium | a rule has a source, or it does not enter |
+| the size of the first version | high | waves, each one usable from TASK-180 on |
+
+The new crates also make the build and the licence notice longer. This is a cost, not a risk.
+
+## Sources
+
+### Pages of Microsoft
+
+| Subject | Page |
+|---|---|
+| low memory level | [MemoryUsageTargetLevel](https://learn.microsoft.com/en-us/dotnet/api/microsoft.web.webview2.core.corewebview2.memoryusagetargetlevel) |
+| suspension of a page | [TrySuspendAsync](https://learn.microsoft.com/en-us/dotnet/api/microsoft.web.webview2.core.corewebview2.trysuspendasync) |
+| distribution of WebView2 | [Distribute your app and the WebView2 Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) |
+| folder of WebView2 | [Manage user data folders](https://learn.microsoft.com/microsoft-edge/webview2/concepts/user-data-folder) |
+| transparent background | [DefaultBackgroundColor](https://learn.microsoft.com/en-us/dotnet/api/microsoft.web.webview2.core.corewebview2controlleroptions.defaultbackgroundcolor) |
+
+### Crates read
+
+| Crate | Files |
+|---|---|
+| `wry` 0.58.2 | `lib.rs`, `webview2/mod.rs`, `web_context.rs` |
+| `tao` 0.38.0 | `window.rs`, `platform/windows.rs`, and `window.rs` and `window_state.rs` of `platform_impl/windows/` |
+| `global-hotkey` 0.11.0 | `lib.rs`, `error.rs`, `platform_impl/windows/mod.rs` |
+
+### Another experience
+
+The author of Construct reports that the [overlay of Steam does not show well above WebView2](https://construct.net/en/blogs/ashleys-blog-2/trying-show-steam-overlay-1861). This does not concern our overlay directly.

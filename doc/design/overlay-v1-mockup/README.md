@@ -6,6 +6,8 @@ The overlay is a small window of its own, above Diablo II: Resurrected. The play
 
 The [first sketch of the overlay](../overlay-mockup/README.md) shows four states only. This mockup is the reference.
 
+The [study of the overlay](../overlay-study.md) says how to build it: technology, architecture, measurements, and what is missing for each state.
+
 ## Open the mockup
 
 Open `overlay.html` in a browser. The page is clickable and loads nothing from the network. It is drawn for a screen of 1920 × 1080.
