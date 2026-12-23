@@ -292,7 +292,7 @@ describe('elements that float', () => {
   })
 
   it.each([
-    ['MoveView', '.item-card'],
+    ['MoveView', '.item-cards'],
     ['FavouritesView', '.item-card'],
     ['CharacterDetail', '.item-cards'],
   ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {

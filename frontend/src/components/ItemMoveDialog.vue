@@ -37,12 +37,16 @@ import PopWindow from './PopWindow.vue'
  * place of its preview, and the first refusal stops the series. An item already in the place can also be dragged to
  * another cell or another slot: it is a rearrangement, asked and done before the series, in the order of the drops.
  */
-const props = defineProps<{ items: ItemRecord[] }>()
+const props = defineProps<{
+  items: ItemRecord[]
+  /** owner chosen at the opening, by its API id; the place is left to choose */
+  owner?: string
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 /** size of the grids of the character; a tab of a shared stash is 10 × 10 */
 const GRID_SIZES: Record<string, [number, number]> = { inventory: [10, 4], stash: [10, 10], cube: [3, 4] }
-/** size of a cell of the preview, in px (the one of the grids of the Transfer tab) */
+/** size of a cell of the preview, in px (the largest one of the grids of the Transfer tab) */
 const CELL_PX = 34
 
 interface PlaceOption {
@@ -52,7 +56,7 @@ interface PlaceOption {
 
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
-const owner = ref('')
+const owner = ref(props.owner ?? '')
 const place = ref('')
 /** previews accepted (arrival place, warnings) and refused (reason, written under the tile), by item id */
 const previews = ref(new Map<string, MovePreview>())

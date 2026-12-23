@@ -7,14 +7,18 @@ import { locationLabel, recordOwner } from '../ownerLabel'
 import ItemTile from './ItemTile.vue'
 
 /**
- * Favourites panel, under the buffer of Transfer › Move: folded by default, opened or folded by ▸ / ▾ (state
- * remembered). Open: the choice of a list (the last one chosen is remembered; the first one when it does not exist or
- * no longer does), its items as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality,
- * ×N when it has several copies, then the owner and the place of its first copy, each on its line; without a copy, the
- * tile is greyed and says "Not found", followed by the owner where it was last seen, its place under it), and "Put in
- * the buffer". The hovering of an item found is signalled, to show the card of its first copy. A refusal to put into
- * the buffer stays shown until another list is chosen or the next try.
+ * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered).
+ * Open, its title holds the choice of a list (the last one chosen is remembered; the first one when it does not
+ * exist or no longer does) and "Put in the buffer". The items of the list are on one row, which scrolls sideways,
+ * as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several
+ * copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is greyed and
+ * says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an item
+ * found is signalled, to show the card of its first copy. A refusal to put into the buffer stays shown until
+ * another list is chosen or the next try.
  */
+/** `shownId`: API id of the item whose card is shown, the favourite that has this copy is marked in gold */
+const props = defineProps<{ shownId?: string }>()
+const isShown = (e: FavouriteItem) => e.copies.some((c) => c.id === props.shownId)
 const emit = defineEmits<{
   /** found item hovered */
   hover: [entry: FavouriteItem]
@@ -74,36 +78,38 @@ async function toBuffer() {
         {{ open ? '▾' : '▸' }}
       </button>
       <div class="panel-title">{{ t('favourites.panelTitle') }}</div>
+      <template v-if="open && current">
+        <select
+          class="list-select"
+          :value="current.name"
+          :title="t('favourites.panelList')"
+          @change="choose(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="l in favourites.lists" :key="l.name" :value="l.name">{{ l.name }}</option>
+        </select>
+        <button
+          type="button"
+          class="small to-buffer"
+          :disabled="!current.entries.some((e) => e.copies.length > 0)"
+          :title="t('favourites.toBufferHint')"
+          @click="toBuffer"
+        >
+          {{ t('buffer.put') }}
+        </button>
+      </template>
     </div>
     <div v-if="open" class="body">
       <p v-if="!current" class="empty muted">{{ t('favourites.empty') }}</p>
       <template v-else>
-        <div class="bar">
-          <select
-            class="list-select"
-            :value="current.name"
-            :title="t('favourites.panelList')"
-            @change="choose(($event.target as HTMLSelectElement).value)"
-          >
-            <option v-for="l in favourites.lists" :key="l.name" :value="l.name">{{ l.name }}</option>
-          </select>
-          <button
-            type="button"
-            class="small to-buffer"
-            :disabled="!current.entries.some((e) => e.copies.length > 0)"
-            :title="t('favourites.toBufferHint')"
-            @click="toBuffer"
-          >
-            {{ t('buffer.put') }}
-          </button>
-        </div>
         <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
         <ul v-if="current.entries.length > 0" class="entries tile-grid">
           <li
             v-for="e in current.entries"
             :key="e.id"
             class="entry"
-            :class="{ missing: e.copies.length === 0 }"
+            :class="{ missing: e.copies.length === 0, shown: isShown(e) }"
+            :aria-current="isShown(e) || undefined"
+            :data-item-id="e.copies[0]?.id"
             @mouseenter="e.copies.length > 0 && emit('hover', e)"
           >
             <ItemTile
@@ -122,6 +128,7 @@ async function toBuffer() {
 
 <style scoped>
 .favourites-panel {
+  flex: none;
   --window-pad: 12px;
   gap: 10px;
 }
@@ -129,34 +136,32 @@ async function toBuffer() {
 .favourites-panel:not(:has(> .body)) {
   padding-bottom: 4px;
 }
-/* ▸ / ▾ on the left of the title, on one line */
+/* ▸ / ▾, the title, the choice of the list and its button, one after the other from the left */
 .head {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-}
-.fold {
-  justify-self: start;
-}
-/* panel title (.panel-title of style.css) in the title strip, without a margin under it */
-.panel-title {
-  margin: 0;
+  gap: 6px 14px;
 }
 .body {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-/* the choice of the list, then its button */
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .list-select {
+  width: 170px;
   min-width: 0;
-  max-width: 260px;
+  letter-spacing: normal;
+  color: var(--text);
+}
+/* the items on one row over the full width; a long list scrolls sideways */
+.entries {
+  grid-template-columns: none;
+  grid-template-rows: var(--tile-height);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 250px);
+  justify-content: start;
+  overflow-x: auto;
 }
 p {
   margin: 0;

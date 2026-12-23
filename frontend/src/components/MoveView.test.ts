@@ -1,5 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
 import {
   api,
   ApiError,
@@ -11,12 +12,15 @@ import {
   type GameMode,
   type ItemRecord,
   type MovePreview,
+  type Settings,
   type Status,
   type StashInfo,
 } from '../api'
+import { config } from '../config'
 import { dialog } from '../dialogs'
 import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
 import MoveView from './MoveView.vue'
@@ -169,7 +173,7 @@ beforeEach(() => {
   bufferAdd = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView())
   bufferRemove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
   favouritesRead = vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
-  localStorage.removeItem('favouritesPanel')
+  localStorage.clear()
 })
 
 /** Transfer tab: Azula on the left, the shared stash on the right */
@@ -227,20 +231,6 @@ describe('Transfer tab: owners', () => {
     expect(classes).not.toContain('centred-page')
   })
 
-  it('explains at the top of the tab how to move and to pick an item', async () => {
-    const w = mount(MoveView)
-    await flushPromises()
-    expect(w.get('.help').text()).toBe(
-      'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
-    )
-    store.status = { ...store.status!, language: 'fr' }
-    await flushPromises()
-    expect(w.get('.help').text()).toBe(
-      'Glissez un objet sur une case ou un emplacement pour le déplacer ; ' +
-        'cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
-    )
-  })
-
   it('shows each chosen owner in its panel', async () => {
     const w = await open()
     expect(panels(w)[0].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Shako', 'Ring'])
@@ -265,17 +255,184 @@ describe('Transfer tab: owners', () => {
   })
 })
 
-describe('Transfer tab: selection', () => {
-  it('shows the selection bar, with "Move to…", as soon as an item is picked', async () => {
+describe('Transfer tab: help of the free room', () => {
+  /** for each side, left then right: its free room is explained */
+  const explained = (w: VueWrapper) => panels(w).map((p) => p.find('.fits-help').exists())
+
+  it('explains the free room once: on the right, or on the left when the right shows no character', async () => {
     const w = await open()
-    expect(w.find('.move-selection').exists()).toBe(false)
-    await tile(w, 'Shako').trigger('click')
-    expect(w.get('.move-selection').text()).toContain('1 item selected')
-    expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual([
-      'Unselect all',
-      'Move to…',
-      'Add to a list…',
+    expect(explained(w)).toEqual([true, false])
+    await panels(w)[1].findAll('select.owner')[0].setValue('/Azula')
+    await flushPromises()
+    expect(panels(w).map((p) => p.find('.free-space').exists())).toEqual([true, true])
+    expect(explained(w)).toEqual([false, true])
+  })
+})
+
+describe('Transfer tab: owners remembered', () => {
+  const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
+  const BOB = { ...CHARACTERS[0], id: '/Bob', name: 'Bob' }
+  const HARDCORE_STASH = { id: '/Hardcore.d2i', name: 'Hardcore stash', normalTabs: 1 } as StashInfo
+  /** owner shown by each side: the value of its list, or the name of its pressed button, '' for none */
+  const shown = (w: VueWrapper) =>
+    panels(w).map((p) => {
+      const pressed = p.findAll('button.stash-owner').find((b) => b.attributes('aria-pressed') === 'true')
+      return pressed?.text() ?? p.find<HTMLSelectElement>('select.owner').element?.value
+    })
+  /** the mode shown becomes `mode`, whose owners are these */
+  const switchTo = (mode: GameMode, chars: CharacterInfo[], itsStashes: StashInfo[]) => {
+    characters.mockResolvedValue(chars)
+    stashes.mockResolvedValue(itsStashes)
+    store.status = { ...store.status!, gameMode: mode, gameModes: [ROTW, HARDCORE] }
+    store.revision++
+  }
+  const mountView = async () => {
+    const w = mount(MoveView)
+    await flushPromises()
+    return w
+  }
+
+  it('shows again, at the next opening, the owners chosen on each side', async () => {
+    const first = await open()
+    first.unmount()
+    characterSheet.mockClear()
+    stashItems.mockClear()
+    const w = await mountView()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    expect(characterSheet).toHaveBeenCalledTimes(1)
+    expect(stashItems).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves empty the side put back on its prompt', async () => {
+    const first = await open()
+    await panels(first)[0].get('select.owner').setValue('')
+    first.unmount()
+    expect(shown(await mountView())).toEqual(['', 'Shared stash'])
+  })
+
+  it('ignores a remembered owner that is gone, and shows it again when it is back', async () => {
+    ;(await open()).unmount()
+    characters.mockResolvedValue([BOB])
+    const w = await mountView()
+    expect(shown(w)).toEqual(['', 'Shared stash'])
+    characters.mockResolvedValue([BOB, ...CHARACTERS])
+    store.revision++
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+  })
+
+  it('empties the side whose owner is gone, without reading it again', async () => {
+    const w = await open()
+    characters.mockResolvedValue([BOB])
+    store.revision++
+    await flushPromises()
+    expect(shown(w)).toEqual(['', 'Shared stash'])
+    store.revision++
+    await flushPromises()
+    expect(stashItems.mock.calls.map(([id]: string[]) => id)).not.toContain('/Azula')
+  })
+
+  it('takes the owners remembered for the mode when the mode changes, none at the first time', async () => {
+    const w = await open()
+    switchTo(HARDCORE, [BOB], [HARDCORE_STASH])
+    await flushPromises()
+    expect(shown(w)).toEqual(['', ''])
+    await panels(w)[0].get('button.stash-owner').trigger('click')
+    await panels(w)[1].get('select.owner').setValue('/Bob')
+    switchTo(ROTW, CHARACTERS, STASHES)
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    switchTo(HARDCORE, [BOB], [HARDCORE_STASH])
+    await flushPromises()
+    expect(shown(w)).toEqual(['Hardcore stash', '/Bob'])
+  })
+
+  it('reads nothing again when the status is read again in the same mode, even in another language', async () => {
+    const w = await open()
+    store.status = { ...store.status!, gameMode: { ...ROTW }, language: 'fr' }
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    expect(characters).toHaveBeenCalledTimes(1)
+    expect(characterSheet).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads no owner of the former mode while the owners of the new one are awaited', async () => {
+    const w = await open()
+    characterSheet.mockClear()
+    stashItems.mockClear()
+    let answer!: (list: CharacterInfo[]) => void
+    switchTo(HARDCORE, [], [HARDCORE_STASH])
+    characters.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    await flushPromises()
+    expect(w.findAll('.owner-title')).toHaveLength(0)
+    answer([BOB])
+    await flushPromises()
+    expect(characterSheet).not.toHaveBeenCalled()
+    expect(stashItems).not.toHaveBeenCalled()
+  })
+
+  it('ignores the late answer of a former reading of the owners', async () => {
+    const w = await open()
+    let answer!: (list: CharacterInfo[]) => void
+    let fail!: (e: Error) => void
+    characters.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    store.revision++
+    await flushPromises()
+    characters.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+    store.revision++
+    await flushPromises()
+    store.revision++
+    await flushPromises()
+    answer([BOB])
+    fail(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    expect(w.find('.load-error').exists()).toBe(false)
+  })
+
+  it('waits for the mode when the tab opens before the status is read, then shows its owners', async () => {
+    ;(await open()).unmount()
+    const status = store.status
+    store.status = null
+    const w = await mountView()
+    expect(shown(w)).toEqual(['', ''])
+    await panels(w)[0].get('button.stash-owner').trigger('click')
+    expect(shown(w)).toEqual(['Shared stash', ''])
+    store.status = status
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+  })
+})
+
+describe('Transfer tab: owners sent to the bar of the selection', () => {
+  const sent = (w: VueWrapper) => (w.emitted('owners') as { id: string; name: string }[][][]).at(-1)![0]
+
+  it('sends the owners shown, an archived one named with its folder', async () => {
+    const bob = { ...CHARACTERS[0], id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true }
+    characters.mockResolvedValue([...CHARACTERS, bob])
+    const w = await open()
+    expect(sent(w)).toEqual([
+      { id: '/Azula', name: 'Azula' },
+      { id: '/Shared.d2i', name: 'Shared stash' },
     ])
+    await panels(w)[1].get('select.owner').setValue('Mules/Bob')
+    expect(sent(w)).toEqual([
+      { id: '/Azula', name: 'Azula' },
+      { id: 'Mules/Bob', name: 'Bob (Mules)' },
+    ])
+  })
+
+  it('sends once the owner shown on both sides', async () => {
+    const w = await open()
+    await panels(w)[1].get('select.owner').setValue('/Azula')
+    expect(sent(w)).toEqual([{ id: '/Azula', name: 'Azula' }])
+  })
+
+  it('leaves the help and the bar of the selection to the strip of the tab', async () => {
+    const w = await open()
+    await tile(w, 'Shako').trigger('click')
+    expect(w.find('.help').exists()).toBe(false)
+    expect(w.find('.move-selection').exists()).toBe(false)
   })
 })
 
@@ -372,6 +529,50 @@ describe('Transfer tab: drag and drop', () => {
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 9, 9))
     expect(w.find('.drop-result').exists()).toBe(true)
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('shows the refusal at the top of the window of the target owner, its grid marked', async () => {
+    previewMove.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 2, 9, 9))
+    expect(w.findAll('.drop-result')).toHaveLength(1)
+    expect(panels(w)[1].get('.window-body').element.firstElementChild!.classList).toContain('drop-result')
+    expect(panels(w)[1].findAll('.panel-title').map((p) => p.text())).toEqual(['Tab 1 (0)', 'Tab 2 (0) refused here'])
+    expect(panels(w)[0].find('.refused-here').exists()).toBe(false)
+  })
+
+  it('shows the warnings in the window that received the drop, even with the same owner on both sides', async () => {
+    previewMove.mockResolvedValue(
+      preview({ warnings: [{ kind: 'level', message: 'Requires level 60', required: 60, actual: 42, base: null }] }),
+    )
+    const w = await open()
+    await panels(w)[1].get('select.owner').setValue('/Azula')
+    await flushPromises()
+    await dragTo(tile(w, 'Shako'), panels(w)[1].findAll('.slot')[1])
+    expect(panels(w).map((p) => p.find('.drop-result').exists())).toEqual([false, true])
+    expect(panels(w)[1].get('.panel-title').text()).toContain('refused here')
+    expect(panels(w)[0].find('.refused-here').exists()).toBe(false)
+  })
+
+  it('closes the message of a refused drop by its cross, or when its side shows another owner', async () => {
+    previewMove.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 9, 9))
+    const close = w.get('.drop-result button.ghost')
+    expect(close.attributes('title')).toBe('Close the message')
+    expect(close.attributes('aria-label')).toBe('Close the message')
+    await close.trigger('click')
+    expect(w.find('.drop-result').exists()).toBe(false)
+    expect(w.find('.refused-here').exists()).toBe(false)
+
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 9, 9))
+    // the other side changes: the message stays
+    await panels(w)[0].get('select.owner').setValue('')
+    expect(w.find('.drop-result').exists()).toBe(true)
+    await panels(w)[1].get('select.owner').setValue('/Azula')
+    await panels(w)[1].get('button.stash-owner').trigger('click')
+    await flushPromises()
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
@@ -473,6 +674,14 @@ describe('Transfer tab: buffer', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
+  it('closes the refusal of an addition by its cross', async () => {
+    bufferAdd.mockRejectedValueOnce(new ApiError(409, 'ALREADY_IN_BUFFER', 'The item is already in the buffer.'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    await w.get('.drop-result button.ghost').trigger('click')
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
   it('marks with a small icon the tile of an item of the buffer, as soon as it enters it', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }] }))
     bufferAdd.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }, { ...CHARM, itemId: '/Azula#1' }] }))
@@ -522,7 +731,10 @@ describe('Transfer tab: drop from the buffer', () => {
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
     expect(store.revision).toBe(1)
     expect(store.toasts.map((t) => t.text)).toEqual(['Ruby Small Charm moved to Shared stash'])
+    // the item is moved: the message is about the buffer, no window of an owner refused it
     expect(w.get('.drop-result .refused').text()).toBe('Ruby Small Charm: This reference is not in the buffer.')
+    expect(panels(w)[1].find('.drop-result').exists()).toBe(false)
+    expect(w.find('.refused-here').exists()).toBe(false)
   })
 
   it('neither moves nor removes from the buffer an item whose preview has warnings', async () => {
@@ -668,14 +880,14 @@ describe('Transfer tab: drop on its own place', () => {
   })
 })
 
-/** column of the card of the hovered item, on the right of the whole tab */
-const itemCard = (w: VueWrapper) => w.get('.move-view > aside.item-card')
+/** floating card of the hovered item, above the windows of the tab */
+const itemCard = (w: VueWrapper) => w.get('.move-view > .item-cards > .item-card')
 const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
 
 /** lines of the band at the top of the card */
 const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip > div').map((d) => d.text())
 /** translation of the card */
-const cardMove = (w: VueWrapper) => itemCard(w).get<HTMLElement>('.card-column').element.style.transform
+const cardMove = (w: VueWrapper) => (itemCard(w).element as HTMLElement).style.transform
 /** moves the card by its band, 20 px to the right and 15 px down: it follows */
 async function dragCard(w: VueWrapper) {
   const band = itemCard(w).get('.grip')
@@ -688,21 +900,26 @@ async function dragCard(w: VueWrapper) {
 describe('Transfer tab: card of the hovered items', () => {
   beforeEach(endItemDrag)
 
-  it('invites to hover an item until one has been hovered, in a single column on the right of the tab', async () => {
+  it('puts the buffer between the two owners, the favourites under them, without a column for the card', async () => {
     const w = await open()
-    expect(w.findAll('.move-view > *').map((e) => e.classes()[0])).toEqual(['main', 'item-card'])
-    expect(w.findAll('.main > .buffer-panel, .main > .favourites-panel, .main > .panels')).toHaveLength(3)
-    expect(w.get('.main > .buffer-panel').element.nextElementSibling).toBe(w.get('.main > .favourites-panel').element)
-    // a floating card, not a window of the page
-    expect(itemCard(w).classes()).not.toContain('window')
-    expect(itemCard(w).get('.hover-hint').text()).toBe('Hover an item to see its card')
-    store.status = { ...store.status!, language: 'fr' }
-    await flushPromises()
-    expect(itemCard(w).get('.hover-hint').text()).toBe('Survolez un objet pour voir sa fiche')
+    const windows = w.findAll('.transfer > *').map((e) => e.classes()[0])
+    expect(windows).toEqual(['owner-panel', 'buffer-panel', 'owner-panel'])
+    expect(w.get('.transfer').element.nextElementSibling).toBe(w.get('.favourites-panel').element)
+    expect(w.find('.item-card').exists()).toBe(false)
+    expect(w.find('.hover-hint').exists()).toBe(false)
     moveBuffer.entries = [CHARM]
     await flushPromises()
     expect(w.findAll('.tooltip')).toHaveLength(0)
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+  })
+
+  it('floats the card over the windows, and closes it by its cross', async () => {
+    const w = await open()
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(itemCard(w).classes()).toContain('floating')
+    await itemCard(w).get('.where button.close').trigger('click')
+    expect(w.find('.item-card').exists()).toBe(false)
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardName(w).text()).toBe('Shako')
   })
 
   it('shows the card of a hovered tile of the buffer, then the one of a grid, and keeps the last one', async () => {
@@ -726,10 +943,12 @@ describe('Transfer tab: card of the hovered items', () => {
     await tile(w, 'Shako').trigger('mouseenter')
     expect(bandLines(w)).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory', 'Inventory size: 1 × 1 cells'])
     await dragCard(w)
-    // the last place of the card stays for the next item
+    // still there when the same item is hovered again; the card of the next item opens beside it
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardMove(w)).toBe('translate(20px, 15px)')
     await tile(w, 'Ring').trigger('mouseenter')
     expect(bandLines(w)[1]).toBe('Location: Personal stash')
-    expect(cardMove(w)).toBe('translate(20px, 15px)')
+    expect(cardMove(w)).toBe('')
   })
 
   it('names the owner, the place and the size of an item of the buffer in the band that moves its card', async () => {
@@ -784,11 +1003,11 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardName(w).text()).toBe('Petit charme de rubis')
     moveBuffer.entries = []
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
     // back later, it does not open it again
     moveBuffer.entries = [CHARM]
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('changes nothing when a tile of the buffer is hovered during a drag', async () => {
@@ -796,7 +1015,7 @@ describe('Transfer tab: card of the hovered items', () => {
     const w = await open()
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('shows the card of the hovered item and keeps it when the pointer leaves it, until the next one', async () => {
@@ -808,7 +1027,7 @@ describe('Transfer tab: card of the hovered items', () => {
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Shako')
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(false)
+    expect(w.find('.item-card').exists()).toBe(true)
     await tile(w, 'Shako').trigger('mouseleave')
     expect(cardName(w).text()).toBe('Shako')
     await panels(w)[1].get('.tile').trigger('mouseenter')
@@ -822,10 +1041,68 @@ describe('Transfer tab: card of the hovered items', () => {
       items: [SHAKO],
       hiddenCells: [],
       hiddenItems: [potion],
+      inventoryCarryConflicts: [],
     })
     const w = await open()
     await tile(w, 'Super Healing Potion').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Super Healing Potion')
+  })
+
+  it('marks in gold the item of the card wherever it is drawn: grid, doll, buffer, favourites', async () => {
+    const helm = { ...rec(3, 'Helm', 'equipped', 1), id: '/Azula#3' }
+    const items = [SHAKO, helm]
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items,
+      hiddenCells: [],
+      hiddenItems: [],
+      inventoryCarryConflicts: [],
+    })
+    const entries = [{ ...CHARM, itemId: SHAKO.id }, { ...CHARM, reference: 'x' }]
+    bufferRead.mockResolvedValue(bufferView({ entries }))
+    const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm', copies: [SHAKO] }
+    favouritesRead.mockResolvedValue({
+      lists: [{ name: 'Build', entries: [entry, { ...entry, id: '0000cafe', copies: [helm] }] }],
+    } as unknown as FavouritesView)
+    localStorage.setItem('favouritesPanel', 'open')
+    const w = await open()
+    const current = (selector: string) =>
+      w.findAll(selector).map((e) => [/\b(sel|shown)\b/.test(e.classes().join(' ')), e.attributes('aria-current')])
+    const [yes, no] = [
+      [true, 'true'],
+      [false, undefined],
+    ]
+    expect(current('.owner-panel .tile, .entry')).toEqual([no, no, no, no, no, no])
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(current('.owner-panel .doll .tile')).toEqual([no])
+    expect(current('.owner-panel .cells .tile')).toEqual([yes])
+    expect(current('.buffer-panel .entry')).toEqual([yes, no])
+    expect(current('.favourites-panel .entry')).toEqual([yes, no])
+    await tile(w, 'Helm').trigger('mouseenter')
+    expect(current('.owner-panel .doll .tile')).toEqual([yes])
+    expect(current('.owner-panel .cells .tile')).toEqual([no])
+    expect(current('.favourites-panel .entry')).toEqual([no, yes])
+  })
+
+  it('marks in gold the item of the card in the tab of a shared stash', async () => {
+    const amulet = { ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1', ownerId: '/Shared.d2i' }
+    stashItems.mockResolvedValue({ items: [amulet], hiddenCells: [], hiddenItems: [] })
+    const w = await open()
+    await panels(w)[1].get('.tile').trigger('mouseenter')
+    expect(panels(w)[1].get('.tile').classes()).toContain('sel')
+  })
+
+  it('closes the card when a drag starts, from a grid or from the buffer; it does not come back after it', async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    for (const source of [tile(w, 'Shako'), bufferEntry(w, 'Ruby Small Charm')]) {
+      await source.trigger('mouseenter')
+      expect(w.find('.item-card').exists()).toBe(true)
+      await source.trigger('dragstart', { dataTransfer: new DataTransfer() })
+      expect(w.find('.item-card').exists()).toBe(false)
+      await source.trigger('dragend')
+      expect(w.find('.item-card').exists()).toBe(false)
+    }
   })
 
   it('keeps the click to pick the hovered tile', async () => {
@@ -840,7 +1117,7 @@ describe('Transfer tab: card of the hovered items', () => {
     const w = await open()
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await tile(w, 'Ring').trigger('mouseenter')
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
     await tile(w, 'Shako').trigger('dragend')
     await tile(w, 'Ring').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Ring')
@@ -861,7 +1138,7 @@ describe('Transfer tab: card of the hovered items', () => {
     })
     store.revision++
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
     // back later, it does not open it again
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
@@ -872,7 +1149,7 @@ describe('Transfer tab: card of the hovered items', () => {
     })
     store.revision++
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('shows the card of the first copy of a hovered favourite, clears it when it has none left', async () => {
@@ -912,7 +1189,7 @@ describe('Transfer tab: card of the hovered items', () => {
     favouritesRead.mockResolvedValue(favourite([]))
     store.revision++
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('clears the card when the panel of the item goes to another owner', async () => {
@@ -920,6 +1197,297 @@ describe('Transfer tab: card of the hovered items', () => {
     await tile(w, 'Shako').trigger('mouseenter')
     await panels(w)[0].get('button.stash-owner').trigger('click')
     await flushPromises()
-    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
+  })
+})
+
+describe('Transfer tab: several floating cards', () => {
+  /** boxes of the page: the tab, then on the left the inventory and the buffer, on the right the stash */
+  function rect(this: Element): DOMRect {
+    if (this.matches('.card-column')) return new DOMRect(0, 0, 300, cardHeight)
+    if (this.matches('.move-view')) return new DOMRect(0, 100, 1440, 800)
+    if (this.matches('.buffer-panel .entry')) return new DOMRect(610, 250 + down, 220, 64)
+    if (this.matches('.owner-panel:first-child .cells')) return new DOMRect(20 + across, 300 + down, 300, 120)
+    if (this.matches('.owner-panel:last-child .cells')) return new DOMRect(1000, 700 + down, 340, 340)
+    return new DOMRect()
+  }
+  let cardHeight = 200
+  /** move of the grids and of the buffer tiles since the opening of the tab */
+  let across = 0
+  let down = 0
+  let resize: ReturnType<typeof stubResizeObserver>
+
+  beforeEach(() => {
+    endItemDrag()
+    cardHeight = 200
+    across = 0
+    down = 0
+    resize = stubResizeObserver()
+    vi.stubGlobal('innerWidth', 1440)
+    vi.stubGlobal('innerHeight', 900)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(rect)
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    stashItems.mockResolvedValue({
+      items: [{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1', ownerId: '/Shared.d2i' }],
+      hiddenCells: [],
+      hiddenItems: [],
+    })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    config.settings = null
+    document.body.replaceChildren()
+  })
+
+  /** the tab in the page, in a `KeepAlive` like the one of the application; `shown` false: another tab is shown */
+  async function page() {
+    const w = mount(
+      defineComponent({
+        components: { MoveView },
+        props: { shown: { type: Boolean, default: true } },
+        template: '<KeepAlive><MoveView v-if="shown" /></KeepAlive>',
+      }),
+      { attachTo: document.body },
+    )
+    await flushPromises()
+    await panels(w)[0].get('select.owner').setValue('/Azula')
+    await panels(w)[1].get('button.stash-owner').trigger('click')
+    await flushPromises()
+    return w
+  }
+  type Page = Awaited<ReturnType<typeof page>>
+  const cards = (w: Page) => w.findAll<HTMLElement>('.item-cards > .item-card')
+  const names = (w: Page) => cards(w).map((c) => c.get('.tooltip .name').text())
+  const places = (w: Page) => cards(w).map((c) => [c.element.style.left, c.element.style.top])
+  const hoverTile = async (w: Page, name: string) => {
+    await w.get(`.tile[title="${name}"]`).trigger('mouseenter')
+    await flushPromises()
+  }
+  const pin = (w: Page, i: number) => cards(w)[i]!.get('button.pin').trigger('click')
+  const marked = (w: Page) => w.findAll('.tile.sel').map((b) => b.attributes('title'))
+  async function press(key: string) {
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await flushPromises()
+  }
+  async function click(el: Element) {
+    for (const type of ['mousedown', 'click']) el.dispatchEvent(new MouseEvent(type, { bubbles: true }))
+    await flushPromises()
+  }
+
+  it('opens the card beside the grid of the item, or beside its tile in the buffer, inside the window', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    expect(places(w)).toEqual([['330px', '200px']])
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    await flushPromises()
+    expect(places(w)).toEqual([['840px', '150px']])
+    // no room on the right of the stash, nor under its top
+    await hoverTile(w, 'Amulet')
+    expect(places(w)).toEqual([['690px', '600px']])
+  })
+
+  it('raises a card that grows, so that it stays in the window', async () => {
+    const w = await page()
+    await hoverTile(w, 'Amulet')
+    cardHeight = 500
+    resize.resized(cards(w)[0]!.element)
+    await flushPromises()
+    expect(places(w)).toEqual([['690px', '300px']])
+  })
+
+  describe('when what opens the cards moves', () => {
+    it('keeps the card beside the grid of its item when the windows change their size', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      across = 40
+      down = 30
+      const windows = w.get('.transfer').element
+      resize.resized(windows)
+      await flushPromises()
+      expect(places(w)).toEqual([['370px', '230px']])
+      w.unmount()
+      expect(resize.isObserved(windows)).toBe(false)
+    })
+
+    it('leaves where it is a card moved by the user', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      const band = cards(w)[0]!.get('.grip')
+      await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+      await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+      await band.trigger('pointerup')
+      down = 30
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '200px']])
+    })
+
+    it('leaves the card of an item whose stash tab closes, and puts it beside its grid when the tab opens', async () => {
+      const w = await page()
+      await hoverTile(w, 'Amulet')
+      const stashTabs = panels(w)[1].findAll('[role="tab"]')
+      down = -100
+      await stashTabs[1]!.trigger('click')
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '600px']])
+      await stashTabs[0]!.trigger('click')
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '500px']])
+    })
+
+    it('follows the grid that the message of a refused drop pushes down', async () => {
+      previewMove.mockRejectedValue(new ApiError(409, 'OCCUPIED', 'No room here'))
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      await pin(w, 0)
+      down = 50
+      await dragTo(tile(w, 'Ring'), azulaCell(w, 'Inventory', 5, 0))
+      expect(places(w)).toEqual([['330px', '250px']])
+      down = 0
+      await w.get('.drop-result .close').trigger('click')
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '200px']])
+    })
+
+    it('follows the grid that the help of the free room pushes down', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      down = -20
+      await panels(w)[1].get('select.owner').setValue('/Azula')
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '180px']])
+    })
+
+    it('follows the grid that a new carry-limit warning pushes down', async () => {
+      const w = await page()
+      await hoverTile(w, 'Shako')
+      characterSheet.mockResolvedValue({
+        character: CHARACTERS[0],
+        items: [SHAKO, RING],
+        hiddenCells: [],
+        hiddenItems: [],
+        inventoryCarryConflicts: [{ itemIds: [SHAKO.id, RING.id] }],
+      })
+      down = 40
+      store.revision++
+      await flushPromises()
+      expect(places(w)).toEqual([['330px', '240px']])
+    })
+
+    it('follows the tile of the buffer when another one leaves it', async () => {
+      const first = { ...CHARM, reference: 'first', itemId: '/Azula#6', item: { ...CHARM.item, name: 'First' } }
+      bufferRead.mockResolvedValue(bufferView({ entries: [first, CHARM] }))
+      const w = await page()
+      await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+      await flushPromises()
+      down = -70
+      moveBuffer.entries = [CHARM]
+      await flushPromises()
+      expect(places(w)).toEqual([['840px', '80px']])
+    })
+  })
+
+  it('keeps the pinned card when another item is hovered, and marks the item of the card in front', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    expect(names(w)).toEqual(['Shako', 'Ring'])
+    expect(marked(w)).toEqual(['Ring'])
+    await hoverTile(w, 'Amulet')
+    expect(names(w)).toEqual(['Shako', 'Amulet'])
+  })
+
+  it('brings the card of an open item to the front when it is hovered again, without taking the focus', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    const list = panels(w)[0].get<HTMLElement>('select.owner').element
+    list.focus()
+    await hoverTile(w, 'Shako')
+    expect(names(w)).toEqual(['Shako', 'Ring'])
+    expect(marked(w)).toEqual(['Shako'])
+    expect(document.activeElement).toBe(list)
+  })
+
+  it('closes the oldest card beyond the number of the settings', async () => {
+    config.settings = { maxFloatingCards: 1 } as Settings
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    expect(names(w)).toEqual(['Ring'])
+  })
+
+  it('closes the card in front with Escape, and the card that is not pinned with a click elsewhere', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    await press('Escape')
+    expect(names(w)).toEqual(['Shako'])
+    await hoverTile(w, 'Ring')
+    // a click that picks an item, or on an entry of the buffer, closes nothing
+    await click(w.get('.tile[title="Ring"]').element)
+    await click(bufferEntry(w, 'Ruby Small Charm').element)
+    expect(names(w)).toEqual(['Shako', 'Ring'])
+    await click(w.get('.favourites-panel').element)
+    expect(names(w)).toEqual(['Shako'])
+  })
+
+  it('closes at the start of a drag the card that is not pinned only', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    await w.get('.tile[title="Ring"]').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(names(w)).toEqual(['Shako'])
+  })
+
+  it('keeps at its place, on a new reading, the card of the item still there, even under another id', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    // the cards were side by side: the second one keeps its shift
+    expect(places(w)[1]).toEqual(['354px', '224px'])
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [{ ...RING, id: '/Azula#1' }],
+      hiddenCells: [],
+      hiddenItems: [],
+      inventoryCarryConflicts: [],
+    })
+    store.revision++
+    await flushPromises()
+    expect(names(w)).toEqual(['Ring'])
+    expect(marked(w)).toEqual(['Ring'])
+    expect(places(w)).toEqual([['354px', '224px']])
+  })
+
+  it('takes its cards away with the tab, where Escape no longer closes them, and finds them again', async () => {
+    const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm' }
+    const copy = rec(8, 'Harlequin Crest', 'stash')
+    favouritesRead.mockResolvedValue({ lists: [{ name: 'Build', entries: [{ ...entry, copies: [copy] }] }] })
+    localStorage.setItem('favouritesPanel', 'open')
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await w.get('.favourites-panel .entry').trigger('mouseenter')
+    await flushPromises()
+    expect(names(w)).toEqual(['Shako', 'Harlequin Crest'])
+    // folded: the favourite is no longer drawn, its card opens again beside the whole tab
+    await w.get('.favourites-panel .fold').trigger('click')
+    await w.setProps({ shown: false })
+    await flushPromises()
+    await press('Escape')
+    await w.setProps({ shown: true })
+    await flushPromises()
+    expect(names(w)).toEqual(['Shako', 'Harlequin Crest'])
+    expect(places(w)).toEqual([
+      ['330px', '200px'],
+      ['0px', '0px'],
+    ])
   })
 })

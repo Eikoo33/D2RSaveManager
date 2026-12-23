@@ -119,6 +119,58 @@ describe('"Move to…" of the selection bar', () => {
   })
 })
 
+describe('"Move to {owner}" of the selection bar', () => {
+  const AZULA = { id: '/Azula', name: 'Azula' }
+  const BOB = { id: 'Mules/Bob', name: 'Bob (Mules)' }
+  beforeEach(() => {
+    vi.spyOn(api, 'characters').mockResolvedValue([])
+    vi.spyOn(api, 'stashes').mockResolvedValue([])
+  })
+  const bar = (owners: { id: string; name: string }[]) => mount(MoveSelectionBar, { props: { always: true, owners } })
+  const texts = (w: ReturnType<typeof mount>) => w.findAll('.move-selection button').map((b) => b.text())
+
+  it('follows "Move to…" when a single owner shown holds no picked item, in French too', () => {
+    togglePick(rec('/Azula#1'))
+    const w = bar([AZULA, BOB])
+    expect(texts(w)).toEqual(['Unselect all', 'Move to…', 'Move to Bob (Mules)', 'Add to a list…'])
+    const button = w.findAll('.move-selection button')[2]!
+    expect(button.classes()).toContain('small')
+    expect(button.classes()).not.toContain('ghost')
+    expect(button.attributes('title')).toBe('Open “Move to…” on Bob (Mules)')
+
+    store.status = { language: 'fr' } as Status
+    const french = bar([AZULA, BOB]).findAll('.move-selection button')[2]!
+    expect(french.text()).toBe('Déplacer vers Bob (Mules)')
+    expect(french.attributes('title')).toBe('Ouvrir « Déplacer vers… » sur Bob (Mules)')
+  })
+
+  it('is absent without a picked item, and when none or several of the owners shown hold no picked item', () => {
+    const none = ['Unselect all', 'Move to…', 'Add to a list…']
+    expect(texts(bar([AZULA]))).toEqual(none)
+    togglePick(rec('/Azula#1'))
+    expect(texts(bar([AZULA]))).toEqual(none)
+    expect(texts(bar([]))).toEqual(none)
+    expect(texts(bar([BOB, { id: '/Shared.d2i', name: 'Shared stash' }]))).toEqual(none)
+    togglePick(rec('Mules/Bob#2', 'Mules/Bob'))
+    expect(texts(bar([AZULA, BOB]))).toEqual(none)
+  })
+
+  it('opens the move window of the picked items on this owner; "Move to…" opens it without an owner', async () => {
+    const shako = rec('/Azula#1')
+    togglePick(shako)
+    const w = bar([AZULA, BOB])
+    const dialog = () => w.findComponent(ItemMoveDialog)
+
+    await w.findAll('.move-selection button')[2]!.trigger('click')
+    expect(dialog().props()).toMatchObject({ items: [shako], owner: 'Mules/Bob' })
+
+    dialog().vm.$emit('close')
+    await w.vm.$nextTick()
+    await w.findAll('.move-selection button')[1]!.trigger('click')
+    expect(dialog().props()).toMatchObject({ items: [shako], owner: '' })
+  })
+})
+
 describe('buttons of the selection bar', () => {
   it('are "Unselect all", "Move to…", "Add to a list…": the buffer is filled from the row of the item', () => {
     togglePick(rec('/Azula#1'))
@@ -257,5 +309,44 @@ describe('"Add to a list…" of the selection bar', () => {
     await flushPromises()
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Objet introuvable']])
     w.unmount()
+  })
+})
+
+describe('selection bar that is always in place', () => {
+  const bar = () => mount(MoveSelectionBar, { props: { always: true }, attachTo: document.body })
+  const disabled = (w: ReturnType<typeof bar>) =>
+    w.findAll('.move-selection button').map((b) => [b.text(), b.attributes('disabled') !== undefined])
+
+  it('stays without a picked item, its count at zero and its buttons disabled, then enabled by a pick', async () => {
+    const w = bar()
+    expect(w.get('.move-selection .count').text()).toBe('0 items selected')
+    expect(disabled(w)).toEqual([
+      ['Unselect all', true],
+      ['Move to…', true],
+      ['Add to a list…', true],
+    ])
+
+    togglePick(rec('/Azula#1'))
+    await w.vm.$nextTick()
+
+    expect(w.get('.move-selection .count').text()).toBe('1 item selected')
+    expect(disabled(w)).toEqual([
+      ['Unselect all', false],
+      ['Move to…', false],
+      ['Add to a list…', false],
+    ])
+  })
+
+  it('closes the menu of the lists when the selection empties', async () => {
+    togglePick(rec('/Azula#1'))
+    const w = bar()
+    await w.get('button.add-to-list').trigger('click')
+    expect(w.find('[role="menu"]').exists()).toBe(true)
+
+    clearPicks()
+    await w.vm.$nextTick()
+
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    expect(w.get('button.add-to-list').attributes('aria-expanded')).toBe('false')
   })
 })

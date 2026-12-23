@@ -21,7 +21,7 @@ import { DOLL_COLS, DOLL_ROWS, SLOTS } from '../dollSlots'
 import ItemGrid from './ItemGrid.vue'
 import { itemTypeIcon } from '../itemTypeIcons'
 
-/** objet décrit, comme `ItemRecord.item` */
+/** described item, like `ItemRecord.item` */
 const described = (over: Partial<DescribedItem>): DescribedItem => ({
   name: '',
   baseName: '',
@@ -167,16 +167,16 @@ async function open(props = { characters: CHARACTERS, stashes: STASHES }) {
 
 const panel = (w: VueWrapper) => w.get('.buffer-panel')
 const entries = (w: VueWrapper) => w.findAll('.buffer-panel .entry')
-/** nom, propriétaire et place de chaque objet du tampon, chacun dans son élément */
+/** name, owner and place of each item of the buffer, each in its element */
 const listed = (w: VueWrapper) =>
   entries(w).map((e) => [e.get('.name').text(), e.get('.owner').text(), e.get('.place').text()])
 const clearButton = (w: VueWrapper) => w.find('.buffer-panel button.clear')
 
-describe('panneau du tampon : lecture', () => {
-  it("lit le tampon à l'ouverture et montre chaque objet avec son propriétaire et sa place", async () => {
+describe('buffer panel: reading', () => {
+  it('reads the buffer when it opens and shows each item with its owner and its place', async () => {
     const w = await open()
     expect(read).toHaveBeenCalledOnce()
-    expect(panel(w).get('.panel-title').text()).toBe('Buffer (2)')
+    expect(panel(w).get('.window-title').text()).toBe('Buffer (2)')
     expect(panel(w).get('ul.entries').classes()).toContain('tile-grid')
     expect(listed(w)).toEqual([
       ['Ruby Small Charm', 'Eikar', 'Inventory'],
@@ -184,7 +184,7 @@ describe('panneau du tampon : lecture', () => {
     ])
   })
 
-  it("nomme un coffre partagé, et montre l'id d'un propriétaire pas encore lu", async () => {
+  it('names a shared stash, and shows the id of an owner not read yet', async () => {
     read.mockResolvedValue(view({ entries: [RUNE, CHARM] }))
     const w = await open({ characters: [], stashes: STASHES })
     expect(listed(w)).toEqual([
@@ -193,23 +193,41 @@ describe('panneau du tampon : lecture', () => {
     ])
   })
 
-  it('invite à y glisser un objet quand il est vide, sans bouton pour le vider', async () => {
+  /** blocks of the panel under its title, in their order */
+  const blocks = (w: VueWrapper) => [...panel(w).element.children].slice(1).map((e) => e.classList[0])
+
+  it('says where the items set aside stay, and always invites to drop an item, under its items', async () => {
+    const w = await open()
+    expect(panel(w).get('.note').text()).toBe(
+      'Items set aside. They stay in their save until you drag them onto a grid.',
+    )
+    expect(panel(w).get('.drop-hint').text()).toBe('Drag an item here to put it in the buffer.')
+    // only the items scroll: the invitation and the button stay in view under them
+    expect(blocks(w)).toEqual(['note', 'window-body', 'drop-hint', 'clear'])
+    expect(panel(w).get('.window-body').find('ul.entries').exists()).toBe(true)
+    expect(panel(w).element.lastElementChild).toBe(clearButton(w).element)
+  })
+
+  it('keeps its note and its invitation when it is empty, without the button that empties it', async () => {
     read.mockResolvedValue(view())
     const w = await open()
-    expect(panel(w).get('.panel-title').text()).toBe('Buffer (0)')
-    expect(panel(w).get('.empty').text()).toBe('Drag an item here to put it in the buffer.')
+    expect(panel(w).get('.window-title').text()).toBe('Buffer (0)')
+    expect(blocks(w)).toEqual(['note', 'window-body', 'drop-hint'])
     expect(clearButton(w).exists()).toBe(false)
   })
 
-  it('le dit en français', async () => {
+  it('writes its title, its note and its invitation in French', async () => {
     store.status = { language: 'fr' } as Status
     read.mockResolvedValue(view())
     const w = await open()
-    expect(panel(w).get('.panel-title').text()).toBe('Tampon (0)')
-    expect(panel(w).get('.empty').text()).toBe('Glissez un objet ici pour le mettre dans le tampon.')
+    expect(panel(w).get('.window-title').text()).toBe('Tampon (0)')
+    expect(panel(w).get('.note').text()).toBe(
+      'Objets mis de côté. Ils restent dans leur sauvegarde tant que vous ne les glissez pas sur une grille.',
+    )
+    expect(panel(w).get('.drop-hint').text()).toBe('Glissez un objet ici pour le mettre dans le tampon.')
   })
 
-  it('relit le tampon quand les sauvegardes changent', async () => {
+  it('reads the buffer again when the saves change', async () => {
     const w = await open()
     read.mockResolvedValue(view({ entries: [GRIP] }))
     store.revision++
@@ -218,7 +236,7 @@ describe('panneau du tampon : lecture', () => {
     expect(listed(w).map(([name]) => name)).toEqual(['Venom Grip'])
   })
 
-  it('dit pourquoi le tampon ne se lit pas, puis le relit quand les sauvegardes changent', async () => {
+  it('says why the buffer cannot be read, then reads it again when the saves change', async () => {
     read.mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
     const w = await open()
     const error = panel(w).get('.load-error')
@@ -234,16 +252,16 @@ describe('panneau du tampon : lecture', () => {
 const MISSING = { name: 'Shako', reason: 'missing', message: 'The item is no longer in the saves.' } as const
 const MODIFIED = { name: 'Ring', reason: 'modified', message: 'The item was modified in its save.' } as const
 const UNREADABLE = { reference: GRIP.reference, name: 'Venom Grip', file: 'Archive/Lydia.d2s' }
-/** texte de chaque message du panneau */
+/** text of each message of the panel */
 const notices = (w: VueWrapper) => w.findAll('.buffer-panel .notice .text').map((n) => n.text())
-/** relit le tampon, comme après un changement des sauvegardes */
+/** reads the buffer again, as after a change of the saves */
 async function reread() {
   store.revision++
   await flushPromises()
 }
 
-describe('panneau du tampon : messages des références retirées ou non vérifiées', () => {
-  it('nomme chaque objet retiré du tampon par la lecture, avec la raison du backend', async () => {
+describe('buffer panel: messages of the references removed or not checked', () => {
+  it('names each item removed from the buffer by the reading, with the reason of the backend', async () => {
     read.mockResolvedValue(view({ entries: [CHARM], removed: [MISSING, MODIFIED] }))
     const w = await open()
     expect(w.findAll('.buffer-panel .notice.removed .text').map((n) => n.text())).toEqual([
@@ -252,7 +270,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     ])
   })
 
-  it('nomme chaque objet gardé sans vérification, avec le fichier qui ne se lit pas', async () => {
+  it('names each item kept without a check, with the file that cannot be read', async () => {
     read.mockResolvedValue(view({ unverified: [UNREADABLE] }))
     const w = await open()
     expect(w.findAll('.buffer-panel .notice.unverified .text').map((n) => n.text())).toEqual([
@@ -262,7 +280,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     expect(clearButton(w).exists()).toBe(true)
   })
 
-  it('le dit en français', async () => {
+  it('says it in French', async () => {
     store.status = { language: 'fr' } as Status
     read.mockResolvedValue(
       view({
@@ -283,7 +301,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     )
   })
 
-  it('garde les messages des lectures précédentes, ajoutés à la suite', async () => {
+  it('keeps the messages of the former readings, the new ones after them', async () => {
     read.mockResolvedValueOnce(view({ removed: [MISSING] })).mockResolvedValueOnce(view({ removed: [MODIFIED] }))
     const w = await open()
     await reread()
@@ -293,7 +311,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     ])
   })
 
-  it('ne répète pas un message ouvert : même objet et même raison, ou même référence non vérifiée', async () => {
+  it('does not repeat an open message: same item and same reason, or same unchecked reference', async () => {
     read.mockResolvedValue(view({ removed: [MISSING], unverified: [UNREADABLE] }))
     const w = await open()
     await reread()
@@ -303,14 +321,14 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     expect(notices(w)).toHaveLength(3)
   })
 
-  it('garde les messages quand le panneau est fermé puis rouvert', async () => {
+  it('keeps the messages when the panel is closed then opened again', async () => {
     read.mockResolvedValueOnce(view({ removed: [MISSING] }))
     ;(await open()).unmount()
     const w = await open()
     expect(notices(w)).toEqual(['Removed from the buffer: Shako. The item is no longer in the saves.'])
   })
 
-  it('ferme un message par son bouton ✕, sans rien demander au backend', async () => {
+  it('closes a message by its ✕ button, without asking the backend anything', async () => {
     read.mockResolvedValueOnce(view({ removed: [MISSING, MODIFIED], unverified: [UNREADABLE] }))
     const w = await open()
     const close = panel(w).findAll('.notice button.close')
@@ -325,7 +343,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     expect(remove).not.toHaveBeenCalled()
   })
 
-  it('remontre un message fermé si une lecture suivante le donne de nouveau', async () => {
+  it('shows a closed message again when a later reading gives it again', async () => {
     read.mockResolvedValue(view({ unverified: [UNREADABLE] }))
     const w = await open()
     await panel(w).get('.notice button.close').trigger('click')
@@ -334,7 +352,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     expect(notices(w)).toHaveLength(1)
   })
 
-  it('retire du tampon une référence non vérifiée par un bouton encadré, et ferme son message', async () => {
+  it('removes an unchecked reference from the buffer by a framed button, and closes its message', async () => {
     read.mockResolvedValue(view({ unverified: [UNREADABLE] }))
     remove.mockResolvedValue(view())
     const w = await open()
@@ -349,7 +367,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     expect(clearButton(w).exists()).toBe(false)
   })
 
-  it('montre aussi les messages de la vue renvoyée par une action', async () => {
+  it('shows the messages of the view returned by an action too', async () => {
     remove.mockResolvedValue(view({ entries: [GRIP], removed: [MISSING] }))
     const w = await open()
     await entries(w)[0].get('button.remove').trigger('click')
@@ -358,8 +376,8 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
   })
 })
 
-describe('panneau du tampon : tuiles', () => {
-  it('montre chaque objet en tuile : son image, et son nom à la couleur de sa qualité', async () => {
+describe('buffer panel: tiles', () => {
+  it('shows each item as a tile: its image, and its name in the colour of its quality', async () => {
     const w = await open()
     const images = entries(w).map((e) => e.get('.type-icon img').attributes('src'))
     expect(images).toEqual(
@@ -368,26 +386,26 @@ describe('panneau du tampon : tuiles', () => {
     expect(entries(w).map((e) => e.get('.name').classes())).toEqual([['name', 'q-magic'], ['name', 'q-unique']])
   })
 
-  it("marque d'un « ⧉ » orange, au coin de son image, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+  it('marks with an orange "⧉", in the corner of its image, the item whose game identifier is duplicated, and it alone', async () => {
     read.mockResolvedValue(view({ entries: [CHARM, { ...GRIP, duplicateId: true }] }))
     const w = await open()
     expect(entries(w).map((e) => e.find('.icon-box .duplicate-mark').exists())).toEqual([false, true])
   })
 
-  it("nomme l'objet dans la langue des objets d'aujourd'hui, celle de sa description", async () => {
+  it('names the item in the present language of the items, the one of its description', async () => {
     read.mockResolvedValue(view({ entries: [{ ...CHARM, item: { ...CHARM.item, name: 'Petit charme de rubis' } }] }))
     const w = await open()
     expect(listed(w)).toEqual([['Petit charme de rubis', 'Eikar', 'Inventory']])
   })
 
-  it('signale le survol de chaque tuile, avec son objet', async () => {
+  it('signals the hovering of each tile, with its item', async () => {
     const w = await open()
     await entries(w)[1].trigger('mouseenter')
     await entries(w)[0].trigger('mouseenter')
     expect(w.emitted('hover')).toEqual([[GRIP], [CHARM]])
   })
 
-  it("n'a pas de colonne de fiche, et un clic sur une tuile ne la choisit pas", async () => {
+  it('has no card column, and a click on a tile does not choose it', async () => {
     const w = await open()
     await entries(w)[1].trigger('click')
     expect(w.find('.buffer-panel .card').exists()).toBe(false)
@@ -395,15 +413,15 @@ describe('panneau du tampon : tuiles', () => {
     expect(entries(w).filter((e) => e.classes('sel'))).toEqual([])
   })
 
-  it("n'a pas de tuiles quand le tampon est vide", async () => {
+  it('has no tiles when the buffer is empty', async () => {
     read.mockResolvedValue(view({ unverified: [UNREADABLE] }))
     const w = await open()
     expect(w.find('.buffer-panel .entries').exists()).toBe(false)
   })
 })
 
-describe('panneau du tampon : retirer et vider', () => {
-  it('retire un objet par son bouton ✕, avec sa référence, et montre le tampon renvoyé', async () => {
+describe('buffer panel: remove and empty', () => {
+  it('removes an item by its ✕ button, with its reference, and shows the buffer returned', async () => {
     const w = await open()
     const button = entries(w)[0].get('button.remove')
     expect(button.text()).toBe('✕')
@@ -415,7 +433,7 @@ describe('panneau du tampon : retirer et vider', () => {
     expect(listed(w).map(([name]) => name)).toEqual(['Venom Grip'])
   })
 
-  it("dit pourquoi un objet n'a pas pu être retiré, en le nommant", async () => {
+  it('says why an item could not be removed, by its name', async () => {
     remove.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'))
     const w = await open()
     await entries(w)[0].get('button.remove').trigger('click')
@@ -426,7 +444,7 @@ describe('panneau du tampon : retirer et vider', () => {
     expect(entries(w)).toHaveLength(2)
   })
 
-  it('vide le tampon par un bouton encadré, après confirmation', async () => {
+  it('empties the buffer by a framed button, after a confirmation', async () => {
     const w = await open()
     const button = clearButton(w)
     expect(button.text()).toBe('Empty the buffer')
@@ -448,7 +466,7 @@ describe('panneau du tampon : retirer et vider', () => {
     expect(entries(w)).toHaveLength(0)
   })
 
-  it('ferme en le vidant les messages des références non vérifiées, pas ceux des objets retirés', async () => {
+  it('closes the messages of the unchecked references when it is emptied, not those of the removed items', async () => {
     read.mockResolvedValue(view({ entries: [CHARM], removed: [MISSING], unverified: [UNREADABLE] }))
     const w = await open()
     await clearButton(w).trigger('click')
@@ -458,7 +476,7 @@ describe('panneau du tampon : retirer et vider', () => {
     expect(notices(w)).toEqual(['Removed from the buffer: Shako. The item is no longer in the saves.'])
   })
 
-  it('ne vide rien si la confirmation est annulée', async () => {
+  it('empties nothing when the confirmation is cancelled', async () => {
     const w = await open()
     await clearButton(w).trigger('click')
     await flushPromises()
@@ -468,7 +486,7 @@ describe('panneau du tampon : retirer et vider', () => {
     expect(entries(w)).toHaveLength(2)
   })
 
-  it('le propose en français', async () => {
+  it('offers it in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
     expect(clearButton(w).text()).toBe('Vider le tampon')
@@ -485,7 +503,7 @@ describe('panneau du tampon : retirer et vider', () => {
     })
   })
 
-  it("dit pourquoi le tampon n'a pas pu être vidé", async () => {
+  it('says why the buffer could not be emptied', async () => {
     clear.mockRejectedValue(new ApiError(500, 'IO_ERROR', 'The buffer could not be written.'))
     const w = await open()
     await clearButton(w).trigger('click')
@@ -498,7 +516,7 @@ describe('panneau du tampon : retirer et vider', () => {
     expect(entries(w)).toHaveLength(2)
   })
 
-  it("efface le message d'une action précédente à l'action suivante", async () => {
+  it('clears the message of an action at the next one', async () => {
     remove.mockRejectedValueOnce(new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'))
     const w = await open()
     await entries(w)[0].get('button.remove').trigger('click')
@@ -510,8 +528,8 @@ describe('panneau du tampon : retirer et vider', () => {
   })
 })
 
-describe('panneau du tampon : glisser-déposer', () => {
-  it("laisse saisir un objet du tampon, avec son id d'API, pour le déposer ailleurs", async () => {
+describe('buffer panel: drag and drop', () => {
+  it('lets an item of the buffer be held, with its API id, to be dropped elsewhere', async () => {
     const w = await open()
     const entry = entries(w)[1]
     expect(entry.attributes('draggable')).toBe('true')
@@ -522,7 +540,7 @@ describe('panneau du tampon : glisser-déposer', () => {
     expect(w.emitted('drag')).toEqual([[GRIP]])
   })
 
-  it('accepte un dépôt sur tout le panneau, et le signale', async () => {
+  it('accepts a drop on the whole panel, and signals it', async () => {
     const w = await open()
     const over = new Event('dragover', { cancelable: true })
     panel(w).element.dispatchEvent(over)
@@ -532,10 +550,10 @@ describe('panneau du tampon : glisser-déposer', () => {
   })
 })
 
-describe("panneau du tampon : empreinte de l'objet glissé", () => {
+describe('buffer panel: footprint of the dragged item', () => {
   afterEach(endItemDrag)
 
-  /** grille de 10 × 4 où déposer, avec un objet 1 × 1 en (3, 1) */
+  /** 10 × 4 grid to drop on, with a 1 × 1 item at (3, 1) */
   const target = () =>
     mount(ItemGrid, {
       props: {
@@ -549,7 +567,7 @@ describe("panneau du tampon : empreinte de l'objet glissé", () => {
   const footprints = (grid: VueWrapper) =>
     grid.findAll('.footprint').map((f) => [f.attributes('style'), f.classes().includes('bad')])
 
-  it("donne la taille de l'objet du tampon à son empreinte sur une grille", async () => {
+  it('gives the size of the item of the buffer to its footprint on a grid', async () => {
     const w = await open()
     const grid = target()
     await entries(w)[1].trigger('dragstart', { dataTransfer: new DataTransfer() })
@@ -559,7 +577,7 @@ describe("panneau du tampon : empreinte de l'objet glissé", () => {
     expect(footprints(grid)).toEqual([['grid-column: 3 / span 2; grid-row: 1 / span 2;', true]])
   })
 
-  it("efface l'empreinte à la fin du glisser de l'objet du tampon", async () => {
+  it('clears the footprint when the dragging of the item of the buffer ends', async () => {
     const w = await open()
     const grid = target()
     await entries(w)[0].trigger('dragstart', { dataTransfer: new DataTransfer() })
@@ -569,7 +587,7 @@ describe("panneau du tampon : empreinte de l'objet glissé", () => {
     expect(footprints(grid)).toEqual([])
   })
 
-  it("entoure en rouge l'emplacement d'une poupée qui n'accepte pas l'objet du tampon", async () => {
+  it('outlines in red the slot of a doll that refuses the item of the buffer', async () => {
     const w = await open()
     const doll = mount(EquipmentDoll, {
       props: { items: [], slots: SLOTS, cols: DOLL_COLS, rows: DOLL_ROWS, movable: true },
@@ -579,7 +597,7 @@ describe("panneau du tampon : empreinte de l'objet glissé", () => {
       doll.findAll('.slot').flatMap((s, i) =>
         s.classes().includes('footprint') ? [[SLOTS[i].key, s.classes().includes('bad')]] : [],
       )
-    // les gants de Lydia ne vont qu'aux mains (emplacement 10)
+    // the gloves of Lydia only go on the hands (slot 10)
     await entries(w)[1].trigger('dragstart', { dataTransfer: new DataTransfer() })
     await slot('gloves').trigger('dragenter')
     expect(outlined()).toEqual([['gloves', false]])
@@ -588,10 +606,10 @@ describe("panneau du tampon : empreinte de l'objet glissé", () => {
   })
 })
 
-describe("panneau du tampon : contour au survol d'un glisser", () => {
+describe('buffer panel: outline under a dragged item', () => {
   afterEach(endItemDrag)
 
-  /** grille d'où glisser un objet 1 × 1 */
+  /** grid to drag a 1 × 1 item from */
   const source = () =>
     mount(ItemGrid, {
       props: {
@@ -603,14 +621,14 @@ describe("panneau du tampon : contour au survol d'un glisser", () => {
     })
   const outlined = (w: VueWrapper) => panel(w).classes().includes('drop-target')
 
-  it("entoure le panneau tant qu'un objet glissé le survole, sans clignoter sur ses tuiles", async () => {
+  it('outlines the panel while a dragged item is over it, without blinking on its tiles', async () => {
     const w = await open()
     const grid = source()
     await grid.get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
     expect(outlined(w)).toBe(false)
     await panel(w).trigger('dragenter')
     expect(outlined(w)).toBe(true)
-    // le navigateur entre dans la tuile avant de quitter le panneau
+    // the browser enters the tile before it leaves the panel
     await entries(w)[0].trigger('dragenter')
     await panel(w).trigger('dragleave')
     expect(outlined(w)).toBe(true)
@@ -618,7 +636,7 @@ describe("panneau du tampon : contour au survol d'un glisser", () => {
     expect(outlined(w)).toBe(false)
   })
 
-  it('efface le contour au dépôt sur le panneau, et à la fin du glisser', async () => {
+  it('clears the outline at the drop on the panel, and at the end of the dragging', async () => {
     const w = await open()
     const grid = source()
     await grid.get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
@@ -631,7 +649,7 @@ describe("panneau du tampon : contour au survol d'un glisser", () => {
     expect(outlined(w)).toBe(false)
   })
 
-  it("n'entoure pas le panneau pour un objet glissé depuis le tampon, ni sans objet glissé", async () => {
+  it('does not outline the panel for an item dragged from the buffer, nor without a dragged item', async () => {
     const w = await open()
     await panel(w).trigger('dragenter')
     expect(outlined(w)).toBe(false)
@@ -639,13 +657,13 @@ describe("panneau du tampon : contour au survol d'un glisser", () => {
     await panel(w).trigger('dragenter')
     expect(outlined(w)).toBe(false)
     await entries(w)[0].trigger('dragend')
-    // le glisser suivant, depuis une grille, l'entoure de nouveau
+    // the next dragging, from a grid, outlines it again
     await source().get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await panel(w).trigger('dragenter')
     expect(outlined(w)).toBe(true)
   })
 
-  it("ne propose pas le dépôt d'un objet compact (rune, gemme, potion…), qui ne va jamais dans le tampon", async () => {
+  it('does not offer the drop of a compact item (rune, gem, potion…), which never goes into the buffer', async () => {
     const w = await open()
     const rune = { id: '/Eikar#9', ownerId: '/Eikar', compact: true, x: 0, y: 0, item: { name: 'Ber Rune' } }
     const grid = mount(ItemGrid, { props: { items: [rune as ItemRecord], cols: 10, rows: 4, movable: true } })

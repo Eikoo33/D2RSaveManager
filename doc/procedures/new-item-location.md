@@ -203,12 +203,12 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/StashDetail.vue` | `SPECIAL_TABS`, `SPECIAL_KEYS` | the runes / gems / materials tabs and their i18n keys |
 | `components/StashDetail.vue` | `tabOrder`, `tabs` | the order of the tabs, and the tabs built from `normalTabs` and `materialsTab` |
 | `components/StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` | 10 × 10 |
-| `components/OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` | Transfer tab: the normal tabs of a stash, 10 × 10; a character goes through `CharacterLayout` |
+| `components/StashTabs.vue` | `STASH_COLS` / `STASH_ROWS` | Transfer tab: the normal tabs of a stash, 10 × 10; a character goes through `CharacterLayout` |
 | `components/ItemMoveDialog.vue` | `GRID_SIZES` | `inventory` 10 × 4, `stash` 10 × 10, `cube` 3 × 4, anything else 10 × 10 |
 | `components/ItemMoveDialog.vue` | `places` | the destinations offered |
 | `components/ItemGrid.vue` | `cols`, `rows` | draws a grid |
 | `components/EquipmentDoll.vue` | `slots` | draws a doll |
-| `freeSpace.ts` | `GRIDS` | free room of mules: `inventory` 10 × 4, `stash` 10 × 10 |
+| `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab): `inventory` 10 × 4, `stash` 10 × 10 |
 | `selection.ts` | `PICKABLE` | the locations an item can be picked from |
 | `locales/en.ts`, `fr.ts` | `group.*`, `stash.tabN`, `stash.runes` / `gems` / `materials`, `layout.slot.*`, `layout.inventory`, `layout.stash` | the texts of locations and slots |
 
@@ -225,7 +225,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
    A compact item (rune, gem, potion…) is named `<owner>#<n>` by that number. If the two loops disagree, the move takes the wrong item.
 3. **The grid sizes are written once in the backend** (`d2r-core` `placement::Grid`) **and four times in the front end**. The API sends no grid size. The four front-end places:
    - `CharacterLayout.vue`;
-   - `StashDetail.vue` and `OwnerPanel.vue` `STASH_COLS` / `STASH_ROWS`;
+   - `StashDetail.vue` and `StashTabs.vue` `STASH_COLS` / `STASH_ROWS`;
    - `ItemMoveDialog.vue` `GRID_SIZES`;
    - `freeSpace.ts` `GRIDS`.
 
@@ -360,7 +360,7 @@ Backend:
 
 Front end:
 
-- `StashDetail`, `OwnerPanel` and `ItemMoveDialog` build their tabs from `normalTabs`: they all show.
+- `StashDetail`, `StashTabs` and `ItemMoveDialog` build their tabs from `normalTabs`: they all show.
 - The tab chips wrap: check the layout block.
 
 ### A second materials tab
@@ -402,10 +402,10 @@ flowchart LR
    - In `backend/crates/d2r-app/src/scan/stash_scan.rs`, the test `the_normal_tabs_are_numbered_without_the_chronicle_nor_an_unknown_tab_and_the_gold_of_all_tabs_is_summed` already covers numbering. Extend it with more tabs only if the game numbers them differently (e.g. separate pages).
 2. **Front end**: check with the new number of tabs:
    - `StashDetail.vue`: the chips of the tabs and the "Layout" block;
-   - `OwnerPanel.vue`: Transfer tab, one 10 × 10 panel per tab;
+   - `StashTabs.vue`: Transfer tab, one tab each, with its free cells and its 10 × 10 grid;
    - `ItemMoveDialog.vue`: the `places` select.
 
-   A layout change starts with a `StashDetail.test.ts` / `OwnerPanel.test.ts` test. Record it in `ui-design.md`.
+   A layout change starts with a `StashDetail.test.ts` / `StashTabs.test.ts` test. Record it in `ui-design.md`.
 3. **Documents**:
    - `functional-specification.md` (`EF-COF-*`), if a number of tabs is written there;
    - the user guide, if the screenshots of the stash change.
@@ -482,7 +482,7 @@ First ask the user, and record the answers in `business-rules.md`:
    |---|---|
    | `frontend/src/api.ts` | the new `StashInfo` field |
    | `StashDetail.vue` | the tab, its place and its grid: see the list below the table |
-   | `OwnerPanel.vue` (`tabs`), `ItemMoveDialog.vue` (`places`, `GRID_SIZES`) | if it is a destination |
+   | `StashTabs.vue` (`tabs`), `ItemMoveDialog.vue` (`places`, `GRID_SIZES`) | if it is a destination |
    | `selection.ts` | `PICKABLE`, if its items can be picked |
    | `ownerLabel.ts` | `locationLabel` translates a key `stash-<name>` as `stash.<name>`: add that i18n key |
    | `locales/en.ts`, `locales/fr.ts` | `en.ts` defines the key. `fr.ts` is typed `Record<Key, string>`, so `npm run build` fails without it |
@@ -498,7 +498,7 @@ First ask the user, and record the answers in `business-rules.md`:
    - `StashDetail.test.ts`: the tab chip, its count, its list;
    - `ownerLabel.test.ts`: the label;
    - `selection.test.ts`;
-   - `ItemMoveDialog.test.ts` / `OwnerPanel.test.ts`, if it is a destination;
+   - `ItemMoveDialog.test.ts` / `StashTabs.test.ts`, if it is a destination;
    - `i18n.test.ts` checks the parity.
 
 ### Case C: a bigger grid
@@ -518,7 +518,7 @@ First ask the user, and record the answers in `business-rules.md`:
    | File | Name | Test |
    |---|---|---|
    | `CharacterLayout.vue` | the calls `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)`, `grid('stash', …, 10, 10)` | `CharacterLayout.test.ts`: number of cells |
-   | `StashDetail.vue`, `OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` | `StashDetail.test.ts`, `OwnerPanel.test.ts` |
+   | `StashDetail.vue`, `StashTabs.vue` | `STASH_COLS` / `STASH_ROWS` | `StashDetail.test.ts`, `StashTabs.test.ts` |
    | `ItemMoveDialog.vue` | `GRID_SIZES`; a `stash-tab-<n>` takes the fallback `[10, 10]` | `ItemMoveDialog.test.ts` |
    | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) |
 
@@ -637,11 +637,11 @@ First ask the user:
 
    | File | Change |
    |---|---|
-   | `CharacterLayout.vue` | `GridKey`, a `grid(...)` panel in `columns` |
+   | `CharacterLayout.vue` | `GridKey`, a `grid(...)` panel in `columns`. The sheet and the Transfer tab (`movable`) have their own columns |
    | `CharacterDetail.vue` | `ORDER`: **mandatory**. A key outside `ORDER` is dropped from the list |
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
-   | `freeSpace.ts` | `GRIDS`, if it counts in the free room of mules ([`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01); ask the user) |
+   | `freeSpace.ts` | `GRIDS`, if it counts in the free room of a character ([`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01); ask the user) |
    | i18n | `group.<key>` (used by `locationLabel` and `groupLabel`) and `layout.<key>` |
 
    Tests in `CharacterLayout.test.ts`, `CharacterDetail.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
@@ -710,7 +710,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
    - the item appears at the same place (grid cell, doll slot, tab) and with the same label as in the game;
    - the counts of the stash header (`tabCount`, runes, gems, materials) and of the character;
    - a move into and out of the new place. Then open the file again in the game, on a copy installed for the test only, with the user's agreement. The item is where the preview said, and nothing else moved;
-   - the free room of a mule (Characters tab), if a grid size changed;
+   - the free room, if a grid size changed: a mule (Characters tab), a character and a shared stash (Transfer tab);
    - a save of the previous version still reads the same: no change in `git diff backend/testdata/golden` for the old reference saves.
 
 ## Documents to update
@@ -724,7 +724,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | `openapi.yaml` (both copies) | see [Contract and golden files](#contract-and-golden-files) |
 | [storage.md](../technical/storage.md) | `move-buffer-<mode>.json` `list` values (case F) |
 | [architecture.md](../technical/architecture.md) | `placement` (grid sizes), `scan_labels`, `stash` / `character` reading, new modules |
-| [frontend.md](../technical/frontend.md) | the views touched (`CharacterLayout`, `StashDetail`, `OwnerPanel`, `ItemMoveDialog`, `dollSlots`), new i18n keys |
+| [frontend.md](../technical/frontend.md) | the views touched (`CharacterLayout`, `StashDetail`, `OwnerPanel`, `StashTabs`, `ItemMoveDialog`, `dollSlots`), new i18n keys |
 | [ui-design.md](../technical/ui-design.md) | the place of the new slot on the doll, the new tab chip or grid |
 | [user-guide.md](../functional/user-guide.md) | the new place in the character or stash sheet and in the Transfer tab; screenshots retaken (`doc/functional/images/user-guide/`), PDF regenerated (`npm run user-guide:pdf`) |
 | [testing.md](../development/testing.md) | "Current state", once the checks are green |
@@ -762,7 +762,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 - [ ] `d2r-app`: scan (`character_scan`, `stash_scan`, `is_grid`, hidden items, counters, `StashInfo`), `numbered_items` (same numbering, `Origin`, `listed`), `save_items` `movable`, `move_request` `place_kind`, `move_service` (`Target`, `check_target`, `grid_location`, `Save::place`, `lists_of`), `reference_key`, error messages
 - [ ] `d2r-infra`: buffer list value, if a new list
 - [ ] Contract (`ItemLocation`, `OccupiedCells`, `MoveDestination` ×2, `StashInfo`), both copies identical (`cmp`), golden files regenerated and reviewed
-- [ ] Front end: `api.ts`, `ownerLabel.ts`, `dollSlots.ts`, `CharacterLayout.vue`, `CharacterDetail.vue` `ORDER`, `StashDetail.vue` tabs, `OwnerPanel.vue`, `ItemMoveDialog.vue` (`places`, `GRID_SIZES`), `freeSpace.ts`, `selection.ts`, i18n en + fr, tests first
+- [ ] Front end: `api.ts`, `ownerLabel.ts`, `dollSlots.ts`, `CharacterLayout.vue`, `CharacterDetail.vue` `ORDER`, `StashDetail.vue` tabs, `StashTabs.vue`, `ItemMoveDialog.vue` (`places`, `GRID_SIZES`), `freeSpace.ts`, `selection.ts`, i18n en + fr, tests first
 - [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game (place, label, counts, a move in and out)
 - [ ] Documents updated (table above), user guide screenshots and PDF if the screen changed

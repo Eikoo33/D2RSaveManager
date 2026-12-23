@@ -1,19 +1,27 @@
 import type { ItemRecord, OccupiedCells } from './api'
 
 /**
- * Place libre dans l'inventaire et le coffre personnel d'un personnage.
- * Les cases occupées tiennent compte de la taille réelle de chaque objet (largeur × hauteur en cases).
+ * Free room of the grids: the inventory and the personal stash of a character together (`freeSpace`), or one grid
+ * alone (`gridSpace`). The taken cells follow the real size of each item (width × height in cells).
  */
 
-export interface GridSpace {
-  key: 'inventory' | 'stash'
+/** grid of cells; `key` is the location of its items (`ItemRecord.location`) */
+export interface Grid {
+  key: string
   cols: number
   rows: number
+}
+
+interface CellCount {
   free: number
   total: number
 }
 
-/** emplacement libre pour un objet : grille, colonne, ligne, taille en cases */
+export interface GridSpace extends Grid, CellCount {
+  key: 'inventory' | 'stash'
+}
+
+/** free spot for an item: grid, column, row, size in cells */
 export interface Spot {
   location: 'inventory' | 'stash'
   x: number
@@ -26,7 +34,7 @@ export interface FreeSpace {
   grids: GridSpace[]
   free: number
   total: number
-  /** nombre d'objets de chaque taille qu'on peut encore ranger (chaque taille comptée seule), et où les poser */
+  /** number of items of each size that still fit (each size counted on its own), and where to put them */
   fits: { w: number; h: number; n: number; spots: Spot[] }[]
 }
 
@@ -35,7 +43,7 @@ const GRIDS = [
   { key: 'stash' as const, cols: 10, rows: 10 },
 ]
 
-/** tailles d'objet courantes du jeu : anneau, charme, gros charme, charme géant / baguette, ceinture, casque, armure, arme à deux mains */
+/** usual item sizes of the game: ring, large charm, grand charm, belt, helm, body armour, two-handed weapon */
 export const ITEM_SIZES: [number, number][] = [
   [1, 1],
   [1, 2],
@@ -46,7 +54,7 @@ export const ITEM_SIZES: [number, number][] = [
   [2, 4],
 ]
 
-/** grille d'occupation : true = case prise */
+/** occupancy grid: true = cell taken */
 function occupancy(rects: { x: number; y: number; w: number; h: number }[], cols: number, rows: number): boolean[][] {
   const g = Array.from({ length: rows }, () => Array<boolean>(cols).fill(false))
   for (const r of rects)
@@ -55,7 +63,7 @@ function occupancy(rects: { x: number; y: number; w: number; h: number }[], cols
   return g
 }
 
-/** emplacements des objets w × h qu'on peut encore poser (rangement glouton depuis le coin en haut à gauche) */
+/** spots of the w × h items that still fit (greedy placement from the top left corner) */
 function placeFits(occ: boolean[][], w: number, h: number): { x: number; y: number }[] {
   const g = occ.map((row) => row.slice())
   const spots: { x: number; y: number }[] = []
@@ -70,20 +78,26 @@ function placeFits(occ: boolean[][], w: number, h: number): { x: number; y: numb
   return spots
 }
 
-/** `hidden` : cases prises par des objets cachés (objets divers non listés), comptées comme occupées */
+/** cells of a grid: only the items and the hidden cells placed in it (`grid.key` is their location) take some */
+function gridCells(grid: Grid, items: ItemRecord[], hidden: OccupiedCells[]): boolean[][] {
+  const rects = [
+    ...items.map((r) => ({ location: r.location, x: r.x, y: r.y, w: r.item.invWidth ?? 1, h: r.item.invHeight ?? 1 })),
+    ...hidden.map((c) => ({ location: c.location, x: c.x, y: c.y, w: c.width, h: c.height })),
+  ]
+  return occupancy(rects.filter((r) => r.location === grid.key), grid.cols, grid.rows)
+}
+
+const countFree = (occ: boolean[][]) => occ.flat().filter((taken) => !taken).length
+
+/** free cells of one grid, whatever its owner: a tab of a shared stash (`stash-tab-<n>`) for example */
+export function gridSpace(grid: Grid, items: ItemRecord[], hidden: OccupiedCells[]): Grid & CellCount {
+  return { ...grid, free: countFree(gridCells(grid, items, hidden)), total: grid.cols * grid.rows }
+}
+
+/** `hidden`: cells taken by hidden items (miscellaneous items, not listed), counted as taken */
 export function freeSpace(items: ItemRecord[], hidden: OccupiedCells[] = []): FreeSpace {
-  const occs = GRIDS.map((d) => {
-    const rects = [
-      ...items.filter((r) => r.location === d.key).map((r) => ({ x: r.x, y: r.y, w: r.item.invWidth ?? 1, h: r.item.invHeight ?? 1 })),
-      ...hidden.filter((c) => c.location === d.key).map((c) => ({ x: c.x, y: c.y, w: c.width, h: c.height })),
-    ]
-    return { d, occ: occupancy(rects, d.cols, d.rows) }
-  })
-  const grids = occs.map(({ d, occ }) => ({
-    ...d,
-    total: d.cols * d.rows,
-    free: occ.reduce((s, row) => s + row.filter((c) => !c).length, 0),
-  }))
+  const occs = GRIDS.map((d) => ({ d, occ: gridCells(d, items, hidden) }))
+  const grids = occs.map(({ d, occ }) => ({ ...d, total: d.cols * d.rows, free: countFree(occ) }))
   return {
     grids,
     free: grids.reduce((s, g) => s + g.free, 0),

@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import { isMule } from '../store'
 import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll from './EquipmentDoll.vue'
+import RefusedHere from './RefusedHere.vue'
 import ViewSelector from './ViewSelector.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
@@ -14,11 +15,11 @@ import { hasSecondWeaponSet, weaponSetOptions } from '../weaponSets'
 
 /**
  * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
- * Horadric Cube (3 × 4) just under the inventory, and personal stash (10 × 10). The panels are arranged in three
- * columns: the dolls (the mercenary under the equipment), the inventory and the cube, the personal stash; so in the
- * Overview of the sheet and, with drag and drop, in the Transfer tab. A click on an item selects it. The hidden items
- * (miscellaneous items not listed: potions, tomes, quivers…) are drawn there like items, in their grid or on the doll,
- * outside the count of their panel.
+ * Horadric Cube (3 × 4) and personal stash (10 × 10). The first column holds the dolls, the mercenary under the
+ * equipment. In the Overview of the sheet, two more columns follow: the inventory and the cube, then the personal
+ * stash. With drag and drop (Transfer tab), one more: the inventory, the personal stash and the cube. A click on an item
+ * selects it. The hidden items (miscellaneous items not listed: potions, tomes, quivers…) are drawn there like items,
+ * in their grid or on the doll, outside the count of their panel.
  * `part` shows only a part of it: the Character and Mercenary tabs of the sheet place the doll of their wearer there.
  */
 const props = defineProps<{
@@ -37,6 +38,8 @@ const props = defineProps<{
   highlight?: Spot[]
   /** drag and drop (Transfer tab): movable items, cells and slots where to drop */
   movable?: boolean
+  /** place that refused the last drop (Transfer tab): "refused here" is written next to its title */
+  refusedAt?: string
   /** owner of the cells and slots (Transfer tab): a compact item of another one would not fit there */
   owner?: string
   /**
@@ -65,18 +68,19 @@ const emit = defineEmits<{
 
 /**
  * size of the cells, the same for every part (dolls alone or whole layout): the panels shrink down to MIN then wrap
- * rather than going below it, and do not grow beyond MAX (with drag and drop, always MAX)
+ * rather than going below it, and do not grow beyond MAX; not used with drag and drop
  */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
 /**
  * width of a column by the number of columns of cells of its first panel (the next ones take their share of it): cells
  * of the same size from one panel to the other. The column starts from nothing and grows by its cells.
- * With drag and drop (Transfer tab), fixed width at the largest cell size: the columns wrap without shrinking.
+ * With drag and drop (Transfer tab), the window of the owner gives the size of the cells (`--cell`): the columns wrap
+ * without shrinking.
  */
 const columnStyle = (cols: number) =>
   props.movable
-    ? { flexShrink: 0, flexBasis: `${cols * MAX_CELL_PX}px` }
+    ? { flexShrink: 0, flexBasis: `calc(${cols} * var(--cell))` }
     : {
         flexGrow: cols,
         flexBasis: '0px',
@@ -142,9 +146,10 @@ const grid = (key: GridKey, title: string, cols: number, rows: number): Panel =>
   list: inLocation(key),
 })
 /**
- * panels, column by column: equipment then mercenary just under it, inventory then cube, personal stash; those of the
- * requested part only. A mule has neither equipment nor cube: no doll on its sheet; with drag and drop, only its
- * mercenary, if it has one, remains a place where to drop
+ * panels, column by column: equipment then mercenary just under it, then the grids: inventory and cube, personal stash
+ * next to them; with drag and drop, inventory, personal stash and cube in one column. Those of the requested part only.
+ * A mule has neither equipment nor cube: no doll on its sheet; with drag and drop, only its mercenary, if it has one,
+ * remains a place where to drop
  */
 const columns = computed(() => {
   const equipment: Panel = { key: 'equipped', cols: DOLL_COLS }
@@ -152,7 +157,9 @@ const columns = computed(() => {
   const muleDolls = props.movable ? mercenary : []
   const dolls = isMule(props.name) ? muleDolls : [equipment, ...mercenary]
   const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
-  const grids = [[grid('inventory', t('layout.inventory'), 10, 4), ...cube], [grid('stash', t('layout.stash'), 10, 10)]]
+  const inventory = grid('inventory', t('layout.inventory'), 10, 4)
+  const stash = grid('stash', t('layout.stash'), 10, 10)
+  const grids = props.movable ? [[inventory, stash, ...cube]] : [[inventory, ...cube], [stash]]
   const parts = { equipment: [[equipment]], mercenary: [mercenary] }
   return (props.part ? parts[props.part] : [dolls, ...grids]).filter((col) => col.length > 0)
 })
@@ -165,6 +172,7 @@ const columns = computed(() => {
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
+            <RefusedHere v-if="refusedAt === p.key" />
             <div v-if="hasSwap && !hideWeaponSets" class="swap">
               <ViewSelector
                 v-model="weaponSet"
@@ -197,6 +205,7 @@ const columns = computed(() => {
           <div class="panel-title">
             {{ part === 'mercenary' ? t('layout.equipment') : t('group.mercenary') }}
             <span class="faint">({{ merc.length }})</span>
+            <RefusedHere v-if="refusedAt === p.key" />
           </div>
           <EquipmentDoll
             :items="merc"
@@ -218,6 +227,7 @@ const columns = computed(() => {
         <template v-else>
           <div class="panel-title" :class="{ narrow: p.cols < 4 }">
             {{ p.title }} <span class="faint">({{ p.list.length }})</span>
+            <RefusedHere v-if="refusedAt === p.key" />
           </div>
           <ItemGrid
             :items="[...p.list, ...hiddenIn(p.key)]"
