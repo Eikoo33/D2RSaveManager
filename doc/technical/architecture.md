@@ -2077,16 +2077,16 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
 | Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items, one part of the statistics block per use |
-| Statistics and skills of the wearer tabs | `SourcedValue` | value underlined when it has a detail: shows StatSources under the pointer, pins it on a click. Shared by StatsPanel and MercenaryCard |
+| Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | detail by source |
-| Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen: points invested per tree and skill bonuses of the items |
-| Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab: the auras given by its items, with the items that give them |
+| Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
+| Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
 | Skills and Quests tabs | `SkillTreesPanel` | Skills tab: the three trees with the name of each skill, the skills from items |
-| Skills and Quests tabs | `SkillArrows` | arrows of a tree, from each prerequisite to its skill, placed by measuring the grid |
+| Skills and Quests tabs | `SkillArrows` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
 | Skills and Quests tabs | `SkillDetails` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
 | Skills and Quests tabs | `QuestDetails` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
 | Skills and Quests tabs | `QuestsPanel` | Quests tab: the quests or the waypoints, one block per act |
-| Skills and Quests tabs | `ExperienceBar` | level and experience bar, shared by MercenaryCard and the bar of CharacterDetail on its Character tab |
+| Skills and Quests tabs | `ExperienceBar` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
 | Item move | `MoveSelectionBar` | bar of the picked items |
 | Item move | `ItemMoveDialog` | "Move to…" window, on PopWindow |
 | Item move | `MoveView` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops, the floating cards |

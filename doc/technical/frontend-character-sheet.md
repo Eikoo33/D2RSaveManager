@@ -157,7 +157,7 @@ From left to right, then top to bottom:
 1. the class portrait at 76 px, at the top left (`CLASS_IMAGE`, `classColor` border). Without an image, it shows the first two letters of the class name;
 2. the name in the class colour (`h2.sheet-name`). The global class `sheet-name` of `style.css` gives it the display font;
 3. the level;
-4. the status badges: Mule, dead (for a hardcore character), Ladder, `FolderBadge`, `HomonymBadge`. `FolderBadge` marks an archived character. Its text is `detail.archived`: "Archived in {folder}" / « Archivé dans {folder} ». The last one marks a character present in several folders. The `.badges` line is rendered only if one of them is shown;
+4. the status badges: Mule, dead (for a hardcore character), Ladder, `FolderBadge`, `HomonymBadge`. `FolderBadge` marks an archived character. Its text is `detail.archived`: "Archived in {folder}" / « Archivé dans {folder} ». `HomonymBadge` marks a character present in several folders. The `.badges` line is rendered only if one of them is shown;
    - a hardcore character has no badge. It carries the `HardcoreBanner` (26 × 37 px). The banner hangs from the top edge of the header, just before ✕ ([`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), see [frontend.md](frontend.md#hardcore-banner));
 5. on a separate line below (`.badges.gold`, 6 px under the status badges), two [`GoldLine`](#goldline):
 
@@ -271,7 +271,7 @@ While the sheet is read, every tab shows "Loading…" (`loading`). The Items tab
 - On the Items tab, the list keeps the rows that match. The field is then in the tab, above the list.
 - `itemFilter` of `itemMatch.ts` decides for both (see [frontend.md, Shared helpers](frontend.md#shared-helpers)).
 
-**The level and the experience** are shown when `CharacterDetail.experience` is not null. `div.character-xp` is a flex column: 460 px at most, 13 px letters, a 2 px gap. The mercenary card (`.merc-card`) has the same values. It holds an [`ExperienceBar`](#experiencebar).
+**The level and the experience** are shown when `CharacterDetail.experience` is not null. `div.character-xp` holds an [`ExperienceBar`](#experiencebar). It is a flex column: 460 px at most, 13 px letters, a 2 px gap. The mercenary card (`.merc-card`) has the same values.
 
 **The choice of the weapon set** is a [`ViewSelector`](#viewselector-and-weaponsetsts) with `show-label`, at the right end of the bar. It is bound to `weaponSet`.
 
@@ -323,13 +323,34 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 
 #### Components of the tab
 
-| Component | Props and events | What it does |
+| Component | What it does |
+|---|---|
+| `SkillTreesPanel` | draws the three trees and the frame of the skills from items |
+| `SkillArrows` | draws the arrows of one tree, under its cells |
+| `SkillsSummary` | side window when no skill is chosen |
+| `SkillDetails` | side window for the chosen skill |
+| `StatSources` | the composition of a level, laid in the side window |
+
+Their props and events:
+
+| Component | Prop or event | What it is |
 |---|---|---|
-| `SkillTreesPanel` | `skills`: `CharacterDetail.skills`, read with the sheet; `weaponSet`: the weapon set of the sheet; `selectedId`; event `select` | draws the three trees and the frame of the skills from items |
-| `SkillArrows` | `tree`, `index` | the arrows of one tree, under its cells |
-| `SkillsSummary` | `skills`, `weaponSet`, `classId` (`character.classId`); event `pick` | side window when no skill is chosen |
-| `SkillDetails` | `skill`: the `SkillCell` or `ItemSkillLine`; `tree`: its `SkillTree`, `null` for a skill from items; `weaponSet`: the set shown; events `back`, `pick` | side window for the chosen skill |
-| `StatSources` | the source lines (`sources[weaponSet]` here) and the `total`; `pickable`; `itemTexts` | the composition of a level, laid in the side window |
+| `SkillTreesPanel` | prop `skills` | `CharacterDetail.skills`, read with the sheet |
+| `SkillTreesPanel` | prop `weaponSet` | the weapon set of the sheet |
+| `SkillTreesPanel` | prop `selectedId`, event `select` | the chosen skill |
+| `SkillArrows` | props `tree`, `index` | the tree and its number |
+| `SkillsSummary` | props `skills`, `weaponSet` | the same as for `SkillTreesPanel` |
+| `SkillsSummary` | prop `classId` | `character.classId` |
+| `SkillsSummary` | event `pick` | an item was clicked |
+| `SkillDetails` | prop `skill` | the `SkillCell` or `ItemSkillLine` |
+| `SkillDetails` | prop `tree` | its `SkillTree`, `null` for a skill from items |
+| `SkillDetails` | prop `weaponSet` | the set shown |
+| `SkillDetails` | event `back` | the button at the top was clicked |
+| `SkillDetails` | event `pick` | an item was clicked |
+| `StatSources` | the source lines | `sources[weaponSet]` here |
+| `StatSources` | prop `total` | the level |
+| `StatSources` | prop `pickable` | the item names are links |
+| `StatSources` | prop `itemTexts` | the labels are in the item language |
 
 #### Trees
 
@@ -472,7 +493,7 @@ Source of a bonus:
 
 From top to bottom:
 
-1. a framed button, which emits `back`. Its label is `quests.summary.back` ("← Summary" / « ← Résumé »), the one of the Quests tab. For an aura of the mercenary, it is `skills.detail.close` ("Close" / « Fermer »);
+1. a framed button, which emits `back`. Its label is `quests.summary.back` ("← Summary" / « ← Résumé »), the same as on the Quests tab. For an aura of the mercenary, the label is `skills.detail.close` ("Close" / « Fermer »);
 2. the icon at 64 px (`skillIcon`, or the name written in the frame, `.no-image`), next to the name (`h4.detail-name`) and its origin (`.origin`). The global class `detail-name` gives the name the display font. The origin is:
    - a tree skill: the tree name;
    - a skill from items: `skills.detail.fromItems`;
@@ -551,9 +572,12 @@ A [`ViewSelector`](#viewselector-and-weaponsetsts) with `show-label` chooses the
 
 #### Blocks of the acts
 
-Each act is a framed block (`section.act.panel`) with one table. The blocks fill two columns when each one has 340 px and its frame (`columns: calc(340px + var(--panel-frame)) 2`), one otherwise. A block is never cut between two columns.
+Each act is a framed block (`section.act.panel`) with one table. The blocks fill two columns when each block has room for 340 px and its frame. Otherwise, they fill one column. The rule is `columns: calc(340px + var(--panel-frame)) 2`. A block is never cut between two columns.
 
-The header row of the table holds the act (`th.act-title`, `quests.act`, Roman numeral: "Act I" / « Acte I »), then the three difficulties (`stats.normal` / `stats.nightmare` / `stats.hell`).
+The header row of the table holds:
+
+1. the act (`th.act-title`). Its text is `quests.act`, with a Roman numeral: "Act I" / « Acte I »;
+2. the three difficulties (`stats.normal` / `stats.nightmare` / `stats.hell`).
 
 **A row of a quest**:
 
@@ -585,7 +609,7 @@ When `quests` is empty (sections not read), the panel shows the muted line `ques
 
 #### Side window of the Quests tab
 
-`QuestDetails` (props `quests`, `selectedId`, `view`; event `back`) draws it. The summary is the same in both views.
+`QuestDetails` draws it. Its props are `quests`, `selectedId` and `view`. Its event is `back`. The summary is the same in both views.
 
 | Case | Side window |
 |---|---|
@@ -681,9 +705,9 @@ From one tab to the next:
 
 **The other shared values:**
 
-- `weaponSet`, the weapon set shown, is the one of the Overview, Character and Skills tabs (see [Bar under the tabs](#bar-under-the-tabs));
-- `filter`, the text of the filter, is the one of the Overview and Items tabs;
-- `focus`, an item asked for by another screen, switches to the Items tab.
+- `weaponSet` is the weapon set shown. The Overview, Character and Skills tabs share it (see [Bar under the tabs](#bar-under-the-tabs));
+- `filter` is the text of the filter. The Overview and Items tabs share it;
+- `focus` is an item asked for by another screen. It switches to the Items tab.
 
 #### Scrolling
 
@@ -735,8 +759,11 @@ The waypoints have no detail, so they scroll nothing.
 | the tab, without a side window | the whole sheet |
 | the tab, with a side window | what the side window leaves (`minmax(0, 1fr)`) |
 | the side window (`--preview-width` of `.body.beside-summary`) | 250 px, in every window, when it is at the side |
-| the gap between them (`--column-gap`) | 32 px. It is 16 px on the Skills tab (`.body.beside-trees`). On the other tabs, it is 14 px in a window 1200 px wide or less |
-| the docked card of the Items tab | 336 px. It is 306 px when the tab is 1002 px wide or less |
+| the gap between them (`--column-gap`) | 32 px |
+| the same gap, on the Skills tab (`.body.beside-trees`) | 16 px |
+| the same gap, on the other tabs, in a window 1200 px wide or less | 14 px |
+| the docked card of the Items tab | 336 px |
+| the same card, when the tab is 1002 px wide or less | 306 px |
 
 In a layout, the cells measure from 18 to 34 px (`MIN_CELL_PX` / `MAX_CELL_PX` of `CharacterLayout`). On a narrower screen:
 
@@ -746,7 +773,11 @@ In a layout, the cells measure from 18 to 34 px (`MIN_CELL_PX` / `MAX_CELL_PX` o
 **One column.** Under 800 px of sheet, the body is a single column (`grid-template-columns: minmax(0, 1fr)` in `@container (width < 800px)`). The side window then takes the full width of the sheet.
 
 - The query measures the content of `section.detail`, its scroll bar included.
-- The Skills tab has its own query, `@container (width < 1000px)`, on `.body.beside-trees`. 1000 px are three trees with columns of 76 px (724 px), the gap (16 px), the side window (250 px) and the scroll bar (10 px).
+- The Skills tab has its own query, `@container (width < 1000px)`, on `.body.beside-trees`. 1000 px is the sum of these widths:
+  - the three trees, with columns of 76 px: 724 px;
+  - the gap: 16 px;
+  - the side window: 250 px;
+  - the scroll bar: 10 px.
 - 800 px is also the width under which the tabs take their small size (see [Tabs of the sheet](#tabs-of-the-sheet)).
 - The Items tab does not change: its card stays beside its list.
 - In `CharactersView`, the sheet is under 800 px when the window is under about 1382 px. This width is computed from the widths of the CSS.
@@ -784,7 +815,7 @@ The sheet is then read-only. This is decided once, at set-up (`readOnly`).
 - So their tiles carry neither `BufferMark` nor `FavouriteMark`. They carry no [`PickMark`](#pickmark) either, and their `aria-pressed` stays false.
 - The sheet passes `readOnly` to `ItemCardColumn`:
   - the card has no `ItemFavouriteLists` block;
-  - its band names the owner without a link. A floating card keeps its pin, its ✕ and its move, a docked card its ✕;
+  - its band names the owner without a link. A floating card keeps its pin, its ✕ and its move. A docked card keeps its ✕;
   - it hands `readOnly` to `SetPanel`, `UniquePanel` and `RunewordPanel`. These panels then show without navigation;
   - their `CopyList` renders the owners as plain text. These owners are those of the current saves;
   - `OwnerLink` with `plain` shows the name and the detail, with no `.owner-link`, no `role`, `tabindex`, `title`, click nor Enter.
@@ -975,7 +1006,7 @@ The Items tab (`SheetItems`) lists the items by location, in collapsible groups.
 | a grid: inventory, personal stash, cube, tab of a shared stash | `detail.place`: "column {x}, row {y}" / « colonne {x}, ligne {y} ». Both numbers start at 1 |
 | anywhere else | nothing |
 
-**In a narrow list**, a container query on the list (`@container item-rows (width < 454px)`) changes the row. This happens beside the card in a narrow window.
+**In a narrow list**, a container query on the list (`@container item-rows (width < 454px)`) changes the row. This happens in a narrow window, when the card is beside the list.
 
 - The status icons are hidden.
 - The place goes under the name.
@@ -1009,17 +1040,17 @@ Each wearer has its own tab (character sheet in tabs).
 | `.stats-main` | the main statistics | `0 1 340px` |
 | `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-others` (`0 1 340px`) | `1 1 440px` |
 
-- Beside the two others, `.stats-side` has no room for its two parts on a line: they stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
+- Beside the two others, `.stats-side` has no room for its two parts on one line. The two parts then stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - A mule has no doll.
 - The level and the experience of the character are in the [bar under the tabs](#bar-under-the-tabs).
 
 #### Mercenary tab
 
-Shown when the character has a mercenary (`mercenary`, `mercenaryStats`, `hasMercenary` or mercenary items). `SheetMercenary` draws `section.wearer.mercenary`, from top to bottom:
+The tab is shown when the character has a mercenary (`mercenary`, `mercenaryStats`, `hasMercenary` or mercenary items). `SheetMercenary` draws `section.wearer.mercenary`, from top to bottom:
 
 1. `MercenaryCard`, when `mercenary` is not null;
 2. `div.merc-body`, with two rows:
-   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). This `StatsPanel` is the only one given `defense` and `damage`, for the combat table;
+   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense` and `damage`, for the combat table;
    - `div.stats-columns.stats-row`: the resistances and the others side by side (`STAT_ROW` of `statRow.ts`).
 
 The mercenary of a mule has no doll.
@@ -1052,7 +1083,12 @@ The auras are in the side window ([`MercenaryAuras`](#mercenaryauras)).
 
 #### `MercenaryCard`
 
-Prop `mercenary: MercenaryInfo`. Event `pick: [itemId]`: an item was clicked in the detail of the level of the skill. From top to bottom:
+| Prop or event | What it is |
+|---|---|
+| prop `mercenary: MercenaryInfo` | the mercenary |
+| event `pick: [itemId]` | an item was clicked in the detail of the skill level |
+
+From top to bottom:
 
 1. the name (`h3.merc-name.detail-name`), a gold title of 17 px. The global class `detail-name` gives it the display font;
 2. the `dead` badge (`span.badge.dead`) when the mercenary is dead;
@@ -1164,7 +1200,7 @@ The weapon set of the character is the `weaponSet` of the sheet, chosen in the [
 
 Its event `pick: [itemId]` tells that an item was clicked in the detail of a value.
 
-Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). Each of these two columns takes 27% of the table, like the column of the others. Its rows are in the order of the game's character screen:
+Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). Each of these two columns takes 27% of the table. The value column of the Others table has the same width. The rows of the main table are in the order of the game's character screen:
 
 1. Strength, Dexterity, Vitality, Energy. A row whose value is null is hidden: vitality, energy, mana and stamina of a mercenary;
 2. Stat points remaining, Skill points remaining (only with `points`). The items do not change them, so the number is written once, in the last column. The label takes the two first columns (`colspan`). Above 0, the number has the class `remaining`: gold and semi-bold;
@@ -1223,7 +1259,7 @@ The base in parentheses keeps the class `base` only.
 - `SheetCharacter` passes `stats.equippedSources[weaponSet]` to its three panels.
 - `SheetMercenary` passes `mercenaryStats.equippedSources` to its three panels.
 
-Each "With items" value is drawn by a [`SourcedValue`](#sourcedvalue), which opens the detail `StatSources` (`div.sources`, `role="tooltip"`, under the value). The detail holds:
+A [`SourcedValue`](#sourcedvalue) draws each "With items" value. It opens the detail `StatSources` (`div.sources`, `role="tooltip"`, under the value). The detail holds:
 
 1. one row per `SourceLine`, in the order received: label, then value;
 2. a total row (`tr.total`, `stats.source.total`), equal to the value.
@@ -1333,9 +1369,12 @@ They draw `table.stats.combat`, between the main table and the resistances:
 
 | Row | Content |
 |---|---|
-| "Defense" (`stats.defense`) | base and with items, `raised` / `lowered`. Its `SourcedValue` has `enhanced="defense"` |
-| "Damage" (`stats.damage.total` "Damage" / "Dégâts") | the sum of the minimums and maximums of every `DamageLine`, poison with its total. Its cell is a `SourcedValue` with `colspan="2"`, `damage` and `enhanced="damage"`. Its detail names no item as a link. The row is not drawn when `damage` is empty |
+| "Defense" (`stats.defense`) | base and with items, `raised` / `lowered` |
+| "Damage" (`stats.damage.total` "Damage" / "Dégâts") | the sum of the minimums and maximums of every `DamageLine`, poison with its total |
 
+- The `SourcedValue` of the Defense row has `enhanced="defense"`.
+- The cell of the Damage row is a `SourcedValue` with `colspan="2"`, `damage` and `enhanced="damage"`. Its detail names no item as a link.
+- The Damage row is not drawn when `damage` is empty.
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
 - The Damage row has the classes `damage <kind>` of its largest elemental part:
   - the elements are fire, cold, lightning or poison, compared by `(min + max)`;

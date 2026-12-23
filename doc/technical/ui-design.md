@@ -767,7 +767,7 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | Window width | What changes |
 |---|---|
 | 1600 px and less | the application name leaves the header, the logo stays (section 7.1) |
-| about 1382 px and less | in the character sheet of the Characters tab, the side window goes under the tab, and the tabs take their small size (section 7.3) |
+| about 1382 px and less | in the character sheet of the Characters tab, the side window goes under the tab. The tabs take their small size (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
 | 1300 px and less | in the Items tab, the card takes 306 px instead of 336 px (section 7.5) |
@@ -978,7 +978,12 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - the same stone plate, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
-- **A button presented as a link** (`button.link`, global rule of `style.css`). It is used for the item names of the character sheet: the side windows of the Skills and Mercenary tabs, the pinned detail of a value. A value that has a detail is one too, underlined with dots (section 7.3). It is an exception to "a button that carries text has the hairline".
+- **A button presented as a link** (`button.link`, global rule of `style.css`). It is an exception to "a button that carries text has the hairline". On the character sheet, it is used for:
+  - the item names in the side windows of the Skills and Mercenary tabs;
+  - the item names in the pinned detail of a value;
+  - a value that has a detail. This one is underlined with dots (section 7.3).
+
+  Its look:
   - A real button: keyboard reachable, Enter and Space.
   - Neither frame nor background nor padding.
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
@@ -1051,10 +1056,10 @@ A bar changes the look of its tabs with variables only:
 
 | Variant | Look | Used by |
 |---|---|---|
-| label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall; on the character sheet, the weapon set in the bar under the tabs, and the quests or the waypoints |
+| label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall. On the character sheet: the weapon set, in the bar under the tabs, and the choice between the quests and the waypoints |
 | wide | the buttons share the full width of their column | the Saves choice of the Items tab |
 | stacked | the buttons one under the other | the period of the pace of the finds |
-| compact | 20 px high, 11 px, to hold in the line of a title | in the Transfer tab, the I / II choice of the weapon set, at the right of the title of the equipment |
+| compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set in the Transfer tab. It is at the right of the title of the equipment |
 
 The I and II of the weapon set show their full name on hover: "Weapon set I". Their group is named "Weapon set".
 
@@ -2479,7 +2484,7 @@ The card of an item, wherever the application shows one. It is a column of block
 | 2. favourite lists | `ItemFavouriteLists` (below) | when the item is in a list, never on a read-only sheet |
 | 3. copies | `SetPanel`, `UniquePanel` or `RunewordPanel` (below) | for a set item, a unique or a runeword; never in the Transfer tab |
 
-The description is never cut and has no scroll bar of its own, except beside a list: in the Items tab (section 7.5) and in the Items tab of the character sheet.
+The description is never cut and has no scroll bar of its own. The exception is a card beside a list: in the Items tab (section 7.5) and in the Items tab of the character sheet.
 
 **The band of the description** tells where the item is: `--panel` background, a `--border` line under it, 13.5 px, padding 9 × 14 × 8. Its lines:
 
@@ -3230,7 +3235,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - It keeps its place for the next item hovered.
 - Moved over the windows of its sub-tab, it is drawn above their gold frames.
 
-**On the character sheet** (Overview, Character and Mercenary tabs), a click on an item opens its card. So does a click on the name of an item, in the detail of a value or in the auras of the mercenary. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
+**On the character sheet** (Overview, Character and Mercenary tabs), a click on an item opens its card. A click on the name of an item opens its card too. These names are in the detail of a value and in the auras of the mercenary. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
 
 | Gesture | Effect |
 |---|---|

@@ -55,7 +55,7 @@ The item move of the web application, with its buffer and the favourite lists: c
 
 ### Pick checkbox
 
-In the item list of the two sheets (`SheetItems` for a character, `StashDetail`), each row starts with a checkbox `input.pick`.
+In a sheet, each row of the item list starts with a checkbox `input.pick`. The list is in `SheetItems` for a character and in `StashDetail` for a shared stash.
 
 - The row has the classes `.row` and `.hover-check-host`.
 - The checkbox also has the class `.hover-check`. Its `aria-label` and its `title` are `pick.toggle`.
@@ -1113,7 +1113,7 @@ It does not read the lists itself: the view around it calls `followFavourites()`
 
 Prop `item: ItemRecord`. It stands right after `BufferToggle` on each row of:
 
-- `SheetItems`, except in the backup mode, where neither of the two is rendered;
+- `SheetItems`. In the backup mode, neither of the two is rendered;
 - `StashDetail`;
 - `ItemResultRow`: each result and each unfolded copy of the Items tab.
 
