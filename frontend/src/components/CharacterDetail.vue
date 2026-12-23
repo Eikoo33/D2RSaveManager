@@ -484,6 +484,7 @@ async function restore() {
           :place="card.item"
           :wearer="wearerOf(card.item)"
           :read-only="readOnly"
+          floating
           v-bind="bindCard(card)"
         />
       </div>

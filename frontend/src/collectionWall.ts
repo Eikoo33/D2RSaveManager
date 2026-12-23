@@ -1,4 +1,5 @@
 import type { CollectionCopy, CollectionEntry, CollectionGroup } from './api'
+import { normalizeSearchText } from './searchText'
 
 /** filter of the collection wall: all, missing, found (owned or not), no longer owned */
 export type WallFilter = 'all' | 'missing' | 'found' | 'notOwned'
@@ -10,17 +11,22 @@ const KEEPS: Record<Exclude<WallFilter, 'all'>, (e: CollectionEntry) => boolean>
 }
 
 /**
- * Tree of the wall reduced to the entries the filter keeps, at any depth; a group that keeps none disappears. The
- * numbers of a group (`found`, `total`) stay those of the collection.
+ * Tree of the wall reduced to the entries `keep` accepts, at any depth; a group that keeps none disappears. The numbers
+ * of a group (`found`, `total`) stay those of the collection.
  */
-export function filterGroups(groups: CollectionGroup[], filter: WallFilter): CollectionGroup[] {
-  if (filter === 'all') return groups
-  const keep = KEEPS[filter]
-  const prune = (list: CollectionGroup[]): CollectionGroup[] =>
-    list
-      .map((g) => ({ ...g, groups: prune(g.groups), entries: g.entries.filter(keep) }))
-      .filter((g) => g.groups.length > 0 || g.entries.length > 0)
-  return prune(groups)
+const keepEntries = (groups: CollectionGroup[], keep: (e: CollectionEntry) => boolean): CollectionGroup[] =>
+  groups
+    .map((g) => ({ ...g, groups: keepEntries(g.groups, keep), entries: g.entries.filter(keep) }))
+    .filter((g) => g.groups.length > 0 || g.entries.length > 0)
+
+/** the entries of the wall that the filter shows, under their headings */
+export const filterGroups = (groups: CollectionGroup[], filter: WallFilter): CollectionGroup[] =>
+  filter === 'all' ? groups : keepEntries(groups, KEEPS[filter])
+
+/** the entries of the wall whose name holds `text` (case, accents and outer spaces ignored), under their headings */
+export function filterByName(groups: CollectionGroup[], text: string): CollectionGroup[] {
+  const wanted = normalizeSearchText(text.trim())
+  return wanted ? keepEntries(groups, (e) => normalizeSearchText(e.name).includes(wanted)) : groups
 }
 
 /** colour of the name of an entry, from its nature (prefix of its grouping key: `unique:`, `set:`…) */
@@ -68,6 +74,19 @@ export function findFound(groups: CollectionGroup[], key: string): CollectionEnt
     if (e) return e
   }
   return null
+}
+
+/**
+ * paths of keys (`uniques/weapons/elite`) of the groups that hold the entry with the key `key`, the outer one first:
+ * what to unfold to show its tile; none if it is not on the wall
+ */
+export function parentPaths(groups: CollectionGroup[], key: string): string[] {
+  for (const g of groups) {
+    if (g.entries.some((e) => e.key === key)) return [g.key]
+    const inner = parentPaths(g.groups, key)
+    if (inner.length > 0) return [g.key, ...inner.map((path) => `${g.key}/${path}`)]
+  }
+  return []
 }
 
 /** line of the detail of an entry: a copy, or the `count` copies socketed in the same item */

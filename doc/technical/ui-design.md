@@ -70,7 +70,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.7 Backups and Scans tabs (`BackupView`, `BackupState`, `BackupRestore`, `BackupHistory`, `BackupSettings`, `BackupSheet`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupstate-backuprestore-backuphistory-backupsettings-backupsheet-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
-  - [7.10 Collection tab: collection not started yet](#710-collection-tab-collection-not-started-yet)
+  - [7.10 Collection tab: windows, collection not started yet](#710-collection-tab-windows-collection-not-started-yet)
   - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
   - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
   - [7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-backup-collectionrestoredialog)
@@ -476,7 +476,7 @@ Two fonts ship with the application, in `frontend/src/assets/fonts/`. Each file 
 | the word "Legend" of a legend row | `.legend-title` |
 | the title above the copies of a collection entry | `.copies-title` |
 
-Everything else is in the body font: names in the lists, on the tiles, on the character cards and on the item card. The name of a collection entry in its detail is in the body font too.
+Everything else is in the body font: names in the lists, on the tiles, on the character cards and on the item card. The name of a collection entry in its card is in the body font too.
 
 Three details keep the display font readable:
 
@@ -546,7 +546,7 @@ The windows of each tab:
 |---|---|---|
 | Characters | the left menu, the list, the sheet | "Locations"; the name of the folder or of the view shown; none on the sheet |
 | Items | the search, the items | "Search", "Items" |
-| Collection | one | "Collection" |
+| Collection | the collections, the wall, the statistics | "Collections"; the name of the collection shown; "Statistics" |
 | Transfer › Move | the buffer, the favourites panel, each of the two owners | "Buffer (N)", "Favourites"; none on the owners |
 | Transfer › Favourites | the lists, the chosen list | "Favourite lists"; the name of the list |
 | Backups | the state, the restore, the history, the settings | "Backup of the saves", "Restore", "History", "Settings" |
@@ -560,6 +560,7 @@ In the Items tab, the card of the item is not a window. It is a column of the wi
 |---|---|
 | Characters | the left menu, the list |
 | Items | the search |
+| Collection | the collections, the statistics |
 | Transfer › Favourites | the lists |
 
 No other tab has a side window.
@@ -612,8 +613,9 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the message of the last action (section 9) | `.floats`, with a full `--gold` border |
 | the open list of a selector: `SizeSelect` | `.floats` |
 | the menus: `ExportMenu`, `FavouriteListMenu` | `.floats` |
+| the periods of the pace of the finds (`CollectionProgressChart`) | `.floats` |
 | the blocks of a floating item card, on the Overview of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
-| the card of a collection entry, when it floats | `.floats`, on the same very dark stone. In the wall it is docked, with a square `--gold-deep` frame and no texture |
+| the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and has no shadow |
 | the entries of a favourite list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
 | the composition of a value, shown on hover (`StatSources`) | rounded, `--border-strong`, the shadow `--shadow`. Placed in the column of the Skills tab, it is square and has no shadow |
@@ -667,11 +669,11 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 - It takes the place of the line that closed the element in `style.css`. The height of the element does not change.
 - Under the header, it replaces the double line.
 
-**Veils in place of a plain background.** Three plain backgrounds become a dark veil. The texture shows through it.
+**Veils in place of a plain background.** Four plain backgrounds become a dark veil. The texture shows through it.
 
 | Element | Veil | What shows through |
 |---|---|---|
-| the current entry of the left menu, the chosen favourite list | 42 % black | the metal of their side window |
+| the current entry of the left menu, the chosen favourite list, the collection shown in its list | 42 % black | the metal of their side window |
 | the gold line (`GoldLine`, section 6), wherever it stands | 45 % black | the stone of the sheet that holds it |
 
 An entry of the left menu that receives a drop keeps its gold background.
@@ -688,7 +690,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
 | menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
 | panels (`.panel`), fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
-| an item card docked in its page, a docked collection entry | only a floating card is in stone |
+| an item card docked in its page | only a floating card is in stone |
 | equipment slots, the grid of the skills | only a grid of items (`.grid.cells`) has the stone slot |
 
 - **The buffer button and the star** have the plain dark plate and the hairline of `style.css`. With its menu open, the star has the background `--chosen-bg`.
@@ -772,6 +774,8 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | 1300 px and less | in the Items tab, the columns of the rows are narrower. An open card hides the status icons of the rows (section 7.5) |
 | 1300 px and less | the rows of the characters beside an open sheet take 236 px instead of 264 px (section 7.2) |
 | 1300 px and less | a floating card of the Overview takes 268 px instead of 300 px (section 7.3) |
+| 1300 px and less | in the Collection tab, the window "Statistics" takes 244 px instead of 264 px (section 7.10) |
+| 1300 px and less | a card of the collection wall takes 272 px instead of 292 px (section 7.12) |
 | 1200 px and less | the card column of a character sheet in two columns narrows to 300 px (section 7.3) |
 | 1200 px and less | the sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
@@ -952,7 +956,6 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - ✕ to close, to empty the search field, to remove an active filter;
   - the drawn pin of a floating item card;
   - ⟳, ?, ⚙ and ⓘ of the header;
-  - "Expand all" and "Collapse all" of the collection wall;
   - ✎ and the drawn bin of a favourite list (`small`);
   - ✕ that removes an entry from its list;
   - ✕ of the item filter;
@@ -1033,7 +1036,7 @@ A bar changes the look of its tabs with variables only:
 
 ### Choice among views
 
-`ViewSelector` is the choice among a few views, one open at a time. It is used wherever the user picks one view out of two to four.
+`ViewSelector` is the choice among a few views, one open at a time. It is used wherever the user picks one view out of two to five.
 
 - Joined `small` buttons, 31 px high. Each one covers the edge of the previous one.
 - The open view: `--chosen-bg` background, `--gold` border, `--gold-pale` text. Its border shows on both sides, above its neighbours.
@@ -1044,6 +1047,7 @@ A bar changes the look of its tabs with variables only:
 |---|---|---|
 | label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall; the weapon set of the Skills tab |
 | wide | the buttons share the full width of their column | the Saves choice of the Items tab |
+| stacked | the buttons one under the other | the period of the pace of the finds |
 | compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set, at the right of the title of the equipment |
 
 The I and II of the weapon set show their full name on hover: "Weapon set I". Their group is named "Weapon set".
@@ -1086,7 +1090,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | `trig` | `ScansView` | trigger of a scan of the history | see below |
 | `new` | backup history | "new folder" of a backup run | `--ok`, border `--ok-border` |
 | `git` | backup history | git outcome of a backup run | `--ok` when committed or pushed, `--error` on an error |
-| `origin` | `CollectionStats` | origin of a find, in the list of the last finds | the plain badge, smaller (11 px) |
+| `origin` | `CollectionStats` | origin of a find, in the list of the last finds | the plain badge, smaller (12 px) |
 
 Colours of a `trig` badge:
 
@@ -1115,7 +1119,7 @@ Colours of a `trigger-badge`:
   It has the box of a badge: `--border` line, 13 px. A character sheet shows two of them, a stash sheet one.
 - Stash cards carry quality-coloured badges: Runes, Gems, Materials, Uniques, Sets, Runewords, Gold. Each one is shown only when non-zero.
 - Numbers go through `formatNumber` (`i18n.ts`), with the separators of the interface language.
-- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. No screen uses it.
+- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. The collection wall uses it for the looks of its tiles (section 7.12).
 
 ## 7. Screen layout
 
@@ -1165,11 +1169,16 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | one owner of the Move sub-tab: its lists and its layout |
 | `FavouritesView` | the Favourites sub-tab |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
-| `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
+| `CollectionView` | the Collection tab: its three windows |
+| `CollectionSummary`, `CollectionBar` | the summary of the collection under the list of the collections, the bar of a percentage |
+| `CollectionStats`, `CollectionProgressChart` | the statistics of the Collection tab: the last finds, the progress chart with the pace of the finds |
+| `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the card of a found entry |
+| `CollectionPicture`, `NotOwnedMark` | the picture of a collection entry, the mark of an entry no longer owned |
 | `CollectionRestoreDialog` | the window "Restore a backup…" of the Collection tab: the backups of the collection |
-| `CollectionSelector` | the top of the window of the Collection tab: the list of the collections shown, the buttons and the state of the dated collection |
+| `CollectionSelector` | the top of the left window of the Collection tab: the list of the collections, the buttons and the state of the dated collection |
 | `PopWindow` | the window that opens over a page: veil, frame, title strip, content, foot |
 | `ItemCardColumn` | the card of an item: a column of blocks |
+| `CardTools` | the pin and the ✕ in the corner of a card |
 | `ItemTooltip` | the description of an item, the first block of its card |
 | `CopiesPanel`, `CopyList` | the block of the copies of a unique or of a runeword; the list of the copies, one line each |
 | `ViewSelector` | the choice among a few views |
@@ -1197,7 +1206,8 @@ Whatever the window height, every region whose content can exceed it scrolls, wi
 - the character and stash sheets;
 - the Items filters, list and preview;
 - the two sub-tabs of the Transfer tab: each scrolls as a whole;
-- the Collection and Scans tabs: the content of their window scrolls inside its frame;
+- the Collection tab: the content of the left window, the groups of the wall in the middle. In the right window, the last finds never scroll: the list shows only the rows that fit (section 7.11);
+- the Scans tab: the content of its window scrolls inside its frame;
 - the Backups tab: each of its four windows scrolls inside its frame.
 
 On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `style.css`) instead of collapsing to 0:
@@ -2114,7 +2124,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 
 | Part | Width |
 |---|---|
-| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`, the width of the Collection and Scans pages). At least 22 px on each side, as these pages |
+| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`, the width of the Scans page). At least 22 px on each side, as this page |
 | content of **Move** | the **whole width** of the window (padding 14 × 18). It shows two owner windows side by side, plus the buffer and the card column |
 | sub-tab bar | centred on 1180 px on both sub-tabs, like the Scans page. It lines up with the content of Favourites, not with the full-width content of Move |
 
@@ -2547,9 +2557,26 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - last, the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;
 - the keyboard focus goes to its first field or button at opening.
 
-### 7.10 Collection tab: collection not started yet
+<a id="710-collection-tab-collection-not-started-yet"></a>
 
-A global collection starts by itself at the first scan that finds saves of its game mode. Until then, the window of the Collection tab shows the blocks below. They come under its introduction, top → bottom, 14 px apart:
+### 7.10 Collection tab: windows, collection not started yet
+
+#### Windows of the Collection tab
+
+The tab has three windows side by side ([`EF-COL-18`](../functional/functional-specification.md#ef-col-18)). They are as high as the tab, 8 px apart (`--window-gap`).
+
+| Window | Width | Title strip | Content |
+|---|---|---|---|
+| left, a side window | 232 px | "Collections" | the list of the collections and its buttons (section 7.14), a `--border` line, the summary (section 7.11) |
+| middle | the rest | the name of the collection shown | the wall (section 7.12), or the message that takes its place |
+| right, a side window | 264 px, 244 px in a browser window of 1300 px or less | "Statistics" | the progress and the last finds (section 7.11) |
+
+- Without a started collection, the summary is absent. The window "Statistics" is empty.
+- A message can take the place of the wall. It is "Loading…", an error, or the message below.
+
+#### Message of a collection not started yet
+
+A global collection starts by itself at the first scan that finds saves of its game mode. Until then, the window in the middle shows these blocks, top → bottom, 14 px apart:
 
 1. the sentence "No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.";
 2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find").
@@ -2558,26 +2585,28 @@ There is no button to start the global collection: the user never starts it. Onl
 
 ### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
 
-The statistics of a started collection sit above the wall, in the window of the tab ([`EF-COL-08`](../functional/functional-specification.md#ef-col-08)). They stay compact, so that the wall is reached without a long scroll.
+The numbers of a started collection are in the two side windows ([`EF-COL-08`](../functional/functional-specification.md#ef-col-08)). The wall between them keeps its whole height.
 
 #### Layout of the statistics
 
-Three blocks without a box (gap 14 × 24, 14 under the intro), left → right:
+| Place | Top → bottom |
+|---|---|
+| left window, under the buttons | the summary: the found count and its bar, one row per category, then a line of help |
+| right window | the progress chart with the pace of the finds, then the last finds |
 
-1. the summary: the found count and its bar, then the bars of the categories;
-2. the last finds, under a panel title;
-3. the progress chart, under a panel title.
-
-- The blocks sit side by side while each keeps 280 px (`repeat(auto-fit, minmax(280px, 1fr))`). They stack on a narrow window.
-- They align at the top. Each keeps its own height.
+- In the right window, each of the two blocks has a panel title. 16 px separate them.
+- The chart keeps its height. The last finds take the rest of the window.
+- The names of the categories and of the finds are links. They are underlined at rest. A click leads to the wall ([`EF-COL-19`](../functional/functional-specification.md#ef-col-19)). A `--muted` line of help says so under each list.
 
 #### Bars of the collection
 
 | Part | Look |
 |---|---|
-| found count | "675 / 676 found (99%)", 15 px, gold, like the summary of the tab |
+| found count | "675 / 676 found (99%)", 15.5 px, semi-bold, `--gold-pale` |
 | bar | 6 px high, square, `--border` border, `--panel-2` background, filled in `--gold-dim` up to the percentage, as the experience bar |
-| category row | 12.5 px, numbers in tabular figures. Four columns: label, bar, count (muted), percentage. The rows share one grid, so that they align |
+| category row | 13.5 px, on two lines, closed by a `--border` line |
+| first line of a category row | the name (`--gold-pale`), the count (13 px, `--muted`), then the percentage (semi-bold, on the right) |
+| second line of a category row | the bar, over the whole width |
 | complete (100 %) | the fill of the bar and the percentage in the success green `--ok` |
 
 The success green marks a complete collection or category.
@@ -2589,10 +2618,10 @@ The success green marks a complete collection or category.
 #### List of the last finds
 
 - One row per find. A `--border` line separates the rows. A row holds:
-  - the name on its own line, 13 px, in the colour of its kind: unique gold, set green, runeword gold, rune orange;
-  - then, 12 px and wrapping: the date and time (faint), the origin as a small `.badge`, and the source (muted).
+  - the name on its own line, 14 px, semi-bold, in the colour of its kind: unique gold, set green, runeword gold, rune orange. It is underlined at rest, in the same colour, softened;
+  - under it, the date and time (`--muted`), the origin as a small `.badge`, and the source. This second line is 12.5 px and wraps.
 - The date is absolute, date and time, as in the histories. The list holds finds of several months, and a relative form ("3 days ago") would change while the tab stays open.
-- The list scrolls inside its block beyond 200 px (`.scroll`).
+- The list takes the height left in the window. It shows as many whole rows as this height holds. No row is cut. The list has no scroll bar.
 - Empty: one short muted sentence, "No find yet.".
 
 #### Progress chart
@@ -2603,6 +2632,8 @@ The success green marks a complete collection or category.
 | frame | two dashed `--border` lines: the total at the top, 0 at the bottom |
 | labels | 11.5 px, faint, tabular figures (below) |
 | caption | the numbers in a sentence, 12 px, muted, under the dates |
+| pace | under the caption, 13 px: the sentence of the pace on the left, the button "Period" (`small`) on the right. Both are absent on a trophy |
+| choice of the period | a stacked view selector in a floating block, 4 px under its button, aligned with its right edge. The period chosen is gold |
 | size | the SVG takes the width of its block through its `viewBox` (300 × 100). Its height follows |
 
 The labels of the chart:
@@ -2618,39 +2649,41 @@ The labels of the chart:
 
 ### 7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)
 
-The wall of a started collection ([`EF-COL-05`](../functional/functional-specification.md#ef-col-05) to [`EF-COL-07`](../functional/functional-specification.md#ef-col-07)), under the summary of the tab. Top → bottom:
+The wall of a started collection ([`EF-COL-05`](../functional/functional-specification.md#ef-col-05) to [`EF-COL-07`](../functional/functional-specification.md#ef-col-07)), in the window in the middle of the tab. Top → bottom:
 
-1. the **filter**: a view selector (`ViewSelector`, section 5) of four joined buttons, with its label above it.
-   - The open view is gold on `--chosen-bg`, with a gold border.
-   - On the same line, 16 px to its right, come the two icon buttons "Expand all" and "Collapse all" (see below), 2 px apart, in line with the buttons of the filter.
-   - The line wraps on a narrow window;
-2. the **groups**, in the order of the tree, each a heading then its tiles;
-3. on the right, while an entry is open, the **detail** column.
+1. the **bar**, on one line. It wraps on a narrow window. Left → right:
+   - the **filter**: a view selector (`ViewSelector`, section 5) of four joined buttons, with its label above it. The open view is gold on `--chosen-bg`, with a gold border;
+   - the **search** "Find by name": a field of 170 px, with its label above it;
+   - the buttons "Expand all" and "Collapse all", at the right end (see below);
+2. the **legend**: a legend row (section 6) with one sample of 16 px per look of a tile: found, no longer owned, missing, new find;
+3. the **groups**, in the order of the tree, each a heading then its tiles.
+
+The bar and the legend stay in place. Only the groups scroll. The card of an entry floats over them.
 
 #### Expand all, collapse all
 
 | Aspect | Choice |
 |---|---|
-| Button | icon only, `ghost small` (no frame until hovered), 3 px × 5 px padding, centred on the line of the filter |
-| Icon | inline SVG, 16 px: a double chevron down for "Expand all", a double chevron up for "Collapse all" (below) |
-| Text | none visible: the label is the tooltip (`title`) and the accessible name (`aria-label`) |
-| Disabled | when it can change nothing. The global disabled opacity dims the icon |
+| Buttons | two text buttons, `small`, 6 px apart. They are 31 px high, like the filter |
+| Disabled | a button that can change nothing |
 
-The icon has the same 2.5 stroke with round caps as the chevron of the group headings. It takes the colour of the button: `--muted`, `--text` on hover.
+A search unfolds every group. So "Collapse all" is also disabled during a search.
 
 #### Group headings
 
 | Depth | Look | Indent |
 |---|---|---|
 | category | display font, 16 px, `--gold` | none |
-| sub-group: a family of the uniques, a set | 14 px, semi-bold, text colour | 12 px |
-| type: a type of the uniques (axes, helms…) | 13 px, semi-bold | 24 px |
-| tier and deeper: the tier of a type (normal, exceptional, elite). A deeper group keeps this look | 12 px, semi-bold, `--muted` | 36 px |
+| sub-group: a family of the uniques, a set | 14 px, semi-bold, text colour | 16 px |
+| type: a type of the uniques (axes, helms…) | 13 px, semi-bold | 32 px |
+| tier and deeper: the tier of a type (normal, exceptional, elite). A deeper group keeps this look | 12 px, semi-bold, `--muted` | 48 px |
+
+- Each level above the group has a vertical `--border` rule. The rule is under the chevron of the heading of that level. The rules of two consecutive groups join.
 
 - The heading is a button without a frame. Left → right:
   1. a 14 px chevron, the one of the group banners of the Items tab, turned −90° while folded;
   2. the label;
-  3. "count / total (percent%)" in 12 px `--muted`.
+  3. the count, in 12 px `--muted`. Its text follows the filter (below).
 - The count follows the filter:
 
   | Filter | Count |
@@ -2660,10 +2693,11 @@ The icon has the same 2.5 stroke with round caps as the chevron of the group hea
   | No longer owned | the entries no longer owned |
 
 - The percentage is that of the count shown. It shows "< 1%" when the count is above 0 and its percentage rounds down to 0.
-- The text keeps the same short form under every filter: the pressed filter button says what is shown.
-- The `title` of the heading names what is counted ("3 / 10 missing (30%)"), on hover and for a screen reader.
+- Under "All", the text is "count / total (percent%)": "7 / 10 (70%)". Under another filter, it also names what is counted: "3 / 10 missing (30%)".
+- The `title` of the heading always names what is counted, on hover and for a screen reader.
+- When every entry of the group is found, the count of the found entries is in the success green `--ok`.
 - Hovering the heading turns its label gold.
-- The tiles of a group follow its heading, 22 px in, wrapping, with gaps of 10 px between rows and 6 px between tiles.
+- The tiles of a group follow its heading. They start under its chevron and wrap. The gaps are 10 px between rows and 6 px between tiles.
 
 #### Tile
 
@@ -2693,24 +2727,30 @@ A compact tile: square, 86 px wide, at least 86 px high, padding 6 × 4 × 5, 1 
 | found, owned | picture and name in colour | the ordinary look of an item |
 | found, no longer owned | in colour, dashed `--border-strong` border, and a 12 px circle crossed out in `--muted` in the top right corner | a discreet mark: the entry still counts as found |
 | new find (any found state) | gold border, and a small "New" label astride the top edge: 9.5 px gold text, gold-dim border, `--panel-2` background | the gold of the novelties badge of the tab: it draws the eye but is not a warning |
-| detail open | the **gold** frame and the gold background of the item shown (section 4) | the meaning "item shown" of the layouts |
+| card of the entry in front | the **gold** frame and the gold background of the item shown (section 4) | the meaning "item shown" of the layouts |
 
 A missing tile opens nothing: its only information, its name, is already on the tile.
 
-#### Detail column
+#### Card of an entry
 
-- A 300 px column on the right of the wall, 16 px apart. The wall keeps the rest, and its tiles wrap again. Without an open entry, the wall takes the whole width.
-- The column sticks to the top of the page while the wall scrolls (`position: sticky`, 12 px from the top). It scrolls by itself when it is taller than the visible part of the window.
-- A block docked in its page: square, a 1 px `--gold-deep` line, `--well` background, padding 12 × 16 × 14, 13.5 px. The component can also float, with the look of what floats and a grip in its head (section 3). No screen shows it floating.
-- Top → bottom:
-  1. the name (body font, 17 px, semi-bold, colour of its quality) and the ✕ (`ghost`) on the right;
-  2. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
-  3. the title of the copies: display font, 12.5 px, `--gold`, letter spacing 0.08em, under a 1 px `--border` hairline;
-  4. one line per copy (12.5 px), behind a 2 px `--gold-deep` left rule:
-     - a line holds the owner link with its place, the class in faint, the archive-folder badge;
+The card of a found entry floats over the wall, with the look of what floats (section 3). The wall does not move.
+
+- **Width**: 292 px, 272 px in a browser window of 1300 px or less.
+- **Place**: 10 px on the right of its tile, level with its top. When the right has no room, the card opens on the left. When it would pass the bottom, it opens higher. It then scrolls with its tile.
+- **Head**: the picture of the entry (40 px), then its name (body font, 17 px, semi-bold, colour of its quality). A runeword shows its runes. When they take too much width, the name goes under them. The head is the grip that moves the card.
+- **Corner**: the pin and the ✕ (`ghost`), as on the card of an item.
+- **Content**, under the head, top → bottom:
+  1. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
+  2. the title of the copies: display font, 12.5 px, `--gold`, letter spacing 0.08em, under a 1 px `--border` hairline;
+  3. one line per copy (12.5 px), behind a 2 px `--gold-deep` left rule:
+     - a line holds the owner in `--gold-pale`, its place in `--muted`, the class in faint, the archive-folder badge;
+     - a long place ends with an ellipsis. Its tooltip gives the owner and the place whole;
      - the copies socketed in the same item share one line, followed by "×2" in faint, as a quantity of the Items tab;
-  5. or "No copy left in the saves." in `--muted`.
-- The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
+     - the list scrolls by itself above 232 px, about ten lines;
+  4. a `--muted` line of help.
+- **No copy left**: "No copy left in the saves.", in `--muted`, takes the place of items 2 to 4.
+- **Focus**: the card takes the focus when it opens (gold outline). When it closes, it gives the focus back to its tile.
+- The gestures are in section 10, [Floating card moved by its band](#floating-card-moved-by-its-band).
 
 ### 7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)
 
@@ -2718,10 +2758,18 @@ The way back after a loss of the collection ([`EF-COL-11`](../functional/functio
 
 #### Button of the tab
 
-- "Restore a backup…": a text button, `small`, on the right of the first line of the window, at the height of the introduction. The introduction keeps the rest of the width (gap 14).
-- Shown in every state of the global collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
-- Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
-- Hidden while the dated collection or a trophy is shown. The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)).
+- "Restore a backup…": a text button, `small`, over the whole width of the left window, under the list of the collections.
+- It is always there. Once the global collection is read, the button works in each of its states: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
+- It is disabled in two cases. A `--muted` line under the buttons then says why:
+
+  | Case | Line |
+  |---|---|
+  | the dated collection or a trophy is shown | "A backup is restored from the global collection." |
+  | nothing is read, or the last read failed | "A backup can be restored once the collection is read." |
+
+  The second case has a reason: the window needs the collection read, to compare the backup with it.
+
+- The restore still brings back the dated collection and the trophies of the backup ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)).
 
 #### Window of the backups
 
@@ -2804,17 +2852,24 @@ The choice of the collection shown, and the start and deletion of the dated coll
 
 #### Place and layout
 
-- Under the first line of the window (introduction, "Restore a backup…"), 14 px below it.
-- One line, wrapped on a narrow window, aligned at the bottom (gap 8 × 14):
-  1. the list "Collection shown": a native `select`, 220 px at least. Its label is above it, `--muted`, 12.5 px;
-  2. the button of the dated collection, when there is one.
-- The `select` takes the padding and the font of a `small` button (3 × 8, 12.5 px), as the game mode picker of the header does. So the button has the same height as the list. Their texts share one baseline. The label above the list is not part of this alignment.
-- Under the line, the message of the state, 8 px apart, 13 px.
-- While the dated collections are turned off, nothing of this section is shown. The tab then looks as before the dated collections.
+At the top of the left window, top → bottom, 6 px apart, each over the whole width:
+
+1. the label "Collection shown", then the list of the collections;
+2. "New dated collection", when it applies (below);
+3. the message of the state, 13 px, when there is one;
+4. "Restore a backup…" (section 7.13);
+5. "Delete the dated collection";
+6. for each of these last two buttons, when it is disabled, one `--muted` line that says why;
+7. the message of a refusal, when there is one.
 
 #### The list
 
-The list switches the whole card: the statistics and the wall show the collection chosen. It is a native `select`: its entries are plain text.
+A click on a line shows that collection. The title of the window in the middle, the summary, the wall and the statistics follow.
+
+- A line holds a 16 px icon and the label, 13.5 px. A long label wraps. A `--border` line closes it.
+- The icon tells the kind: a grid for the global collection, a calendar for the dated one, a cup for a trophy.
+- The line of the collection shown has `--gold-pale` text and a 2 px `--gold` mark on its left. Its background is the dark veil of the open row of a side window.
+- Hovering another line gives it a `--panel-3` background.
 
 | Entry | Label |
 |---|---|
@@ -2823,7 +2878,7 @@ The list switches the whole card: the statistics and the wall show the collectio
 | the dated collection, paused or complete | the same, followed by "(paused)" or "(complete)" |
 | each trophy, in the order of their start | "Trophy: 01/01/2026, 08:00 AM to 01/04/2026, 01:30 PM (3 d 5 h)": its start, its end, its duration in days and hours |
 
-- The list is shown only when there is something besides the global collection. Otherwise only the button is shown.
+- The list is always shown. It holds the global collection alone when there is nothing else, or when the dated collections are turned off.
 - An unreadable dated collection is not in the list: it cannot be shown.
 - The list comes back to the global collection when the game mode shown changes, and when the collection chosen is gone.
 
@@ -2831,13 +2886,21 @@ The list switches the whole card: the statistics and the wall show the collectio
 
 | Button | Kind | When |
 |---|---|---|
-| "New dated collection" | text button, `small` | no dated collection |
-| "Delete the dated collection" | `danger`, `small`: it removes something | the list shows the dated collection in progress or paused, or the dated collection is unreadable |
+| "New dated collection" | text button, `small` | the mode has no dated collection. The button is absent while the dated collections are turned off or not read |
+| "Delete the dated collection" | `danger`, `small`: it removes something | always. It is disabled when it does not apply (below) |
 
-- An unreadable dated collection is not in the list. Its delete button then shows whatever the list shows.
-- No button for a complete dated collection: the next scan makes it a trophy.
-- No button while the list shows the global collection or a trophy. A trophy is read-only.
-- Both buttons are disabled while their request runs.
+"Delete the dated collection" is disabled in these cases:
+
+| Case | Line |
+|---|---|
+| the dated collection is in progress or paused, and another collection is shown | "To delete the dated collection, show it first." |
+| no dated collection | "There is no dated collection to delete." |
+| the dated collection is complete: the next scan makes it a trophy | "A complete dated collection cannot be deleted." |
+| the dated collections are turned off | "The dated collections are turned off in the settings." |
+| the dated collection is not read | "The dated collection has not been read." |
+
+- An unreadable dated collection is not in the list. Its deletion works whatever the collection shown.
+- While a start or a deletion runs, both buttons are disabled.
 
 #### Messages of the state
 
@@ -2880,7 +2943,7 @@ For an unreadable dated collection, the text of the deletion is another one. It 
 
 - **Start**: the list shows the new dated collection at once.
 - **Deletion**: a toast gives the finds lost, then the full path where the file was set aside. The toast stays until the user closes it (section 9). The tab shows the global collection.
-- **Refusal**: the message of the backend stays under the line, until the next action or a change of the game mode shown. The tab then reads the dated collection, the trophies and the collection shown again. The list and the buttons follow this new read. So they show what the refusal reveals.
+- **Refusal**: the message of the backend stays under the buttons, until the next action or a change of the game mode shown. The tab then reads the dated collection, the trophies and the collection shown again. The list and the buttons follow this new read. So they show what the refusal reveals.
 
 ## 8. Images and icons
 
@@ -3066,12 +3129,12 @@ Every owner name is a link (`OwnerLink`). It has a permanent 1 px underline, in 
 
 ### Floating card moved by its band
 
-The floating card of an item can be moved, so that it never hides what the user looks at. This holds for the cards of the Overview of the character sheet and for the card of Transfer › Move and Favourites. `useDraggableCard` of `draggableCard.ts` holds the behaviour.
+The floating card of an item can be moved, so that it never hides what the user looks at. This holds for the cards of the Overview of the character sheet, for the cards of the collection wall, and for the card of Transfer › Move and Favourites. `useDraggableCard` of `draggableCard.ts` holds the behaviour.
 
-**On both screens:**
+**On every screen:**
 
 - **By its band.** The user presses the top band of the card and drags. The band shows a grip of six dots and the move cursor (section 7.9). A link or a button of the band keeps its click.
-- **It stops at the edges.** The card stays inside the window. It also stops at the edges of its sheet or of its sub-tab, which would cut it there. So its band never slides under the header.
+- **It stops at the edges.** The card stays inside the window. It also stops at the edges of its sheet, of its sub-tab or of the wall, which would cut it there. So its band never slides under the header.
 - **The band stays in reach.** For a card taller than its room, the left and top edges win: the band stays in view.
 - **It keeps the place** where the user moved it. When the window gets smaller, or the card taller, the card comes back inside. A card that still fits does not move.
 - **The distance is exact on a zoomed page**: the card follows the pointer at every zoom step (section 3).
@@ -3102,7 +3165,13 @@ The floating card of an item can be moved, so that it never hides what the user 
 - A card that the user has not moved goes up when its content grows past the bottom. It goes up just enough to show this content.
 - A card taller than its room starts at the top, never above the tab bar. It then passes the bottom.
 
-The card of a collection entry can move the same way. No screen shows it floating.
+**On the collection wall**, a click on a found tile opens the card of the entry ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)). The gestures are those of the Overview. The differences are:
+
+- the card opens beside its tile, not beside a grid;
+- it scrolls with its tile;
+- a resize, a fold, the filter or the search can move the tiles. The card then stays beside its tile, unless the user has moved the card;
+- a click on a last find opens a card too;
+- the cards of the wall and those of the Overview are counted apart.
 
 ### Favourite lists
 

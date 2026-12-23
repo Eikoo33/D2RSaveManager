@@ -15,6 +15,8 @@ defineProps<{
   wide?: boolean
   /** low buttons, that hold in the line of a title */
   compact?: boolean
+  /** the buttons one under the other, for long labels in a narrow place */
+  stacked?: boolean
 }>()
 /** the open view */
 const open = defineModel<T>({ required: true })
@@ -23,7 +25,7 @@ const open = defineModel<T>({ required: true })
 <template>
   <div class="view-selector">
     <span v-if="showLabel" class="selector-label" aria-hidden="true">{{ label }}</span>
-    <div class="views" :class="{ wide, compact }" role="group" :aria-label="label">
+    <div class="views" :class="{ wide, compact, stacked }" role="group" :aria-label="label">
       <button
         v-for="o in options"
         :key="o.value"
@@ -96,5 +98,14 @@ const open = defineModel<T>({ required: true })
   height: 20px;
   padding: 0 8px;
   font-size: 11px;
+}
+.views.stacked {
+  display: grid;
+}
+.stacked button {
+  margin: -1px 0 0;
+}
+.stacked button:first-child {
+  margin-top: 0;
 }
 </style>

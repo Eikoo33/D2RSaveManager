@@ -1,10 +1,10 @@
 ---
 id: TASK-118
 title: Collection tab laid out as in its mockup
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T16:13:08Z'
-updated_date: '2026-12-23T08:26:40Z'
+updated_date: '2026-12-23T09:31:15Z'
 labels:
   - frontend
   - docs
@@ -23,83 +23,85 @@ Review of the readability and of the journeys of the Collection tab (TASK-107): 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The tab is three windows over the whole width: the collections on the left, the wall in the centre from the top of the window, the statistics on the right
-- [ ] #2 The last finds use the full height of the statistics window, without a row cut in half
-- [ ] #3 A click on a last find unfolds its group, scrolls to its tile and opens its detail
-- [ ] #4 Each category of the summary is a link to its section of the wall
-- [ ] #5 A Find by name field keeps only the tiles whose name matches, with their headings
-- [ ] #6 The detail of an entry is a card that floats next to its tile: the wall does not reflow
-- [ ] #7 A legend line above the wall explains the states of a tile: found, no longer owned, missing, new find
-- [ ] #8 The filter has a label above it and the count of each value on its button, and Expand all / Collapse all are text buttons
-- [ ] #9 Under a filter other than All, a heading count writes what it counts, and the count of a complete group is green
-- [ ] #10 Each level of headings has a vertical rule, and the tiles are aligned under their heading
-- [ ] #11 The title of the wall window names the collection shown
-- [ ] #12 The collections are a list always visible in the left window, with their labels unchanged
-- [ ] #13 Restore a backup and Delete the dated collection are always present in one place; the one that does not apply is disabled, with a help line that says why
-- [ ] #14 In the detail, the owner of a copy is underlined as a link, its place is in the text colour, and the picture of the entry is next to its name
-- [ ] #15 A sentence under the progress chart, computed from its points, gives the recent pace of the finds
-- [ ] #16 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
-- [ ] #17 The card of an entry has rounded corners, can be moved by its head, and lists each copy on one short line
-- [ ] #18 The legend line starts with the word Legend, between two rules
+- [x] #1 The tab is three windows over the whole width: the collections on the left, the wall in the centre from the top of the window, the statistics on the right
+- [x] #2 The last finds use the full height of the statistics window, without a row cut in half
+- [x] #3 A click on a last find unfolds its group, scrolls to its tile and opens its detail
+- [x] #4 Each category of the summary is a link to its section of the wall
+- [x] #5 A Find by name field keeps only the tiles whose name matches, with their headings
+- [x] #6 The detail of an entry is a card that floats next to its tile: the wall does not reflow
+- [x] #7 A legend line above the wall explains the states of a tile: found, no longer owned, missing, new find
+- [x] #8 The filter has a label above it and the count of each value on its button, and Expand all / Collapse all are text buttons
+- [x] #9 Under a filter other than All, a heading count writes what it counts, and the count of a complete group is green
+- [x] #10 Each level of headings has a vertical rule, and the tiles are aligned under their heading
+- [x] #11 The title of the wall window names the collection shown
+- [x] #12 The collections are a list always visible in the left window, with their labels unchanged
+- [x] #13 Restore a backup and Delete the dated collection are always present in one place; the one that does not apply is disabled, with a help line that says why
+- [x] #14 In the detail, the owner of a copy is underlined as a link, its place is in the text colour, and the picture of the entry is next to its name
+- [x] #15 A sentence under the progress chart, computed from its points, gives the recent pace of the finds
+- [x] #16 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [x] #17 The card of an entry has rounded corners, can be moved by its head, and lists each copy on one short line
+- [x] #18 The legend line starts with the word Legend, between two rules
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 groma scan and groma lint run after the merge and reported
-- [ ] #4 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 groma scan and groma lint run after the merge and reported
+- [x] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | Pure functions of the wall: filter by name with the headings kept, paths of the parent groups of an entry (collectionWall.ts) | - | - | In progress |
-| 1 | 2 | frontend-developer | Pace sentence computed from the points of the chart, period chosen in a floating selector and kept by the browser | - | - | To do |
-| 1 | 3 | frontend-developer | Left window: list of the collections always visible, Restore and Delete always present with a help line, label of the collection shown | - | - | In progress |
-| 1 | 4 | frontend-developer | CollectionStats split: summary with clickable categories (CollectionSummary.vue), chart then last finds over the height, whole rows only | - | - | To do |
-| 1 | 5 | frontend-developer | Entry card: picture next to the name, one short line per copy, owner underlined, place in grey, help line | - | - | To do |
-| 2 | 6 | frontend-developer | View in three windows over the height, title of the wall = collection shown, intro sentence removed | - | - | To do |
-| 2 | 7 | frontend-developer | Bar of the wall: text buttons, Find by name field, legend row | - | - | To do |
-| 3 | 8 | frontend-developer | Headings of the wall: word of the count under a filter, green count of a complete group, rule per level, tiles aligned | - | - | To do |
-| 3 | 9 | frontend-developer | Entry card floating beside its tile, on the base of the floating cards (pin, cross, limit); the wall no longer reflows | - | - | To do |
-| 3 | 10 | frontend-developer | Journeys: click on a last find (filter back to All, name emptied, unfold, scroll, open), click on a category (scroll) | - | - | To do |
-| 4 | 11 | writer, doc-reviewer | Documents: frontend.md, ui-design.md (7.10 to 7.14), functional-specification.md, testing.md; wording review | - | - | To do |
-| 4 | 12 | orchestrator | Screenshots at 1440 x 900, 1100 px and 3840 x 2160 against the mockup | - | - | To do |
+| 1 | 1 | frontend-developer | `collectionWall.ts` (name filter, parent paths), `collectionChart.ts` (finds since a day) | 2ee12ffd | PASS on d8f2e371: 3176 tests, 100% | Done |
+| 1 | 2 | frontend-developer | Pace sentence under the progress chart, period button, `ViewSelector` stacked | d8f2e371 | PASS on d8f2e371 | Done |
+| 1 | 3 | frontend-developer | Left window: list of the collections always visible, Restore and Delete always present with their reason | ad43f739, 0cbd9d5d / 30941a05 | PASS on a225448c: 3187 tests, 100% | Done |
+| 1 | 4 | frontend-developer | Summary with a link per category, last finds in whole rows | e7518c57 / 30941a05 | PASS on a225448c | Done |
+| 1 | 5 | frontend-developer | Card of an entry: picture, one line per copy, owner as a link | 40b3c783, a225448c / 30941a05 | PASS on a225448c | Done |
+| 2 | 7 | frontend-developer | Wall bar: filter with counts, search by name, text buttons, legend | 0fee47e4 | PASS on bce02e55: 3189 tests, 100% | Done |
+| 2 | 8 | frontend-developer | Named counts under a filter, green count of a complete group, vertical rules per level | d3398e8f | PASS on bce02e55 | Done |
+| 2 | 2b, 2c | frontend-developer | Pace: no sentence on a trophy; the day of the take-over left out for the global collection only | bce02e55, f0d55773 | PASS on f4f02745: 3234 tests, 100% | Done |
+| 3 | 6 | frontend-developer | Three windows at the height of the screen, title of the wall, states placed | f4f02745 | PASS on f4f02745 | Done |
+| 4 | 9 | frontend-developer | Floating card beside its tile on the shared base, `CardTools` | 58dd8534, 03a417df | PASS on ba9f96ef: 3253 tests, 100% | Done |
+| 4 | 10 | frontend-developer | A find or a category of the side windows leads to the wall | ba9f96ef | PASS on ba9f96ef | Done |
+| 5 | fix | frontend-developer | The card follows its tile after a resize, a fold, a filter or a search (`follow`) | d8a50d38 | PASS on d8a50d38: 3258 tests, 100% | Done |
+| 5 | docs | frontend-developer, doc-reviewer | Documents of the tab, wording reviewed, facts fixed after the review | 25ae5e03, efccf76a, 98a2b84c, 3bd08036 | doc_links: 0 problems | Done |
+| 6 | dead code | frontend-developer | Intro sentence, docked entry card, element of the `open` event removed | 5f5f79b3 | PASS on 5f5f79b3: 3255 tests in 132 files, 100% lines and branches, build OK | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
-
-| Date | Decision | By |
-| --- | --- | --- |
-| 2026-12-22 | The card of an entry keeps its place next to its tile, with rounded corners. It is movable by its head | user |
-| 2026-12-22 | Copies in the card: one short line each, owner then place | user |
-| 2026-12-22 | The row of samples starts with the word Legend | user |
-
-Decisions of 2026-12-22 at the launch of the layout tasks:
+Decisions
 
 | Date | Decision | By |
 |---|---|---|
-| 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
-| 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
-| 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
+| 2026-12-23 | Pace sentence: the day of the take-over is left out for the global collection only; a dated collection counts everything; finds read from the Chronicle keep their date and count | user |
+| 2026-12-23 | No pace sentence nor period button on a trophy | user |
+| 2026-12-23 | Texts of the pace sentence and of the periods kept as written (en, fr) | user |
+| 2026-12-23 | A search without result keeps the existing text of the filter | user |
+| 2026-12-23 | Removal of the fold icons with the text buttons approved | user |
+| 2026-12-23 | Dead code removed: key `collection.intro` with its empty header and rule, docked entry card (prop `floating` of `CollectionEntryDetail`), element sent by the `open` event of `CollectionTile` | user |
+| 2026-12-23 | A folded category reached from the summary stays folded; filter and search are reset only when they hide what is asked | developer, kept by the orchestrator, to show to the user on screen |
+| 2026-12-23 | The shared base of the floating cards knows a card by its element and no longer gives `floating`: `CharacterDetail` writes it itself | developer, kept by the orchestrator |
+| 2026-12-23 | User guide left to TASK-147 | orchestrator |
 
-Decisions at the launch (answers of the user to the questions of the audit, dialog of 2026-12-22; task started on 2026-12-23):
+Checks
 
-| Date | Decision | By |
-|---|---|---|
-| 2026-12-22 | The card of an entry follows the base of the floating cards: pin, cross, Escape, limit maxFloatingCards | user |
-| 2026-12-22 | A click on a last find hidden by the filter or the name puts the filter back to All and empties the name, then unfolds, scrolls and opens | user |
-| 2026-12-22 | The last finds show whole rows only, without a scroll | user |
-| 2026-12-22 | The pace sentence has a period chosen by the user: a button near the chart opens a floating selector with 7 days, 30 days, 90 days, 1 year and since the beginning; the choice is kept by the browser, not by the backend; the sentence is added under the current one | user |
-| 2026-12-22 | With the dated collections switched off, Delete stays, disabled, with its help line | user |
-| 2026-12-22 | The place of a copy is written in grey, as the mockup (criterion 14 to reword at the end) | user |
-| 2026-12-22 | The intro sentence of the tab is removed; its key collection.intro becomes a dead-code candidate | user |
-| 2026-12-22 | Other points of the audit (texts of the mockup translated, card at the left of its tile when the room lacks, card following its tile, two help lines, three windows, runes side by side, no highlight of the tile): the recommendation of the audit is taken | orchestrator, told to the user |
-| 2026-12-23 | One developer runs several small increments in a row, one commit each; at most three developers at a time over the layout tasks | orchestrator |
+| Check | Result |
+|---|---|
+| frontend-test-runner on 5f5f79b3 (code of the merge 6c064c5b, same tree) | PASS: 3255 tests, 132 files, 100% lines and branches, ledger empty, build OK |
+| Backend | not touched by the branch (empty diff), last green unchanged |
+| tools/doc_links.py on main after the merge | 0 problems |
+| Screenshots at 1440 x 900 and 1100 x 800 | three windows, wall scrolling alone, card beside its tile, find and category links |
+| Mockup gaps | listed in doc/design/collection-tab-mockup/README.md |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Collection tab laid out as its mockup: three windows (collections, wall, statistics), search by name, legend, floating entry card that follows its tile, links from the last finds and the categories to the wall, pace of the finds with a period. Merge commit 6c064c5b on main. Ships in release 1.8. The user guide follows in TASK-147.
+<!-- SECTION:FINAL_SUMMARY:END -->

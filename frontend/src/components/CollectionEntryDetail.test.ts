@@ -1,7 +1,9 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import type { CollectionCopy, CollectionEntry, EntryFind, FindOrigin, Status } from '../api'
 import { formatDate } from '../i18n'
+import { itemIcon, itemImage } from '../itemIcons'
 import { store } from '../store'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import FolderBadge from './FolderBadge.vue'
@@ -73,6 +75,18 @@ describe('detail of a found entry of the collection', () => {
     expect(row(w, 'Dropped by')).toBeUndefined()
   })
 
+  it('draws the picture of the entry before its name', () => {
+    const head = mountDetail(entry()).get('.head')
+    expect(head.findAll('img').map((i) => i.attributes('src'))).toEqual([itemImage('hax', { uniqueId: 0 })])
+    expect(head.get('.pic').element.nextElementSibling).toBe(head.get('h3').element)
+  })
+
+  it('draws the runes of a runeword side by side, in order', () => {
+    const runes = ['r07', 'r10', 'r09', 'r11']
+    const w = mountDetail(entry({ key: 'runeword:spirit', name: 'Spirit', code: null, category: null, runes }))
+    expect(w.findAll('.head img').map((i) => i.attributes('src'))).toEqual(runes.map(itemIcon))
+  })
+
   it('gives the source of a find of the Chronicle', () => {
     const w = mountDetail(entry({}, { origin: 'chronicle', source: 'Andariel' }))
     expect(row(w, 'Origin')).toBe('Chronicle')
@@ -130,6 +144,20 @@ describe('detail of a found entry of the collection', () => {
     expect(lines[1].find('.times').exists()).toBe(false)
   })
 
+  it('gives the whole line in the tip of a copy, whose place can be shortened', () => {
+    const w = mountDetail(entry({ copies: [copy({ socketedIn: 'Spirit', locationLabel: 'Equipped — Left hand' })] }))
+    expect(w.get('.owner-link').attributes('title')).toBe('Azula · Equipped — Left hand · socketed in Spirit')
+  })
+
+  it('tells under the copies what a click on a line does', () => {
+    const e = entry()
+    expect(mountDetail(e).get('.help').text()).toBe('Click a line to open the sheet of its owner on the item.')
+    store.status!.language = 'fr'
+    expect(mountDetail(e).get('.help').text()).toBe(
+      "Cliquez sur une ligne pour ouvrir la fiche de son propriétaire sur l'objet.",
+    )
+  })
+
   it('opens the sheet of the owner on the item, on a click on a copy', async () => {
     const w = mountDetail(entry({ copies: [copy({ ownerType: 'stash', ownerId: 'SharedStash', itemId: 'i9' })] }))
     await w.get('.owner-link').trigger('click')
@@ -140,6 +168,7 @@ describe('detail of a found entry of the collection', () => {
     const w = mountDetail(entry({ state: 'notOwned', copies: [] }))
     expect(w.get('.no-copy').text()).toBe('No copy left in the saves.')
     expect(w.find('.copies').exists()).toBe(false)
+    expect(w.find('.help').exists()).toBe(false)
   })
 
   it('closes with its ✕ button', async () => {
@@ -158,17 +187,26 @@ describe('detail of a found entry of the collection', () => {
     expect(w.getComponent(OwnerLink).text()).toBe('Azula · Inventory · serti dans Esprit')
   })
 
-  it('is docked in its page unless told otherwise: square, and its head moves nothing', async () => {
+  it('has the look of what floats, and moves by its head', async () => {
     const w = mountDetail(entry())
-    expect(w.get('.entry-detail').classes()).toEqual(['entry-detail'])
-    expect(await dragged(w)).toBe('')
-  })
-
-  it('has the look of what floats, and moves by its head, when its page makes it float', async () => {
-    const w = mount(CollectionEntryDetail, { props: { entry: entry(), originLabels, floating: true } })
     expect(w.get('.entry-detail').classes()).toEqual(['entry-detail', 'floats'])
     expect(w.get('.head').classes()).toContain('grip')
     expect(await dragged(w)).toBe('translate(20px, 15px)')
     expect(w.get('.entry-detail').classes()).toContain('dragging')
+  })
+
+  it('is a dialog, with a pin when its page can pin it, and keeps the move its page gives', async () => {
+    const onPin = vi.fn()
+    const props = { entry: entry(), originLabels, onPin, offset: ref({ x: 5, y: 6 }) }
+    const w = mount(CollectionEntryDetail, { props })
+    expect(w.get('.entry-detail').attributes('role')).toBe('dialog')
+    expect(mountDetail(entry()).find('button.pin').exists()).toBe(false)
+    expect(w.get<HTMLElement>('.entry-detail').element.style.transform).toBe('translate(5px, 6px)')
+    const pin = w.get('button.pin')
+    expect(pin.attributes('aria-label')).toBe('Pin this card')
+    await pin.trigger('click')
+    expect(onPin).toHaveBeenCalledOnce()
+    await w.setProps({ pinned: true })
+    expect(pin.attributes('aria-pressed')).toBe('true')
   })
 })

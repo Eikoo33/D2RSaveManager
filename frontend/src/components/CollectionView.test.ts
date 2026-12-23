@@ -13,10 +13,12 @@ import { dialog } from '../dialogs'
 import { store } from '../store'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
 import CollectionSelector from './CollectionSelector.vue'
+import CollectionStats from './CollectionStats.vue'
+import CollectionSummary from './CollectionSummary.vue'
 import CollectionView from './CollectionView.vue'
 import CollectionWall from './CollectionWall.vue'
 
-/** catégorie du mur, sans sous-groupe ni entrée */
+/** category of the wall, without a subgroup nor an entry */
 const category = (key: string, label: string, total: number, found = 0): CollectionGroup => ({
   key,
   label,
@@ -26,7 +28,7 @@ const category = (key: string, label: string, total: number, found = 0): Collect
   entries: [],
 })
 
-/** collection du mode affiché, dans l'état donné */
+/** collection of the mode shown, in the given state */
 function view(over: Partial<View> = {}): View {
   return {
     gameMode: { gameKind: 'rotw', hardcore: false },
@@ -48,7 +50,7 @@ function view(over: Partial<View> = {}): View {
   }
 }
 
-/** collection datée et trophées du mode affiché : par défaut, réglage actif, aucune collection datée ni trophée */
+/** dated collection and trophies of the mode shown: by default, the setting on, no dated collection nor trophy */
 const overview = (over: Partial<DatedCollections> = {}): DatedCollections => ({
   enabled: true,
   total: 688,
@@ -58,7 +60,7 @@ const overview = (over: Partial<DatedCollections> = {}): DatedCollections => ({
   ...over,
 })
 
-/** vue montée sur la collection lue `v` */
+/** view mounted on the collection read `v` */
 async function open(v: View) {
   vi.spyOn(api, 'collection').mockResolvedValue(v)
   const w = mount(CollectionView)
@@ -76,42 +78,55 @@ beforeEach(() => {
   collection.error = null
   collection.choice = { which: 'global' }
   collection.dated = null
-  // réglage des collections datées coupé : rien d'elles ne se montre
+  // setting of the dated collections turned off: nothing of them is shown
   vi.spyOn(api, 'datedCollections').mockResolvedValue(overview({ enabled: false }))
 })
 
-describe('CollectionView', () => {
-  it('affiche le titre de l’onglet et ce que montre la collection', async () => {
-    const w = await open(view())
-    expect(w.get('h2').text()).toBe('Collection')
-    expect(w.get('.intro').text()).toBe(
-      'The collection shows the uniques, set items, runes and runewords found and missing.',
-    )
+describe('page of the Collection tab', () => {
+  /** titles of the three windows */
+  const titles = (w: Awaited<ReturnType<typeof open>>) => w.findAll('h2').map((h) => h.text())
+
+  it('is three windows: the collections, the collection shown and its statistics', async () => {
+    const w = await open(view({ state: 'started', found: 3 }))
+    expect(titles(w)).toEqual(['Collections', 'Global collection', 'Statistics'])
+    expect(w.get('.collections').findComponent(CollectionSelector).exists()).toBe(true)
+    expect(w.get('.collections').findComponent(CollectionSummary).exists()).toBe(true)
+    expect(w.get('.wall-window').findComponent(CollectionWall).exists()).toBe(true)
+    expect(w.get('.statistics').findComponent(CollectionStats).exists()).toBe(true)
+    expect(w.text()).not.toContain('The collection shows the uniques')
   })
 
-  it("les affiche dans la langue de l'interface", async () => {
+  it('names its windows in the language of the interface', async () => {
     store.status!.language = 'fr'
-    const w = await open(view())
-    expect(w.get('h2').text()).toBe('Collection')
-    expect(w.get('.intro').text()).toBe(
-      'La collection montre les uniques, les objets de set, les runes et les mots runiques trouvés et manquants.',
-    )
+    expect(titles(await open(view()))).toEqual(['Collections', 'Collection globale', 'Statistiques'])
   })
 
-  it('signale la lecture tant que la collection n’est pas lue', async () => {
+  it.each([
+    ['not started', view(), '.state'],
+    ['unreadable', view({ state: 'unreadable', total: 0, categories: [] }), '.error-text'],
+  ])('keeps its windows without a collection (%s), the message in the middle one', async (_name, v, message) => {
+    const w = await open(v)
+    expect(titles(w)).toEqual(['Collections', 'Global collection', 'Statistics'])
+    expect(w.get('.wall-window').find(message).exists()).toBe(true)
+    expect(w.get('.collections').findComponent(CollectionSelector).exists()).toBe(true)
+    expect(w.findComponent(CollectionSummary).exists()).toBe(false)
+    expect(w.findComponent(CollectionStats).exists()).toBe(false)
+  })
+
+  it('tells that it loads as long as the collection is not read', async () => {
     vi.spyOn(api, 'collection').mockReturnValue(new Promise(() => {}))
     const w = mount(CollectionView)
     await flushPromises()
-    expect(w.get('.loading').text()).toBe('Loading…')
+    expect(w.get('.wall-window .loading').text()).toBe('Loading…')
     expect(w.find('.state').exists()).toBe(false)
   })
 
-  it('collection pas commencée : dit qu’elle démarrera seule, puis ce qu’il y a à trouver, sans bouton de départ', async () => {
+  it('not started: tells that it will start by itself, then what there is to find, without a start button', async () => {
     const w = await open(view())
     expect(w.get('.state').text()).toBe(
       'No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.',
     )
-    expect(w.findAll('button').map((b) => b.text())).toEqual(['Restore a backup…'])
+    expect(w.find('button.start').exists()).toBe(false)
     expect(w.findAll('.to-find li').map((li) => li.text())).toEqual([
       'Uniques: 421 to find',
       'Set items: 159 to find',
@@ -122,7 +137,7 @@ describe('CollectionView', () => {
     expect(w.find('.loading').exists()).toBe(false)
   })
 
-  it('en français, les nombres dans le format de la langue', async () => {
+  it('writes the numbers in the format of the language in French', async () => {
     store.status!.language = 'fr'
     const w = await open(view({ categories: [category('uniques', 'Uniques', 1421)] }))
     expect(w.get('.state').text()).toBe(
@@ -131,14 +146,14 @@ describe('CollectionView', () => {
     expect(w.get('.to-find li').text()).toBe('Uniques : 1\u202f421 à trouver')
   })
 
-  it('collection commencée : ce qui est trouvé sur le total, et son pourcentage arrondi vers le bas', async () => {
+  it('started: what is found out of the total, and its percentage rounded down', async () => {
     const w = await open(view({ state: 'started', startedAt: Date.UTC(2026, 11, 1), found: 687 }))
     expect(w.get('.found').text()).toBe('687 / 688 found (99%)')
     expect(w.find('.state').exists()).toBe(false)
     expect(w.find('.to-find').exists()).toBe(false)
   })
 
-  it('collection commencée : ses statistiques, dernières trouvailles et progression comprises', async () => {
+  it('started: its statistics, last finds and progress included', async () => {
     const w = await open(
       view({
         state: 'started',
@@ -151,13 +166,13 @@ describe('CollectionView', () => {
     expect(w.get('.progress svg').attributes('aria-label')).toBe('On 12/01/2026: 1 / 688 found')
   })
 
-  it('en français', async () => {
+  it('follows the language of the interface', async () => {
     store.status!.language = 'fr'
     const w = await open(view({ state: 'started', found: 1000, total: 1000 }))
     expect(w.get('.found').text()).toBe('1\u202f000 / 1\u202f000 trouvés (100 %)')
   })
 
-  it('collection illisible : le dit comme une erreur', async () => {
+  it('unreadable: tells it as an error', async () => {
     const w = await open(view({ state: 'unreadable', total: 0, categories: [] }))
     const error = w.get('.error-text')
     expect(error.text()).toBe('The collection of this game mode cannot be read.')
@@ -165,7 +180,7 @@ describe('CollectionView', () => {
     expect(w.find('.to-find').exists()).toBe(false)
   })
 
-  it("lecture en échec : le message de l'erreur, à la place de la collection lue avant", async () => {
+  it('failed reading: the message of the error, in place of the collection read before', async () => {
     vi.spyOn(api, 'collection')
       .mockResolvedValueOnce(view({ state: 'started', found: 3 }))
       .mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'Backend unreachable: is it running?'))
@@ -174,19 +189,20 @@ describe('CollectionView', () => {
     expect(w.find('.found').exists()).toBe(true)
     store.revision++
     await flushPromises()
-    expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
+    expect(w.get('.wall-window .error-text').text()).toBe('Backend unreachable: is it running?')
     expect(w.find('.found').exists()).toBe(false)
+    expect(w.findComponent(CollectionStats).exists()).toBe(false)
   })
 })
 
-describe('CollectionView : restauration d’une copie', () => {
-  const restoreButton = (w: Awaited<ReturnType<typeof open>>) => w.find('button.restore-copy')
+describe('restoration of a backup from the Collection tab', () => {
+  const restoreButton = (w: Awaited<ReturnType<typeof open>>) => w.get('button.restore')
 
   it.each([
-    ['pas commencée', view()],
-    ['commencée', view({ state: 'started', startedAt: Date.UTC(2026, 11, 1), found: 3 })],
-    ['illisible', view({ state: 'unreadable', total: 0, categories: [] })],
-  ])('collection %s : le bouton ouvre la fenêtre des copies, sur la collection lue', async (_name, v) => {
+    ['not started', view()],
+    ['started', view({ state: 'started', startedAt: Date.UTC(2026, 11, 1), found: 3 })],
+    ['unreadable', view({ state: 'unreadable', total: 0, categories: [] })],
+  ])('opens the window of the backups on the collection read (%s)', async (_name, v) => {
     vi.spyOn(api, 'collectionCopies').mockResolvedValue([])
     const w = await open(v)
     const button = restoreButton(w)
@@ -199,41 +215,73 @@ describe('CollectionView : restauration d’une copie', () => {
     await flushPromises()
     expect(w.findComponent(CollectionRestoreDialog).exists()).toBe(false)
   })
-
-  it('pas de bouton tant que la collection n’est pas lue, ni quand sa lecture échoue', async () => {
-    vi.spyOn(api, 'collection')
-      .mockReturnValueOnce(new Promise(() => {}))
-      .mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'Backend unreachable: is it running?'))
-    const w = mount(CollectionView)
-    await flushPromises()
-    expect(restoreButton(w).exists()).toBe(false)
-    collection.view = view()
-    collection.error = 'Backend unreachable: is it running?'
-    await flushPromises()
-    expect(restoreButton(w).exists()).toBe(false)
-  })
-
-  it('en français', async () => {
-    store.status!.language = 'fr'
-    const w = await open(view())
-    expect(restoreButton(w).text()).toBe('Restaurer un backup…')
-  })
 })
 
-describe('CollectionView : mur', () => {
-  it('montre le mur de la collection commencée, sur la vue lue', async () => {
+describe('wall in the Collection tab', () => {
+  it('shows the wall of the started collection, on the view read', async () => {
     const v = view({ state: 'started', found: 3 })
     const w = await open(v)
     expect(w.getComponent(CollectionWall).props('view')).toEqual(v)
   })
 
-  it('ne montre pas de mur avant le démarrage', async () => {
+  it('shows no wall before the start', async () => {
     const w = await open(view())
     expect(w.findComponent(CollectionWall).exists()).toBe(false)
   })
 })
 
-describe('CollectionView : collection datée et trophées', () => {
+describe('ways from the side windows to the wall', () => {
+  /** real click of the pointer: the press, then the click, seen by the page */
+  async function click(el: Element) {
+    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    ;(el as HTMLElement).focus()
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+  }
+  const rune = {
+    key: 'rune:r01',
+    name: 'El Rune',
+    code: 'r01',
+    category: 'rune',
+    uniqueId: null,
+    setItemId: null,
+    runes: [],
+    state: 'owned' as const,
+    find: { foundAt: 1, origin: 'scan' as const, source: null, novelty: false },
+    copies: [],
+  }
+  const withRune = view({
+    state: 'started',
+    found: 1,
+    categories: [{ ...category('runes', 'Runes', 33, 1), entries: [rune] }],
+    lastFinds: [{ key: 'rune:r01', name: 'El Rune', foundAt: 1, origin: 'scan', source: null }],
+  })
+
+  async function openAttached() {
+    vi.spyOn(api, 'collection').mockResolvedValue(withRune)
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const w = mount(CollectionView, { attachTo: document.body })
+    await flushPromises()
+    return w
+  }
+
+  it('opens on the wall the card of a last find that is clicked, and leaves it open', async () => {
+    const w = await openAttached()
+    await click(w.get('.last-finds .name').element)
+    expect(w.get('.wall-window .entry-detail h3').text()).toBe('El Rune')
+    // a second click keeps it
+    await click(w.get('.last-finds .name').element)
+    expect(w.findAll('.entry-detail')).toHaveLength(1)
+  })
+
+  it('goes to the section of a category that is clicked', async () => {
+    const w = await openAttached()
+    await click(w.get('.categories .link').element)
+    expect(document.activeElement).toBe(w.get('.wall-window .group-head button').element)
+  })
+})
+
+describe('dated collection and trophies in the Collection tab', () => {
   const STARTED = Date.UTC(2026, 11, 1)
   const TROPHY = { startedAt: Date.UTC(2026, 0, 1), endedAt: Date.UTC(2026, 0, 9), found: 688 }
   const withDated = overview({
@@ -241,41 +289,38 @@ describe('CollectionView : collection datée et trophées', () => {
     trophies: [TROPHY],
   })
 
-  it('montre le sélecteur sous l’en-tête, sur la collection datée lue', async () => {
+  it('shows the list of the collections, on the dated collection read', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated)
     const w = await open(view({ state: 'started', found: 3 }))
-    expect(w.findComponent(CollectionSelector).exists()).toBe(true)
-    expect(w.findAll('select option').map((o) => o.attributes('value'))).toEqual([
-      'global',
-      'dated',
-      `trophy:${TROPHY.startedAt}`,
-    ])
+    expect(w.getComponent(CollectionSelector).findAll('.choice')).toHaveLength(3)
   })
 
-  it('la collection datée et un trophée se montrent avec le même mur, sans bouton de restauration', async () => {
+  it('shows the dated collection and a trophy with the same wall, and restores from the global one only', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated)
     const global = view({ state: 'started', found: 3 })
     const dated = view({ state: 'started', startedAt: STARTED, found: 1 })
     const read = vi.spyOn(api, 'collection').mockResolvedValue(global)
     const w = mount(CollectionView)
     await flushPromises()
-    expect(w.find('button.restore-copy').exists()).toBe(true)
+    const choose = async (line: number) => {
+      await w.findAll('.choice')[line].trigger('click')
+      await flushPromises()
+    }
+    const restorable = () => w.get('button.restore').attributes('disabled') === undefined
+    expect(restorable()).toBe(true)
     read.mockResolvedValue(dated)
-    await w.get('select').setValue('dated')
-    await flushPromises()
+    await choose(1)
     expect(w.getComponent(CollectionWall).props('view')).toEqual(dated)
     expect(w.get('.found').text()).toBe('1 / 688 found (< 1%)')
-    expect(w.find('button.restore-copy').exists()).toBe(false)
-    await w.get('select').setValue(`trophy:${TROPHY.startedAt}`)
-    await flushPromises()
+    expect(restorable()).toBe(false)
+    await choose(2)
     expect(read).toHaveBeenLastCalledWith({ which: 'trophy', started: TROPHY.startedAt })
-    expect(w.find('button.restore-copy').exists()).toBe(false)
-    await w.get('select').setValue('global')
-    await flushPromises()
-    expect(w.find('button.restore-copy').exists()).toBe(true)
+    expect(restorable()).toBe(false)
+    await choose(0)
+    expect(restorable()).toBe(true)
   })
 
-  it('une collection datée commencée se montre aussitôt ; le badge des nouveautés est relu', async () => {
+  it('shows a dated collection as soon as it is started; the badge of the new finds is read again', async () => {
     const dated = vi.mocked(api.datedCollections).mockResolvedValue(overview())
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view({ state: 'started', found: 3 }))
     vi.spyOn(api, 'startDatedCollection').mockResolvedValue({ startedAt: STARTED })
@@ -288,7 +333,8 @@ describe('CollectionView : collection datée et trophées', () => {
     await flushPromises()
     expect(read).toHaveBeenLastCalledWith({ which: 'dated' })
     expect(status).toHaveBeenCalledOnce()
-    expect((w.get('select').element as HTMLSelectElement).value).toBe('dated')
+    expect(w.get('.choices [aria-current]').text()).toContain('Dated collection, since ')
+    expect(w.get('.wall-window h2').text()).toContain('Dated collection, since ')
     expect(w.find('button.start').exists()).toBe(false)
     expect(w.get('button.delete').text()).toBe('Delete the dated collection')
   })
