@@ -289,9 +289,9 @@ frontend/src/
                     raisedPlace(): higher place of an open card that grows. measureFloating(): reads in the page the
                     measures that these two functions need
   floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit
-                    (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
-                    card. The cards stay after a new read. A card that grows goes up. A card follows an item that
-                    its page moves.
+                    (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside
+                    closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
+                    that its page moves.
                     Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by
                     hoverCards.ts
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().

@@ -2621,17 +2621,17 @@ The description is never cut and has no scroll bar of its own. The exception is 
 
 **The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. The band keeps room for them, so no text runs under them.
 
-- **The fold button**, on the same floating cards as the pin, at its left: a drawn chevron of 14 px. It points up on a whole card, and down on a folded one. Its tooltip is "Fold the card", or "Unfold the card" on a folded card.
+- **The fold button**, at the left of the pin, on the same floating cards: a drawn chevron of 14 px. It points up on a whole card, and down on a folded card. Its tooltip is "Fold the card", or "Unfold the card" on a folded card.
 - **The pin**, on the floating cards of the character sheet and of the two sub-tabs of Transfer: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
 - **✕**, at the right of the pin.
 - The docked cards of the Items tab and of the Items tab of the character sheet have a ✕, no pin and no fold button.
 
-**The folded card.** It takes less room when several cards are open. It has one block, the description. The other blocks are hidden.
+**The folded card.** It takes less room when several cards are open. It shows one block only, the description.
 
-- The band has no text. It keeps its grip and its buttons, and is 35 px high.
-- Under the band, `ItemTooltip` shows the picture, the name, the base name and the meta line only.
+- The band has no text. It keeps its grip and its buttons. It is 35 px high.
+- Under the band, `ItemTooltip` shows only the picture, the name, the base name and the meta line.
 - The card keeps its width and its top left corner. So the button stays under the pointer.
-- Its height depends on the picture: about 160 px for an item one cell high, and 245 px for an item four cells high.
+- Its height depends on the picture. It is about 160 px for an item one cell high, and 245 px for an item four cells high.
 
 #### `ItemTooltip`
 
@@ -3349,7 +3349,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 |---|---|
 | click on another item | its card replaces the card without a pin. It opens beside its own grid or doll |
 | the pin of the band | the card stays open. The next item clicked opens another card |
-| the fold button of the band | the card is folded to its picture, its name, its base and its quality line. The same button unfolds it |
+| the fold button of the band | folds the card to its picture, its name, its base name and its meta line. The same button unfolds it |
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |

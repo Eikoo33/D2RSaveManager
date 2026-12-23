@@ -427,7 +427,7 @@ The interface is a web application, served on the user's machine by the backend,
     | it still fits | it keeps its place |
 
   - **Pin**: a button of the band keeps the card open when another item is chosen. So several cards can be open at the same time. The button is "Pin this card" / "Épingler cette fiche". On a pinned card, it is "Unpin this card" / "Détacher cette fiche".
-  - **Fold**: a button of the band folds the card to a compact card, which takes less room. The button is "Fold the card" / "Replier la fiche". On a folded card, it is "Unfold the card" / "Déplier la fiche".
+  - **Fold**: a button of the band folds the card. A folded card takes less room. The button is "Fold the card" / "Replier la fiche". On a folded card, it is "Unfold the card" / "Déplier la fiche".
 
     | Part of the card | Folded card |
     |---|---|
@@ -435,11 +435,12 @@ The interface is a web application, served on the user's machine by the backend,
     | the grip, the fold button, the pin and ✕ | shown |
     | the owner, the place, the size and the archive folder | hidden |
     | the runes of a runeword, the characteristics, the requirements, the properties, the set bonuses and the socketed items | hidden |
-    | the favourite lists, the set and the copies | hidden |
+    | the favourite lists, the pieces of the set and the copies | hidden |
 
     - Each card folds on its own. A new card always opens unfolded.
     - The card stays folded until the user unfolds it or closes it. A move, the pin, another tab of the sheet and a scan do not unfold it.
-    - The card keeps its place when it is folded. An unfolded card goes up when it would pass the bottom of the window.
+    - The card keeps its place when the user folds it.
+    - When the user unfolds it, the card goes up if it would pass the bottom of the window.
   - **Another item clicked**:
 
     | Case | Result |
@@ -2630,7 +2631,8 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - **Scroll**: the card scrolls with its tile. The edge of the wall can then hide it.
   - **Tiles that move**: the tiles move when the window of the wall changes its size, when a group is folded or unfolded, and when the filter or the search changes the rows. The card stays beside its tile. A card moved by the user keeps its place.
   - **Long list**: beyond about ten copies, the list of the copies scrolls inside the card.
-  - **Pin, other tile clicked, limit, move by the band**: they work as on the floating cards of the character sheet ([EF-PERS-12](#ef-pers-12)). The limit is the same. The card of an entry cannot be folded.
+  - **Pin, other tile clicked, limit, move by the band**: they work as on the floating cards of the character sheet ([EF-PERS-12](#ef-pers-12)). The limit is the same.
+  - **Fold**: the card of an entry cannot be folded.
   - **Highlight**: the wall highlights the tile of the card focused last.
   - **Close**:
 
