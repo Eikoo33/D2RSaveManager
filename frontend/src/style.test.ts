@@ -1160,8 +1160,8 @@ describe('vertical gold bar of a selection', () => {
       const size = /^\s*(\S+) 100%,/.exec(value('background-size') ?? '')?.[1]
       // the width of a border whose colour alone changes is in another rule
       const recoloured = value('border-left-color') === 'var(--gold)'
-      const width =
-        border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? size ?? (strip || recoloured ? 'not given' : undefined))
+      const drawn = border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? size)
+      const width = drawn ?? (strip || recoloured ? 'not given' : undefined)
       return width ? [[selector.trim().replace(/\s+/g, ' '), width]] : []
     })
 
@@ -1179,6 +1179,7 @@ describe('vertical gold bar of a selection', () => {
       'CharacterRow.vue .character-row.open',
       'CollectionSelector.vue .choices li.on',
       'FavouriteListMenu.vue .line.on',
+      'FavouriteLists.vue .lists li.on',
       'FolderSidebar.vue li.active:not(.drop)',
       'QuestsPanel.vue tbody tr.selected > :first-child',
       'SkillDetails.vue .facts tr.shown > :first-child',
