@@ -26,32 +26,60 @@ const view = () => mount(ScanSettings)
 type W = ReturnType<typeof view>
 
 const numbers = (w: W) => w.findAll('input.num').map((i) => (i.element as HTMLInputElement).value)
-const hints = (w: W) => w.findAll('.line small').map((s) => s.text())
-const buttons = (w: W) => w.findAll('.actions button')
+const hints = (w: W) => w.findAll('.form-field > .field-hint').map((s) => s.text())
+const save = (w: W) => w.get<HTMLButtonElement>('.window-foot button')
+/** texts of the foot, under the settings that scroll */
+const foot = (w: W) => w.findAll('.window-foot > *').map((e) => e.text())
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
 describe('settings of the scan', () => {
   it('shows the interval of the automatic scan and that of the continuous scan, with their hints', () => {
     const w = view()
-    expect(w.findAll('.line').map((l) => l.findAll('span').map((s) => s.text()))).toEqual([
-      ['Automatic scan every', 'minutes'],
-      ['Continuous scan while the game is running, every', 'seconds'],
+    expect(w.findAll('.form-field > .field-label').map((l) => l.text())).toEqual([
+      'Automatic scan every',
+      'Continuous scan while the game is running, every',
     ])
+    expect(w.findAll('.form-field .num + span').map((unit) => unit.text())).toEqual(['minutes', 'seconds'])
     expect(hints(w)).toEqual([
       '0 = disabled; ⟳ reloads the saves at any time.',
       'A save written by the game is picked up immediately. 0 = disabled.',
     ])
     expect(numbers(w)).toEqual(['15', '3'])
-    expect(buttons(w).map((b) => [b.text(), b.attributes('type'), b.attributes('disabled')])).toEqual([
-      ['Save', 'submit', undefined],
-    ])
   })
 
-  it('is translated into French', () => {
+  it('is translated into French', async () => {
     store.status = scanStatus({ language: 'fr' })
     const w = view()
     expect(hints(w)[1]).toBe('Une sauvegarde écrite par le jeu est prise en compte aussitôt. 0 = désactivé.')
-    expect(buttons(w).map((b) => b.text())).toEqual(['Enregistrer'])
+    expect(foot(w)).toEqual(['Enregistrer'])
+    await w.get('input.num').setValue('40')
+    expect(foot(w)).toEqual(['Modifications non enregistrées', 'Enregistrer'])
+  })
+
+  it('has nothing to save until a setting changes, then says so', async () => {
+    const w = view()
+    expect(foot(w)).toEqual(['Save'])
+    expect(save(w).element.disabled).toBe(true)
+    await w.get('input.num').setValue('40')
+    expect(foot(w)).toEqual(['Changes not saved', 'Save'])
+    expect(save(w).element.disabled).toBe(false)
+    await w.get('input.num').setValue('15')
+    expect(foot(w)).toEqual(['Save'])
+    expect(save(w).element.disabled).toBe(true)
+  })
+
+  it('has nothing to save until the configuration is read', async () => {
+    config.settings = null
+    const w = view()
+    await w.get('input.num').setValue('40')
+    expect(foot(w)).toEqual(['Save'])
+    expect(save(w).element.disabled).toBe(true)
+  })
+
+  it('saves its form from the foot of the window', () => {
+    const w = mount(ScanSettings, { attachTo: document.body })
+    expect(save(w).attributes('type')).toBe('submit')
+    expect(save(w).element.form).toBe(w.get('form').element)
   })
 
   it('keeps the default settings until the configuration is read, then follows it', async () => {
@@ -77,14 +105,14 @@ describe('settings of the scan', () => {
 
   it('saves the settings, takes the values of the server and says so', async () => {
     let resolve!: (s: Settings) => void
-    const save = vi.spyOn(api, 'saveSettings').mockReturnValue(new Promise<Settings>((r) => (resolve = r)))
+    const request = vi.spyOn(api, 'saveSettings').mockReturnValue(new Promise<Settings>((r) => (resolve = r)))
     const w = view()
     const [interval, live] = w.findAll('input.num')
     await interval.setValue('30')
     await live.setValue('')
     await w.get('form').trigger('submit')
-    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 30, liveScanSeconds: 0, settingsVersion: 4 })
-    expect(buttons(w)[0].attributes('disabled')).toBe('')
+    expect(request).toHaveBeenCalledWith({ scanIntervalMinutes: 30, liveScanSeconds: 0, settingsVersion: 4 })
+    expect(save(w).element.disabled).toBe(true)
     const saved = { ...SCAN_SETTINGS, scanIntervalMinutes: 30, liveScanSeconds: 5 }
     resolve(saved)
     await flushPromises()
@@ -93,19 +121,21 @@ describe('settings of the scan', () => {
     expect(config.settings).toEqual(saved)
     expect(api.status).toHaveBeenCalled()
     expect(toasts()).toEqual([['ok', 'Scan settings saved']])
-    expect(buttons(w)[0].attributes('disabled')).toBeUndefined()
+    // the values of the server are the saved ones
+    expect(foot(w)).toEqual(['Save'])
+    expect(save(w).element.disabled).toBe(true)
   })
 
   it('shows the error of a save and enables the button again', async () => {
-    const save = vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(400, 'BAD', 'Invalid interval'))
+    const request = vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(400, 'BAD', 'Invalid interval'))
     const w = view()
     await w.get('input.num').setValue('')
     await w.get('form').trigger('submit')
     await flushPromises()
-    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 0, liveScanSeconds: 3, settingsVersion: 4 })
+    expect(request).toHaveBeenCalledWith({ scanIntervalMinutes: 0, liveScanSeconds: 3, settingsVersion: 4 })
     expect(toasts()).toEqual([['error', 'Invalid interval']])
     expect(numbers(w)).toEqual(['', '3'])
-    expect(buttons(w)[0].attributes('disabled')).toBeUndefined()
+    expect(save(w).element.disabled).toBe(false)
   })
 
   it('settings changed elsewhere: the message is shown, the form takes the settings read again', async () => {
@@ -120,6 +150,7 @@ describe('settings of the scan', () => {
     await flushPromises()
     expect(toasts()).toEqual([['error', message]])
     expect(numbers(w)).toEqual(['15', '3'])
+    expect(foot(w)).toEqual(['Save'])
     expect(config.version).toBe(5)
     // read again by the kept configuration because of the refusal: the only case where this form has them read again
     vi.mocked(api.settings).mockClear()
