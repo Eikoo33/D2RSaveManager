@@ -236,7 +236,7 @@ describe('elements that float', () => {
 
   it.each([
     ['MoveView', '.item-cards'],
-    ['FavouritesView', '.item-card'],
+    ['FavouritesView', '.item-cards'],
     ['CharacterDetail', '.item-cards'],
   ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {
     expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)

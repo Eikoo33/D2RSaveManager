@@ -12,6 +12,8 @@ import ItemSearchPicker from './ItemSearchPicker.vue'
 const props = defineProps<{
   /** none when no list is open: the field is disabled */
   list?: FavouriteList
+  /** API id of the item whose card is shown: its result is marked */
+  shownId?: string
 }>()
 const emit = defineEmits<{
   /** result hovered or taken by the keyboard, then `null` when it is left or when a search starts */
@@ -37,7 +39,13 @@ function addResult(r: ItemRecord) {
       <span v-if="list" class="to">· {{ t('favourites.addItemsTo', { list: list.name }) }}</span>
     </h2>
     <div class="window-body">
-      <ItemSearchPicker v-if="list" :marked="alreadyIn" @pick="addResult" @hover="(r) => emit('hover', r)" />
+      <ItemSearchPicker
+        v-if="list"
+        :marked="alreadyIn"
+        :shown-id="shownId"
+        @pick="addResult"
+        @hover="(r) => emit('hover', r)"
+      />
       <template v-else>
         <ItemSearchPicker disabled />
         <p class="needs-list muted">{{ t('favourites.addNeedsList') }}</p>

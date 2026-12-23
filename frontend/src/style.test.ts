@@ -474,13 +474,15 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(scoped('FavouritesView')).not.toContain('overflow')
   })
 
-  // over the items, it would hide their ✕; over the results of the search, it would close itself
-  it('shows the card of a favourite over the window of the lists, above its foot', () => {
-    const place = rule(scoped('FavouritesView'), '.item-card')
-    expect(place).toMatch(/position: absolute;[^}]*grid-area: 1 \/ 1;/)
-    expect(place).toContain('bottom: calc(var(--foot-height) + 12px);')
-    expect(place).toContain('pointer-events: none;')
-    expect(rule(scoped('FavouritesView'), '.item-card > .card-column')).toContain('pointer-events: auto;')
+  // stretched between two sides, it would cover the whole sub-tab
+  it('gives the cards of the Favourites sub-tab a fixed width, and no side but the ones of their place', () => {
+    const view = scoped('FavouritesView')
+    expect(rule(view, '.favourites-view')).toContain('position: relative;')
+    expect(rule(view, '.item-cards')).toMatch(/position: absolute;[^}]*top: 0;[^}]*left: 0;/)
+    const card = rule(view, '.item-card')!
+    expect(card.split(';').map((line) => line.trim()).filter(Boolean)).toEqual(['position: absolute', 'width: 300px'])
+    expect(view.split('@container')[1]).toMatch(/\.item-card \{\s*width: 268px;\s*\}/)
+    expect(view).not.toContain('grid-area')
   })
 
   it('hides the note of a duplicated favourite in a narrow page, where the hint of its ×2 gives it', () => {
@@ -922,7 +924,7 @@ describe('words of the status marks', () => {
 describe('marks of the item shown and of the item picked', () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel))'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)'
   const child = '#app .result:has(> .row.child.sel)'
   const owners = [
     'ItemGrid',

@@ -40,11 +40,12 @@ describe('FavouriteEntries, parts of the window', () => {
     expect(w.find('.window-foot .to-buffer').exists()).toBe(true)
   })
 
-  it('stays without an open list: says so, and does not offer the buffer', () => {
+  it('stays without an open list: says so, its foot empty', () => {
     const w = mount(FavouriteEntries)
     expect(w.get('.window-title').text()).toBe('Favourite list')
     expect(w.get('.window-body').text()).toBe('No list is open.')
-    expect(w.get('.window-foot .to-buffer').attributes('disabled')).toBeDefined()
+    expect(w.get('.window-foot').text()).toBe('')
+    expect(w.find('.to-buffer').exists()).toBe(false)
   })
 
   it('says in French that no list is open', () => {
@@ -137,16 +138,22 @@ describe('FavouriteEntries, items shown', () => {
     expect(highlighted(null)).toEqual([false, false, false])
   })
 
+  it('marks the row of the item whose card is shown', () => {
+    const w = mount(FavouriteEntries, { props: { list: VIEW.lists[0], shownId: '/Eikar#0badc0de' } })
+    expect(entries(w).map((e) => e.classes().includes('shown'))).toEqual([false, true, false])
+    expect(entries(w).map((e) => e.attributes('aria-current'))).toEqual([undefined, 'true', undefined])
+  })
+
   it('carries on each row the id of its first copy, none on the row of an item not found', () => {
     const ids = entries(view()).map((e) => e.attributes('data-item-id'))
     expect(ids).toEqual(['1a2b3c4d', '/Eikar#0badc0de', undefined])
   })
 
-  it('signals the hovering of an item found, not the one of a missing item', async () => {
+  it('signals the hovering of each item, found or not', async () => {
     const w = view()
     await entries(w)[1].trigger('mouseenter')
     await entries(w)[2].trigger('mouseenter')
-    expect(w.getComponent(FavouriteEntries).emitted('hover')).toEqual([[SHAKO]])
+    expect(w.getComponent(FavouriteEntries).emitted('hover')).toEqual([[SHAKO], [RING]])
   })
 })
 

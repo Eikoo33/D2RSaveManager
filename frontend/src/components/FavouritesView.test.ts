@@ -1,8 +1,10 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
 import { api, type FavouritesView as View, type Status } from '../api'
 import { dialog } from '../dialogs'
 import { entry, GRIP, list, OTHER, page, RING, RUNE, SHAKO, VIEW } from '../favourites.fixture'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { openFavourites, store } from '../store'
 import FavouritesView from './FavouritesView.vue'
 
@@ -74,20 +76,18 @@ describe('FavouritesView, lists and items', () => {
     expect(chosen(w)).toEqual(['Build'])
   })
 
-  it('shows the card of the first copy of the hovered item, nothing for an item not found', async () => {
+  it('shows the card of the first copy of the hovered item, and closes it when it has none left', async () => {
     const w = await view()
-    expect(w.get('.hover-hint').text()).toBe('Hover an item to see its card')
+    expect(w.find('.item-card').exists()).toBe(false)
     await entries(w)[1].trigger('mouseenter')
     expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
     const lists = w.get('.item-card .item-favourite-lists')
     expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
     expect(w.get('.item-card .description').element.nextElementSibling).toBe(lists.element)
-    await entries(w)[2].trigger('mouseenter')
-    expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP, entry({ ...SHAKO, copies: [] })])] })
     store.revision++
     await flushPromises()
-    expect(w.find('.hover-hint').exists()).toBe(true)
+    expect(w.find('.item-card').exists()).toBe(false)
   })
 
   it('names the owner and the place of the hovered item in the band that moves its card', async () => {
@@ -101,7 +101,7 @@ describe('FavouritesView, lists and items', () => {
     ])
     await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
     await band.trigger('pointermove', { clientX: 30, clientY: 25 })
-    expect(w.get<HTMLElement>('.item-card .card-column').element.style.transform).toBe('translate(20px, 15px)')
+    expect(w.get<HTMLElement>('.item-card').element.style.transform).toBe('translate(20px, 15px)')
   })
 
   it('does not show the failure of the reading in its column: the toast of the module is enough', async () => {
@@ -329,19 +329,191 @@ describe('FavouritesView, adding from the search', () => {
     expect(w.find('.entries-column .refused').exists()).toBe(false)
   })
 
-  it('shows the card of the result hovered or taken by the keyboard, then goes back to the previous one', async () => {
+  it('shows the card of the result hovered or taken by the keyboard, and keeps it when it is left', async () => {
     const w = await view()
+    const card = () => w.findAll('.item-card .tooltip .name').map((n) => n.text())
     await searched(w, 'x')
     await results(w)[0].trigger('mouseenter')
-    expect(w.get('.item-card .tooltip .name').text()).toBe('Arachnid Mesh')
     await results(w)[0].trigger('mouseleave')
-    expect(w.find('.item-card .tooltip .name').exists()).toBe(false)
-    expect(w.find('.hover-hint').exists()).toBe(true)
+    expect(card()).toEqual(['Arachnid Mesh'])
     await entries(w)[0].trigger('mouseenter')
+    expect(card()).toEqual(['Venom Grip'])
     await results(w)[2].trigger('focusin')
-    expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
-    expect(w.findAll('.item-card .item-favourite-lists li').map((li) => li.text())).toEqual(['Build'])
     await results(w)[2].trigger('focusout')
-    expect(w.get('.item-card .tooltip .name').text()).toBe('Venom Grip')
+    expect(card()).toEqual(['Harlequin Crest'])
+    expect(w.findAll('.item-card .item-favourite-lists li').map((li) => li.text())).toEqual(['Build'])
+  })
+})
+
+describe('FavouritesView, floating cards', () => {
+  /** move of the rows since the opening of the sub-tab */
+  let down = 0
+  /** boxes of the page: the sub-tab, the rows of the open list in the middle, the results on the right */
+  function rect(this: Element): DOMRect {
+    if (this.matches('.card-column')) return new DOMRect(0, 0, 300, 400)
+    if (this.matches('.favourites-view')) return new DOMRect(0, 100, 1440, 800)
+    if (this.matches('.entry')) return new DOMRect(310, 200 + down, 740, 50)
+    if (this.matches('.result')) return new DOMRect(1090, 800 + down, 320, 40)
+    return new DOMRect()
+  }
+  let resize: ReturnType<typeof stubResizeObserver>
+
+  beforeEach(() => {
+    down = 0
+    resize = stubResizeObserver()
+    vi.stubGlobal('innerWidth', 1440)
+    vi.stubGlobal('innerHeight', 900)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(rect)
+    vi.spyOn(api, 'items').mockResolvedValue(page([OTHER, SHAKO.copies[0]]))
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  /** the sub-tab in the page, in a `KeepAlive` like the one of Transfer; `shown` false: Move is shown */
+  async function opened() {
+    const w = mount(
+      defineComponent({
+        components: { FavouritesView },
+        props: { shown: { type: Boolean, default: true } },
+        template: '<KeepAlive><FavouritesView v-if="shown" /></KeepAlive>',
+      }),
+      { attachTo: document.body },
+    )
+    await flushPromises()
+    return w
+  }
+  type Page = Awaited<ReturnType<typeof opened>>
+  const cards = (w: Page) => w.findAll<HTMLElement>('.favourites-view > .item-cards > .item-card')
+  const names = (w: Page) => cards(w).map((c) => c.get('.tooltip .name').text())
+  const places = (w: Page) => cards(w).map((c) => [c.element.style.left, c.element.style.top])
+  const marked = (w: Page) => w.findAll('.shown').map((r) => [r.classes()[0], r.get('.item-name').text()])
+  async function hover(w: Page, row: string, i: number) {
+    await w.findAll(row)[i].trigger('mouseenter')
+    await flushPromises()
+  }
+  async function search(w: Page) {
+    vi.useFakeTimers()
+    await w.get('.add-items input[type=search]').setValue('x')
+    vi.advanceTimersByTime(220)
+    await flushPromises()
+  }
+  async function click(el: Element) {
+    for (const type of ['mousedown', 'click']) el.dispatchEvent(new MouseEvent(type, { bubbles: true }))
+    await flushPromises()
+  }
+  async function escape() {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+  }
+
+  it('opens the card on the right of its row, on the left without room there, always inside the page', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    expect(places(w)).toEqual([['1060px', '100px']])
+    await search(w)
+    await hover(w, '.result', 0)
+    // higher than its row, that is near the bottom
+    expect(places(w)).toEqual([['780px', '400px']])
+  })
+
+  it('replaces the card with the one of the next row, and marks the row of the card shown in gold', async () => {
+    const w = await opened()
+    await search(w)
+    await hover(w, '.entry', 0)
+    expect(marked(w)).toEqual([['entry', 'Venom Grip']])
+    await hover(w, '.result', 0)
+    expect(names(w)).toEqual(['Arachnid Mesh'])
+    expect(marked(w)).toEqual([['result', 'Arachnid Mesh']])
+    // the same item in the open list and in the results: a single card, both rows marked
+    await hover(w, '.entry', 1)
+    await hover(w, '.result', 1)
+    expect(names(w)).toEqual(['Harlequin Crest'])
+    expect(places(w)).toEqual([['1060px', '100px']])
+    expect(marked(w)).toEqual([
+      ['entry', 'Harlequin Crest'],
+      ['result', 'Harlequin Crest'],
+    ])
+  })
+
+  it('closes the card that is not pinned over an item not found, which has none', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    await cards(w)[0].get('button.pin').trigger('click')
+    await hover(w, '.entry', 1)
+    expect(names(w)).toEqual(['Venom Grip', 'Harlequin Crest'])
+    await hover(w, '.entry', 2)
+    expect(names(w)).toEqual(['Venom Grip'])
+  })
+
+  it('closes with its cross, with Escape and with a click elsewhere, not with a click on a row', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    await cards(w)[0].get('button.close').trigger('click')
+    expect(names(w)).toEqual([])
+    await hover(w, '.entry', 0)
+    await escape()
+    expect(names(w)).toEqual([])
+    await hover(w, '.entry', 0)
+    await click(w.findAll('.entry')[0].element)
+    expect(names(w)).toEqual(['Venom Grip'])
+    await click(w.get('.lists-column .window-title').element)
+    expect(names(w)).toEqual([])
+  })
+
+  it('follows its row when the windows change their size, and when a refusal pushes the rows down', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    down = 30
+    resize.resized(w.get('.layout').element)
+    await flushPromises()
+    expect(places(w)).toEqual([['1060px', '130px']])
+    vi.spyOn(api, 'removeFavourite').mockRejectedValue(new Error('Not in the list.'))
+    down = 60
+    await w.findAll('.entry')[1].get('button.remove').trigger('click')
+    await flushPromises()
+    expect(places(w)).toEqual([['1060px', '160px']])
+  })
+
+  it('stays beside its item when the lists are read again', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    const moved = { ...GRIP.copies[0], ownerName: 'Lydia' }
+    favourites.mockResolvedValue({ lists: [list('Build', [entry({ copies: [moved] })])] })
+    store.revision++
+    await flushPromises()
+    expect(cards(w)[0].get('.where').text()).toContain('Lydia')
+    expect(places(w)).toEqual([['1060px', '100px']])
+  })
+
+  it('keeps the card of a search result when the lists are read again', async () => {
+    const w = await opened()
+    await search(w)
+    await hover(w, '.result', 0)
+    store.revision++
+    await flushPromises()
+    expect(names(w)).toEqual(['Arachnid Mesh'])
+  })
+
+  it('takes its cards away with the sub-tab, where Escape does not close them, and finds them again', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    await w.setProps({ shown: false })
+    await flushPromises()
+    expect(document.querySelector('.item-card')).toBeNull()
+    await escape()
+    await w.setProps({ shown: true })
+    await flushPromises()
+    expect(names(w)).toEqual(['Venom Grip'])
+    expect(places(w)).toEqual([['1060px', '100px']])
+  })
+
+  it('watches the size of its windows only as long as it exists', async () => {
+    const w = await opened()
+    const layout = w.get('.layout').element
+    expect(resize.isObserved(layout)).toBe(true)
+    w.unmount()
+    expect(resize.isObserved(layout)).toBe(false)
   })
 })

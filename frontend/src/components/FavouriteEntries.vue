@@ -14,23 +14,25 @@ import OwnerLink from './OwnerLink.vue'
  * copies found at the last scan, "not found" greyed, with the last place where it was seen), each with a ✕ that removes
  * it from the list. The owner of a copy is a link that opens its sheet on the item. An item with several copies says
  * that the first one goes to the buffer. The items scroll alone; "Put in the buffer" stays in the foot. The row of an
- * item found carries the id of its first copy (`data-item-id`), and its hovering is signalled, to show the card of this
- * copy.
+ * item found carries the id of its first copy (`data-item-id`). The hovering of each row is signalled, for the card of
+ * its item.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
   list?: FavouriteList
   /** API id of an item: the favourite that has this copy is highlighted */
   askedId?: string | null
+  /** API id of the item whose card is shown: the row of the favourite that has this copy is marked */
+  shownId?: string
 }>()
 /** refusal of the last action on the items, shown above them; kept by the parent, which clears it for another list */
 const refusal = defineModel<string | null>('refusal', { default: null })
 const emit = defineEmits<{
-  /** found item hovered */
+  /** item hovered, found or not */
   hover: [entry: FavouriteItem]
 }>()
 
-const isAsked = (e: FavouriteItem) => e.copies.some((c) => c.id === props.askedId)
+const holds = (e: FavouriteItem, id?: string | null) => e.copies.some((c) => c.id === id)
 
 function removeEntry(e: FavouriteItem) {
   void keepRefusal(refusal, () => removeFromList(props.list!.name, e.id))
@@ -56,9 +58,10 @@ function toBuffer() {
           v-for="e in list.entries"
           :key="e.id"
           class="entry"
-          :class="{ missing: e.copies.length === 0, target: isAsked(e) }"
+          :class="{ missing: e.copies.length === 0, target: holds(e, askedId), shown: holds(e, shownId) }"
+          :aria-current="holds(e, shownId) || undefined"
           :data-item-id="e.copies[0]?.id"
-          @mouseenter="e.copies.length > 0 && emit('hover', e)"
+          @mouseenter="emit('hover', e)"
         >
           <span class="icon-box">
             <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" />
@@ -92,9 +95,10 @@ function toBuffer() {
     </div>
     <div class="window-foot">
       <button
+        v-if="list"
         type="button"
         class="primary to-buffer"
-        :disabled="!list?.entries.some((e) => e.copies.length > 0)"
+        :disabled="!list.entries.some((e) => e.copies.length > 0)"
         :title="t('favourites.toBufferHint')"
         @click="toBuffer"
       >
@@ -140,6 +144,10 @@ ul {
 }
 /* asked item: its row is outlined in gold */
 .entry.target {
+  border-color: var(--gold);
+}
+/* item whose card is shown: the lit row of style.css, in a gold frame */
+.entry.shown {
   border-color: var(--gold);
 }
 /* item not found in the saves: greyed */

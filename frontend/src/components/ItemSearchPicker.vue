@@ -13,8 +13,8 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * `pick` with the copy. `exclude` gives the reason to refuse an item (row disabled, the reason as its hint); by
  * default, a compact item is refused. `marked` gives the reason to mark an item (✓ followed by the reason, at the end
  * of the row and as its hint): the row is not greyed, but its click emits nothing. `hover` emits the copy hovered or
- * taken by the keyboard, then `null` when it is left or when a search starts. `disabled` closes the field. Nothing is
- * remembered.
+ * taken by the keyboard, then `null` when it is left or when a search starts. `disabled` closes the field. `shownId`
+ * marks the row of the item whose card is shown. Nothing is remembered.
  */
 const props = withDefaults(
   defineProps<{
@@ -22,6 +22,7 @@ const props = withDefaults(
     exclude?: (record: ItemRecord) => string | null
     marked?: (record: ItemRecord) => string | null
     disabled?: boolean
+    shownId?: string
   }>(),
   {
     placeholder: undefined,
@@ -88,6 +89,8 @@ function pick(r: ItemRecord) {
         v-for="r in results"
         :key="r.id"
         class="result"
+        :class="{ shown: r.id === shownId }"
+        :aria-current="r.id === shownId || undefined"
         :data-item-id="r.id"
         @mouseenter="emit('hover', r)"
         @mouseleave="emit('hover', null)"
