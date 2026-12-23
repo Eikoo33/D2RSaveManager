@@ -18,7 +18,8 @@ examine_globs = [
 # d2r-http (only d2r-app and d2r-infra selected) then fails on its baseline.
 # The entry point has a single expression, covered by the binary's integration test.
 # The fakes of the ports (d2r-app, module `testing`) are test code: they are not mutated. The
-# capture of the logs (`testing/log_capture.rs`) is, its tests check what it records.
+# capture of the logs (`testing/log_capture.rs`) and the bounded wait (`testing/bounded_wait.rs`)
+# are: they have their own tests.
 exclude_globs = [
     "xtask/src/main.rs",
     "crates/d2r-app/src/testing/backup_target.rs",

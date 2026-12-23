@@ -9,6 +9,7 @@ use crate::archive::{ArchiveError, CharacterRef};
 use crate::backup::BackupTrigger;
 use crate::inbound::{Application, ArchiveCommands, BackupCommands};
 use crate::scan::library::ScanTrigger;
+use crate::testing::bounded_wait::received;
 
 use super::{FakeGit, Fixture, LYDIA, SAVES, scan_settings, with_lydia};
 
@@ -126,11 +127,11 @@ fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
     let copying = reading.clone();
     fixture.target.during_next_copy(move || {
         copying.send("copy").expect("test waiting");
-        let _ = end_copy_rx.recv();
+        received(&end_copy_rx, "the release of the copy by the test");
     });
     fixture.git = FakeGit::repository(move || {
         reading.send("add").expect("test waiting");
-        let _ = end_add_rx.recv();
+        received(&end_add_rx, "the release of `git add` by the test");
     });
     let facade = fixture.facade();
     let saves = Path::new(SAVES);
