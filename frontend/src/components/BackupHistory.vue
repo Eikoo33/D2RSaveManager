@@ -76,7 +76,7 @@ function copiedList(names: string): string[] {
                   >
                   <span v-else class="muted">{{ nothingCopied(r) }}</span>
                   {{ ' '
-                  }}<span v-if="r.failedFiles" class="error-text" :title="r.error as string">
+                  }}<span v-if="r.failedFiles" class="error-text">
                     · {{ tCount('backup.failed', r.failedFiles, { n: r.failedFiles }) }}
                   </span>
                 </template>
@@ -108,7 +108,6 @@ function copiedList(names: string): string[] {
                   </li>
                 </ul>
               </template>
-              <div v-if="r.error" class="error-text">{{ r.error }}</div>
               <div v-if="r.gitMessage" :class="r.gitStatus === 'ERROR' ? 'error-text' : 'faint'" class="git-msg">
                 {{ r.gitMessage }}
               </div>

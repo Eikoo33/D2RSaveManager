@@ -148,10 +148,6 @@ describe('history of the backups', () => {
       ['error', 'git push : rejected'],
       ['error', 'git add : code 128'],
     ])
-    expect(w.findAll('.result .error-text[title]').map((e) => e.attributes('title'))).toEqual([
-      'C.d2s : locked',
-      'D.d2s : locked',
-    ])
     expect(w.findAll('details').map((d) => d.classes())).toEqual([
       [],
       ['plain'],
@@ -248,15 +244,13 @@ describe('history of the backups', () => {
     expect(target.attributes('title')).toBeUndefined()
   })
 
-  it('details a backup that unfolds: copied files, error and git message', async () => {
+  it('details a backup that unfolds: copied files and git message', async () => {
     runs.mockResolvedValue(
       runPage([
         backupRun(3, {
           targetDirs: ['/backups/20261208-ROTW', '/backups/20261208-EXPANSION'],
           copiedFiles: 2,
           copiedNames: 'A.d2s\nB.d2s',
-          error: 'C.d2s : locked',
-          failedFiles: 1,
           gitStatus: 'COMMITTED',
           gitCommit: 'def5678',
           gitMessage: 'No upstream branch: not pushed',
@@ -271,12 +265,10 @@ describe('history of the backups', () => {
       '/backups/20261208-EXPANSION',
     ])
     expect(first.findAll('.files .names li code').map((c) => c.text())).toEqual(['A.d2s', 'B.d2s'])
-    expect(first.get('.files > .error-text').text()).toBe('C.d2s : locked')
     expect(first.get('.git-msg').text()).toBe('No upstream branch: not pushed')
     expect(first.get('.git-msg').classes()).toContain('faint')
     expect(second.find('.files-title').exists()).toBe(false)
     expect(second.find('.files ul').exists()).toBe(false)
-    expect(second.find('.files > .error-text:not(.git-msg)').exists()).toBe(false)
     expect(second.get('.git-msg').text()).toBe('git add : code 128')
     expect(second.get('.git-msg').classes()).toContain('error-text')
   })

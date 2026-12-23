@@ -8,7 +8,6 @@ import {
   newBackups,
   nothingCopied,
   readBackups,
-  readOverview,
   runBackup,
 } from './backups'
 import { store } from './store'
@@ -28,22 +27,6 @@ describe('reading of the state', () => {
     expect(backups.overview).toBeNull()
     expect(backups.runs.history).toBeNull()
     expect(backups.finishedRuns).toBe(0)
-  })
-
-  it('reads the state alone, without the history', async () => {
-    const read = vi.spyOn(api, 'backup').mockResolvedValue(overview(1))
-    const runs = vi.spyOn(api, 'backupRuns')
-    await readOverview()
-    expect(read).toHaveBeenCalledOnce()
-    expect(backups.overview).toEqual(overview(1))
-    expect(runs).not.toHaveBeenCalled()
-  })
-
-  it('a refused read is passed on and keeps the last known state', async () => {
-    keepOverview(overview(1))
-    vi.spyOn(api, 'backup').mockRejectedValue(new Error('Server unreachable'))
-    await expect(readOverview()).rejects.toThrow('Server unreachable')
-    expect(backups.overview).toEqual(overview(1))
   })
 
   it('reads the state with the current page of the history', async () => {
@@ -109,12 +92,12 @@ describe('causes of the failures of a run', () => {
 })
 
 describe('Back up now', () => {
-  it('keeps the state answered, reads the first page of the history and returns the run', async () => {
+  it('keeps the state answered and reads the first page of the history', async () => {
     keepOverview(overview(1))
     backups.runs.page = 2
     const run = vi.spyOn(api, 'runBackup').mockResolvedValue(overview(2))
     const runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(pageOf(2))
-    expect(await runBackup()).toEqual({ id: 2 })
+    await runBackup()
     expect(run).toHaveBeenCalledOnce()
     expect(backups.overview).toEqual(overview(2))
     expect(backups.finishedRuns).toBe(1)

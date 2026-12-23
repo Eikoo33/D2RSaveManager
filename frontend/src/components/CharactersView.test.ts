@@ -459,6 +459,8 @@ describe('Characters tab', () => {
       const w = await page()
       expect(cards(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
       expect(rows(w)).toEqual([])
+      // only a row marks the open sheet
+      expect(w.findAll('article.card[open]')).toHaveLength(0)
 
       await card(w, 'Brutus').trigger('click')
       expect(cards(w)).toEqual([])
