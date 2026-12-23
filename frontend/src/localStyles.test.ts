@@ -51,13 +51,20 @@ const CHEST = 'drawing of the chest: wood and lock'
 const BANNER = 'background and text of a full-width message'
 const HEADER = 'stone plate of the header and text of its tabs, values of the mockup'
 const HARDCORE = 'drawing of the hardcore banner'
-const TURQUOISE = 'turquoise of the new version banner, kept by its mockup'
+const TURQUOISE = 'turquoise of a new version (notice, state in the About window), kept by its mockup'
 const WELL = 'recessed cells of the grids: background, lines and rim'
 const TILE = 'background of an item tile, at rest and hovered'
 const PORTRAIT = 'background of the portrait'
 const NESTED = 'row of a floating menu: its corner follows the one of the menu, 4 px inside'
 
 const COLOURS: Allowed = {
+  AboutDialog: {
+    '#0f3236': TURQUOISE,
+    '#1d5b61': TURQUOISE,
+    '#5fd6cc': TURQUOISE,
+    '#8fe3dc': TURQUOISE,
+    '#d4f7f3': TURQUOISE,
+  },
   App: {
     '#211d1a': HEADER,
     '#161412': HEADER,
