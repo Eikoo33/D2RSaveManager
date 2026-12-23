@@ -672,6 +672,7 @@ const messages = {
   'detail.backToActiveCharacters': 'Back to active characters',
   'detail.backToActiveMules': 'Back to active mules',
   'detail.filter': 'Filter items…',
+  'detail.place': 'column {x}, row {y}',
   'detail.partial': '⚠ Partial read: {error}',
   'detail.modified': 'modified {date}',
   'detail.fileList': 'Files: {files}',

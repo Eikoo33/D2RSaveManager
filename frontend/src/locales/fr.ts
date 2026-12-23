@@ -674,6 +674,7 @@ const messages: Record<Key, string> = {
   'detail.backToActiveCharacters': 'Remettre dans les personnages actifs',
   'detail.backToActiveMules': 'Remettre dans les mules actives',
   'detail.filter': 'Filtrer les objets…',
+  'detail.place': 'colonne {x}, ligne {y}',
   'detail.partial': '⚠ Lecture partielle : {error}',
   'detail.modified': 'modifié le {date}',
   'detail.fileList': 'Fichiers : {files}',
