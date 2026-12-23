@@ -118,8 +118,6 @@ const messages = {
   'settings.tab.general': 'General',
   'settings.tab.log': 'Log',
   'settings.tab.data': 'Data',
-  'data.intro':
-    'The export holds the settings, the collections, the favourite lists and the histories of the scans and backups. The collections include the dated collections and the trophies. The export does not hold the move buffer, the versions set aside nor the logs.',
   'data.group.export': 'Export',
   'data.group.import': 'Import',
   'data.group.files': 'Where the files are',
@@ -161,7 +159,6 @@ const messages = {
   'data.import.datedFate.alreadyTrophy': 'not put back: a trophy has its start date',
   'data.import.datedFate.sameStart': 'replaces the one in progress, which has the same start date',
   'data.import.datedFate.choice': 'your choice above',
-  'data.import.datedFate.choiceUnreadable': 'another one is in progress and cannot be read: your choice below',
   'data.import.datedInProgress': 'another one is in progress, started on {started}',
   'data.import.datedInProgressUnreadable': 'another one is in progress and cannot be read',
   'data.import.datedWon':
@@ -213,7 +210,6 @@ const messages = {
   'log.minLevel.warn': 'Warning and more serious',
   'log.minLevel.info': 'Information and more serious',
   'log.minLevel.debug': 'Debug and more serious',
-  'log.hierarchy': 'Levels, from the most to the least serious: Error > Warning > Information > Debug.',
   'log.writtenLevel': 'Level written at present: {level} ({tab} tab)',
   'log.notWritten': '{label} (not written at present)',
   'log.shown': 'The last {n} events, the most recent on top.',

@@ -30,8 +30,6 @@ const props = withDefaults(
     nested?: boolean
     /** above the other windows */
     above?: boolean
-    /** at the top, not in the middle: the window does not move when the height of its content changes */
-    top?: boolean
     /** it fills the height of the page, whatever its content: it does not move when its content changes */
     tall?: boolean
   }>(),
@@ -62,7 +60,7 @@ function onEscape(e: KeyboardEvent) {
 <template>
   <div
     class="backdrop"
-    :class="{ 'at-top': top, above }"
+    :class="{ above }"
     @mousedown.self.prevent="emit('close')"
     @keydown.esc="onEscape"
   >
@@ -107,16 +105,6 @@ function onEscape(e: KeyboardEvent) {
 }
 .dialog.sized {
   height: min(var(--pop-h), calc(var(--screen-height) - 32px));
-}
-/* not `top`: the scoped style of App (its header) reaches the root of this component */
-.backdrop.at-top {
-  align-items: start;
-}
-/* same gap at the top and, at most, at the bottom */
-.at-top > .dialog {
-  --edge: 112px;
-  margin-top: var(--edge);
-  max-height: calc(var(--screen-height) - 2 * var(--edge));
 }
 /* 36 px of the page stay in view above and below */
 .dialog.tall {

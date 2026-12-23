@@ -115,8 +115,6 @@ const messages: Record<Key, string> = {
   'settings.tab.general': 'Général',
   'settings.tab.log': 'Journal',
   'settings.tab.data': 'Données',
-  'data.intro':
-    "L'export contient les réglages, les collections, les listes de favoris et les historiques des scans et des sauvegardes. Les collections comprennent les collections datées et les trophées. L'export ne contient ni le tampon de déplacement, ni les versions mises de côté, ni les journaux.",
   'data.group.export': 'Export',
   'data.group.import': 'Import',
   'data.group.files': 'Où sont les fichiers',
@@ -159,7 +157,6 @@ const messages: Record<Key, string> = {
   'data.import.datedFate.alreadyTrophy': 'pas remise en place : un trophée a sa date de début',
   'data.import.datedFate.sameStart': 'remplace celle en cours, qui a la même date de début',
   'data.import.datedFate.choice': 'votre choix plus haut',
-  'data.import.datedFate.choiceUnreadable': 'une autre est en cours, illisible : votre choix plus bas',
   'data.import.datedInProgress': 'une autre est en cours, commencée le {started}',
   'data.import.datedInProgressUnreadable': 'une autre est en cours, illisible',
   'data.import.datedWon':
@@ -213,7 +210,6 @@ const messages: Record<Key, string> = {
   'log.minLevel.warn': 'Avertissement et plus graves',
   'log.minLevel.info': 'Information et plus graves',
   'log.minLevel.debug': 'Débogage et plus graves',
-  'log.hierarchy': 'Niveaux, du plus grave au moins grave : Erreur > Avertissement > Information > Débogage.',
   'log.writtenLevel': 'Niveau écrit actuellement : {level} (onglet {tab})',
   'log.notWritten': '{label} (non écrit actuellement)',
   'log.shown': 'Les {n} derniers événements, le plus récent en haut.',
