@@ -5,31 +5,31 @@ import { t, tItem, type Key } from '../i18n'
 import { useSourceTone } from '../charmTones'
 
 /**
- * colonne de droite de l'onglet Compétences sans compétence choisie : le résumé, comme celui des quêtes. Les points
- * investis par arbre puis leur total, enfin les bonus de compétences des objets du jeu d'armes affiché, chacun avec sa
- * source (objet, bonus de set), nommée comme les lignes du détail d'une statistique. Les libellés du site (invitation à
- * choisir une compétence, titres des panneaux, total, ligne sans bonus) suivent la langue de l'interface (`t`) ; ce qui
- * vient du jeu (arbres, textes des bonus, classes, sources) celle des objets (`tItem`). Le nom d'un objet source est
- * cliquable : `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte. La ligne entière d'un
- * bonus de set prend la couleur du jeu (bonus propre d'un objet en vert de set, set complet en or), celle d'un bonus
- * venu d'un charme sa couleur (`useSourceTone`, comme dans le détail d'une statistique).
+ * right column of the Skills tab without a chosen skill: the summary, like the one of the quests. The points invested
+ * by tree then their total, finally the skill bonuses from the items of the weapon set shown, each with its source
+ * (item, set bonus), named like the lines of the detail of a statistic. The labels of the site (invitation to choose a
+ * skill, titles of the panels, total, line without a bonus) follow the language of the interface (`t`); what comes from
+ * the game (trees, texts of the bonuses, classes, sources) the one of the items (`tItem`). The name of a source item is
+ * clickable: `pick` asks to show the item in the sheet; a complete set stays text. The whole line of a set bonus takes
+ * the colour of the game (own bonus of an item in set green, complete set in gold), the one of a bonus from a charm its
+ * colour (`useSourceTone`, as in the detail of a statistic).
  */
 const props = defineProps<{ skills: SkillTrees; weaponSet: number; classId: number }>()
-/** objet à montrer (son `ItemRecord.id`) */
+/** item to show (its `ItemRecord.id`) */
 const emit = defineEmits<{ pick: [itemId: string] }>()
 
 const SETS = ['I', 'II']
-/** clé du nom de chaque classe, dans l'ordre des identifiants de classe du jeu */
+/** key of the name of each class, in the order of the class identifiers of the game */
 const CLASSES = ['amazon', 'sorceress', 'necromancer', 'paladin', 'barbarian', 'druid', 'assassin', 'warlock']
 
-/** points investis dans chaque arbre */
+/** points invested in each tree */
 const trees = computed(() =>
   props.skills.trees.map((tree) => ({ name: tree.name, points: tree.skills.reduce((n, s) => n + s.base, 0) })),
 )
 const total = computed(() => trees.value.reduce((n, tree) => n + tree.points, 0))
 const bonuses = computed(() => props.skills.bonuses[props.weaponSet])
 
-/** texte d'un bonus selon sa sorte ; des compétences de classe nomment la classe quand elle est connue */
+/** text of a bonus by its kind; class skills name the class when it is known */
 const bonusText = (b: SkillBonus) => {
   if (b.kind !== 'classSkills') return tItem(`skills.bonus.${b.kind}`, { value: b.value, target: b.target })
   const cls = CLASSES[props.classId]
@@ -37,11 +37,11 @@ const bonusText = (b: SkillBonus) => {
     ? tItem('skills.bonus.classSkills', { value: b.value, cls: tItem(`skills.class.${cls}` as Key) })
     : tItem('skills.bonus.anyClassSkills', { value: b.value })
 }
-/** source d'un bonus, avec les libellés du détail d'une statistique */
+/** source of a bonus, with the labels of the detail of a statistic */
 const sourceText = (b: SkillBonus) => tItem(`stats.source.${b.source}`, { name: b.name, pieces: b.pieces })
-/** bonus d'un set : le bonus propre d'un objet en vert de set, celui d'un set complet en or du jeu (ÿc4) */
+/** set bonus: the own bonus of an item in set green, the one of a complete set in the gold of the game (ÿc4) */
 const set = (b: SkillBonus) => ({ 'q-set': b.source === 'ownSetBonus', 'q-set-bonus': b.source === 'setBonus' })
-/** couleur d'un bonus venu d'un charme */
+/** colour of a bonus from a charm */
 const tone = useSourceTone()
 </script>
 
@@ -84,7 +84,7 @@ const tone = useSourceTone()
 </template>
 
 <style scoped>
-/* comme le résumé des quêtes : des panneaux encadrés l'un sous l'autre, chacun sous son titre de panneau */
+/* like the summary of the quests: framed panels one under the other, each under its panel title */
 .summary {
   display: flex;
   flex-direction: column;
@@ -95,7 +95,7 @@ const tone = useSourceTone()
   margin: 2px 0;
   font-size: 12.5px;
 }
-/* lignes sous un filet, comme le détail d'une quête ; les points alignés à droite, le total en gras */
+/* lines under a thin line, like the detail of a quest; the points aligned on the right, the total in bold */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -116,8 +116,8 @@ td {
 .total > * {
   font-weight: 600;
 }
-/* bonus : le bonus au texte, sa source estompée ; un bonus propre de set en vert de set, celui d'un set complet en or
-   du jeu, celui d'un charme dans sa couleur (ligne entière), comme dans le détail */
+/* bonus: the bonus in the colour of the text, its source muted; an own set bonus in set green, the one of a complete set
+   in the gold of the game, the one of a charm in its colour (whole line), as in the detail */
 .bonuses td {
   color: var(--muted);
 }

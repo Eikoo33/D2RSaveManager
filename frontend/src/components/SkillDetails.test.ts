@@ -11,7 +11,7 @@ type W = VueWrapper<InstanceType<typeof SkillDetails>>
 const base = (value: number): SourceLine => ({ kind: 'base', name: null, pieces: null, itemId: null, value })
 const item = (name: string, value: number): SourceLine => ({ kind: 'item', name, pieces: null, itemId: null, value })
 
-/** compétence d'un arbre ; `over` remplace les champs donnés */
+/** skill of a tree; `over` replaces the given fields */
 const cell = (over: Partial<SkillCell> = {}): SkillCell => ({
   id: 36,
   name: 'Fire Bolt',
@@ -58,27 +58,27 @@ const TELEPORT: ItemSkillLine = {
 
 const details = (skill: SkillCell | ItemSkillLine = FIRE_BALL, tree: SkillTree | null = FIRE, weaponSet = 0): W =>
   mount(SkillDetails, { props: { skill, tree, weaponSet } })
-/** lignes du tableau : libellé puis valeur */
+/** rows of the table: label then value */
 const rows = (w: W) => w.findAll('table.facts tr').map((r) => [r.get('th').text(), r.get('td').text()])
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('détail d’une compétence', () => {
-  it('montre l’icône agrandie, le nom de la compétence et son arbre', () => {
+describe('detail of a skill', () => {
+  it('shows the enlarged icon, the name of the skill and its tree', () => {
     const w = details()
     expect(w.get('img.skill-icon').attributes()).toMatchObject({ src: fireBall, alt: 'Fire Ball' })
     expect(w.get('h4').text()).toBe('Fire Ball')
     expect(w.get('.origin').text()).toBe('Fire Spells')
   })
-  it('sans image, écrit le nom dans le cadre de l’icône', () => {
+  it('without an image, writes the name in the frame of the icon', () => {
     const w = details(FIRE_BOLT)
     expect(w.find('img').exists()).toBe(false)
     expect(w.get('.skill-icon.no-image').text()).toBe('Fire Bolt')
   })
 
-  it('d’un arbre : niveau requis, prérequis, points investis puis niveau de chaque jeu d’armes', () => {
+  it('of a tree: required level, prerequisites, points invested then level of each weapon set', () => {
     expect(rows(details())).toEqual([
       ['Type', 'Fire'],
       ['Required level', '12'],
@@ -89,7 +89,7 @@ describe('détail d’une compétence', () => {
     ])
   })
 
-  it('type : l’élément des dégâts en première ligne, dans la couleur du jeu', () => {
+  it('type: the element of the damage on the first line, in the colour of the game', () => {
     const ELEMENTS = [
       ['fire', 'Fire'],
       ['cold', 'Cold'],
@@ -102,15 +102,15 @@ describe('détail d’une compétence', () => {
       expect([td.text(), td.classes()]).toEqual([text, ['damage', element]])
     }
   })
-  it('sans élément, aucune ligne de type', () => {
+  it('without an element, no line of type', () => {
     expect(rows(details(FIRE_BOLT)).map((r) => r[0])).not.toContain('Type')
   })
 
-  it('sans prérequis, n’en écrit aucune ligne', () => {
+  it('without prerequisites, no line of them', () => {
     expect(rows(details(FIRE_BOLT)).map((r) => r[0])).not.toContain('Prerequisites')
   })
 
-  it('donnée par les objets : le dit à la place de l’arbre, avec seulement ses niveaux', () => {
+  it('given by the items: says so in place of the tree, with its levels only', () => {
     const w = details(TELEPORT, null)
     expect(w.get('.origin').text()).toBe('Given by items')
     expect(rows(w)).toEqual([
@@ -119,7 +119,7 @@ describe('détail d’une compétence', () => {
     ])
   })
 
-  it("aura d'un objet : le dit à la place de l'arbre, dans la langue de l'interface, sans points investis", () => {
+  it('aura of an item: says so in place of the tree, in the language of the interface, without points invested', () => {
     const aura: ItemSkillLine = { ...TELEPORT, aura: true, levels: [3, 0], sources: [[item('Faith', 3)], []] }
     store.status = { language: 'en', itemLanguage: 'fr' } as Status
     const w = details(aura, null)
@@ -133,12 +133,12 @@ describe('détail d’une compétence', () => {
     expect(details(aura, null).get('.origin').text()).toBe('Aura donnée par un objet')
   })
 
-  it('distingue la ligne du jeu d’armes affiché', () => {
+  it('marks the line of the weapon set shown', () => {
     const shown = (w: W) => w.findAll('table.facts tr.level').map((r) => r.classes().includes('shown'))
     expect(shown(details())).toEqual([true, false])
     expect(shown(details(FIRE_BALL, FIRE, 1))).toEqual([false, true])
   })
-  it('détaille la composition du niveau du jeu d’armes affiché, comme l’infobulle de l’arbre', () => {
+  it('details the composition of the level of the weapon set shown', () => {
     const w = details(FIRE_BALL, FIRE, 1)
     expect(w.get('.composition h5').text()).toBe('Level composition, weapon set II')
     expect(w.get('.composition').getComponent({ name: 'StatSources' }).props()).toMatchObject({
@@ -148,18 +148,18 @@ describe('détail d’une compétence', () => {
     expect(w.get('.composition').text()).toContain('Harlequin Crest')
   })
 
-  it('sans niveau dans le jeu d’armes affiché, aucune composition', () => {
+  it('without a level in the weapon set shown, no composition', () => {
     expect(details(TELEPORT, null, 1).find('.composition').exists()).toBe(false)
     expect(details(WARMTH).find('.composition').exists()).toBe(false)
   })
 
-  it('« Fermer » rend la colonne à la fiche de l’objet', async () => {
+  it('the button of the top goes back to the summary', async () => {
     const w = details()
     await w.get('button.close').trigger('click')
     expect(w.emitted('back')).toEqual([[]])
   })
 
-  it('composition : nom d’objet en bouton qui demande à montrer l’objet ; base et set complet en texte', async () => {
+  it('composition: item name as a button that asks to show the item; base and complete set as text', async () => {
     const shako: SourceLine = { ...item('Harlequin Crest', 2), itemId: 'shako' }
     const tal: SourceLine = { ...item('Tal Rasha’s Adjudication', 1), kind: 'ownSetBonus', itemId: 'amu' }
     const set: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
@@ -174,7 +174,7 @@ describe('détail d’une compétence', () => {
     expect(w.emitted('pick')).toEqual([['amu'], ['shako']])
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = details()
     expect(w.get('button.close').text()).toBe('Fermer')
@@ -190,7 +190,7 @@ describe('détail d’une compétence', () => {
     expect(w.get('.composition h5').text()).toBe("Composition du niveau, jeu d'armes I")
     expect(details(TELEPORT, null).get('.origin').text()).toBe('Donnée par les objets')
   })
-  it('libellés dans la langue de l’interface (fr), textes du jeu dans celle des objets (en)', () => {
+  it('labels in the language of the interface (fr), texts of the game in the one of the items (en)', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
     const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
@@ -208,7 +208,7 @@ describe('détail d’une compétence', () => {
     expect(w.get('.composition').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
     expect(details(TELEPORT, null).get('.origin').text()).toBe('Donnée par les objets')
   })
-  it('libellés dans la langue de l’interface (en), textes du jeu dans celle des objets (fr)', () => {
+  it('labels in the language of the interface (en), texts of the game in the one of the items (fr)', () => {
     store.status = { language: 'en', itemLanguage: 'fr' } as Status
     const tal: SourceLine = { kind: 'setBonus', name: 'Garde-robe de Tal Rasha', pieces: 3, itemId: null, value: 1 }
     const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
@@ -227,8 +227,8 @@ describe('détail d’une compétence', () => {
   })
 })
 
-describe('détail d’une aura des objets du mercenaire', () => {
-  /** Holy Freeze 12 + 3 : deux objets du mercenaire, leurs niveaux additionnés */
+describe('detail of an aura of the items of the mercenary', () => {
+  /** Holy Freeze 12 + 3: two items of the mercenary, their levels added up */
   const HOLY_FREEZE: MercenaryAura = {
     skill: 'Holy Freeze',
     name: 'Holy Freeze',
@@ -241,14 +241,14 @@ describe('détail d’une aura des objets du mercenaire', () => {
   }
   const aura = (a: MercenaryAura = HOLY_FREEZE): W => mount(SkillDetails, { props: { skill: a } })
 
-  it('montre son icône, son nom et « aura donnée par un objet »', () => {
+  it('shows its icon, its name and "aura given by an item"', () => {
     const w = aura()
     expect(w.get('img.skill-icon').attributes()).toMatchObject({ src: holyFreeze, alt: 'Holy Freeze' })
     expect(w.get('h4').text()).toBe('Holy Freeze')
     expect(w.get('.origin').text()).toBe('Aura given by an item')
   })
 
-  it('son type puis son seul niveau, sans jeu d’armes ni ligne d’arbre', () => {
+  it('its type then its only level, without a weapon set nor a line of a tree', () => {
     expect(rows(aura())).toEqual([
       ['Type', 'Cold'],
       ['Level', '15'],
@@ -257,7 +257,7 @@ describe('détail d’une aura des objets du mercenaire', () => {
     expect(rows(aura({ ...HOLY_FREEZE, element: null }))).toEqual([['Level', '15']])
   })
 
-  it('la composition de son niveau, noms d’objets cliquables', async () => {
+  it('the composition of its level, clickable item names', async () => {
     const w = aura()
     expect(w.get('.composition h5').text()).toBe('Level composition')
     expect(w.get('.composition').getComponent({ name: 'StatSources' }).props()).toMatchObject({
@@ -268,13 +268,13 @@ describe('détail d’une aura des objets du mercenaire', () => {
     expect(w.emitted('pick')).toEqual([['shield']])
   })
 
-  it('« Fermer » émet back', async () => {
+  it('"Close" emits back', async () => {
     const w = aura()
     await w.get('button.close').trigger('click')
     expect(w.emitted('back')).toEqual([[]])
   })
 
-  it('en français, le nom du jeu dans la langue des objets', () => {
+  it('in French, the name of the game in the language of the items', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = aura()
     expect(w.get('.origin').text()).toBe('Aura donnée par un objet')
