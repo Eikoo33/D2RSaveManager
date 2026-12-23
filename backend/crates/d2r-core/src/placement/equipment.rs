@@ -484,7 +484,10 @@ fn check_hands(class: Option<&str>, item: &ItemBase, other: &ItemBase) -> Result
             Err(EquipRefusal::QuiverMismatch)
         };
     }
-    if [item, other].iter().any(|base| in_both_hands(class, base)) {
+    if [(item, other), (other, item)]
+        .iter()
+        .any(|(base, beside)| in_both_hands(class, base) && !beside_a_grimoire(beside))
+    {
         return Err(EquipRefusal::NeedsBothHands);
     }
     let weapon = |base: &ItemBase| TYPES.weapons.contains(&base.type_code);
@@ -505,6 +508,11 @@ fn check_hands(class: Option<&str>, item: &ItemBase, other: &ItemBase) -> Result
 /// The weapon takes both hands of `class`: a barbarian holds a `1or2handed` sword in one.
 fn in_both_hands(class: Option<&str>, base: &ItemBase) -> bool {
     base.two_handed && !(base.one_or_two_handed && class == Some(BARBARIAN))
+}
+
+/// A two-handed weapon goes next to `beside`: a grimoire.
+fn beside_a_grimoire(beside: &ItemBase) -> bool {
+    TYPES.grimoires.contains(&beside.type_code)
 }
 
 /// Code of the barbarian class, the only one that holds two weapons.
@@ -543,6 +551,8 @@ struct EquipmentTypes {
     weapons: HashSet<String>,
     /// Descendants of `h2h`.
     claws: HashSet<String>,
+    /// Descendants of `grim`.
+    grimoires: HashSet<String>,
     /// Quivers and the weapons that shoot from them: arrows (`bowq`) for the bows (`bow`),
     /// bolts (`xboq`) for the crossbows (`xbow`).
     quivers: [(HashSet<String>, HashSet<String>); 2],
@@ -575,6 +585,7 @@ impl EquipmentTypes {
             rows,
             weapons: family("weap"),
             claws: family("h2h"),
+            grimoires: family("grim"),
             quivers: [
                 (family("bowq"), family("bow")),
                 (family("xboq"), family("xbow")),
@@ -641,6 +652,7 @@ mod tests {
     const SORCERESS: u8 = 1;
     const BARBARIAN: u8 = 4;
     const ASSASSIN: u8 = 6;
+    const WARLOCK: u8 = 7;
     /// Every class identifier of the game.
     const CLASSES: [u8; 8] = [0, 1, 2, 3, 4, 5, 6, 7];
     /// Base strength and dexterity above every requirement of the game.
@@ -957,6 +969,36 @@ mod tests {
             check(&shielded, "2hs", Slot::LeftHand),
             Err(EquipRefusal::NeedsBothHands)
         );
+    }
+
+    /// The two hands of each weapon set, in both orders.
+    const HANDS: [(Slot, Slot); 4] = [
+        (Slot::RightHand, Slot::LeftHand),
+        (Slot::LeftHand, Slot::RightHand),
+        (Slot::RightHandSwap, Slot::LeftHandSwap),
+        (Slot::LeftHandSwap, Slot::RightHandSwap),
+    ];
+
+    #[test]
+    fn a_warlock_holds_a_two_handed_weapon_with_a_grimoire() {
+        // 6cs (Elder Staff): 2handed; 2hs (Two-Handed Sword): 1or2handed too; wa6 (Burnt
+        // Text): a grimoire
+        for (taken, free) in HANDS {
+            for weapon in ["6cs", "lax", "2hs"] {
+                let wielding = character(WARLOCK, &[(weapon, taken)]);
+                assert_eq!(
+                    check(&wielding, "wa6", free),
+                    Ok(vec![]),
+                    "a grimoire next to {weapon} on {taken:?}"
+                );
+                let reading = character(WARLOCK, &[("wa6", taken)]);
+                assert_eq!(
+                    check(&reading, weapon, free),
+                    Ok(vec![]),
+                    "{weapon} next to a grimoire on {taken:?}"
+                );
+            }
+        }
     }
 
     #[test]
