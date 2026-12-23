@@ -17,7 +17,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
-use d2r_core::text::utf16_len;
+use d2r_core::text::{not_blank, utf16_len};
 use d2r_core::translations::text;
 use regex::{Regex, RegexBuilder};
 use thiserror::Error;
@@ -477,7 +477,7 @@ impl<S: SettingsStore> AppSettings<S> {
             Ok(stored) => {
                 let stored = stored.unwrap_or_default();
                 apply_floating_cards(&mut current.settings, stored.max_floating_cards);
-                file_dir = non_blank(stored.saves_dir);
+                file_dir = not_blank(stored.saves_dir);
             }
             Err(reason) => tracing::warn!(
                 "Settings unreadable before their save, maxFloatingCards kept from memory: {reason}"
@@ -968,12 +968,7 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
             tracing::warn!("Invalid mule pattern ignored: {regex}");
         }
     }
-    non_blank(stored.saves_dir).map(|dir| path_of(&dir))
-}
-
-/// The folder `dir` of the file, none if it is blank.
-fn non_blank(dir: Option<String>) -> Option<String> {
-    dir.filter(|dir| !dir.trim().is_empty())
+    not_blank(stored.saves_dir).map(|dir| path_of(&dir))
 }
 
 /// A path with its redundant and trailing separators removed, the separators of the system.
