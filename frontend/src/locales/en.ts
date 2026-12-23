@@ -509,7 +509,7 @@ const messages = {
   'scans.cached': '{cached} from the cache',
   'scans.cachedOne': '{cached} from the cache',
   'scans.fullRewrite': 'Every save was counted again',
-  'scans.noFileChange': 'No file added, modified or removed.',
+  'scans.noFileChange': 'No save added, modified or removed.',
   'scans.status.NEW': 'added',
   'scans.status.MODIFIED': 'modified',
   'scans.status.REWRITTEN': 'counted again',

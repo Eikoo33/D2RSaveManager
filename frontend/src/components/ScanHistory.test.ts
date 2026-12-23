@@ -123,7 +123,7 @@ describe('history of the scans', () => {
       ['no-file', 'files-title'],
     ])
     const last = (await view()).findAll('.files')[1]
-    expect(last.get('.no-file').text()).toBe('No file added, modified or removed.')
+    expect(last.get('.no-file').text()).toBe('No save added, modified or removed.')
     expect(text(last.get('.files-title'))).toBe('0 saves read from disk, 4 from the cache · /saves')
   })
 
