@@ -99,7 +99,10 @@ A value equal to the default of another language is read as the default of the i
 
 These settings are stored in `settings.json` of the data folder. The labels are those of the English interface (`frontend/src/locales/en.ts`). "…" stands for the field typed in.
 
-One key, [`maxFloatingCards`](#maxfloatingcards), has no field in the interface. The user changes it in the file only.
+Three keys have no field in the interface:
+
+- [`maxFloatingCards`](#maxfloatingcards). The user changes it in the file only.
+- [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame), the settings of the overlay above the game. The API changes them ([`PUT /api/settings`](api.md#settings)). They have no effect yet: the application has no overlay.
 
 Each key has one anchor in this table. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -127,6 +130,8 @@ Each key has one anchor in this table. Every other mention of a key links to it,
 | **Backups** tab | "SSH key (push)" | <a id="backupgitsshkey"></a>`backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
 | **Backups** tab | "Dated backups kept per game mode" | <a id="backupkeptcopies"></a>`backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating cards open at the same time, on the sheet of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)), on the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) and in the Move ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) and Favourites ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) sub-tabs of the Transfer tab, each counted apart; `10` by default, at least `1`, no property |
+| none | none | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
+| none | none | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts when the game starts and stops when it closes; `true` by default, no property |
 
 Details of some keys:
 
@@ -141,10 +146,13 @@ Details of some keys:
 | [`backupDailyTime`](#backupdailytime) | a valid time of the file is normalized to `HH:mm`; an invalid one is ignored |
 | [`backupKeptCopies`](#backupkeptcopies) | the folders without a mode form a group of their own; a negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
 | [`maxFloatingCards`](#maxfloatingcards) | see [Number of floating cards](#number-of-floating-cards) |
+| [`overlayOpacity`](#overlayopacity) | a value of the file below `10` is read as `10`. A value above `100` is read as `100`. The API refuses such a value (see [api.md](api.md#settings)). A change is logged at `INFO` |
+| [`overlayStartWithGame`](#overlaystartwithgame) | turning the key off or on is logged at `INFO` |
+| [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame) | not inputs of the scan: a change does not scan the saves again |
 
 ### Number of floating cards
 
-[`maxFloatingCards`](#maxfloatingcards) is the only key that the user changes by hand in `settings.json`.
+The user changes [`maxFloatingCards`](#maxfloatingcards) by hand in `settings.json`. It is the only key that the API does not change.
 
 | Value in the file | Value used |
 |---|---|
@@ -209,6 +217,7 @@ An import of the data ([`EF-DON-02`](../functional/functional-specification.md#e
 | [`datedCollections`](#datedcollections) | at once: the version of the settings goes up by 1. A change from the interface starts a scan at once, and that scan follows the new value. It is not an input of the scan |
 | [`logLevel`](#loglevel) | at once |
 | [`maxFloatingCards`](#maxfloatingcards) | at once: the version of the settings goes up by 1 when the value changes. Without the key in the zip, the value is `10` |
+| [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame) | at once: the version of the settings goes up by 1 when a value changes. Without the key in the zip, the value is the default one |
 | [`scanIntervalMinutes`](#scanintervalminutes), [`liveScanSeconds`](#livescanseconds) | at once: the next scheduled scan is planned again |
 | [`backupDailyTime`](#backupdailytime) | at once: the next daily backup is planned again |
 | the other backup settings | at the next backup, which reads them |
@@ -297,6 +306,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
 | The dated collections turned off or on ([`datedCollections`](#datedcollections), [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`). Nothing is logged when the value does not change |
+| The opacity of the overlay changes ([`overlayOpacity`](#overlayopacity)) | `INFO` | `Overlay opacity: <n>%` (category `settings`). Nothing is logged when the value does not change |
+| The start of the overlay with the game turned off or on ([`overlayStartWithGame`](#overlaystartwithgame)) | `INFO` | `Start of the overlay with the game turned off` / `Start of the overlay with the game turned on` (category `settings`). Nothing is logged when the value does not change |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
 | `settings.json` that cannot be read just before a save | `WARN` | `Settings unreadable before their save, maxFloatingCards kept from memory: <reason>` (category `settings`). The save is made |
 | The old value `warlock` of [`gameKind`](#gamekind) found in `settings.json` at start-up | `INFO` | `The old game kind warlock of the settings is read as rotw` (category `settings`); the file is rewritten with `rotw` at the next save of the settings |

@@ -502,6 +502,8 @@ fn settings_view(
         hardcore: settings.game_mode.hardcore,
         game_mode_locked: settings.game_mode_locked,
         max_floating_cards: settings.max_floating_cards,
+        overlay_opacity: settings.overlay_opacity,
+        overlay_start_with_game: settings.overlay_start_with_game,
         settings_version: version,
     }
 }

@@ -1948,7 +1948,8 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, savesDirImposed, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                 showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards, settingsVersion]
+                 showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards,
+                 overlayOpacity, overlayStartWithGame, settingsVersion]
       properties:
         savesDir: { type: string }
         savesDirImposed: { type: boolean, description: 'the saves folder was given when the application started (`--d2r.saves-dir` or `D2R_SAVES_DIR`); never written to settings.json, never changed by this API' }
@@ -1964,6 +1965,8 @@ components:
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
         maxFloatingCards: { type: integer, format: int32, minimum: 1, description: 'highest number of item cards shown at once (10 by default); set only in the file settings.json, never by this API' }
+        overlayOpacity: { type: integer, format: int32, minimum: 10, maximum: 100, description: 'opacity of the surfaces of the overlay, in percent (50 by default)' }
+        overlayStartWithGame: { type: boolean, description: 'the overlay starts when the game starts and stops when it closes (true by default)' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
@@ -2015,6 +2018,8 @@ components:
         hardcore: { type: [boolean, 'null'] }
         gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
         maxFloatingCards: { type: [integer, 'null'], format: int32, description: 'accepted and ignored, so that the settings read can be sent back whole: the value is set only in the file settings.json' }
+        overlayOpacity: { type: [integer, 'null'], format: int32, minimum: 10, maximum: 100, description: 'in percent; a value outside the range is refused (400)' }
+        overlayStartWithGame: { type: [boolean, 'null'] }
         settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
     ScanRun:
       type: object

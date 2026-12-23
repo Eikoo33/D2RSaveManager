@@ -23,6 +23,8 @@
       "hardcore": false,
       "gameModeLocked": false,
       "maxFloatingCards": 10,
+      "overlayOpacity": 50,
+      "overlayStartWithGame": true,
       "settingsVersion": 1
     }
   }
