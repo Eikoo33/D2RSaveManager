@@ -1236,24 +1236,36 @@ The interface is a web application, served on the user's machine by the backend,
   | a newer version is published | "Version {version} is available.", a link to what each version changes, and a "Download" button |
   | the latest version is not known | "The latest version could not be checked.", with a link to the published versions |
 
-  The state "not known" covers a beta version, a missing internet access and an error of GitHub. The window shows no state while the check is running.
+  The latest version is not known in three cases:
 
-  | Group | Links, in this order |
+  - the running version is a beta version;
+  - there is no internet access;
+  - GitHub answers with an error.
+
+  The window shows no state while the check is running.
+
+  The links are in this order:
+
+  | Group | Link |
   |---|---|
-  | Help | the user guide (PDF), then the page to report a problem or ask a question |
-  | Sources and licenses | the text of the licence (Apache-2.0), the third-party components and their licences, the GitHub repository, its releases |
+  | Help | the user guide (PDF) |
+  | Help | the page to report a problem or ask a question |
+  | Sources and licenses | the text of the licence (Apache-2.0) |
+  | Sources and licenses | the third-party components and their licences |
+  | Sources and licenses | the GitHub repository |
+  | Sources and licenses | the releases of the repository |
 
   The user guide is downloaded. Every other link opens a page of the GitHub repository in a new tab.
 
   The window closes with its "Close" button, Escape or a click outside.
 
 - <a id="ef-etat-04"></a>**EF-ETAT-04** New version.
-  - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application, never a prerelease (the request: [frontend.md](../technical/frontend.md#new-version)).
-  - **Notice**: when that release is newer than the running version, a turquoise notice under the header says "Version {version} is available. You have version {version}." It has a "Download" button that opens the page of the release.
+  - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application. A prerelease never counts. The request is in [frontend.md](../technical/frontend.md#new-version).
+  - **Notice**: when that release is newer than the running version, a turquoise notice under the header says "Version {version} is available. You have version {version}." Its "Download" button opens the page of the release.
   - **Ignoring**: "Ignore this version" closes the notice for that version. The browser remembers it. The notice comes back for the next version.
-  - **Dot**: a dot stays on the "About" button of the header while a newer version exists. It stays after the notice was ignored. So ignoring a version never hides that it exists.
-  - **After an update**: the notice and the dot leave as soon as the running version is the latest.
-  - **Without internet access or on a GitHub error**: neither notice nor dot. The About window says that the latest version could not be checked ([EF-ETAT-03](#ef-etat-03)).
+  - **Dot**: a dot stays on the "About" button of the header while a newer version exists. It stays even when the user ignores the notice. So ignoring a version never hides that it exists.
+  - **After an update**: the notice and the dot disappear as soon as the running version is the latest.
+  - **Without internet access or on a GitHub error**: the page shows neither the notice nor the dot. The About window says that the latest version could not be checked ([EF-ETAT-03](#ef-etat-03)).
   - **Beta**: a beta version (`0.9.0-beta`) never checks.
 
 - <a id="ef-etat-05"></a>**EF-ETAT-05** Size of the page. The page grows with the window. On a large window, the whole interface is enlarged. Texts, pictures, grids and windows keep their proportions.

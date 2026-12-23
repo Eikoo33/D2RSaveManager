@@ -2222,7 +2222,7 @@ From top to bottom:
    - the application icon (`/favicon.svg`, as the logo of `App`, `aria-hidden`);
    - the name "D2R Save Manager" (`h2.name.app-name`), not translated, like the title of the header;
    - "Version {version}" (`p.version`, `about.version`, `Status.version`), absent as long as no status was read;
-3. the state of the version (`.state`), read from `versionState` (see [New version](#new-version)). It is absent while the check is running:
+3. the state of the version (`.state`). It comes from `versionState` (see [New version](#new-version)). It is absent while the check is running:
 
    | `versionState` | Text | Second line, around a link to the releases | Button |
    |---|---|---|---|
@@ -2230,8 +2230,8 @@ From top to bottom:
    | `newer` | `update.available` | `about.newerHint` | "Download" (`update.download`), a link `a.button.primary` to the page of the release |
    | `unchecked` | `about.unchecked` | `about.uncheckedHint` | none |
 
-   The second line cuts its text at `{releases}` and puts the link there, with the label `about.releases`;
-4. two groups of links (`GROUPS`). Each one is an `h4.section-title` and a `ul.links` named by this title. A row holds the link, then its hint (`.where`):
+   The text of the second line holds the mark `{releases}`. The link takes the place of this mark. Its label is `about.releases`;
+4. two groups of links (`GROUPS`). Each group has a title (`h4.section-title`) and a list (`ul.links`). The title names the list. A row holds the link, then its hint (`.where`):
 
    | Group | Link | Hint | Target |
    |---|---|---|---|
@@ -2244,8 +2244,10 @@ From top to bottom:
 
 5. in the foot of the window, a framed "Close" button (`close`). It is marked `autofocus`, so it takes the focus on opening.
 
-- Every link but the guide opens in a new tab (`target="_blank"`, `rel="noopener"`). In the groups, it ends with the mark `ExternalIcon` (`aria-hidden`).
-- The backend serves no licence. That is why these links lead to GitHub. The title "Sources and licences" of the README gives the anchor: a new title needs a new address in `AboutDialog`.
+- The link to the guide downloads a file. Every other link opens in a new tab (`target="_blank"`, `rel="noopener"`).
+- In the groups, a link that opens in a new tab ends with the arrow `ExternalIcon` (`aria-hidden`).
+- The backend serves no licence. That is why the links to the licences lead to GitHub.
+- The anchor `#sources-and-licences` comes from the title "Sources and licences" of the README. If this title changes, the address in `AboutDialog` must change too.
 
 Escape and a press on the veil close the window too.
 
@@ -2260,14 +2262,14 @@ Escape and a press on the veil close the window too.
 
 ### State of the check
 
-`updateCheck.ts` keeps the result in `updateCheck`. The notice, the About window and the header read it through two computed values:
+`updateCheck.ts` keeps the result in `updateCheck`. The banner, the About window and the header read it through two computed values:
 
 | Value | What it gives |
 |---|---|
-| `newerRelease` | the published release when it is newer than `Status.version`, ignored or not. Otherwise `null` |
+| `newerRelease` | the published release when it is newer than `Status.version`, even if the user ignored it. Otherwise `null` |
 | `versionState` | `latest`, `newer` or `unchecked`. `null` while the check is running |
 
-Both follow the version of the status. When the user installs the update while the page is open, `newerRelease` becomes `null` without a new request.
+Both values follow the version of the status. The user can install the update while the page is open. `newerRelease` then becomes `null` without a new request.
 
 ### `latestRelease(version)`
 
@@ -2290,11 +2292,13 @@ Both follow the version of the status. When the user installs the update while t
 
 It holds:
 
-1. `.said`: `update.available` in semi-bold, "Version {version} is available." / "La version {version} est disponible.", then `update.current`, "You have version {version}." / "Vous avez la version {version}.";
-2. a framed link `a.button.small`, `update.download` ("Download" / "Télécharger"). It opens `html_url` in a new tab;
-3. pushed to the right, a text button `button.small.ignore`, `update.dismiss` ("Ignore this version" / "Ignorer cette version").
+1. the text (`.said`), made of two sentences:
+   - `update.available`, in semi-bold: "Version {version} is available." / "La version {version} est disponible.";
+   - `update.current`: "You have version {version}." / "Vous avez la version {version}.";
+2. a framed link (`a.button.small`), `update.download` ("Download" / "Télécharger"). It opens `html_url` in a new tab;
+3. pushed to the right, a text button (`button.small.ignore`), `update.dismiss` ("Ignore this version" / "Ignorer cette version").
 
-"Ignore this version" hides the banner and stores the version in `localStorage` (`d2r.dismissedVersion`, `dismissVersion` / `dismissedVersion`). The banner is not shown again for that version, only for a newer one. The dot of the header does not read this key: it stays (see [Header](#header)).
+"Ignore this version" hides the banner and stores the version in `localStorage` (`d2r.dismissedVersion`, `dismissVersion` / `dismissedVersion`). The banner is not shown again for that version, only for a newer one. The dot of the header does not read this key. So it stays (see [Header](#header)).
 
 ## Navigation
 
@@ -2332,7 +2336,7 @@ It is used by:
 
 (`App.vue`, [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02))
 
-The header carries four buttons (`.icons`). Each one is `ghost` and holds two spans: its sign (`.sign`, `aria-hidden`), then its word (`.word`).
+The header carries four buttons (`.icons`). Each one is `ghost`. It holds its sign (`span.sign`, `aria-hidden`), then its word (`span.word`).
 
 | Sign | Word | What it opens or does |
 |---|---|---|
@@ -2341,7 +2345,11 @@ The header carries four buttons (`.icons`). Each one is `ghost` and holds two sp
 | ⚙ | `settings` | the settings |
 | ⓘ | `about` | the [About](#about) window |
 
-The ⓘ button carries a dot (`span.news`, `role="img"`) while `newerRelease` is not `null`, even when the notice was ignored. Its `title` and `aria-label` are `update.available`. The button itself has no `aria-label`: it would hide the dot from a screen reader.
+The ⓘ button carries a dot (`span.news`, `role="img"`) while `newerRelease` is not `null`:
+
+- the dot stays when the user ignores the version;
+- the `title` and `aria-label` of the dot are `update.available`;
+- the button itself has no `aria-label`, because it would hide the dot from a screen reader.
 
 ### Tabs of the header
 
@@ -2372,7 +2380,7 @@ The badge of the novelties:
 
 The "?" is a link, not a button:
 
-- `<a class="ghost" href="/user-guide.pdf" download="D2R-Save-Manager-user-guide.pdf">`. `USER_GUIDE` of `links.ts` gives the two attributes, to the About window too;
+- `<a class="ghost" href="/user-guide.pdf" download="D2R-Save-Manager-user-guide.pdf">`. The attributes `href` and `download` come from `USER_GUIDE` of `links.ts`. The About window uses them too;
 - the browser downloads the PDF served with the front end (`frontend/public/user-guide.pdf`), without any script;
 - its `title` and `aria-label` are `userGuide`: "User guide (PDF)", "Guide utilisateur (PDF, en anglais)", since the guide exists only in English.
 
@@ -2494,7 +2502,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set, and whether there is a choice |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
-| `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version notice |
+| `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
 
 ### Window over the page (`PopWindow`)
 

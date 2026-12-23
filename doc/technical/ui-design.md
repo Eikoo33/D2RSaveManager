@@ -292,7 +292,7 @@ A component keeps a literal colour only when `localStyles.test.ts` lists it with
 | `#3a1714` with text `#ffb3ab` | banner "backend unreachable" | an error over the full width |
 | `#33280f` with text `#ffd98a` | banner "saves folder missing" | a warning over the full width |
 | `#0f3236` with texts `#8fe3dc` and `#d4f7f3`, borders `#1d5b61` and `#3d8f96` | new version banner (`UpdateBanner`), state "a newer version" of the About window | a notice, in turquoise |
-| `#5fd6cc` | the dot of the About button, the mark and the left bar of the state "a newer version" | the same notice, on a small mark |
+| `#5fd6cc` | the dot of the About button, the mark and the left bar of the state "a newer version" of the About window | the same notice, on a small mark |
 | `#9fc7e8` on a `#2f4a61` border | `mule` badge, scheduled trigger of a scan, a modified file of a scan | a light blue, for what is automatic. The trigger badge of a backup takes the same blue from `--automatic` |
 | `#a6e0a6` on `#2f7a3a`, background `rgba(24, 92, 38, 0.35)` | free-room badge of a mule card | free room |
 | `#9fc4d6` | ethereal status icon | the spectral blue of the ethereal state |
@@ -757,7 +757,7 @@ The heights are those of a maximised browser: about 950 px on a 1920 × 1080 scr
 
 The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `App.vue` and in every component. It also checks the steps and that the zoom is applied once.
 
-**Media queries see the real window**, not the zoomed page. From the first step, the page is never narrower than 1565 px (1800 / 1.15). So the rules for a narrow window do not apply on a zoomed page. One does: up to 1900 px, the application name leaves the header.
+**Media queries see the real window**, not the zoomed page. From the first step, the page is never narrower than 1565 px (1800 / 1.15). So the rules for a narrow window do not apply on a zoomed page. There is one exception. Up to 1900 px, the application name leaves the header.
 
 **Narrow windows.** No rule sets a minimum width. The widths at which a layout changes are:
 
@@ -766,8 +766,8 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | 1900 px and less | the application name leaves the header, the logo stays (section 7.1) |
 | about 1582 px and less | in the character sheet of the Characters tab, the side window of the Skills tab goes under the trees (section 7.3) |
 | about 1584 px and less | in the Items tab of the character sheet, the card takes 306 px instead of 336 px (section 7.3) |
-| about 1382 px and less | in the character sheet of the Characters tab, the side window of the other tabs goes under the tab. The tabs take their small size (section 7.3) |
 | 1439 px and less | the tabs of the header tighten (section 7.1) |
+| about 1382 px and less | in the character sheet of the Characters tab, the side window of the other tabs goes under the tab. The tabs take their small size (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1300 px and less | in the Items tab, the card takes 306 px instead of 336 px (section 7.5) |
 | 1300 px and less | in the Items tab, the columns of the rows are narrower. An open card hides the status icons of the rows (section 7.5) |
@@ -953,7 +953,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 - **Pressed**: the plate sinks. It is darker, under a black inner shadow.
 - **Focus**: the cut corners would cut an outline drawn outside. So the gold outline is drawn inside the frame, in `--gold-pale`.
 - **Disabled**: it keeps its full opacity, and turns grey and darker (`grayscale(0.7) brightness(0.75)`).
-- **Link**: `a.button.primary` has the same look. "Download" of the About window is one: it opens a page.
+- **Link**: a link can have the same look (`a.button.primary`). "Download" of the About window is such a link. It opens a page.
 - It is taller than the other buttons. In the foot of a window, each button keeps its own height, centred on the line.
 
 ### Rules
@@ -982,7 +982,14 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - a hollow ☆, muted, when the item is in no list;
   - a full ★ with a gold border when it is in a list;
   - with its menu open: gold too, on `--chosen-bg`.
-- **A link presented as a button** (`a.button`, global rule of `style.css`: "Download" of the new version banner and of the About window, the export of the data):
+- **A link presented as a button** (`a.button`, global rule of `style.css`).
+
+  It is used for:
+  - "Download" of the new version banner;
+  - "Download" of the About window;
+  - the export of the data.
+
+  Its look:
   - the same stone plate, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
@@ -1278,14 +1285,16 @@ Its content:
       - if the status still shows another mode, a message names the mode asked and the mode shown instead;
    3. the **statistics** (12.5 px, muted).
 5. The yellow **"game running"** badge (`warn`), while the game runs.
-6. **Four buttons**, all `ghost`, 2 px apart. They stay together on the right when the header takes several lines. Each one is 52 px wide: its sign (17 px), then its word under it (12 px). The width does not depend on the word:
+6. **Four buttons**, all `ghost`, 2 px apart. They stay together on the right when the header takes several lines. Each one holds a sign (17 px), with a word under it (12 px). Each one is 52 px wide, whatever its word:
 
    | Button and word | Action |
    |---|---|
    | ⟳ "Scan" | "Scan now". Its `title` gives this name, then the last and next scans. It is disabled while a scan asked by the user runs, like "Scan now" of the Scans tab |
    | ? "Guide" | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons: it leads to a file rather than acting in the page |
    | ⚙ "Settings" | settings |
-   | ⓘ "About" | about. A turquoise dot (8 px, `#5fd6cc`, ringed in the dark of the header) stays on its sign while a newer version exists, even when the notice was ignored |
+   | ⓘ "About" | about. Its sign can carry a dot (below) |
+
+   While a newer version exists, the sign ⓘ carries a turquoise dot. The dot is 8 px, `#5fd6cc`, with a ring in the dark colour of the header. It stays even when the user ignored the notice.
 
 **Locked game mode.** While the mode is locked, the line of the selectors is absent. The mode shown is larger (15 px) and follows a small gold padlock (13 px). The padlock has a tip, which is also its accessible name: "The game mode is locked. Unlock it in the settings."
 
@@ -1299,7 +1308,7 @@ Its content:
 | 1270 px and less | side padding 8. Tabs with 5 px on each side, without gap. Buttons 44 px wide, without gap, their word at 11 px |
 
 - With its name, the header needs up to 1651 px to stay on one line. At the first zoom step, a window of 1900 px gives a page of 1652 px.
-- At their normal size, the tabs need up to 1435 px. So they keep it in a window of 1440 px.
+- At their normal size, the tabs need up to 1435 px. So they keep this size in a window of 1440 px.
 - In a window of 1100 px, the French header stays on one line with the badge of the new finds. With the "game running" badge, it takes two lines.
 
 On a narrower window the header wraps (`flex-wrap`) instead of overflowing. The tabs themselves wrap if needed.
@@ -1316,13 +1325,14 @@ Full width under the header, one line (padding 8 × 18, 13 px, gap 10):
 
 The new version banner (`UpdateBanner`) shows:
 
-- the new version, semi-bold in `#d4f7f3`, then the running version in the colour of the banner;
+- the new version, semi-bold in `#d4f7f3`;
+- then the running version, in the text colour of the banner;
 - "Download", a framed `small` button with the mark of an external link. It opens the GitHub release;
 - at the right end, "Ignore this version", a framed `small` text button.
 
-The two buttons keep the stone plate. Their border and their text are turquoise. The border turns gold on hover. "Ignore this version" is quieter: a darker border (`#1d5b61`), and the text of the banner.
+The two buttons keep the stone plate. Their border and their text are turquoise. On hover, the border turns gold. "Ignore this version" is quieter. Its border is darker (`#1d5b61`). Its text has the text colour of the banner.
 
-It comes after the red and yellow banners.
+The new version banner comes after the red and yellow banners.
 
 #### Content
 
@@ -1867,19 +1877,23 @@ Top → bottom:
    - the application icon: the logo of the header, `/favicon.svg`, 64 px;
    - on its right, the name of the application in the display font (21 px, `--gold-pale`);
    - under the name, "Version x.y.z" (17 px, semi-bold);
-3. the state of the version: a framed line with a round mark (18 px), a text and a muted second line (12.5 px):
+3. the state of the version, in a framed line. It holds a round mark (18 px), a text and a muted second line (12.5 px). Its look depends on the state:
 
    | State | Look |
    |---|---|
    | the latest version | `--panel-2`, a `--border` frame, a tick in `--ok` |
-   | a newer version | the turquoise of the banner, a 3 px bar on the left, an arrow down. "Download" is on the right, a `primary` button: the main action of the window |
-   | not checked | `--panel-2`, a `--border` frame, a dash and a text in `--muted`: nothing is wrong |
+   | a newer version | the turquoise of the banner, a 3 px bar on the left, an arrow down, "Download" on the right |
+   | not checked | `--panel-2`, a `--border` frame, a dash and a text in `--muted` |
+
+   - "Download" is a `primary` button. It is the main action of the window.
+   - The state "not checked" stays muted, because nothing is wrong.
 
 4. two groups of links, "Help" then "Sources and licenses":
    - the title of a group is a `.section-title`;
-   - one link per line, `--gold-pale` and underlined, with its hint at the right end (muted, 12.5 px). A `--border` line separates two links;
+   - one link per line, `--gold-pale` and underlined. Its hint is at the right end (muted, 12.5 px);
+   - a `--border` line separates two links;
    - a link that opens another site ends with a 12 px arrow in its colour (`aria-hidden`);
-5. a single "Close" text button, in the foot. It has the focus on opening: the window has no field, so Escape closes it at once.
+5. a single "Close" text button, in the foot. It has the focus on opening. The window has no field, so Escape closes it at once.
 
 The whole window shows without a scroll at 1440 × 900 and at 1100 × 800. In a lower window, the content scrolls inside the frame.
 
