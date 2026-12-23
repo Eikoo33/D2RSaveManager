@@ -51,7 +51,33 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 ## Characters tab
 
-([`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-04`](../functional/functional-specification.md#ef-pers-04), [`EF-PERS-07`](../functional/functional-specification.md#ef-pers-07), [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02))
+([`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-04`](../functional/functional-specification.md#ef-pers-04), [`EF-PERS-07`](../functional/functional-specification.md#ef-pers-07), [`EF-PERS-13`](../functional/functional-specification.md#ef-pers-13), [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02))
+
+### Columns of the Characters tab
+
+`CharactersView` is a grid (`.layout`) of two or three windows. `opened` is the character whose sheet is open, `openedStash` the shared stash. With one of them, `.layout` has the class `has-drawer`.
+
+| State | List | Characters drawn by |
+|---|---|---|
+| no sheet | the rest of the width, in a `.grid` of cards | `CharacterCard` |
+| a character sheet open | `--list-width`: 264 px, 236 px in a window of 1300 px or less. In a `.rows` block | `CharacterRow` |
+| a stash sheet open (class `stash-view`) | `--list-width`: 300 px at every width | the cards of the stashes |
+
+- The left-hand menu is 240 px wide in every state.
+- One `<component :is>` draws the card or the row. Both get the same `character`, `selected` and `open`, the same events and the same default slot.
+- `.layout` has the height of the tab. Each window scrolls inside its frame.
+
+### Toolbar of the list
+
+| Control | State | Label |
+|---|---|---|
+| filter by name (`input type="search"`) | `filter` | its placeholder `chars.filter` |
+| list of the classes | `classFilter`, -1 for all | its `title` `chars.classFilter` |
+| `SizeSelect`, see [Room search on mules](#room-search-on-mules) | `spaceSize` | `chars.spaceLabel` ("Free space" / « Place libre ») above it |
+| sort list | `sort`: `name`, `level` or `date` | `chars.sort` ("Sort" / « Trier ») above it |
+
+- A control with a label above it is a `.form-field`: a one-column grid, with its `.field-label`. Its column follows its longest value, so no value is cut.
+- With a sheet open, the name and the class take one line each. The two labelled controls share the next line. In a window of 1300 px or less, they have tighter paddings.
 
 ### Left-hand menu
 
@@ -72,7 +98,7 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 
 ### Character card (`CharacterCard`)
 
-`CharacterCard` is the card of one character. `CharactersView` uses it.
+`CharacterCard` is the card of one character. `CharactersView` uses it while no character sheet is open.
 
 | Prop or event | What it is |
 |---|---|
@@ -120,7 +146,7 @@ The title of `CharacterDetail` uses the same class colour. A name that is too lo
 The Shared stash view differs:
 
 - with no sheet open, it stacks its cards in a single column, all as wide as the widest (at least 230 px), with the stash name in full on one line (`.stash-view .grid`: `stash-view` class of `.layout`);
-- with a stash sheet open, the rule of `.layout.has-drawer .grid` wins: the column is 300 px wide, as for the characters, and a long stash name wraps (`.layout.has-drawer .card.stash .name`);
+- with a stash sheet open, the rule of `.layout.has-drawer .grid` wins: one column in a list 300 px wide (`--list-width` of `.stash-view`), and a long stash name wraps (`.layout.has-drawer .card.stash .name`);
 - under "N tabs · N items", a stash card carries `.badge` pills, which wrap (`stashBadges`). Their keys are `stash.card.*`, their values are fields of `StashInfo`, and their numbers go through `formatNumber`. A pill shows only when its value is non-zero:
 
   | Pill | Value | Colour class |
@@ -135,7 +161,10 @@ The Shared stash view differs:
 
 ### Character row (`CharacterRow`)
 
-`CharacterRow` is the row of one character in a narrow list. The Restore window of the Backups tab uses it for the characters of a backup (see [Characters of a backup](#characters-of-a-backup)).
+`CharacterRow` is the row of one character in a narrow list. Two views use it:
+
+- `CharactersView`, for the list beside an open character sheet;
+- the Restore window of the Backups tab, for the characters of a backup (see [Characters of a backup](#characters-of-a-backup)).
 
 It is an `article.character-row.hover-check-host`. From left to right:
 
@@ -150,7 +179,7 @@ It is an `article.character-row.hover-check-host`. From left to right:
    | ⚠ (`.warn`, `detail.partial`) | the save was only partly read (`character.error`) |
    | `HomonymBadge` with `compact` | the character is also in other folders (`homonymFolders`) |
 
-5. the default slot;
+5. the default slot. `CharactersView` puts there the free spots of a mule;
 6. the level (`.level`, `chars.level`);
 7. the checkbox (`label.check.hover-check`).
 
@@ -169,7 +198,7 @@ It is an `article.character-row.hover-check-host`. From left to right:
 
 ### Multiple selection
 
-Checkboxes select several cards (`selection`).
+Checkboxes select several characters (`selection`). The cards and the rows follow the same rules. In the tables below, "card" stands for both.
 
 | Action | Effect |
 |---|---|
@@ -188,22 +217,29 @@ The toolbar always carries two buttons, gathered in `.select-actions` so that li
 
 - They are `small` buttons, preceded by a decorative SVG icon (ticked box / empty box, `aria-hidden`). Look: [ui-design.md, Rules](ui-design.md#rules) (framed text button, decorative icon).
 - They have the height of the neighbouring drop-down lists, with the label on a single line (`white-space: nowrap`).
-- When a sheet is open, `.select-actions` takes its own line under the filters, left-aligned.
-
-When a sheet is open, the list moves to a 300 px column and the sheet takes the rest of the width.
+- When a sheet is open, `.select-actions` takes its own line under the filters, left-aligned. The two buttons have tighter paddings. They wrap one under the other when their labels are too long.
 
 ### Room search on mules
 
 ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04))
 
-The "Room for" selector (`SizeSelect`, value `spaceSize`) keeps only the mules that have room for an item size. It is hidden in the Played characters view.
+The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules that have room for an item size. It is hidden in the Played characters view.
 
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
+- Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
+- Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the one of its button, for the `for` of the label. `labelId` is the one of the label. The button is named by the label, then by the value chosen (`aria-labelledby`).
 - Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. It listens to the `mousedown` of the page only while the list is open.
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
-- Each mule kept gets a `.badge.space` badge. The i18n keys are `chars.space*`.
+- Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
+
+  | Drawn by | Text after the shape |
+  |---|---|
+  | `CharacterCard` | `chars.spaceBadge`: "{n} free spots" |
+  | `CharacterRow` | the number alone (`formatNumber`) |
+
+  Its `title` is `chars.spaceCount` in both cases.
 
 ## Character sheet
 
@@ -1512,6 +1548,8 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | `BackupSettings` | a form without change is filled again entirely. Of a modified form, only the commit message follows, and only if it was not edited |
 | `GameModePicker`, `LogPanel` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
 
+`useFloatingCards` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in `config.settings`, at each opening of a card. No form changes this key.
+
 ### Window of the settings
 
 The window is a `PopWindow` with `top`, 1000 px wide on every tab (see [Window over the page](#window-over-the-page-popwindow)).
@@ -2008,6 +2046,9 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
+| `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
+| `floatingCards.ts` | several floating item cards on one page: opening, pin, limit, front card, closing |
+| `rereadItem.ts` | an item found again in a new read of its owner |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
@@ -2236,8 +2277,17 @@ It emits no event.
 | `size` | `boolean`, optional | without `place`: the band shows the size alone |
 | `copies` | `boolean`, true by default | false hides the third block |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
+| `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
+| `offset` | `Ref<Offset>`, optional | the move of the card, kept by a page that shows the card again later |
+| `onClose`, `onPin` | functions, optional | the listeners of the events `close` and `pin`. They are declared as props, so that the card knows whether its page listens |
 
-- It emits no event.
+| Event | Sent by | The button shows |
+|---|---|---|
+| `close` | ✕ of the band (`button.ghost.close`) | when the page listens to `close` |
+| `pin` | the pin of the band (`button.ghost.pin`, `aria-pressed`), left of ✕ | when the card floats and the page listens to `pin` |
+
+- The title of the pin is `itemCard.pin` ("Pin this card" / « Épingler cette fiche »). On a pinned card, it is `itemCard.unpin` ("Unpin this card" / « Détacher cette fiche »).
+- A floating card has `role="dialog"` and the name `itemCard.label` ("Item card" / « Carte de l'objet »).
 - `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
 
 The top band:
@@ -2248,11 +2298,11 @@ The top band:
 | `size` given, and the item has an inventory size | the size alone |
 | otherwise | no band, even on a floating card |
 
-A floating card without a band has no grip. So it cannot be moved. Both floating cards of the application get a `place`.
+A floating card without a band has no grip, no pin and no ✕. So it cannot be moved. Every floating card of the application gets a `place`.
 
 With `place`, the band shows:
 
-1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses;
+1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses. With `readOnly`, the owner is plain text;
 2. the place (`items.locationLabel`, `locationLabel`);
 3. the size (`ItemSize`);
 4. for an archived owner, a `FolderBadge` (`items.archivedIn`).
@@ -2269,7 +2319,8 @@ The page places the column and gives its width. A moved card keeps its place whe
 | Where | Props given |
 |---|---|
 | `ItemsView`, card of the selected item | `place` |
-| `CharacterDetail`, card of the selected item | `wearer`, `read-only`, `size` |
+| `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `floating`, `pinned`, `offset`, `onPin`, `onClose` |
+| `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
@@ -2293,12 +2344,13 @@ A line is a `li`. It holds:
 
 ### Floating card moved by its band (`useDraggableCard`)
 
-`useDraggableCard(card, floating)` of `draggableCard.ts` lets the pointer move a floating card by its top band.
+`useDraggableCard(card, floating, offset)` of `draggableCard.ts` lets the pointer move a floating card by its top band.
 
 | Argument | What it is |
 |---|---|
 | `card` | the template ref of the card |
 | `floating` | a function that tells whether the card floats. A card docked in its page does not move |
+| `offset` | optional: a ref of the move (`Offset`: `{ x, y }`, or null for a card not moved). A page that takes the card away and shows it again keeps its move there |
 
 | Result | What the component does with it |
 |---|---|
@@ -2337,6 +2389,112 @@ The move is for the pointer only: there is no keyboard way.
 | `CollectionEntryDetail` with `floating` | the detail | its head |
 
 The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
+
+The module also exports two functions, shared with `floatingPlace.ts`:
+
+| Function | What it gives |
+|---|---|
+| `visibleRoom(el)` | the part of the window where the element can be seen, inside everything that scrolls or cuts its content around it |
+| `cssZoom(el)` | the zoom of the page around the element, 1 in a browser without `currentCSSZoom` |
+
+### Opening place of a floating card (`floatingPlace.ts`)
+
+| Function | What it does |
+|---|---|
+| `floatingPlace({ anchor, card, room, ceiling, gap, taken })` | computes the place of the card, as its style (`left`, `top`). It reads no element of the page |
+| `measureFloating(card, anchor, origin, bar)` | measures these values in the page, in pixels before the zoom, from the element `origin` that places the card |
+
+| Value | What it is |
+|---|---|
+| `anchor` | the box beside which the card opens |
+| `card` | the width and the height of the card |
+| `room` | the part of the page where the card can be seen: `visibleRoom` |
+| `ceiling` | the top of `bar`. The card never opens above it |
+| `gap` | the distance between the card and its anchor |
+| `taken` | the places of the cards already open |
+
+How `floatingPlace` chooses:
+
+1. on the right of the anchor when the card fits there, otherwise on its left;
+2. level with the top of the anchor, or higher when the card would pass the bottom;
+3. never above the ceiling, nor out of the left and top edges of the room. A card taller than the room starts at its top and passes its bottom;
+4. when another card has this place, 24 px further right and down, step by step. Near an edge, the shift goes the other way. Without a free place, the card covers the other.
+
+### Several floating cards (`useFloatingCards`)
+
+`useFloatingCards(page)` of `floatingCards.ts` holds the floating item cards of a page ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Only the Overview of `CharacterDetail` uses it. The floating cards of the Transfer tab do not: each sub-tab shows one, without a pin nor ✕.
+
+**What the page gives** (`CardsPage`):
+
+| Field | What it gives | In `CharacterDetail` |
+|---|---|---|
+| `origin` | the positioned element that places the cards | `.body` |
+| `bar` | the element above whose top no card opens | the tab bar `.subtabs` |
+| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) |
+| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` |
+
+**What it returns:**
+
+| Result | What it is |
+|---|---|
+| `cards` | the open cards, the oldest first. Each one has its `item`, `pinned`, `rank`, `place` and `offset` |
+| `front` | the card that had the focus last. It is drawn above the others |
+| `open(item)` | opens the card of an item (diagram below) |
+| `closeUnpinned()` | closes the cards without a pin |
+| `hold()`, `refresh(find)` | to call before and after a new read of the items |
+| `bind(card)` | the props, the style and the listeners of the `ItemCardColumn` of a card |
+
+**A card opens:**
+
+```mermaid
+flowchart TD
+  click["open(item)"] --> already{"card of this item already open?"}
+  already -- yes --> front["it comes to the front with the focus"]
+  already -- no --> unpinned{"a card without a pin?"}
+  unpinned -- yes --> replace["the one opened last closes, the new one opens"]
+  unpinned -- no --> add["the new one opens in addition"]
+  replace --> limit{"more cards than maxFloatingCards?"}
+  add --> limit
+  limit -- yes --> oldest["the oldest closes, even pinned"]
+  limit -- no --> place["place computed beside its anchor"]
+  oldest --> place
+```
+
+- The limit is [`maxFloatingCards`](configuration.md#maxfloatingcards) of `config.settings`. While the settings are not read, it is 10.
+- The place is computed once, when the card is drawn (`floatingPlace`, gap 10 px). A new item gets a new card, so the move of the replaced card is forgotten.
+
+**A card closes:**
+
+| Cause | Cards closed | Focus |
+|---|---|---|
+| ✕ (`close`) | this card | back to the tile of its item |
+| Escape, listened to on the document | `front` | back to the tile of its item |
+| click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
+
+- Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
+- A press inside a card that ends outside is not a click outside. The user can select the text of a card.
+- While the page draws no card, Escape and the clicks close none. This is the case on the other tabs of the sheet.
+
+**After a new read of the owner** (a scan, for example):
+
+1. `load` of `CharacterDetail` calls `hold()`. The cards leave the page while the sheet is read.
+2. After the read, it calls `refresh((r) => rereadItem(r, all))`, with the items and the hidden items of the sheet.
+3. A card whose item is found shows the item as it is now. Its place, its move, its pin and its rank stay.
+4. A card whose item is not found closes. All the cards close when another character is read.
+5. The card that had the focus gets it back, unless another element took it meanwhile.
+
+### Item found again after a read (`rereadItem.ts`)
+
+`rereadItem(previous, items)` gives the item `previous` in a new read of its owner, or `undefined`. It only looks at the items of the same `ownerId`.
+
+| `ItemRecord.id` | Found by |
+|---|---|
+| without `#`: the identifier that the game gave to the item | the same id, wherever the item is |
+| with `#`: a compact item, or a duplicated identifier | the same `location`, `x`, `y` and `contentHash` |
+
+- An id without `#` that is not found is also looked for by its place and its content. The id gets a `#` when a copy of the item appears elsewhere.
+- The number of a compact item changes when the save is written. So this number does not tell the item.
 
 ### Weapon set options (`weaponSets.ts`)
 

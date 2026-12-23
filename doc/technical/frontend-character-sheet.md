@@ -69,6 +69,7 @@ The character sheet of the web application: its components, their props and even
     - [Charm sources](#charm-sources)
   - [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary)
     - [Lines of `StatSources`](#lines-of-statsources)
+  - [Floating cards of the Overview](#floating-cards-of-the-overview)
   - [Preview](#preview)
     - [`ItemTooltip`](#itemtooltip)
     - [Requirements not met](#requirements-not-met)
@@ -85,17 +86,21 @@ The character sheet of the web application: its components, their props and even
 
 ### Structure of the sheet
 
-`CharacterDetail` renders one `section.detail`. The tab bar is a child of the sheet, above the body. The body has two columns. It has one column when the sheet is narrower than 800 px.
+`CharacterDetail` renders one `section.detail`. The tab bar is a child of the sheet, above the body. The body has two columns. It has one column in two cases:
+
+- on the Overview, at every width: the cards of the items float over it;
+- on the other tabs, when the sheet is narrower than 800 px.
 
 ```mermaid
 flowchart TD
   sheet["CharacterDetail: section.detail"]
   sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
-  sheet --> lines["partial-read line, CarryConflicts, files line"]
+  sheet --> lines["partial-read line, CarryConflicts, modification line"]
   sheet --> bar["div.subtabs: the tab bar"]
-  sheet --> body["div.body: two columns, one column under 800 px of sheet"]
+  sheet --> body["div.body: one column on the Overview; two columns on the other tabs, one under 800 px of sheet"]
   body --> left["div.tabs-column"]
-  body --> right["div.preview-column"]
+  body -- "Overview" --> floating["div.item-cards: one floating ItemCardColumn per open card"]
+  body -- "other tabs" --> right["div.preview-column"]
   left --> pickbar["MoveSelectionBar"]
   left --> panel["div.tab-panel: the tab shown"]
   panel --> overview["Overview: FreeSpacePanel, CharacterLayout"]
@@ -158,9 +163,9 @@ Under the header come, in order:
 
 1. the partial-read line;
 2. `CarryConflicts`: a warning. It has one line per "one per inventory" group of the game that the inventory holds several times. Each line names the items of the group. Without a conflict, nothing shows (see [Carry-limit warnings](frontend.md#carry-limit-warnings));
-3. the files line;
+3. the modification line (`div.files`): `detail.modified` ("modified {date}" / « modifié le {date} »). Its `title` is `detail.fileList` ("Files: {files}" / « Fichiers : {files} »), with the files of the character;
 4. the tab bar (`div.subtabs`), across the whole sheet;
-5. the body (`.body`): a grid of two columns. The tab shown is on the left (`.tabs-column`). The item preview is on the right (`.preview-column`) and stays visible when scrolling. On a sheet narrower than 800 px, the body has one column. The preview is then under the tab (see [Selection and width of the columns](#selection-and-width-of-the-columns)).
+5. the body (`.body`): on the Overview, one column (class `whole`) and the [floating cards](#floating-cards-of-the-overview). On the other tabs, a grid of two columns. The tab shown is on the left (`.tabs-column`). The item preview is on the right (`.preview-column`) and stays visible when scrolling. On a sheet narrower than 800 px, the body has one column. The preview is then under the tab (see [Selection and width of the columns](#selection-and-width-of-the-columns)).
 
 This document calls `.preview-column` the right column, whatever its place.
 
@@ -168,7 +173,7 @@ This document calls `.preview-column` the right column, whatever its place.
 
 (character sheet in tabs)
 
-The tab bar is a `div.subtabs` with `role="tablist"`. It is a direct child of the sheet, between the files line and `.body`. Each tab is a button with `role="tab"` and `aria-selected`. Only `aria-selected="true"` tells the open tab.
+The tab bar is a `div.subtabs` with `role="tablist"`. It is a direct child of the sheet, between the modification line and `.body`. Each tab is a button with `role="tab"` and `aria-selected`. Only `aria-selected="true"` tells the open tab.
 
 Style of the bar:
 
@@ -233,7 +238,10 @@ The layout has three columns, as the owner layout of the Transfer tab:
 - The cube is shown only when the character owns one.
 - A mule has no doll at all: only the inventory and personal stash columns.
 - The columns stand on one row (no empty band between dolls and grids).
+- They take the whole width of the sheet: no column is reserved for a card. An open card covers the grids beside its own.
 - Cells measure from 18 to 34 px, the same size in every column.
+
+A click on an item opens its card over the layout: see [Floating cards of the Overview](#floating-cards-of-the-overview).
 
 #### Character
 
@@ -556,12 +564,16 @@ The up / down arrows are listened to on this panel only (`@keydown="onKey"`). `o
 #### Shared state of the tabs
 
 - The selected item (`selected`) is shared by every tab.
-- Selecting an item in a doll, the grids or the list shows its preview in the right column.
+- Selecting an item in a doll, the grids or the list shows its card: floating on the Overview, in the right column on the other tabs.
+- `selected` is a computed value over the floating cards. It reads the item of `front`, the card that had the focus last. Writing an item opens its card. Writing `null` closes the cards without a pin.
+- So the item chosen on any tab has its card on the Overview, and the pinned cards are kept from one tab to the next.
 - The selection survives a tab change.
 - An item asked for by another screen (`focus`) switches to the Items tab.
 - The weapon set (`weaponSet`) is shared by the two dolls of the character (Overview and Character) and by the Skills tab.
 
 #### Scrolling
+
+The tables below are about the tabs with a right column. The Overview has none: the whole sheet scrolls, and its floating cards scroll with it.
 
 What each element does:
 
@@ -590,7 +602,7 @@ In one column, selecting an item does not scroll the sheet to the preview.
 
 #### Widths
 
-- The left column takes all the width the preview leaves (`minmax(0, 1fr)`).
+- The left column takes all the width the preview leaves (`minmax(0, 1fr)`). On the Overview, it takes the whole width.
 - The Layout grids keep cells from 18 to 34 px like every part (`MIN_CELL_PX` / `MAX_CELL_PX` of `CharacterLayout`).
   - Their columns grow by themselves to their maximum width, because the left column has a width of its own.
 - The dolls of the wearer blocks keep their 34 px ideal width through the `.wearer-doll :deep(.column)` rule of `CharacterDetail`.
@@ -607,7 +619,7 @@ The preview has a fixed width of 360 px. In a window 1200 px wide or less, it is
 - The query measures the content of `section.detail`, its scroll bar included.
 - A row of the item list needs 384 px. The threshold leaves this width to the left column.
 - The sum is 384 + 32 (`--column-gap`) + 360 (`--preview-width`) + 10 (scroll bar) = 786 px. It is rounded up to 800 px.
-- In `CharactersView`, the sheet is under 800 px when the window is under about 1418 px.
+- In `CharactersView`, the sheet is under 800 px when the window is under about 1382 px. This width is computed from the widths of the CSS.
 - In `BackupSheet`, the sheet has the width of its window, 900 px at most. It keeps two columns at that width.
 
 ### Backup mode
@@ -631,7 +643,7 @@ The sheet is then read-only. This is decided once, at set-up (`readOnly`).
 |---|---|
 | every tab | the header button that puts an archived character back in play, and `MoveMenu` (the filter stays) |
 | selecting an item: list, dolls, grids (Ctrl+click only selects it) | the selection checkbox, and its empty `.pick` cell |
-| the item card with its size band, and the Skills / mercenary details | `MoveSelectionBar` |
+| the item cards, with their band (the owner is plain text), and the Skills / mercenary details | `MoveSelectionBar` |
 | | `BufferToggle` and `BufferMark` |
 | | the favourite buttons (`ItemFavourites`, TASK-26) and `FavouriteMark` |
 | | the favourite lists block of the card (`ItemFavouriteLists`, TASK-56) |
@@ -642,6 +654,7 @@ The sheet is then read-only. This is decided once, at set-up (`readOnly`).
 - So their tiles carry neither `BufferMark` nor `FavouriteMark` (TASK-26). They carry no [`PickMark`](#pickmark) either, and their `aria-pressed` stays false.
 - The sheet passes `readOnly` to `ItemCardColumn`:
   - the card has no `ItemFavouriteLists` block;
+  - the band of a floating card names the owner without a link. The card keeps its pin, its ✕ and its move;
   - it hands `readOnly` to `SetPanel`, `UniquePanel` and `RunewordPanel`. These panels then show without navigation;
   - their `CopyList` renders the owners as plain text. These owners are those of the current saves;
   - `OwnerLink` with `plain` shows the name and the detail, with no `.owner-link`, no `role`, `tabindex`, `title`, click nor Enter.
@@ -664,6 +677,8 @@ The move selection (`selection.ts`) and the buffer (`moveBuffer.ts`) are never t
 The free-space strip of a mule is `FreeSpacePanel`, computed by `freeSpace.ts`.
 
 - Each item size is drawn cell by cell.
+- `mule.fits` ("Room left for:" / « Place pour : ») starts the line of the sizes.
+- A help line is always visible under the sizes (`p.fits-help`, key `mule.fitsHelp`). It says what the numbers mean and how to see the spots.
 - Hovering or focusing a size sends its spots (`fits[].spots`) to `CharacterLayout` through the `highlight` event.
 - `CharacterLayout` draws them in `ItemGrid` (`highlight` prop): a 2 px dashed green border (`--spot-line`) on a very light green fill (`--spot-bg`). This green is distinct from the green of sets.
 
@@ -1157,15 +1172,40 @@ Style of the sections:
 - a `percent` line "Enhanced defense" / "Enhanced damage" (`stats.source.enhanced.*`);
 - `strength` / `dexterity` lines `stats.source.strength` / `dexterity`.
 
+### Floating cards of the Overview
+
+([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12))
+
+On the Overview, `CharacterDetail` draws one floating [`ItemCardColumn`](#itemcardcolumn) per open card. `useFloatingCards` of `floatingCards.ts` holds the cards: how they open, are pinned and close is in [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards).
+
+| Element | What it is |
+|---|---|
+| `.body` | the positioned element from which the places count |
+| `.item-cards` | an empty box in the top left corner of `.body`. It holds the cards, above the grids and below the menus and the windows (`z-index` 5). It is not drawn while the sheet is read |
+| `.item-card` | the class of a card on this page: 300 px wide, 268 px in a window of 1300 px or less |
+
+| Prop | Value |
+|---|---|
+| `item`, `item-id` | the `item` and the `id` of the record of the card |
+| `place` | the record itself: the band shows the owner, the place and the size |
+| `wearer` | `wearerOf` of the item (see [Requirements not met](#requirements-not-met)) |
+| `read-only` | `readOnly` |
+| the others | given by `bind` |
+
+- A card opens beside the `.grid` that holds its item: a grid of items or a doll.
+- An item without a tile has its card beside the whole layout. Examples: an item of the belt, or of the weapon set not shown.
+- The layout highlights the tile of `selected` only.
+- `load` keeps the cards of the items still there, with `hold`, `refresh` and `rereadItem`.
+
 ### Preview
 
-The preview of the selected item is one [`ItemCardColumn`](#itemcardcolumn). Every screen shares this card of an item. `CharacterDetail` renders it in `.preview` with these props:
+On the Character, Mercenary and Items tabs, the preview of the selected item is one [`ItemCardColumn`](#itemcardcolumn). Every screen shares this card of an item. `CharacterDetail` renders it in `.preview` with these props:
 
 | Prop | Value on the sheet |
 |---|---|
 | `item` | `selected.item` |
 | `item-id` | `selected.id` |
-| `wearer` | the computed `wearer` (see [Requirements not met](#requirements-not-met)) |
+| `wearer` | `wearerOf(selected)` (see [Requirements not met](#requirements-not-met)) |
 | `read-only` | `readOnly`: true on the sheet of a backup |
 | `size` | set: the band of the card shows the size alone |
 
@@ -1202,9 +1242,9 @@ Without a selected item, `.preview` shows the invitation `detail.pick`.
 | no `wearer` | nothing is red |
 | a wearer without class (`classId` null or absent: the mercenary) | the class requirement is never red |
 
-Only the preview of the character sheet passes a wearer (`CharacterDetail`, computed `wearer` of the selected item). `ItemCardColumn` hands it to `ItemTooltip`:
+Only the cards of the character sheet have a wearer, floating or in the preview. The function `wearerOf(item)` of `CharacterDetail` gives it, for the item of each card. `ItemCardColumn` hands it to `ItemTooltip`:
 
-| Selected item | Wearer |
+| Item | Wearer |
 |---|---|
 | an item of the character | `{ level: character.level, strength / dexterity: stats.equipped[weaponSet], classId: character.classId }` |
 | an item of the mercenary (`location: 'mercenary'`) | `{ level, strength / dexterity of mercenaryStats.equipped, classId: null }`; no wearer when `mercenaryStats` is null |
@@ -1221,9 +1261,10 @@ Other screens use these components and this module too. [frontend.md, Shared com
 
 The card of an item. See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn).
 
-- `CharacterDetail` renders it for the selected item, with `wearer`, `read-only` and `size` (see [Preview](#preview)).
-- `StashDetail` renders it for the selected item, with `size`.
-- On both sheets the card is docked in its page. Its band shows the size alone.
+- `CharacterDetail` renders it in two places:
+  - floating, once per open card, on the Overview (see [Floating cards of the Overview](#floating-cards-of-the-overview)). Its band shows the owner, the place and the size;
+  - docked, for the selected item, on the Character, Mercenary and Items tabs (see [Preview](#preview)). Its band shows the size alone.
+- `StashDetail` renders it docked for the selected item, with `size`. Its band shows the size alone.
 
 #### `CopyList` and `CopiesPanel`
 
