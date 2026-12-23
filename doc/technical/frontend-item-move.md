@@ -176,8 +176,15 @@ The optional prop `owner` gives the owner chosen at the opening, by its API id. 
 
 Under the title, the window always shows one tile per picked item. The tiles show even before a destination is chosen.
 
-- The tiles are `ul.series` / `li.member`. They form a CSS grid of `auto-fill` columns of 220 px at least, as in the buffer.
-- Each tile is a `label` that wraps a checkbox and an `ItemTile`. The `ItemTile` shows the reduced image, the name in its quality colour, the owner as in the owner list (`Bob (Mules)` for an archived one) and the container (`locationLabel`).
+- The tiles are `ul.series` / `li.member`. They form a CSS grid of `auto-fill` columns of 220 px at least (`--tile-width`), as in the buffer.
+- `ul.series` is not a `.tile-grid`. The rows of a `.tile-grid` have a fixed height. A reason under a tile would not fit in them.
+- Each tile is a `label.item-frame`. It wraps a checkbox and an `ItemTile`.
+- The class `.item-frame` of `style.css` gives the tile the frame, the background and the image size of a tile of the buffer. The component adds:
+  - the minimum height of the tile (`--tile-height`) and the pointer cursor;
+  - the border: `--gold-dim` for an included tile, dashed for an excluded one;
+  - the opacity of an excluded tile (0.45);
+  - the greyed content of a refused or warned tile.
+- The `ItemTile` shows the reduced image, the name in its quality colour, the owner as in the owner list (`Bob (Mules)` for an archived one) and the container (`locationLabel`).
 - Every item is **included** at opening.
 - A click anywhere on the tile (or Space on its checkbox) excludes it (`li.excluded`), or includes it again.
 
@@ -1016,8 +1023,8 @@ The image and three lines are the component `ItemTile`, shared with the item til
 | `duplicateId` (optional) | shows the `DuplicateMark` |
 | `times` (optional) | the ×N after the name |
 
-- The global `.tile-grid` of `style.css` gives the grid, the frame and the background of the tiles. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26).
-- The rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
+- The global `.tile-grid` of `style.css` gives the grid, the frame and the background of the tiles. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26). The tiles of "Move to…" share the frame and the background through the class `.item-frame`.
+- The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
 - The drag and the ✕ stay in `BufferPanel`.
 - The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then opens its card.
 - A click on a tile chooses nothing.
@@ -1341,7 +1348,7 @@ From top to bottom:
 
 1. the title `favourites.title`;
 2. with a filter, `.holding` (`favourites.holding`): how many lists hold the item;
-3. `ul.lists`, one `li` per list. The open one has the class `on`. Each `li` holds:
+3. `ul.lists`, one `li` per list. The open one has the class `on`, which gives it the gold bar (`--selection-bar`). Each `li` holds:
    - its name;
    - its number of items (`count.items`), then `favourites.notFoundCount` when an item is not found;
    - ✎ (`ghost small rename`), which mounts `ListRename` in the row;
@@ -1413,7 +1420,7 @@ The foot depends on the entries:
 
 An entry holds:
 
-- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. So the frame of the image follows the height of the item. The rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` limits the height of the frame;
+- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. So the frame of the image follows the height of the item. The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` limits the height of the frame;
 - its name, with the global class `.item-name`;
 - with several copies:
   - `DuplicateMark` on its image;

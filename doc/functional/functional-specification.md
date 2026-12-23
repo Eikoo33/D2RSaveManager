@@ -2076,7 +2076,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     A refused addition from "Add items" shows an error toast instead.
   - **Window of the lists**. The lists are sorted by name regardless of case.
     - Each list gives its number of items. When some are not found, it also gives their number: "3 items · 1 not found" / "3 objets · 1 introuvable".
-    - A click opens a list. The first one is open when none is chosen.
+    - A click opens a list. The first one is open when none is chosen. The open list has a gold line on its left.
     - ✎ ("Rename" / "Renommer") turns the name into a field. The name is selected in the field. The keys are written under it: "Enter renames, Escape cancels." / "Entrée renomme, Échap annule.".
 
       | Action | Result |

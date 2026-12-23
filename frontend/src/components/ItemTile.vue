@@ -8,8 +8,8 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * Content of an item tile (buffer and favourites panel of the Transfer tab, items of "Move to…"): reduced image, then
  * the name in the colour of its quality, the owner and the container, each on one line. The item is a described item or
  * the snapshot of a favourite. The frame and the actions of the tile belong to its container (`.tile-grid` of style.css
- * for a grid of tiles). A duplicated game identifier (`duplicateId`) is marked in the top left corner of the image; a
- * number of copies (`times`) follows the name (×N).
+ * for a grid of tiles, `.item-frame` for a tile alone). A duplicated game identifier (`duplicateId`) is marked in the
+ * top left corner of the image; a number of copies (`times`) follows the name (×N).
  */
 defineProps<{
   item: DescribedItem | FavouriteItem

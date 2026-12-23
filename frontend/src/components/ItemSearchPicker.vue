@@ -161,7 +161,7 @@ input:disabled {
   background: var(--panel-3);
 }
 /* the row is a button, without a frame nor a background of its own (like the item button of the sheet rows): the
-   background and the gold mark of its line show through, hovered or not */
+   background and the gold bar of its line show through, hovered or not */
 .pick {
   display: flex;
   align-items: center;

@@ -309,8 +309,8 @@ describe('elements that float', () => {
     expect(source('App')).not.toMatch(/\.toast\.(ok|info|error)\b/)
   })
 
-  it('rounds the entries of the buffer and of the favourites', () => {
-    expect(shared('.tile-grid > li')).toContain('border-radius: var(--radius-float);')
+  it('rounds the entries of the buffer and of the favourites, and the tiles of "Move to…"', () => {
+    expect(shared(':is(.tile-grid > li, .item-frame)')).toContain('border-radius: var(--radius-float);')
     expect(rule('FavouriteEntries', '.entry')).toContain('border-radius: var(--radius-float);')
   })
 
@@ -460,7 +460,8 @@ describe('shared style sheet', () => {
   it('has square corners, or the shared radius of what floats', () => {
     expect(css).toMatch(/--radius: 0;\n\s*--radius-float: 12px;/)
     expect(localRadii(css)).toEqual([])
-    expect(css.split('\n.tile-grid > li {')[1].split('}')[0]).toContain('border-radius: var(--radius-float);')
+    const tile = css.split('\n:is(.tile-grid > li, .item-frame) {')[1].split('}')[0]
+    expect(tile).toContain('border-radius: var(--radius-float);')
   })
 
   it('keeps no colour of the old palette', () => {

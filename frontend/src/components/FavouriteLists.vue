@@ -165,6 +165,9 @@ ul {
   color: var(--gold);
   border-color: var(--border-strong);
   background: var(--panel-3);
+  /* gold bar of the chosen location (FolderSidebar): the left border draws its first pixel, the text does not move */
+  border-left: 1px solid var(--gold);
+  box-shadow: inset calc(var(--selection-bar) - 1px) 0 0 var(--gold);
 }
 .list-text {
   flex: 1;

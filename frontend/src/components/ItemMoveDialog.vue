@@ -413,7 +413,7 @@ async function move() {
         class="member"
         :class="{ excluded: excluded.has(r.id), blocked: refusals.has(r.id) || previews.get(r.id)?.warnings.length }"
       >
-        <label>
+        <label class="item-frame">
           <input type="checkbox" :checked="!excluded.has(r.id)" @change="toggle(r)" />
           <ItemTile :item="r.item" :owner="recordOwner(r)" :place="r.locationLabel" />
         </label>
@@ -502,14 +502,14 @@ p {
 .destination select {
   flex: 1 1 200px;
 }
-/* tiles of the items of the series, like those of the buffer: columns of at least 220 px that fill the width */
+/* tiles of the items of the series, like those of the buffer: the same columns, that fill the width */
 .series {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
+  gap: var(--tile-gap);
   align-items: start;
 }
 .member {
@@ -517,19 +517,12 @@ p {
   flex-direction: column;
   gap: 3px;
 }
-/* the whole tile includes or excludes the item (its checkbox); included: dimmed gold border */
+/* the whole tile includes or excludes the item (its checkbox); included: dimmed gold border. Its look is the one of a
+   tile of the buffer (.item-frame of style.css) */
 .member label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 64px;
-  box-sizing: border-box;
-  padding: 4px 6px;
-  border: 1px solid var(--gold-dim);
+  min-height: var(--tile-height);
+  border-color: var(--gold-dim);
   cursor: pointer;
-}
-.member label:hover {
-  background: var(--panel-3);
 }
 .member input {
   flex: none;

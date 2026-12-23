@@ -151,7 +151,7 @@ function create() {
 }
 .line.on {
   color: var(--gold-pale);
-  box-shadow: inset 3px 0 0 var(--gold);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
 }
 .menu .line.on,
 .menu .line:hover,
