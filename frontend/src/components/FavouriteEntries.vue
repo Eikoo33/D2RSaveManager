@@ -18,9 +18,9 @@ import OwnerLink from './OwnerLink.vue'
  * its image dimmed; its row gives the last place where it was seen, why it may be missing, and the button "Remove from
  * the list". The owner of a copy is a link that opens its sheet on the item. An item with several copies says that the
  * first one goes to the buffer: it is the one that the buffer button of the row puts there; "In the buffer" is written
- * on the place of the copy that is in it (the parent follows the buffer). The items scroll alone; "Put in the buffer" stays in the foot, with what it does or why
- * it is disabled. The row of an item found carries the id of its first copy (`data-item-id`). The hovering of each row
- * is signalled, for the card of its item.
+ * on the place of the copy that is in it (the parent follows the buffer). The items scroll alone; "Put in the buffer"
+ * stays in the foot, with what it does or why it is disabled. The row of an item found carries the id of its first copy
+ * (`data-item-id`). The hovering of each row is signalled, for the card of its item.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
@@ -158,6 +158,9 @@ p {
 }
 .summary {
   margin-bottom: 8px;
+}
+.summary .not-found {
+  font-size: inherit;
 }
 .to-buffer-help {
   flex: 1;

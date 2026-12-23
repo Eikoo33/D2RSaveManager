@@ -43,6 +43,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onPress))
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  color: var(--text);
   cursor: default;
 }
 .rename-input {
