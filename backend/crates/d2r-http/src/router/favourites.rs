@@ -84,7 +84,7 @@ pub(super) fn add_item(
 ) -> Result<FavouritesView, Failure> {
     let request: AddBody = json_body(body)?;
     let item = item_id(request.item_id.as_deref(), &state.app.settings())?;
-    refused(state, state.app.add_favourite(&name, &item))
+    refused(state, state.app.add_favourite(&name, &item, None))
 }
 
 /// `DELETE /api/favourites/{name}/items/{id}`: the item of game identifier `id` removed from

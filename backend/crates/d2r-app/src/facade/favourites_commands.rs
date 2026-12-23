@@ -57,8 +57,15 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
 
     /// The list is looked up before the item. The item is kept as the snapshot of the settings
     /// describes it, and the lists answered are seen through that same snapshot.
-    fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists, snapshot| lists.add(list, None, &|| entry(snapshot, item)))
+    fn add_favourite(
+        &self,
+        list: &str,
+        item: &ItemKey,
+        position: Option<usize>,
+    ) -> Result<FavouritesView, FavouritesError> {
+        self.changed_favourites(|lists, snapshot| {
+            lists.add(list, position, &|| entry(snapshot, item))
+        })
     }
 
     fn remove_favourite(&self, list: &str, id: &str) -> Result<FavouritesView, FavouritesError> {

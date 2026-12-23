@@ -101,7 +101,12 @@ impl FavouritesCommands for FakeApp {
         favourites.command(FavouritesCommand::Delete(name.to_owned()), &favourites.view)
     }
 
-    fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError> {
+    fn add_favourite(
+        &self,
+        list: &str,
+        item: &ItemKey,
+        _position: Option<usize>,
+    ) -> Result<FavouritesView, FavouritesError> {
         let command = FavouritesCommand::Add {
             list: list.to_owned(),
             item: item.clone(),

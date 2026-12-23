@@ -26,10 +26,16 @@ pub trait FavouritesCommands {
     fn delete_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError>;
 
     /// Adds the item named `item` by the API to the list `list`, kept as the last scan
-    /// describes it (in the language of the items of the settings), then answers every list;
-    /// refused if the key names no item of the scan, or if the item is compact or hidden by
-    /// the settings.
-    fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError>;
+    /// describes it (in the language of the items of the settings), then answers every list.
+    /// It is added at `position` (its index in the list once added), or at the end without one
+    /// or beyond the end; an item already in the list changes nothing. Refused if the key names
+    /// no item of the scan, or if the item is compact or hidden by the settings.
+    fn add_favourite(
+        &self,
+        list: &str,
+        item: &ItemKey,
+        position: Option<usize>,
+    ) -> Result<FavouritesView, FavouritesError>;
 
     /// Removes the item of game identifier `id` from the list `list`, then answers every
     /// list.
