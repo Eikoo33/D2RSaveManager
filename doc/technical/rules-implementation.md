@@ -696,10 +696,10 @@ Where the rules come from, in the repository:
 | Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
 | Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
 | Hands | `d2r-core` | `held_with_a_grimoire` | checks the exception of the Warlock: a two-handed weapon next to a grimoire. `check_hands` calls this function |
-| Hands | `d2r-core` | `takes_a_grimoire` | whether a weapon is a two-handed weapon that a Warlock can hold with a grimoire. `held_with_a_grimoire` and `check_hands` call this function |
-| Hands | `d2r-core` | `EquipRefusal::NeedsBothHands` | the general refusal of a two-handed weapon whose other hand is taken |
-| Hands | `d2r-core` | `EquipRefusal::OnlyAGrimoire` | the refusal of a Warlock that holds something else than a grimoire next to such a weapon |
-| Hands | `d2r-app` | `equip_message` of `item_move::move_error_reports` | the text of each refusal. The API code is [`EQUIP_REFUSED`](api.md#equip-refused) for all of them |
+| Hands | `d2r-core` | `takes_a_grimoire` | tells whether a class can hold a two-handed weapon with a grimoire. Only a Warlock can. `held_with_a_grimoire` and `check_hands` call this function |
+| Hands | `d2r-core` | `EquipRefusal::NeedsBothHands` | the general refusal: a two-handed weapon needs the other hand free |
+| Hands | `d2r-core` | `EquipRefusal::OnlyAGrimoire` | the refusal for a Warlock: only a grimoire goes next to a weapon that `takes_a_grimoire` accepts |
+| Hands | `d2r-app` | `equip_message` of `item_move::move_error_reports` | gives the text of each refusal. The API code is always [`EQUIP_REFUSED`](api.md#equip-refused) |
 | Hands | `d2r-core` | `EquipmentTypes.grimoires` | the type `grim` (grimoires) and its descendants in `itemtypes.txt` |
 | Hands | `d2r-core` | `EquipmentTypes::is_launcher` | whether a base is a bow or a crossbow. The exception of the Warlock does not cover these weapons |
 | Requirements | `d2r-core` | `check_equip` | checks an item against its wearer. It computes the requirements of the item with `describe::required_attributes`, the single place of the rule |
@@ -715,8 +715,8 @@ These tests of `placement/equipment.rs` check the hands of a Warlock:
 | `a_grimoire_does_not_free_a_two_handed_weapon_for_another_class` | a staff (`6cs`, Elder Staff) with a grimoire (`wa6`, Burnt Text), for each of the seven other classes | refused |
 | `a_barbarian_holds_a_one_or_two_handed_sword_with_a_grimoire_as_any_class_item` | a barbarian with a `1or2handed` sword (`2hs`, Two-Handed Sword) and a grimoire: the sword takes one hand only | accepted. The grimoire gives the class warning |
 | `a_warlock_holds_no_bow_nor_crossbow_with_a_grimoire` | a bow, an Amazon bow and a crossbow | refused |
-| `a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon` | a staff or a two-handed sword, with a shield (`buc`), the class shield of the Paladin (`pa1`) or of the Necromancer (`ne1`), a one-handed weapon (`hax`), a two-handed axe (`lax`) or a bow (`sbw`) | refused, `OnlyAGrimoire` |
-| `a_bow_or_a_crossbow_of_a_warlock_needs_the_other_hand_free` | a bow, an Amazon bow and a crossbow, with a shield or a one-handed weapon | refused, `NeedsBothHands` |
+| `a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon` | a staff or a two-handed sword. The other hand holds a shield (`buc`), the class shield of the Paladin (`pa1`) or of the Necromancer (`ne1`), a one-handed weapon (`hax`), a two-handed axe (`lax`) or a bow (`sbw`) | refused, `OnlyAGrimoire` |
+| `a_bow_or_a_crossbow_of_a_warlock_needs_the_other_hand_free` | a bow, an Amazon bow and a crossbow, each with a shield or a one-handed weapon | refused, `NeedsBothHands` |
 | `a_two_handed_weapon_of_another_class_needs_the_other_hand_free` | a staff with a shield, for each of the seven other classes | refused, `NeedsBothHands` |
 | `a_quiver_next_to_a_two_handed_weapon_of_a_warlock_still_asks_for_its_launcher` | a staff with arrows (`aqv`) | refused, `QuiverMismatch` |
 | `a_grimoire_goes_in_a_free_hand_like_a_shield` | a grimoire alone, or with a one-handed weapon | accepted |

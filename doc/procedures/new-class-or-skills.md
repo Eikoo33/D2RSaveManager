@@ -422,14 +422,19 @@ The functions below are the `descfunc` values of `itemstatcost.txt` (see [Codes 
 
 - the barbarian: two weapons, `1or2handed` swords in one hand;
 - the assassin: two claws;
-- the Warlock: a two-handed weapon with a grimoire, and its own refusal (`EquipRefusal::OnlyAGrimoire`).
+- the Warlock: a two-handed weapon with a grimoire. This rule has its own refusal, `EquipRefusal::OnlyAGrimoire`.
 
 Try the new class in the game. If it has such a rule, add:
 
 - a constant next to `BARBARIAN` / `ASSASSIN` / `WARLOCK`;
 - a case in `check_hands`, with its test;
-- a variant of `EquipRefusal` if the refusal needs its own text, with its key in `equip_message` (`d2r-app/src/item_move/move_error_reports.rs`) and in the two translation files of `d2r-core/translations/`;
 - a line in `business-rules.md`.
+
+If the refusal needs its own text, also add:
+
+- a variant of `EquipRefusal`;
+- the key of its text in `equip_message` (`d2r-app/src/item_move/move_error_reports.rs`);
+- the same key in the two translation files of `d2r-core/translations/`.
 
 **Magic class items** roll their skills as ordinary stats (`StaffMods` of `itemtypes.txt`): nothing to do.
 
