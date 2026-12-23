@@ -94,6 +94,14 @@ describe('search of items to add to a list', () => {
     expect(other.attributes('placeholder')).toBe('Add an item…')
   })
 
+  it('can be disabled by the parent, as long as there is nothing to add to', async () => {
+    const w = mount(ItemSearchPicker)
+    const disabled = () => w.get('input[type=search]').attributes('disabled') !== undefined
+    expect(disabled()).toBe(false)
+    await w.setProps({ disabled: true })
+    expect(disabled()).toBe(true)
+  })
+
   it('shows each copy on its row: icon, name in the colour of its quality, owner, place', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({
