@@ -16,7 +16,7 @@ readFileSync(resolve(root, 'coverage-ledger.txt'), 'utf8')
     if (!l || l.startsWith('#')) return
     const sep = l.lastIndexOf(' | ')
     const file = (sep < 0 ? l : l.slice(0, sep)).trim()
-    if (sep < 0 || !l.slice(sep + 3).trim()) problems.push(`coverage-ledger.txt:${i + 1} without a justification: ${file}`)
+    if (sep < 0 || !l.slice(sep + 3).trim()) problems.push(`coverage-ledger.txt:${i + 1} no justification: ${file}`)
     if (ledger.has(file)) problems.push(`listed twice: ${file}`)
     ledger.set(file, true)
   })
