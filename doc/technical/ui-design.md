@@ -2297,12 +2297,12 @@ In a narrow window, the buttons go under the text.
 
 - padding 5 × 8, gap 8;
 - a `--border` line, corners of 12 px as what floats;
-- a flat `--panel-2` background, `--panel-3` on hover. It sets the tile off from the stone of the window;
+- a flat `--panel-2` background, `--panel-3` on hover. It sets the tile off from the stone of the window. The tile of the item shown keeps its gold background on hover;
 - a drag cursor.
 
 **The image of a tile:**
 
-- Its frame is 40 px wide. Its height follows the rows of the item:
+- Its frame is 40 px wide. With a real image, its height follows the rows of the item:
 
   | Rows of the item | Height of the frame |
   |---|---|
@@ -2311,6 +2311,7 @@ In a narrow window, the buttons go under the text.
   | four | 60 px, the limit (`max-height`) |
 
 - This limit keeps the frame inside the tile.
+- With a pictogram, the frame is always 40 px high.
 - The image shrinks to fit in its frame. It keeps its proportions.
 
 **A tile**, left → right:
@@ -2682,7 +2683,7 @@ The third block of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for an item of three rows or more. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8) |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code` and `hints`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8) |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
