@@ -24,7 +24,7 @@ const view = async () => {
 type Wrapper = Awaited<ReturnType<typeof view>>
 
 const lists = (w: Wrapper) =>
-  w.findAll('.lists li').map((li) => li.get('.list-name').text() + ' ' + li.get('.count').text())
+  w.findAll('.lists li').map((li) => li.get('.list-name').text() + ' ' + Number.parseInt(li.get('.count').text()))
 const chosen = (w: Wrapper) => w.findAll('.lists li.on').map((li) => li.get('.list-name').text())
 const entries = (w: Wrapper) => w.findAll('.entries li')
 
@@ -124,7 +124,7 @@ describe('FavouritesView, management of the lists', () => {
     const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [...VIEW.lists, list('Sets')] })
     const w = await view()
     const button = w.get('.new-list button')
-    expect(button.text()).toBe('New list')
+    expect(button.text()).toBe('Create')
     expect(button.classes()).not.toContain('ghost')
     expect(button.attributes('disabled')).toBeDefined()
     expect(w.get('.new-list input').attributes('placeholder')).toBe('Name of the new list')

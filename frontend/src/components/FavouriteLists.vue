@@ -3,13 +3,13 @@ import { ref } from 'vue'
 import type { FavouriteList } from '../api'
 import { confirmDialog } from '../dialogs'
 import { createList, deleteList, renameList } from '../favourites'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
 import { keepRefusal } from '../refusal'
 import BinIcon from './BinIcon.vue'
 
 /**
- * Window of the lists of the Favourites sub-tab: the lists given, with their number of items, the chosen one marked;
- * a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation. The lists scroll alone; the
+ * Window of the lists of the Favourites sub-tab: the lists given, with their number of items and of items not found,
+ * the chosen one marked; a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation. The lists scroll alone; the
  * foot of the window stays in place, with the field that creates a list. A refusal of one of these actions is shown
  * between the lists and the foot, until the next one.
  */
@@ -27,6 +27,9 @@ const emit = defineEmits<{
   follow: [name: string]
   showAll: []
 }>()
+
+/** number of items of the list not found in the saves */
+const missing = (l: FavouriteList) => l.entries.filter((e) => e.copies.length === 0).length
 
 /** refusal of the last action (create, rename, delete) */
 const refusal = ref<string | null>(null)
@@ -91,8 +94,15 @@ async function remove(l: FavouriteList) {
             @keydown.esc="editing = null"
           />
           <template v-else>
-            <span class="list-name">{{ l.name }}</span>
-            <span class="count">{{ l.entries.length }}</span>
+            <span class="list-text">
+              <span class="list-name">{{ l.name }}</span>
+              <span class="count">
+                {{ tCount('count.items', l.entries.length, { n: l.entries.length }) }}
+                <span v-if="missing(l) > 0" class="not-found"
+                  >· {{ tCount('favourites.notFoundCount', missing(l), { n: missing(l) }) }}</span
+                >
+              </span>
+            </span>
             <span class="tools" @click.stop>
               <button type="button" class="ghost small rename" :title="t('favourites.rename')" @click="startRename(l)">
                 ✎
@@ -110,8 +120,11 @@ async function remove(l: FavouriteList) {
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
     <div class="window-foot">
       <form class="new-list" @submit.prevent="create">
-        <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
-        <button type="submit" class="small" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
+        <label class="form-field">
+          <span class="field-label">{{ t('favourites.newList') }}</span>
+          <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
+        </label>
+        <button type="submit" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
       </form>
     </div>
   </aside>
@@ -153,9 +166,13 @@ ul {
   border-color: var(--border-strong);
   background: var(--panel-3);
 }
-.list-name {
+.list-text {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.list-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -163,6 +180,9 @@ ul {
 .count {
   color: var(--faint);
   font-size: 12px;
+}
+.count .not-found {
+  color: var(--warn);
 }
 .rename-input {
   flex: 1;
@@ -185,18 +205,18 @@ ul {
   width: 14px;
   height: 14px;
 }
-/* new list: the field, then its button, at the height of the field */
+/* new list: the field under its label, then its button beside the field */
 .new-list {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: stretch;
+  align-items: end;
   gap: 6px;
 }
 .new-list button {
   white-space: nowrap;
 }
-.new-list input {
+.new-list .form-field {
   flex: 1;
   min-width: 0;
 }

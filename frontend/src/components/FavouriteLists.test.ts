@@ -1,8 +1,8 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type Status } from '../api'
+import { api, type FavouriteList, type Status } from '../api'
 import { dialog } from '../dialogs'
-import { VIEW } from '../favourites.fixture'
+import { GRIP, list, RING, VIEW } from '../favourites.fixture'
 import { store } from '../store'
 import FavouriteLists from './FavouriteLists.vue'
 
@@ -38,6 +38,23 @@ describe('FavouriteLists, parts of the window', () => {
   })
 })
 
+describe('FavouriteLists, numbers of items', () => {
+  const view = [list('Build', [GRIP, GRIP, RING]), list('Lost', [RING, RING]), list('One', [GRIP]), list('Empty')]
+  const counts = (lists: FavouriteList[]) =>
+    mount(FavouriteLists, { props: { lists, current: undefined, filtered: false } })
+      .findAll('.count')
+      .map((c) => c.text())
+
+  it('counts the items of each list, and the ones not found when there are some', () => {
+    expect(counts(view)).toEqual(['3 items · 1 not found', '2 items · 2 not found', '1 item', '0 items'])
+  })
+
+  it('counts them in French', () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(counts(view)).toEqual(['3 objets · 1 introuvable', '2 objets · 2 introuvables', '1 objet', '0 objet'])
+  })
+})
+
 describe('FavouriteLists, choice of a list', () => {
   it('tells the list clicked, not the one whose tools are clicked', async () => {
     const w = lists()
@@ -58,6 +75,15 @@ describe('FavouriteLists, choice of a list', () => {
 })
 
 describe('FavouriteLists, management of the lists', () => {
+  it('writes what the field is for above it', () => {
+    const label = () => lists().get('.window-foot label')
+    expect(label().get('.field-label').text()).toBe('New list')
+    expect(label().find('input[type=text]').exists()).toBe(true)
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(label().get('.field-label').text()).toBe('Nouvelle liste')
+    expect(lists().get('.new-list button').text()).toBe('Créer')
+  })
+
   it('creates nothing for an empty name', async () => {
     const create = vi.spyOn(api, 'createFavouriteList')
     const w = lists()
@@ -126,7 +152,7 @@ describe('FavouriteLists, management of the lists', () => {
     dialog.current!.resolve('')
     await flushPromises()
     expect(w.get('.refused.error-text').text()).toBe('No favourite list is named Build.')
-    expect(rows(w).map((li) => li.get('.list-name').text() + ' ' + li.get('.count').text())).toEqual([
+    expect(rows(w).map((li) => li.get('.list-name').text() + ' ' + Number.parseInt(li.get('.count').text()))).toEqual([
       'Build 3',
       'runes 0',
     ])

@@ -492,7 +492,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
 
   it('keeps the name and the button of a new favourite list on one line', () => {
     expect(rule(scoped('FavouriteLists'), '.new-list')).not.toContain('flex-wrap')
-    expect(rule(scoped('FavouriteLists'), '.new-list input')).toMatch(/flex: 1;[^}]*min-width: 0;/)
+    expect(rule(scoped('FavouriteLists'), '.new-list .form-field')).toMatch(/flex: 1;[^}]*min-width: 0;/)
   })
 
   it('keeps the title of the equipment clear of the choice of the weapon set', () => {
