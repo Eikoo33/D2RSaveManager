@@ -51,7 +51,7 @@ const CHANGED = run(7, {
 })
 
 let scans: MockInstance<typeof api.scans>
-/** configuration gardée : seuls les réglages du scan comptent ici */
+/** kept configuration: only the settings of the scan matter here */
 const SETTINGS = { language: 'en', scanIntervalMinutes: 15, liveScanSeconds: 3, settingsVersion: 4 } as Settings
 
 beforeEach(() => {
@@ -69,7 +69,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
-  // le formulaire se remplit depuis la configuration gardée : l'onglet ne relit jamais les réglages
+  // the form is filled from the kept configuration: the tab never reads the settings again
   expect(api.settings).not.toHaveBeenCalled()
 })
 
@@ -92,8 +92,8 @@ const rows = (w: W) =>
   ])
 const buttons = (w: W) => w.findAll('.actions button')
 
-describe('onglet Scans', () => {
-  it("montre l'état du scan, les réglages et l'historique, en anglais", async () => {
+describe('Scans tab', () => {
+  it('shows the state of the scan, the settings and the history, in English', async () => {
     const w = await view()
     expect(scans).toHaveBeenCalledWith(0, 20)
     expect(w.get('h2').text()).toBe('Scans of the saves')
@@ -146,7 +146,7 @@ describe('onglet Scans', () => {
     expect(w.find('.pager').text()).toContain('1–2 of 2')
   })
 
-  it("détaille les fichiers d'un scan : statut, personnage sans « / » de racine, erreur, détail tronqué", async () => {
+  it('lists the files of a scan: status, character without the "/" of the root, error, truncated detail', async () => {
     const [first, second] = (await view()).findAll('li.run')
     const title = (li: typeof first) => li.get('.files-title').text().replace(/\s+/g, ' ')
     expect(title(first)).toBe(
@@ -170,7 +170,7 @@ describe('onglet Scans', () => {
     expect(second.get('.files > .faint:last-child').text()).toBe('No file added, modified or removed.')
   })
 
-  it('montre tel quel un statut ou un déclencheur inconnu, et les autres libellés connus', async () => {
+  it('shows an unknown status or trigger as it is, and the label of the known ones', async () => {
     scans.mockResolvedValue(
       pageOf([
         run(1, { triggerType: 'FUTUR', details: 'BIZARRE\t/A\nMODIFIED\t/B\nREWRITTEN\t/C' }),
@@ -184,7 +184,7 @@ describe('onglet Scans', () => {
     expect(w.findAll('.files li .status').map((s) => s.text())).toEqual(['BIZARRE', 'modified', 'rewritten'])
   })
 
-  it('est traduit en français', async () => {
+  it('is translated into French', async () => {
     store.status = { language: 'fr', scannedAt: SCANNED, nextScanAt: 0, liveScan: false } as Status
     const w = await view()
     expect(w.get('h2').text()).toBe('Scans des sauvegardes')
@@ -246,7 +246,7 @@ describe('onglet Scans', () => {
         '2 personnages · 2 coffres · 2 objets',
       ],
     ],
-  ])('accorde chaque nombre en %s : singulier ou pluriel', async (language, results, titles, contents) => {
+  ])('agrees each number in %s: singular or plural', async (language, results, titles, contents) => {
     store.status = { language, scannedAt: SCANNED, nextScanAt: 0, liveScan: false } as Status
     const counted = (n: number) =>
       run(n + 1, {
@@ -267,7 +267,7 @@ describe('onglet Scans', () => {
     expect(rows(w).map((r) => r[2].replace(/\s+/g, ' '))).toEqual(contents)
   })
 
-  it('signale le scan en continu quand le jeu est lancé', async () => {
+  it('tells the continuous scan while the game is running', async () => {
     store.status = { language: 'en', scannedAt: SCANNED, nextScanAt: NEXT, liveScan: true } as Status
     expect((await view()).findAll('.state-line').map((s) => s.text())).toEqual([
       'Last scan: 12/07/2026, 03:04 PM',
@@ -275,12 +275,12 @@ describe('onglet Scans', () => {
     ])
   })
 
-  it("n'affiche aucun état tant que le statut n'est pas connu", async () => {
+  it('shows no state until the status is known', async () => {
     store.status = null
     expect((await view()).findAll('.state-line')).toHaveLength(0)
   })
 
-  it('annonce un historique vide, sans pagination', async () => {
+  it('tells an empty history, without a pager', async () => {
     scans.mockResolvedValue(pageOf([]))
     const w = await view()
     expect(w.get('.list-empty').text()).toBe('No scan recorded.')
@@ -288,14 +288,14 @@ describe('onglet Scans', () => {
     expect(w.find('.pager').exists()).toBe(false)
   })
 
-  it("affiche l'erreur de lecture de l'historique à l'ouverture", async () => {
+  it('shows the error of reading the history on opening', async () => {
     scans.mockRejectedValue(new Error('Base indisponible'))
     const w = await view()
     expect(toasts()).toEqual([['error', 'Base indisponible']])
     expect(numbers(w)).toEqual(['15', '3'])
   })
 
-  it("garde les réglages par défaut tant que la configuration n'est pas lue, puis la suit", async () => {
+  it('keeps the default settings until the configuration is read, then follows it', async () => {
     config.settings = null
     const w = await view()
     expect(numbers(w)).toEqual(['10', '2'])
@@ -305,7 +305,7 @@ describe('onglet Scans', () => {
     expect(numbers(w)).toEqual(['15', '3'])
   })
 
-  it('garde une saisie en cours si d’autres réglages sont enregistrés, pas si ceux du scan changent', async () => {
+  it('keeps an entry in progress when other settings are saved, not when those of the scan change', async () => {
     const w = await view()
     await w.get('input.num').setValue('40')
     config.settings = { ...SETTINGS, logLevel: 'debug' }
@@ -317,8 +317,8 @@ describe('onglet Scans', () => {
   })
 })
 
-describe("pagination de l'historique", () => {
-  it('reprend la taille de page mémorisée, ou 20 si elle est illisible', async () => {
+describe('paging of the history', () => {
+  it('takes the page size remembered, or 20 when it cannot be read', async () => {
     localStorage.setItem('d2r.scanPageSize', '50')
     await view()
     expect(scans).toHaveBeenLastCalledWith(0, 50)
@@ -327,7 +327,7 @@ describe("pagination de l'historique", () => {
     expect(scans).toHaveBeenLastCalledWith(0, 20)
   })
 
-  it('change de page', async () => {
+  it('changes page', async () => {
     scans.mockResolvedValue(pageOf([run(1)], 45))
     const w = await view()
     scans.mockResolvedValue(pageOf([run(2)], 45, 1))
@@ -337,7 +337,7 @@ describe("pagination de l'historique", () => {
     expect(w.get('.pager').text()).toContain('21–40 of 45')
   })
 
-  it('change la taille de page en gardant la première ligne affichée, et la mémorise', async () => {
+  it('changes the page size keeping the first line shown, and remembers it', async () => {
     scans.mockResolvedValue(pageOf([run(1)], 245))
     const w = await view()
     await w.get('.pager button[title="Last page"]').trigger('click')
@@ -349,10 +349,10 @@ describe("pagination de l'historique", () => {
     expect(localStorage.getItem('d2r.scanPageSize')).toBe('50')
   })
 
-  it('revient à la dernière page quand la page demandée est au-delà de la fin', async () => {
+  it('goes back to the last page when the page asked is beyond the end', async () => {
     scans.mockResolvedValue(pageOf([run(1)], 45))
     const w = await view()
-    // des scans ont été effacés entre-temps : il n'en reste que 25, la page 3 n'existe plus
+    // scans were deleted meanwhile: only 25 are left, page 3 no longer exists
     scans.mockResolvedValueOnce(pageOf([], 25, 2)).mockResolvedValueOnce(pageOf([run(9)], 25, 1))
     await w.get('.pager button[title="Last page"]').trigger('click')
     await flushPromises()
@@ -363,14 +363,14 @@ describe("pagination de l'historique", () => {
     expect(w.get('.pager').text()).toContain('21–25 of 25')
   })
 
-  it("n'insiste pas sur la première page vide, même si le total dit le contraire", async () => {
+  it('does not insist on an empty first page, even if the total says otherwise', async () => {
     scans.mockResolvedValue(pageOf([], 3))
     const w = await view()
     expect(scans).toHaveBeenCalledTimes(1)
     expect(w.get('.list-empty').text()).toBe('No scan recorded.')
   })
 
-  it("affiche l'erreur d'un changement de page ou de taille", async () => {
+  it('shows the error of a change of page or of size', async () => {
     scans.mockResolvedValue(pageOf([run(1)], 45))
     const w = await view()
     scans.mockRejectedValue(new Error('Base indisponible'))
@@ -385,8 +385,8 @@ describe("pagination de l'historique", () => {
   })
 })
 
-describe('réglages et scan immédiat', () => {
-  it('enregistre les réglages, reprend les valeurs du serveur et l’annonce', async () => {
+describe('settings and immediate scan', () => {
+  it('saves the settings, takes the values of the server and says so', async () => {
     let resolve!: (s: Settings) => void
     const save = vi
       .spyOn(api, 'saveSettings')
@@ -402,14 +402,14 @@ describe('réglages et scan immédiat', () => {
     resolve(saved)
     await flushPromises()
     expect(numbers(w)).toEqual(['30', '5'])
-    // la réponse remplace la configuration gardée
+    // the answer replaces the kept configuration
     expect(config.settings).toEqual(saved)
     expect(api.status).toHaveBeenCalled()
     expect(toasts()).toEqual([['ok', 'Scan settings saved']])
     expect(buttons(w)[1].attributes('disabled')).toBeUndefined()
   })
 
-  it("affiche l'erreur d'enregistrement et réactive le bouton", async () => {
+  it('shows the error of a save and enables the button again', async () => {
     const save = vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(400, 'BAD', 'Intervalle invalide'))
     const w = await view()
     await w.get('input.num').setValue('')
@@ -421,11 +421,11 @@ describe('réglages et scan immédiat', () => {
     expect(buttons(w)[1].attributes('disabled')).toBeUndefined()
   })
 
-  it('réglages modifiés ailleurs : le message est affiché, le formulaire reprend les réglages relus', async () => {
+  it('settings changed elsewhere: the message is shown, the form takes the settings read again', async () => {
     const message = 'Settings were changed elsewhere since this page read them: they were read again.'
     vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
     const w = await view()
-    // relus : d'autres réglages ont changé, pas ceux du scan
+    // read again: other settings changed, not those of the scan
     vi.mocked(api.settings).mockResolvedValue({ ...SETTINGS, muleRegex: '^Mule', settingsVersion: 5 })
     vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 5 } as BackupOverview)
     await w.get('input.num').setValue('30')
@@ -434,11 +434,11 @@ describe('réglages et scan immédiat', () => {
     expect(toasts()).toEqual([['error', message]])
     expect(numbers(w)).toEqual(['15', '3'])
     expect(config.version).toBe(5)
-    // relus par la configuration gardée, à cause du refus : le seul cas où cet onglet les fait relire
+    // read again by the kept configuration because of the refusal: the only case where this tab has them read again
     vi.mocked(api.settings).mockClear()
   })
 
-  it("relit les sauvegardes, revient à la première page de l'historique et l'annonce", async () => {
+  it('reads the saves again, goes back to the first page of the history and says so', async () => {
     let resolve!: () => void
     const rescan = vi.spyOn(api, 'rescan').mockReturnValue(new Promise((r) => (resolve = () => r({} as Status))))
     scans.mockResolvedValue(pageOf([run(1)], 45))
@@ -456,7 +456,7 @@ describe('réglages et scan immédiat', () => {
     expect(buttons(w)[0].attributes('disabled')).toBeUndefined()
   })
 
-  it("affiche l'erreur du scan immédiat", async () => {
+  it('shows the error of an immediate scan', async () => {
     vi.spyOn(api, 'rescan').mockRejectedValue(new Error('Jeu verrouillé'))
     const w = await view()
     await buttons(w)[0].trigger('click')
@@ -467,8 +467,8 @@ describe('réglages et scan immédiat', () => {
   })
 })
 
-describe("rafraîchissement de l'historique", () => {
-  it('relit l’historique toutes les 5 s, sans erreur si le serveur est arrêté, et s’arrête au démontage', async () => {
+describe('refresh of the history', () => {
+  it('reads the history every 5 s, without an error when the server is stopped, and stops on unmount', async () => {
     const w = await view()
     expect(scans).toHaveBeenCalledTimes(1)
     await w.get('input.num').setValue('40')
@@ -483,14 +483,14 @@ describe("rafraîchissement de l'historique", () => {
     expect(scans).toHaveBeenCalledTimes(3)
     expect(toasts()).toEqual([])
     expect(rows(w)).toHaveLength(1)
-    // le rafraîchissement ne touche pas au formulaire
+    // the refresh does not touch the form
     expect(numbers(w)).toEqual(['40', '3'])
     w.unmount()
     vi.advanceTimersByTime(20000)
     expect(scans).toHaveBeenCalledTimes(3)
   })
 
-  it("s'arrête quand l'onglet est caché et reprend aussitôt quand il revient", async () => {
+  it('stops when the tab is hidden and starts again at once when it comes back', async () => {
     const Host = {
       components: { ScansView },
       data: () => ({ show: true }),
