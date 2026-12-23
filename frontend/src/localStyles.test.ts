@@ -198,7 +198,7 @@ describe('values and links that open something', () => {
   })
 })
 
-describe('Skills tab beside its summary, 250 px wide', () => {
+describe('Skills and Quests tabs beside their summary, 250 px wide', () => {
   /** width of a rule in px: `property` of `selector` in a component */
   const px = (component: string, selector: string, property: string) =>
     Number(new RegExp(`(?:^|[\\s;])${property}: (\\d+)px`).exec(rule(component, selector))![1])
@@ -225,6 +225,13 @@ describe('Skills tab beside its summary, 250 px wide', () => {
   it('writes the source of a bonus under it, and lets the lines of a composition wrap', () => {
     expect(rule('SkillsSummary', '.bonuses th,\n.bonuses td')).toContain('display: block;')
     expect(rule('SkillDetails', '.composition :deep(table)')).toContain('white-space: normal;')
+  })
+
+  it('leaves room for two columns of acts on the Quests tab at 1440 px', () => {
+    const summary = px('CharacterDetail', '.body.beside-summary', '--preview-width')
+    const [, width, count] = /columns: (\d+)px (\d);/.exec(rule('QuestsPanel', '.acts'))!
+    const acts = Number(width) * Number(count) + px('QuestsPanel', '.acts', 'column-gap')
+    expect(844 - px('CharacterDetail', '.body', '--column-gap') - summary).toBeGreaterThanOrEqual(acts)
   })
 })
 

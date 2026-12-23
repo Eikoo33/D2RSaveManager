@@ -399,7 +399,14 @@ async function restore() {
 
     <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
          under the tab. The Overview has one column: the cards of its items float beside the grids -->
-    <div ref="body" class="body" :class="{ whole: shownTab === 'overview', 'beside-summary': shownTab === 'skills' }">
+    <div
+      ref="body"
+      class="body"
+      :class="{
+        whole: shownTab === 'overview',
+        'beside-summary': shownTab === 'skills' || shownTab === 'quests',
+      }"
+    >
       <div class="tabs-column">
         <!-- bar of the selection of items to move: above the tab, whatever it is -->
         <MoveSelectionBar v-if="!readOnly" />
@@ -640,7 +647,7 @@ h2 {
 .body.whole {
   grid-template-columns: minmax(0, 1fr);
 }
-/* Skills: a narrow summary leaves their room to the three trees */
+/* Skills, Quests and waypoints: a narrow summary leaves their room to the three trees, to two columns of acts */
 .body.beside-summary {
   --preview-width: 250px;
 }

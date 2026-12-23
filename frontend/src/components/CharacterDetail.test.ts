@@ -502,6 +502,7 @@ describe('sheet of the character', () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
         const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
         expect(currentTab(w)).toBe('Quests and Waypoints')
+        expect(w.get('.body').classes()).toContain('beside-summary')
         expect(tabPanel(w).getComponent({ name: 'QuestsPanel' }).props('quests')).toEqual(QUESTS)
         expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
         expect(w.find('.list').exists()).toBe(false)
