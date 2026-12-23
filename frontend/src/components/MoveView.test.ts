@@ -1027,6 +1027,55 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardName(w).text()).toBe('Super Healing Potion')
   })
 
+  it('marks in gold the item of the card wherever it is drawn: grid, doll, buffer, favourites', async () => {
+    const helm = { ...rec(3, 'Helm', 'equipped', 1), id: '/Azula#3' }
+    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, helm], hiddenCells: [], hiddenItems: [] })
+    bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: SHAKO.id }, { ...CHARM, reference: 'x' }] }))
+    const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm', copies: [SHAKO] }
+    favouritesRead.mockResolvedValue({
+      lists: [{ name: 'Build', entries: [entry, { ...entry, id: '0000cafe', copies: [helm] }] }],
+    } as unknown as FavouritesView)
+    localStorage.setItem('favouritesPanel', 'open')
+    const w = await open()
+    const current = (selector: string) =>
+      w.findAll(selector).map((e) => [e.classes().some((c) => ['sel', 'shown'].includes(c)), e.attributes('aria-current')])
+    const [yes, no] = [
+      [true, 'true'],
+      [false, undefined],
+    ]
+    expect(current('.owner-panel .tile, .entry')).toEqual([no, no, no, no, no, no])
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(current('.owner-panel .doll .tile')).toEqual([no])
+    expect(current('.owner-panel .cells .tile')).toEqual([yes])
+    expect(current('.buffer-panel .entry')).toEqual([yes, no])
+    expect(current('.favourites-panel .entry')).toEqual([yes, no])
+    await tile(w, 'Helm').trigger('mouseenter')
+    expect(current('.owner-panel .doll .tile')).toEqual([yes])
+    expect(current('.owner-panel .cells .tile')).toEqual([no])
+    expect(current('.favourites-panel .entry')).toEqual([no, yes])
+  })
+
+  it('marks in gold the item of the card in the tab of a shared stash', async () => {
+    const amulet = { ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1', ownerId: '/Shared.d2i' }
+    stashItems.mockResolvedValue({ items: [amulet], hiddenCells: [], hiddenItems: [] })
+    const w = await open()
+    await panels(w)[1].get('.tile').trigger('mouseenter')
+    expect(panels(w)[1].get('.tile').classes()).toContain('sel')
+  })
+
+  it('closes the card when a drag starts, from a grid or from the buffer; it does not come back after it', async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    for (const source of [tile(w, 'Shako'), bufferEntry(w, 'Ruby Small Charm')]) {
+      await source.trigger('mouseenter')
+      expect(w.find('.item-card').exists()).toBe(true)
+      await source.trigger('dragstart', { dataTransfer: new DataTransfer() })
+      expect(w.find('.item-card').exists()).toBe(false)
+      await source.trigger('dragend')
+      expect(w.find('.item-card').exists()).toBe(false)
+    }
+  })
+
   it('keeps the click to pick the hovered tile', async () => {
     const w = await open()
     await tile(w, 'Ring').trigger('mouseenter')

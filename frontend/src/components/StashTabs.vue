@@ -25,6 +25,8 @@ const props = defineProps<{
   read: boolean
   /** tab that refused the last drop: "refused here" is written next to its title */
   refusedAt?: string
+  /** item whose card is shown: its tile is marked in gold */
+  selectedId?: string
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -96,6 +98,7 @@ function dragOver(tab: number) {
         :cols="STASH_COLS"
         :rows="STASH_ROWS"
         :hidden="g.hatched"
+        :selected-id="selectedId"
         movable
         :owner="stash.id"
         @select="emit('select', $event)"

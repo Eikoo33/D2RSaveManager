@@ -837,6 +837,13 @@ describe('marks of the item shown and of the item picked', () => {
     expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
   })
 
+  it('marks the tile of the item shown in the buffer and in the favourites like the one of a grid', () => {
+    const mark = rule(css, '#app .tile-grid > li.shown')
+    expect(mark).toContain('border-color: var(--gold);')
+    expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+    expect(mark).toContain('background: linear-gradient(')
+  })
+
   it('fills a marked tile with gold, except an unusable item, which keeps the red of the game', () => {
     expect(rule(css, `${tile}:not(.unusable)`)).toContain('background: linear-gradient(')
     expect(rule(scoped('ItemGrid'), '.tile.unusable')).toContain('background: var(--unusable-bg);')

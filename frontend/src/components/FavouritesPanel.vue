@@ -16,6 +16,9 @@ import ItemTile from './ItemTile.vue'
  * found is signalled, to show the card of its first copy. A refusal to put into the buffer stays shown until
  * another list is chosen or the next try.
  */
+/** `shownId`: API id of the item whose card is shown, the favourite that has this copy is marked in gold */
+const props = defineProps<{ shownId?: string }>()
+const isShown = (e: FavouriteItem) => e.copies.some((c) => c.id === props.shownId)
 const emit = defineEmits<{
   /** found item hovered */
   hover: [entry: FavouriteItem]
@@ -104,7 +107,8 @@ async function toBuffer() {
             v-for="e in current.entries"
             :key="e.id"
             class="entry"
-            :class="{ missing: e.copies.length === 0 }"
+            :class="{ missing: e.copies.length === 0, shown: isShown(e) }"
+            :aria-current="isShown(e) || undefined"
             @mouseenter="e.copies.length > 0 && emit('hover', e)"
           >
             <ItemTile

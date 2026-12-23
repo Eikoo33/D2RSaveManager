@@ -17,7 +17,12 @@ import ItemTile from './ItemTile.vue'
  * messages of the references removed or not verified stay until they are closed. The buffer is read again at each change
  * of the saves.
  */
-const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
+const props = defineProps<{
+  characters: CharacterInfo[]
+  stashes: StashInfo[]
+  /** API id of the item whose card is shown: its tile is marked in gold */
+  shownId?: string
+}>()
 const emit = defineEmits<{
   /** item of the buffer held */
   drag: [entry: BufferedItem]
@@ -128,6 +133,8 @@ function dragEnd() {
           v-for="e in moveBuffer.entries"
           :key="e.reference"
           class="entry"
+          :class="{ shown: e.itemId === shownId }"
+          :aria-current="e.itemId === shownId || undefined"
           draggable="true"
           @mouseenter="emit('hover', e)"
           @dragstart="dragStart($event, e)"

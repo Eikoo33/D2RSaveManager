@@ -31,6 +31,8 @@ const props = defineProps<{
   stashes: StashInfo[]
   /** last drop that this side refused, and the place where it was dropped */
   refusal?: DropRefusal & { place: string }
+  /** API id of the item whose card is shown: its tile is marked in gold */
+  shownId?: string
 }>()
 const emit = defineEmits<{
   /** dragged item */
@@ -154,6 +156,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         movable
         :owner="owner"
         :refused-at="refusal?.place"
+        :selected-id="shownId"
         @select="togglePick"
         @drag="emit('drag', $event)"
         @hover="emit('hover', $event)"
@@ -168,6 +171,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         :hidden-items="hiddenItems"
         :read="loaded"
         :refused-at="refusal?.place"
+        :selected-id="shownId"
         @select="togglePick"
         @drag="emit('drag', $event)"
         @hover="emit('hover', $event)"

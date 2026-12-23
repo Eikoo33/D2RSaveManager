@@ -1016,6 +1016,12 @@ kbd {
 #app .tile:is(.sel, .picked, .shown):not(.unusable) {
   background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
 }
+/* the item shown, among the tiles of the buffer and of the favourites (.tile-grid): the same mark */
+#app .tile-grid > li.shown {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
+}
 /* row of the item shown: gold highlight, a gold mark on its left, and the values of its status marks (ItemBadges) in the
    main text colour, readable on the highlight */
 #app :is(.result:has(> .row.sel), .row:has(> .item.sel)) {

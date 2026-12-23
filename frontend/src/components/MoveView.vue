@@ -73,10 +73,14 @@ interface Dragged {
 /** dragged item, until it is dropped or the dragging is given up */
 const dragged = ref<Dragged | null>(null)
 const place = ({ ownerId, location, x, y }: ItemRecord | BufferedItem) => ({ ownerId, location, x, y })
-const fromOwner = (r: ItemRecord) =>
-  (dragged.value = { id: r.id, contentHash: r.contentHash, name: r.item.name, ...place(r) })
+/** start of a drag: the card closes, to leave the grids and the buffer in view, and does not come back */
+function hold(item: Dragged) {
+  dragged.value = item
+  hoveredKey.value = null
+}
+const fromOwner = (r: ItemRecord) => hold({ id: r.id, contentHash: r.contentHash, name: r.item.name, ...place(r) })
 const fromBuffer = (e: BufferedItem) =>
-  (dragged.value = { id: e.itemId, contentHash: e.contentHash, name: e.name, reference: e.reference, ...place(e) })
+  hold({ id: e.itemId, contentHash: e.contentHash, name: e.name, reference: e.reference, ...place(e) })
 /** the destination is the current place of the dragged item: same owner, same place, same cell or slot */
 const isHere = (r: Dragged, dest: MoveDestination) =>
   dest.owner === r.ownerId && dest.place === r.location && isOwnSpot(dest, r)
@@ -236,6 +240,7 @@ async function putDragged() {
           v-if="i === 1"
           :characters="characters"
           :stashes="stashes"
+          :shown-id="hovered?.id"
           @drag="fromBuffer"
           @drop="putDragged"
           @hover="hover({ reference: $event.reference })"
@@ -245,6 +250,7 @@ async function putDragged() {
           :characters="characters"
           :stashes="stashes"
           :refusal="ownerRefusal?.side === i ? ownerRefusal : undefined"
+          :shown-id="hovered?.id"
           @update:owner="choose(i, $event)"
           @drag="fromOwner"
           @hover="hover({ id: $event.id })"
@@ -254,7 +260,7 @@ async function putDragged() {
         />
       </template>
     </div>
-    <FavouritesPanel @hover="hover({ favourite: $event.id })" />
+    <FavouritesPanel :shown-id="hovered?.id" @hover="hover({ favourite: $event.id })" />
     <aside v-if="hovered" class="item-card">
       <ItemCardColumn
         :item="hovered.item"
@@ -304,12 +310,8 @@ p {
   left: calc(50% - 150px);
   width: 300px;
 }
-/* while an item is dragged, the tiles let the drop through to the cells and the slots under them, and the card
-   leaves the buffer free */
+/* while an item is dragged, the tiles let the drop through to the cells and the slots under them */
 .move-view.dragging :deep(.tile) {
   pointer-events: none;
-}
-.move-view.dragging .item-card {
-  visibility: hidden;
 }
 </style>
