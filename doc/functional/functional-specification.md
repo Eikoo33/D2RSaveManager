@@ -184,6 +184,17 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-pers-05"></a>**EF-PERS-05** Character sheet.
   - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. An archived character has the badge "Archived in {folder}" / « Archivé dans {folder} ». On every tab of its sheet, a button on the right puts it back in play ([EF-ARC-02](#ef-arc-02)). The sheet of a backup has no such button.
+  - **Closing**: ✕ closes the sheet. The list of the characters then takes the full width again. Escape does the same when nothing else uses the key:
+
+    | Case when the user presses Escape | Result |
+    |---|---|
+    | a window, a menu or the list of the item sizes is open | it closes. The sheet stays |
+    | the pinned detail of a value has the focus | the detail closes. The sheet stays |
+    | a floating card is shown ([`EF-PERS-12`](#ef-pers-12)) | the card closes. The sheet stays |
+    | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
+    | any other case | the sheet closes |
+
+    The next Escape closes the next thing, then the sheet. The docked card of the Items tab does not hold the key: the sheet closes with it. The key does not close the sheet of a shared stash.
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
@@ -469,7 +480,7 @@ The interface is a web application, served on the user's machine by the backend,
     | click outside the cards | the cards without a pin |
     | another character opened | all |
 
-    The next Escape closes the next card. A menu or a window open above the sheet takes Escape first.
+    The next Escape closes the next card. When no card is left, it closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu or a window open above the sheet takes Escape first.
 
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.

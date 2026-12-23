@@ -147,7 +147,7 @@ The sheet stands in a window of its page. The parent gives the frame, with the g
 
 | Parent | Element |
 |---|---|
-| `CharactersView` | `aside.drawer.window` |
+| `CharactersView` | `aside.drawer.window`. Escape closes it: see [frontend.md](frontend.md#escape-and-the-character-sheet) |
 | `BackupSheet` | a `PopWindow` with a set height: the dialog is the frame |
 
 ### Header of the sheet

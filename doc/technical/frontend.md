@@ -67,6 +67,26 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
 
+### Escape and the character sheet
+
+([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
+
+Escape sets `opened` to null, like the event `close` of the sheet. `onEscape` of `CharactersView` listens to `keydown` on `window`. Everything else listens to an element of the page or to `document`. So `onEscape` hears the key last, whatever the order in which the components are mounted.
+
+`onEscape` leaves the sheet open in these cases:
+
+| Case | How `onEscape` knows it |
+|---|---|
+| a floating card, a menu of the favourite lists or the detail of a value has just closed | it does not hear the key: `useFloatingCards`, `FavouriteListMenu` and `SourcedValue` stop the event |
+| a window or the list of `SizeSelect` has just closed | `defaultPrevented`: `PopWindow` and `SizeSelect` prevent the default action |
+| a window is open, but the focus is out of it | the page has an element `[aria-modal]` |
+| the focus is in a search field that holds a text | the target is an `input type="search"` with a value |
+
+- A new component that closes something with Escape in this tab must stop the event or prevent its default action.
+- `useFloatingCards` stops the event and does not prevent its default action. So the browser can still empty a search field.
+- The tab is kept alive behind the others (`KeepAlive`). It listens to the key only while it is shown.
+- The focus does not move, as with ✕. The cards and the rows of the characters cannot take the focus.
+
 ### Toolbar of the list
 
 | Control | State | Label |
@@ -226,6 +246,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
 - Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
 - Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. It listens to the `mousedown` of the page only while the list is open.
+- Escape closes the list. Its default action is prevented, so the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
@@ -2495,7 +2516,7 @@ It renders, from the outside in:
 
 | Event | When |
 |---|---|
-| `close` | Escape, or a press on the veil. A press inside the window does not close it |
+| `close` | Escape, whose default action is prevented, or a press on the veil. A press inside the window does not close it |
 
 - The attributes and the other listeners that the caller gives go to the window, not to the veil. This is how `DialogHost` gives its `aria-label` and its `@submit`.
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
@@ -3033,6 +3054,8 @@ A card keeps its place in two cases:
 - Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
+- When Escape closes a card, the event stops at the document. So the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
+- Escape does nothing while the page is out of the document, behind another tab of the application.
 - While the page draws no card, Escape and the clicks close none. This is the case on the Skills, Quests and Waypoints, and Items tabs of the sheet.
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
