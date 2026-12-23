@@ -648,7 +648,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 | a click on a row | no change | no change |
 | a new search | emptied | emptied |
 
-A group that closes can take away the row that had the focus. `keepArrows` then gives the focus to the list. Otherwise the arrows would no longer reach `.layout`.
+A group that closes can take away the row that had the focus. The arrows would then no longer reach `.layout`. So `keepArrows` runs after each arrow. It gives the focus to the list when nothing has it any more.
 
 The ✕ of the card clears the selection, so the card and its ✕ leave the page. Before that, `closeCard` moves the focus:
 

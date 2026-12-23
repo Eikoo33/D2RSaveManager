@@ -976,8 +976,8 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
   - **Open and close**: a click anywhere on the banner opens the group. Its copies are then listed under the banner. A second click closes it. The arrows of the keyboard open and close a group too ([EF-RECH-06](#ef-rech-06)).
-  - **Opening** chooses no copy. The card shown stays.
-  - **Closing** a group that holds the chosen copy removes the choice. Its card closes.
+  - **Opening by a click** chooses no copy. The card shown stays.
+  - **Closing by a click** removes the choice when the group holds the chosen copy. Its card closes.
   - **Differences**: in an open group, some lines of the description are not the same on every copy. Each copy shows these lines under it. The defense and the properties are compared. The durability and the requirements are not.
   - **New search**: it closes the groups.
 

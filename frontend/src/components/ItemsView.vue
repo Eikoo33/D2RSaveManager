@@ -26,7 +26,7 @@ const result = ref<ItemPage | null>(null)
 const entries = ref<ItemGroup[]>([])
 /** unfolded groups (group key) */
 const expanded = ref(new Set<string>())
-/** open groups that an arrow opened (group key): an arrow that leaves one closes it. Those opened by a click stay open */
+/** open groups that an arrow opened (group key): an arrow that leaves one closes it; a click opens for good */
 const openedByArrow = new Set<string>()
 const page = ref(0)
 const loading = ref(false)

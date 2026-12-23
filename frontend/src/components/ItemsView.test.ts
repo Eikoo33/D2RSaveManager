@@ -933,7 +933,7 @@ describe('search', () => {
       it.each([
         { from: 'a', arrow: 'ArrowDown', copies: ['s1', 's2', 's3'] },
         { from: 'b', arrow: 'ArrowUp', copies: ['s3', 's2', 's1'] },
-      ] as const)('from $from, $arrow opens the closed group and walks through $copies', async ({ from, arrow, copies }) => {
+      ] as const)('from $from, $arrow opens the group and walks through $copies', async ({ from, arrow, copies }) => {
         const w = await around(from)
         for (const id of copies) {
           await key(w, arrow)
@@ -973,7 +973,7 @@ describe('search', () => {
         }
       })
 
-      it('forgets that an arrow opened the group once a click has closed it: opened again by a click, it stays', async () => {
+      it('a group opened by an arrow, closed then opened again by a click, stays open', async () => {
         const w = await around('a')
         await key(w, 'ArrowDown')
         await w.get('.group-row').trigger('click')
@@ -987,7 +987,7 @@ describe('search', () => {
         expect(opened(w)).toEqual([true])
       })
 
-      it('forgets it too when new results close the groups', async () => {
+      it('a group opened by an arrow, closed by new results then opened by a click, stays open', async () => {
         const w = await around('a')
         await key(w, 'ArrowDown')
         store.revision++
@@ -1011,7 +1011,7 @@ describe('search', () => {
         expect(opened(w)).toEqual([true])
       })
 
-      it('a click on another row leaves the group open; it closes once the arrows have gone through it again', async () => {
+      it('a click on another row leaves the group open; it closes the next time an arrow leaves it', async () => {
         const w = await around('a')
         await key(w, 'ArrowDown')
         await w.findAll('.list .row').at(-1)!.trigger('click')
@@ -1029,18 +1029,20 @@ describe('search', () => {
         await key(w, 'ArrowDown')
         await key(w, 'ArrowDown')
         const seen: string[] = []
+        const scrolled: Element[] = []
         Element.prototype.scrollIntoView = function () {
           seen.push(`${names(w.get('.row.sel'))}, ${w.findAll('.row.child').length} copies`)
-          expect(this).toBe(w.get('.row.sel').element)
+          scrolled.push(this)
         }
         await key(w, 'ArrowDown')
         expect(seen).toEqual(['t1 | Normal, 3 copies'])
+        expect(scrolled).toEqual([w.get('.row.sel').element])
       })
 
       it.each([
         ['the row clicked', () => {}],
         ['the row of the card closed by its cross', (w: W) => w.get('.card-column button.close').trigger('click')],
-      ])('gives the focus to the list when it closes the group with %s, so that the arrows still work', async (_, act) => {
+      ])('gives the focus to the list when it closes the group with %s', async (_, act) => {
         const w = await around('a')
         await key(w, 'ArrowDown')
         const copy = w.findAll('.row.child')[2]
