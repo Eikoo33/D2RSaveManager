@@ -1176,10 +1176,10 @@ The interface is a web application, served on the user's machine by the backend,
   - An invalid mule pattern is refused.
   - "Show miscellaneous items in the item lists" is unticked by default. It has a hint.
 
-  The other settings are in two tabs of the application. The Scans tab holds the scan interval and the live scan. The Backups tab holds the backup settings. A note under the groups names these two tabs. Each name is a link. The link closes the window and opens the tab.
+  The other settings are in two tabs of the application. The Scans tab holds the scan interval and the live scan. The Backups tab holds the backup settings. A note at the bottom of the right column names these two tabs. Each name is a link. The link closes the window and opens the tab. When there are changes not saved, a question comes first ([EF-REG-04](#ef-reg-04)). The tab opens only when the user confirms.
 
   The window keeps its place and its size:
-  - it fills the height of the page on its three tabs;
+  - it fills the height of the page on its three tabs, less 36 px above and 36 px below;
   - it does not move when the tab changes;
   - when a tab is taller than the window, its content scrolls;
   - the buttons at the bottom of the window stay visible.
@@ -1197,7 +1197,7 @@ The interface is a web application, served on the user's machine by the backend,
   - The bottom of the window has "Cancel" and "Save" while there is a change. "Save" works from the three tabs.
   - Without a change, it says "No change to save" / "Aucune modification à enregistrer" and has one "Close" button.
   - A value put back to its saved value is not a change.
-  - Closing the window with changes asks first: "Close without saving?" / "Fermer sans enregistrer ?". The question names the changes that will be lost. "Cancel", Escape and a click outside the window all bring this question.
+  - Closing the window with changes asks first: "Close without saving?" / "Fermer sans enregistrer ?". The question names the changes that will be lost. "Cancel", Escape, a click outside the window and the links to the Scans and Backups tabs all bring this question.
 
 - <a id="ef-reg-02"></a>**EF-REG-02** Settings apply without a restart and are saved in the settings file of the data folder ([storage.md](../technical/storage.md#data-folder)).
 
@@ -1208,9 +1208,9 @@ The interface is a web application, served on the user's machine by the backend,
   | the page loads | it reads every setting once: those of the Settings window, of the Scans tab and of the Backups tab |
   | a screen is shown, the game mode is switched, the saves change | it reads no setting: the forms are filled from what it keeps |
   | a setting is saved in the page | it keeps the settings the application answers |
-  | the settings were changed elsewhere (another browser tab, another client) | it notices it at its next reading of the state of the application and reads the settings again by itself, without a message |
-  | a form is saved while the settings changed elsewhere since the page read them | the save is refused and nothing is changed. The page reads the settings again, fills the form with them and shows the message below |
-  | the settings are read again while the Settings window is open | only the fields the user did not change take the new values. The bottom of the window says so |
+  | the settings were changed elsewhere (another browser tab, another client) | it notices it at its next reading of the state of the application and reads the settings again by itself. It shows no message, except in the Settings window when it is open (below) |
+  | a form is saved while the settings changed elsewhere since the page read them | the save is refused and nothing is changed. The page reads the settings again and shows the message below. The forms of the Scans tab and of the Backups tab take the settings read. The Settings window keeps the fields the user changed (next row) |
+  | the settings are read again while the Settings window is open | only the fields the user did not change take the new values. The bottom of the window says so when at least one setting of the window has a new value |
 
   The text at the bottom of the Settings window: "The settings were read again. Only the fields you had not changed were replaced." / "Les réglages ont été relus. Seuls les champs que vous n'aviez pas modifiés ont été remplacés."
 
@@ -2345,11 +2345,11 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | Message | the text of the event. When it has more lines (the error text of git), a "Details (n)" button unfolds them under the event |
 
   - The row of an error has a red edge. The row of a warning has a yellow edge.
-  - The tab says how many events it shows, then how many errors and warnings they hold: "The last 200 events, the most recent on top." / "Les 200 derniers événements, le plus récent en haut.", "1 error", "3 warnings".
+  - The tab says how many events it shows, then how many errors and warnings they hold: "The last 200 events, the most recent on top." / "Les 200 derniers événements, le plus récent en haut.", "1 error" / "1 erreur", "3 warnings" / "3 avertissements".
   - The tab first shows 200 events. The button "Show more events" / "Afficher plus d'événements" is under the oldest one. It adds 200 events. The tab shows 1,000 events at most.
   - A filter "Minimum level" / "Niveau minimal" and a filter "Category" / "Catégorie" apply at once.
   - The filter by level shows the level chosen and the more serious ones, and each of its entries says so: "Debug and more serious" / "Débogage et plus graves" (everything), "Information and more serious", "Warning and more serious", "Error only" / "Erreur seulement".
-  - The filter by level opens on the level written at present.
+  - The filter by level opens on the level written at present. While this level is not known yet, it opens on Debug.
   - Under the filters, the tab gives that level: "Level written at present: Information (General tab)" / "Niveau écrit actuellement : Information (onglet Général)". "General" is a link to the setting of the log level.
   - An entry of the filter below the level written is marked "(not written at present)" / "(non écrit actuellement)". It can still be chosen: the log may hold older lines, written when the level was lower.
   - "Refresh" / "Actualiser" reads the log again. The log is also read each time the tab opens.
@@ -2990,7 +2990,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
   | the favourite lists of each game mode | |
   | the history of the scans and the history of the backups | the saves of the game |
 
-  - The Data tab lists what the export holds and what it does not hold, the saves included.
+  - The Data tab lists what the export holds and what it does not hold, the saves included. Its list does not name the technical files of the data folder.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
   - Each file is exported as it is, only when it exists. The export changes nothing.
   - When a file cannot be read, nothing is exported, and the error names the file.
@@ -3003,14 +3003,14 @@ The data of the application live in its data folder ([storage.md](../technical/s
      |---|---|
      | the export | the name of the zip, its date and the version of the application that made it |
      | the settings | whether the zip holds them |
-     | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable). When the two differ by their start or by their finds, it says "replaces the current one" / "remplace l'actuelle" |
+     | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable). It says "replaces the current one" / "remplace l'actuelle" in two cases: the current collection has another start or other finds, or it cannot be read. It says nothing when the current collection is not started |
      | each favourite list | its game mode, its name, and whether a list of that name already exists |
      | each history | the scans or the backups, and whether it already exists |
      | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable) |
      | the trophies of a mode, without its dated collection | the game mode, when one of these trophies ends the dated collection in progress of that mode |
      | the trophies of each mode | the game mode, the number of trophies of the zip, and how many of them are new for that mode |
 
-     The window shows the rule of the import first, in a red frame. The question on the dated collections comes right under it, when there is one.
+     The window first gives the name of the zip, then the date of the export and the version. The rule of the import comes under them, in a red frame. The question on the dated collections comes right under the rule, when there is one.
 
      A trophy is new when the mode has no trophy of the same start date. When the trophies of the mode cannot be read, every trophy of the zip counts as new. The import is then refused.
 

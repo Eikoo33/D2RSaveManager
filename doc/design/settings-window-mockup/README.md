@@ -50,7 +50,7 @@ The counts of the log are not buttons.
 |---|---|---|
 | closing with changes not saved | not drawn | a question names the changes that will be lost |
 | events of the log | 200 | 200, then 200 more with each "Show more events", up to 1000. The button is under the oldest event |
-| settings read again while the window is open | not drawn | a line above the buttons says which fields were replaced |
+| settings read again while the window is open | not drawn | a line above the buttons says that only the fields not changed were replaced. It names no field |
 | cross in the title | drawn | none, as in the other dialogs: the foot, Escape and the veil close the window |
 | thousandths of a second in the log | dimmed | in the colour of the time |
 | import window | as high as the page | as high as its content, up to the page |

@@ -842,6 +842,7 @@ The window is a `PopWindow`, 520 px wide (see [Window over the page](#window-ove
 | `.extra .trophies` (same condition) | "trophies: {count}", or "trophies: cannot be read" in `.error-text` (`trophies` null). None when the backup holds no trophy | `collection.restore.trophies`, `collection.restore.trophiesUnreadable` |
 | `.extra .separator` (same condition) | a "·" between the dated collection and the trophies, only when both are shown. It is `aria-hidden` | none |
 | `.extra .won` (same condition) | a warning: restoring this backup ends the dated collection in progress, since a trophy of the backup has its start date (`currentWonAsTrophy`) | `collection.restore.won` |
+| `.dated-choice` (only while a choice is asked, see below) | the choice between two dated collections, detailed under this table. Every `button.copy` is disabled meanwhile | `collection.restore.choiceQuestion`, `collection.restore.choiceKeep`, `collection.restore.choiceReplace`, `cancel`, `restore.restore` |
 | `.progress` (`role="status"`) | while a restore runs; every `button.copy` is disabled meanwhile | `collection.restore.running` |
 | `.restore-error.error-text` | the message of the last refused restore. It wraps anywhere (`overflow-wrap: anywhere`), so a long path stays in the window | none: the message of `ApiError` |
 | "Close" button, in the foot | closes the window; it is marked `autofocus`, so it takes the focus at opening | `close` |
@@ -1959,7 +1960,8 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 The window is a `PopWindow` with `tall`, 1000 px wide on every tab (see [Window over the page](#window-over-the-page-popwindow)).
 
 - It is a `role="dialog"`, named by its title "Settings" (`settings.title`).
-- It takes the focus when it opens. So Escape closes it at once, and Tab stays inside it.
+- It takes the focus when it opens. So Escape works at once, and Tab stays inside it.
+- Escape closes it when nothing has changed. With changes not saved, a question comes first (see [Changes not saved](#changes-not-saved)).
 - Its tab bar is in the slot `head` of the `PopWindow`: it stays above the content, which scrolls.
 - Its buttons are in the slot `foot`: they stay visible under the content.
 - With `tall`, the window fills the height of the page. It does not move when the height of a tab changes.
@@ -1995,7 +1997,9 @@ The form is a grid of two columns (`.columns`). Each column holds groups. A grou
 | left | `settings.group.saves`, `settings.group.languages`, `settings.group.characters` |
 | right | `settings.group.gameMode`, `settings.group.collection`, `settings.group.log`, then the note `settings.scanMoved` |
 
-- A field uses the shared classes `.form-field`, `.field-label` and `.field-hint`.
+- A text field or a list is in a `.form-field`. Its label is a `.field-label`. Its hint is a `.field-hint`.
+- A checkbox is in a `.form-field` too. Its label is a `label.check`, without `.field-label`. Its hint is a `.field-hint`.
+- The two languages share one `.field-hint`. It is under them, outside their `.form-field`.
 - The hint of the saves folder gives the Windows path only.
 - The note is a `SlottedText`. Its two tab names are `button.link` (see [Text with elements inside it](#text-with-elements-inside-it-slottedtext)).
 
@@ -2092,8 +2096,8 @@ flowchart TD
 |---|---|
 | filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, see below |
 | `.summary` | one line under the filters. The next three rows are its three parts |
-| number of events (`log.shown`, `log.shownOne`) | "The last 200 events, the most recent on top." Nothing for an empty answer |
-| counts (`log.errors`, `log.warnings` and their `One` keys) | the errors and the warnings of the events shown, in bold |
+| number of events (`log.shown`, `log.shownOne`) | "The last 200 events, the most recent on top." Hidden for an empty answer, and when the reading fails |
+| counts (`log.errors`, `log.warnings` and their `One` keys) | the errors and the warnings of the events shown, in bold. Hidden in the same cases |
 | level written (`log.writtenLevel`, a `SlottedText`) | "Level written at present: Information (General tab)", see below |
 | filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
 | "Refresh" (`log.refresh`) | reads the log again |
@@ -2215,14 +2219,13 @@ The window has three parts:
 | `.file-name` | the name of the zip | none |
 | `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
 | `ImportRule` (`.replaces`) | the two rules of the import, in a frame with a red edge, see below | `data.import.rules`, `data.import.noCopy` |
-| `.dated-choice` (only while a choice is asked, see below) | the choice between two dated collections, detailed under this table. Every `button.copy` is disabled meanwhile | `collection.restore.choiceQuestion`, `collection.restore.choiceKeep`, `collection.restore.choiceReplace`, `cancel`, `restore.restore` |
+| `.dated-choice` (when a row has `choiceRequired`, or when the backend asked for the choice, whatever the setting) | `.question`, then two radio buttons: "Keep those in progress" (`keep`) and "Take those of the zip" (`replace`). One choice for the whole file. "Import" stays disabled until a radio button is chosen | `data.import.choiceQuestion`, `data.import.choiceKeep`, `data.import.choiceReplace` |
 | `.settings` | one row, detailed under this table | `data.import.settings`, `data.import.settings.true`, `data.import.settings.false`, `data.import.settingsPaths` |
 | `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (`collectionSummary` of `collection.ts`: start and finds of the file), `.current` (`currentCollectionSummary` of `collection.ts`: start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.summaryOne`, `collection.restore.notStarted`, `collection.restore.unreadable` |
 | `.fate` in a collection row | "replaces the current one", or nothing, see below | `data.import.replacesCollection` |
 | `.fewer` in a collection row | when the current collection is started and the imported one holds fewer finds: a warning with both numbers | `data.import.fewer` |
 | `.dated` (only when the file holds a dated collection or trophies that end one, and the setting "Dated collections" is on) | one row per game mode, in the order of `datedCollections`, detailed under this table | `data.import.dated`, `data.import.datedImported`, `data.import.datedFate.*`, `data.import.datedWon` |
 | `.trophies` (only when the setting "Dated collections" is on and a mode of `trophies` holds at least one trophy) | one row per game mode, in the order of `trophies`, detailed under this table | `data.import.trophies`, `data.import.trophiesInFile`, `data.import.trophiesInFileOne`, `data.import.trophiesNew`, `data.import.trophiesNewOne`, `data.import.trophiesNoneNew` |
-| `.dated-choice` (when a row has `choiceRequired`, or when the backend asked for the choice, whatever the setting) | `.question`, then two radio buttons: "Keep those in progress" (`keep`) and "Take those of the zip" (`replace`). One choice for the whole file. "Import" stays disabled until a radio button is chosen | `data.import.choiceQuestion`, `data.import.choiceKeep`, `data.import.choiceReplace` |
 | `.lists` (only when the file holds one) | one row per favourite list: `.mode`, `.name`, `.fate`: "replaces the existing list" (`exists`) or "new" | `data.import.lists`, `data.import.list.true`, `data.import.list.false` |
 | `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
 | `.progress` (`role="status"`) | "Importing the data…", while the import runs; both buttons are disabled meanwhile | `data.import.running` |
@@ -2241,7 +2244,7 @@ The two rules of `ImportRule`:
 Every row has the same grid:
 
 - the element is on the left;
-- `.fate` is on the right. `.fate.replaced`, in `--warn`, marks what replaces something;
+- `.fate` is on the right. `.fate.replaced` is in `--warn`. It marks what replaces something, and the text "your choice above" of a dated collection;
 - the details (`.sub`) are under the element.
 
 The row of `.settings`:
@@ -2615,7 +2618,6 @@ It renders, from the outside in:
 | `role` | `'dialog'` (default) or `'alertdialog'` | the role of the window |
 | `nested` | boolean | the window is inside another window: Escape closes this one only (the event is stopped) |
 | `above` | boolean | the window is above the other windows, and keeps the focus over a window opened after it |
-| `top` | boolean | the window starts at a fixed distance from the top of the page, instead of the middle. It does not move when the height of its content changes. No window uses it at present |
 | `tall` | boolean | the window fills the height of the page, less 72 px. Its foot stays at the bottom. It does not move when the height of its content changes |
 
 | Slot | Where it goes |
@@ -2633,7 +2635,6 @@ It renders, from the outside in:
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
 - The size of the window is counted with `--screen-width` and `--screen-height` (see [Zoom of the page](#zoom-of-the-page)).
 - With a `height`, the window has the class `sized`. Its `.dialog-body` fills the window, has no padding and does not scroll: the sheet inside has its own padding and its own scroll.
-- The class of the top placement is `at-top`, not `top`. The scoped style of `App.vue` has a rule `.top` for its header. A scoped rule of a parent reaches the root of a child component.
 
 The focus:
 
@@ -2731,7 +2732,8 @@ Seven components open a `PopWindow`. A guard test of `style.test.ts` holds this 
 | `SettingsDialog` | 1000 | `settings.title` | `tall` | the window itself | "Cancel" and "Save" (`primary`) with changes, otherwise "Close" |
 
 - Every window is a dialog named by its title, by its question, or by its `aria-label`.
-- `SettingsDialog`, `ItemMoveDialog` and `BackupSheet` mark no element `autofocus`. The window itself takes the focus, so Escape closes it at once.
+- `SettingsDialog`, `ItemMoveDialog` and `BackupSheet` mark no element `autofocus`. The window itself takes the focus, so Escape works at once.
+- Escape closes `ItemMoveDialog` and `BackupSheet`. `SettingsDialog` first asks a question when it holds changes not saved.
 - `DataImportDialog` opens inside `SettingsDialog`. When it closes, the focus returns into the Settings window.
 
 ### View selector (`ViewSelector`)

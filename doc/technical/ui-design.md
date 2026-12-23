@@ -1728,7 +1728,8 @@ Size of the Settings window:
 
 - It fills the height of the page, less 36 px above and 36 px below.
 - It keeps the same place and the same size on its three tabs.
-- When the content of the tab is taller, it scrolls inside the frame. Each tab has one scroll only.
+- When the content of the General tab or of the Data tab is taller, the tab scrolls inside the frame.
+- In the Log tab, only the table of the events scrolls. The tab keeps a height of 240 px at least. In a lower window, the tab scrolls too.
 - The foot stays at the bottom of the window, even under a short content.
 
 #### Settings
@@ -1784,12 +1785,12 @@ When the user unticks "Dated collections", Save first asks a confirmation. Its c
    - the number of events shown;
    - the numbers of errors and warnings, in bold. They are not buttons;
    - the level written at present, with a link to the General tab;
-3. the table of the events, in a zone boxed by a `--border` line. The zone takes the height left. It is the only part that scrolls. Its header is sticky;
-4. after the oldest event, "Show more events", centred. It shows while the log may hold others.
+3. the table of the events, in a zone boxed by a `--border` line. The zone takes the height left. It is the only part that scrolls, except in a very low window, where the tab scrolls too. Its header is sticky;
+4. after the oldest event, "Show more events", centred. It shows while the log may hold others. It disappears at 1000 events, the limit.
 
 The filter by level of the Log tab is a minimum, and says so:
 
-- It opens on the level written at present.
+- It opens on the level written at present. While this level is not known yet, it opens on Debug.
 - Each entry names what it shows ("Warning and more serious", "Error only"). An entry never names a single level: it would read as an exact filter.
 - An entry below the level written is marked "(not written at present)". It stays selectable. Nothing new is written at that level, but the file may hold older lines.
 
@@ -1797,7 +1798,7 @@ The filter by level of the Log tab is a minimum, and says so:
 |---|---|---|
 | day | one row on `--panel-2`, in `--muted`, above its events | the date does not repeat on every row |
 | time | the row of an event gives the time, without the date | the row of the day gives the date |
-| row of an Error | a 3 px red edge on the left (`--game-red`), a light red tint, the level and the message in error text (`.error-text`) | the user finds a failure at a glance while scrolling |
+| row of an Error | a 3 px red edge on the left (`--game-red`), a light red tint, the level and the message in error text (`.error-text`). The level is semi-bold | the user finds a failure at a glance while scrolling |
 | row of a Warning | a 3 px yellow edge on the left, the level in `--warn` | a warning (warnings stay yellow) |
 | levels Information and Debug | the colour of the text | nothing to notice |
 | continuation lines | folded. A `small` text button "Details (n)" unfolds them under the event, in a muted `pre` under its message | the error text of git is long and rarely needed |
@@ -1807,7 +1808,7 @@ The filter by level of the Log tab is a minimum, and says so:
 
 1. **Export**:
    - two lists side by side. The first one gives what the export holds, each line with a green ✓ (`--ok`). The second one gives what it does not hold, in `--muted` with a ✕;
-   - "Export the data…", the main button of the tab (`primary`). The browser downloads the zip named by the backend. A hint beside the button says so;
+   - "Export the data…", the main button of the tab (`primary`). The browser downloads the zip. The backend gives its name. The hint beside the button says "One zip file, downloaded by the browser.";
 2. **Import**:
    - how the import works;
    - the rule of the import, framed (below);
@@ -1858,7 +1859,7 @@ The window always opens at its top: the title, the file, the rule and the questi
    - the imported collection gives its start and its finds;
    - the current one gives its start and its finds, "not started" or "cannot be read".
 
-   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". When the file brings only trophies for a mode, the row shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
+   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows have the parts of every row: the game mode on the left, what becomes of the dated collection on the right, the details stacked under the game mode. When the file brings only trophies for a mode, the row shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
 
    | Case | Text on the right |
    |---|---|
