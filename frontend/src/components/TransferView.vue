@@ -58,7 +58,7 @@ watch(
       </template>
     </div>
     <div class="tab-panel" role="tabpanel">
-      <!-- KeepAlive: the owners chosen and the hovered card survive a visit to Favourites -->
+      <!-- KeepAlive: the owners chosen and the open cards survive a visit to Favourites -->
       <KeepAlive>
         <MoveView v-if="tab === 'move'" @owners="owners = $event" />
         <FavouritesView v-else />

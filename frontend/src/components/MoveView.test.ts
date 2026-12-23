@@ -1,5 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
 import {
   api,
   ApiError,
@@ -11,12 +12,15 @@ import {
   type GameMode,
   type ItemRecord,
   type MovePreview,
+  type Settings,
   type Status,
   type StashInfo,
 } from '../api'
+import { config } from '../config'
 import { dialog } from '../dialogs'
 import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
 import MoveView from './MoveView.vue'
@@ -862,14 +866,14 @@ describe('Transfer tab: drop on its own place', () => {
   })
 })
 
-/** column of the card of the hovered item, on the right of the whole tab */
-const itemCard = (w: VueWrapper) => w.get('.move-view > aside.item-card')
+/** floating card of the hovered item, above the windows of the tab */
+const itemCard = (w: VueWrapper) => w.get('.move-view > .item-cards > .item-card')
 const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
 
 /** lines of the band at the top of the card */
 const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip > div').map((d) => d.text())
 /** translation of the card */
-const cardMove = (w: VueWrapper) => itemCard(w).get<HTMLElement>('.card-column').element.style.transform
+const cardMove = (w: VueWrapper) => (itemCard(w).element as HTMLElement).style.transform
 /** moves the card by its band, 20 px to the right and 15 px down: it follows */
 async function dragCard(w: VueWrapper) {
   const band = itemCard(w).get('.grip')
@@ -897,7 +901,7 @@ describe('Transfer tab: card of the hovered items', () => {
   it('floats the card over the windows, and closes it by its cross', async () => {
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
-    expect(itemCard(w).get('.card-column').classes()).toContain('floating')
+    expect(itemCard(w).classes()).toContain('floating')
     await itemCard(w).get('.where button.close').trigger('click')
     expect(w.find('.item-card').exists()).toBe(false)
     await tile(w, 'Shako').trigger('mouseenter')
@@ -925,10 +929,12 @@ describe('Transfer tab: card of the hovered items', () => {
     await tile(w, 'Shako').trigger('mouseenter')
     expect(bandLines(w)).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory', 'Inventory size: 1 × 1 cells'])
     await dragCard(w)
-    // the last place of the card stays for the next item
+    // still there when the same item is hovered again; the card of the next item opens beside it
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardMove(w)).toBe('translate(20px, 15px)')
     await tile(w, 'Ring').trigger('mouseenter')
     expect(bandLines(w)[1]).toBe('Location: Personal stash')
-    expect(cardMove(w)).toBe('translate(20px, 15px)')
+    expect(cardMove(w)).toBe('')
   })
 
   it('names the owner, the place and the size of an item of the buffer in the band that moves its card', async () => {
@@ -1029,8 +1035,10 @@ describe('Transfer tab: card of the hovered items', () => {
 
   it('marks in gold the item of the card wherever it is drawn: grid, doll, buffer, favourites', async () => {
     const helm = { ...rec(3, 'Helm', 'equipped', 1), id: '/Azula#3' }
-    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, helm], hiddenCells: [], hiddenItems: [] })
-    bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: SHAKO.id }, { ...CHARM, reference: 'x' }] }))
+    const items = [SHAKO, helm]
+    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items, hiddenCells: [], hiddenItems: [] })
+    const entries = [{ ...CHARM, itemId: SHAKO.id }, { ...CHARM, reference: 'x' }]
+    bufferRead.mockResolvedValue(bufferView({ entries }))
     const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm', copies: [SHAKO] }
     favouritesRead.mockResolvedValue({
       lists: [{ name: 'Build', entries: [entry, { ...entry, id: '0000cafe', copies: [helm] }] }],
@@ -1038,7 +1046,7 @@ describe('Transfer tab: card of the hovered items', () => {
     localStorage.setItem('favouritesPanel', 'open')
     const w = await open()
     const current = (selector: string) =>
-      w.findAll(selector).map((e) => [e.classes().some((c) => ['sel', 'shown'].includes(c)), e.attributes('aria-current')])
+      w.findAll(selector).map((e) => [/\b(sel|shown)\b/.test(e.classes().join(' ')), e.attributes('aria-current')])
     const [yes, no] = [
       [true, 'true'],
       [false, undefined],
@@ -1169,5 +1177,198 @@ describe('Transfer tab: card of the hovered items', () => {
     await panels(w)[0].get('button.stash-owner').trigger('click')
     await flushPromises()
     expect(w.find('.item-card').exists()).toBe(false)
+  })
+})
+
+describe('Transfer tab: several floating cards', () => {
+  /** boxes of the page: the tab, then on the left the inventory and the buffer, on the right the stash */
+  function rect(this: Element): DOMRect {
+    if (this.matches('.card-column')) return new DOMRect(0, 0, 300, cardHeight)
+    if (this.matches('.move-view')) return new DOMRect(0, 100, 1440, 800)
+    if (this.matches('.buffer-panel .entry')) return new DOMRect(610, 250, 220, 64)
+    if (this.matches('.owner-panel:first-child .cells')) return new DOMRect(20, 300, 300, 120)
+    if (this.matches('.owner-panel:last-child .cells')) return new DOMRect(1000, 700, 340, 340)
+    return new DOMRect()
+  }
+  let cardHeight = 200
+  let resize: ReturnType<typeof stubResizeObserver>
+
+  beforeEach(() => {
+    endItemDrag()
+    cardHeight = 200
+    resize = stubResizeObserver()
+    vi.stubGlobal('innerWidth', 1440)
+    vi.stubGlobal('innerHeight', 900)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(rect)
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    stashItems.mockResolvedValue({
+      items: [{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1', ownerId: '/Shared.d2i' }],
+      hiddenCells: [],
+      hiddenItems: [],
+    })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    config.settings = null
+    document.body.replaceChildren()
+  })
+
+  /** the tab in the page, in a `KeepAlive` like the one of the application; `shown` false: another tab is shown */
+  async function page() {
+    const w = mount(
+      defineComponent({
+        components: { MoveView },
+        props: { shown: { type: Boolean, default: true } },
+        template: '<KeepAlive><MoveView v-if="shown" /></KeepAlive>',
+      }),
+      { attachTo: document.body },
+    )
+    await flushPromises()
+    await panels(w)[0].get('select.owner').setValue('/Azula')
+    await panels(w)[1].get('button.stash-owner').trigger('click')
+    await flushPromises()
+    return w
+  }
+  type Page = Awaited<ReturnType<typeof page>>
+  const cards = (w: Page) => w.findAll<HTMLElement>('.item-cards > .item-card')
+  const names = (w: Page) => cards(w).map((c) => c.get('.tooltip .name').text())
+  const places = (w: Page) => cards(w).map((c) => [c.element.style.left, c.element.style.top])
+  const hoverTile = async (w: Page, name: string) => {
+    await w.get(`.tile[title="${name}"]`).trigger('mouseenter')
+    await flushPromises()
+  }
+  const pin = (w: Page, i: number) => cards(w)[i]!.get('button.pin').trigger('click')
+  const marked = (w: Page) => w.findAll('.tile.sel').map((b) => b.attributes('title'))
+  async function press(key: string) {
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await flushPromises()
+  }
+  async function click(el: Element) {
+    for (const type of ['mousedown', 'click']) el.dispatchEvent(new MouseEvent(type, { bubbles: true }))
+    await flushPromises()
+  }
+
+  it('opens the card beside the grid of the item, or beside its tile in the buffer, inside the window', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    expect(places(w)).toEqual([['330px', '200px']])
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    await flushPromises()
+    expect(places(w)).toEqual([['840px', '150px']])
+    // no room on the right of the stash, nor under its top
+    await hoverTile(w, 'Amulet')
+    expect(places(w)).toEqual([['690px', '600px']])
+  })
+
+  it('raises a card that grows, so that it stays in the window', async () => {
+    const w = await page()
+    await hoverTile(w, 'Amulet')
+    cardHeight = 500
+    resize.resized(cards(w)[0]!.element)
+    await flushPromises()
+    expect(places(w)).toEqual([['690px', '300px']])
+  })
+
+  it('keeps the pinned card when another item is hovered, and marks the item of the card in front', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    expect(names(w)).toEqual(['Shako', 'Ring'])
+    expect(marked(w)).toEqual(['Ring'])
+    await hoverTile(w, 'Amulet')
+    expect(names(w)).toEqual(['Shako', 'Amulet'])
+  })
+
+  it('brings the card of an open item to the front when it is hovered again, without taking the focus', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    const list = panels(w)[0].get<HTMLElement>('select.owner').element
+    list.focus()
+    await hoverTile(w, 'Shako')
+    expect(names(w)).toEqual(['Shako', 'Ring'])
+    expect(marked(w)).toEqual(['Shako'])
+    expect(document.activeElement).toBe(list)
+  })
+
+  it('closes the oldest card beyond the number of the settings', async () => {
+    config.settings = { maxFloatingCards: 1 } as Settings
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    expect(names(w)).toEqual(['Ring'])
+  })
+
+  it('closes the card in front with Escape, and the card that is not pinned with a click elsewhere', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    await press('Escape')
+    expect(names(w)).toEqual(['Shako'])
+    await hoverTile(w, 'Ring')
+    // a click that picks an item, or on an entry of the buffer, closes nothing
+    await click(w.get('.tile[title="Ring"]').element)
+    await click(bufferEntry(w, 'Ruby Small Charm').element)
+    expect(names(w)).toEqual(['Shako', 'Ring'])
+    await click(w.get('.favourites-panel').element)
+    expect(names(w)).toEqual(['Shako'])
+  })
+
+  it('closes at the start of a drag the card that is not pinned only', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    await w.get('.tile[title="Ring"]').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(names(w)).toEqual(['Shako'])
+  })
+
+  it('keeps at its place, on a new reading, the card of the item still there, even under another id', async () => {
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await hoverTile(w, 'Ring')
+    // the cards were side by side: the second one keeps its shift
+    expect(places(w)[1]).toEqual(['354px', '224px'])
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [{ ...RING, id: '/Azula#1' }],
+      hiddenCells: [],
+      hiddenItems: [],
+    })
+    store.revision++
+    await flushPromises()
+    expect(names(w)).toEqual(['Ring'])
+    expect(marked(w)).toEqual(['Ring'])
+    expect(places(w)).toEqual([['354px', '224px']])
+  })
+
+  it('takes its cards away with the tab, where Escape no longer closes them, and finds them again', async () => {
+    const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm' }
+    const copy = rec(8, 'Harlequin Crest', 'stash')
+    favouritesRead.mockResolvedValue({ lists: [{ name: 'Build', entries: [{ ...entry, copies: [copy] }] }] })
+    localStorage.setItem('favouritesPanel', 'open')
+    const w = await page()
+    await hoverTile(w, 'Shako')
+    await pin(w, 0)
+    await w.get('.favourites-panel .entry').trigger('mouseenter')
+    await flushPromises()
+    expect(names(w)).toEqual(['Shako', 'Harlequin Crest'])
+    // folded: the favourite is no longer drawn, its card opens again beside the whole tab
+    await w.get('.favourites-panel .fold').trigger('click')
+    await w.setProps({ shown: false })
+    await flushPromises()
+    await press('Escape')
+    await w.setProps({ shown: true })
+    await flushPromises()
+    expect(names(w)).toEqual(['Shako', 'Harlequin Crest'])
+    expect(places(w)).toEqual([
+      ['330px', '200px'],
+      ['0px', '0px'],
+    ])
   })
 })

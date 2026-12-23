@@ -109,6 +109,7 @@ async function toBuffer() {
             class="entry"
             :class="{ missing: e.copies.length === 0, shown: isShown(e) }"
             :aria-current="isShown(e) || undefined"
+            :data-item-id="e.copies[0]?.id"
             @mouseenter="e.copies.length > 0 && emit('hover', e)"
           >
             <ItemTile

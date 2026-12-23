@@ -135,6 +135,7 @@ function dragEnd() {
           class="entry"
           :class="{ shown: e.itemId === shownId }"
           :aria-current="e.itemId === shownId || undefined"
+          :data-item-id="e.itemId"
           draggable="true"
           @mouseenter="emit('hover', e)"
           @dragstart="dragStart($event, e)"
