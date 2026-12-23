@@ -1,11 +1,11 @@
 //! Body slots: whether an item can be equipped on a slot of a character. The slot must accept
 //! the type of the item (`BodyLoc1`, `BodyLoc2` of `itemtypes.txt`) and be free, and the two
-//! hands of a weapon set must follow the rules of the game (two-handed weapons, grimoires, two
-//! weapons, quivers). A class restriction, a level below the required level of the item and a strength
-//! or dexterity below the complete requirement of the item (that of its description:
-//! requirement percent, ethereal, socketed items) do not block: they are warnings for the
-//! preview. The strength and dexterity are those of the wearer with the bonuses of the items
-//! active on it ([`attributes`](super::attributes)).
+//! hands of a weapon set must follow the rules of the game (two-handed weapons, two weapons,
+//! quivers, grimoires). A class restriction, a level below the required level of the item and
+//! a strength or dexterity below the complete requirement of the item (that of its
+//! description: requirement percent, ethereal, socketed items) do not block: they are warnings
+//! for the preview. The strength and dexterity are those of the wearer with the bonuses of the
+//! items active on it ([`attributes`](super::attributes)).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -651,7 +651,7 @@ impl EquipmentTypes {
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::character::Character;
+    use d2r_save::character::{Character, read_d2s};
     use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, Item, ItemFlags, ItemStat, Mode};
 
     use super::{
@@ -1057,6 +1057,57 @@ mod tests {
     }
 
     #[test]
+    fn a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon() {
+        // a shield, the class shields of the paladin and of the necromancer, a one-handed weapon
+        for (taken, free) in HANDS {
+            for code in ["buc", "pa1", "ne1", "hax"] {
+                let wielding = character(WARLOCK, &[("6cs", taken)]);
+                assert_eq!(
+                    check(&wielding, code, free),
+                    Err(EquipRefusal::NeedsBothHands),
+                    "{code} on {free:?}"
+                );
+                let holding = character(WARLOCK, &[(code, taken)]);
+                assert_eq!(
+                    check(&holding, "6cs", free),
+                    Err(EquipRefusal::NeedsBothHands),
+                    "a staff next to {code} on {taken:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_grimoire_goes_in_a_free_hand_like_a_shield() {
+        for (taken, free) in HANDS {
+            let naked = character(WARLOCK, &[]);
+            assert_eq!(check(&naked, "wa6", free), Ok(vec![]), "alone on {free:?}");
+            let armed = character(WARLOCK, &[("hax", taken)]);
+            assert_eq!(check(&armed, "wa6", free), Ok(vec![]), "{free:?}");
+            let reading = character(WARLOCK, &[("wa6", taken)]);
+            assert_eq!(check(&reading, "hax", free), Ok(vec![]), "{free:?}");
+        }
+    }
+
+    #[test]
+    fn the_reference_warlock_can_equip_again_its_staff_and_its_grimoire() {
+        let eikar = read_d2s(include_bytes!("../../../../testdata/saves/Eikar.d2s"))
+            .expect("a reference save");
+        assert_eq!(eikar.class_id, WARLOCK);
+        for (slot, code) in [(Slot::RightHand, "6cs"), (Slot::LeftHand, "wa6")] {
+            let mut without = eikar.clone();
+            let index = without
+                .items
+                .iter()
+                .position(|item| item.mode == Mode::Equipped && item.body_location == slot as u8)
+                .expect("an item in the hand");
+            let held = without.items.remove(index);
+            assert_eq!(held.code, code);
+            assert!(check_item(&without, &held, slot).is_ok(), "{code}");
+        }
+    }
+
+    #[test]
     fn an_assassin_holds_two_claws() {
         let clawed = character(ASSASSIN, &[("ktr", Slot::RightHand)]);
         assert_eq!(check(&clawed, "ktr", Slot::LeftHand), Ok(vec![]));
@@ -1426,6 +1477,12 @@ mod tests {
             check_mercenary(&naked, "ne1", Slot::LeftHand),
             Err(EquipRefusal::ClassRestricted {
                 required_class_id: NECROMANCER
+            })
+        );
+        assert_eq!(
+            check_mercenary(&naked, "wa6", Slot::LeftHand),
+            Err(EquipRefusal::ClassRestricted {
+                required_class_id: WARLOCK
             })
         );
     }
