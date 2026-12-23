@@ -17,17 +17,17 @@ const EQUIPPED = statValues({
   damageReduced: 7,
 })
 
-/** lignes des statistiques hors résistances : [libellé, base, avec objets] */
+/** rows of the statistics, resistances left out: [label, base, with items] */
 const rows = (w: ReturnType<typeof mount>) =>
   w.findAll('table.stats tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
 const row = (w: ReturnType<typeof mount>, label: string) =>
   w.findAll('tbody tr').find((tr) => tr.get('th').text().startsWith(label))!
-/** lignes des résistances : [libellé, maximum, normal, cauchemar, enfer], chaque cellule « avec objets (base) » */
+/** rows of the resistances: [label, maximum, normal, nightmare, hell], each cell "with items (base)" */
 const resistances = (w: ReturnType<typeof mount>) =>
   w
     .findAll('table.resistances tbody tr')
     .map((tr) => [tr.get('.label').text(), tr.get('.max').text(), ...tr.findAll('td').map((c) => c.text())])
-/** classes de la valeur avec objets d'une résistance, par difficulté */
+/** classes of the value with items of a resistance, by difficulty */
 const resistanceClasses = (w: ReturnType<typeof mount>, label: string) =>
   row(w, label)
     .findAll('td .equipped')
@@ -37,8 +37,8 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('statistiques d’un porteur', () => {
-  it('montre la base et les valeurs avec objets des statistiques principales, dans l’ordre de l’écran du jeu', () => {
+describe('statistics of a wearer', () => {
+  it('shows the base and the values with items of the main statistics, in the order of the screen of the game', () => {
     const w = mount(StatsPanel, {
       props: { base: BASE, equipped: EQUIPPED, points: { stat: 5, skill: 2 }, only: 'main' },
     })
@@ -57,7 +57,7 @@ describe('statistiques d’un porteur', () => {
     ])
   })
 
-  it('distingue une valeur montée ou baissée par les objets', () => {
+  it('tells a value raised or lowered by the items', () => {
     const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'main' } })
     expect(row(w, 'Strength').get('td.equipped').classes()).toContain('raised')
     expect(row(w, 'Dexterity').get('td.equipped').classes()).toContain('lowered')
@@ -65,7 +65,7 @@ describe('statistiques d’un porteur', () => {
     expect(row(w, 'Vitality').get('td.equipped').classes()).not.toContain('lowered')
   })
 
-  it('montre les résistances des trois difficultés, avec objets (base), sans choix de difficulté', () => {
+  it('shows the resistances of the three difficulties, with items (base), without a choice of difficulty', () => {
     const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'resistances' } })
     expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['resistances'])
     expect(w.find('button').exists()).toBe(false)
@@ -78,9 +78,9 @@ describe('statistiques d’un porteur', () => {
     ])
   })
 
-  it('colore la valeur avec objets d’une résistance : montée, baissée, à son maximum', () => {
+  it('colours the value with items of a resistance: raised, lowered, at its maximum', () => {
     const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'resistances' } })
-    // feu à 75 sous son maximum de 80 : monté, pas au maximum
+    // fire at 75 under its maximum of 80: raised, not at the maximum
     expect(resistanceClasses(w, 'Fire')).toEqual([['raised'], ['raised'], ['raised']])
     expect(resistanceClasses(w, 'Lightning')).toEqual([[], [], []])
     expect(resistanceClasses(w, 'Poison')).toEqual([['lowered'], ['lowered'], ['lowered']])
@@ -96,17 +96,17 @@ describe('statistiques d’un porteur', () => {
       ['raised', 'capped'],
       ['raised', 'capped'],
     ])
-    // la base entre parenthèses garde sa couleur discrète
+    // the base in brackets keeps its muted colour
     expect(row(capped, 'Cold').findAll('td .base').every((b) => b.classes().length === 1)).toBe(true)
   })
 
-  it('cache les lignes sans valeur : mercenaire sans vitalité, énergie, mana ni endurance, ni points', () => {
+  it('hides the rows without a value: mercenary without vitality, energy, mana, stamina nor points', () => {
     const merc = statValues({ vitality: null, energy: null, mana: null, stamina: null })
     const w = mount(StatsPanel, { props: { base: merc, equipped: merc, only: 'main' } })
     expect(rows(w).map((r) => r[0])).toEqual(['Strength', 'Dexterity', 'Life'])
   })
 
-  it('montre toutes les vitesses, découvertes et réductions non nulles, en français', () => {
+  it('shows every speed, find and reduction that is not 0, in French', () => {
     store.status = { language: 'fr' } as Status
     const all = statValues({
       attackSpeed: 1,
@@ -159,8 +159,8 @@ describe('statistiques d’un porteur', () => {
     ])
   })
 
-  describe('autres statistiques', () => {
-    it('ne montre que les autres statistiques, sans colonne de base (toujours 0), avec objets en bleu', () => {
+  describe('other statistics', () => {
+    it('shows the other statistics only, without a base column (always 0), with items in blue', () => {
       const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'others' } })
       expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
       expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'With items'])
@@ -173,14 +173,14 @@ describe('statistiques d’un porteur', () => {
       expect(row(w, 'Magic find').get('td.equipped').classes()).toContain('raised')
     })
 
-    it('montre un tiret quand aucune autre statistique n’a de valeur', () => {
+    it('shows a dash when no other statistic has a value', () => {
       const w = mount(StatsPanel, { props: { base: BASE, equipped: BASE, only: 'others' } })
       expect(w.find('table').exists()).toBe(false)
       expect(w.get('.none').text()).toBe('—')
     })
   })
 
-  describe('détail d’une valeur avec objets, au survol', () => {
+  describe('detail of a value with items, on hover', () => {
     const line = (kind: SourceKind, value: number, name: string | null = null, pieces: number | null = null) => ({
       kind,
       name,
@@ -188,11 +188,11 @@ describe('statistiques d’un porteur', () => {
       itemId: null,
       value,
     })
-    /** lignes de l'infobulle montrée : [libellé, valeur] */
+    /** lines of the detail shown: [label, value] */
     const tip = (w: ReturnType<typeof mount>) =>
       w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
 
-    it('montre au survol la base, chaque objet et le total, puis disparaît', async () => {
+    it('shows the base, each item and the total on hover, then goes away', async () => {
       const sources = breakdown({ strength: [line('base', 30), line('item', 10, 'Shako'), line('item', 5, 'Ring')] })
       const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'main' } })
       expect(w.find('.sources').exists()).toBe(false)
@@ -224,7 +224,7 @@ describe('statistiques d’un porteur', () => {
         props: { base: BASE, equipped: EQUIPPED, sources: breakdown({ life: ALL_KINDS }), only: 'main' },
       })
 
-    it('nomme chaque sorte de ligne et signe les parts ; bonus propre en vert de set, set complet en or du jeu', async () => {
+    it('names each kind of line and signs the shares; own bonus in set green, complete set in game gold', async () => {
       const w = life()
       await row(w, 'Life').get('td.equipped').trigger('mouseenter')
       expect(tip(w)).toEqual([
@@ -242,7 +242,7 @@ describe('statistiques d’un porteur', () => {
       expect(classes).toEqual([[], [], ['q-set'], ['q-set-bonus'], [], [], [], [], ['total']])
     })
 
-    it('détaille chaque cellule d’une résistance avec sa difficulté', async () => {
+    it('details each cell of a resistance with its difficulty', async () => {
       const fire = [
         [line('item', 75, 'Ring')],
         [line('item', 75, 'Ring')],
@@ -263,11 +263,11 @@ describe('statistiques d’un porteur', () => {
         ['Ring', '+75'],
         ['Total', '75'],
       ])
-      // une seule infobulle à la fois
+      // a single detail at a time
       expect(w.findAll('.sources')).toHaveLength(1)
     })
 
-    it('nomme et signe la ligne des parchemins de la quête d’Anya, en anglais et en français', async () => {
+    it('names and signs the line of the scrolls of the quest of Anya, in English and in French', async () => {
       const fire = [[], [], [line('base', 0), line('quest', 30), line('item', 85, 'Ring'), line('penalty', -100)]]
       const sources = breakdown({ resistances: { ...breakdown().resistances, fire } })
       const hover = async () => {
@@ -286,7 +286,7 @@ describe('statistiques d’un porteur', () => {
       expect((await hover())[1]).toEqual(['Quête d’Anya', '+30'])
     })
 
-    it('ne montre rien pour une valeur sans détail, et un curseur d’aide sur celles qui en ont', async () => {
+    it('shows nothing for a value without a detail, and marks the ones that have one', async () => {
       const sources = breakdown({
         strength: [line('item', 15, 'Shako')],
         resistances: { ...breakdown().resistances, cold: [[line('item', 30, 'Ring')], [], []] },
@@ -305,7 +305,7 @@ describe('statistiques d’un porteur', () => {
       expect(res.find('.sources').exists()).toBe(false)
     })
 
-    it('garde le signe pour cent d’une statistique en pour cent', async () => {
+    it('keeps the percent sign of a statistic in percent', async () => {
       const sources = breakdown({ castRate: [line('item', 20, 'Spirit')] })
       const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'others' } })
       const cell = row(w, 'Faster cast rate').get('td.equipped')
@@ -318,7 +318,7 @@ describe('statistiques d’un porteur', () => {
       expect(w.find('.sources').exists()).toBe(false)
     })
 
-    it('en français', async () => {
+    it('in French', async () => {
       store.status = { language: 'fr' } as Status
       const w = life()
       await row(w, 'Vie').get('td.equipped').trigger('mouseenter')
@@ -336,10 +336,10 @@ describe('statistiques d’un porteur', () => {
     })
   })
 
-  describe('défense et dégâts du mercenaire', () => {
+  describe('defence and damage of the mercenary', () => {
     const DEFENSE = { base: 120, withItems: 380, sources: [] }
 
-    it('montre la défense, base et avec objets, dans un tableau sous les statistiques principales', () => {
+    it('shows the defence, base and with items, in a table under the main statistics', () => {
       const w = mount(StatsPanel, {
         props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: [], only: 'main' },
       })
@@ -350,7 +350,7 @@ describe('statistiques d’un porteur', () => {
       expect(row(w, 'Defense').get('td.equipped').classes()).toContain('raised')
     })
 
-    it('détaille la défense au survol : la part de la dextérité et le pourcentage de défense améliorée', async () => {
+    it('details the defence on hover: the share of the dexterity and the percentage of enhanced defence', async () => {
       const sources: SourceLine[] = [
         { kind: 'base', name: null, pieces: null, itemId: null, value: 120 },
         { kind: 'item', name: 'Shako', pieces: null, itemId: null, value: 200 },
@@ -421,43 +421,43 @@ describe('statistiques d’un porteur', () => {
       damage('poison', 30, 60, 3),
       damage('magic', 2, 4),
     ]
-    /** ligne des dégâts, sous la défense */
+    /** row of the damage, under the defence */
     const damageRow = (w: ReturnType<typeof mount>) => w.get('table.combat tbody tr:nth-child(2)')
     const mountDamage = (damage: DamageLine[]) =>
       mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage, only: 'main' } })
-    /** lignes de l'infobulle montrée : [libellé, valeurs…] */
+    /** lines of the detail shown: [label, values…] */
     const tip = (w: ReturnType<typeof mount>) =>
       w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
 
-    it('montre sous la défense une seule ligne de dégâts, somme des minimums et des maximums de tous les types', () => {
+    it('shows a single row of damage under the defence, sum of the minimums and of the maximums of every type', () => {
       const w = mountDamage(DAMAGE)
       expect(w.findAll('table.combat tbody tr')).toHaveLength(2)
       expect(damageRow(w).get('th').text()).toBe('Damage')
-      // 60 + 5 + 1 + 1 + 30 + 2, 151 + 15 + 3 + 1 530 + 60 + 4 ; le poison compte pour son total sur sa durée
+      // 60 + 5 + 1 + 1 + 30 + 2, 151 + 15 + 3 + 1,530 + 60 + 4; the poison counts for its total over its duration
       const cell = damageRow(w).get('td')
       expect(cell.text()).toBe('99–1,763')
-      // valeur sur les deux colonnes (les dégâts n'ont pas de base), dans la couleur de la foudre, la plus grande part
-      // élémentaire
+      // value over the two columns (the damage has no base), in the colour of the lightning, the largest elemental
+      // share
       expect(cell.classes()).toEqual(['detailed', 'damage', 'lightning'])
       expect(cell.attributes('colspan')).toBe('2')
     })
 
-    describe('couleur de la ligne des dégâts : celle de sa plus grande part élémentaire, comme dans le jeu', () => {
+    describe('colour of the row of the damage: the one of its largest elemental share, as in the game', () => {
       const color = (lines: DamageLine[]) => damageRow(mountDamage(lines)).get('td').classes()
 
-      it('prend le vert du poison quand il dépasse le feu (Zanarhi)', () => {
+      it('takes the green of the poison when it exceeds the fire (Zanarhi)', () => {
         const w = mountDamage([damage('physical', 511, 2943), damage('fire', 5, 30), damage('poison', 75, 75, 5)])
         const cell = damageRow(w).get('td')
         expect(cell.text()).toBe('591–3,048')
         expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
       })
 
-      it('compare les moyennes du minimum et du maximum : le feu l\'emporte sur un poison plus faible', () => {
-        // feu : (10 + 50) / 2 = 30 ; poison : (29 + 29) / 2 = 29
+      it('compares the averages of the minimum and the maximum: the fire wins over a weaker poison', () => {
+        // fire: (10 + 50) / 2 = 30; poison: (29 + 29) / 2 = 29
         expect(color([damage('poison', 29, 29, 3), damage('fire', 10, 50)])).toEqual(['detailed', 'damage', 'fire'])
       })
 
-      it('départage une égalité dans l\'ordre feu, froid, foudre, poison', () => {
+      it('settles a tie in the order fire, cold, lightning, poison', () => {
         expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7), damage('cold', 2, 6)])).toEqual([
           'detailed',
           'damage',
@@ -471,26 +471,26 @@ describe('statistiques d’un porteur', () => {
         expect(color([damage('cold', 2, 6), damage('fire', 3, 5)])).toEqual(['detailed', 'damage', 'fire'])
       })
 
-      it('ignore la magie, qui n\'est pas élémentaire', () => {
+      it('leaves out the magic, which is not elemental', () => {
         expect(color([damage('magic', 100, 200), damage('cold', 1, 2)])).toEqual(['detailed', 'damage', 'cold'])
       })
 
-      it('garde la couleur du texte sans part élémentaire', () => {
+      it('keeps the colour of the text without an elemental share', () => {
         expect(color([damage('physical', 10, 20), damage('magic', 5, 9)])).toEqual(['detailed'])
       })
     })
 
-    it('écrit une seule valeur quand le minimum égale le maximum', () => {
+    it('writes a single value when the minimum equals the maximum', () => {
       const w = mountDamage([damage('cold', 12, 12)])
       expect(damageRow(w).get('td').text()).toBe('12')
     })
 
-    it('ne montre aucune ligne de dégâts sans dégâts', () => {
+    it('shows no row of damage without damage', () => {
       const w = mountDamage([])
       expect(w.findAll('table.combat tbody tr')).toHaveLength(1)
     })
 
-    describe('détail des dégâts au survol', () => {
+    describe('detail of the damage on hover', () => {
       const hover = async (lines: DamageLine[] = DAMAGE) => {
         const w = mountDamage(lines)
         expect(w.find('.sources').exists()).toBe(false)
@@ -499,7 +499,7 @@ describe('statistiques d’un porteur', () => {
         return { w, cell }
       }
 
-      it('montre chaque type sous son titre, dans sa couleur, les sources du physique seul, puis le total', async () => {
+      it('shows each type under its title, in its colour, the physical sources only, then the total', async () => {
         const { w, cell } = await hover()
         expect(w.findAll('.sources')).toHaveLength(1)
         expect(tip(w)).toEqual([
@@ -520,7 +520,7 @@ describe('statistiques d’un porteur', () => {
           ['Magic damage', '2', '4'],
           ['Total', '99', '1,763'],
         ])
-        // titre de chaque type : son minimum et son maximum, chacun dans sa colonne et dans la couleur du type
+        // title of each type: its minimum and its maximum, each in its column and in the colour of the type
         expect(
           w.findAll('.sources tr.section').map((tr) => tr.findAll('td').map((td) => td.classes().join(' '))),
         ).toEqual(
@@ -529,7 +529,7 @@ describe('statistiques d’un porteur', () => {
         expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(1)
         expect(w.findAll('.sources tbody tr.q-set-bonus')).toHaveLength(1)
         expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
-        // les sources du physique sont rattachées à sa section (en retrait) ; ni les titres ni le total
+        // the sources of the physical belong to its section (indented); neither the titles nor the total do
         expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
           ['section'],
           ...[[], [], ['q-set'], ['q-set-bonus'], [], [], [], []].map((c) => [...c, 'sub']),
@@ -544,7 +544,7 @@ describe('statistiques d’un porteur', () => {
         expect(w.find('.sources').exists()).toBe(false)
       })
 
-      it('ne détaille les sources d\'aucun type élémentaire ni magique, seulement son titre', async () => {
+      it('details the sources of no elemental nor magic type, its title only', async () => {
         const { w } = await hover([
           FIRE,
           { ...damage('poison', 30, 60, 3), sources: [part('item', 30, 60, 'Venom')] },
@@ -559,7 +559,7 @@ describe('statistiques d’un porteur', () => {
         ])
       })
 
-      it('détaille aussi des dégâts sans source : leur titre puis le total', async () => {
+      it('also details damage without a source: its title then the total', async () => {
         const { w } = await hover([damage('cold', 1, 3)])
         expect(tip(w)).toEqual([
           ['', 'Min', 'Max'],
@@ -568,7 +568,7 @@ describe('statistiques d’un porteur', () => {
         ])
       })
 
-      it('écrit le minimum et le maximum d\'un type même égaux, la durée du poison dans son libellé', async () => {
+      it('writes the minimum and the maximum of a type even when equal, the poison duration in its label', async () => {
         const { w } = await hover([damage('physical', 12, 12), damage('poison', 75, 75, 5), damage('fire', 1, 3)])
         expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
           ['Physical damage', '12', '12'],
@@ -577,7 +577,7 @@ describe('statistiques d’un porteur', () => {
         ])
       })
 
-      it('en français', async () => {
+      it('in French', async () => {
         store.status = { language: 'fr' } as Status
         const { w } = await hover()
         expect(damageRow(w).get('th').text()).toBe('Dégâts')
@@ -610,7 +610,7 @@ describe('statistiques d’un porteur', () => {
         ])
       })
 
-      it('en français, la durée du poison dans son libellé', async () => {
+      it('in French, the duration of the poison in its label', async () => {
         store.status = { language: 'fr' } as Status
         const { w } = await hover([damage('poison', 75, 75, 5)])
         expect(w.get('.sources tr.section').findAll('th, td').map((c) => c.text())).toEqual([
