@@ -19,6 +19,7 @@ import { isOwnSpot, itemDrag } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
 import { ownerLabel } from '../ownerLabel'
 import { unpick } from '../selection'
+import { rememberOwner, shownOwner, type Side } from '../shownOwners'
 import { changed, store, toast } from '../store'
 import BufferPanel from './BufferPanel.vue'
 import FavouritesPanel from './FavouritesPanel.vue'
@@ -33,11 +34,14 @@ import OwnerPanel from './OwnerPanel.vue'
  * buffer takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
  * removed from the buffer. The panel of the favourites, under the buffer, puts a list in the buffer. A column on the
  * right of the tab shows the card of the last hovered item: of the buffer, of a grid, or the first copy of a favourite.
+ * The owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
+ * application, and at each change of the mode shown.
  */
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
 const loadError = ref<string | null>(null)
-/** owner shown by each panel, left then right ('' for none) */
+const SIDES: Side[] = ['left', 'right']
+/** owner shown by each side ('' for none) */
 const owners = ref(['', ''])
 /** the owners shown, each one once, named as in the lists */
 const shownOwners = computed(() =>
@@ -100,16 +104,45 @@ function hover(key: HoverKey) {
   if (!itemDrag.item) hoveredKey.value = key
 }
 
+/** the mode shown, as a text that changes only with it; '' until the status is read */
+const modeKey = () => {
+  const mode = store.status?.gameMode
+  return mode ? `${mode.gameKind} ${mode.hardcore}` : ''
+}
+/** number of the last reading of the owners started: the late answer of a former one is ignored */
+let lastRead = 0
+/** reads the owners, then puts on each side the one it shows or, without it, the remembered one; '' when it is gone */
 async function loadOwners() {
+  const read = ++lastRead
   try {
-    ;[characters.value, stashes.value] = await Promise.all([api.characters(), api.stashes()])
+    const lists = await Promise.all([api.characters(), api.stashes()])
+    if (read !== lastRead) return
+    ;[characters.value, stashes.value] = lists
     loadError.value = null
+    const mode = store.status?.gameMode
+    const exists = (id: string) => lists.flat().some((o) => o.id === id)
+    owners.value = SIDES.map(
+      (side, i) => [owners.value[i], mode ? shownOwner(mode, side) : ''].find(exists) ?? '',
+    )
   } catch (e) {
-    loadError.value = (e as Error).message
+    if (read === lastRead) loadError.value = (e as Error).message
   }
 }
 onMounted(loadOwners)
-watch(() => store.revision, loadOwners)
+watch(
+  [modeKey, () => store.revision],
+  ([mode], [formerMode]) => {
+    // the owners of the former mode go at once: they are not read again in the new one
+    if (mode !== formerMode) owners.value = ['', '']
+    void loadOwners()
+  },
+)
+
+/** choice of the owner of a side, remembered for the mode shown */
+function choose(i: number, id: string) {
+  owners.value[i] = id
+  if (store.status) rememberOwner(store.status.gameMode, SIDES[i], id)
+}
 
 const ownerName = (id: string) => [...characters.value, ...stashes.value].find((o) => o.id === id)!.name
 
@@ -189,11 +222,12 @@ async function putDragged() {
       <FavouritesPanel @hover="hover({ favourite: $event.id })" />
       <div class="panels">
         <OwnerPanel
-          v-for="(side, i) in ['left', 'right']"
+          v-for="(side, i) in SIDES"
           :key="side"
-          v-model:owner="owners[i]"
+          :owner="owners[i]"
           :characters="characters"
           :stashes="stashes"
+          @update:owner="choose(i, $event)"
           @drag="fromOwner"
           @hover="hover({ id: $event.id })"
           @items="ownerItems[i] = $event"

@@ -170,7 +170,7 @@ beforeEach(() => {
   bufferAdd = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView())
   bufferRemove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
   favouritesRead = vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
-  localStorage.removeItem('favouritesPanel')
+  localStorage.clear()
 })
 
 /** Transfer tab: Azula on the left, the shared stash on the right */
@@ -263,6 +263,141 @@ describe('Transfer tab: owners', () => {
     expect(panels(w)[0].findAll('select.owner')).toHaveLength(1)
     expect(panels(w)[0].findAll('button.stash-owner')).toHaveLength(1)
     expect(stashes).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('Transfer tab: owners remembered', () => {
+  const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
+  const BOB = { ...CHARACTERS[0], id: '/Bob', name: 'Bob' }
+  const HARDCORE_STASH = { id: '/Hardcore.d2i', name: 'Hardcore stash', normalTabs: 1 } as StashInfo
+  /** owner shown by each side: the value of its list, or the name of its pressed button, '' for none */
+  const shown = (w: VueWrapper) =>
+    panels(w).map((p) => {
+      const pressed = p.findAll('button.stash-owner').find((b) => b.attributes('aria-pressed') === 'true')
+      return pressed?.text() ?? p.find<HTMLSelectElement>('select.owner').element?.value
+    })
+  /** the mode shown becomes `mode`, whose owners are these */
+  const switchTo = (mode: GameMode, chars: CharacterInfo[], itsStashes: StashInfo[]) => {
+    characters.mockResolvedValue(chars)
+    stashes.mockResolvedValue(itsStashes)
+    store.status = { ...store.status!, gameMode: mode, gameModes: [ROTW, HARDCORE] }
+    store.revision++
+  }
+  const mountView = async () => {
+    const w = mount(MoveView)
+    await flushPromises()
+    return w
+  }
+
+  it('shows again, at the next opening, the owners chosen on each side', async () => {
+    const first = await open()
+    first.unmount()
+    characterSheet.mockClear()
+    stashItems.mockClear()
+    const w = await mountView()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    expect(characterSheet).toHaveBeenCalledTimes(1)
+    expect(stashItems).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves empty the side put back on its prompt', async () => {
+    const first = await open()
+    await panels(first)[0].get('select.owner').setValue('')
+    first.unmount()
+    expect(shown(await mountView())).toEqual(['', 'Shared stash'])
+  })
+
+  it('ignores a remembered owner that is gone, and shows it again when it is back', async () => {
+    ;(await open()).unmount()
+    characters.mockResolvedValue([BOB])
+    const w = await mountView()
+    expect(shown(w)).toEqual(['', 'Shared stash'])
+    characters.mockResolvedValue([BOB, ...CHARACTERS])
+    store.revision++
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+  })
+
+  it('empties the side whose owner is gone, without reading it again', async () => {
+    const w = await open()
+    characters.mockResolvedValue([BOB])
+    store.revision++
+    await flushPromises()
+    expect(shown(w)).toEqual(['', 'Shared stash'])
+    store.revision++
+    await flushPromises()
+    expect(stashItems.mock.calls.map(([id]: string[]) => id)).not.toContain('/Azula')
+  })
+
+  it('takes the owners remembered for the mode when the mode changes, none at the first time', async () => {
+    const w = await open()
+    switchTo(HARDCORE, [BOB], [HARDCORE_STASH])
+    await flushPromises()
+    expect(shown(w)).toEqual(['', ''])
+    await panels(w)[0].get('button.stash-owner').trigger('click')
+    await panels(w)[1].get('select.owner').setValue('/Bob')
+    switchTo(ROTW, CHARACTERS, STASHES)
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    switchTo(HARDCORE, [BOB], [HARDCORE_STASH])
+    await flushPromises()
+    expect(shown(w)).toEqual(['Hardcore stash', '/Bob'])
+  })
+
+  it('reads nothing again when the status is read again in the same mode, even in another language', async () => {
+    const w = await open()
+    store.status = { ...store.status!, gameMode: { ...ROTW }, language: 'fr' }
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    expect(characters).toHaveBeenCalledTimes(1)
+    expect(characterSheet).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads no owner of the former mode while the owners of the new one are awaited', async () => {
+    const w = await open()
+    characterSheet.mockClear()
+    stashItems.mockClear()
+    let answer!: (list: CharacterInfo[]) => void
+    switchTo(HARDCORE, [], [HARDCORE_STASH])
+    characters.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    await flushPromises()
+    expect(w.findAll('.owner-title')).toHaveLength(0)
+    answer([BOB])
+    await flushPromises()
+    expect(characterSheet).not.toHaveBeenCalled()
+    expect(stashItems).not.toHaveBeenCalled()
+  })
+
+  it('ignores the late answer of a former reading of the owners', async () => {
+    const w = await open()
+    let answer!: (list: CharacterInfo[]) => void
+    let fail!: (e: Error) => void
+    characters.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    store.revision++
+    await flushPromises()
+    characters.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+    store.revision++
+    await flushPromises()
+    store.revision++
+    await flushPromises()
+    answer([BOB])
+    fail(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
+    expect(w.find('.load-error').exists()).toBe(false)
+  })
+
+  it('waits for the mode when the tab opens before the status is read; a choice made before is not remembered', async () => {
+    ;(await open()).unmount()
+    const status = store.status
+    store.status = null
+    const w = await mountView()
+    expect(shown(w)).toEqual(['', ''])
+    await panels(w)[0].get('button.stash-owner').trigger('click')
+    expect(shown(w)).toEqual(['Shared stash', ''])
+    store.status = status
+    await flushPromises()
+    expect(shown(w)).toEqual(['/Azula', 'Shared stash'])
   })
 })
 
