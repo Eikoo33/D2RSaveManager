@@ -106,10 +106,15 @@ export interface LogView {
   categories: string[]
 }
 
-/** filters of the log: minimum level and category, each one optional */
+/** most events of the log that one request gives, the limit of the route */
+export const MAX_LOG_LINES = 1000
+
+/** filters of the log, each one optional: minimum level, category, number of events (200 by default) */
 export interface LogFilter {
   level?: LogLevel
   category?: string
+  /** from 1 to `MAX_LOG_LINES` */
+  lines?: number
 }
 
 /** instant written as text by the backend: RFC 3339 UTC with three decimals (2026-01-01T10:15:30.120Z) */

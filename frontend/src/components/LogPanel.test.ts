@@ -1,14 +1,14 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type LogLevel, type LogView, type Settings, type Status } from '../api'
+import { api, ApiError, type LogEntry, type LogLevel, type LogView, type Settings, type Status } from '../api'
 import { store } from '../store'
 import { config } from '../config'
 import LogPanel from './LogPanel.vue'
 
-/** journal du backend, de la plus ancienne à la plus récente */
+/** log of the backend, from the oldest event to the most recent */
 const VIEW: LogView = {
   entries: [
-    { time: '2026-12-18 13:20:56.508', level: 'INFO', category: 'scan', message: 'Scan done', details: [] },
+    { time: '2026-12-17 23:59:56.508', level: 'INFO', category: 'scan', message: 'Scan done', details: [] },
     {
       time: '2026-12-18 13:21:02.114',
       level: 'ERROR',
@@ -21,6 +21,12 @@ const VIEW: LogView = {
   categories: ['git', 'move', 'scan'],
 }
 
+/** answer of `n` events of information */
+const many = (n: number): LogView => ({
+  entries: Array.from({ length: n }, (): LogEntry => ({ ...VIEW.entries[0] })),
+  categories: [],
+})
+
 async function open() {
   const w = mount(LogPanel, { attachTo: document.body })
   await flushPromises()
@@ -31,6 +37,8 @@ type Wrapper = Awaited<ReturnType<typeof open>>
 const rows = (w: Wrapper) =>
   w.findAll('tbody tr.entry').map((r) => r.findAll('td').map((c) => c.text().replace(/\s+/g, ' ')))
 const selects = (w: Wrapper) => w.findAll('select')
+const buttonNamed = (w: Wrapper, name: string) => w.findAll('button').find((b) => b.text() === name)!
+const summary = (w: Wrapper) => w.get('.summary').findAll(':scope > span').map((s) => s.text().replace(/\s+/g, ' '))
 
 enableAutoUnmount(afterEach)
 
@@ -42,36 +50,50 @@ beforeEach(() => {
   vi.spyOn(api, 'settings')
 })
 afterEach(() => {
-  // le niveau écrit se lit dans la configuration gardée, jamais au backend
+  // the level written is read in the kept configuration, never asked to the backend
   expect(api.settings).not.toHaveBeenCalled()
 })
 
-/** réglages dont seul le niveau écrit compte ici */
+/** settings of which only the level written matters here */
 const written = (logLevel: LogLevel) => ({ logLevel }) as Settings
 const levelOptions = (w: Wrapper) => selects(w)[0].findAll('option')
 
-describe('journal', () => {
-  it("lit les dernières lignes à l'ouverture et les affiche en quatre colonnes, la plus récente en haut", async () => {
+describe('log', () => {
+  it('reads the last events when it opens and shows them in four columns, the most recent on top', async () => {
     const w = await open()
-    expect(api.logs).toHaveBeenCalledWith({ level: 'debug', category: '' })
+    expect(api.logs).toHaveBeenCalledWith({ level: 'debug', category: '', lines: 200 })
     expect(w.findAll('thead th').map((c) => c.text())).toEqual(['Time', 'Level', 'Category', 'Message'])
     expect(rows(w)).toEqual([
-      ['2026-12-18 13:21:05.000', 'Warning', 'move', 'Item skipped'],
-      ['2026-12-18 13:21:02.114', 'Error', 'git', 'git push failed Details (2)'],
-      ['2026-12-18 13:20:56.508', 'Information', 'scan', 'Scan done'],
+      ['13:21:05.000', 'Warning', 'move', 'Item skipped'],
+      ['13:21:02.114', 'Error', 'git', 'git push failed Details (2)'],
+      ['23:59:56.508', 'Information', 'scan', 'Scan done'],
     ])
   })
 
-  it("colore l'erreur en rouge d'erreur et l'avertissement en jaune, pas l'information", async () => {
+  it('writes each day once, on a row above its events', async () => {
     const w = await open()
-    const level = (i: number) => w.findAll('tbody tr.entry')[i].findAll('td')[1].classes()
-    expect(level(0)).toContain('warn')
-    expect(level(1)).toContain('error-text')
-    expect(level(2)).not.toContain('warn')
-    expect(level(2)).not.toContain('error-text')
+    expect(w.findAll('tbody tr').map((r) => [r.classes()[0], r.get('td').text()])).toEqual([
+      ['day', '2026-12-18'],
+      ['entry', '13:21:05.000'],
+      ['entry', '13:21:02.114'],
+      ['day', '2026-12-17'],
+      ['entry', '23:59:56.508'],
+    ])
+    expect(w.get('tr.day td').attributes('colspan')).toBe('4')
   })
 
-  it('replie les lignes de suite sous leur entrée et les déplie par un bouton encadré', async () => {
+  it('gives the row of an error and of a warning its own look, not the one of an information', async () => {
+    const w = await open()
+    const [warning, error, information] = w.findAll('tbody tr.entry')
+    expect(warning.classes()).toContain('warn')
+    expect(warning.find('.error-text').exists()).toBe(false)
+    expect(error.classes()).toContain('error')
+    expect(error.findAll('td.error-text').map((c) => c.classes()[0])).toEqual(['level', 'message'])
+    expect(information.classes()).toEqual(['entry'])
+    expect(information.find('.error-text').exists()).toBe(false)
+  })
+
+  it('folds the further lines under their event, and unfolds them with a framed button', async () => {
     const w = await open()
     const button = w.get('tbody tr.entry button')
     expect(button.classes()).not.toContain('ghost')
@@ -80,14 +102,13 @@ describe('journal', () => {
     expect(w.find('tbody tr.details').exists()).toBe(false)
     await button.trigger('click')
     expect(button.attributes('aria-expanded')).toBe('true')
-    const details = w.findAll('tbody tr')
-    expect(details[2].classes()).toContain('details')
-    expect(details[2].text()).toBe('fatal: unable to access\nremote: denied')
+    const details = w.get('tbody tr.entry.error + tr.details')
+    expect(details.text()).toBe('fatal: unable to access\nremote: denied')
     await button.trigger('click')
     expect(w.find('tbody tr.details').exists()).toBe(false)
   })
 
-  it('filtre par niveau minimal, nommé comme tel, et par catégorie, proposées par le backend', async () => {
+  it('filters by minimum level, named as such, and by category, both offered by the backend', async () => {
     const w = await open()
     const [level, category] = selects(w)
     expect(level.findAll('option').map((o) => [o.attributes('value'), o.text()])).toEqual([
@@ -96,10 +117,6 @@ describe('journal', () => {
       ['info', 'Information and more serious'],
       ['debug', 'Debug and more serious'],
     ])
-    expect(w.get('p.hierarchy').classes()).toContain('faint')
-    expect(w.get('p.hierarchy').text()).toBe(
-      'Levels, from the most to the least serious: Error > Warning > Information > Debug.',
-    )
     expect(category.findAll('option').map((o) => [o.attributes('value'), o.text()])).toEqual([
       ['', 'All categories'],
       ['git', 'git'],
@@ -108,18 +125,18 @@ describe('journal', () => {
     ])
     await level.setValue('warn')
     await flushPromises()
-    expect(api.logs).toHaveBeenLastCalledWith({ level: 'warn', category: '' })
+    expect(api.logs).toHaveBeenLastCalledWith({ level: 'warn', category: '', lines: 200 })
     await category.setValue('git')
     await flushPromises()
-    expect(api.logs).toHaveBeenLastCalledWith({ level: 'warn', category: 'git' })
-    expect(w.findAll('label > span').map((s) => s.text())).toEqual(['Minimum level', 'Category'])
+    expect(api.logs).toHaveBeenLastCalledWith({ level: 'warn', category: 'git', lines: 200 })
+    expect(w.findAll('.field-label').map((s) => s.text())).toEqual(['Minimum level', 'Category'])
   })
 
-  it('relit le journal par Actualiser et replie les lignes de suite', async () => {
+  it('reads the log again with Refresh, and folds the further lines', async () => {
     const w = await open()
     await w.get('tbody tr.entry button').trigger('click')
-    const refresh = w.findAll('.filters button').find((b) => b.text() === 'Refresh')!
-    // taille normale, à la hauteur des listes de filtres, comme « Select all » de l'onglet Personnages
+    const refresh = buttonNamed(w, 'Refresh')
+    // normal size, as high as the lists of the filters
     expect(refresh.classes()).not.toContain('ghost')
     expect(refresh.classes()).not.toContain('small')
     await refresh.trigger('click')
@@ -128,10 +145,10 @@ describe('journal', () => {
     expect(w.find('tbody tr.details').exists()).toBe(false)
   })
 
-  it('ouvre le dossier des journaux par un bouton à texte encadré', async () => {
+  it('opens the folder of the logs with a framed text button', async () => {
     const openFolder = vi.spyOn(api, 'openLogFolder').mockResolvedValue(undefined)
     const w = await open()
-    const button = w.findAll('.filters button').find((b) => b.text() === 'Open the logs folder')!
+    const button = buttonNamed(w, 'Open the logs folder')
     expect(button.classes()).not.toContain('ghost')
     expect(button.classes()).not.toContain('small')
     await button.trigger('click')
@@ -140,39 +157,40 @@ describe('journal', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it("signale l'échec de l'ouverture du dossier", async () => {
+  it('tells that the folder could not be opened', async () => {
     vi.spyOn(api, 'openLogFolder').mockRejectedValue(new ApiError(500, 'ERROR', 'Explorer failed'))
     const w = await open()
-    await w.findAll('.filters button')[1].trigger('click')
+    await buttonNamed(w, 'Open the logs folder').trigger('click')
     await flushPromises()
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Explorer failed']])
   })
 
-  it('dit quand il n’y a aucune ligne', async () => {
+  it('says when there is no event, without a count', async () => {
     vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
     const w = await open()
     expect(w.find('table').exists()).toBe(false)
     expect(w.get('.empty').text()).toBe('No lines')
+    expect(summary(w)).toEqual(['Level written at present: Debug (General tab)'])
   })
 
-  it('affiche le chargement en cours', () => {
+  it('says that it loads', () => {
     vi.spyOn(api, 'logs').mockReturnValue(new Promise(() => {}))
     const w = mount(LogPanel)
     expect(w.get('.empty').text()).toBe('Loading…')
   })
 
-  it("affiche l'erreur de lecture en texte d'erreur, puis l'efface à la lecture suivante", async () => {
+  it('shows a failed reading as an error, cleared by the next reading', async () => {
     vi.spyOn(api, 'logs').mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
     const w = await open()
     expect(w.get('p.error-text').text()).toBe('Could not read the log: Backend unreachable')
     expect(w.find('table').exists()).toBe(false)
-    await w.findAll('.filters button')[0].trigger('click')
+    await buttonNamed(w, 'Refresh').trigger('click')
     await flushPromises()
     expect(w.find('p.error-text').exists()).toBe(false)
     expect(rows(w)).toHaveLength(3)
   })
 
-  it('les affiche en français', async () => {
+  it('shows its texts in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
     expect(w.findAll('thead th').map((c) => c.text())).toEqual(['Heure', 'Niveau', 'Catégorie', 'Message'])
@@ -180,52 +198,109 @@ describe('journal', () => {
       'Actualiser',
       'Ouvrir le dossier des journaux',
     ])
-    expect(w.findAll('label > span').map((s) => s.text())).toEqual(['Niveau minimal', 'Catégorie'])
+    expect(w.findAll('.field-label').map((s) => s.text())).toEqual(['Niveau minimal', 'Catégorie'])
     expect(selects(w)[0].findAll('option').map((o) => o.text())).toEqual([
       'Erreur seulement',
       'Avertissement et plus graves',
       'Information et plus graves',
       'Débogage et plus graves',
     ])
-    expect(w.get('p.hierarchy').text()).toBe(
-      'Niveaux, du plus grave au moins grave : Erreur > Avertissement > Information > Débogage.',
-    )
     expect(selects(w)[1].findAll('option')[0].text()).toBe('Toutes les catégories')
     expect(w.get('tbody tr.entry button').text()).toBe('Détails (2)')
   })
 
-  it('les affiche en français, vide ou en erreur', async () => {
+  it('shows them in French, empty or failed', async () => {
     store.status = { language: 'fr' } as Status
     const logs = vi.spyOn(api, 'logs').mockResolvedValueOnce({ entries: [], categories: [] })
     const w = await open()
     expect(w.get('.empty').text()).toBe('Aucune ligne')
     logs.mockRejectedValueOnce(new Error('Panne'))
-    await w.findAll('.filters button')[0].trigger('click')
+    await buttonNamed(w, 'Actualiser').trigger('click')
     await flushPromises()
     expect(w.get('p.error-text').text()).toBe('Impossible de lire le journal : Panne')
   })
 })
 
-describe('niveau écrit actuellement', () => {
-  it('le rappelle sous la hiérarchie et marque les entrées du filtre en dessous, toujours choisissables', async () => {
+describe('number of events', () => {
+  it('says how many events are shown, and how many errors and warnings they hold', async () => {
+    const w = await open()
+    expect(summary(w).slice(0, 2)).toEqual(['The last 3 events, the most recent on top.', '1 error 1 warning'])
+    vi.mocked(api.logs).mockResolvedValue(many(1))
+    await buttonNamed(w, 'Refresh').trigger('click')
+    await flushPromises()
+    expect(summary(w).slice(0, 2)).toEqual(['1 event.', '0 errors 0 warnings'])
+  })
+
+  it('says it in French, where 0 is singular', async () => {
+    store.status = { language: 'fr' } as Status
+    vi.mocked(api.logs).mockResolvedValue(many(2))
+    const w = await open()
+    expect(summary(w).slice(0, 2)).toEqual([
+      'Les 2 derniers événements, le plus récent en haut.',
+      '0 erreur 0 avertissement',
+    ])
+  })
+
+  it('shows 200 more events at each request, up to the 1000 that the route gives', async () => {
+    const logs = vi.mocked(api.logs).mockImplementation(async ({ lines } = {}) => many(lines!))
+    const w = await open()
+    for (const lines of [400, 600, 800, 1000]) {
+      const more = w.get('.table-wrap button.more')
+      expect(more.text()).toBe('Show more events')
+      await more.trigger('click')
+      await flushPromises()
+      expect(logs).toHaveBeenLastCalledWith({ level: 'debug', category: '', lines })
+    }
+    expect(rows(w)).toHaveLength(1000)
+    expect(summary(w)[0]).toBe('The last 1,000 events, the most recent on top.')
+    expect(w.find('button.more').exists()).toBe(false)
+  })
+
+  it('keeps the button, and its focus, while more events are read', async () => {
+    const logs = vi.mocked(api.logs).mockResolvedValue(many(200))
+    const w = await open()
+    const more = w.get<HTMLButtonElement>('button.more')
+    more.element.focus()
+    logs.mockReturnValue(new Promise(() => {}))
+    await more.trigger('click')
+    await more.trigger('click')
+    // a second click while they are read asks for nothing more
+    expect(logs.mock.calls.map(([filter]) => filter!.lines)).toEqual([200, 400])
+    expect(document.activeElement).toBe(w.get('button.more').element)
+  })
+
+  it('offers no more events when the log holds no other', async () => {
+    const w = await open()
+    expect(w.find('button.more').exists()).toBe(false)
+  })
+})
+
+describe('level written at present', () => {
+  it('opens the filter on it, and marks the entries of the filter below it, still selectable', async () => {
     config.settings = written('info')
     const w = await open()
-    const reminder = w.get('p.hierarchy + p.written')
-    expect(reminder.classes()).toContain('faint')
-    expect(reminder.text()).toBe('Level written at present: Information')
+    expect((selects(w)[0].element as HTMLSelectElement).value).toBe('info')
+    expect(api.logs).toHaveBeenLastCalledWith({ level: 'info', category: '', lines: 200 })
+    expect(summary(w)[2]).toBe('Level written at present: Information (General tab)')
     expect(levelOptions(w).map((o) => [o.attributes('value'), o.text(), o.attributes('disabled')])).toEqual([
       ['error', 'Error only', undefined],
       ['warn', 'Warning and more serious', undefined],
       ['info', 'Information and more serious', undefined],
       ['debug', 'Debug and more serious (not written at present)', undefined],
     ])
-    expect(api.logs).toHaveBeenLastCalledWith({ level: 'debug', category: '' })
   })
 
-  it('marque tous les niveaux moins graves que le réglage', async () => {
+  it('has a link to the tab that sets it', async () => {
+    const w = await open()
+    const link = w.get('.summary button.link')
+    expect(link.text()).toBe('General')
+    await link.trigger('click')
+    expect(w.emitted('openGeneral')).toHaveLength(1)
+  })
+
+  it('marks every level less serious than the setting', async () => {
     config.settings = written('warn')
     const w = await open()
-    expect(w.get('p.written').text()).toBe('Level written at present: Warning')
     expect(levelOptions(w).map((o) => o.text())).toEqual([
       'Error only',
       'Warning and more serious',
@@ -234,33 +309,31 @@ describe('niveau écrit actuellement', () => {
     ])
   })
 
-  it('suit le niveau de la configuration gardée, remplacée quand les réglages sont enregistrés', async () => {
+  it('follows the level of the kept configuration, without moving the filter', async () => {
     config.settings = written('info')
     const w = await open()
     config.settings = written('error')
     await flushPromises()
-    expect(w.get('p.written').text()).toBe('Level written at present: Error')
+    expect(summary(w)[2]).toBe('Level written at present: Error (General tab)')
     expect(levelOptions(w).map((o) => o.text())[1]).toBe('Warning and more serious (not written at present)')
-    await w.findAll('.filters button')[0].trigger('click')
-    await selects(w)[1].setValue('git')
-    await flushPromises()
-    expect(w.get('p.written').text()).toBe('Level written at present: Error')
+    expect((selects(w)[0].element as HTMLSelectElement).value).toBe('info')
   })
 
-  it("affiche les lignes sans rappel ni marque tant que la configuration n'est pas lue, sans erreur", async () => {
+  it('shows every event, without a level nor a mark, while the configuration is not read', async () => {
     config.settings = null
     const w = await open()
+    expect(api.logs).toHaveBeenLastCalledWith({ level: 'debug', category: '', lines: 200 })
     expect(rows(w)).toHaveLength(3)
-    expect(w.find('p.written').exists()).toBe(false)
+    expect(summary(w)).toHaveLength(2)
     expect(levelOptions(w).map((o) => o.text())[3]).toBe('Debug and more serious')
-    expect(w.find('.error-text:not(td)').exists()).toBe(false)
+    expect(w.find('p.error-text').exists()).toBe(false)
   })
 
-  it('le dit en français', async () => {
+  it('says it in French', async () => {
     store.status = { language: 'fr' } as Status
     config.settings = written('info')
     const w = await open()
-    expect(w.get('p.written').text()).toBe('Niveau écrit actuellement : Information')
+    expect(summary(w)[2]).toBe('Niveau écrit actuellement : Information (onglet Général)')
     expect(levelOptions(w).map((o) => o.text())[3]).toBe('Débogage et plus graves (non écrit actuellement)')
   })
 })

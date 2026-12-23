@@ -169,6 +169,13 @@ If the application cannot read the file before a save, the save keeps the value 
 
 The properties only give the default values. A key present in `settings.json` wins over them. The exception is `d2r.saves-dir`: it wins over the saved folder.
 
+**Saves folder given at the start.** `--d2r.saves-dir` or `D2R_SAVES_DIR` gives this folder. The field "Saves folder" of the Settings window then works like this:
+
+- `GET /api/settings` answers the folder in use, in [`savesDir`](#savesdir). No field says that it was given at the start. So the window shows this folder and cannot tell where it comes from.
+- A folder saved in the window applies at once. The application writes it to `settings.json`.
+- At the next start, the folder given at the start wins again. The saved folder stays in the file, unused.
+- "Save" sends every field of the window. So saving another setting also writes the folder in use to `settings.json`.
+
 ### Format of the file
 
 `d2r-infra` `JsonSettingsStore` reads and writes the settings. It writes the file:
@@ -395,7 +402,7 @@ What becomes of a dated collection brought back by a restore or an import: one l
 
 ### Reading the logs
 
-- The **Log** tab of the Settings window shows the last lines (see [frontend.md](frontend.md)), read by `GET /api/logs` (see [api.md](api.md)).
+- The **Log** tab of the Settings window shows the last events (see [frontend.md](frontend.md)). It shows 200 at first and 1000 at most. It reads them with `GET /api/logs` (see [api.md](api.md)).
 - Two commands open the folder `logs` in the Explorer:
   - the button "Open the logs folder" of that tab;
   - the entry of the same name in the menu of the notification-area icon.
