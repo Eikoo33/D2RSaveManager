@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import FavouritesView from './FavouritesView.vue'
+import MoveSelectionBar, { type OwnerChoice } from './MoveSelectionBar.vue'
 import MoveView from './MoveView.vue'
 import { t } from '../i18n'
 import { store } from '../store'
 
-// Transfer tab: two sub-tabs, Move (by default) and Favourites; the last one chosen is remembered. A request to open the
-// favourites from another view (`openFavourites`), even made before the tab was opened, switches to Favourites.
+/**
+ * Transfer tab: two sub-tabs, Move (by default) and Favourites; the last one chosen is remembered. A request to open the
+ * favourites from another view (`openFavourites`), even made before the tab was opened, switches to Favourites. A strip
+ * under the header holds the sub-tabs, then what the sub-tab shown puts there: for Move, its help and the bar of the
+ * selection, always in place.
+ */
 
 type SubTab = 'move' | 'favourites'
 const SUB_TABS: SubTab[] = ['move', 'favourites']
 const TAB_KEY = 'transferTab'
 const saved = localStorage.getItem(TAB_KEY) as SubTab | null
 const tab = ref<SubTab>(saved && SUB_TABS.includes(saved) ? saved : 'move')
+
+/** owners shown by Move, for the bar of the selection */
+const owners = ref<OwnerChoice[]>([])
 
 function choose(k: SubTab) {
   tab.value = k
@@ -30,23 +38,29 @@ watch(
 
 <template>
   <div class="transfer-view">
-    <!-- sub-tab bar: shared style of style.css (.subtabs), centred on the width of the pages -->
-    <div class="subtabs centred-page" role="tablist">
-      <button
-        v-for="k in SUB_TABS"
-        :key="k"
-        type="button"
-        role="tab"
-        :aria-selected="tab === k"
-        @click="choose(k)"
-      >
-        {{ t(`transfer.tab.${k}`) }}
-      </button>
+    <div class="strip">
+      <!-- sub-tab bar: shared style of style.css (.subtabs) -->
+      <div class="subtabs" role="tablist">
+        <button
+          v-for="k in SUB_TABS"
+          :key="k"
+          type="button"
+          role="tab"
+          :aria-selected="tab === k"
+          @click="choose(k)"
+        >
+          {{ t(`transfer.tab.${k}`) }}
+        </button>
+      </div>
+      <template v-if="tab === 'move'">
+        <p class="help muted">{{ t('moveView.help') }}</p>
+        <MoveSelectionBar always :owners="owners" />
+      </template>
     </div>
     <div class="tab-panel" role="tabpanel">
       <!-- KeepAlive: the owners chosen and the hovered card survive a visit to Favourites -->
       <KeepAlive>
-        <MoveView v-if="tab === 'move'" />
+        <MoveView v-if="tab === 'move'" @owners="owners = $event" />
         <FavouritesView v-else />
       </KeepAlive>
     </div>
@@ -59,9 +73,20 @@ watch(
   display: flex;
   flex-direction: column;
 }
-/* bar centred on the width of the pages (.centred-page of style.css), aligned with the content of Favourites */
-.subtabs {
-  padding-top: 14px;
+/* one line under the header, on several lines in a narrow window; its sides line up with the windows under it */
+.strip {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  min-height: 44px;
+  padding: 8px 12px 0;
+}
+.help {
+  flex: 1 1 320px;
+  margin: 0;
+  font-size: 13px;
 }
 .tab-panel {
   flex: 1;

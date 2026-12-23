@@ -24,7 +24,7 @@ import { changed, store, toast } from '../store'
 import BufferPanel from './BufferPanel.vue'
 import FavouritesPanel from './FavouritesPanel.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
-import MoveSelectionBar from './MoveSelectionBar.vue'
+import type { OwnerChoice } from './MoveSelectionBar.vue'
 import OwnerPanel from './OwnerPanel.vue'
 import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
 
@@ -39,6 +39,11 @@ import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
  * owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of
  * the application, and at each change of the mode shown.
  */
+const emit = defineEmits<{
+  /** the owners shown, at first then at each change: "Move to {owner}" of the bar of the selection, in the strip */
+  owners: [owners: OwnerChoice[]]
+}>()
+
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
 const loadError = ref<string | null>(null)
@@ -46,11 +51,13 @@ const SIDES: Side[] = ['left', 'right']
 /** owner shown by each side ('' for none) */
 const owners = ref(['', ''])
 /** the owners shown, each one once, named as in the lists */
-const shownOwners = computed(() =>
-  [...characters.value.map((c) => ({ id: c.id, name: ownerLabel(c) })), ...stashes.value].filter((o) =>
-    owners.value.includes(o.id),
-  ),
+const shownOwners = computed<OwnerChoice[]>(() =>
+  [
+    ...characters.value.map((c) => ({ id: c.id, name: ownerLabel(c) })),
+    ...stashes.value.map(({ id, name }) => ({ id, name })),
+  ].filter((o) => owners.value.includes(o.id)),
 )
+watch(shownOwners, (shown) => emit('owners', shown), { immediate: true })
 /** dragged item: API id, fingerprint, name, its current place, and its reference when it comes from the buffer */
 interface Dragged {
   id: string
@@ -218,11 +225,9 @@ async function putDragged() {
 <template>
   <div class="move-view" :class="{ dragging: dragged !== null }" @dragend="dragged = null">
     <div class="main">
-      <p class="help muted">{{ t('moveView.help') }}</p>
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
       <!-- the mode shown has no save: no owner to choose, the panels stay empty -->
       <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
-      <MoveSelectionBar :owners="shownOwners" />
       <RefusedDrop v-if="bufferRefusal" :refusal="bufferRefusal" @close="clearResult" />
       <BufferPanel
         :characters="characters"

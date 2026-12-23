@@ -564,6 +564,13 @@ describe('tabs of the header and sub-tabs', () => {
     expect(styleOf(path)).not.toMatch(/tabs button|role='tab'/)
   })
 
+  it('holds the sub-tabs of the Transfer tab, its help and its selection on one line, wrapped in a narrow window', () => {
+    const strip = rule(styleOf('./components/TransferView.vue'), '.strip')
+    expect(strip).toContain('display: flex;')
+    expect(strip).toContain('flex-wrap: wrap;')
+    expect(rule(styleOf('./components/TransferView.vue'), '.help')).toContain('flex: 1 1 320px;')
+  })
+
   it('lets a bar reduce the size of its tabs, unchanged for the other bars', () => {
     const tab = rule(css, "button[role='tab']")
     expect(tab).toContain('padding: 6px var(--tab-side, 14px) 8px;')

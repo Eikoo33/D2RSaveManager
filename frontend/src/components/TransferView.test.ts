@@ -1,7 +1,9 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type Status } from '../api'
+import { api, type ItemRecord, type Status } from '../api'
+import { clearPicks, togglePick } from '../selection'
 import { openFavourites, store } from '../store'
+import MoveView from './MoveView.vue'
 import TransferView from './TransferView.vue'
 
 enableAutoUnmount(afterEach)
@@ -10,10 +12,11 @@ beforeEach(() => {
   localStorage.clear()
   store.status = { language: 'en' } as Status
   store.openFavourites = null
+  clearPicks()
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
-/** l'onglet Transfert, le sous-onglet Déplacer (testé à part) remplacé par un bouchon */
+/** the Transfer tab, its Move sub-tab (tested apart) replaced by a stub */
 const view = () => mount(TransferView, { global: { stubs: { MoveView: true } } })
 
 const tabs = (w: ReturnType<typeof view>) => w.findAll('[role="tab"]')
@@ -27,7 +30,7 @@ const shown = (w: ReturnType<typeof view>) => ({
 })
 
 describe('TransferView', () => {
-  it('ouvre le sous-onglet Move par défaut, avant Favourites', () => {
+  it('opens the Move sub-tab by default, before Favourites', () => {
     const w = view()
     expect(w.find('[role="tablist"]').exists()).toBe(true)
     expect(tabs(w).map((b) => b.text())).toEqual(['Move', 'Favourites'])
@@ -35,7 +38,7 @@ describe('TransferView', () => {
     expect(shown(w)).toEqual({ move: true, favourites: false })
   })
 
-  it('passe au sous-onglet Favourites, qui dit ne pas avoir encore de liste, et le mémorise', async () => {
+  it('goes to the Favourites sub-tab, which says it has no list yet, and remembers it', async () => {
     const w = view()
     await tabs(w)[1].trigger('click')
     expect(selected(w)).toEqual(['Favourites'])
@@ -49,26 +52,67 @@ describe('TransferView', () => {
     expect(localStorage.getItem('transferTab')).toBe('move')
   })
 
-  it('centre la barre sur la largeur des pages pour les deux sous-onglets, comme le contenu de Favourites', async () => {
+  it('holds in one strip the sub-tabs, on the left, then the help and the bar of the selection of Move', async () => {
     const w = view()
-    const bar = () => w.get('[role="tablist"]').classes()
-    expect(bar()).toContain('centred-page')
+    const strip = () => [...w.get('.strip').element.children].map((e) => e.classList[0])
+    expect(w.get('.transfer-view').element.firstElementChild).toBe(w.get('.strip').element)
+    expect(strip()).toEqual(['subtabs', 'help', 'move-selection'])
+    expect(w.get('.subtabs').classes()).not.toContain('centred-page')
+    expect(w.get('.help').text()).toBe(
+      'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
+    )
     await tabs(w)[1].trigger('click')
-    expect(bar()).toContain('centred-page')
-    expect(w.get('.favourites-view').classes()).toContain('centred-page')
+    expect(strip()).toEqual(['subtabs'])
   })
 
-  it('rouvre le dernier sous-onglet choisi', () => {
+  it('explains in French how to move and to pick an item', () => {
+    store.status = { language: 'fr' } as Status
+    expect(view().get('.help').text()).toBe(
+      'Glissez un objet sur une case ou un emplacement pour le déplacer ; ' +
+        'cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
+    )
+  })
+
+  it('keeps the bar of the selection in place, its buttons disabled until an item is picked', async () => {
+    const w = view()
+    const buttons = () =>
+      w.findAll('.move-selection button').map((b) => [b.text(), b.attributes('disabled') !== undefined])
+    expect(buttons()).toEqual([
+      ['Unselect all', true],
+      ['Move to…', true],
+      ['Add to a list…', true],
+    ])
+    togglePick({ id: '/Azula#1', item: { name: 'Shako' }, ownerId: '/Azula' } as ItemRecord)
+    await w.vm.$nextTick()
+    expect(buttons()).toEqual([
+      ['Unselect all', false],
+      ['Move to…', false],
+      ['Add to a list…', false],
+    ])
+  })
+
+  it('gives the bar the owners shown by Move', async () => {
+    const w = view()
+    togglePick({ id: '/Azula#1', item: { name: 'Shako' }, ownerId: '/Azula' } as ItemRecord)
+    w.findComponent(MoveView).vm.$emit('owners', [
+      { id: '/Azula', name: 'Azula' },
+      { id: '/Bob', name: 'Bob' },
+    ])
+    await w.vm.$nextTick()
+    expect(w.findAll('.move-selection button').map((b) => b.text())).toContain('Move to Bob')
+  })
+
+  it('opens the last chosen sub-tab again', () => {
     localStorage.setItem('transferTab', 'favourites')
     expect(selected(view())).toEqual(['Favourites'])
   })
 
-  it('ignore un sous-onglet mémorisé inconnu', () => {
-    localStorage.setItem('transferTab', 'bidon')
+  it('ignores an unknown remembered sub-tab', () => {
+    localStorage.setItem('transferTab', 'unknown')
     expect(selected(view())).toEqual(['Move'])
   })
 
-  it('affiche les libellés en français', async () => {
+  it('shows the labels in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = view()
     expect(tabs(w).map((b) => b.text())).toEqual(['Déplacer', 'Favoris'])
@@ -77,7 +121,7 @@ describe('TransferView', () => {
     expect(w.get('.favourites-view .empty').text()).toBe('Aucune liste de favoris pour le moment.')
   })
 
-  it('passe à Favourites quand une autre vue le demande, et le mémorise', async () => {
+  it('goes to Favourites when another view asks for it, and remembers it', async () => {
     const w = view()
     openFavourites('1a2b3c4d')
     await flushPromises()
@@ -89,7 +133,7 @@ describe('TransferView', () => {
     expect(selected(w)).toEqual(['Favourites'])
   })
 
-  it("s'ouvre sur Favourites quand la demande précède son ouverture", () => {
+  it('opens on Favourites when the request comes before its opening', () => {
     localStorage.setItem('transferTab', 'move')
     openFavourites('1a2b3c4d')
     expect(selected(view())).toEqual(['Favourites'])

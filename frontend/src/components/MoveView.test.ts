@@ -19,7 +19,6 @@ import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
-import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveView from './MoveView.vue'
 import { characterStats } from '../statValues.fixture'
 
@@ -228,20 +227,6 @@ describe('Transfer tab: owners', () => {
     expect(classes).not.toContain('centred-page')
   })
 
-  it('explains at the top of the tab how to move and to pick an item', async () => {
-    const w = mount(MoveView)
-    await flushPromises()
-    expect(w.get('.help').text()).toBe(
-      'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
-    )
-    store.status = { ...store.status!, language: 'fr' }
-    await flushPromises()
-    expect(w.get('.help').text()).toBe(
-      'Glissez un objet sur une case ou un emplacement pour le déplacer ; ' +
-        'cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
-    )
-  })
-
   it('shows each chosen owner in its panel', async () => {
     const w = await open()
     expect(panels(w)[0].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Shako', 'Ring'])
@@ -401,45 +386,35 @@ describe('Transfer tab: owners remembered', () => {
   })
 })
 
-describe('Transfer tab: selection', () => {
-  it('shows the selection bar, with "Move to…", as soon as an item is picked', async () => {
-    const w = await open()
-    expect(w.find('.move-selection').exists()).toBe(false)
-    await tile(w, 'Shako').trigger('click')
-    expect(w.get('.move-selection').text()).toContain('1 item selected')
-    expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual([
-      'Unselect all',
-      'Move to…',
-      'Move to Shared stash',
-      'Add to a list…',
-    ])
-  })
+describe('Transfer tab: owners sent to the bar of the selection', () => {
+  const sent = (w: VueWrapper) => (w.emitted('owners') as { id: string; name: string }[][][]).at(-1)![0]
 
-  it('opens "Move to…" on the other owner shown, an archived one named with its folder', async () => {
+  it('sends the owners shown, an archived one named with its folder', async () => {
     const bob = { ...CHARACTERS[0], id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true }
     characters.mockResolvedValue([...CHARACTERS, bob])
     const w = await open()
+    expect(sent(w)).toEqual([
+      { id: '/Azula', name: 'Azula' },
+      { id: '/Shared.d2i', name: 'Shared stash' },
+    ])
     await panels(w)[1].get('select.owner').setValue('Mules/Bob')
-    await tile(w, 'Shako').trigger('click')
-    const button = w.get('.move-selection').findAll('button')[2]
-    expect(button.text()).toBe('Move to Bob (Mules)')
-    await button.trigger('click')
-    await flushPromises()
-    expect(w.findComponent(ItemMoveDialog).get<HTMLSelectElement>('select.owner').element.value).toBe('Mules/Bob')
+    expect(sent(w)).toEqual([
+      { id: '/Azula', name: 'Azula' },
+      { id: 'Mules/Bob', name: 'Bob (Mules)' },
+    ])
   })
 
-  it('offers the owner shown on both sides once, never the one that holds the picked item', async () => {
+  it('sends once the owner shown on both sides', async () => {
     const w = await open()
     await panels(w)[1].get('select.owner').setValue('/Azula')
-    await flushPromises()
+    expect(sent(w)).toEqual([{ id: '/Azula', name: 'Azula' }])
+  })
+
+  it('leaves the help and the bar of the selection to the strip of the tab', async () => {
+    const w = await open()
     await tile(w, 'Shako').trigger('click')
-    expect(w.get('.move-selection').findAll('button')).toHaveLength(3)
-    clearPicks()
-    await panels(w)[0].get('button.stash-owner').trigger('click')
-    await panels(w)[1].get('button.stash-owner').trigger('click')
-    togglePick({ ...SHAKO, id: 'Mules/Bob#1', ownerId: 'Mules/Bob' })
-    await flushPromises()
-    expect(w.get('.move-selection').findAll('button')[2].text()).toBe('Move to Shared stash')
+    expect(w.find('.help').exists()).toBe(false)
+    expect(w.find('.move-selection').exists()).toBe(false)
   })
 })
 
