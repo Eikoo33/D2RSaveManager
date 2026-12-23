@@ -14,6 +14,8 @@ import { dialog } from '../dialogs'
 import { formatDate, formatDay } from '../i18n'
 import { store } from '../store'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
+import source from './CollectionRestoreDialog.vue?raw'
+import popWindow from './PopWindow.vue?raw'
 
 const STARTED = Date.UTC(2026, 10, 2, 9, 30)
 
@@ -170,6 +172,39 @@ describe('CollectionRestoreDialog', () => {
     expect(w.emitted('close')).toHaveLength(2)
     await w.get('.backdrop').trigger('mousedown')
     expect(w.emitted('close')).toHaveLength(3)
+  })
+})
+
+describe('a list taller than the window', () => {
+  /** more backups than a window 600 px high can show, none of them readable: no row can take the focus */
+  const long = Array.from({ length: 30 }, (_, i) => unreadable(`2026-11-${String(30 - i).padStart(2, '0')}`))
+
+  /** body of a rule of the style of a component; its selector is at the start of a line */
+  const rule = (component: string, selector: string) => component.split(`\n${selector} {`)[1].split('}')[0]
+
+  it('scrolls with the content of the window, between its title and its button', async () => {
+    const w = await open(long)
+    const content = w.get('.dialog-body')
+    expect(content.findAll('.copies .copy')).toHaveLength(30)
+    expect(content.find('.dialog-title').exists()).toBe(false)
+    expect(content.find('.actions').exists()).toBe(false)
+    expect(rule(popWindow, '.dialog-body')).toContain('overflow: auto;')
+  })
+
+  // a block that shrinks to the room left hides its last rows, and the content has nothing to scroll
+  it('keeps its whole height and hides none of its rows', () => {
+    expect(rule(popWindow, '.dialog-body > :slotted(*)')).toContain('flex-shrink: 0;')
+    expect(rule(source, '.copies')).not.toMatch(/overflow|height/)
+  })
+
+  // the arrows scroll the content around the element that has the focus
+  it('takes the focus with Tab, even when no backup can be chosen, under a name and with an outline', async () => {
+    const w = await open(long)
+    await w.get('.actions button').trigger('keydown', { key: 'Tab' })
+    const list = w.get('ul.copies')
+    expect(document.activeElement).toBe(list.element)
+    expect(list.attributes('aria-label')).toBe('Restore a backup of the collection')
+    expect(rule(source, '.copies:focus-visible')).toContain('outline: 2px solid var(--gold);')
   })
 })
 
