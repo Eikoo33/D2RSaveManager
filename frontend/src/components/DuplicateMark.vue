@@ -2,8 +2,8 @@
 import { t } from '../i18n'
 
 /**
- * Marque d'un objet dont l'identifiant du jeu est en double (`ItemRecord.duplicateId`, `BufferedItem.duplicateId`) :
- * un petit « ⧉ » orange, son explication en infobulle. Le parent ne la place que sur un tel objet.
+ * Mark of an item whose game identifier is duplicated (`ItemRecord.duplicateId`, `BufferedItem.duplicateId`): a small
+ * orange "⧉", explained in its tooltip. The parent only puts it on such an item.
  */
 </script>
 
