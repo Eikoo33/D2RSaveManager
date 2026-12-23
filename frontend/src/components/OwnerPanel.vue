@@ -9,10 +9,12 @@ import {
   type OccupiedCells,
   type StashInfo,
 } from '../api'
+import type { Spot } from '../freeSpace'
 import { prunePicks, togglePick } from '../selection'
 import { store } from '../store'
 import CarryConflicts from './CarryConflicts.vue'
 import CharacterLayout from './CharacterLayout.vue'
+import FreeSpacePanel from './FreeSpacePanel.vue'
 import OwnerPicker from './OwnerPicker.vue'
 import OwnerTitle from './OwnerTitle.vue'
 import StashTabs from './StashTabs.vue'
@@ -20,7 +22,7 @@ import StashTabs from './StashTabs.vue'
 /**
  * Panel of an owner of the Transfer tab: a character or a shared stash is chosen (`OwnerPicker`), named in a title strip
  * (`OwnerTitle`), and its grids are shown (equipment, mercenary, inventory, personal stash and cube; or the tabs of
- * the stash, `StashTabs`). An item can be dragged to be dropped elsewhere; a click picks it for "Move to…". The owner is read again
+ * the stash, `StashTabs`). The free space of a character is above its grids. An item can be dragged to be dropped elsewhere; a click picks it for "Move to…". The owner is read again
  * each time the saves change.
  */
 const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
@@ -46,6 +48,8 @@ const carryConflicts = ref<CarryConflict[]>([])
 const loadError = ref<string | null>(null)
 /** the items shown are those of the owner: false until its first reading is answered */
 const loaded = ref(false)
+/** free spots of the size hovered in the free space, shown in green in the grids */
+const highlight = ref<Spot[]>([])
 /** result of a reading: items, hidden cells and items, duplicated items, or the message of a failure */
 interface Reading {
   items: ItemRecord[]
@@ -81,6 +85,7 @@ async function load() {
     carryConflicts.value = []
     loadError.value = null
     loaded.value = false
+    highlight.value = []
   }
   // without an owner: no item
   let next: Reading = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: null }
@@ -123,13 +128,20 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       <!-- duplicated items of a character: never with the message of a failure (successful reading only) -->
       <CarryConflicts :conflicts="carryConflicts" :items="items" />
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
+      <FreeSpacePanel
+        v-if="character && loaded"
+        :items="items"
+        :hidden="hidden"
+        @highlight="highlight = $event"
+      />
       <CharacterLayout
-        v-else-if="character"
+        v-if="character && !loadError"
         :name="character.name"
         :items="items"
         :hidden="hidden"
         :hidden-items="hiddenItems"
         :has-mercenary="character.hasMercenary"
+        :highlight="highlight"
         movable
         :owner="owner"
         @select="togglePick"
@@ -138,7 +150,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         @drop="drop"
       />
       <StashTabs
-        v-else-if="stash"
+        v-else-if="stash && !loadError"
         :key="owner"
         :stash="stash"
         :items="items"

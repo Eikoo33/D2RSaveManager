@@ -588,6 +588,50 @@ describe('panel of an owner: selection and drag and drop', () => {
   })
 })
 
+describe('panel of an owner: free space of a character', () => {
+  it('shows under the title of a character, mule or not, its free cells, hidden items counted as taken', async () => {
+    characterSheet.mockResolvedValue(sheet(CHARACTERS[0], AZULA, [], [POTION]))
+    const w = open()
+    await choose(w, '/Azula')
+    // 40 cells of inventory without the item 2 and the potion, 100 of personal stash without the cube
+    expect(w.get('.free-space strong').text()).toBe('137 free cells out of 140')
+    store.status = { language: 'en', muleRegex: '^Azu' } as Status
+    await flushPromises()
+    expect(w.get('.free-space strong').text()).toBe('137 free cells out of 140')
+    const strip = w.get('.free-space').element
+    const grids = w.get('.layout-panels').element
+    expect(strip.compareDocumentPosition(grids) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows nothing until the character is read, nor for a shared stash or no owner', async () => {
+    let answer!: (s: Awaited<ReturnType<typeof api.character>>) => void
+    characterSheet.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    const w = open()
+    expect(w.find('.free-space').exists()).toBe(false)
+    await choose(w, '/Azula')
+    expect(w.find('.free-space').exists()).toBe(false)
+    answer(sheet(CHARACTERS[0], AZULA))
+    await flushPromises()
+    expect(w.find('.free-space').exists()).toBe(true)
+    await choose(w, '/Shared.d2i')
+    expect(w.find('.free-space').exists()).toBe(false)
+  })
+
+  it('shows in green the free spots of the hovered size, forgotten with the owner', async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    expect(w.findAll('.spot')).toHaveLength(0)
+    await w.findAll('.free-space .fit').at(-1)!.trigger('mouseenter')
+    expect(w.findAll('.spot').length).toBeGreaterThan(0)
+    await w.findAll('.free-space .fit').at(-1)!.trigger('mouseleave')
+    expect(w.findAll('.spot')).toHaveLength(0)
+    await w.findAll('.free-space .fit').at(-1)!.trigger('mouseenter')
+    await choose(w, 'Mules/Bob')
+    expect(w.findAll('.free-space')).toHaveLength(1)
+    expect(w.findAll('.spot')).toHaveLength(0)
+  })
+})
+
 describe('panel of an owner: title', () => {
   /** strips of the window, in their order: the choice, then the title */
   const strips = (w: VueWrapper) => [...w.get('.owner-panel').element.children].map((e) => e.classList[0])

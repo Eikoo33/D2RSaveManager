@@ -5,7 +5,7 @@ import { t, tCount, formatNumber } from '../i18n'
 import { freeSpace, type Spot } from '../freeSpace'
 
 /**
- * Free room of a mule: free cells of the inventory and of the personal stash, and items that can still be put there.
+ * Free room of a character: free cells of the inventory and of the personal stash, and items that can still be put there.
  * When a size is hovered, its free spots are sent to the layout (`highlight`), which shows them in green.
  */
 const props = defineProps<{ items: ItemRecord[]; hidden?: OccupiedCells[] }>()

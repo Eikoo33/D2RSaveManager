@@ -18,7 +18,7 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('free room of a mule', () => {
+describe('free room of a character', () => {
   it('counts the free cells of the inventory and of the personal stash', () => {
     const first = panel().findAll('.line')[0]
     expect(first.get('strong').text()).toBe('4 free cells out of 140')
