@@ -111,8 +111,8 @@ impl FavouritesService<'_> {
     }
 
     /// Adds the entry made by `entry` to the list `name`, at `position` (its index in the list
-    /// once added), or at the end without one; an item already in the list changes nothing. The
-    /// list is looked up first: `entry` is only made when it exists.
+    /// once added), or at the end without one or beyond the end; an item already in the list
+    /// changes nothing. The list is looked up first: `entry` is only made when it exists.
     pub fn add(
         &self,
         name: &str,
@@ -125,7 +125,8 @@ impl FavouritesService<'_> {
         if list.entries.iter().any(|kept| kept.id == entry.id) {
             return Ok(());
         }
-        let index = position.unwrap_or(list.entries.len());
+        let end = list.entries.len();
+        let index = position.unwrap_or(end).min(end);
         list.entries.insert(index, entry);
         written(self.store.save(self.mode, &list))
     }
@@ -594,6 +595,28 @@ mod tests {
     }
 
     #[test]
+    fn an_item_added_beyond_the_end_of_its_list_is_added_at_the_end() {
+        for position in [2, usize::MAX] {
+            let store = FakeFavouritesStore::default()
+                .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])]);
+            assert_eq!(
+                service(&store).add("Runes", Some(position), &|| Ok(entry(
+                    "0000000b", "Jah Rune"
+                ))),
+                Ok(())
+            );
+            assert_eq!(
+                store.lists(),
+                [list(
+                    "Runes",
+                    vec![entry("0000000a", "Ber Rune"), entry("0000000b", "Jah Rune")]
+                )],
+                "position {position}"
+            );
+        }
+    }
+
+    #[test]
     fn an_entry_refused_once_the_list_is_found_is_an_error_and_writes_nothing() {
         let store = store_with(&["Runes"]);
         assert_eq!(
@@ -615,6 +638,18 @@ mod tests {
             store.lists(),
             [list("Runes", vec![entry("0000000a", "Ber Rune")])]
         );
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn an_item_already_in_the_list_keeps_its_place_whatever_the_position_asked_for() {
+        let entries = vec![entry("0000000a", "Ber Rune"), entry("0000000b", "Jah Rune")];
+        let store = FakeFavouritesStore::default().with_lists(vec![list("Runes", entries.clone())]);
+        assert_eq!(
+            service(&store).add("Runes", Some(0), &|| Ok(entry("0000000b", "Jah Rune"))),
+            Ok(())
+        );
+        assert_eq!(store.lists(), [list("Runes", entries)]);
         assert_eq!(store.writes(), 0);
     }
 
