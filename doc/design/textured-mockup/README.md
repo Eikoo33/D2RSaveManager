@@ -1,6 +1,8 @@
 # Textured mockup of the Characters tab
 
-This folder holds the study of Backlog task TASK-150. It shows one screen of the application dressed with textures: stone, worn metal and an ornament band. Nothing here is built in the application.
+This folder holds the study of Backlog task TASK-150. It shows one screen of the application dressed with textures: stone, worn metal and an ornament band.
+
+The mockup is kept as a reference. Variant B is built in the application. The section [Textures](../../technical/ui-design.md#textures) of the interface design describes what is built.
 
 The screen is the Characters tab with a character sheet open. It is the page `e.html` of the [mockup of the Characters tab](../characters-tab-mockup/README.md), with one style layer more.
 
@@ -10,7 +12,7 @@ The textures come from the internet, under free licences. No file comes from the
 
 | File | What it shows |
 |---|---|
-| `current.html` | the current look, without texture |
+| `current.html` | the look without texture. The tables below call it the current look |
 | `textured-a.html`, `textured-a-1440.png` | variant A, restrained, at 1440 × 900 |
 | `textured-a-3840.png` | variant A at 3840 × 2160. The page is enlarged by 1.45 |
 | `textured-b.html`, `textured-b-1440.png` | variant B, stronger, at 1440 × 900 |
@@ -183,14 +185,18 @@ To measure the contrast again:
 - A large window would show the tile as a regular pattern. Two wide dark veils with other periods shade the stone of the windows. A veil only darkens: it never lowers the contrast of a light text.
 - The file `screen.css` of the shared base still holds the steps 1.7 and 2. The build drops them, like the built pages of the other mockups: the zoom stops at 1.45. A rebuild of another mockup from that file would bring the two steps back.
 
-## Open points for the user
+## Choices made
 
-| # | Question |
+| Topic | Choice |
 |---|---|
-| 1 | Which variant goes on: A, B, or A with some parts of B (for example the metal header alone)? |
-| 2 | Are ambientCG, Poly Haven and OpenGameArt accepted as sources? All the textures kept are under CC0. |
-| 3 | CC0 asks for no credit. Should the About window credit the three sources anyway? |
-| 4 | The ornament band is a row of an embossed fabric. Is it close enough to the bands of the game, or should a band be drawn for the project? |
-| 5 | The stone stays dark, so that the red and blue texts keep their contrast. Should the stone be lighter, with the red of the Warlock and of the unmet requirements made lighter too? |
-| 6 | Do the textures go into the application? The seven tiles weigh 400 KB together. |
-| 7 | The pictures of the interface of the game found on the internet carry no licence. Are they set aside for good? |
+| Variant | variant B |
+| Tabs of the header and of the sheet | no plate |
+| Sources | ambientCG, Poly Haven and OpenGameArt. All the textures kept are under CC0 |
+| Credit | none in the About window. The sources and the licences are in the documentation |
+| Ornament band | the row of embossed fabric of the mockup |
+| Stone | as dark as in the mockup, so that the red and blue texts keep their contrast |
+| Use in the application | the seven tiles are in `frontend/src/assets/textures/`. They weigh 400 KB together |
+
+## Open point
+
+The pictures of the interface of the game found on the internet carry no licence. No texture of the application comes from them. Are they set aside for good?
