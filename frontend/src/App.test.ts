@@ -164,6 +164,7 @@ describe('header', () => {
     const w = await open()
     expect(w.get('.stats').text()).toBe('12 actifs · 3 archivés · 4 567 objets')
     expect(document.documentElement.lang).toBe('fr')
+    expect(rescanButton(w).attributes('title')).toMatch(/^Scanner maintenant\n/)
     vi.mocked(api.status).mockResolvedValue(status({ language: 'en' }))
     await vi.advanceTimersByTimeAsync(10000)
     expect(document.documentElement.lang).toBe('en')
@@ -186,7 +187,7 @@ describe('header', () => {
     expect(w.find('.stats').exists()).toBe(false)
     expect(w.find('.badge').exists()).toBe(false)
     expect(w.findComponent(GameModePicker).exists()).toBe(false)
-    expect(rescanButton(w).attributes('title')).toBe('Reload saves')
+    expect(rescanButton(w).attributes('title')).toBe('Scan now')
   })
 
   it('writes the mode shown in full, above its selectors and the counters', async () => {
@@ -323,7 +324,7 @@ describe('tooltip of the reload button', () => {
 
   it('gives the last scan and the disabled automatic scan', async () => {
     const w = await open()
-    expect(rescanButton(w).attributes('title')).toBe(`Reload saves\n${last()}\nautomatic scan disabled`)
+    expect(rescanButton(w).attributes('title')).toBe(`Scan now\n${last()}\nautomatic scan disabled`)
   })
 
   it('gives the date of the next automatic scan', async () => {
@@ -331,7 +332,7 @@ describe('tooltip of the reload button', () => {
     vi.mocked(api.status).mockResolvedValue(status({ nextScanAt: next, scanIntervalMinutes: 5 }))
     const w = await open()
     expect(rescanButton(w).attributes('title')).toBe(
-      `Reload saves\n${last()}\nnext automatic scan: ${formatDate(next)}`,
+      `Scan now\n${last()}\nnext automatic scan: ${formatDate(next)}`,
     )
   })
 
@@ -339,7 +340,7 @@ describe('tooltip of the reload button', () => {
     vi.mocked(api.status).mockResolvedValue(status({ liveScan: true, nextScanAt: Date.UTC(2026, 11, 8, 10, 35) }))
     const w = await open()
     expect(rescanButton(w).attributes('title')).toBe(
-      `Reload saves\n${last()}\ncontinuous scan: the game is running, saved files are picked up immediately`,
+      `Scan now\n${last()}\ncontinuous scan: the game is running, saved files are picked up immediately`,
     )
   })
 })
@@ -500,7 +501,7 @@ describe('reload of the saves', () => {
     expect(rescanButton(w).attributes('disabled')).toBeUndefined()
     expect(store.revision).toBe(1)
     expect(vi.mocked(api.status).mock.calls.length).toBe(calls + 1)
-    expect(w.get('.toast').text()).toBe('Saves reloaded')
+    expect(w.get('.toast').text()).toBe('Scan done')
     await vi.advanceTimersByTimeAsync(2000)
     expect(w.find('.toast').exists()).toBe(false)
   })
@@ -682,13 +683,13 @@ describe('notifications', () => {
   it('writes the text of a failure in the red of the errors, the text of the other messages in the ordinary colour', async () => {
     const w = await open()
     toast('Folder created', 'ok')
-    toast('Saves reloaded', 'info')
+    toast('Scan done', 'info')
     toast('Disk full', 'error')
     await flushPromises()
     expect(w.get('.toasts').attributes('aria-live')).toBe('polite')
     expect(w.findAll('.toast .text').map((x) => [x.text(), x.classes('error-text')])).toEqual([
       ['Folder created', false],
-      ['Saves reloaded', false],
+      ['Scan done', false],
       ['Disk full', true],
     ])
   })
@@ -696,7 +697,7 @@ describe('notifications', () => {
   it('a notification that stays has a named close button, reachable with the keyboard; the others have none', async () => {
     const w = await open()
     toast('Collection restored.', 'ok', null)
-    toast('Saves reloaded', 'info')
+    toast('Scan done', 'info')
     await flushPromises()
     const [kept, timed] = w.findAll('.toast')
     expect(timed.find('button').exists()).toBe(false)
@@ -705,7 +706,7 @@ describe('notifications', () => {
     expect(close.attributes()).toMatchObject({ type: 'button', 'aria-label': 'Close the message' })
     expect(close.classes()).toContain('ghost')
     await close.trigger('click')
-    expect(w.findAll('.toast').map((t) => t.text())).toEqual(['Saves reloaded'])
+    expect(w.findAll('.toast').map((t) => t.text())).toEqual(['Scan done'])
   })
 
   it('in French', async () => {

@@ -105,7 +105,7 @@ describe('page of the Scans tab', () => {
     await flushPromises()
     expect(store.revision).toBe(1)
     expect(pages().at(-1)).toEqual([0, 20])
-    expect(toasts()).toEqual([['info', 'Saves reloaded']])
+    expect(toasts()).toEqual([['info', 'Scan done']])
   })
 })
 

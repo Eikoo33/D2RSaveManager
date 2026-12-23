@@ -111,7 +111,7 @@ describe('immediate scan', () => {
     resolve()
     await flushPromises()
     expect(store.revision).toBe(1)
-    expect(toasts()).toEqual([['info', 'Saves reloaded']])
+    expect(toasts()).toEqual([['info', 'Scan done']])
     expect(scanButton(w).attributes('disabled')).toBeUndefined()
   })
 

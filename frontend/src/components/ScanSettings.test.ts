@@ -41,7 +41,7 @@ describe('settings of the scan', () => {
     ])
     expect(w.findAll('.form-field .num + span').map((unit) => unit.text())).toEqual(['minutes', 'seconds'])
     expect(hints(w)).toEqual([
-      '0 = disabled; ⟳ reloads the saves at any time.',
+      '0 = disabled. “Scan now” works at any time.',
       'A save written by the game is picked up immediately. 0 = disabled.',
     ])
     expect(numbers(w)).toEqual(['15', '3'])
@@ -50,6 +50,7 @@ describe('settings of the scan', () => {
   it('is translated into French', async () => {
     store.status = scanStatus({ language: 'fr' })
     const w = view()
+    expect(hints(w)[0]).toBe('0 = désactivé. « Scanner maintenant » reste possible à tout moment.')
     expect(hints(w)[1]).toBe('Une sauvegarde écrite par le jeu est prise en compte aussitôt. 0 = désactivé.')
     expect(foot(w)).toEqual(['Enregistrer'])
     await w.get('input.num').setValue('40')
