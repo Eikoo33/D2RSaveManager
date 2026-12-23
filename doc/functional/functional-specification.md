@@ -103,7 +103,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.2 Characters
 
-- <a id="ef-pers-01"></a>**EF-PERS-01** List of characters as cards. Each card shows:
+- <a id="ef-pers-01"></a>**EF-PERS-01** List of characters. Without an open character sheet, the list has the full width and shows cards. Beside an open character sheet, it is narrow and shows one row per character ([`EF-PERS-07`](#ef-pers-07)). Each card shows:
   - the class portrait;
   - the name in the class colour;
   - the level;
@@ -113,7 +113,16 @@ The interface is a web application, served on the user's machine by the backend,
   - the date of the save;
   - an orange "⧉ n copies" badge when the name is also in another folder ([`RG-ARC-06`](#rg-arc-06)).
 
-- <a id="ef-pers-02"></a>**EF-PERS-02** Filters by class and by name. Sorting by name, level or date last played.
+- <a id="ef-pers-02"></a>**EF-PERS-02** Filters and sort of the list:
+
+  | Control | Label above it (en / fr) | Values (en / fr) |
+  |---|---|---|
+  | name | none | a text typed |
+  | class | none | "All classes" / "Toutes les classes", then each class with its number of characters |
+  | size of the room search on the mules ([`EF-MULE-04`](#ef-mule-04)) | "Free space" / "Place libre" | "any" / "toutes", then each item size |
+  | sort | "Sort" / "Trier" | "Name" / "Nom", "Level" / "Niveau", "Last played" / "Dernière partie" |
+
+  The values of "Free space" and "Sort" are never cut. Beside an open sheet, these two controls stand side by side on one line.
 
 - <a id="ef-pers-03"></a>**EF-PERS-03** Left menu:
   - *Active characters*, with the *Played characters* and *Mules* views, and their counts;
@@ -123,14 +132,15 @@ The interface is a web application, served on the user's machine by the backend,
   The menu collapses, and its choices are remembered in the browser.
 
 - <a id="ef-pers-04"></a>**EF-PERS-04** Multiple selection (feature "Checkboxes shown on hover").
-  - **Ways to select**: checkbox, Shift+click for a range, "Select all" on the displayed cards, "Unselect all".
-  - **Checkboxes hidden at rest**: a box appears when its card is hovered or holds the keyboard focus. Every box stays visible while at least one card is ticked.
-  - **Ctrl+click** on a card ticks or unticks it without opening it.
-  - **Shift+click** on a card extends the range like its checkbox.
+  - **Same rules** for the cards and for the rows beside an open sheet.
+  - **Ways to select**: checkbox, Shift+click for a range, "Select all" on the displayed characters, "Unselect all".
+  - **Checkboxes hidden at rest**: a box appears when its card or row is hovered or holds the keyboard focus. Every box stays visible while at least one character is ticked.
+  - **Ctrl+click** on a card or a row ticks or unticks it without opening it.
+  - **Shift+click** on a card or a row extends the range like its checkbox.
 
 - <a id="ef-pers-05"></a>**EF-PERS-05** Character sheet.
   - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. For an archived character, a button on the right puts it back in play ([EF-ARC-02](#ef-arc-02)), whatever the tab shown.
-  - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its two columns.
+  - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
     |---|---|---|
@@ -156,7 +166,15 @@ The interface is a web application, served on the user's machine by the backend,
   - **Hidden items** ([RG-OBJ-01](#rg-obj-01)) in the layout: drawn with their image (a quiver on the doll, in its weapon set), selectable with their card and movable, never counted ([RG-DEP-18](#rg-dep-18)).
   - **Items that do not count**: an item does not count when its wearer cannot use it ([`RG-PERS-01`](#rg-pers-01)). It is drawn on a red background, as in the game. This covers an equipped item of the weapon set displayed, a charm of the inventory, an item of the mercenary. The red background is shown in the Overview, Character and Mercenary tabs, never in the Transfer tab.
   - **List of the Items tab**: the items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem), with a local filter. The groups are collapsible, and their state is remembered. The belt is collapsed by default, and the equipment too for a mule.
-  - **Preview of the selected item** (§ 4.5): in a column of the sheet, under the bar of the tabs. Every tab shows it, except Skills and Quests and Waypoints, which use this column for their own detail. The place of the column depends on the width of the sheet:
+  - **Card of the selected item** (§ 4.5). The tabs share the selected item. Its card depends on the tab:
+
+    | Tab | Card |
+    |---|---|
+    | Overview | a floating card, over the layout ([`EF-PERS-12`](#ef-pers-12)) |
+    | Character, Mercenary, Items | the preview, in a column of the sheet |
+    | Skills, Quests and Waypoints | none: this column holds the detail of a skill or of a quest |
+
+  - **Preview**: the column of the preview is under the bar of the tabs. The place of the column depends on the width of the sheet:
 
     | Width of the sheet | Place of the column | When the sheet scrolls |
     |---|---|---|
@@ -164,11 +182,30 @@ The interface is a web application, served on the user's machine by the backend,
     | narrower | under the tab, over the whole width | the preview scrolls with the sheet |
 
     In a narrow sheet, selecting an item does not scroll the sheet to its preview.
-  - **Files**: the files associated with the character.
+  - **Modification date**: one short line under the header, "modified {date}" / "modifié le {date}". The names of the files of the character are in its tooltip: "Files: {files}" / "Fichiers : {files}".
 
 - <a id="ef-pers-06"></a>**EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the preview and the layout follow.
 
-- <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list of cards to a single column. Closing it restores the grid.
+- <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
+  - **Characters**: each character takes one row. From left to right:
+    1. a small portrait of the class;
+    2. the name in the class colour;
+    3. the class, in small. It gives up its room to a long name first, and is hidden when too little room is left. The tooltip of the portrait names the class;
+    4. the alert marks, below;
+    5. the free spots of a mule, during a room search ([`EF-MULE-04`](#ef-mule-04));
+    6. the level;
+    7. the checkbox ([`EF-PERS-04`](#ef-pers-04)).
+  - **Alert marks**: each one is a sign, explained by its tooltip.
+
+    | Sign | Meaning |
+    |---|---|
+    | ☠ | dead hardcore character: "Dead" / "Mort" |
+    | ⚠ | save read only in part ([EF-SCAN-03](#ef-scan-03)) |
+    | ⧉ | the name is also in another folder ([`RG-ARC-06`](#rg-arc-06)) |
+
+  - **Not on a row**: Hardcore, Ladder, *Reign of the Warlock*, Mule, the number of items and the date. The cards show them.
+  - **Open character**: its row has a gold line on its left.
+  - **Shared stashes**: they keep their cards, in a single column.
 
 - <a id="ef-pers-08"></a>**EF-PERS-08** Statistics of the character, in two columns:
 
@@ -249,6 +286,58 @@ The interface is a web application, served on the user's machine by the backend,
   - **Back to the usual column** ("Click an item…"): "Close", or a click on the chosen aura again.
   - **Forgotten**: choosing an item clears the aura. The choice is forgotten when leaving the tab or changing character.
   - **Rules**: [business-rules.md](business-rules.md) ("Item auras of the mercenary").
+
+- <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview. A click on an item of the layout opens its card over the sheet, beside the grid of the item.
+  - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
+    1. the description, never cut;
+    2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
+    3. the pieces of its set, or the copies of the unique or of the runeword.
+  - **Place at the opening**:
+
+    | Case | Place |
+    |---|---|
+    | enough room on the right of the grid | on the right of the grid, level with its top |
+    | otherwise | on the left of the grid |
+    | the card would pass the bottom | higher. It never opens above the bar of the tabs |
+    | the place is taken by another card | shifted, so that the band of the other card stays visible |
+    | the layout does not draw the item | beside the whole layout |
+
+  - **Move**: the user drags the card by its top band. The card stays inside the visible part of the sheet. A card taller than this part keeps its band in view and passes the bottom.
+  - **Pin**: a button of the band, "Pin this card" / "Épingler cette fiche", then "Unpin this card" / "Détacher cette fiche". It keeps the card open when another item is chosen. So several cards can be open at the same time.
+  - **Another item clicked**:
+
+    | Case | Result |
+    |---|---|
+    | its card is already open | this card comes to the front and stays where it is |
+    | a card without a pin is open | the new card replaces it, and opens at its own place. With several cards without a pin, it replaces the one opened last |
+    | every open card is pinned | the new card opens in addition |
+
+  - **Limit**: 10 cards at the same time. The next one closes the oldest card, even pinned. The limit is changed in the settings file only ([Number of floating cards](../technical/configuration.md#number-of-floating-cards)).
+  - **Close**:
+
+    | Action | Cards closed |
+    |---|---|
+    | ✕ of the band | this card, even pinned |
+    | Escape | the card focused last, even pinned. The next Escape closes the next card. A menu or a window open above the sheet takes Escape first |
+    | click outside the cards | the cards without a pin |
+    | another character opened | all |
+
+    A click on the bar of the tabs closes no card.
+  - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
+  - **Keyboard**: a card takes the focus when it opens. Tab then goes through its buttons and its links. When the card closes, the focus goes back to the item in the layout.
+  - **Change of tab**: the cards are only shown on the Overview. They come back as they were, with their pins and their places.
+  - **After a scan**: the card of an item still on the character stays open, at the same place on the screen, with its pin. It shows the item as it is now. A card closes when its item is not found again on the character.
+
+    | Item | Recognised by |
+    |---|---|
+    | with its own game identifier | this identifier, wherever the item is on the character |
+    | compact, or with a duplicated identifier | the same content at the same place. So its card closes when the item was moved |
+
+  - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). There, Escape closes the window of the sheet.
+
+- <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side.
+  - They fill the height of the browser window. The content of each one scrolls inside its frame, so a higher screen shows more rows.
+  - The window of the locations and the one of the list have a fixed width. An open sheet takes the rest.
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:
@@ -410,13 +499,17 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-mule-01"></a>**EF-MULE-01** A character is a mule if its name matches the mule pattern. The pattern is the setting "Mule pattern" of ⚙ Settings ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)). It is a case-insensitive regular expression, `^(Mule|Toto)` by default. An empty pattern means there are no mules.
 
-- <a id="ef-mule-02"></a>**EF-MULE-02** A mule's sheet hides the equipment and the mercenary, and shows a free-room banner:
+- <a id="ef-mule-02"></a>**EF-MULE-02** A mule's sheet hides the equipment and the mercenary, and shows a free-room strip in its Overview:
   - the number of free cells out of 140 (inventory out of 40, personal stash out of 100);
-  - the number of items of each common size (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) that can still be stored.
+  - the number of items of each common size (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) that can still be stored, after "Room left for:" / "Place pour :";
+  - a help line, always visible: "How many more items of each size still fit. Hover a size to see where." / "Nombre d'objets de chaque taille qui tiennent encore. Survolez une taille pour voir où."
 
-- <a id="ef-mule-03"></a>**EF-MULE-03** When hovering over a size, the counted spots are drawn in the layout (dark green, dotted).
+- <a id="ef-mule-03"></a>**EF-MULE-03** Hovering a size, or focusing it with the keyboard, draws its counted spots in the layout. Each spot has a thick dashed green outline and a very light green fill. The grid stays visible underneath.
 
-- <a id="ef-mule-04"></a>**EF-MULE-04** Room search: the "Room for" selector keeps only the mules of the current folder where the chosen size still fits. They are sorted from the most free to the least free, each with an "N free spots" badge.
+- <a id="ef-mule-04"></a>**EF-MULE-04** Room search: the "Free space" / "Place libre" list keeps only the mules of the current folder where the chosen size still fits.
+  - The mules are sorted from the most free to the least free. The "Sort" list is disabled meanwhile.
+  - A card shows the shape of the size and "N free spots" / "N places libres".
+  - A row shows the shape and the number alone, just before the level. Its tooltip gives the full sentence.
 
 - <a id="rg-mule-01"></a>**RG-MULE-01** The computation takes into account the real size and position of each item.
   - Hidden items ([RG-OBJ-01](#rg-obj-01)), not listed, still occupy their cells.
@@ -1711,6 +1804,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   |---|---|
   | each scan, each backup of the saves, each change of settings | information |
   | a change of the game mode shown, its lock and its unlock | information |
+  | the settings file that cannot be read just before a save: the number of floating cards in memory is kept ([`EF-PERS-12`](#ef-pers-12)) | warning |
   | a change of settings refused because they changed elsewhere since the page read them ([EF-REG-03](#ef-reg-03)) | information |
   | the older copy of a character removed from the backup of the day ([RG-COP-07](#rg-cop-07)) | information |
   | a file of an older copy that cannot be removed | warning |
@@ -1823,7 +1917,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - <a id="ef-mod-03"></a>**EF-MOD-03** Lock. The setting "Lock the game mode" / "Verrouiller le mode de jeu" of the Settings window locks the mode shown. While it is locked, the two selectors and "Switch" are not in the header. The mode shown stays written, after a small padlock. Hovering the padlock shows "The game mode is locked. Unlock it in the settings." / "Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres.". The user unlocks the mode from the Settings window.
 
-- <a id="ef-mod-04"></a>**EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, hanging from the top right corner of its card and of the header of its sheet, as in the character list of the game. The card has no "HC" pill. A dead hardcore character keeps its "Dead" indication.
+- <a id="ef-mod-04"></a>**EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, hanging from the top right corner of its card and of the header of its sheet, as in the character list of the game. The card has no "HC" pill. A row of the narrow list has no banner ([`EF-PERS-07`](#ef-pers-07)). A dead hardcore character keeps its "Dead" indication.
 
 - <a id="rg-mod-01"></a>**RG-MOD-01** Mode of a save. The mode of a character is its kind of game and its hardcore flag, read in its save. The mode of a shared stash comes from its file name. A character whose file cannot be read has no known mode.
 
@@ -2379,7 +2473,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 | Tab / screen | Main content | Requirements |
 |---|---|---|
-| Characters | folder menu, cards, character or stash sheet | 4.2, 4.3, 4.4, 4.8 |
+| Characters | folder menu, cards or rows of the characters, character or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | search, facets, grouped results, preview, full export | 4.5, 4.6, 4.13 |
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |

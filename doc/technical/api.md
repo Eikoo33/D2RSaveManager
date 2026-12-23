@@ -222,6 +222,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | [`gameKind`](configuration.md#gamekind) | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01)) |
 | [`hardcore`](configuration.md#hardcore) | boolean, `false` by default | whether the game mode chosen is hardcore |
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
+| [`maxFloatingCards`](configuration.md#maxfloatingcards) | integer from 1, `10` by default | the highest number of floating item cards open at the same time ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Served only: a change request ignores it |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 The setting [`datedCollections`](configuration.md#datedcollections):
@@ -234,6 +235,7 @@ Rules of `PUT /settings`:
 
 - `settingsVersion` is checked first, see [Version of the settings](#version-of-the-settings);
 - an absent or `null` field is unchanged;
+- [`maxFloatingCards`](configuration.md#maxfloatingcards) is accepted and ignored, whatever its value. So a client can send back whole the settings it read. The value is set [in the file only](configuration.md#number-of-floating-cards);
 - a blank [`savesDir`](configuration.md#savesdir) is unchanged;
 - [`language`](configuration.md#language) and [`itemLanguage`](configuration.md#itemlanguage) accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;

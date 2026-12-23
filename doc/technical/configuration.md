@@ -99,6 +99,8 @@ A value equal to the default of another language is read as the default of the i
 
 These settings are stored in `settings.json` of the data folder. The labels are those of the English interface (`frontend/src/locales/en.ts`). "…" stands for the field typed in.
 
+One key, [`maxFloatingCards`](#maxfloatingcards), has no field in the interface. It is changed in the file only.
+
 Each key has one anchor in this table. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
 | Where in the interface | Label in the interface (en) | Key | Meaning |
@@ -124,6 +126,7 @@ Each key has one anchor in this table. Every other mention of a key links to it,
 | **Backups** tab | "Commit message" | <a id="backupgitmessage"></a>`backupGitMessage` | the template of the commit message |
 | **Backups** tab | "SSH key (push)" | <a id="backupgitsshkey"></a>`backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
 | **Backups** tab | "Dated backups kept per game mode" | <a id="backupkeptcopies"></a>`backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
+| none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating item cards open at the same time ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)); `10` by default, at least `1`, no property |
 
 Details of some keys:
 
@@ -137,6 +140,29 @@ Details of some keys:
 | [`gameKind`](#gamekind), [`hardcore`](#hardcore) | the Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
 | [`backupDailyTime`](#backupdailytime) | a valid time of the file is normalized to `HH:mm`; an invalid one is ignored |
 | [`backupKeptCopies`](#backupkeptcopies) | the folders without a mode form a group of their own; a negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
+| [`maxFloatingCards`](#maxfloatingcards) | see [Number of floating cards](#number-of-floating-cards) |
+
+### Number of floating cards
+
+[`maxFloatingCards`](#maxfloatingcards) is the only key that the user changes by hand in `settings.json`.
+
+| Value in the file | Value used |
+|---|---|
+| a number from 1 | that number |
+| `0` or a negative number | `1` |
+| no key, or a value of another type, at the start | `10` |
+| no key, or a value of another type, at a save | the value in memory |
+
+When a change of the file is taken into account:
+
+1. The application reads the key at its start.
+2. It reads the key again before each save of the settings or of the backup settings. So a save keeps a value typed while the application runs.
+3. When the value changed, the version of the settings goes up by 1.
+4. The interface gets the new value with the settings (`GET /api/settings`).
+
+When the file cannot be read before a save, the save keeps the value in memory. A warning goes to the log ([What the logs record](#what-the-logs-record)).
+
+`PUT /api/settings` accepts the field and ignores it (see [api.md](api.md#settings)).
 
 ### Priority
 
@@ -162,6 +188,7 @@ An import of the data ([`EF-DON-02`](../functional/functional-specification.md#e
 | [`language`](#language), [`itemLanguage`](#itemlanguage), [`muleRegex`](#muleregex), [`showMiscItems`](#showmiscitems), [`gameKind`](#gamekind), [`hardcore`](#hardcore), [`gameModeLocked`](#gamemodelocked) | at once: the version of the settings goes up by 1, and the scan follows its inputs |
 | [`datedCollections`](#datedcollections) | at once: the version of the settings goes up by 1. A change from the interface starts a scan at once, and that scan follows the new value. It is not an input of the scan |
 | [`logLevel`](#loglevel) | at once |
+| [`maxFloatingCards`](#maxfloatingcards) | at once: the version of the settings goes up by 1 when the value changes. Without the key in the zip, the value is `10` |
 | [`scanIntervalMinutes`](#scanintervalminutes), [`liveScanSeconds`](#livescanseconds) | at once: the next scheduled scan is planned again |
 | [`backupDailyTime`](#backupdailytime) | at once: the next daily backup is planned again |
 | the other backup settings | at the next backup, which reads them |
@@ -249,6 +276,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
 | The dated collections turned off or on ([`datedCollections`](#datedcollections), [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`). Nothing is logged when the value does not change |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
+| `settings.json` that cannot be read just before a save | `WARN` | `Settings unreadable before their save, maxFloatingCards kept from memory: <reason>` (category `settings`). The save is made |
 | The old value `warlock` of [`gameKind`](#gamekind) found in `settings.json` at start-up | `INFO` | `The old game kind warlock of the settings is read as rotw` (category `settings`); the file is rewritten with `rotw` at the next save of the settings |
 | A move buffer of an older version replaced at the first write of its mode | `INFO` | `The old move buffer <old file> is replaced by <new file>` (category `move`) |
 | An old move buffer that cannot be deleted | `WARN` | `The old move buffer <name> cannot be removed: <error>` (category `move`) |
