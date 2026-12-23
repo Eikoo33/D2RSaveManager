@@ -469,6 +469,7 @@ async function restore() {
       :class="{
         whole: !hasSide,
         'beside-summary': hasSide,
+        'beside-trees': shownTab === 'skills',
         'own-scroll': shownTab === 'items',
       }"
     >
@@ -719,6 +720,10 @@ h2 {
    room to the three trees, to two columns of acts */
 .body.beside-summary {
   --preview-width: 250px;
+}
+/* Skills tab: the trees take the room of a wide gap */
+.body.beside-trees {
+  --column-gap: 16px;
 }
 /* floating item cards, above the grids and below the menus and the windows: an empty box in the corner of
    the body. The place and the order of each card are computed (floatingCards.ts) */

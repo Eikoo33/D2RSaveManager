@@ -204,22 +204,40 @@ describe('Skills and Quests tabs beside their summary, 250 px wide', () => {
     Number(new RegExp(`(?:^|[\\s;])${property}: (\\d+)px`).exec(rule(component, selector))![1])
 
   it('holds the three trees on one line at 1440 px beside the summary, and at 1100 px above it', () => {
-    // three grids of 180 px, their borders shared
+    // three columns of 60 px in each tree, the borders shared
     const trees = 3 * 182 - 2
     expect(source('SkillTreesPanel')).toContain(`@container skill-trees (width < ${trees}px)`)
     expect(rule('SkillTreesPanel', '.tree + .tree')).toContain('margin-left: -1px;')
+    // narrower, they wrap, all three of the same width
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*\.tree \{\s*flex: 0 0 182px;/)
     // widths of the sheet without its scroll bar, 848 px at 1440 and 552 px at 1100; 844 px in the window of a backup
     const summary = px('CharacterDetail', '.body.beside-summary', '--preview-width')
-    expect(844 - px('CharacterDetail', '.body', '--column-gap') - summary).toBeGreaterThanOrEqual(trees)
+    expect(844 - px('CharacterDetail', '.body.beside-trees', '--column-gap') - summary).toBeGreaterThanOrEqual(trees)
     expect(552).toBeGreaterThanOrEqual(trees)
+  })
+
+  it('spreads the trees over the free width and height of the tab, never narrower nor lower than their cells', () => {
+    expect(rule('SkillTreesPanel', '.skill-trees')).toContain('flex: 1 0 auto;')
+    expect(rule('SkillTreesPanel', '.trees-block')).toContain('flex: 1 0 auto;')
+    expect(rule('SkillTreesPanel', '.trees')).toContain('flex: 1 0 auto;')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('flex: 1 1 0;')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('min-width: 182px;')
+    expect(rule('SkillTreesPanel', '.grid')).toContain(
+      'grid-template: repeat(6, minmax(84px, 1fr)) / repeat(3, minmax(0, 1fr));',
+    )
+  })
+
+  it('keeps the name of a skill in its column, apart from the next names', () => {
+    expect(rule('SkillTreesPanel', '.name')).toContain('max-width: calc(100% - 3px);')
+    // a word is never cut: the longest ones take their whole column
+    expect(rule('SkillTreesPanel', '.name')).toContain('min-width: min-content;')
+    expect(rule('SkillTreesPanel', '.name')).not.toContain('overflow-wrap')
+    // at 1100 px, two long words side by side ("Concentration" and "Immobilisation") would touch
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 556px\) \{[^@]*\.tree \.name \{\s*letter-spacing: -0\.2px;/)
   })
 
   it('lays the level on the corner of its icon, which stays clickable under it', () => {
     expect(rule('SkillTreesPanel', '.level')).toMatch(/position: absolute;[^}]*pointer-events: none;/)
-  })
-
-  it('hides the arrows behind the names', () => {
-    expect(rule('SkillTreesPanel', '.name')).toContain('background: var(--panel);')
   })
 
   it('writes the source of a bonus under it, and lets the lines of a composition wrap', () => {
