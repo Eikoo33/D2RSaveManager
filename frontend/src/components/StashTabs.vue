@@ -36,8 +36,8 @@ const emit = defineEmits<{
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
 
-const COLS = 10
-const ROWS = 10
+const STASH_COLS = 10
+const STASH_ROWS = 10
 
 /** position of the open tab */
 const open = ref(0)
@@ -47,7 +47,7 @@ const tabs = computed(() =>
   Array.from({ length: props.stash.normalTabs }, (_, i) => {
     const key = `stash-tab-${i + 1}`
     const inTab = (r: { location: string }) => r.location === key
-    const { free, total } = gridSpace({ key, cols: COLS, rows: ROWS }, props.items, props.hidden)
+    const { free, total } = gridSpace({ key, cols: STASH_COLS, rows: STASH_ROWS }, props.items, props.hidden)
     return {
       key,
       label: t('stash.tabN', { n: i + 1 }),
@@ -93,8 +93,8 @@ function dragOver(tab: number) {
       </div>
       <ItemGrid
         :items="[...g.items, ...g.hiddenItems]"
-        :cols="COLS"
-        :rows="ROWS"
+        :cols="STASH_COLS"
+        :rows="STASH_ROWS"
         :hidden="g.hatched"
         movable
         :owner="stash.id"

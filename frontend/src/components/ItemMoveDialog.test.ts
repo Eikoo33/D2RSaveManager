@@ -212,6 +212,18 @@ describe('move window: destinations', () => {
     expect(seriesPreview).not.toHaveBeenCalled()
   })
 
+  it('previews and draws the place chosen on the owner it opened on', async () => {
+    const crown = rec('Mules/Bob#1', 'Crown')
+    characterSheet.mockResolvedValue({ ...sheet(crown), character: CHARACTERS[1] })
+    const w = mount(ItemMoveDialog, { props: { items: [SHAKO], owner: 'Mules/Bob' } })
+    await flushPromises()
+    await w.get('select.place').setValue('inventory')
+    await flushPromises()
+    expect(characterSheet).toHaveBeenLastCalledWith('Mules', 'Bob')
+    expect(seriesPreview).toHaveBeenLastCalledWith({ owner: 'Mules/Bob', place: 'inventory' }, [{ itemId: SHAKO.id }])
+    expect(w.findAll('.preview-layout .tile').map((b) => b.attributes('title'))).toEqual(['Crown', 'Shako'])
+  })
+
   it('says why the owners cannot be read, and then offers no destination', async () => {
     vi.spyOn(api, 'stashes').mockRejectedValue(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
     const w = await open()
