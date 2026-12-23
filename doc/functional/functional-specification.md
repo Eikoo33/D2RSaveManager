@@ -656,15 +656,17 @@ The interface is a web application, served on the user's machine by the backend,
     - Each shows its icon, level square and name.
     - Only those with a level for the weapon set displayed. The frame is hidden when none has one.
     - An aura given by an item ("Level 1 Fanaticism Aura When Equipped") is shown there too, at the level written on the item, with the mention "Aura" under its name.
-  - **Composition of a level** ([`RG-SKL-02`](#rg-skl-02)): it is given for the weapon set displayed, for a skill of a tree and for a skill or an aura from items.
+  - **Composition of a level** ([`RG-SKL-02`](#rg-skl-02)): the tab gives it for the weapon set displayed. It gives it for the skills of the trees, the skills from items and the auras from items.
 
     | The user | What happens |
     |---|---|
-    | puts the pointer on the level | a bubble shows the composition. It leaves with the pointer. It holds no link |
+    | puts the pointer on the level | a bubble shows the composition, without links |
+    | moves the pointer off the level | the bubble closes |
     | puts the pointer on a level without a source | no bubble |
-    | clicks the level or the icon | the side window shows the same composition, with its links ([`RG-SKL-03`](#rg-skl-03)) |
+    | clicks the level or the icon of a skill not chosen yet | the side window shows the detail of the skill ([`RG-SKL-03`](#rg-skl-03)). It holds the same composition, with its links |
+    | clicks the level or the icon of the chosen skill | the side window goes back to the summary |
 
-    The bubble opens beside the level. It stays whole in the visible part of the sheet.
+    The bubble opens beside the level. The edges of the sheet do not cut it when the visible part of the sheet has room for it. A bubble too high passes the bottom edge. A bubble too wide passes the right edge.
   - **Languages of the tab**:
 
     | Language | Texts |
@@ -696,13 +698,13 @@ The interface is a web application, served on the user's machine by the backend,
     - an item aura is worded as in the game: "Level 1 Fanaticism Aura When Equipped";
     - a bonus is listed even when no point is invested in the skills it would raise;
     - the line of a bonus given by a charm is coloured as in the detail of a statistic ([`RG-PERS-05`](#rg-pers-05)). An own set bonus is in set green, a whole set in the game's gold.
-  - **Detail**: a click on a skill icon or on its level (or Enter / Space on the icon) shows there:
+  - **Detail**: a click on the icon or on the level of a skill chooses it. Enter / Space on the icon does the same. The side window then shows:
     - icon, name and tree, or "Given by items", or "Aura given by an item" for an item aura (without points invested);
     - its type: the element of its damage (fire, cold, lightning, poison or magic), in the game colour of that damage. No type for a skill without such damage;
     - required level and prerequisites;
     - points invested;
     - level with weapon sets I and II, the displayed one highlighted;
-    - the composition of the displayed level.
+    - the composition of the displayed level. A skill at level 0 has none.
   - **Back to the summary**: "← Summary" / « ← Résumé », or a click on the chosen skill again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
   - **Item links**: in the summary and in the composition, the name of an item is a link. A click opens the **Items** tab with that item selected and its card shown, as the rows of the set and unique panels. A whole-set bonus is not a link.

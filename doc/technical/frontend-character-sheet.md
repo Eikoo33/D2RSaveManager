@@ -359,7 +359,7 @@ Their props and events:
 | `SkillArrows` | props `tree`, `index` | the tree and its number |
 | `SkillLevel` | prop `level` | the level for the weapon set shown |
 | `SkillLevel` | prop `lines` | its composition, `sources[weaponSet]` |
-| `SkillLevel` | prop `raised` | the items raise the level |
+| `SkillLevel` | prop `raised` | true when the items raise the level |
 | `SkillLevel` | event `choose` | the level was clicked |
 | `SkillsSummary` | props `skills`, `weaponSet` | the same as for `SkillTreesPanel` |
 | `SkillsSummary` | prop `classId` | `character.classId` |
@@ -419,21 +419,22 @@ The icon is dimmed (`.unlearned`) when the level is 0 for the weapon set shown.
 
 | Action on the square | Effect |
 |---|---|
-| the pointer enters it | `StatSources` shows the composition (`.bubble`), when `lines` is not empty |
+| the pointer enters it, with `lines` not empty | the bubble shows the composition: `StatSources` with the class `.bubble` |
+| the pointer enters it, with `lines` empty | no bubble |
 | the pointer leaves it | the bubble goes away |
 | a click | `SkillLevel` emits `choose`. `SkillTreesPanel` then chooses the skill, as for a click on the icon |
 
 The square is not a button and takes no focus. The keyboard reaches the same composition through the icon and the side window.
 
-`SkillLevel` does not use [`SourcedValue`](#sourcedvalue), whose click pins the detail.
+A click on a [`SourcedValue`](#sourcedvalue) pins its detail. So `SkillLevel` does not use it.
 
 **Bubble:**
 
-- It is a sibling of the square in the cell. Inside the square, the squares of the other skills would cover it.
+- It stands beside the square in the cell, not inside it. Inside, the squares of the other skills would cover it.
 - It lets the pointer through (`pointer-events: none` of `StatSources`).
 - `measureFloating` and `floatingPlace` give its place. See [Opening place of a floating card](frontend.md#opening-place-of-a-floating-card-floatingplacets).
 - The anchor is the square, with a gap of 4 px. The origin is the cell (`.skill`).
-- The room is the visible part of the sheet, less 12 px on each side. The scroll bar takes 10 px.
+- The room is the visible part of the sheet, less 12 px on each side. The scroll bar of the sheet takes 10 px, so a bubble that fits in the room does not touch it.
 - The place is measured again when the lines change, for example with the weapon set.
 
 #### Skills from items
@@ -1330,7 +1331,7 @@ With the prop `pickable`, the label of a line with an `itemId` is a `button.link
 
 | Where | `pickable` | A click on the item |
 |---|---|---|
-| bubble of a level (`SkillLevel`) | never | |
+| bubble of a level (`SkillLevel`) | never | none: the name is text |
 | side window of the Skills tab | always | opens the Items tab on this item (`showItem`) |
 | detail of the chosen aura | always | opens the card of the item over the tab (`selectItem`) |
 | detail of a value (`SourcedValue`) | when the detail is pinned | opens the card of the item over the tab (`selectItem`) |

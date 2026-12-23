@@ -785,9 +785,13 @@ In the frame of skills from items, the level sits in the same small square, dash
 
 **Composition of the level**, under the pointer:
 
-- The block is the one of the [detail of a value](#detail-of-a-value), without links. A level without a source has none.
-- It opens on the right of the square, 4 px from it, level with its top. It opens on the left when the right has no room. It goes up near the bottom of the sheet.
-- It stays 12 px inside the edges of the visible part of the sheet. It covers the frames of the trees.
+- It uses the block of the [detail of a value](#detail-of-a-value), without links. A level without a source has no block.
+- The block opens on the right of the square, 4 px from it. Its top is level with the top of the square.
+- It opens on the left when the right has no room. When neither side has room, it can cover the square.
+- It goes up near the bottom of the sheet.
+- Its room is the visible part of the sheet, less 12 px on each side. A block that fits in this room stays inside it.
+- A block higher than the room starts at its top and passes its bottom. A block wider than the room starts at its left and passes its right.
+- It covers the frames of the trees.
 - It leaves with the pointer. It lets the pointer through.
 
 The square differs from the other values that have a detail:
@@ -796,9 +800,9 @@ The square differs from the other values that have a detail:
 |---|---|---|---|
 | underline | muted dots | none | the square of 16 px has no room for it |
 | cursor | `help` | the pointer cursor, like the icon | a click chooses the skill |
-| click | pins the detail | chooses the skill. The side window shows the same composition | the side window is the lasting detail |
+| click | pins the detail | chooses the skill. On the chosen skill, it goes back to the summary | the side window of a chosen skill shows the same composition, and keeps it |
 
-The frame of the icon turns `--gold-dim` when the pointer is on the level too.
+The pointer on the level turns the frame of the icon `--gold-dim`, like the pointer on the icon.
 
 ### Skills from items
 
