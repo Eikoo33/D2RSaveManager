@@ -1859,7 +1859,7 @@ describe('Transfer tab: undo of a drop', () => {
   it.each([
     ['en', 'Shako moved to Shared stash', 'Undo', 'Move undone: Shako'],
     ['fr', 'Objet déplacé vers Shared stash : Shako', 'Annuler', 'Déplacement annulé : Shako'],
-  ])('moves the item back to its cell, reads both panels again and says so (%s)', async (language, text, label, end) => {
+  ])('moves the item back to its cell, reads the panels again and says so (%s)', async (language, text, label, end) => {
     const w = await open()
     store.status = { ...store.status!, language } as Status
     vi.spyOn(api, 'status').mockResolvedValue(store.status)
@@ -2110,6 +2110,16 @@ describe('Transfer tab: undo of a drop', () => {
     })
   })
 
+  it('refuses the drop, with its reason, when the stash that the item leaves cannot be read', async () => {
+    saves[STASH] = [{ ...HAT, ownerId: STASH, location: 'stash-tab-1' }]
+    const w = await open()
+    stashItems.mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'The saves could not be read'))
+    await dragTo(stashTile(w, 'Shako'), azulaCell(w, 'Inventory', 9, 3))
+    expect(moveItem).not.toHaveBeenCalled()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Shako: The saves could not be read')
+    expect(said()).toEqual([])
+  })
+
   it('undoes the last move only: the button of the former one does nothing', async () => {
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
@@ -2125,7 +2135,7 @@ describe('Transfer tab: undo of a drop', () => {
     expect(whereIs('Shako')).toEqual([[STASH, 'stash-tab-1', 4, 2]])
   })
 
-  it('is no longer offered once another drop is sent, even a refused one; a drop on its own place keeps it', async () => {
+  it('goes once another drop is sent, even a refused one; a drop on its own place keeps it', async () => {
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
     await dragTo(tile(w, 'Ring'), azulaCell(w, 'Personal stash', 4, 4))
