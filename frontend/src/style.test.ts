@@ -1053,6 +1053,28 @@ describe('page of the backups', () => {
   })
 })
 
+describe('page of the scans', () => {
+  /** rules of a component in a narrow page */
+  const narrow = (component: string) =>
+    scoped(component).split('@container settings-page (width <= 1300px) {')[1]?.split('\n}')[0] ?? ''
+
+  it('gives the settings the column of the mockup, narrower in a narrow page', () => {
+    const page = rule(scoped('ScansView'), '.scans-view')
+    expect(page).toContain('--side-width: 300px;')
+    expect(page).toContain('--side-width-narrow: 264px;')
+  })
+
+  it('keeps the state and the title of the history above the list, which scrolls alone', () => {
+    expect(rule(scoped('ScanState'), '.card-head')).toContain('flex: none;')
+    expect(rule(scoped('ScanHistory'), '.list-title')).toContain('flex: none;')
+  })
+
+  it('folds the rows of the history on the width of the page, not of the browser window', () => {
+    expect(scoped('ScanHistory')).not.toContain('@media')
+    expect(rule(narrow('ScanHistory'), '.row')).toContain('grid-template-areas:')
+  })
+})
+
 describe('page with a settings column', () => {
   it('gives the settings a column of their own width on the right, at the full height of the tab', () => {
     const grid = rule(css, '.settings-grid')

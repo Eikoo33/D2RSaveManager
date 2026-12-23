@@ -48,24 +48,36 @@ async function fiveSeconds() {
 }
 
 describe('page of the Scans tab', () => {
-  it('shows the state of the scan, the settings, then the history with its pager, in one window', async () => {
+  it('shows the state of the scan above its history, then the settings in a window on their right', async () => {
     const w = await view()
     expect(read).toHaveBeenCalledExactlyOnceWith(0, 20)
-    expect(w.get('h2').text()).toBe('Scans of the saves')
-    expect(w.findAll('.state-line, form, .list-title, li.run, .pager').map((e) => e.classes()[0])).toEqual([
+    expect(w.findAll('.settings-page > .settings-grid > .window > h2').map((title) => title.text())).toEqual([
+      'Scans of the saves',
+      'Settings',
+    ])
+    expect(w.findAll('.state-line, .intro, .list-title, li.run, .pager, form').map((e) => e.classes()[0])).toEqual([
       'state-line',
       'state-line',
-      'form',
+      'intro',
       'section-title',
       'run',
       'run',
       'pager',
+      'form',
     ])
+  })
+
+  it('scrolls the list of the scans alone: the state, the title and the pager stay visible', async () => {
+    const w = await view()
+    const body = w.get('.card > .window-body')
+    expect(body.findAll('li.run')).toHaveLength(2)
+    expect(body.find('.state-line, .intro, .list-title, .pager').exists()).toBe(false)
+    expect(w.find('.card > .window-foot').exists()).toBe(true)
   })
 
   it('is translated into French', async () => {
     store.status = scanStatus({ language: 'fr' })
-    expect((await view()).get('h2').text()).toBe('Scans des sauvegardes')
+    expect((await view()).findAll('h2').map((title) => title.text())).toEqual(['Scans des sauvegardes', 'Paramétrage'])
   })
 
   it('shows the error of reading the history on opening', async () => {
@@ -82,7 +94,7 @@ describe('page of the Scans tab', () => {
     await w.get('.pager button[title="Next page"]').trigger('click')
     await flushPromises()
     expect(read).toHaveBeenLastCalledWith(1, 20)
-    await w.get('.actions button').trigger('click')
+    await w.get('button.scan-now').trigger('click')
     await flushPromises()
     expect(store.revision).toBe(1)
     expect(read).toHaveBeenLastCalledWith(0, 20)

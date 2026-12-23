@@ -5,7 +5,8 @@ import HistoryPager from './HistoryPager.vue'
 import { formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
 import { scans } from '../scans'
 
-// History of the Scans tab: the scans of the page read by the tab (scans.ts), and their pager.
+// History of the Scans tab, in its main window under the state: the scans of the page read by the tab (scans.ts), which
+// scroll alone, and their pager in the foot of the window.
 
 const runs = computed(() => scans.runs.history)
 
@@ -36,51 +37,53 @@ function triggerLabel(trigger: string): string {
 
 <template>
   <h3 class="section-title list-title">{{ t('scans.history') }}</h3>
-  <div v-if="!runs?.items.length" class="list-empty faint">
-    {{ t('scans.historyEmpty') }}
-  </div>
-  <ol v-else class="runs">
-    <li v-for="s in runs.items" :key="s.id" class="run" :class="{ idle: !s.changed, error: s.errorCount }">
-      <details>
-        <summary class="row">
-          <span class="when-col">{{ formatDate(instantMs(s.startedAt)) }}</span>
-          <span class="badge trig" :class="s.triggerType.toLowerCase()">{{ triggerLabel(s.triggerType) }}</span>
-          <span class="target muted">
-            {{ tCount('count.characters', s.characterCount, { n: s.characterCount }) }} ·
-            {{ tCount('count.stashes', s.stashCount, { n: s.stashCount }) }} ·
-            {{ tCount('count.items', s.itemCount, { n: formatNumber(s.itemCount) }) }}
-          </span>
-          <span class="result">
-            <span v-if="s.changed" class="ok"
-              >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},
-              {{ tCount('scans.removed', s.removedFiles, { removed: s.removedFiles }) }}</span
-            >
-            <span v-else class="faint">{{ t('scans.unchanged') }}</span>
-            <span v-if="s.errorCount" class="error-text">
-              · {{ tCount('scans.errors', s.errorCount, { n: s.errorCount }) }}</span
-            >
-          </span>
-          <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
-        </summary>
-        <div class="files">
-          <div class="files-title faint">
-            {{ tCount('scans.reparsed', s.reparsedFiles, { reparsed: s.reparsedFiles }) }},
-            {{ tCount('scans.cached', s.cachedFiles, { cached: s.cachedFiles }) }}
-            <template v-if="s.fullRewrite"> · {{ t('scans.fullRewrite') }}</template>
-            · <code>{{ s.savesDir }}</code>
+  <div class="window-body">
+    <div v-if="!runs?.items.length" class="list-empty faint">
+      {{ t('scans.historyEmpty') }}
+    </div>
+    <ol v-else class="runs">
+      <li v-for="s in runs.items" :key="s.id" class="run" :class="{ idle: !s.changed, error: s.errorCount }">
+        <details>
+          <summary class="row">
+            <span class="when-col">{{ formatDate(instantMs(s.startedAt)) }}</span>
+            <span class="badge trig" :class="s.triggerType.toLowerCase()">{{ triggerLabel(s.triggerType) }}</span>
+            <span class="target muted">
+              {{ tCount('count.characters', s.characterCount, { n: s.characterCount }) }} ·
+              {{ tCount('count.stashes', s.stashCount, { n: s.stashCount }) }} ·
+              {{ tCount('count.items', s.itemCount, { n: formatNumber(s.itemCount) }) }}
+            </span>
+            <span class="result">
+              <span v-if="s.changed" class="ok"
+                >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},
+                {{ tCount('scans.removed', s.removedFiles, { removed: s.removedFiles }) }}</span
+              >
+              <span v-else class="faint">{{ t('scans.unchanged') }}</span>
+              <span v-if="s.errorCount" class="error-text">
+                · {{ tCount('scans.errors', s.errorCount, { n: s.errorCount }) }}</span
+              >
+            </span>
+            <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
+          </summary>
+          <div class="files">
+            <div class="files-title faint">
+              {{ tCount('scans.reparsed', s.reparsedFiles, { reparsed: s.reparsedFiles }) }},
+              {{ tCount('scans.cached', s.cachedFiles, { cached: s.cachedFiles }) }}
+              <template v-if="s.fullRewrite"> · {{ t('scans.fullRewrite') }}</template>
+              · <code>{{ s.savesDir }}</code>
+            </div>
+            <ul v-if="s.details">
+              <li v-for="(d, i) in detailLines(s.details)" :key="i" :class="d.status.toLowerCase()">
+                <span v-if="d.status" class="status">{{ statusLabel(d.status) }}</span>
+                <code>{{ d.owner }}</code>
+                <span v-if="d.message" class="error-text"> — {{ d.message }}</span>
+              </li>
+            </ul>
+            <div v-else class="faint">{{ t('scans.noFileChange') }}</div>
           </div>
-          <ul v-if="s.details">
-            <li v-for="(d, i) in detailLines(s.details)" :key="i" :class="d.status.toLowerCase()">
-              <span v-if="d.status" class="status">{{ statusLabel(d.status) }}</span>
-              <code>{{ d.owner }}</code>
-              <span v-if="d.message" class="error-text"> — {{ d.message }}</span>
-            </li>
-          </ul>
-          <div v-else class="faint">{{ t('scans.noFileChange') }}</div>
-        </div>
-      </details>
-    </li>
-  </ol>
+        </details>
+      </li>
+    </ol>
+  </div>
   <HistoryPager
     v-if="runs && runs.total > 0"
     :total="runs.total"
@@ -93,7 +96,11 @@ function triggerLabel(trigger: string): string {
 
 <style scoped>
 .list-title {
-  margin-top: 16px;
+  flex: none;
+  margin: 14px 16px 0;
+}
+.window-body {
+  padding: 0 16px;
 }
 .runs {
   list-style: none;
@@ -117,9 +124,8 @@ function triggerLabel(trigger: string): string {
   padding: 7px 12px;
   font-size: 13px;
 }
-/* narrow window (the line needs a window of about 810 px): date, trigger and duration on the first line, then the
-   content and the result each on its own line */
-@media (max-width: 900px) {
+/* narrow page: date, trigger and duration on the first line, then the content and the result each on its own line */
+@container settings-page (width <= 1300px) {
   .row {
     grid-template-columns: 150px minmax(0, 1fr) 60px;
     grid-template-areas:

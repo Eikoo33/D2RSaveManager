@@ -7,8 +7,8 @@ import { toastError } from '../store'
 import { refreshScans, scans } from '../scans'
 import { t } from '../i18n'
 
-// Scans tab: one window with the state of the scan, its settings and its history. The tab reads the history for all of
-// them (scans.ts).
+// Scans tab: one page of two windows. The state of the scan and its history on the left, the settings on the right. The
+// tab reads the history (scans.ts).
 
 async function load() {
   try {
@@ -23,22 +23,23 @@ usePolling(load, refreshScans)
 
 <template>
   <div class="scans-view">
-    <div class="window-page">
-      <!-- ============================================================ scans -->
-      <section class="card window">
-        <h2 class="window-title">{{ t('scans.title') }}</h2>
-        <div class="window-body">
+    <div class="settings-page">
+      <div class="settings-grid">
+        <section class="card window">
+          <h2 class="window-title">{{ t('scans.title') }}</h2>
           <ScanState />
-          <ScanSettings />
           <ScanHistory />
-        </div>
-      </section>
+        </section>
+        <ScanSettings />
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
 .scans-view {
+  --side-width: 300px;
+  --side-width-narrow: 264px;
   height: 100%;
 }
 .window-body {

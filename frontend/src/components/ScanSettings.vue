@@ -2,15 +2,13 @@
 import { ref, watch } from 'vue'
 import { config, saveSettings, settingsChanged } from '../config'
 import { t } from '../i18n'
-import { scanNow as scanSaves } from '../scans'
 import { refreshStatus, toast, toastError } from '../store'
 
-// Form of the Scans tab: settings of the automatic scan and of the continuous scan, and the immediate scan.
+// Settings window of the Scans tab: the automatic scan and the continuous scan.
 
 const scanInterval = ref(10)
 const liveSeconds = ref(2)
 const savingScans = ref(false)
-const scanning = ref(false)
 
 /** form filled from the kept configuration, if there is one */
 function fill() {
@@ -43,52 +41,44 @@ async function saveScans() {
     savingScans.value = false
   }
 }
-
-async function scanNow() {
-  scanning.value = true
-  try {
-    await scanSaves()
-    toast(t('rescan.done'), 'info', 2000)
-  } catch (e) {
-    toastError(e)
-  } finally {
-    scanning.value = false
-  }
-}
 </script>
 
 <template>
-  <form class="form" @submit.prevent="saveScans">
-    <div class="line">
-      <span>{{ t('scans.interval') }}</span>
-      <input v-model.number="scanInterval" type="number" min="0" max="1440" step="1" class="num" />
-      <span>{{ t('settings.minutesUnit') }}</span>
-      <small class="faint">{{ t('scans.intervalHint') }}</small>
+  <section class="settings window">
+    <h2 class="window-title">{{ t('backup.tab.settings') }}</h2>
+    <div class="window-body">
+      <form class="form" @submit.prevent="saveScans">
+        <div class="line">
+          <span>{{ t('scans.interval') }}</span>
+          <input v-model.number="scanInterval" type="number" min="0" max="1440" step="1" class="num" />
+          <span>{{ t('settings.minutesUnit') }}</span>
+          <small class="faint">{{ t('scans.intervalHint') }}</small>
+        </div>
+        <div class="line">
+          <span>{{ t('scans.live') }}</span>
+          <input v-model.number="liveSeconds" type="number" min="0" max="3600" step="1" class="num" />
+          <span>{{ t('scans.seconds') }}</span>
+          <small class="faint">{{ t('scans.liveHint') }}</small>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary" :disabled="savingScans">
+            {{ t('settings.save') }}
+          </button>
+        </div>
+      </form>
     </div>
-    <div class="line">
-      <span>{{ t('scans.live') }}</span>
-      <input v-model.number="liveSeconds" type="number" min="0" max="3600" step="1" class="num" />
-      <span>{{ t('scans.seconds') }}</span>
-      <small class="faint">{{ t('scans.liveHint') }}</small>
-    </div>
-    <div class="actions">
-      <button type="button" :disabled="scanning" @click="scanNow">
-        {{ t('scans.runNow') }}
-      </button>
-      <button type="submit" class="primary" :disabled="savingScans">
-        {{ t('settings.save') }}
-      </button>
-    </div>
-  </form>
+  </section>
 </template>
 
 <style scoped>
+.window-body {
+  padding: 0 16px;
+}
 .form {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 16px 0 18px;
-  border-bottom: 1px solid var(--border);
 }
 .line {
   display: flex;

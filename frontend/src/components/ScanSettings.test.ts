@@ -1,25 +1,20 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BackupOverview, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type Settings } from '../api'
 import { config } from '../config'
-import { newScans, scans } from '../scans'
-import { SCAN_SETTINGS, scanPage, scanStatus } from '../scans.fixture'
+import { SCAN_SETTINGS, scanStatus } from '../scans.fixture'
 import { store } from '../store'
 import ScanSettings from './ScanSettings.vue'
 
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
-  localStorage.clear()
-  Object.assign(scans, newScans())
   store.status = scanStatus()
   store.toasts.splice(0)
-  store.revision = 0
   config.settings = SCAN_SETTINGS
   config.version = 4
   vi.spyOn(api, 'settings')
   vi.spyOn(api, 'status').mockImplementation(async () => store.status!)
-  vi.spyOn(api, 'scans').mockResolvedValue(scanPage([]))
 })
 
 afterEach(() => {
@@ -48,7 +43,6 @@ describe('settings of the scan', () => {
     ])
     expect(numbers(w)).toEqual(['15', '3'])
     expect(buttons(w).map((b) => [b.text(), b.attributes('type'), b.attributes('disabled')])).toEqual([
-      ['Scan now', 'button', undefined],
       ['Save', 'submit', undefined],
     ])
   })
@@ -57,7 +51,7 @@ describe('settings of the scan', () => {
     store.status = scanStatus({ language: 'fr' })
     const w = view()
     expect(hints(w)[1]).toBe('Une sauvegarde écrite par le jeu est prise en compte aussitôt. 0 = désactivé.')
-    expect(buttons(w).map((b) => b.text())).toEqual(['Scanner maintenant', 'Enregistrer'])
+    expect(buttons(w).map((b) => b.text())).toEqual(['Enregistrer'])
   })
 
   it('keeps the default settings until the configuration is read, then follows it', async () => {
@@ -90,7 +84,7 @@ describe('settings of the scan', () => {
     await live.setValue('')
     await w.get('form').trigger('submit')
     expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 30, liveScanSeconds: 0, settingsVersion: 4 })
-    expect(buttons(w)[1].attributes('disabled')).toBe('')
+    expect(buttons(w)[0].attributes('disabled')).toBe('')
     const saved = { ...SCAN_SETTINGS, scanIntervalMinutes: 30, liveScanSeconds: 5 }
     resolve(saved)
     await flushPromises()
@@ -99,7 +93,7 @@ describe('settings of the scan', () => {
     expect(config.settings).toEqual(saved)
     expect(api.status).toHaveBeenCalled()
     expect(toasts()).toEqual([['ok', 'Scan settings saved']])
-    expect(buttons(w)[1].attributes('disabled')).toBeUndefined()
+    expect(buttons(w)[0].attributes('disabled')).toBeUndefined()
   })
 
   it('shows the error of a save and enables the button again', async () => {
@@ -111,7 +105,7 @@ describe('settings of the scan', () => {
     expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 0, liveScanSeconds: 3, settingsVersion: 4 })
     expect(toasts()).toEqual([['error', 'Invalid interval']])
     expect(numbers(w)).toEqual(['', '3'])
-    expect(buttons(w)[1].attributes('disabled')).toBeUndefined()
+    expect(buttons(w)[0].attributes('disabled')).toBeUndefined()
   })
 
   it('settings changed elsewhere: the message is shown, the form takes the settings read again', async () => {
@@ -129,32 +123,5 @@ describe('settings of the scan', () => {
     expect(config.version).toBe(5)
     // read again by the kept configuration because of the refusal: the only case where this form has them read again
     vi.mocked(api.settings).mockClear()
-  })
-})
-
-describe('immediate scan', () => {
-  it('disables its button while the saves are read, then says it is done', async () => {
-    let resolve!: () => void
-    const rescan = vi.spyOn(api, 'rescan').mockReturnValue(new Promise((r) => (resolve = () => r({} as Status))))
-    const w = view()
-    await buttons(w)[0].trigger('click')
-    expect(rescan).toHaveBeenCalledTimes(1)
-    expect(buttons(w)[0].attributes('disabled')).toBe('')
-    expect(toasts()).toEqual([])
-    resolve()
-    await flushPromises()
-    expect(store.revision).toBe(1)
-    expect(toasts()).toEqual([['info', 'Saves reloaded']])
-    expect(buttons(w)[0].attributes('disabled')).toBeUndefined()
-  })
-
-  it('shows its error and enables the button again', async () => {
-    vi.spyOn(api, 'rescan').mockRejectedValue(new Error('Game locked'))
-    const w = view()
-    await buttons(w)[0].trigger('click')
-    await flushPromises()
-    expect(toasts()).toEqual([['error', 'Game locked']])
-    expect(store.revision).toBe(0)
-    expect(buttons(w)[0].attributes('disabled')).toBeUndefined()
   })
 })

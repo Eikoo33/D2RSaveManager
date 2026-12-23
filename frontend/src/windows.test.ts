@@ -77,8 +77,11 @@ describe('windows of the tabs', () => {
     ])
   })
 
-  it('frames the page of the Scans tab as one window', () => {
-    expect(windows(show(ScansView))).toEqual([['card', 'Scans of the saves']])
+  it('frames the scans, with their state and their history, and their settings', () => {
+    expect(windows(show(ScansView))).toEqual([
+      ['card', 'Scans of the saves'],
+      ['settings', 'Settings'],
+    ])
   })
 
   it('frames the state of the backups, the backups to restore, their history and their settings', () => {
