@@ -8,8 +8,8 @@ import { openFavourites } from '../store'
  * Block of the favourite lists that hold an item read (`itemId`: `ItemRecord.id`), second block of its card
  * (`ItemCardColumn`): the title band, with a golden ★ and the number of lists, then one chip per list, in the order of
  * the lists. A click on a chip opens its list in the Favourites sub-tab of Transfer, among the lists of the item, which
- * is named there (`name`). Nothing is rendered while no list holds the item. The view that shows it follows the favourites
- * (`followFavourites()`).
+ * is named there (`name`). Nothing is rendered while no list holds the item. The view that shows it follows the
+ * favourites (`followFavourites()`).
  */
 const props = defineProps<{ itemId: string; name: string }>()
 

@@ -6,7 +6,8 @@ import FavouriteButtons from './FavouriteButtons.vue'
 
 /**
  * Star of an item, tied to the shared lists (`favourites.ts`): its menu adds the item to a list, removes it, or creates
- * a list for it, or opens the Favourites sub-tab on the lists of the item. Disabled on a compact item. The view that shows it calls `followFavourites()` once for all its rows.
+ * a list for it, or opens the Favourites sub-tab on the lists of the item. Disabled on a compact item. The view that
+ * shows it calls `followFavourites()` once for all its rows.
  */
 defineProps<{ item: ItemRecord }>()
 </script>

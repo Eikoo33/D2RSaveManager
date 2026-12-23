@@ -229,6 +229,36 @@ describe('FavouriteEntries, actions on the items', () => {
     store.toasts = []
   })
 
+  it('puts the first copy of an item in the buffer, or takes it out, with the button of its row', async () => {
+    const buffered = { reference: 'ref|crest', name: 'Harlequin Crest', itemId: '/Eikar#0badc0de' } as BufferedItem
+    const add = vi
+      .spyOn(api, 'addToBuffer')
+      .mockResolvedValue({ entries: [buffered], removed: [], unverified: [] })
+    const w = view()
+    const toggles = entries(w).map((e) => e.findAll('button.buffer-toggle').length)
+    expect(toggles).toEqual([1, 1, 0])
+    const toggle = () => entries(w)[1].get('button.buffer-toggle + button.remove').element.previousElementSibling!
+    expect(toggle().getAttribute('title')).toBe('Put in the buffer')
+    ;(toggle() as HTMLElement).click()
+    await flushPromises()
+    expect(add).toHaveBeenCalledExactlyOnceWith('/Eikar#0badc0de')
+    expect(toggle().getAttribute('title')).toBe('Remove from the buffer')
+  })
+
+  it.each([
+    ['en', 'Lydia (Archive) · Equipment — Head', 'In the buffer'],
+    ['fr', 'Lydia (Archive) · Équipement — Tête', 'Dans le tampon'],
+  ])('writes "In the buffer" on the place of the copy that is in it (%s)', (language, place, mark) => {
+    store.status = { language, itemLanguage: 'en' } as Status
+    moveBuffer.entries = [{ reference: 'r', name: 'Harlequin Crest', itemId: 'Archive/Lydia#0badc0de' } as BufferedItem]
+    const [grip, shako] = entries(view())
+    const [first, second] = shako.findAll('.copy')
+    expect(first.find('.in-buffer').exists()).toBe(false)
+    expect(second.get('.owner-link').text()).toBe(place)
+    expect(second.get('.in-buffer').text()).toBe(mark)
+    expect(grip.find('.in-buffer').exists()).toBe(false)
+  })
+
   it('removes an item from the list with ✕', async () => {
     const remove = vi
       .spyOn(api, 'removeFavourite')

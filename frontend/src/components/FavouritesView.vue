@@ -3,6 +3,7 @@ import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, 
 import type { FavouriteItem, ItemRecord } from '../api'
 import { favourites, followFavourites } from '../favourites'
 import { useFloatingCards } from '../floatingCards'
+import { followBuffer } from '../moveBuffer'
 import { store } from '../store'
 import FavouriteAddItems from './FavouriteAddItems.vue'
 import FavouriteEntries from './FavouriteEntries.vue'
@@ -21,6 +22,8 @@ import ItemCardColumn from './ItemCardColumn.vue'
  * shown in the window of the action (the lists, or the items), until the next action.
  */
 followFavourites()
+// the button and the mark of the buffer, on the rows
+followBuffer()
 
 /**
  * id of the item asked by `openFavourites`: only the lists that hold it (one of their items has a copy with this id)

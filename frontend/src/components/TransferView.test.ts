@@ -15,6 +15,7 @@ beforeEach(() => {
   store.openFavourites = null
   clearPicks()
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
+  vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
 })
 
 const GRIP = { id: '1a2b3c4d', name: 'Venom Grip' }

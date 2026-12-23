@@ -1,9 +1,10 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
-import { api, type FavouritesView as View, type Status } from '../api'
+import { api, type BufferedItem, type FavouritesView as View, type Status } from '../api'
 import { dialog } from '../dialogs'
 import { entry, GRIP, list, OTHER, page, RING, RUNE, SHAKO, VIEW } from '../favourites.fixture'
+import { moveBuffer } from '../moveBuffer'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { openFavourites, store } from '../store'
 import FavouritesView from './FavouritesView.vue'
@@ -16,6 +17,8 @@ beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
   store.openFavourites = null
   favourites = vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
+  moveBuffer.entries = []
+  vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
 })
 
 const view = async () => {
@@ -102,6 +105,17 @@ describe('FavouritesView, lists and items', () => {
     await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
     await band.trigger('pointermove', { clientX: 30, clientY: 25 })
     expect(w.get<HTMLElement>('.item-card').element.style.transform).toBe('translate(20px, 15px)')
+  })
+
+  it('reads the buffer, and again at each change of the saves, to mark its items', async () => {
+    const crest = { reference: 'r', name: 'Harlequin Crest', itemId: '/Eikar#0badc0de' } as BufferedItem
+    const buffer = vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [crest], removed: [], unverified: [] })
+    const w = await view()
+    expect(entries(w).map((e) => e.findAll('.in-buffer').length)).toEqual([0, 1, 0])
+    buffer.mockResolvedValue({ entries: [], removed: [], unverified: [] })
+    store.revision++
+    await flushPromises()
+    expect(w.find('.in-buffer').exists()).toBe(false)
   })
 
   it('does not show the failure of the reading in its column: the toast of the module is enough', async () => {

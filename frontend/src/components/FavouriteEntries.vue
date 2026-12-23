@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import type { FavouriteItem, FavouriteList } from '../api'
 import { favouritesToBuffer, removeFromList } from '../favourites'
 import { t, tCount } from '../i18n'
+import { bufferEntryOf } from '../moveBuffer'
 import { locationLabel, notFoundText, recordOwner } from '../ownerLabel'
 import { keepRefusal } from '../refusal'
 import { qualityClass } from '../store'
+import BufferToggle from './BufferToggle.vue'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import OwnerLink from './OwnerLink.vue'
@@ -15,7 +17,8 @@ import OwnerLink from './OwnerLink.vue'
  * of their snapshot, copies found at the last scan), each with a ✕ that removes it from the list. An item not found has
  * its image dimmed; its row gives the last place where it was seen, why it may be missing, and the button "Remove from
  * the list". The owner of a copy is a link that opens its sheet on the item. An item with several copies says that the
- * first one goes to the buffer. The items scroll alone; "Put in the buffer" stays in the foot, with what it does or why
+ * first one goes to the buffer: it is the one that the buffer button of the row puts there; "In the buffer" is written
+ * on the place of the copy that is in it (the parent follows the buffer). The items scroll alone; "Put in the buffer" stays in the foot, with what it does or why
  * it is disabled. The row of an item found carries the id of its first copy (`data-item-id`). The hovering of each row
  * is signalled, for the card of its item.
  */
@@ -99,17 +102,21 @@ function toBuffer() {
                   :item-id="c.id"
                   :detail="locationLabel(c.location, c.x)"
                 />
+                <span v-if="bufferEntryOf(c.id)" class="in-buffer">{{ t('buffer.in') }}</span>
               </span>
               <template v-if="e.copies.length === 0">
                 <span class="not-found">{{ notFoundText(e) }}</span>
                 <span class="why muted">{{ t('favourites.notFoundWhy') }}</span>
               </template>
             </span>
-            <button v-if="e.copies.length === 0" type="button" class="small remove" @click="removeEntry(e)">
+            <template v-if="e.copies.length > 0">
+              <BufferToggle :item="e.copies[0]" />
+              <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
+                ✕
+              </button>
+            </template>
+            <button v-else type="button" class="small remove" @click="removeEntry(e)">
               {{ t('favourites.remove') }}
-            </button>
-            <button v-else type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
-              ✕
             </button>
           </li>
         </ul>
@@ -232,6 +239,10 @@ ul {
 }
 .not-found {
   color: var(--warn);
+}
+.in-buffer {
+  margin-left: 8px;
+  color: var(--buffer);
 }
 .small.remove {
   flex: none;
