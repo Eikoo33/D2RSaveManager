@@ -1,4 +1,4 @@
-import { enableAutoUnmount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   CHARACTER,
@@ -41,6 +41,19 @@ describe('Character tab', () => {
     await chooseWeaponSet(w, 'II')
     expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
     expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
+  })
+
+  it('Character: shows the card of an item named in the detail of a value, from each block', async () => {
+    answer()
+    const w = await sheet(CHARACTER, {}, 'Character')
+    const blocks = w.findAllComponents({ name: 'StatsPanel' })
+    expect(blocks).toHaveLength(3)
+    for (const block of blocks) {
+      block.vm.$emit('pick', 'Shako')
+      await flushPromises()
+      expect(w.get('.item-cards').getComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
+      await w.get('.item-cards button.close').trigger('click')
+    }
   })
 
   it('Character: its level and its experience bar on the left of the bar under the tabs', async () => {
