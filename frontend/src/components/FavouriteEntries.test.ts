@@ -200,7 +200,11 @@ describe('FavouriteEntries, numbers and foot', () => {
 
   it.each([
     ['en', '1 item · 1 found', 'Puts {n} item found in the buffer of the Move sub-tab. The list is unchanged.'],
-    ['fr', '1 objet · 1 trouvé', 'Met {n} objet trouvé dans le tampon du sous-onglet Déplacer. La liste ne change pas.'],
+    [
+      'fr',
+      '1 objet · 1 trouvé',
+      'Met {n} objet trouvé dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+    ],
   ])('writes the singular, and nothing about the items not found when there is none (%s)', (language, start, foot) => {
     const w = shown([GRIP], language)
     expect(w.summary.text().split(' · ').slice(0, -1).join(' · ')).toBe(start)

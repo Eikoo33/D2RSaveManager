@@ -262,6 +262,30 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, false])
   })
 
+  it('shows the list just created, which does not hold the item: every list comes back', async () => {
+    vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [...VIEW3.lists, list('Sets')] })
+    openFavourites(asked('1a2b3c4d'))
+    const w = await view()
+    await w.get('.new-list input').setValue('Sets')
+    await w.get('.new-list').trigger('submit')
+    await flushPromises()
+    expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0', 'Sets 0'])
+    expect(chosen(w)).toEqual(['Sets'])
+    expect(store.openFavourites).toBeNull()
+  })
+
+  it('keeps to the lists of the item when one of them is renamed', async () => {
+    vi.spyOn(api, 'renameFavouriteList').mockResolvedValue({ lists: [list('Main', [GRIP, SHAKO]), list('runes')] })
+    openFavourites(asked('1a2b3c4d'))
+    const w = await view()
+    await w.get('button.rename').trigger('click')
+    await w.get('input.rename-input').setValue('Main')
+    await w.get('button.confirm').trigger('click')
+    await flushPromises()
+    expect(lists(w)).toEqual(['Main 2'])
+    expect(chosen(w)).toEqual(['Main'])
+  })
+
   it('shows every list for a request without an item', async () => {
     openFavourites(asked('1a2b3c4d'))
     const w = await view()

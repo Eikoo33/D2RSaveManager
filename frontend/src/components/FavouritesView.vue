@@ -39,6 +39,11 @@ function choose(name: string) {
   chosenName.value = name
   entryRefusal.value = null
 }
+/** follows a list just created or renamed; a new one does not hold the asked item: every list comes back with it */
+function follow(name: string) {
+  chosenName.value = name
+  if (!shownLists.value.some((l) => l.name === name)) store.openFavourites = null
+}
 
 /** refusal of the last action on the items of the chosen list, cleared by a click on a list */
 const entryRefusal = ref<string | null>(null)
@@ -123,7 +128,7 @@ onDeactivated(() => (active.value = false))
         :current="current"
         :filtered-from="askedId === undefined ? undefined : favourites.lists.length"
         @choose="choose"
-        @follow="(name) => (chosenName = name)"
+        @follow="follow"
       />
       <FavouriteEntries
         v-model:refusal="entryRefusal"
