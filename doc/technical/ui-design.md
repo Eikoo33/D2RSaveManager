@@ -1402,7 +1402,7 @@ States of a card:
 |---|---|
 | hover | lifted by 1 px, with a shadow and a `--border-strong` line |
 | ticked | gold border, lighter gradient (`--panel-3` to `--panel-2`) |
-| open | gold-dim inner ring |
+| open (card of a shared stash only) | gold-dim inner ring |
 
 **Shared stash view**:
 
@@ -2017,7 +2017,7 @@ The runs are in one list, with one `--border` separator between two runs. The pa
 
 **Causes of a failure.** Every cause is written under the row, not only the first one. Each cause has its own line, which starts at the third column. It is 13 px, in the game red `--game-red`. A long cause wraps anywhere.
 
-**Expanded run**: its detail is indented 36 px. It holds the folders filled, the copied files in columns (`columns: 3 220px`), the error and the git message. A run with nothing to detail does not expand.
+**Expanded run**: its detail is indented 36 px. It holds the folders filled, the copied files in columns (`columns: 3 220px`) and the git message. It does not repeat the causes of a failure. A run with nothing to detail does not expand.
 
 **Narrow page.** In a page of 1300 px or less, a row takes two lines (grid **162 · minmax(0, 1fr) · 60**):
 

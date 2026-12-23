@@ -64,7 +64,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 | a stash sheet open (class `stash-view`) | `--list-width`: 300 px at every width | the cards of the stashes |
 
 - The left-hand menu is 240 px wide in every state.
-- One `<component :is>` draws the card or the row. Both get the same `character`, `selected` and `open`, the same events and the same default slot.
+- One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
 
 ### Toolbar of the list
@@ -103,17 +103,14 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 | Prop or event | What it is |
 |---|---|
 | prop `character` | the character shown (`CharacterInfo`) |
-| prop `selectable` | shows the selection checkbox and makes the card a `.hover-check-host` |
-| prop `draggable` | the card can be dragged |
 | prop `selected` | the card is ticked |
-| prop `open` | the card is the one whose sheet is open |
 | event `click` | click on the card |
 | event `toggle` | click on the checkbox, which does not reach the card |
 | event `dragstart` | start of a drag |
 | default slot | placed after the Mule badge; receives the `.badge.space` free-space badge of `CharactersView` |
 
 - The parent decides what the events do.
-- Without `selectable` nor `draggable`, the card is read-only: no checkbox, `draggable="false"`.
+- The card is always a `.hover-check-host` with a selection checkbox. It is always `draggable="true"`.
 - The stash cards stay in `CharactersView`, with a copy of the card styles.
 - A hardcore character carries a `HardcoreBanner` in the top right corner of its card ([`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04)), see [Hardcore banner](#hardcore-banner). On such a card the checkbox stands to the left of the banner.
 
@@ -1161,9 +1158,8 @@ Each window scrolls inside its frame. The page itself never scrolls.
 |---|---|
 | `newBackups()` | builds the state before the first read |
 | `keepOverview(overview)` | keeps a `BackupOverview` served by the API: a read, or the answer of a save or of a run. It raises `finishedRuns` when the `id` of `lastRun` changed. The first state known raises nothing |
-| `readOverview()` | reads `api.backup()` alone and keeps it |
 | `readBackups()` | reads `api.backup()` and the current page of the history together. It rejects when one of them fails |
-| `runBackup()` | calls `api.runBackup()`, keeps the answer, goes back to the first page of the history and reads it. It returns the run |
+| `runBackup()` | calls `api.runBackup()`, keeps the answer, goes back to the first page of the history and reads it |
 | `causes(run)` | the causes of the failures of a run: `BackupRun.failures` |
 | `nothingCopied(run)` | the result of a run that copied no file: "No change ({n} files up to date)" (`backup.nothing`, `backup.nothingOne`, chosen by `tCount` on `unchangedFiles`) |
 | `copyDay(copy)` | the day of a dated backup in full, in the interface locale: `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`. "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 » |
@@ -1275,8 +1271,9 @@ A run that failed as a whole has an `error`. It counts no file, copied or up to 
 **Detail.** A run that has `copiedNames` or a `gitMessage` expands. Its `summary` then starts with ▸, or ▾ once open. The detail `.files` holds:
 
 1. the title "Copied files" (`backup.files`), the folders filled (`ul.dirs`, one path per line) and the list of the files (`ul.names`), when files were copied;
-2. the `error` of the run in `.error-text`, when it has one;
-3. the git message (`.git-msg`), in `.error-text` when `gitStatus` is `ERROR`.
+2. the git message (`.git-msg`), in `.error-text` when `gitStatus` is `ERROR`.
+
+The detail does not repeat the causes of a failure. They are already under the row.
 
 A run with nothing to detail has the class `plain` and does not expand.
 
