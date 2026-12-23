@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-23T22:30:54Z'
+updated_date: '2026-12-23T22:33:56Z'
 labels:
   - backend
   - frontend
@@ -75,4 +75,8 @@ Scope of the first wave, decided by the user on 2026-12-23
 | 2026-12-23 | The overlay must never simulate a key press: the wave finds a way to give the keyboard to the panel that does not go through the simulated left Alt of `tao` `set_focus` | user |
 | 2026-12-23 | The band took the keyboard at three moments of the in-game test: the wave finds why and tests it | finding of the developer, kept by the orchestrator |
 | 2026-12-23 | The tray menu needs its own channel to the overlay: the named pipe of `--quit` carries no message | finding of the developer |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The executable is a new crate `backend/crates/d2r-overlay/` of the existing Cargo workspace; the page is a second entry of `frontend/`; no top-level `overlay/` folder | user |
 <!-- SECTION:NOTES:END -->
