@@ -1,5 +1,5 @@
 import type { BadgeStat, DescribedItem, ItemStatBadge } from './api'
-import { t, tCount, type Key } from './i18n'
+import { tItem, tItemCount, type Key } from './i18n'
 import { CLASS_COLOR, CLASS_IMAGE } from './classIcons'
 
 /**
@@ -7,6 +7,7 @@ import { CLASS_COLOR, CLASS_IMAGE } from './classIcons'
  *
  * The backend chooses the statistics of an item that have an icon, and their order (`DescribedItem.badges`); this
  * module gives them their drawing (STAT_BADGES). The ethereal state and the sockets, decided here, follow.
+ * Their texts describe the item: they are in the language of the items, like the lines of its properties.
  */
 export interface ItemBadge {
   /** stable identifier (render key, CSS class `badge-<key>`) */
@@ -37,8 +38,8 @@ const ethereal: Rule = (item) =>
         key: 'ethereal',
         // outline of a ghost
         paths: ['M4 14 V7 a4 4 0 0 1 8 0 V14 l-2 -1.5 -2 1.5 -2 -1.5 Z', 'M6.5 7.5 h0.01 M9.5 7.5 h0.01'],
-        words: t('badge.ethereal'),
-        title: t('badge.ethereal'),
+        words: tItem('badge.ethereal'),
+        title: tItem('badge.ethereal'),
       }
     : null
 
@@ -50,10 +51,10 @@ const sockets: Rule = (item) =>
         // hole of a socket
         paths: ['M8 2.5 a5.5 5.5 0 1 1 0 11 a5.5 5.5 0 1 1 0 -11 Z', 'M8 5.5 a2.5 2.5 0 1 1 0 5 a2.5 2.5 0 1 1 0 -5 Z'],
         text: String(item.sockets),
-        words: tCount('badge.words.sockets', item.sockets),
-        title: t('badge.sockets', {
-          total: tCount('badge.socketCount', item.sockets, { n: item.sockets }),
-          used: tCount('badge.socketsFilled', item.socketed.length, { n: item.socketed.length }),
+        words: tItemCount('badge.words.sockets', item.sockets),
+        title: tItem('badge.sockets', {
+          total: tItemCount('badge.socketCount', item.sockets, { n: item.sockets }),
+          used: tItemCount('badge.socketsFilled', item.socketed.length, { n: item.socketed.length }),
         }),
       }
     : null
@@ -130,7 +131,7 @@ const icon =
     fills: look.fills,
     color: look.color,
     text: text(badge),
-    words: t(words),
+    words: tItem(words),
     title,
   })
 

@@ -570,6 +570,16 @@ A new search closes every group. "Show more" leaves them open. The arrows open a
 
 `ItemBadge.words` of `itemBadges.ts` is the meaning of an icon in short words (keys `badge.words.*`): "faster cast", "life", "sockets". `ItemBadges` writes it after the number, in `span.words`. The badge of a skill tree has no words: its text already says it.
 
+Every text of an icon is in the item language, whatever the interface language:
+
+| Text | Where it comes from |
+|---|---|
+| the words | `tItem`, and `tItemCount` for the sockets |
+| the tooltip and `aria-label` of the ethereal state | `tItem` |
+| the tooltip and `aria-label` of the sockets | `tItem`, and `tItemCount` for its two numbers |
+| the tooltip and `aria-label` of a statistic | its line of `DescribedItem.properties`, sent by the backend |
+| the text of a skill tree | `ItemStatBadge.text`, sent by the backend. When the class has no image, it is the whole line of `DescribedItem.properties` |
+
 The words are hidden, unless a container declares `container: badge-words / inline-size;`. They then follow the width of this container:
 
 | Icons of the item | The words show from |
@@ -4090,16 +4100,18 @@ Every error of the backend, application and HTTP layer alike, has the body `ApiE
 
 ([`EF-LANG-01`](../functional/functional-specification.md#ef-lang-01))
 
-### Two functions
+### Four functions
 
 | Function | Language | Used for |
 |---|---|---|
 | `t(key, params)` | interface | site texts |
-| `tItem(key, params)` | item | the labels of an item's sheet (`ItemTooltip`); the texts of the Skills tab (see [Skills](frontend-character-sheet.md#skills)) |
+| `tCount(key, n, params)` | interface | site texts with a count |
+| `tItem(key, params)` | item | the labels of an item's sheet (`ItemTooltip`); the words and tooltips of the status icons (`itemBadges.ts`); the texts of the Skills tab (see [Skills](frontend-character-sheet.md#skills)) |
+| `tItemCount(key, n, params)` | item | the texts with a count that describe an item: the sockets of the status icons |
 
 Every key must exist in every language.
 
-`tCount(key, n, params)` is `t()` for a text with a count. It chooses the singular or the plural text (see [Writing texts](#writing-texts)).
+`tCount` is `t()` for a text with a count. `tItemCount` is `tItem()` for such a text. Both choose the singular or the plural text (see [Writing texts](#writing-texts)).
 
 ### One file per language
 
@@ -4165,17 +4177,26 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
 ### Writing texts
 
 - No text writes a plural with brackets, such as "file(s)". A text with a count has two keys. The plural has the key itself (`backup.failed`, "{n} failures"). The singular has the same key suffixed `One` (`backup.failedOne`, "{n} failure").
-- `tCount(key, n, params)` of `i18n.ts` chooses between the two keys:
-  - it asks `Intl.PluralRules` for the plural category of `n`, in the locale of the interface language;
-  - it takes the `One` key when the category is `one`: 1 in English, 0 and 1 in French;
-  - it takes the plural key otherwise.
+- `tCount(key, n, params)` and `tItemCount(key, n, params)` of `i18n.ts` choose between the two keys:
+  - they ask `Intl.PluralRules` for the plural category of `n`. `tCount` uses the locale of the interface language, `tItemCount` the locale of the item language;
+  - they take the `One` key when the category is `one`: 1 in English, 0 and 1 in French;
+  - they take the plural key otherwise.
 - `n` only chooses the form. The number shown is still a parameter (`{ n }`). A `One` text keeps its placeholder too.
-- The type `CountKey` holds the keys that have a `One` twin. `vue-tsc` refuses `tCount` with any other key.
+- The type `CountKey` holds the keys that have a `One` twin. `vue-tsc` refuses `tCount` and `tItemCount` with any other key.
 - A sentence with two counts has one key per count, so that each count takes its own form. The scan history writes "16 changed, 0 removed" with `scans.written` and `scans.removed`.
-- The sockets tooltip (`badge.sockets`, "{total} ({used})") follows the same rule. It assembles the number of sockets (`badge.socketCount`) and the number of filled sockets (`badge.socketsFilled`). `tCount` chooses each of them.
-- Every text that agrees with a number goes through `tCount`. `t()` has no plural rule. One text is an exception: the toast of the favourites panel ([below](#one-keys-chosen-by-the-caller)).
+- The sockets tooltip (`badge.sockets`, "{total} ({used})") follows the same rule. It assembles the number of sockets (`badge.socketCount`) and the number of filled sockets (`badge.socketsFilled`). These two texts describe the item, so `tItemCount` chooses their form.
+- Every text that agrees with a number goes through one of these two functions: `tItemCount` when it describes an item, `tCount` otherwise. `t()` and `tItem()` have no plural rule. One text is an exception: the toast of the favourites panel ([below](#one-keys-chosen-by-the-caller)).
+- A text whose number is always 2 or more needs no `One` key for its number. It is read with `t()`:
+
+  | Key | Why its number is 2 or more |
+  |---|---|
+  | `badge.homonymCopies` | `HomonymBadge` shows only when the character is in another folder too. It counts this folder and the others |
+  | `items.copies` | the banner of a group shows from two copies on |
+  | `itemMove.title`, `itemMove.done` | a single item takes the `One` key, which names it ([below](#one-keys-chosen-by-the-caller)) |
+  | `quests.summary.untouched` | it counts every quest of a difficulty where none is started |
+
 - A `One` text never writes its number as a digit. The number is a parameter, because French also puts 0 in the singular.
-- No visible text is written directly in a component, badges and `title` included: everything goes through `t()`.
+- No visible text is written directly in a component, badges and `title` included. Every text goes through `t()`, or through `tItem()` when it describes an item.
 
 ### `One` keys chosen by the caller
 

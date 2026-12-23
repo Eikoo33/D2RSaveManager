@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
+import { nextTick } from 'vue'
 import type { DescribedItem, ItemStatBadge, Status } from '../api'
 import { CLASS_COLOR, CLASS_IMAGE } from '../classIcons'
 import { store } from '../store'
@@ -16,7 +17,7 @@ const stat = (s: ItemStatBadge['stat'], property: number, value: number, more: P
 const badges = (it: DescribedItem) => mount(ItemBadges, { props: { item: it } }).findAll('.item-badge')
 
 beforeEach(() => {
-  store.status = { language: 'en' } as Status
+  store.status = { language: 'en', itemLanguage: 'en' } as Status
 })
 
 describe('status icons of an item', () => {
@@ -43,10 +44,26 @@ describe('status icons of an item', () => {
   })
 
   it('shows the number of sockets next to the icon, in French too', () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
     const [b] = badges(item({ code: 'hax', sockets: 4, socketed: [item(), item()] }))
     expect(b.get('.text').text()).toBe('4')
     expect(b.attributes('title')).toBe('4 châsses (2 remplies)')
+  })
+
+  it('follows the language of the items when it changes in the settings, not the one of the interface', async () => {
+    const w = mount(ItemBadges, { props: { item: item({ sockets: 1, socketed: [item()] }) } })
+    const texts = () => {
+      const b = w.get('.badge-sockets')
+      return [b.get('.words').text(), b.attributes('title'), b.attributes('aria-label')]
+    }
+    const english = ['socket', '1 socket (1 filled)', '1 socket (1 filled)']
+    expect(texts()).toEqual(english)
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    await nextTick()
+    expect(texts()).toEqual(english)
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    await nextTick()
+    expect(texts()).toEqual(['châsse', '1 châsse (1 remplie)', '1 châsse (1 remplie)'])
   })
 
   it('writes the meaning of a mark in words after its number', () => {

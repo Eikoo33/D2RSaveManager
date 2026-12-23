@@ -87,22 +87,25 @@ const PATHS: Record<string, string[]> = {
   mf: ['M7 1.5 L8.4 5.6 L12.5 7 L8.4 8.4 L7 12.5 L5.6 8.4 L1.5 7 L5.6 5.6 Z', 'M12.5 10.5 V14.5 M10.5 12.5 H14.5'],
 }
 
-beforeEach(() => {
-  store.status = { language: 'en' } as Status
-})
+/** the badges describe the item: the interface is always in the other language, which must not show */
+function itemsIn(itemLanguage: 'en' | 'fr') {
+  store.status = { language: itemLanguage === 'en' ? 'fr' : 'en', itemLanguage } as Status
+}
+
+beforeEach(() => itemsIn('en'))
 
 describe('ethereal item and sockets', () => {
   it('shows nothing for an item without badge, even if a property looks like a statistic', () => {
     expect(itemBadges(item({ properties: ['+20% Enhanced Damage', 'Fire Resist +11%'] }))).toEqual([])
   })
 
-  it('shows the ethereal state and the number of sockets, in the language of the interface', () => {
+  it('shows the ethereal state and the number of sockets, in the language of the items', () => {
     const sock = item({ code: 'hax', ethereal: true, sockets: 3, socketed: [item(), item()] })
     expect(shown(sock)).toEqual([
       ['ethereal', undefined, 'Ethereal'],
       ['sockets', '3', '3 sockets (2 filled)'],
     ])
-    store.status = { language: 'fr' } as Status
+    itemsIn('fr')
     expect(shown(sock)).toEqual([
       ['ethereal', undefined, 'Éthéré'],
       ['sockets', '3', '3 châsses (2 remplies)'],
@@ -110,7 +113,7 @@ describe('ethereal item and sockets', () => {
   })
 
   it('writes "remplie" in the singular when a single socket is filled', () => {
-    store.status = { language: 'fr' } as Status
+    itemsIn('fr')
     expect(shown(item({ code: 'hax', sockets: 4, socketed: [item()] }))).toEqual([
       ['sockets', '4', '4 châsses (1 remplie)'],
     ])
@@ -119,32 +122,46 @@ describe('ethereal item and sockets', () => {
   it('writes "socket" in the singular when the item has only one', () => {
     const one = item({ code: 'rin', sockets: 1, socketed: [item()] })
     expect(shown(one)).toEqual([['sockets', '1', '1 socket (1 filled)']])
-    store.status = { language: 'fr' } as Status
+    itemsIn('fr')
     expect(shown(one)).toEqual([['sockets', '1', '1 châsse (1 remplie)']])
   })
 
   it('writes "remplie" in the singular for 0 in French too, not in English', () => {
     const empty = item({ code: 'hax', sockets: 4, socketed: [] })
     expect(shown(empty)).toEqual([['sockets', '4', '4 sockets (0 filled)']])
-    store.status = { language: 'fr' } as Status
+    itemsIn('fr')
     expect(shown(empty)).toEqual([['sockets', '4', '4 châsses (0 remplie)']])
+  })
+})
+
+describe('same language for the interface and the items', () => {
+  it.each([
+    ['en', 'Ethereal', 'sockets', '2 sockets (1 filled)'],
+    ['fr', 'Éthéré', 'châsses', '2 châsses (1 remplie)'],
+  ] as const)('writes every badge in it: %s', (language, ethereal, sockets, title) => {
+    store.status = { language, itemLanguage: language } as Status
+    const sock = item({ ethereal: true, sockets: 2, socketed: [item()] })
+    expect(itemBadges(sock).map((b) => [b.words, b.title])).toEqual([
+      [ethereal, ethereal],
+      [sockets, title],
+    ])
   })
 })
 
 describe('words of the ethereal state and of the sockets', () => {
   const written = (it: DescribedItem) => itemBadges(it).map((b) => b.words)
 
-  it('names the ethereal state and the sockets in the language of the interface', () => {
+  it('names the ethereal state and the sockets in the language of the items', () => {
     const sock = item({ code: 'hax', ethereal: true, sockets: 3 })
     expect(written(sock)).toEqual(['Ethereal', 'sockets'])
-    store.status = { language: 'fr' } as Status
+    itemsIn('fr')
     expect(written(sock)).toEqual(['Éthéré', 'châsses'])
   })
 
   it('writes a single socket in the singular', () => {
     const one = item({ code: 'hax', sockets: 1 })
     expect(written(one)).toEqual(['socket'])
-    store.status = { language: 'fr' } as Status
+    itemsIn('fr')
     expect(written(one)).toEqual(['châsse'])
   })
 })
@@ -252,7 +269,7 @@ describe('statistics sent by the backend', () => {
     expect(Object.fromEntries(itemBadges(charm).map((b) => [b.key, b.paths]))).toEqual(PATHS)
   })
 
-  it('says each statistic in short words, in the language of the interface', () => {
+  it('says each statistic in short words, in the language of the items', () => {
     const words = [
       ['res-fire', 'fire resist', 'rés. feu'],
       ['res-cold', 'cold resist', 'rés. froid'],
@@ -277,7 +294,7 @@ describe('statistics sent by the backend', () => {
     ]
     const written = () => itemBadges(charm).map((b) => [b.key, b.words])
     expect(written()).toEqual(words.map(([key, en]) => [key, en]))
-    store.status = { language: 'fr' } as Status
+    itemsIn('fr')
     expect(written()).toEqual(words.map(([key, , fr]) => [key, fr]))
   })
 

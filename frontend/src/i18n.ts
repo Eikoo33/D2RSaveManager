@@ -59,17 +59,27 @@ export function t(key: Key, params?: Record<string, string | number | null>): st
 export type CountKey = { [K in Key]: `${K}One` extends Key ? K : never }[Key]
 
 /**
- * Counted text of the interface: the singular form (`<key>One`) when the language puts this number in the singular, the
- * plural form otherwise. French puts 0 and 1 in the singular, English 1 only (rules of `Intl`).
+ * Counted text: the singular form (`<key>One`) when the language puts this number in the singular, the plural form
+ * otherwise. French puts 0 and 1 in the singular, English 1 only (rules of `Intl`).
  */
-export function tCount(key: CountKey, n: number, params?: Record<string, string | number | null>): string {
-  const one = new Intl.PluralRules(locale.value).select(n) === 'one'
-  return t(one ? (`${key}One` as Key) : key, params)
+function translateCount(l: Lang, key: CountKey, n: number, params?: Record<string, string | number | null>): string {
+  const one = new Intl.PluralRules(LANGUAGES[l].locale).select(n) === 'one'
+  return translate(l, one ? (`${key}One` as Key) : key, params)
 }
 
-/** text that describes an item (card: tier, durability, sockets…), in the language of the items */
+/** counted text of the interface, in the language of the interface */
+export function tCount(key: CountKey, n: number, params?: Record<string, string | number | null>): string {
+  return translateCount(lang.value, key, n, params)
+}
+
+/** text that describes an item (card: tier, durability…; status icons), in the language of the items */
 export function tItem(key: Key, params?: Record<string, string | number | null>): string {
   return translate(itemLang.value, key, params)
+}
+
+/** counted text that describes an item (sockets), in the language of the items */
+export function tItemCount(key: CountKey, n: number, params?: Record<string, string | number | null>): string {
+  return translateCount(itemLang.value, key, n, params)
 }
 
 export function formatNumber(n: number): string {
