@@ -696,7 +696,7 @@ const messages = {
 
   // character sheet
   'detail.levelLine': '{cls} level {n}',
-  'detail.archived': 'Archived: {folder}',
+  'detail.archived': 'Archived in {folder}',
   'legend.title': 'Legend',
   'gold.picture': 'Gold',
   'gold.character': 'Character:',

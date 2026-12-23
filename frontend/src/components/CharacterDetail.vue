@@ -378,9 +378,9 @@ async function restore() {
           <GoldLine place="personalStash" :amount="character.stashGold" />
         </div>
       </div>
-      <!-- archived character: put it back in the active characters or mules, from each tab -->
+      <!-- archived character: put it back in the active characters, from each tab -->
       <button v-if="character.archived && !readOnly" class="primary restore" @click="restore">
-        {{ t(mule ? 'detail.backToActiveMules' : 'detail.backToActiveCharacters') }}
+        {{ t('detail.backToActiveCharacters') }}
       </button>
       <slot name="actions" />
       <!-- hardcore: the red banner of the game, hung from the top edge of the sheet, on the left of ✕ -->

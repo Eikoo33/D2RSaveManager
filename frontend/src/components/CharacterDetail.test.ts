@@ -115,7 +115,7 @@ describe('row of the gold', () => {
     expect(rows).toHaveLength(2)
     expect(rows[0].classes()).not.toContain('gold')
     expect(rows[0].text()).toContain('Mule')
-    expect(rows[0].getComponent(FolderBadge).text()).toBe('Archived: old')
+    expect(rows[0].getComponent(FolderBadge).text()).toBe('Archived in old')
     expect(rows[0].find('.gold-line').exists()).toBe(false)
     expect(rows[1].classes()).toContain('gold')
     expect(goldLines(w)).toEqual(['Character: 1,234', 'Personal stash: 49,756'])
@@ -802,18 +802,20 @@ describe('sheet of the character', () => {
       expect(w.find('.actions button').exists()).toBe(false)
     })
 
-    it('names the active mules for an archived mule', async () => {
+    it('has the same label for an archived mule, whose badge names its folder', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       const w = await overview({ ...ARCHIVED, name: 'MuleA' })
-      expect(restoreButton(w).text()).toBe('Back to active mules')
+      expect(restoreButton(w).text()).toBe('Back to active characters')
+      expect(w.getComponent(FolderBadge).text()).toBe('Archived in old')
     })
 
-    it('in French, the characters or the active mules', async () => {
+    it('in French', async () => {
       store.status = { language: 'fr', muleRegex: '^Mule' } as Status
-      expect(restoreButton(await overview(ARCHIVED)).text()).toBe('Remettre dans les personnages actifs')
-      expect(restoreButton(await overview({ ...ARCHIVED, name: 'MuleA' })).text()).toBe(
-        'Remettre dans les mules actives',
-      )
+      for (const name of ['Azula', 'MuleA']) {
+        const w = await overview({ ...ARCHIVED, name })
+        expect(restoreButton(w).text(), name).toBe('Remettre dans les personnages actifs')
+        expect(w.getComponent(FolderBadge).text(), name).toBe('Archivé dans old')
+      }
     })
 
     it('puts an archived character back in the game then closes the sheet', async () => {

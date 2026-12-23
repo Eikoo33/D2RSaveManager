@@ -698,7 +698,7 @@ const messages: Record<Key, string> = {
   'move.newFolder': '+ Nouveau dossier…',
 
   'detail.levelLine': '{cls} niveau {n}',
-  'detail.archived': 'Archivé : {folder}',
+  'detail.archived': 'Archivé dans {folder}',
   'legend.title': 'Légende',
   'gold.picture': 'Or',
   'gold.character': 'Personnage :',
