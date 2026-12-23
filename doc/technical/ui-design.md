@@ -3417,7 +3417,8 @@ A toast is the message of the last action.
 - A click does not scroll the list.
 - Arrows typed in a native list are left to it.
 - In the Items tab, ✕ of the card gives the focus back to the row of the item. The arrows go on from it.
-- In the Items tab, a click on the banner of a group can leave no item chosen. The arrows then go on from this group. The same applies to the title of a place in the Items tab of a sheet.
+- In the Items tab, a click on the banner of a group can leave no item chosen. The arrows then go on from this group.
+- In the Items tab of a sheet, a click on the title of a place never changes the chosen item. Without a chosen item, the arrows go on from this place. When the click closes the place of the chosen item, they go on from this place too.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
 - **Escape closes one thing at a time**, the one on top first:
   1. one of these:

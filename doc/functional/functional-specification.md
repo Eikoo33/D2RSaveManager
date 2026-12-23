@@ -316,7 +316,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Modification date**: one short line under the header, "modified {date}" / "modifié le {date}". The names of the files of the character are in its tooltip: "Files: {files}" / "Fichiers : {files}".
 
 - <a id="ef-pers-06"></a>**EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the card follows. When the ✕ has closed the card, the arrows go on from the row of its item.
-  - **Arrows after a click on the title of a place**: when no item is chosen, the arrows go on from this place.
+  - **Arrows after a click on the title of a place**: when no item is chosen, the arrows go on from the place whose title was clicked last.
 
     | State of the place | ↓ goes to | ↑ goes to |
     |---|---|---|
@@ -329,8 +329,15 @@ The interface is a web application, served on the user's machine by the backend,
     - The arrows also go on from the place when the focus is elsewhere in the tab, for example in the filter field.
     - When the row of an item has the focus, the arrows go on from this row instead.
     - When the filter leaves no item of the place, the arrows start at the first row.
-    - When another item is chosen after this click, the arrows no longer go on from the place, even once the card is closed.
-    - A click can close the place that holds the chosen item. The card stays open. When the ✕ then closes the card, the arrows go on from this place.
+    - When an item is chosen after this click, the arrows no longer go on from the place, even once the card is closed.
+  - **Click on a title while an item is chosen**: the item stays chosen, and its card stays open. The row of the item can stay visible, or its place can be closed.
+
+    | Row of the chosen item | The arrows go on from | After the ✕ closes the card |
+    |---|---|---|
+    | visible | this row | this row. The place whose title was clicked is forgotten |
+    | in a closed place | this closed place, as in the table above | the place whose title was clicked last |
+
+    When the filter hides the chosen item, the arrows start at the first row.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
   - **Characters**: each character takes one row. From left to right:
