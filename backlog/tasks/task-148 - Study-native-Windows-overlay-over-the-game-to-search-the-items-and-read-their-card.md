@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-22T20:40:26Z'
+updated_date: '2026-12-23T16:30:50Z'
 labels:
   - backend
   - frontend
@@ -141,4 +141,26 @@ Drawing choices of the V1 mockup, still to be validated by the user:
 | Freshness | The time of the last reading of the saves is always shown at the bottom |
 
 Point to check on the user's machine: the game may show the life bar of an enemy at the top centre of the screen. The open band would cover it. The full mockup has a left / centre / right setting for this.
+
+Scope of the first version extended (2026-12-23). It now holds six functions. This table replaces the decision "The first version holds three functions" of 2026-12-22.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Three functions are added to the first version: the quality of the rolls of an item, the reference card of an item never found, the pieces of a set with their owners | user |
+| 2026-12-23 | The buttons "Set as a goal", "Put in the buffer" and "Favourite" of the full mockup stay out of the first version, with the goals, the buffer and the favourite lists | orchestrator (consequence of the choices above, to be confirmed by the user) |
+
+| Function added | What it shows | What exists today | What is missing |
+|---|---|---|---|
+| Quality of the rolls | A tab "Rolls" of the card: each variable value between its minimum and its maximum, and one score for the item | The columns min and max of uniqueitems.txt and setitems.txt are embedded in d2r-core | No route gives them. A rule for the score is to be written in business-rules.md |
+| Reference card | The card of a unique or a set item never found, with its ranges ("+20 to 30 to Strength") | The Collection lists the missing entries, without their properties | A description of an item from the tables alone, without a copy in the saves |
+| Pieces of a set | A tab "Set" of the card: each piece, its owner and its place, or "Missing" | The card of the application already has a block for the pieces of the set | To check: whether its content is enough for the overlay |
+
+Points to decide or to check for the rolls:
+- how the score is computed: the mockup takes the plain mean of the values;
+- the values that must not count as a roll: those changed by a socketed rune, gem or jewel, by the ethereal state or by the level of the character;
+- whether the runewords have a score too. The magic, rare and crafted items are not covered by the mockup.
+
+Mockup updated: the row "V1 retenue : six fonctions" of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf has three more screens (V1Reference, V1Rolls, V1Set). The figures of its items are examples.
+
+Pieces of a set, checked on 2026-12-23: EF-OBJ-02 already gives everything the tab needs (all the pieces, the number owned, the holders and the place of each one, archives included). Nothing is missing in the rules; only the display in the overlay is new.
 <!-- SECTION:NOTES:END -->
