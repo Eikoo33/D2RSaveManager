@@ -311,6 +311,20 @@ describe('unusable items (requirements not met, like the red background of the g
   })
 })
 
+describe('items dimmed by a filter, on the grid', () => {
+  it('dims the tiles listed, and only them: they can still be clicked', async () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, dimmed: ['a'] } })
+    expect(w.findAll('.tile').map((b) => b.classes('dimmed'))).toEqual([true, false])
+    await w.findAll('.tile')[0].trigger('click')
+    expect(w.emitted('select')).toEqual([[AXE]])
+  })
+
+  it('dims no tile without a list', () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4 } })
+    expect(w.findAll('.tile.dimmed')).toHaveLength(0)
+  })
+})
+
 describe('footprint of the dragged item, on the grid', () => {
   afterEach(endItemDrag)
 

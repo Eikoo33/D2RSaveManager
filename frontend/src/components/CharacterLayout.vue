@@ -8,6 +8,7 @@ import EquipmentDoll from './EquipmentDoll.vue'
 import ViewSelector from './ViewSelector.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
+import { itemFilter } from '../itemMatch'
 import { unservedCells } from '../hiddenItems'
 import { weaponSetOptions } from '../weaponSets'
 
@@ -45,6 +46,10 @@ const props = defineProps<{
   unusable?: string[][]
   /** ids of the unusable items of the mercenary: red background on its doll */
   mercenaryUnusable?: string[]
+  /** text of the filter: the tiles that do not match it are dimmed (`itemFilter`); none with an empty text */
+  filter?: string
+  /** the parent offers the choice of the weapon set itself */
+  hideWeaponSets?: boolean
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks on its tiles */
   readOnly?: boolean
 }>()
@@ -92,6 +97,13 @@ const weaponSet = defineModel<number>('weaponSet', { default: 0 })
  * it
  */
 const ownUnusable = computed(() => props.unusable?.[weaponSet.value])
+
+/** items that the filter leaves out, hidden ones included */
+const dimmed = computed(() => {
+  if (!props.filter?.trim()) return []
+  const matches = itemFilter(props.filter)
+  return [...props.items, ...(props.hiddenItems ?? [])].filter((r) => !matches(r)).map((r) => r.id)
+})
 
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))
@@ -153,7 +165,7 @@ const columns = computed(() => {
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
-            <div v-if="hasSwap" class="swap">
+            <div v-if="hasSwap && !hideWeaponSets" class="swap">
               <ViewSelector
                 v-model="weaponSet"
                 :label="t('layout.weaponSets')"
@@ -170,6 +182,7 @@ const columns = computed(() => {
             :weapon-set="weaponSet"
             :selected-id="selectedId"
             :unusable="ownUnusable"
+            :dimmed="dimmed"
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"
@@ -192,6 +205,7 @@ const columns = computed(() => {
             :rows="mercDoll.rows"
             :selected-id="selectedId"
             :unusable="mercenaryUnusable"
+            :dimmed="dimmed"
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"
@@ -213,6 +227,7 @@ const columns = computed(() => {
             :highlight="highlightIn(p.key)"
             :selected-id="selectedId"
             :unusable="ownUnusable"
+            :dimmed="dimmed"
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"

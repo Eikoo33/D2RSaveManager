@@ -36,7 +36,14 @@ const SLOTS: DollSlot[] = [
 
 const doll = (
   items: ItemRecord[],
-  extra: { weaponSet?: number; selectedId?: string; arriving?: string[]; unusable?: string[]; readOnly?: boolean } = {},
+  extra: {
+    weaponSet?: number
+    selectedId?: string
+    arriving?: string[]
+    unusable?: string[]
+    dimmed?: string[]
+    readOnly?: boolean
+  } = {},
 ) =>
   mount(EquipmentDoll, { props: { items, slots: SLOTS, cols: 8, rows: 7, ...extra } })
 
@@ -289,6 +296,17 @@ describe('unusable items, on the doll (requirements not met, red background of t
 
   it('marks no tile without a list', () => {
     expect(doll([equipped('h', 1)]).find('.tile.unusable').exists()).toBe(false)
+  })
+})
+
+describe('items dimmed by a filter, on the doll', () => {
+  it('dims the items listed in their slot, and only them', () => {
+    const w = doll([equipped('h', 1), equipped('n', 2)], { dimmed: ['n'] })
+    expect(w.findAll('.tile.dimmed').map((b) => b.attributes('title'))).toEqual(['Item n'])
+  })
+
+  it('dims no item without a list', () => {
+    expect(doll([equipped('h', 1)]).findAll('.tile.dimmed')).toHaveLength(0)
   })
 })
 

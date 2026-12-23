@@ -736,6 +736,15 @@ describe('recessed grids', () => {
     }
   })
 
+  it('dims a tile left out by a filter, more than an ethereal one', () => {
+    for (const component of ['ItemGrid', 'EquipmentDoll']) {
+      const style = scoped(component)
+      expect(rule(style, '.tile.dimmed')).toContain('opacity: 0.22;')
+      // same weight as the rule of the ethereal items: the last one wins
+      expect(style.indexOf('.tile.dimmed {')).toBeGreaterThan(style.indexOf('.tile.eth {'))
+    }
+  })
+
   it('outlines the free spots of a size with green dashes, over a very light fill', () => {
     const spot = rule(scoped('ItemGrid'), '.spot')
     expect(spot).toContain('border: 2px dashed var(--spot-line);')
