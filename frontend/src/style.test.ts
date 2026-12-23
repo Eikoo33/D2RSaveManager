@@ -1191,10 +1191,11 @@ describe('vertical gold bar of a selection', () => {
       // a rule that only moves the strip of another one gives its size again
       const size = /^\s*(\S+) 100%,/.exec(value('background-size') ?? '')?.[1]
       // by default, a background starts inside the border: a gold border, given by another rule, would add its width
-      const besideBorder = strip && value('background-origin') !== 'border-box'
+      const besideBorder = size && strip && value('background-origin') !== 'border-box'
+      const band = besideBorder ? `border + ${size}` : size
       // the width of a border whose colour alone changes is in another rule
       const recoloured = value('border-left-color') === 'var(--gold)'
-      const drawn = border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? (size && besideBorder ? `border + ${size}` : size))
+      const drawn = border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? band)
       const width = drawn ?? (strip || recoloured ? 'not given' : undefined)
       return width ? [[selector.trim().replace(/\s+/g, ' '), width]] : []
     })
