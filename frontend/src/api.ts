@@ -1497,7 +1497,12 @@ export const api = {
   rescan: () => request<Status>('POST', '/api/rescan'),
   settings: () => request<Settings>('GET', '/api/settings'),
   saveSettings: (s: Partial<Settings>) => request<Settings>('PUT', '/api/settings', s),
-  scans: (page = 0, size = 20) => request<RunPage<ScanRun>>('GET', `/api/scans?page=${page}&size=${size}`),
+  /** history of the scans; `hideUnchanged` leaves out those that changed nothing, unless they have unreadable files */
+  scans: (page = 0, size = 20, hideUnchanged = false) =>
+    request<RunPage<ScanRun>>(
+      'GET',
+      `/api/scans?page=${page}&size=${size}${hideUnchanged ? '&hideUnchanged=true' : ''}`,
+    ),
   backup: () => request<BackupOverview>('GET', '/api/backup'),
   saveBackup: (b: Partial<BackupSettings> & { settingsVersion?: number }) =>
     request<BackupOverview>('PUT', '/api/backup', b),

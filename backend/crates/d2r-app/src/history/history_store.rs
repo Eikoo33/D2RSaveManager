@@ -36,18 +36,23 @@ pub struct RunPage<T> {
 pub type HistoryPageSize = PageSize<100, 20>;
 
 /// The page `page` of `size` records of `runs`, which go from the oldest to the most recent.
-pub fn page_of<T: Clone>(runs: &[T], page: u32, size: HistoryPageSize) -> RunPage<T> {
+pub fn page_of<'a, T: Clone + 'a>(
+    runs: impl IntoIterator<Item = &'a T, IntoIter: DoubleEndedIterator + Clone>,
+    page: u32,
+    size: HistoryPageSize,
+) -> RunPage<T> {
+    let runs = runs.into_iter();
     let size = size.get();
     let skipped = page as usize * size as usize;
     RunPage {
         items: runs
-            .iter()
+            .clone()
             .rev()
             .skip(skipped)
             .take(size as usize)
             .cloned()
             .collect(),
-        total: runs.len(),
+        total: runs.count(),
         page,
         size,
     }

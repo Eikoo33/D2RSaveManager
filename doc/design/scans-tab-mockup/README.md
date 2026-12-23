@@ -40,6 +40,7 @@ The application differs from the mockup on these points:
 |---|---|---|
 | Settings window | on the left | on the right, as in the Backups tab |
 | scans without change | folded into one row, "Automatic × 3" | one row each |
+| filter of the history | none | a box under the title of the history hides the unchanged scans |
 | time of a scan | hours and minutes | hours, minutes and seconds |
 | result of a scan | "rewritten" files | "changed" and "removed" saves, "counted again" in the detail |
 

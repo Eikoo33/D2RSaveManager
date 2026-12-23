@@ -37,6 +37,7 @@ use crate::inbound::{
     Application, BackupCommands, CollectionCommands, DataCommands, SettingsCommands, TrayFacade,
 };
 use crate::scan::library::ScanTrigger;
+use crate::scan::scan_history::ScanFilter;
 use crate::settings::SettingsUpdate;
 use crate::testing::bounded_wait::received;
 use crate::testing::data_folder::FakeDataFolder;
@@ -152,7 +153,7 @@ fn an_import_that_brings_another_dated_collection_follows_the_choice_of_the_user
     let facade = fixture.facade();
     facade.start_dated_collection().expect("started");
     let size = HistoryPageSize::new(20).expect("a page size");
-    let scans = facade.scan_page(0, size).total;
+    let scans = facade.scan_page(ScanFilter::All, 0, size).total;
     let import = || zip(&[("collection/rotw-dated.json", "dated")]);
 
     // without a choice: refused before any write, and nothing scanned again
@@ -162,7 +163,7 @@ fn an_import_that_brings_another_dated_collection_follows_the_choice_of_the_user
             modes: vec![GameMode::default()]
         })
     );
-    assert_eq!(facade.scan_page(0, size).total, scans);
+    assert_eq!(facade.scan_page(ScanFilter::All, 0, size).total, scans);
     assert!(fixture.data.written().is_empty());
     // kept: the one in progress stays the one held
     let kept = facade.import_data(&import(), Some(DatedChoice::Keep));

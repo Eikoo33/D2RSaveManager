@@ -1053,6 +1053,56 @@ async fn the_scans_are_served_by_page_their_errors_in_the_interface_language() {
     );
 }
 
+#[tokio::test]
+async fn the_unchanged_scans_are_hidden_on_request_only() {
+    let mut app = FakeApp::new();
+    let run = |id, changed, error_count| ScanRecord {
+        changed,
+        error_count,
+        ..scan_record(id)
+    };
+    app.scan_runs = vec![run(1, true, 0), run(2, false, 1), run(3, false, 0)];
+    let app = Arc::new(app);
+    let pages = [
+        ("", [3, 2, 1].as_slice(), 3),
+        ("?hideUnchanged=", &[3, 2, 1], 3),
+        ("?hideUnchanged=false", &[3, 2, 1], 3),
+        ("?hideUnchanged=true", &[2, 1], 2),
+        ("?page=1&size=1&hideUnchanged=true", &[1], 2),
+    ];
+    for (query, ids, total) in pages {
+        let page = get(&app, &format!("/api/scans{query}")).await.body;
+        let runs = page["items"].as_array().expect("the scans of the page");
+        let shown: Vec<_> = runs.iter().map(|run| run["id"].clone()).collect();
+        assert_eq!(
+            (json!(shown), &page["total"]),
+            (json!(ids), &json!(total)),
+            "{query}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_wrong_choice_of_the_unchanged_scans_is_refused_after_the_page_and_the_size() {
+    let app = Arc::new(FakeApp::new());
+    let refusals = [
+        (
+            "hideUnchanged=maybe",
+            "hideUnchanged: 'maybe' (true or false expected)",
+        ),
+        ("hideUnchanged=maybe&size=x", "size: 'x' (integer expected)"),
+    ];
+    for (query, refusal) in refusals {
+        let refused = get(&app, &format!("/api/scans?{query}")).await;
+        let message = format!("Invalid value of {refusal}");
+        assert_eq!(
+            (refused.status, refused.body),
+            (400, error_now("BAD_REQUEST", &message)),
+            "{query}"
+        );
+    }
+}
+
 /// The copy number `id` of the history.
 fn backup_record(id: u64) -> BackupRecord {
     BackupRecord {
@@ -1427,11 +1477,13 @@ type ContractRequest = (
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = filled_app();
-    let requests: [ContractRequest; 28] = [
+    let requests: [ContractRequest; 30] = [
         ("GET", "/api/status", &[]),
         ("GET", "/api/settings", &[]),
         ("GET", "/api/scans", &[("page", "-1"), ("size", "500")]),
         ("GET", "/api/scans", &[("size", "x")]),
+        ("GET", "/api/scans", &[("hideUnchanged", "true")]),
+        ("GET", "/api/scans", &[("hideUnchanged", "maybe")]),
         ("GET", "/api/backup", &[]),
         ("GET", "/api/backup/runs", &[("page", "0"), ("size", "5")]),
         ("GET", "/api/backup/copies", &[]),

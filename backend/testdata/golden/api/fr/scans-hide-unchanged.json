@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/scans",
+    "params": {
+      "hideUnchanged": "true"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "startedAt": "<TIMESTAMP>",
+          "durationMs": "<DURATION>",
+          "triggerType": "STARTUP",
+          "savesDir": "<SAVES_DIR>",
+          "language": "fr",
+          "itemLanguage": "fr",
+          "build": "1-dev",
+          "fingerprint": "<REVISION>",
+          "characterCount": 10,
+          "stashCount": 1,
+          "itemCount": 495,
+          "errorCount": 0,
+          "cachedFiles": 1,
+          "changed": true,
+          "details": "REWRITTEN\t/Eikar\nREWRITTEN\t/Ilda\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashHardCoreV2.d2i\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/SharedStashHardCoreV2.d2i\nREWRITTEN\t/TestExpensionHC\nREWRITTEN\t/TestHardcore\nREWRITTEN\t/Testexpension\nREWRITTEN\t/TotoI\nREWRITTEN\t/Valhara\nREWRITTEN\tArchive/Lydia",
+          "fullRewrite": true,
+          "id": 1,
+          "removedFiles": 0,
+          "reparsedFiles": 17,
+          "writtenFiles": 16
+        }
+      ],
+      "total": 1,
+      "page": 0,
+      "size": 20
+    }
+  }
+}

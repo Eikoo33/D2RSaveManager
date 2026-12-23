@@ -116,6 +116,14 @@ paths:
       parameters:
         - $ref: '#/components/parameters/HistoryPage'
         - $ref: '#/components/parameters/HistorySize'
+        - name: hideUnchanged
+          in: query
+          required: false
+          description: |
+            true = without the scans that changed nothing. A scan that changed nothing but had unreadable
+            saves (`errorCount` above 0) stays. The pages and `total` then count the scans left only;
+            false or absent = every scan
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: A page of the history

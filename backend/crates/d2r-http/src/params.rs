@@ -17,7 +17,10 @@
 //!     page: Option<i32>,
 //! }
 //!
-//! fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanRun>, Failure> {
+//! fn backup_runs(
+//!     state: &ApiState,
+//!     Query(paging): Query<Paging>,
+//! ) -> Result<RunPage<BackupRunRow>, Failure> {
 //!     let page = paging.page.unwrap_or(0);
 //!     // ...
 //! }

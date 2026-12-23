@@ -4,12 +4,14 @@ import { instantMs, type ScanRun } from '../api'
 import HistoryPager from './HistoryPager.vue'
 import OwnerLink from './OwnerLink.vue'
 import { formatDayOf, formatDuration, formatTime, t, tCount, type Key } from '../i18n'
-import { contentRead, scans, triggerLabel } from '../scans'
+import { contentRead, scans, setHideUnchanged, triggerLabel } from '../scans'
 
 // History of the Scans tab, in its main window under the state: the scans of the page read by the tab (scans.ts), which
 // scroll alone, and their pager in the foot of the window.
 
 const runs = computed(() => scans.runs.history)
+
+const hideUnchanged = computed({ get: () => scans.hideUnchanged, set: setHideUnchanged })
 
 /** scans of the page, each with its local time, and with its day when it is the first one of that day in the page */
 const rows = computed(() => {
@@ -60,6 +62,14 @@ function statusLabel(status: string): string {
 
 <template>
   <h3 class="section-title list-title">{{ t('scans.history') }}</h3>
+  <!-- always there: it is the only way back from a filtered list left empty -->
+  <div class="filter">
+    <label class="check">
+      <input v-model="hideUnchanged" type="checkbox" />
+      <span>{{ t('scans.hideUnchanged') }}</span>
+    </label>
+    <span class="field-hint">{{ t('scans.hideUnchangedHint') }}</span>
+  </div>
   <p v-if="rows.length" class="counts-hint field-hint">{{ t('scans.countsHint') }}</p>
   <!-- above the list, which scrolls: the headers stay visible -->
   <div v-if="rows.length" class="columns-line">
@@ -73,7 +83,7 @@ function statusLabel(status: string): string {
   </div>
   <div class="window-body">
     <div v-if="!rows.length" class="list-empty faint">
-      {{ t('scans.historyEmpty') }}
+      {{ t(hideUnchanged ? 'scans.changedEmpty' : 'scans.historyEmpty') }}
     </div>
     <ol v-else class="runs">
       <template v-for="{ s, time, day, lists } in rows" :key="s.id">
@@ -140,6 +150,26 @@ function statusLabel(status: string): string {
 .list-title {
   flex: none;
   margin: 14px 16px 0;
+}
+/* the hint follows its box on the same line, or goes under it when the window is too narrow */
+.filter {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin: 8px 18px 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.check input {
+  accent-color: var(--gold);
+  width: 15px;
+  height: 15px;
 }
 .counts-hint {
   flex: none;
