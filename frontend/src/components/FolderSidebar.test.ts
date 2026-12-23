@@ -5,6 +5,7 @@ import { dialog } from '../dialogs'
 import { store } from '../store'
 import FolderIcon from './FolderIcon.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
+import source from './FolderSidebar.vue?raw'
 
 const folder = (name: string, characterCount = 0, active = false, holdsOtherModes = false) =>
   ({ name, label: active ? 'Active characters' : name, active, characterCount, holdsOtherModes }) as FolderInfo
@@ -167,6 +168,20 @@ describe('side bar of the folders', () => {
     expect(entries(sidebar({ selected: MULES_VIEW })).map(([, , c]) => c)).toEqual(['', '', 'active', '', '', ''])
     expect(entries(sidebar({ selected: STASH_VIEW })).map(([, , c]) => c)).toEqual(['', '', '', 'active', '', ''])
     expect(entries(sidebar({ selected: 'Vide' })).map(([, , c]) => c)).toEqual(['', '', '', '', '', 'active'])
+  })
+
+  it('draws a gold bar on the left edge of the selected entry, without moving its text', () => {
+    // body of a rule of the component; empty when there is none
+    const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0] ?? ''
+    const bar = rule('li.active:not(.drop)')
+    // 2 px: the 1 px border that every entry already has, then 1 px inside it
+    expect(bar).toContain('border-left: 1px solid var(--gold);')
+    expect(bar).toContain('box-shadow: inset 1px 0 0 var(--gold);')
+    expect(bar).not.toContain('padding')
+    expect(rule('li')).toContain('border: 1px dashed transparent;')
+    // the drop target keeps its dashed frame alone
+    expect(rule('li.drop')).toContain('border-color: var(--gold);')
+    expect(rule('li.drop')).not.toContain('box-shadow')
   })
 
   it('chooses an entry on click', async () => {

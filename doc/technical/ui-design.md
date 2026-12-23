@@ -1379,8 +1379,10 @@ States of an entry:
 | State | Look |
 |---|---|
 | hovered | `--panel-3` background |
-| current entry | a dark veil over the metal (42 % black), gold text |
-| drop target | dashed gold border on a faint gold background |
+| current entry | a dark veil over the metal (42 % black), gold text, a 2 px `--gold` bar on its left edge |
+| drop target | dashed gold border on a faint gold background, without the gold bar |
+
+The gold bar is the mark of the open row of the list beside it. The bar takes the place of the 1 px transparent border of the entry, plus 1 px inside it. The text does not move when an entry becomes the current one.
 
 #### List column (`main`)
 
