@@ -41,29 +41,26 @@ async function view() {
 type W = Awaited<ReturnType<typeof view>>
 
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
-const rows = (w: W) =>
-  w.findAll('li.history-row').map((li) => [
-    li.get('.when-col').text(),
-    li.get('.trigger-badge').text(),
-    li.get('.target').text(),
-    li.get('.result').text(),
-    li.get('.dur').text(),
-  ])
+/** cells of each row, in the order of the page: time, trigger, result, content read, duration */
+const rows = (w: W) => w.findAll('li.history-row').map((li) => li.findAll('summary > span').map((cell) => cell.text()))
+/** headers of the columns */
+const headers = (w: W) => w.findAll('.columns > span').map((header) => header.text())
 
 describe('history of the scans', () => {
-  it('sums up each scan: date, trigger, content read, result and duration', async () => {
+  it('sums up each scan under the headers: time, trigger, result, content read and duration', async () => {
     const w = await view()
     expect(w.get('.list-title').text()).toBe('Scan history')
     expect(w.find('.list-empty').exists()).toBe(false)
+    expect(headers(w)).toEqual(['Time', 'Trigger', 'Result', 'Content read', 'Duration'])
     expect(rows(w)).toEqual([
       [
         '05:20:09 PM',
         'Startup',
-        '3 characters · 1 stash · 1,234 items',
         '2 changed, 1 removed · ⚠ 1 unreadable file',
+        '3 characters · 1 stash · 1,234 items',
         '1.5 s',
       ],
-      ['03:04:00 PM', 'Manual', '3 characters · 1 stash · 1,234 items', 'unchanged', '250 ms'],
+      ['03:04:00 PM', 'Manual', 'unchanged', '3 characters · 1 stash · 1,234 items', '250 ms'],
     ])
     expect(w.findAll('li.history-row').map((li) => li.classes())).toEqual([
       ['history-row', 'error'],
@@ -138,14 +135,15 @@ describe('history of the scans', () => {
     store.status = scanStatus({ language: 'fr' })
     const w = await view()
     expect(w.get('.list-title').text()).toBe('Historique des scans')
+    expect(headers(w)).toEqual(['Heure', 'Déclencheur', 'Résultat', 'Contenu lu', 'Durée'])
     expect(rows(w)[1]).toEqual([
       '15:04:00',
       'Manuel',
-      '3 personnages · 1 coffre · 1\u202f234 objets',
       'inchangé',
+      '3 personnages · 1 coffre · 1\u202f234 objets',
       '250 ms',
     ])
-    expect(rows(w)[0][3]).toBe('2 modifiées, 1 retirée · ⚠ 1 fichier illisible')
+    expect(rows(w)[0][2]).toBe('2 modifiées, 1 retirée · ⚠ 1 fichier illisible')
     expect(rows(w)[0][4]).toBe('1,5 s')
     expect(w.get('li.history-row .files-title').text().replace(/\s+/g, ' ')).toContain(
       ' · Toutes les sauvegardes ont été réécrites · ',
@@ -201,16 +199,17 @@ describe('history of the scans', () => {
       })
     read.mockResolvedValue(scanPage([0, 1, 2].map(counted)))
     const w = await view()
-    expect(rows(w).map((r) => r[3])).toEqual(results)
+    expect(rows(w).map((r) => r[2])).toEqual(results)
     expect(w.findAll('.files-title').map((f) => f.text().replace(/\s+/g, ' '))).toEqual(titles)
-    expect(rows(w).map((r) => r[2].replace(/\s+/g, ' '))).toEqual(contents)
+    expect(rows(w).map((r) => r[3].replace(/\s+/g, ' '))).toEqual(contents)
   })
 
-  it('tells an empty history, without a pager', async () => {
+  it('tells an empty history, without headers nor pager', async () => {
     read.mockResolvedValue(scanPage([]))
     const w = await view()
     expect(w.get('.list-empty').text()).toBe('No scan recorded.')
     expect(w.find('ol.runs').exists()).toBe(false)
+    expect(headers(w)).toEqual([])
     expect(w.find('.pager').exists()).toBe(false)
   })
 })

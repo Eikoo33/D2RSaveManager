@@ -1077,7 +1077,19 @@ describe('page of the scans', () => {
 
   it('folds the rows of the history on the width of the page, not of the browser window', () => {
     expect(scoped('ScanHistory')).not.toContain('@media')
-    expect(rule(narrow('ScanHistory'), '.row')).toContain('grid-template-areas:')
+    // the content read goes under the result, and its header is hidden
+    expect(rule(narrow('ScanHistory'), '.row')).toMatch(/'when trig result dur'\s*'\. \. target target'/)
+    expect(rule(narrow('ScanHistory'), '.columns .target')).toContain('display: none;')
+  })
+
+  it('keeps the headers over their columns: they leave the same room as the list for the scroll bar', () => {
+    for (const part of ['.columns-line', '.window-body']) {
+      const css = rule(scoped('ScanHistory'), part)
+      expect(css).toContain('scrollbar-gutter: stable;')
+      expect(css).toContain('padding: 0 16px;')
+    }
+    // the gutter exists only in a box that can scroll
+    expect(rule(scoped('ScanHistory'), '.columns-line')).toContain('overflow: hidden;')
   })
 })
 

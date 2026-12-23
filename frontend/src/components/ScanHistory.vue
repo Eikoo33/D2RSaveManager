@@ -43,6 +43,16 @@ function statusLabel(status: string): string {
 
 <template>
   <h3 class="section-title list-title">{{ t('scans.history') }}</h3>
+  <!-- above the list, which scrolls: the headers stay visible -->
+  <div v-if="rows.length" class="columns-line">
+    <div class="columns row">
+      <span>{{ t('scans.column.time') }}</span>
+      <span>{{ t('scans.column.trigger') }}</span>
+      <span>{{ t('scans.column.result') }}</span>
+      <span class="target">{{ t('scans.column.content') }}</span>
+      <span class="dur">{{ t('scans.column.duration') }}</span>
+    </div>
+  </div>
   <div class="window-body">
     <div v-if="!rows.length" class="list-empty faint">
       {{ t('scans.historyEmpty') }}
@@ -57,7 +67,6 @@ function statusLabel(status: string): string {
               <span class="badge trigger-badge" :class="s.triggerType.toLowerCase()">{{
                 triggerLabel(s.triggerType)
               }}</span>
-              <span class="target muted">{{ contentRead(s) }}</span>
               <span class="result">
                 <span v-if="s.changed" class="ok"
                   >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},
@@ -68,6 +77,7 @@ function statusLabel(status: string): string {
                   · {{ tCount('scans.errors', s.errorCount, { n: s.errorCount }) }}</span
                 >
               </span>
+              <span class="target muted">{{ contentRead(s) }}</span>
               <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
             </summary>
             <div class="files">
@@ -106,7 +116,15 @@ function statusLabel(status: string): string {
   flex: none;
   margin: 14px 16px 0;
 }
+/* the headers and the list leave the same room for the scroll bar of the list: the columns stay aligned */
+.columns-line {
+  flex: none;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  padding: 0 16px;
+}
 .window-body {
+  scrollbar-gutter: stable;
   padding: 0 16px;
 }
 .runs {
@@ -134,37 +152,15 @@ function statusLabel(status: string): string {
 }
 .row {
   display: grid;
-  grid-template-columns: 150px 120px minmax(120px, 1fr) minmax(200px, 2fr) 60px;
+  grid-template-columns: 116px 110px minmax(250px, 1.2fr) minmax(210px, 1fr) 60px;
   align-items: center;
   gap: 12px;
   padding: 7px 12px;
   font-size: 13px;
 }
-/* narrow page: date, trigger and duration on the first line, then the content and the result each on its own line */
-@container settings-page (width <= 1300px) {
-  .row {
-    grid-template-columns: 150px minmax(0, 1fr) 60px;
-    grid-template-areas:
-      'when trig dur'
-      'target target target'
-      'result result result';
-    row-gap: 4px;
-  }
-  .when-col {
-    grid-area: when;
-  }
-  .trigger-badge {
-    grid-area: trig;
-  }
-  .target {
-    grid-area: target;
-  }
-  .result {
-    grid-area: result;
-  }
-  .dur {
-    grid-area: dur;
-  }
+.columns {
+  font-size: 12px;
+  color: var(--muted);
 }
 .target {
   overflow: hidden;
@@ -253,5 +249,21 @@ li.removed .status {
 }
 li.error .status {
   color: var(--error);
+}
+/* narrow page: the content read goes under the result, on a second line of the row */
+@container settings-page (width <= 1300px) {
+  .row {
+    grid-template-columns: 116px 110px minmax(0, 1fr) 60px;
+    grid-template-areas:
+      'when trig result dur'
+      '. . target target';
+    row-gap: 3px;
+  }
+  .columns .target {
+    display: none;
+  }
+  .target {
+    grid-area: target;
+  }
 }
 </style>
