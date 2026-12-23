@@ -292,7 +292,11 @@ frontend/src/
                     maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
                     card. The cards stay after a new read. A card that grows goes up. A card follows an item that
                     its page moves.
-                    Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by MoveView
+                    Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by
+                    hoverCards.ts
+  hoverCards.ts     useHoverCards(): the floating cards of the hovered items, over useFloatingCards(). hover() alone
+                    decides whether a card opens. refresh() shows the items as they are after a new read.
+                    Used by MoveView and FavouritesView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of

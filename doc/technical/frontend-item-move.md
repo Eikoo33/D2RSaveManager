@@ -629,7 +629,7 @@ Hovering an item opens its card over the windows. No column is kept for the card
 
 Each card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has two blocks: the description, then the favourite lists that hold the item (`ItemFavouriteLists`).
 
-`useFloatingCards` of `floatingCards.ts` holds the cards, as on the character sheet. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes the pin, the limit, the closing and the front card. This section gives what `MoveView` adds.
+`useHoverCards` of `hoverCards.ts` holds the cards. [frontend.md, Cards of the hovered items](frontend.md#cards-of-the-hovered-items-usehovercards) describes the hover. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes the pin, the limit, the closing and the front card, as on the character sheet. This section gives what `MoveView` adds.
 
 #### Hover of an item
 
@@ -642,7 +642,7 @@ Each card is an `ItemCardColumn` with `floating` and without its third block (`c
 - `ItemGrid` and `EquipmentDoll` emit `hover` in every mode. Only the Transfer tab listens to it.
 - `CharacterLayout`, `StashTabs` and `OwnerPanel` relay it.
 
-What a hover does:
+What a hover does (`hover` of `useHoverCards`):
 
 | Case | What happens |
 |---|---|
@@ -675,7 +675,7 @@ What a hover does:
 | another tab of a shared stash opens | the event `moved` of `StashTabs`, relayed by `OwnerPanel` |
 
 - A card that the user has moved keeps its place.
-- The card of an item in a closed tab of the stash stays where it is. `tileOf` gives no tile for it. The card goes back beside the grid when the tab opens again.
+- The card of an item in a closed tab of the stash stays where it is. `tilesOf` leaves out its tile, which is not visible. The card goes back beside the grid when the tab opens again.
 - Scrolling a window does not move the cards.
 
 #### Band of a card
@@ -1404,7 +1404,7 @@ flowchart TD
 
 #### Floating cards of the sub-tab
 
-`FavouritesView` opens its cards with `useFloatingCards` of `floatingCards.ts`, like `MoveView` (see [Floating cards of the Move sub-tab](#floating-cards-of-the-move-sub-tab)). Each card is an `ItemCardColumn` with `floating` and `copies` false.
+`FavouritesView` opens its cards with [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards) of `hoverCards.ts`, like `MoveView` (see [Floating cards of the Move sub-tab](#floating-cards-of-the-move-sub-tab)). Each card is an `ItemCardColumn` with `floating` and `copies` false.
 
 | Hovered row | Card |
 |---|---|
@@ -1414,7 +1414,7 @@ flowchart TD
 
 What `FavouritesView` adds:
 
-- The card opens beside its row, which `rowOf` finds by its `data-item-id`. The row of a result carries the id of the result. The row of an entry carries the id of its first copy. An entry without a copy has no `data-item-id`.
+- The card opens beside its row. `rowsOf` gives the rows of the window, and `useHoverCards` finds the row by its `data-item-id`. The row of a result carries the id of the result. The row of an entry carries the id of its first copy. An entry without a copy has no `data-item-id`.
 - Hovering an item whose card is open brings this card to the front.
 - A scroll in a window closes the card without a pin. The listener is on `.layout`, in the capture phase, since a scroll does not bubble.
 - A press on a row closes no card: `keep` is `.entry, .result`.
