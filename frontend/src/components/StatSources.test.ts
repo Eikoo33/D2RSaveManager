@@ -5,7 +5,7 @@ import type { ItemRecord, SourceLine } from '../api'
 import { provideSourceTones } from '../charmTones'
 import StatSources from './StatSources.vue'
 
-/** fiche d'objet réduite à son identifiant et à ce que lit le ton */
+/** item record with only its identifier and what the tone reads */
 const record = (id: string, category: string, uniqueId: number | null = null) =>
   ({ id, item: { category, uniqueId } }) as unknown as ItemRecord
 
@@ -19,7 +19,7 @@ const line = (over: Partial<SourceLine>): SourceLine => ({
 })
 
 describe('StatSources', () => {
-  it("colore la ligne entière d'une source charme ; la base et les autres objets gardent leur couleur", () => {
+  it('colours the whole line of a charm source; the base and the other items keep their colour', () => {
     const lines = [
       line({ kind: 'base', value: 10 }),
       line({ name: 'Grand Charm', itemId: 'c' }),

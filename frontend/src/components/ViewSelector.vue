@@ -2,14 +2,15 @@
 import { formatNumber } from '../i18n'
 
 /**
- * Choice among a few views, one open at a time: joined buttons, each with its count when the parent has it. The open
- * one is gold, its count too. The buttons are a group named by `label`, the open one is pressed (`aria-pressed`).
+ * Choice among a few views, one open at a time: joined buttons, each with its count when the parent has it, over its
+ * total if there is one. The open one is gold, its count too. The buttons are a group named by `label`, the open one is
+ * pressed (`aria-pressed`).
  */
 defineProps<{
   /** name of the choice, for a screen reader; also written above the buttons with `showLabel` */
   label: string
   /** the views, in the order of the buttons; `title`: full name of a view whose label is short */
-  options: { value: T; label: string; count?: number; title?: string }[]
+  options: { value: T; label: string; count?: number; total?: number; title?: string }[]
   showLabel?: boolean
   /** the buttons share the full width of the column */
   wide?: boolean
@@ -37,7 +38,9 @@ const open = defineModel<T>({ required: true })
         @click="open = o.value"
       >
         {{ o.label }}<template v-if="o.count !== undefined"
-          >{{ ' ' }}<span class="count">{{ formatNumber(o.count) }}</span></template
+          >{{ ' ' }}<span class="count"
+            >{{ formatNumber(o.count) }}{{ o.total === undefined ? '' : ` / ${formatNumber(o.total)}` }}</span
+          ></template
         >
       </button>
     </div>

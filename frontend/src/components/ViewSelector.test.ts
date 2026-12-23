@@ -27,6 +27,12 @@ describe('view selector', () => {
     expect(w.findAll('button').map((b) => b.find('.count').exists())).toEqual([true, true, false])
   })
 
+  it('writes the count over its total when the view has one', () => {
+    const options = [{ value: 'all', label: 'Quests', count: 1080, total: 2081 }]
+    const w = mount(ViewSelector<string>, { props: { label: 'Show', options, modelValue: 'all' } })
+    expect(texts(w)).toEqual(['Quests 1,080 / 2,081'])
+  })
+
   it('writes the counts in the format of the interface', () => {
     store.status = { language: 'fr' } as Status
     expect(texts(selector())[0]).toBe('All 1 676')

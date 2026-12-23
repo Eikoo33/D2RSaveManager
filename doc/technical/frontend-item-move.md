@@ -55,7 +55,7 @@ The item move of the web application, with its buffer and the favourite lists: c
 
 ### Pick checkbox
 
-In the item list of `CharacterDetail` and `StashDetail`, each row starts with a checkbox `input.pick`.
+In a sheet, each row of the item list starts with a checkbox `input.pick`. The list is in `SheetItems` for a character and in `StashDetail` for a shared stash.
 
 - The row has the classes `.row` and `.hover-check-host`.
 - The checkbox also has the class `.hover-check`. Its `aria-label` and its `title` are `pick.toggle`.
@@ -88,7 +88,7 @@ Its place depends on the view:
 
 | View | Place of the bar | Without a picked item |
 |---|---|---|
-| character sheet | at the top of the left column, above the tab shown | not rendered |
+| character sheet | above the tab shown, at its width | not rendered |
 | stash sheet | under the action bar | not rendered |
 | Transfer › Move | in the strip of the tab, after the help line (see [Strip of the tab](#strip-of-the-tab)) | in place, its buttons disabled |
 
@@ -810,7 +810,7 @@ A compact item:
 
 A duplicated identifier is shown by `DuplicateMark` (orange ⧉, key `badge.duplicateId`):
 
-- after the name of a row (`ItemResultRow`, `StashDetail`, `CharacterDetail`);
+- after the name of a row (`ItemResultRow`, `StashDetail`, `SheetItems`);
 - on the banner of a group of copies, when one copy has `duplicateId`;
 - in the top left corner of layout tiles and of buffer tiles (`ItemTile` prop `duplicateId`).
 
@@ -858,7 +858,7 @@ An icon-only button `.buffer-toggle`:
 
 It is rendered only for a movable item (`isPickable`):
 
-- after the item button of each row of the lists of `CharacterDetail` and `StashDetail`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`). The list has a 12 px right padding;
+- after the item button of each row of the lists of `SheetItems` and `StashDetail`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`). The list has a 12 px right padding;
 - in the column of the buttons (`.row-buttons`) of each result or unfolded copy of the Items tab (`ItemResultRow`). When the item has no buffer button, the place of the button stays empty. A `div.result` holds the row and this column. This `div.result` carries:
   - the bottom rule;
   - a right padding of 10 px;
@@ -1109,12 +1109,13 @@ It is the second block of the item card. `ItemCardColumn` mounts it right after 
 
 | View | Item |
 |---|---|
-| `CharacterDetail` (not in the backup mode), `StashDetail` | the selected item |
+| `CharacterDetail` (not in the backup mode) | the item of each open card on the Overview, Character and Mercenary tabs |
+| `SheetItems` (not in the backup mode), `StashDetail` | the selected item |
 | `ItemsView` | the selected item |
 | Transfer › Move | the item of each open card: a hovered item, a buffer entry (`BufferedItem.itemId`) or the first copy of a favourite |
 | Transfer › Favourites | the item of each open card: the first copy of a hovered entry, or a hovered search result |
 
-In the first three views, the set or the copies of the item come after it (`SetPanel`, `UniquePanel`, `RunewordPanel`). The floating cards of the Transfer tab stop after it.
+In the first three rows, the set or the copies of the item come after it (`SetPanel`, `UniquePanel`, `RunewordPanel`). The floating cards of the Transfer tab stop after it.
 
 Its content:
 
@@ -1139,7 +1140,7 @@ It does not read the lists itself: the view around it calls `followFavourites()`
 
 Prop `item: ItemRecord`. It stands right after `BufferToggle` on each row of:
 
-- `CharacterDetail`, except in the backup mode, where neither of the two is rendered;
+- `SheetItems`. In the backup mode, neither of the two is rendered;
 - `StashDetail`;
 - `ItemResultRow`: each result and each unfolded copy of the Items tab.
 
@@ -1470,7 +1471,7 @@ Prop `itemId: string | string[]`. Built like `BufferMark`:
 It is shown wherever `BufferMark` is, right after it:
 
 - the tiles of `ItemGrid` and `EquipmentDoll`, in the bottom right corner (classes `corner corner-bottom`). The buffer mark is in the top right corner, and `DuplicateMark` in the top left one;
-- the rows of `CharacterDetail` (not in the backup mode) and `StashDetail`;
+- the rows of `SheetItems` (not in the backup mode) and `StashDetail`;
 - the results of the Items tab (`ItemResultRow`) and the banners of its groups (`ItemsView`).
 
 - `ItemGrid`, `EquipmentDoll` and `CharacterLayout` take the optional `readOnly` (a backup sheet). With it, neither mark is rendered on their tiles.

@@ -4,12 +4,12 @@ import { t } from './i18n'
 
 type Key = Parameters<typeof t>[0]
 
-/** nom d'un propriétaire (personnage ou coffre) dans les listes de propriétaires : archivé, suivi de son dossier */
+/** name of an owner (character or stash) in the lists of owners: followed by its folder when archived */
 export const ownerLabel = (o: { name: string; folder: string; archived: boolean }): string =>
   o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
 
-/** nom de l'emplacement d'équipement `slot` (1 à 12) ; « (jeu d'armes 2) » pour les armes secondaires */
-function slotName(slot: number): string | undefined {
+/** name of the equipment slot `slot` (1 to 12); "(Weapon set 2)" for the secondary weapons */
+export function slotName(slot: number): string | undefined {
   const s = SLOTS.find((d) => d.locations.includes(slot))
   if (!s) return undefined
   const name = t(`layout.slot.${s.key}` as Key)
@@ -17,8 +17,8 @@ function slotName(slot: number): string | undefined {
 }
 
 /**
- * nom d'un emplacement d'après sa clé (`ItemRecord.location`) : groupe de la fiche d'un personnage, onglet d'un coffre
- * partagé, ou emplacement d'équipement, dont `x` est le numéro (seul l'équipement est nommé pour un numéro hors du jeu)
+ * name of a location from its key (`ItemRecord.location`): group of the sheet of a character, tab of a shared stash, or
+ * equipment slot, whose number is `x` (a number outside the game names the equipment only)
  */
 export function locationLabel(location: string, x: number): string {
   const tab = /^stash-tab-(\d+)$/.exec(location)
@@ -29,16 +29,16 @@ export function locationLabel(location: string, x: number): string {
   return slot ? `${t('group.equipped')} — ${slot}` : t('group.equipped')
 }
 
-/** endroit d'un objet : celui d'un objet lu, ou le dernier où un favori a été vu (`FavouriteLastSeen`) */
+/** place of an item: the one of an item read, or the last one where a favourite was seen (`FavouriteLastSeen`) */
 type Place = Pick<ItemRecord, 'ownerName' | 'folder' | 'archived' | 'location' | 'x'>
 
-/** propriétaire d'un objet (archivé, suivi de son dossier) */
+/** owner of an item (followed by its folder when archived) */
 export const recordOwner = (r: Place): string =>
   ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })
 
-/** où est un objet : son propriétaire (archivé, suivi de son dossier), puis sa place */
+/** where an item is: its owner (followed by its folder when archived), then its place */
 export const recordPlace = (r: Place): string => `${recordOwner(r)} · ${locationLabel(r.location, r.x)}`
 
-/** mention d'un favori introuvable : le dernier endroit où un scan l'a vu, s'il y en a un */
+/** mention of a favourite not found: the last place where a scan has seen it, if any */
 export const notFoundText = (e: Pick<FavouriteItem, 'lastSeen'>): string =>
   e.lastSeen ? t('favourites.notFoundLastSeen', { place: recordPlace(e.lastSeen) }) : t('favourites.notFound')

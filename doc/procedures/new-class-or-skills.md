@@ -167,7 +167,7 @@ What the files of `d2r-core` do:
 | Summary of the Skills tab | `frontend/src/components/SkillsSummary.vue`, `CLASSES` | the key suffix |
 | i18n | `frontend/src/locales/en.ts`, `fr.ts`: `skills.class.<name>` | the class name in both languages |
 | Skill icons | `frontend/src/assets/skills/<key>.png` and its `README.md` | one image per new skill |
-| Skill tree layout (only for a 4th tree or a 7th row / 4th column) | `frontend/src/components/SkillTreesPanel.vue` (`WIDTH = 3 * COLUMN`, `HEIGHT = 6 * ROW`) | the grid size |
+| Skill tree layout (only for a 4th tree or a 7th row / 4th column) | `frontend/src/components/SkillTreesPanel.vue` (`grid-template` of `.grid`) and `SkillArrows.vue` (the 3 and the 6 of `measure`) | the grid size |
 
 ## What happens today with an unknown class, skill or mercenary
 
@@ -257,8 +257,8 @@ Case: an unknown `Class` in `hireling.txt`.
 | Skills summary | `SkillsSummary.vue`, `CLASSES[classId]` undefined | "+N to class skills" (`skills.bonus.anyClassSkills`) instead of the class name |
 | Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts`, `skillTab`: `CLASS_IMAGE[classId]` undefined | no class icon, the class stays in the text |
 | Skill icon | `skillIcons.ts` → `undefined` | the skill name is written instead (`SkillTreesPanel.vue`, `SkillDetails.vue`) |
-| Prerequisite in another tree | `SkillTreesPanel.vue`, `arrows`: `tree.skills.find(...)` | the arrow is left out, the rest of the panel renders |
-| Skill at row 7 or column 4 | `SkillTreesPanel.vue`, `WIDTH = 3 * COLUMN`, `HEIGHT = 6 * ROW` | drawn outside the grid of its tree |
+| Prerequisite in another tree | `SkillArrows.vue`, `arrows`: `props.tree.skills.find(...)` | the arrow is left out, the rest of the panel renders |
+| Skill at row 7 or column 4 | `SkillTreesPanel.vue`, `grid-template` of `.grid` | the browser adds a row or a column to the grid. The arrows of the tree are misplaced |
 
 The game has no prerequisite in another tree today. The backend (`parse_skills`) does not filter `requires` to the same tree.
 
@@ -454,7 +454,8 @@ What to change, by place:
   - the doc comments of `SkillTrees.trees`, `SkillTree`, `SkillCell.row` / `column` ("1 to 6", "1 to 3").
 - **`statistics/skills.rs`**: `SkillBonusKind::Tree { page }` filters `u8::try_from(stat.layer - 8 * class_id)` to 0..=2. Widen it.
 - **Front**:
-  - `SkillTreesPanel.vue` (`WIDTH`, `HEIGHT`, `.trees` layout and its CSS);
+  - `SkillTreesPanel.vue` (`.grid`, `.trees` layout and its container queries);
+  - `SkillArrows.vue` (`measure` divides the grid into 3 columns and 6 rows);
   - `SkillsSummary.vue` (one line per tree already comes from the data);
   - `ui-design.md`.
 - **Tests**:
@@ -476,7 +477,7 @@ Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt
    - `mercenaries.rs` `tests`: parse of the new rows, `identity`, `level`, `attributes`;
    - `equipment.rs` `tests`: what it takes on each slot, `MercenaryCannotUse` otherwise;
    - `backend/crates/d2r-core/tests/mercenary_level_reference_saves.rs`, if a reference save has one.
-5. **Front**: `MercenaryCard.vue` shows `kind` as served. Its variant skill icon comes from `assets/skills/` (`skillIcon(variantSkill)`).
+5. **Front**: `MercenaryCard.vue` shows `kind` and the name of the variant as served. The icon of the variant skill comes from `assets/skills/` (`skillIcon(variantSkill)`).
 
 ### 10. Front end
 
@@ -565,7 +566,7 @@ Languages of the names:
   - Tree names, skill names and item cards are in the item language (`languages.items`, `tItem` on the front).
   - Do not mix them up.
 - **Skills in save order** = sorted by `*Id`, not by tree nor by `skilldesc.txt` order.
-- **Prerequisite outside the tree**: `SkillTreesPanel.vue` leaves its arrow out without a message. If the game ever has one, decide how to show it.
+- **Prerequisite outside the tree**: `SkillArrows.vue` leaves its arrow out without a message. If the game ever has one, decide how to show it.
 - **Mercenary kinds** decide what a mercenary wears (`mercenary_slots`). The move refuses every item to a new kind without slots.
 - **Backend texts** (`mercenary.kind.*`) go into `en.json` and `fr.json`, sorted, each key used as a literal in `crates/*/src`.
 - **Rust lints.**

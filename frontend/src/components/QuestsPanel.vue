@@ -1,129 +1,136 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { QuestAct, QuestStatus } from '../api'
 import { t } from '../i18n'
 import { questIcon } from '../questIcons'
+import ViewSelector from './ViewSelector.vue'
+
+/** view of the tab: the quests or the waypoints */
+export type QuestView = 'quests' | 'waypoints'
 
 /**
- * quests and waypoints of the character, the five acts in order (none if the save is unreadable); chosen quest,
- * detailed in the right column of the sheet
+ * Quests or waypoints of the character, one view at a time, a block per act (none if the save is unreadable): what is
+ * done is dimmed, what is left stands out. The chosen quest is detailed in the right column of the sheet.
  */
 const props = defineProps<{ quests: QuestAct[]; selectedId?: string | null }>()
 /** quest chosen with a click (or Enter, Space) on its row; null when the chosen quest is chosen again */
 const emit = defineEmits<{ select: [id: string | null] }>()
+const view = defineModel<QuestView>('view', { required: true })
 
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
-/** mark of each state: finished, started, nothing for a quest not started */
-const MARK: Record<QuestStatus['state'], string> = { done: '✔', started: '◐', notStarted: '' }
+/** mark of each state: finished, started, not started */
+const MARK: Record<QuestStatus['state'], string> = { done: '✔', started: '◐', notStarted: '○' }
+
+/** the two views, each with what is done over what there is, the three difficulties together */
+const views = computed(() => {
+  const states = props.quests.flatMap((a) => a.quests.flatMap((q) => q.difficulties))
+  const active = props.quests.flatMap((a) => a.waypoints.flatMap((wp) => wp.active))
+  const quests = { count: states.filter((s) => s.state === 'done').length, total: states.length }
+  const waypoints = { count: active.filter(Boolean).length, total: active.length }
+  return [
+    { value: 'quests' as const, label: t('quests.quests'), ...quests },
+    { value: 'waypoints' as const, label: t('quests.waypoints'), ...waypoints },
+  ]
+})
 
 const choose = (id: string) => emit('select', id === props.selectedId ? null : id)
-const actLabel = (act: number) => t('quests.act', { act: ROMAN[act - 1] })
 const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' : 'quests.waypoint.inactive')
 </script>
 
 <template>
   <p v-if="!quests.length" class="none muted">{{ t('quests.none') }}</p>
   <div v-else class="quests-panel">
-    <table class="panel quests">
-      <thead>
-        <tr>
-          <th>{{ t('quests.quest') }}</th>
-          <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
-        </tr>
-      </thead>
-      <tbody v-for="a in quests" :key="a.act">
-        <tr class="act">
-          <th colspan="4" class="act-title">{{ actLabel(a.act) }}</th>
-        </tr>
-        <tr
-          v-for="q in a.quests"
-          :key="q.id"
-          :class="{ selected: q.id === selectedId }"
-          tabindex="0"
-          :aria-selected="q.id === selectedId"
-          @click="choose(q.id)"
-          @keydown.enter="choose(q.id)"
-          @keydown.space.prevent="choose(q.id)"
-        >
-          <th class="name">
-            <img v-if="questIcon(q.id)" class="quest-icon" :src="questIcon(q.id)" :alt="q.name" draggable="false" />
-            {{ q.name }}
-          </th>
-          <td v-for="(s, i) in q.difficulties" :key="i">
-            <span
-              :class="['state', s.state]"
-              role="img"
-              :title="t(`quests.state.${s.state}`)"
-              :aria-label="t(`quests.state.${s.state}`)"
-              >{{ MARK[s.state] }}</span
+    <div class="choice">
+      <ViewSelector v-model="view" :label="t('quests.show')" show-label :options="views" />
+      <p class="help-line">{{ t(`quests.help.${view}`) }}</p>
+    </div>
+    <div class="acts">
+      <section v-for="a in quests" :key="a.act" class="act panel">
+        <table :class="view">
+          <thead>
+            <tr>
+              <th class="act-title">{{ t('quests.act', { act: ROMAN[a.act - 1] }) }}</th>
+              <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
+            </tr>
+          </thead>
+          <tbody v-if="view === 'quests'">
+            <tr
+              v-for="q in a.quests"
+              :key="q.id"
+              :class="{ selected: q.id === selectedId }"
+              tabindex="0"
+              :aria-selected="q.id === selectedId"
+              @click="choose(q.id)"
+              @keydown.enter="choose(q.id)"
+              @keydown.space.prevent="choose(q.id)"
             >
-            <span
-              v-if="s.reward"
-              class="reward"
-              role="img"
-              :title="t(`quests.reward.${s.reward}`)"
-              :aria-label="t(`quests.reward.${s.reward}`)"
-              >★</span
-            >
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <table class="panel waypoints">
-      <thead>
-        <tr>
-          <th>{{ t('quests.waypoints') }}</th>
-          <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
-        </tr>
-      </thead>
-      <tbody v-for="a in quests" :key="a.act">
-        <tr class="act">
-          <th colspan="4" class="act-title">{{ actLabel(a.act) }}</th>
-        </tr>
-        <tr v-for="wp in a.waypoints" :key="wp.name">
-          <th class="name">{{ wp.name }}</th>
-          <td v-for="(on, i) in wp.active" :key="i">
-            <span
-              :class="['state', { done: on }]"
-              role="img"
-              :title="waypointLabel(on)"
-              :aria-label="waypointLabel(on)"
-              >{{ on ? '✔' : '' }}</span
-            >
-          </td>
-        </tr>
-      </tbody>
-    </table>
+              <th class="name">
+                <img v-if="questIcon(q.id)" class="quest-icon" :src="questIcon(q.id)" :alt="q.name" draggable="false" />
+                {{ q.name }}
+              </th>
+              <td v-for="(s, i) in q.difficulties" :key="i">
+                <span
+                  :class="['state', s.state]"
+                  role="img"
+                  :title="t(`quests.state.${s.state}`)"
+                  :aria-label="t(`quests.state.${s.state}`)"
+                  >{{ MARK[s.state] }}</span
+                >
+                <span
+                  v-if="s.reward"
+                  class="reward"
+                  role="img"
+                  :title="t(`quests.reward.${s.reward}`)"
+                  :aria-label="t(`quests.reward.${s.reward}`)"
+                  >★</span
+                >
+              </td>
+            </tr>
+          </tbody>
+          <tbody v-else>
+            <tr v-for="wp in a.waypoints" :key="wp.name">
+              <th class="name" :title="wp.name">{{ wp.name }}</th>
+              <td v-for="(on, i) in wp.active" :key="i">
+                <span
+                  :class="['state', on ? 'done' : 'notStarted']"
+                  role="img"
+                  :title="waypointLabel(on)"
+                  :aria-label="waypointLabel(on)"
+                  >{{ MARK[on ? 'done' : 'notStarted'] }}</span
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* two grids in the style of the statistics tables, each framed like a panel of the sheet (class panel), side by side
-   when the panel has room for both (2 × (340 + frame) + 16 = 748 px), otherwise one under the other: the wrapping
-   follows the width of the panel, not the one of the window. Base of 340 px (360 before Q13): at the threshold, the
-   column of the names keeps 148 px and no name takes more than two lines. Same base and same maximum (620 px of
-   content) for both: they always have the same width. Separate borders (no spacing): only they keep the padding of the
-   frame */
-.quests-panel {
+.choice {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: flex-end;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+}
+/* the blocks fill a column, then the next one: two columns when there is room for two blocks of 340 px and
+   their frame, otherwise one. A block is never cut between two columns */
+.acts {
+  columns: calc(340px + var(--panel-frame)) 2;
+  column-gap: 16px;
+}
+.act {
+  break-inside: avoid;
+  margin-bottom: 16px;
 }
 table {
-  flex: 1 1 calc(340px + var(--panel-frame));
   width: 100%;
-  max-width: calc(620px + var(--panel-frame));
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
   table-layout: fixed;
-  font-size: 12.5px;
-}
-/* columns of the difficulties: the width of their widest content, the header « Cauchemar » (55 px at 11 px; "Nightmare"
-   52) in front of "✔ ★" (26 px), plus the padding; a fixed width aligns them from one grid to the other, the column of
-   the names takes the rest */
-tr > :not(:first-child) {
-  width: 64px;
+  font-size: 13px;
 }
 th,
 td {
@@ -131,34 +138,32 @@ td {
   font-weight: normal;
   vertical-align: middle;
 }
+/* columns of the difficulties: a fixed width aligns them from one block to the other, the column of the names takes the
+   rest. The widest header, « Cauchemar » (55 px), holds in it with its padding */
 thead th {
+  width: 64px;
   font-size: 11px;
   color: var(--muted);
   text-align: center;
+  white-space: nowrap;
 }
-thead th:first-child {
+thead .act-title {
+  width: auto;
   text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-/* title of an act: like the group titles of the sheet */
-.act-title {
-  padding-top: 10px;
-  text-align: left;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--gold);
-  border-bottom: 1px solid var(--border);
 }
 .name {
   text-align: left;
+  line-height: 1.15;
 }
-/* name too long: it wraps (never cut). The icon of 36 px, placed in the left margin of the cell and centred vertically,
-   stays next to the name over its full height; a quest row is at least 40 px high (icon and padding), the name and the
-   marks of the difficulties stay centred vertically */
+/* name of a quest too long: it wraps (never cut), next to its icon, which stays centred */
 .quests .name {
   position: relative;
   height: 40px;
   padding-left: 46px;
+  overflow-wrap: break-word;
 }
 .quest-icon {
   position: absolute;
@@ -168,26 +173,38 @@ thead th:first-child {
   height: 36px;
   transform: translateY(-50%);
 }
+/* name of a waypoint: on one line, a long one ends with "…" (its tooltip gives the whole name) */
+.waypoints .name {
+  height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.waypoints {
+  font-size: 12.5px;
+}
 td {
   text-align: center;
   white-space: nowrap;
 }
-tbody tr:not(.act):hover {
+tbody tr:hover {
   background: var(--panel-3);
 }
-/* finished (or waypoint activated): text; started: discreet; reward to collect: yellow of the notices */
-.state.done {
+/* what is left stands out in the main text colour, a started quest in bold; what is done is dimmed; reward to collect:
+   yellow of the notices */
+.state {
   color: var(--text);
-}
-.state.started {
-  color: var(--muted);
-}
-.reward {
-  margin-left: 4px;
-  color: var(--warn);
   cursor: help;
 }
-.state {
+.state.started {
+  font-weight: 600;
+}
+.state.done {
+  opacity: 0.45;
+}
+.reward {
+  margin-left: 3px;
+  color: var(--warn);
   cursor: help;
 }
 .none {

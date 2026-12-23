@@ -183,17 +183,58 @@ The interface is a web application, served on the user's machine by the backend,
   - **Shift+click** on a card or a row extends the range like its checkbox.
 
 - <a id="ef-pers-05"></a>**EF-PERS-05** Character sheet.
-  - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. For an archived character, a button on the right puts it back in play ([EF-ARC-02](#ef-arc-02)), whatever the tab shown.
+  - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. An archived character has the badge "Archived in {folder}" / « Archivé dans {folder} ». On every tab of its sheet, a button on the right puts it back in play ([EF-ARC-02](#ef-arc-02)). The sheet of a backup has no such button.
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
     |---|---|---|
-    | **Overview** | the dolls and the grids of the layout, every item at once | below |
-    | **Character** | its equipment doll and its statistics | [`EF-PERS-08`](#ef-pers-08) |
-    | **Mercenary** | its card, its doll and its statistics; no tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10) |
+    | **Overview** | the filter, the dolls and the grids of the layout, every item at once | below |
+    | **Character** | its level and its experience, its equipment doll and its statistics | [`EF-PERS-08`](#ef-pers-08) |
+    | **Mercenary** | its card, its doll, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
     | **Skills** | the skill trees | [`RG-SKL-01`](#rg-skl-01) |
-    | **Quests and Waypoints** | quests and waypoints per difficulty | [`RG-QUE-01`](#rg-que-01) |
-    | **Items** | the "Archive to…" / "Move to…" bar, the filter and the list below | below |
+    | **Quests and Waypoints** | the quests or the waypoints, per difficulty | [`RG-QUE-01`](#rg-que-01) |
+    | **Items** | the filter and the list of the items | below |
+
+  - **Bar under the tabs**: a line at the same place on every tab that needs it.
+
+    | Tab | What the bar holds |
+    |---|---|
+    | Overview | the list "Archive to…" or "Move to…", the filter, the weapon set |
+    | Character | the level and the experience, the weapon set |
+    | Skills | the help sentence, the weapon set |
+
+    The list "Archive to…" or "Move to…" moves the character. The sheet of a backup has no such list.
+  - **Help sentences**: each tab says in one line what a click does.
+
+    | Tab | Sentence (en / fr) | Place |
+    |---|---|---|
+    | Overview | "Click an item to see its properties." / « Cliquez sur un objet pour voir ses propriétés. » | at the end of the legend |
+    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend |
+    | Mercenary | the same as on the Character tab | under the card of the mercenary |
+    | Skills | "Click a skill to see the detail of its level. Blue: raised by items. Dashed: from items only." / « Cliquez sur une compétence pour voir le détail de son niveau. Bleu : augmenté par les objets. Pointillés : donné seulement par les objets. » | above the trees |
+    | Quests | "Click a quest to see what it gives. What is done is dimmed. What is left stands out." / « Cliquez sur une quête pour voir ce qu'elle donne. Ce qui est fait est estompé. Ce qui reste ressort. » | beside the choice of the view |
+    | Waypoints | "What is done is dimmed. What is left stands out." / « Ce qui est fait est estompé. Ce qui reste ressort. » | beside the choice of the view |
+    | Items | "Tick items to move them. Click a row to see the item and where it sits." / « Cochez des objets pour les déplacer. Cliquez sur une ligne pour voir l'objet et son emplacement. » | beside the filter |
+
+    On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
+  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it. It is shown only when the second set holds an item. It is never shown for a mule.
+  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
+
+    | Tab | Items that do not match |
+    |---|---|
+    | Overview | they are dimmed, and can still be clicked |
+    | Items | they leave the list |
+
+  - **Legend of the Overview**: a line explains each mark of an item.
+
+    | English | French | Sheet of a backup |
+    |---|---|---|
+    | "Requirements not met" | « Conditions non remplies » | shown |
+    | "Favourite" | « Favori » | not shown |
+    | "In the buffer" | « Dans le tampon » | not shown |
+    | "Duplicate" | « Doublon » | shown |
+
+    The sheet of a backup has neither the favourites nor the buffer.
 
   - **Layout of the Overview tab**: it reproduces the game layout, in three columns:
     1. the dolls, the mercenary's under the character's;
@@ -201,7 +242,7 @@ The interface is a web application, served on the user's machine by the backend,
     3. the personal stash.
 
     It holds:
-    - the equipment doll, with a toggle for weapon sets I / II;
+    - the equipment doll, for the weapon set chosen;
     - the mercenary doll, if the character has one;
     - the 10 × 4 inventory;
     - the 3 × 4 Horadric Cube right below the inventory, only if the character owns a cube in its inventory or its personal stash, and never for a mule;
@@ -209,26 +250,39 @@ The interface is a web application, served on the user's machine by the backend,
     - each item at its real size and position.
   - **Hidden items** ([RG-OBJ-01](#rg-obj-01)) in the layout: drawn with their image (a quiver on the doll, in its weapon set), selectable with their card and movable, never counted ([RG-DEP-18](#rg-dep-18)).
   - **Items that do not count**: an item does not count when its wearer cannot use it ([`RG-PERS-01`](#rg-pers-01)). It is drawn on a red background, as in the game. This covers an equipped item of the weapon set displayed, a charm of the inventory, an item of the mercenary. The red background is shown in the Overview, Character and Mercenary tabs, never in the Transfer tab.
-  - **List of the Items tab**: the items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem), with a local filter. The groups are collapsible, and their state is remembered. The belt is collapsed by default, and the equipment too for a mule.
+  - **List of the Items tab**: the items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem). Each row gives the place of the item. For a worn item, it is its slot. In a grid, it is "column 3, row 2" / « colonne 3, ligne 2 ». The groups are collapsible, and their state is remembered. The belt is collapsed by default, and the equipment too for a mule.
   - **Card of the selected item** (§ 4.5). The tabs share the selected item. Its card depends on the tab:
 
     | Tab | Card |
     |---|---|
-    | Overview | a floating card, over the layout ([`EF-PERS-12`](#ef-pers-12)) |
-    | Character, Mercenary, Items | the preview, in a column of the sheet |
-    | Skills, Quests and Waypoints | none. The column holds the detail of a skill or of a quest |
+    | Overview, Character, Mercenary | a floating card, over the tab ([`EF-PERS-12`](#ef-pers-12)) |
+    | Items | a card docked at the right of the list |
+    | Skills, Quests and Waypoints | none |
 
-  - **Preview**: it stands in a column, under the bar of the tabs. The place of the column depends on the width of the sheet:
+    The docked card gives the owner, the place and the size of the item. Its ✕ closes it. The list then takes the whole width.
 
-    | Width of the sheet | Place of the column | When the sheet scrolls |
-    |---|---|---|
-    | enough for a row of the item list beside the preview | on the right of the tab | the preview stays at the top of the visible part |
-    | narrower | under the tab, over the whole width | the preview scrolls with the sheet |
+  - **Side window**: three tabs have a side window.
 
-    In a narrow sheet, selecting an item does not scroll the sheet to its preview.
+    | Tab | Side window |
+    |---|---|
+    | Mercenary | the auras given by its items ([`EF-PERS-11`](#ef-pers-11)). No window without an aura |
+    | Skills | the summary, or the chosen skill ([`RG-SKL-03`](#rg-skl-03)) |
+    | Quests and Waypoints | the summary, or the chosen quest ([`RG-QUE-02`](#rg-que-02)) |
+
+    Its place depends on the width of the sheet:
+
+    | Sheet | Place of the side window |
+    |---|---|
+    | wide | at the right of the tab. It stays at the top of the visible part |
+    | narrow | under the tab, over the whole width |
+
+    On the Skills tab, the side window goes under the trees sooner. The trees thus keep their room.
+
+    When the side window is under the tab, choosing a skill or a quest scrolls the sheet to its detail. The sheet does not scroll when the detail is already visible.
+  - **What scrolls**: on the Items tab, the list and the card scroll separately. The header stays in view. On the other tabs, the whole sheet scrolls.
   - **Modification date**: one short line under the header, "modified {date}" / "modifié le {date}". The names of the files of the character are in its tooltip: "Files: {files}" / "Fichiers : {files}".
 
-- <a id="ef-pers-06"></a>**EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the preview and the layout follow.
+- <a id="ef-pers-06"></a>**EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the card follows. When the ✕ has closed the card, the arrows go on from the row of its item.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
   - **Characters**: each character takes one row. From left to right:
@@ -266,15 +320,29 @@ The interface is a web application, served on the user's machine by the backend,
     | Attributes | strength, dexterity, vitality, energy, unused stat points, unused skill points |
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Speeds and find ("Others") | increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced |
+    | Speeds and find ("Other" / « Autres ») | increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced |
 
-  - **Resistances**: one column each for Normal, Nightmare and Hell, each value written "with its items (base)". The maximum resistance is shown by each label.
-  - **Speeds and find**: their base is always 0. In the "Others" sub-column of the character, they show only the "with its items" column. The mercenary's keep both columns ([`EF-PERS-09`](#ef-pers-09)).
-  - **Weapon set**: the "with its items" column follows the weapon set displayed (toggle I / II of the equipment doll, [`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
-  - **Detail**: hovering a value of the "with its items" column shows its detail by source ([`RG-PERS-05`](#rg-pers-05)).
-  - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)):
-    1. its equipment doll and its statistics, on a first row;
-    2. then its resistances and its others, side by side across the width, one under the other on a narrow window.
+  - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
+  - **Speeds and find**: their base is always 0. In the "Other" panel, they show only the "with its items" column. The "Other" panel of the mercenary does the same ([`EF-PERS-09`](#ef-pers-09)).
+  - **Weapon set**: the "with its items" column follows the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
+  - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
+  - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
+  - **Colours**: a legend at the top of the tab explains them.
+
+    | Colour | Meaning (en / fr) |
+    |---|---|
+    | blue | "Raised by items" / « Augmenté par les objets » |
+    | red | "Lowered by items" / « Diminué par les objets » |
+    | gold | "At its maximum" / « À son maximum » |
+
+  - **Level and experience**: the bar under the tabs shows the level, an experience bar and the percent reached towards the next level.
+  - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)), in this order:
+    1. its equipment doll;
+    2. its statistics;
+    3. its resistances;
+    4. its other statistics.
+
+    A mule has no doll. The blocks keep their size. The width of the window decides the number of rows.
 
     The mercenary's are in the **Mercenary** tab. Nothing of it is collapsible.
 
@@ -282,20 +350,21 @@ The interface is a web application, served on the user's machine by the backend,
   - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
-  - **Defense**: base and with its items. Hovering it shows its composition, source by source.
+  - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration, magic).
     - It is written in the colour of its largest elemental part (fire, cold, lightning or poison), as in the game.
     - The line is written as one value when its minimum equals its maximum.
-    - Hovering it shows:
+    - Its detail gives:
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)");
       - the physical damage with its sources (base, items, strength…);
       - the total.
     - Rules in [business-rules.md](business-rules.md).
-  - **Layout**, as the character's ([`EF-PERS-08`](#ef-pers-08)):
+  - **Layout**:
     1. its identity card;
     2. a first row: its equipment doll, then a **Statistics** panel, with its defense and its damage;
-    3. a second row: **Resistances** and **Others** side by side, one under the other on a narrow window;
-    4. its Auras panel ([`EF-PERS-11`](#ef-pers-11)).
+    3. a second row: **Resistances** and **Other** side by side, one under the other on a narrow window.
+
+    Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
 
     It has no collapse toggle of its own.
 
@@ -303,36 +372,36 @@ The interface is a web application, served on the user's machine by the backend,
   - **Name**: from the game's name lists.
   - **Kind, act and difficulty it was hired in**, on one line: "Desert Mercenary · Act 2 · Nightmare".
   - **Variant**:
-    - the icon of its variant skill, its name shown on hover;
-    - then the level of that skill with its items ("lvl 20"), in blue when its items raise it. Hovering it shows its detail ([`RG-PERS-05`](#rg-pers-05));
-    - the name as text when the skill has no image;
+    - the icon of its variant skill, when the skill has an image;
+    - the name of the variant;
+    - then the level of that skill with its items ("lvl 20"), in blue when its items raise it. This level gives its detail by source ([`RG-PERS-05`](#rg-pers-05));
     - the line is omitted when there is neither variant nor skill level.
   - **"Dead" badge**, when it is dead.
   - **Level and experience bar**: its experience and the percent reached towards the next level ("max level" at level 98).
   - **Rules**: [business-rules.md](business-rules.md) ("Mercenary identity").
 
 - <a id="ef-pers-11"></a>**EF-PERS-11** Auras of the mercenary's items (Backlog task TASK-9).
-  - **Where**: on the **Mercenary** tab, an **Auras** panel below the rows of its doll and its statistics, never past the right edge of the statistics panels.
+  - **Where**: an **Auras** panel in the side window of the **Mercenary** tab ([`EF-PERS-05`](#ef-pers-05)).
   - **What**: the auras the items it wears give when equipped (Infinity's Conviction, Insight's Meditation, Doom's Holy Freeze…). Per aura:
     - its icon;
     - its name, in the item language;
     - its level;
-    - the items that give it, each a link that selects the item on the doll and shows its card.
+    - the items that give it, each a link that selects the item on the doll and opens its floating card ([`EF-PERS-12`](#ef-pers-12)).
   - **Levels**: the levels of a same aura given by several items add up ([`RG-SKL-02`](#rg-skl-02)).
   - **Requirements**: an item whose requirements it does not meet gives none ([`RG-PERS-01`](#rg-pers-01)).
   - **Its own aura** (the variant of an act 2 mercenary) stays in its card ([`EF-PERS-10`](#ef-pers-10)).
-  - **No panel** when it has no item aura.
-  - **Detail of an aura**: a click on the icon of an aura chooses it and highlights it in gold. Without an image, a click on its name does the same, and so do Enter / Space. Its detail then replaces the item card in the column of the preview. The Skills tab uses this column in the same way ([`RG-SKL-03`](#rg-skl-03)). The detail holds:
+  - **No side window** when it has no item aura. The tab then takes the whole width.
+  - **Detail of an aura**: a click on the icon of an aura chooses it and highlights it in gold. Without an image, a click on its name does the same, and so do Enter / Space. Its detail then opens under the panel, which stays in view. The detail holds:
     - icon and name;
     - "Aura given by an item";
     - its type: the element of its damage in its game colour, none without one;
-    - "Level" and the "Level composition": one line per item, its name a link that selects the item on the doll and shows its card;
+    - "Level" and the "Level composition": one line per item, its name a link that selects the item on the doll and opens its card;
     - no weapon-set rows.
-  - **Back to the usual column** ("Click an item…"): "Close", or a click on the chosen aura again.
-  - **Forgotten**: choosing an item clears the aura. The choice is forgotten when leaving the tab or changing character.
+  - **Close the detail**: "Close" / « Fermer », or a click on the chosen aura again.
+  - **Forgotten**: the choice is forgotten when leaving the tab or changing character. Choosing an item keeps it.
   - **Rules**: [business-rules.md](business-rules.md) ("Item auras of the mercenary").
 
-- <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview. A click on an item of the layout opens its card over the sheet, beside the grid of the item.
+- <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview, Character and Mercenary tabs. A click on an item opens its card over the sheet, beside the grid or the doll of the item. A click on the name of an item opens its card too, in two places: the detail of a value ([`RG-PERS-05`](#rg-pers-05)) and the auras of the mercenary ([`EF-PERS-11`](#ef-pers-11)).
   - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
     1. the description, never cut;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
@@ -346,6 +415,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the card would pass the bottom | higher. It never opens above the bar of the tabs |
     | the place is taken by another card | shifted, so that the band of the other card stays visible |
     | the layout does not draw the item | beside the whole layout |
+    | the tab has no layout (a mule) | beside the content of the tab |
 
   - **Move**: the user drags the card by its top band. The card stays inside the visible part of the sheet. A card taller than this part passes the bottom. Its band stays in view.
   - **A card that grows**: the content of a card can grow after the opening. This happens when the copies arrive, or when the item enters a favourite list. The card stays inside the window when it can:
@@ -383,7 +453,14 @@ The interface is a web application, served on the user's machine by the backend,
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
   - **Keyboard**: a card takes the focus when it opens. Tab then goes through its buttons and its links. When the card closes, the focus goes back to the item in the layout.
-  - **Change of tab**: the cards are only shown on the Overview. They come back as they were, with their pins and their places.
+  - **Change of tab**: the cards stay open, with their pins.
+
+    | Tab opened | The cards |
+    |---|---|
+    | Overview, Character, Mercenary | each one stands beside its item on this tab. A card moved by the user keeps its place |
+    | Items | the card of the selected item is docked beside the list. Its ✕ closes it, even pinned |
+    | Skills, Quests and Waypoints | none is shown. They come back with the next tab that shows them |
+
   - **After a scan**: the card of an item still on the character stays open, at the same place on the screen, with its pin. It shows the item as it is now. A card closes when its item is not found again on the character.
 
     | Item | Recognised by |
@@ -434,7 +511,16 @@ The interface is a web application, served on the user's machine by the backend,
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
-- <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: hovering a value "with its items" shows its detail, one line per source, the lines adding up to the value.
+- <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: a value "with its items" gives its detail. The detail has one line per source. The lines add up to the value. Only a value that has a detail is underlined.
+  - **Opening**:
+
+    | Action | Detail |
+    |---|---|
+    | the mouse over the value | it shows. It closes when the mouse leaves |
+    | a click on the value, or the focus by the keyboard | it stays open until the focus leaves it. Only one stays open at a time |
+    | Escape | it closes. The cards and the window behind stay open |
+
+  - **Item links**: in a detail that stays open, the name of an item is a link. A click opens the card of the item over the tab ([`EF-PERS-12`](#ef-pers-12)). The damage of the mercenary has no such link.
   - **Where**: the statistics of the character (weapon set displayed) or of its mercenary, a resistance cell included.
   - **Lines, in this order**:
     1. the base value;
@@ -459,8 +545,9 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.
   - **Tab**: **Quests and Waypoints** of the character sheet ("Quêtes et points de passage" in French), not for mules:
-    - one row per quest, grouped by act, each with its icon;
-    - then the waypoints;
+    - two views, the quests and the waypoints. A choice at the top of the tab switches them. The tab opens on the quests;
+    - by the name of each view, the number done over the total: "Quests 54 / 81". It counts the three difficulties together;
+    - one block per act. It has one row per quest, with its icon, or one row per waypoint;
     - one column per difficulty: Normal, Nightmare, Hell.
   - **State**, in each difficulty:
 
@@ -470,6 +557,8 @@ The interface is a web application, served on the user's machine by the backend,
     | **started** | the save holds anything else for it |
     | **not started** | otherwise |
 
+    A waypoint is activated or not. In both views, what is done is dimmed. What is left stands out.
+
   - **Reward not collected yet**, shown:
     - Charsi's imbue (Tools of the Trade);
     - Larzuk's socket (Siege on Harrogath);
@@ -478,7 +567,7 @@ The interface is a web application, served on the user's machine by the backend,
     - a reward to collect from the quest giver, for any other quest whose requirements are met.
   - **Bits of the save**: [business-rules.md](business-rules.md) ("Quests and waypoints").
 
-- <a id="rg-que-02"></a>**RG-QUE-02** Summary and detail of the quests. On the **Quests and Waypoints** tab, they take the column where the other tabs show the item card. This column is on the right of the tab, or under it in a narrow sheet.
+- <a id="rg-que-02"></a>**RG-QUE-02** Summary and detail of the quests. They are in the side window of the **Quests and Waypoints** tab ([`EF-PERS-05`](#ef-pers-05)).
   - **Summary**, shown by default:
     - the rewards to collect: quest and reward, per difficulty;
     - then the unfinished quests: started or not started, per difficulty;
@@ -488,16 +577,20 @@ The interface is a web application, served on the user's machine by the backend,
     - its icon, name and act;
     - what the quest gives and who gives it (deduced from the game, to be checked by the user; list in [business-rules.md](business-rules.md), "What each quest gives");
     - its state and reward in each difficulty, in words.
+  - **Waypoints**: the summary is the same in both views.
+  - **Legend**: it explains the marks of the view shown. It is under the summary or the detail.
   - **Back to the summary**: the "← Summary" button, or a click on the chosen row again.
-  - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
+  - **Forgotten**: the choice is forgotten when showing the other view, leaving the tab or changing character.
 
 - <a id="rg-skl-01"></a>**RG-SKL-01** Skill trees (feature "Skill trees", Backlog task TASK-15).
   - **Tab**: **Skills** of the character sheet (« Compétences » in French), between **Mercenary** and **Quests and Waypoints**, not for mules. It shows the three skill trees of the class as in the game.
   - **A tree**: a grid of 6 rows × 3 columns, with the icon of each skill at its place.
-    - An arrow comes from each prerequisite, from the centre of its icon.
+    - An arrow comes from each prerequisite. It starts under the name of the prerequisite.
+    - No name covers another name. No arrow is drawn over a name.
     - The arrow is grey when the skill it leads to has no point invested, even when items give it a level.
-  - **Layout**: the trees side by side, the third below the first two on a narrow window. The weapon set toggle I / II is above the right edge of the trees, shared with the other tabs. It is two joined buttons under the label "Weapon set" / "Jeu d'armes". The button of the set displayed is gold.
-  - **Level square**, under each icon:
+  - **Layout**: the trees side by side, over the whole free room of the tab. The third goes below the first two on a narrow window. The levels follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)).
+  - **Name** of each skill, under its icon.
+  - **Level square**, on the corner of each icon:
 
     | Level of the skill | Shown |
     |---|---|
@@ -510,13 +603,13 @@ The interface is a web application, served on the user's machine by the backend,
     - Each shows its icon, level square and name.
     - Only those with a level for the weapon set displayed. The frame is hidden when none has one.
     - An aura given by an item ("Level 1 Fanaticism Aura When Equipped") is shown there too, at the level written on the item, with the mention "Aura" under its name.
-  - **Hover**: hovering a level shows its composition, one line per source ([`RG-SKL-02`](#rg-skl-02)).
+  - **Composition of a level**: a click on the skill shows it in the side window ([`RG-SKL-03`](#rg-skl-03)).
   - **Languages of the tab**:
 
     | Language | Texts |
     |---|---|
     | item language | the texts that come from the game: tree and skill names, the element of a skill, the item names and set-bonus lines of the compositions |
-    | interface language | the tab name, the weapon set toggle, the Close button, the summary titles and labels, the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items") |
+    | interface language | the tab name, the choice of the weapon set, the "← Summary" button, the summary titles and labels, the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items") |
 
 - <a id="rg-skl-02"></a>**RG-SKL-02** Level of a skill: with the weapon set displayed, the points invested plus the skill bonuses of the items the character can use. These are the same items and set bonuses as its statistics ([`RG-PERS-01`](#rg-pers-01)).
   - **Bonuses counted**, the partial and full set bonuses included (the "+3 to Sorceress Skill Levels" of the full Tal Rasha's Wrappings):
@@ -535,7 +628,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The levels of a same aura given by several items add up, its composition one line per item.
   - **Rules and sources**: [business-rules.md](business-rules.md), "Skills".
 
-- <a id="rg-skl-03"></a>**RG-SKL-03** Summary and detail of the skills. On the **Skills** tab, they take the column where the other tabs show the item card. This column is on the right of the tab, or under it in a narrow sheet. On this tab, the column never shows an item card.
+- <a id="rg-skl-03"></a>**RG-SKL-03** Summary and detail of the skills. They are in the side window of the **Skills** tab ([`EF-PERS-05`](#ef-pers-05)). This tab never shows the card of an item.
   - **Summary**, shown by default:
     - the points invested per tree and in total;
     - then the skill bonuses of the items for the weapon set displayed, one line per bonus with the item or set that gives it, or a line saying there is none;
@@ -549,7 +642,7 @@ The interface is a web application, served on the user's machine by the backend,
     - points invested;
     - level with weapon sets I and II, the displayed one highlighted;
     - the composition of the displayed level.
-  - **Back to the summary**: "Close", or a click on the chosen skill again.
+  - **Back to the summary**: "← Summary" / « ← Résumé », or a click on the chosen skill again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
   - **Item links**: in the summary and in the composition, the name of an item is a link. A click opens the **Items** tab with that item selected and its card shown, as the rows of the set and unique panels. A whole-set bonus is not a link.
 
@@ -854,10 +947,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-arc-02"></a>**EF-ARC-02** Move one or more characters to an archive folder, by drag and drop or through the "Move to…" menu, optionally creating the target folder. Put them back in play the same way, to *Active characters*.
   - **From the sheet of an archived character**: a button in its header, on the right of the name and the badges, puts it back in play from every tab. It moves the character like a move to *Active characters*: same message, same offer to force while the game runs ([RG-ARC-04](#rg-arc-04)). It then closes the sheet. A refusal leaves the sheet open, with its message.
 
-    | Character | English | French |
-    |---|---|---|
-    | a mule (name matching the mule pattern) | "Back to active mules" | "Remettre dans les mules actives" |
-    | any other | "Back to active characters" | "Remettre dans les personnages actifs" |
+    The button is "Back to active characters" / « Remettre dans les personnages actifs ». A mule has the same button.
 
   - The button is not shown on the sheet of an active character, nor on the read-only sheet of a character of a dated backup ([EF-RST-02](#ef-rst-02)).
 
@@ -1272,7 +1362,7 @@ Moving items between saves, and inside one save.
 
     | Screen | Place of the bar | When nothing is picked |
     |---|---|---|
-    | character sheet | under its tabs, whatever the tab | no bar |
+    | character sheet | above the tab shown, whatever the tab | no bar |
     | stash sheet | under its tab and filter bar | no bar |
     | Transfer tab, Move sub-tab | on the strip of the sub-tabs, after the help line | the bar stays, its buttons are disabled. "Move to {owner}" is not shown |
 

@@ -9,8 +9,9 @@ import RefusedHere from './RefusedHere.vue'
 import ViewSelector from './ViewSelector.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
+import { itemFilter } from '../itemMatch'
 import { unservedCells } from '../hiddenItems'
-import { weaponSetOptions } from '../weaponSets'
+import { hasSecondWeaponSet, weaponSetOptions } from '../weaponSets'
 
 /**
  * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
@@ -48,6 +49,10 @@ const props = defineProps<{
   unusable?: string[][]
   /** ids of the unusable items of the mercenary: red background on its doll */
   mercenaryUnusable?: string[]
+  /** text of the filter: the tiles that do not match it are dimmed (`itemFilter`); none with an empty text */
+  filter?: string
+  /** the parent offers the choice of the weapon set itself */
+  hideWeaponSets?: boolean
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks on its tiles */
   readOnly?: boolean
 }>()
@@ -97,6 +102,13 @@ const weaponSet = defineModel<number>('weaponSet', { default: 0 })
  */
 const ownUnusable = computed(() => props.unusable?.[weaponSet.value])
 
+/** items that the filter leaves out, hidden ones included */
+const dimmed = computed(() => {
+  if (!props.filter?.trim()) return []
+  const matches = itemFilter(props.filter)
+  return [...props.items, ...(props.hiddenItems ?? [])].filter((r) => !matches(r)).map((r) => r.id)
+})
+
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))
 const hiddenIn = (loc: string) => (props.hiddenItems ?? []).filter((r) => r.location === loc)
@@ -107,7 +119,7 @@ const merc = computed(() => inLocation('mercenary'))
 const hiddenCellsIn = (loc: string) =>
   unservedCells(props.hidden ?? [], hiddenIn(loc)).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
-const hasSwap = computed(() => worn.value.some((r) => r.x === 11 || r.x === 12))
+const hasSwap = computed(() => hasSecondWeaponSet(worn.value))
 
 const showMerc = computed(() => props.hasMercenary || merc.value.length > 0)
 /** item of the mercenary outside the four usual slots: complete doll */
@@ -161,7 +173,7 @@ const columns = computed(() => {
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
             <RefusedHere v-if="refusedAt === p.key" />
-            <div v-if="hasSwap" class="swap">
+            <div v-if="hasSwap && !hideWeaponSets" class="swap">
               <ViewSelector
                 v-model="weaponSet"
                 :label="t('layout.weaponSets')"
@@ -178,6 +190,7 @@ const columns = computed(() => {
             :weapon-set="weaponSet"
             :selected-id="selectedId"
             :unusable="ownUnusable"
+            :dimmed="dimmed"
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"
@@ -201,6 +214,7 @@ const columns = computed(() => {
             :rows="mercDoll.rows"
             :selected-id="selectedId"
             :unusable="mercenaryUnusable"
+            :dimmed="dimmed"
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"
@@ -223,6 +237,7 @@ const columns = computed(() => {
             :highlight="highlightIn(p.key)"
             :selected-id="selectedId"
             :unusable="ownUnusable"
+            :dimmed="dimmed"
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"

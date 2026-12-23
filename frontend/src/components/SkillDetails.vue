@@ -9,8 +9,8 @@ import StatSources from './StatSources.vue'
  * right column of the Skills tab: the detail of the chosen skill, its tree (or "given by the items", null `tree`, or
  * "aura given by an item" for an aura of an item), then its type (the element of its damage, in its game colour, if it
  * has one), for a tree skill, its required level, its prerequisites and its points spent, finally its level with each
- * weapon set, the one shown highlighted, and the composition of this level (`StatSources`, like the tooltip of the
- * tree, here in the column). Its labels ("Close", "Type", "Required level"…, the title of the composition) follow the
+ * weapon set, the one shown highlighted, and the composition of this level (`StatSources`, which the trees do not
+ * show). Its labels ("← Summary", "Type", "Required level"…, the title of the composition) follow the
  * language of the interface (`t`, user request, 2026-12-15); what comes from the game follows the one of the items:
  * names of the skill, of its tree and of its prerequisites (from the server), value of the element (`tItem`) and lines
  * of the composition (`item-texts`). The name of an item of the composition is clickable: `pick` asks to show the item
@@ -27,6 +27,9 @@ const props = withDefaults(
 const emit = defineEmits<{ back: []; pick: [itemId: string] }>()
 
 const SETS = ['I', 'II']
+
+/** what the button of the top says: the summary of the skills, as in Quests; an aura of the mercenary has none */
+const back = computed(() => t('skill' in props.skill ? 'skills.detail.close' : 'quests.summary.back'))
 
 /** identifier of the icon: `skill` for an aura of the mercenary, `icon` otherwise */
 const icon = computed(() => ('skill' in props.skill ? props.skill.skill : props.skill.icon))
@@ -78,7 +81,7 @@ const treeRows = computed(() => {
 
 <template>
   <section class="skill-detail panel">
-    <button type="button" class="small close" @click="emit('back')">{{ t('skills.detail.close') }}</button>
+    <button type="button" class="small back" @click="emit('back')">{{ back }}</button>
     <div class="skill-title">
       <img v-if="skillIcon(icon)" class="skill-icon" :src="skillIcon(icon)" :alt="skill.name" draggable="false" />
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
@@ -115,9 +118,9 @@ const treeRows = computed(() => {
 </template>
 
 <style scoped>
-/* like the detail of a quest: "Close", the enlarged icon next to the name and the tree, then a table of lines under a
-   thin line; the weapon set shown highlighted like a chosen quest (background, gold line on the left) */
-.close {
+/* like the detail of a quest: "← Summary", the enlarged icon next to the name and the tree, then a table of lines under
+   a thin line; the weapon set shown highlighted like a chosen quest (background, gold line on the left) */
+.back {
   margin-bottom: 10px;
 }
 .skill-title {
@@ -188,5 +191,9 @@ table.facts {
   border-radius: var(--radius);
   box-shadow: none;
   pointer-events: auto;
+}
+/* a long source wraps: the column can be 250 px wide */
+.composition :deep(table) {
+  white-space: normal;
 }
 </style>

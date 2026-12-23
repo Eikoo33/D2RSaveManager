@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api'
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t, tCount } from '../i18n'
-import { normalizeSearchText } from '../searchText'
+import { itemFilter } from '../itemMatch'
 import ItemCardColumn from './ItemCardColumn.vue'
 import GoldLine from './GoldLine.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -247,16 +247,11 @@ const tabs = computed(() => {
 })
 
 const groups = computed(() => {
-  const terms = normalizeSearchText(filter.value.trim()).split(/\s+/).filter(Boolean)
+  const found = items.value.filter(itemFilter(filter.value))
   return tabs.value
     .filter((g) => !tab.value || g.key === tab.value)
     .map((g) => {
-      const list = items.value.filter((r) => {
-        if (r.location !== g.key) return false
-        if (!terms.length) return true
-        const text = normalizeSearchText([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
-        return terms.every((term) => text.includes(term))
-      })
+      const list = found.filter((r) => r.location === g.key)
       const special = isSpecial(g.key)
       if (special) {
         list.sort((a, b) => stackOrder(a.item.code) - stackOrder(b.item.code) || a.item.name.localeCompare(b.item.name))

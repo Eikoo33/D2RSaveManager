@@ -41,6 +41,8 @@ const props = defineProps<{
   arriving?: string[]
   /** ids of the unusable items (requirements not met): red background, as in the game */
   unusable?: string[]
+  /** ids of the items left out by a filter: dimmed, still clickable */
+  dimmed?: string[]
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks, as on its rows */
   readOnly?: boolean
 }>()
@@ -129,7 +131,17 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
         v-if="slotItem(slot)"
         type="button"
         class="tile"
-        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword, slotItem(slot)!.item.category), { sel: slotItem(slot)!.id === selectedId, picked: picked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
+        :class="[
+          qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword, slotItem(slot)!.item.category),
+          {
+            sel: slotItem(slot)!.id === selectedId,
+            picked: picked(slotItem(slot)!.id),
+            eth: slotItem(slot)!.item.ethereal,
+            arriving: arriving?.includes(slotItem(slot)!.id),
+            unusable: unusable?.includes(slotItem(slot)!.id),
+            dimmed: dimmed?.includes(slotItem(slot)!.id),
+          },
+        ]"
         :title="slotItem(slot)!.item.name"
         :data-item-id="slotItem(slot)!.id"
         :style="tileSize(slot, slotItem(slot)!)"
@@ -234,6 +246,10 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
 }
 .tile.eth {
   opacity: 0.7;
+}
+/* item left out by the filter, ethereal or not */
+.tile.dimmed {
+  opacity: 0.22;
 }
 .tile img {
   max-width: 100%;

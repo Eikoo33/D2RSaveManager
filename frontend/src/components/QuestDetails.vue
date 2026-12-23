@@ -3,27 +3,36 @@ import { computed } from 'vue'
 import type { QuestAct, QuestStatus } from '../api'
 import { t, type Key } from '../i18n'
 import { questIcon } from '../questIcons'
+import type { QuestView } from './QuestsPanel.vue'
 
 /**
  * right column of the Quests and waypoints tab: the summary (rewards to collect, unfinished quests, by difficulty) or
- * the detail of the chosen quest
+ * the detail of the chosen quest, then the legend of the view shown in the tab
  */
-const props = defineProps<{ quests: QuestAct[]; selectedId: string | null }>()
+const props = defineProps<{ quests: QuestAct[]; selectedId: string | null; view: QuestView }>()
 /** back to the summary */
 const emit = defineEmits<{ back: [] }>()
 
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
-/** mark of each unfinished state; ○ visible here for a quest not started (empty cell in the grid) */
+/** mark of each unfinished state, as in the blocks of the acts */
 const MARK: Record<Exclude<QuestStatus['state'], 'done'>, string> = { started: '◐', notStarted: '○' }
 
-/** legend of the marks of the grid (✔, ◐, ★) and of the summary (○), in their colour; decorative, the text says them */
-const LEGEND = [
-  { class: ['state', 'done'], mark: '✔', label: 'quests.legend.done' },
-  { class: ['state', 'started'], mark: MARK.started, label: 'quests.state.started' },
-  { class: ['state', 'notStarted'], mark: MARK.notStarted, label: 'quests.state.notStarted' },
-  { class: ['reward'], mark: '★', label: 'quests.reward.pending' },
-] as const
+/** legend of the marks of each view, in their colour; decorative, the text says them */
+const DONE = { class: ['state', 'done'], mark: '✔' }
+const LEFT = { class: ['state', 'notStarted'], mark: MARK.notStarted }
+const LEGEND = {
+  quests: [
+    { ...DONE, label: 'quests.state.done' },
+    { class: ['state', 'started'], mark: MARK.started, label: 'quests.state.started' },
+    { ...LEFT, label: 'quests.state.notStarted' },
+    { class: ['reward'], mark: '★', label: 'quests.reward.pending' },
+  ],
+  waypoints: [
+    { ...DONE, label: 'quests.waypoint.active' },
+    { ...LEFT, label: 'quests.waypoint.inactive' },
+  ],
+} as const
 
 /** chosen quest and its act, none (the summary) if it is not among the quests read */
 const chosen = computed(() =>
@@ -123,7 +132,7 @@ const unfinished = computed(() =>
     <section class="legend panel">
       <h4 class="panel-title">{{ t('quests.legend') }}</h4>
       <ul>
-        <li v-for="e in LEGEND" :key="e.label">
+        <li v-for="e in LEGEND[view]" :key="e.label">
           <span :class="e.class" aria-hidden="true">{{ e.mark }}</span>{{ ' '
           }}<span class="muted">{{ t(e.label) }}</span>
         </li>
@@ -171,13 +180,14 @@ li {
   color: var(--muted);
   cursor: help;
 }
-/* legend: same marks and colours as the grid (finished in the text colour, started and ○ discreet, ★ yellow), discreet
-   labels, without a help cursor */
+/* legend: same marks and colours as the blocks of the acts (done dimmed, ★ yellow), discreet labels, without a help
+   cursor */
 .legend .state {
+  color: var(--text);
   cursor: default;
 }
 .legend .state.done {
-  color: var(--text);
+  opacity: 0.45;
 }
 .all-done,
 .none {

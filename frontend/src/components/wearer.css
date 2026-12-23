@@ -1,0 +1,47 @@
+/* doll and statistics of the Mercenary tab (SheetMercenary), which loads this file in its scope */
+/* doll then statistics, side by side when the block allows it; the doll at its ideal width (cells of 34 px), reduced
+   down to cells of 18 px before the statistics go below */
+.wearer-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.wearer-doll {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.wearer-body > .stats-columns {
+  flex: 0 1 340px;
+  min-width: 0;
+}
+/* ideal width of the doll of each wearer: each column of panels at its maximum width (cells of 34 px:
+   max-width of CharacterLayout). The columns have a flex-basis of 0, so this width only counts
+   for the max-content width of the doll (flex-basis: auto in .wearer-body and the overview); without it, it would be
+   the minimum width of the columns (cells of 18 px) */
+.wearer-doll :deep(.column) {
+  width: var(--screen-width);
+}
+/* columns of statistics of fixed width, aligned on the left and not stretched, so that
+   the "Base" / "With items" values stay close to their labels in a wide window; they wrap one under the other, and only
+   shrink if the tab is narrower than they are (alone on their line) */
+.stats-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.stats-column {
+  min-width: 0;
+}
+.stats-main,
+.stats-others {
+  flex: 0 1 340px;
+}
+.stats-resistances {
+  flex: 0 1 440px;
+}
+/* second row (resistances and others), over their full width: separated from the
+   first one like two wrapped columns (vertical gap of .stats-columns) */
+.stats-row {
+  margin-top: 12px;
+}
