@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './api'
-import { changed, closeToast, refreshStatus, store, toast, toastError } from './store'
+import { changed, closeToast, refreshStatus, store, toast, type ToastAction, toastError } from './store'
 import { config, ensureConfig } from './config'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
 import CharactersView from './components/CharactersView.vue'
@@ -67,6 +67,12 @@ watch(
     if (request) setTab('transfer')
   },
 )
+
+/** the notification goes first: its action runs once */
+function runAction(id: number, action: ToastAction) {
+  closeToast(id)
+  action.run()
+}
 
 async function rescan() {
   refreshing.value = true
@@ -203,6 +209,9 @@ onUnmounted(() => clearTimeout(poll))
       <TransitionGroup name="toast">
         <div v-for="n in store.toasts" :key="n.id" class="toast floats">
           <span class="text" :class="{ 'error-text': n.kind === 'error' }">{{ n.text }}</span>
+          <button v-if="n.action" type="button" class="small action" @click="runAction(n.id, n.action)">
+            {{ n.action.label }}
+          </button>
           <button
             v-if="n.closable"
             type="button"
@@ -370,6 +379,9 @@ onUnmounted(() => clearTimeout(poll))
 .toast .text {
   flex: 1;
   overflow-wrap: anywhere;
+}
+.toast .action {
+  flex: none;
 }
 .toast .close {
   flex: none;

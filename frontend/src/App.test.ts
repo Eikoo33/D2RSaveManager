@@ -708,6 +708,21 @@ describe('notifications', () => {
     expect(w.findAll('.toast').map((t) => t.text())).toEqual(['Saves reloaded'])
   })
 
+  it('runs the action of a notification once: its button takes the notification away', async () => {
+    const w = await open()
+    const run = vi.fn()
+    toast('Shako removed', 'ok', 4500, { label: 'Undo', run })
+    await flushPromises()
+    const button = w.get('.toast .text + button.action')
+    expect(button.text()).toBe('Undo')
+    expect(button.attributes('type')).toBe('button')
+    expect(button.classes()).toContain('small')
+    expect(button.classes()).not.toContain('ghost')
+    await button.trigger('click')
+    expect(run).toHaveBeenCalledOnce()
+    expect(w.find('.toast').exists()).toBe(false)
+  })
+
   it('in French', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
     const w = await open()

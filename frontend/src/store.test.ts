@@ -120,6 +120,16 @@ describe('notifications', () => {
     expect(store.toasts).toEqual([])
   })
 
+  it('carries an action, for the same time as the others', () => {
+    const run = vi.fn()
+    toast('removed', 'ok', 4500, { label: 'Undo', run })
+    toast('copied')
+    expect(store.toasts.map((t) => t.action?.label)).toEqual(['Undo', undefined])
+    vi.advanceTimersByTime(4500)
+    expect(store.toasts).toEqual([])
+    expect(run).not.toHaveBeenCalled()
+  })
+
   it('shows an error for longer, with its message', () => {
     toastError(new Error('Disk full'))
     toastError('plain text')

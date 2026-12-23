@@ -7,6 +7,12 @@ export interface Toast {
   text: string
   /** the notification stays until the user closes it: it has a close button */
   closable: boolean
+  /** button beside the text, such as "Undo" */
+  action?: ToastAction
+}
+export interface ToastAction {
+  label: string
+  run: () => void
 }
 
 /** item whose favourite lists are asked: its id (`ItemRecord.id`), and its name to write */
@@ -67,10 +73,13 @@ export function isMule(name: string): boolean {
 
 let toastId = 0
 
-/** shows a notification, taken away after `ms` milliseconds; with `ms` null it stays until it is closed */
-export function toast(text: string, kind: Toast['kind'] = 'ok', ms: number | null = 4500) {
+/**
+ * shows a notification, taken away after `ms` milliseconds; with `ms` null it stays until it is closed. The button of
+ * its `action` takes it away too
+ */
+export function toast(text: string, kind: Toast['kind'] = 'ok', ms: number | null = 4500, action?: ToastAction) {
   const id = ++toastId
-  store.toasts.push({ id, kind, text, closable: ms === null })
+  store.toasts.push({ id, kind, text, closable: ms === null, action })
   if (ms !== null) setTimeout(() => closeToast(id), ms)
 }
 
