@@ -52,7 +52,7 @@ describe('history of the scans', () => {
     expect(w.get('.list-title').text()).toBe('Scan history')
     expect(w.find('.list-empty').exists()).toBe(false)
     expect(headers(w)).toEqual(['Time', 'Trigger', 'Result', 'Content read (mode shown)', 'Duration'])
-    expect(w.get('.list-title + .field-hint').text()).toBe(
+    expect(w.get('.counts-hint').text()).toBe(
       'The content read is that of the game mode shown during the scan. Changed and removed saves count every mode.',
     )
     expect(rows(w)).toEqual([
@@ -162,7 +162,7 @@ describe('history of the scans', () => {
     const w = await view()
     expect(w.get('.list-title').text()).toBe('Historique des scans')
     expect(headers(w)).toEqual(['Heure', 'Déclencheur', 'Résultat', 'Contenu lu (mode affiché)', 'Durée'])
-    expect(w.get('.list-title + .field-hint').text()).toBe(
+    expect(w.get('.counts-hint').text()).toBe(
       'Le contenu lu est celui du mode de jeu affiché pendant le scan. '
         + 'Les sauvegardes modifiées et retirées sont celles de tous les modes.',
     )
@@ -244,14 +244,74 @@ describe('history of the scans', () => {
     expect(rows(w).map((r) => r[3].replace(/\s+/g, ' '))).toEqual(contents)
   })
 
-  it('tells an empty history, without hint, headers nor pager', async () => {
+  it('tells an empty history, without the hint on the counts, headers nor pager', async () => {
     read.mockResolvedValue(scanPage([]))
     const w = await view()
     expect(w.get('.list-empty').text()).toBe('No scan recorded.')
     expect(w.find('ol.runs').exists()).toBe(false)
-    expect(w.find('.field-hint').exists()).toBe(false)
+    expect(w.find('.counts-hint').exists()).toBe(false)
     expect(headers(w)).toEqual([])
     expect(w.find('.pager').exists()).toBe(false)
+  })
+})
+
+describe('filter of the history', () => {
+  const box = (w: W) => w.get<HTMLInputElement>('.filter input[type="checkbox"]')
+  const words = (w: W) => [w.get('.filter label').text(), w.get('.filter .field-hint').text()]
+
+  it('is a box above the list, not ticked at first, which says what it hides and what stays', async () => {
+    const w = await view()
+    expect(box(w).element.checked).toBe(false)
+    expect(words(w)).toEqual(['Hide the unchanged scans', 'A scan with unreadable files stays in the list.'])
+    expect(w.find('.window-body .filter').exists()).toBe(false)
+    store.status = scanStatus({ language: 'fr' })
+    expect(words(await view())).toEqual([
+      'Masquer les scans inchangés',
+      'Un scan avec des fichiers illisibles reste dans la liste.',
+    ])
+  })
+
+  it('goes back to the first page when it is ticked or not, and the pager counts the scans left', async () => {
+    read.mockImplementation(async (page, size, hidden) => scanPage([CHANGED], hidden ? 25 : 45, page, size))
+    const w = await view()
+    await w.get('.pager button[title="Last page"]').trigger('click')
+    await flushPromises()
+    expect(w.get('.pager').text()).toContain('41–45 of 45')
+    await box(w).setValue(true)
+    await flushPromises()
+    expect(read).toHaveBeenLastCalledWith(0, 20, true)
+    expect(w.get('.pager').text()).toContain('1–20 of 25')
+    await box(w).setValue(false)
+    await flushPromises()
+    expect(read).toHaveBeenLastCalledWith(0, 20, false)
+    expect(w.get('.pager').text()).toContain('1–20 of 45')
+  })
+
+  it('stays ticked when the interface is loaded again', async () => {
+    await box(await view()).setValue(true)
+    Object.assign(scans, newScans())
+    expect(box(await view()).element.checked).toBe(true)
+  })
+
+  it('stays above a list left empty, which says that no scan has a change', async () => {
+    read.mockImplementation(async (_page, _size, hidden) => scanPage(hidden ? [] : [scanRun(1)]))
+    const w = await view()
+    await box(w).setValue(true)
+    await flushPromises()
+    expect(w.get('.list-empty').text()).toBe('No recorded scan has a change.')
+    expect(box(w).element.checked).toBe(true)
+    expect(w.find('.pager').exists()).toBe(false)
+    store.status = scanStatus({ language: 'fr' })
+    await flushPromises()
+    expect(w.get('.list-empty').text()).toBe('Aucun scan enregistré ne contient de changement.')
+  })
+
+  it('shows the error of the reading it asks', async () => {
+    const w = await view()
+    read.mockRejectedValue(new Error('History unreadable'))
+    await box(w).setValue(true)
+    await flushPromises()
+    expect(toasts()).toEqual([['error', 'History unreadable']])
   })
 })
 
