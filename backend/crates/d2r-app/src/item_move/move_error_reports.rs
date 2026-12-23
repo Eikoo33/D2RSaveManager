@@ -240,6 +240,7 @@ fn equip_message(refusal: &EquipRefusal, language: Language) -> String {
         EquipRefusal::NotEquippable => "error.itemMove.equip.notEquippable",
         EquipRefusal::SlotTaken => "error.itemMove.equip.slotTaken",
         EquipRefusal::NeedsBothHands => "error.itemMove.equip.needsBothHands",
+        EquipRefusal::OnlyAGrimoire => "error.itemMove.equip.onlyAGrimoire",
         EquipRefusal::TwoWeaponsNotAllowed => "error.itemMove.equip.twoWeaponsNotAllowed",
         EquipRefusal::QuiverMismatch => "error.itemMove.equip.quiverMismatch",
         EquipRefusal::NoMercenary => "error.itemMove.equip.noMercenary",
@@ -724,6 +725,12 @@ mod tests {
                 EquipRefusal::NeedsBothHands,
                 "A two-handed weapon needs the other hand free.",
                 "Une arme à deux mains demande l'autre main libre.",
+            ),
+            (
+                EquipRefusal::OnlyAGrimoire,
+                "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand.",
+                "Avec une arme à deux mains, un démoniste ne peut tenir qu'un grimoire dans \
+                 l'autre main.",
             ),
             (
                 EquipRefusal::TwoWeaponsNotAllowed,

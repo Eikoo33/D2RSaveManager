@@ -694,9 +694,14 @@ Where the rules come from, in the repository:
 | Where an item lies | `d2r-save` | `item` | reads the mode, the page, the body slot and the cell of an item |
 | Where an item lies | `d2r-core` | `scan_labels::character_location` | turns them into the location of the item |
 | Equipment slots | `d2r-core` | `placement::equipment` | the slots that take a type; served as `DescribedItem.equipSlots` |
+| Equipment slots | `d2r-core` | `first_free_slot` | finds the first free slot that takes an item. Without one, it gives a refusal, chosen as shown below |
 | Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
 | Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
 | Hands | `d2r-core` | `held_with_a_grimoire` | checks the exception of the Warlock: a two-handed weapon next to a grimoire. `check_hands` calls this function |
+| Hands | `d2r-core` | `takes_a_grimoire` | tells whether a class can hold a two-handed weapon with a grimoire. Only a Warlock can, and not with a bow nor a crossbow. `held_with_a_grimoire` and `check_hands` call this function |
+| Hands | `d2r-core` | `EquipRefusal::NeedsBothHands` | the general refusal: a two-handed weapon needs the other hand free |
+| Hands | `d2r-core` | `EquipRefusal::OnlyAGrimoire` | the refusal for a Warlock: only a grimoire goes next to a weapon that `takes_a_grimoire` accepts |
+| Hands | `d2r-app` | `equip_message` of `item_move::move_error_reports` | writes the text of each refusal. The API code is always [`EQUIP_REFUSED`](api.md#equip-refused) |
 | Hands | `d2r-core` | `EquipmentTypes.grimoires` | the type `grim` (grimoires) and its descendants in `itemtypes.txt` |
 | Hands | `d2r-core` | `EquipmentTypes::is_launcher` | whether a base is a bow or a crossbow. The exception of the Warlock does not cover these weapons |
 | Requirements | `d2r-core` | `check_equip` | checks an item against its wearer. It computes the requirements of the item with `describe::required_attributes`, the single place of the rule |
@@ -704,7 +709,31 @@ Where the rules come from, in the repository:
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
 
-These tests of `placement/equipment.rs` check the hands of a Warlock:
+`first_free_slot` tries the slots one by one. When no slot takes the item, the refusals it met decide which one it returns:
+
+| Refusal met on a slot | What `first_free_slot` does |
+|---|---|
+| `EquipRefusal::WrongSlot`: the slot does not take the type of the item | ignores it |
+| `EquipRefusal::NotAMercenarySlot`: the mercenary does not use this slot, whatever the item | ignores it |
+| `EquipRefusal::SlotTaken` | returns it only when it met no other refusal |
+| any other refusal | returns the first one it met |
+
+`check_hands` checks the two hands in this order:
+
+1. The quivers.
+2. The two-handed weapons. The table below gives the refusal.
+3. The two weapons.
+
+| Two-handed weapon refused | Refusal |
+|---|---|
+| `takes_a_grimoire` accepts the weapon of at least one hand | `EquipRefusal::OnlyAGrimoire` |
+| any other case | `EquipRefusal::NeedsBothHands` |
+
+So a Warlock gets `NeedsBothHands` with a bow or a crossbow, even next to a grimoire. A weapon that `takes_a_grimoire` accepts in the other hand gives `OnlyAGrimoire`.
+
+`check_mercenary_equip` checks a mercenary and does not call `check_hands`. It gives `EquipRefusal::NeedsBothHands` when one of the two items is two-handed. It checks the class of the item before the taken slot.
+
+These tests of `placement/equipment.rs` check the two-handed weapons and the grimoires, for a Warlock and for the other classes:
 
 | Test | What it checks | Result |
 |---|---|---|
@@ -712,9 +741,31 @@ These tests of `placement/equipment.rs` check the hands of a Warlock:
 | `a_grimoire_does_not_free_a_two_handed_weapon_for_another_class` | a staff (`6cs`, Elder Staff) with a grimoire (`wa6`, Burnt Text), for each of the seven other classes | refused |
 | `a_barbarian_holds_a_one_or_two_handed_sword_with_a_grimoire_as_any_class_item` | a barbarian with a `1or2handed` sword (`2hs`, Two-Handed Sword) and a grimoire: the sword takes one hand only | accepted. The grimoire gives the class warning |
 | `a_warlock_holds_no_bow_nor_crossbow_with_a_grimoire` | a bow, an Amazon bow and a crossbow | refused |
-| `a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon` | a staff with a shield (`buc`), the class shield of the Paladin (`pa1`) or of the Necromancer (`ne1`), or a one-handed weapon (`hax`) | refused |
+| `a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon` | a staff or a two-handed sword, next to a shield (`buc`), the class shield of the Paladin (`pa1`) or of the Necromancer (`ne1`), a one-handed weapon (`hax`), a two-handed axe (`lax`) or a bow (`sbw`) | refused, `OnlyAGrimoire` |
+| `a_bow_or_a_crossbow_of_a_warlock_needs_the_other_hand_free` | a bow, an Amazon bow and a crossbow, each with a shield or a one-handed weapon | refused, `NeedsBothHands` |
+| `a_two_handed_weapon_of_another_class_needs_the_other_hand_free` | a staff with a shield, for each of the seven other classes | refused, `NeedsBothHands` |
+| `a_quiver_next_to_a_two_handed_weapon_of_a_warlock_still_asks_for_its_launcher` | a staff with arrows (`aqv`) | refused, `QuiverMismatch` |
 | `a_grimoire_goes_in_a_free_hand_like_a_shield` | a grimoire alone, or with a one-handed weapon | accepted |
 | `the_reference_warlock_can_equip_again_its_staff_and_its_grimoire` | the same rule on the reference save `Eikar.d2s` | accepted |
+
+These tests of `placement/equipment.rs` check `first_free_slot`:
+
+| Test | What it checks | Result |
+|---|---|---|
+| `a_ring_goes_to_the_first_free_ring_slot` | a ring, with no ring worn, then with one on the right | the right ring slot, then the left one |
+| `the_first_free_slot_comes_with_its_warnings` | a helm above the level of the character | the head, with the level warning |
+| `a_two_handed_weapon_goes_to_the_first_set_whose_other_hand_is_free` | an axe (`lax`), with a shield in the left hand | the right hand of the second weapon set |
+| `a_shield_refused_by_the_first_weapon_set_goes_to_the_second_one` | a shield next to a staff, for each class, with an empty second weapon set | the right hand of the second weapon set |
+| `a_shield_refused_by_the_free_hand_of_a_warlock_says_that_only_a_grimoire_goes_there` | a Warlock with a staff in either hand and a full second weapon set | refused, `EquipRefusal::OnlyAGrimoire` |
+| `an_item_refused_by_a_free_hand_gives_the_rule_of_the_hands_for_every_class` | the same with a staff in the right hand, for the seven other classes. Then a second weapon, and arrows next to a crossbow | refused, `EquipRefusal::NeedsBothHands`, then `EquipRefusal::TwoWeaponsNotAllowed` and `EquipRefusal::QuiverMismatch` |
+| `the_free_hand_of_the_second_set_gives_its_rule_when_the_first_set_is_full` | a Warlock with a full first weapon set and a staff in the second one | refused, `EquipRefusal::OnlyAGrimoire` |
+| `of_two_free_hands_refused_by_a_rule_the_first_one_gives_the_refusal` | a staff, with arrows in the first weapon set and a bow in the second one | refused, `EquipRefusal::QuiverMismatch` |
+| `a_shield_finds_its_slot_taken_when_every_hand_is_taken` | a shield, with the four hands taken | refused, `EquipRefusal::SlotTaken` |
+| `an_item_whose_slots_are_all_taken_finds_its_slot_taken` | a third ring | refused, `EquipRefusal::SlotTaken` |
+| `an_item_no_slot_takes_is_refused_by_every_slot` | a rune, then a ring for a missing mercenary | refused, `EquipRefusal::NotEquippable`, then `EquipRefusal::NoMercenary` |
+| `the_mercenary_gets_the_first_free_slot_its_own_rules_allow` | a cap, an armour and a spear for a desert mercenary, then a second armour | the head, the torso and the right hand, then refused, `EquipRefusal::SlotTaken` |
+| `the_mercenary_refuses_what_its_rules_refuse_on_every_slot` | a ring, a sword and an Amazon spear for a desert mercenary | refused, `EquipRefusal::MercenaryCannotUse`, and `EquipRefusal::ClassRestricted` for the Amazon spear |
+| `the_free_hand_of_a_barbarian_mercenary_gives_the_rule_of_the_hands` | a sword next to a two-handed sword | refused, `EquipRefusal::NeedsBothHands` |
 
 ### Tables of each kind of game
 
