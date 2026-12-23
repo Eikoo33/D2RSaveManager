@@ -980,7 +980,7 @@ describe('search', () => {
         expect(opened(w)).toEqual([false])
         expect(w.find('.card-column').exists()).toBe(false)
         await w.get('.group-row').trigger('click')
-        for (const id of ['a', 's1', 's2', 's3', 'b']) {
+        for (const id of ['s1', 's2', 's3', 'b']) {
           await key(w, 'ArrowDown')
           expect(selected(w)).toBe(id)
         }
@@ -1072,6 +1072,93 @@ describe('search', () => {
           expect(selected(w)).toBe(id)
           expect(opened(w)).toEqual([true])
         }
+      })
+    })
+
+    describe('after a click on a banner, with nothing chosen', () => {
+      const ROWS = [[rec('z')], [rec('a')], [rec('s1'), rec('s2')], [rec('b')]]
+      const opened = (w: W) => w.findAll('.group-row').map((b) => b.attributes('aria-expanded') === 'true')
+      /** the tab in the document, for the focus: the last banner clicked `clicks` times */
+      const clicked = async (rows: ItemRecord[][], clicks: number) => {
+        items.mockResolvedValue(page(rows))
+        const w = await view(document.body)
+        for (let i = 0; i < clicks; i++) await w.findAll('.group-row').at(-1)!.trigger('click')
+        return w
+      }
+      const searchField = (w: W) => w.get<HTMLInputElement>('input[type=search]').element
+
+      it.each([
+        { state: 'opened', clicks: 1, arrow: 'ArrowDown', next: 's1' },
+        { state: 'opened', clicks: 1, arrow: 'ArrowUp', next: 'a' },
+        { state: 'closed', clicks: 2, arrow: 'ArrowDown', next: 'b' },
+        { state: 'closed', clicks: 2, arrow: 'ArrowUp', next: 'a' },
+      ])('from the group just $state, $arrow goes to $next', async ({ clicks, arrow, next }) => {
+        const w = await clicked(ROWS, clicks)
+        await key(w, arrow)
+        expect(selected(w)).toBe(next)
+        expect(opened(w)).toEqual([clicks === 1])
+      })
+
+      it.each([
+        { state: 'opened', clicks: 1, arrow: 'ArrowDown', next: 's1' },
+        { state: 'opened', clicks: 1, arrow: 'ArrowUp', next: 's1' },
+        { state: 'closed', clicks: 2, arrow: 'ArrowDown', next: 's2' },
+        { state: 'closed', clicks: 2, arrow: 'ArrowUp', next: 's1' },
+      ])('without another row, from the group just $state, $arrow goes to its copy $next', async (c) => {
+        const w = await clicked([[rec('s1'), rec('s2')]], c.clicks)
+        await key(w, c.arrow)
+        expect(selected(w)).toBe(c.next)
+        expect(opened(w)).toEqual([true])
+      })
+
+      it('leaves open the group before it, which no arrow leaves', async () => {
+        const w = await clicked([[rec('r1'), rec('r2')], [rec('s1'), rec('s2')]], 0)
+        await key(w, 'ArrowDown')
+        await w.get('.card-column button.close').trigger('click')
+        await w.findAll('.group-row')[1].trigger('click')
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('s1')
+        expect(opened(w)).toEqual([true, true])
+      })
+
+      it('goes on from the group wherever the focus is, and after new results that keep it', async () => {
+        const w = await clicked(ROWS, 1)
+        searchField(w).focus()
+        store.revision++
+        await flushPromises()
+        expect(opened(w)).toEqual([false])
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('b')
+      })
+
+      it('starts at the first item when new results no longer hold the group, the focus staying in the search field', async () => {
+        const w = await clicked(ROWS, 1)
+        searchField(w).focus()
+        items.mockResolvedValue(page([[rec('z')], [rec('a')]]))
+        store.revision++
+        await flushPromises()
+        expect(document.activeElement).toBe(searchField(w))
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('z')
+      })
+
+      it('forgets the group once the cross has closed the card of another row', async () => {
+        const w = await clicked(ROWS, 1)
+        await w.findAll('.list .row').at(-1)!.trigger('click')
+        await w.get('.card-column button.close').trigger('click')
+        searchField(w).focus()
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('z')
+      })
+
+      it('forgets the group once new results have removed the row chosen after it', async () => {
+        const w = await clicked(ROWS, 1)
+        await w.findAll('.list .row').at(-1)!.trigger('click')
+        items.mockResolvedValue(page(ROWS.slice(0, 3)))
+        store.revision++
+        await flushPromises()
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('z')
       })
     })
 
