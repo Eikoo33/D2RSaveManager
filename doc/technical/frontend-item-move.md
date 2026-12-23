@@ -651,9 +651,11 @@ What a hover does (`hover` of `useHoverCards`):
 |---|---|
 | an item is being dragged (`itemDrag.item`) | nothing |
 | `describe` gives no item for the source | no card opens. The cards without a pin close |
+| the item has just been moved, and the pointer has not left it since | nothing |
 | the card of the item is open | this card comes to the front. It does not take the focus |
 | otherwise | the card opens. It replaces the last one without a pin |
 
+- `drop` and `putDragged` name the item just moved with `justMoved` ([frontend.md, Items just moved](frontend.md#items-just-moved-justmoved)). `ItemMoveDialog` does it for "Move to…".
 - Leaving the tile keeps the card.
 - The click still picks a layout tile, and does nothing special on a tile of the buffer or of the favourites.
 - `startDrag` closes the card without a pin. This card does not come back after the drag. The pinned cards stay.

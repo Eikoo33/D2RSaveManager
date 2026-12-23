@@ -18,11 +18,13 @@ import {
 } from '../api'
 import { config } from '../config'
 import { dialog } from '../dialogs'
+import { justMoved } from '../hoverCards'
 import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
+import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveView from './MoveView.vue'
 import { characterStats } from '../statValues.fixture'
 
@@ -83,6 +85,14 @@ const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
   warnings: [],
   ...over,
 })
+
+const WARNING: MovePreview['warnings'][number] = {
+  kind: 'class',
+  message: 'Paladin only',
+  required: 3,
+  actual: 1,
+  base: null,
+}
 
 let characters: ReturnType<typeof vi.spyOn>
 let stashes: ReturnType<typeof vi.spyOn>
@@ -147,6 +157,7 @@ beforeEach(() => {
   moveBuffer.notices = []
   moveBuffer.loadError = null
   clearPicks()
+  justMoved([])
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status)
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   characters = vi.spyOn(api, 'characters').mockResolvedValue(CHARACTERS)
@@ -1192,6 +1203,136 @@ describe('Transfer tab: card of the hovered items', () => {
     await panels(w)[0].get('button.stash-owner').trigger('click')
     await flushPromises()
     expect(w.find('.item-card').exists()).toBe(false)
+  })
+})
+
+describe('Transfer tab: hover of an item that has just been moved', () => {
+  beforeEach(endItemDrag)
+
+  /** the Shako in the first tab of the shared stash, under its new id, where the answer of the move puts it */
+  const ARRIVED = { ...SHAKO, id: '/Shared.d2i#7', ownerId: '/Shared.d2i', location: 'stash-tab-1', x: 4, y: 2 }
+  const read = (items: ItemRecord[]) => ({ items, hiddenCells: [], hiddenItems: [] })
+  const sheet = (items: ItemRecord[]) => ({ character: CHARACTERS[0], ...read(items), inventoryCarryConflicts: [] })
+  /** the next readings give the Shako in the shared stash */
+  const arrivesInStash = () => {
+    characterSheet.mockResolvedValue(sheet([RING]))
+    stashItems.mockResolvedValue(read([ARRIVED]))
+  }
+  const arrivedTile = (w: VueWrapper) => panels(w)[1].get('.tile[title="Shako"]')
+  const cardNames = (w: VueWrapper) => w.findAll('.item-card .tooltip .name').map((n) => n.text())
+  /** the item under the pointer opens no card, until the pointer leaves it and comes back */
+  async function opensOnlyAfterLeaving(w: VueWrapper, moved: () => Pick<DOMWrapper<Element>, 'trigger' | 'get'>, name: string) {
+    await moved().trigger('mouseenter')
+    // the mouse is over the picture of the item, inside its tile
+    await moved().get('img, svg').trigger('mousemove')
+    await moved().trigger('mouseenter')
+    expect(cardNames(w)).toEqual([])
+    await w.get('.transfer').trigger('mousemove')
+    await moved().trigger('mouseenter')
+    expect(cardNames(w)).toEqual([name])
+  }
+
+  it('opens no card on an item dropped on a grid, until the pointer comes back on it', async () => {
+    const w = await open()
+    arrivesInStash()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await opensOnlyAfterLeaving(w, () => arrivedTile(w), 'Shako')
+  })
+
+  it('opens the card of another item hovered right after the move', async () => {
+    const w = await open()
+    arrivesInStash()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await arrivedTile(w).trigger('mouseenter')
+    await tile(w, 'Ring').trigger('mouseenter')
+    expect(cardNames(w)).toEqual(['Ring'])
+  })
+
+  it('opens no card on an item still drawn under the pointer while its move is awaited', async () => {
+    let answer = (_: MovePreview) => {}
+    previewMove.mockReturnValue(new Promise<MovePreview>((resolve) => (answer = resolve)))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardNames(w)).toEqual([])
+    // moved, but the panels have not read it at its new place yet
+    answer(preview())
+    await flushPromises()
+    expect(moveItem).toHaveBeenCalledOnce()
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardNames(w)).toEqual([])
+    arrivesInStash()
+    store.revision++
+    await flushPromises()
+    await arrivedTile(w).trigger('mouseenter')
+    expect(cardNames(w)).toEqual([])
+  })
+
+  it.each([
+    ['the preview has a warning', () => previewMove.mockResolvedValue(preview({ warnings: [WARNING] }))],
+    ['the move is refused', () => moveItem.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room'))],
+  ])('opens the card of an item that has not moved: %s', async (_, refuse) => {
+    refuse()
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardNames(w)).toEqual(['Shako'])
+  })
+
+  it('opens no card on an item dropped into the buffer, until the pointer comes back on it', async () => {
+    bufferAdd.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: SHAKO.id }] }))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    await opensOnlyAfterLeaving(w, () => bufferEntry(w, 'Ruby Small Charm'), 'Ruby Small Charm')
+  })
+
+  it('opens the card of an item that the buffer has refused', async () => {
+    bufferAdd.mockRejectedValue(new ApiError(409, 'BUFFER_FULL', 'The buffer is full'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardNames(w)).toEqual(['Shako'])
+  })
+
+  it('opens no card on an item dropped out of the buffer, until the pointer comes back on it', async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    bufferRead.mockResolvedValue(bufferView())
+    moveItem.mockResolvedValue(preview({ contentHash: CHARM.contentHash }))
+    stashItems.mockResolvedValue(read([{ ...ARRIVED, contentHash: CHARM.contentHash }]))
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
+    await opensOnlyAfterLeaving(w, () => arrivedTile(w), 'Shako')
+  })
+
+  it('keeps the pinned card of the moved item open', async () => {
+    // an id without "#" follows the item wherever it goes
+    const shako = { ...SHAKO, id: 'aabbccdd' }
+    characterSheet.mockResolvedValue(sheet([shako, RING]))
+    const w = await open()
+    await tile(w, 'Shako').trigger('mouseenter')
+    await itemCard(w).get('button.pin').trigger('click')
+    characterSheet.mockResolvedValue(sheet([{ ...shako, x: 6, y: 1 }, RING]))
+    moveItem.mockResolvedValue(preview({ location: 'inventory', x: 6, y: 1 }))
+    await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 6, 1))
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(moveItem).toHaveBeenCalledOnce()
+    expect(cardNames(w)).toEqual(['Shako'])
+  })
+
+  it('opens no card on an item moved by "Move to…", until the pointer comes back on it', async () => {
+    const w = await open()
+    vi.spyOn(api, 'previewItemMoveSeries').mockResolvedValue({
+      items: [{ itemId: SHAKO.id, preview: preview(), error: null }],
+    })
+    const dialogWindow = mount(ItemMoveDialog, { props: { items: [SHAKO], owner: '/Shared.d2i' } })
+    await flushPromises()
+    await dialogWindow.get('select.place').setValue('stash-tab-1')
+    await flushPromises()
+    arrivesInStash()
+    await dialogWindow.get('button.primary').trigger('click')
+    await flushPromises()
+    expect(dialogWindow.emitted('close')).toHaveLength(1)
+    await opensOnlyAfterLeaving(w, () => arrivedTile(w), 'Shako')
   })
 })
 

@@ -14,7 +14,7 @@ import { bufferPlace, type ItemPlace } from '../bufferPlace'
 import { alertDialog } from '../dialogs'
 import { favourites } from '../favourites'
 import { noSaveInMode } from '../gameMode'
-import { useHoverCards } from '../hoverCards'
+import { justMoved, useHoverCards, type ItemSpot } from '../hoverCards'
 import { t } from '../i18n'
 import { isOwnSpot } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
@@ -39,8 +39,9 @@ import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
  * takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
  * removed from the buffer. The panel of the favourites puts a list in the buffer. The hovering of an item opens its
  * floating card (`hoverCards.ts`): an item of the buffer, of a grid, or the first copy of a favourite. The next
- * item replaces it, unless it is pinned. The owner chosen on each side is remembered per game mode
- * (`shownOwners.ts`): both come back at the next opening of the application, and at each change of the mode shown.
+ * item replaces it, unless it is pinned. An item just moved opens none while the pointer stays on it. The owner
+ * chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
+ * application, and at each change of the mode shown.
  */
 const emit = defineEmits<{
   /** the owners shown, at first then at each change: "Move to {owner}" of the bar of the selection, in the strip */
@@ -124,6 +125,12 @@ function describe(source: Source): Described | undefined {
   return r && { id: r.id, item: r.item, place: r, source }
 }
 
+/** id of the item that a side shows at this spot */
+const idAt = (spot: ItemSpot) =>
+  ownerItems.value
+    .flat()
+    .find((r) => (['ownerId', 'location', 'x', 'y', 'contentHash'] as const).every((k) => r[k] === spot[k]))?.id
+
 const root = ref<HTMLElement | null>(null)
 /** window that shows the item of a source */
 function windowOf(source: Source): Element {
@@ -148,6 +155,7 @@ const {
   openers: tilesOf,
   anchor: '.grid, .entry',
   keep: '.tile, .entry',
+  idAt,
 })
 // the owners, the buffer or the favourites have been read again: each card shows its item as it is now, and closes when
 // the item is gone (other owner, out of the buffer, favourite without a copy)
@@ -233,6 +241,8 @@ async function drop(side: number, dest: MoveDestination) {
   clearResult()
   const { place } = dest
   let moved = false
+  // it can still be drawn under the pointer until the move ends: dropped on a cell next to its own
+  justMoved([r])
   try {
     const preview = await api.previewItemMove(r.id, dest)
     if (preview.warnings.length > 0) {
@@ -240,8 +250,9 @@ async function drop(side: number, dest: MoveDestination) {
       ownerRefusal.value = { side, place, text, warnings: preview.warnings.map((w) => w.message) }
       return
     }
-    await api.moveItem(r.id, r.contentHash, dest)
+    const arrival = await api.moveItem(r.id, r.contentHash, dest)
     moved = true
+    justMoved([r, { ...arrival, ownerId: dest.owner }])
     unpick(r.id)
     try {
       // removed from the buffer before everything is read again: otherwise the reading would report it gone
@@ -258,6 +269,8 @@ async function drop(side: number, dest: MoveDestination) {
       if (moved) bufferRefusal.value = refusal
       else ownerRefusal.value = { side, place, ...refusal }
     }
+  } finally {
+    if (!moved) justMoved([])
   }
 }
 
@@ -268,6 +281,7 @@ async function putDragged() {
   if (!r || r.reference) return
   const text = await putInBuffer(r)
   if (text) bufferRefusal.value = { text, warnings: [] }
+  else justMoved([r])
 }
 </script>
 

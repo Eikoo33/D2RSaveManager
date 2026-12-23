@@ -3039,6 +3039,7 @@ A **source** tells where an item was hovered. It names a window, and what finds 
 | `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results |
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
+| `idAt(spot)`, optional | the id of the item drawn at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | the item of a side that has this owner, place, cell and content | left out: nothing is moved in this view |
 
 The item that `describe` gives:
 
@@ -3070,7 +3071,9 @@ flowchart TD
   drag -- yes --> nothing["nothing changes"]
   drag -- no --> item{"does describe give an item?"}
   item -- no --> close["the cards without a pin close"]
-  item -- yes --> already{"card of this item already open?"}
+  item -- yes --> moved{"has it just been moved, without the pointer leaving it since?"}
+  moved -- yes --> nothing
+  moved -- no --> already{"card of this item already open?"}
   already -- yes --> front["it comes to the front, without the focus"]
   already -- no --> open["open(item) of useFloatingCards"]
 ```
@@ -3079,6 +3082,33 @@ flowchart TD
 - `onMousedown` of `bind(card)` brings an open card to the front. `open` would also give it the focus.
 
 **Key of a card.** The page draws the cards with the key `card.item.key`. This key is a number of the card, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card would then fail.
+
+#### Items just moved (`justMoved`)
+
+After a drop, the moved item arrives under the pointer. The browser then fires `mouseenter`, although the user has not hovered anything. `hover` ignores this item until the pointer has left it.
+
+`justMoved(items)` of `hoverCards.ts` names the items just moved. It replaces the ones named before. Every page shares them, since "Move to…" is a window outside `MoveView`.
+
+Each item is an `ItemSpot`: `ownerId`, `location`, `x`, `y` and `contentHash`. The id is not used, because it can change with the place. The content does not change with a move.
+
+| Caller | When | What it gives |
+|---|---|---|
+| `MoveView`, `drop` | at the drop | the item at its former place. It can still be drawn under the pointer while the move is awaited |
+| `MoveView`, `drop` | the move is done | the item at its former place, and at the place that `api.moveItem` answers |
+| `MoveView`, `drop` | the move is refused | nothing: the item opens its card as usual |
+| `MoveView`, `putDragged` | the item is in the buffer | the item at its place. It has not moved in its save |
+| `ItemMoveDialog` | at the end of a series | each moved item, at its new place |
+
+**The pointer leaves the item.** `useHoverCards` listens to `mousemove` on `root`. At each event, it looks at each item just moved:
+
+| Item | What happens |
+|---|---|
+| `idAt` does not find it: the page has not read it there yet | it is kept |
+| the pointer is on an element that carries its id | it is kept |
+| the pointer is elsewhere | it is forgotten. The next hover opens its card |
+
+- The mouse over a window above the page, such as "Move to…", forgets nothing. This window is outside `root`.
+- No timer is used.
 
 ### Item found again after a read (`rereadItem.ts`)
 

@@ -1471,6 +1471,9 @@ Moving items between saves, and inside one save.
     | a card without a pin is open | the new card replaces it |
     | every open card is pinned | the new card opens in addition |
     | an item is being dragged | nothing |
+    | the item has just been moved, and the mouse has not left it since | nothing |
+
+    **Item just moved**: no card opens on it when it arrives under the mouse. Its card opens again when the mouse leaves the item and comes back. This holds for a drop on a grid or on a doll, for a drop into or out of the buffer, and for "Move to…". A refused move changes nothing: the card opens as usual.
 
     What happens to the open cards:
 
