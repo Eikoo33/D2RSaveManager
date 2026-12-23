@@ -206,25 +206,33 @@ async function close() {
 </template>
 
 <style scoped>
+/* the bar and the legend stay, the tiles scroll under them */
 .wall {
-  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 12px 0;
 }
 /* the open detail takes a column on the right, stuck at the top while the wall scrolls */
 .body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-  margin-top: 12px;
+  padding: 2px 0 14px;
 }
 .body.open {
   grid-template-columns: minmax(0, 1fr) 300px;
 }
 .side {
   position: sticky;
-  top: 12px;
-  /* height of the scrolled part of the window, under the header and the title strip */
-  max-height: calc(var(--screen-height) - 170px);
+  top: 0;
+  /* height of the scrolled part of the window, under the header, the title strip, the filter and the legend */
+  max-height: calc(var(--screen-height) - 290px);
   overflow-y: auto;
 }
 .empty {

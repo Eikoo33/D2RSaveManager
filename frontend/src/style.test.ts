@@ -737,6 +737,25 @@ describe('recessed grids', () => {
   })
 })
 
+describe('page of the collection', () => {
+  const page = rule(scoped('CollectionView'), '.layout')
+
+  it('gives the wall the width left by its two side windows, the right one narrower in a narrow page', () => {
+    expect(page).toContain('grid-template-columns: 232px minmax(0, 1fr) var(--statistics-width);')
+    expect(page).toContain('--statistics-width: 264px;')
+    const narrow = scoped('CollectionView').split('@media (max-width: 1300px) {')[1] ?? ''
+    expect(narrow).toContain('--statistics-width: 244px;')
+  })
+
+  it('fills the height of the tab: each window scrolls inside its frame, the bar of the wall stays', () => {
+    expect(page).toContain('height: 100%;')
+    expect(page).toContain('grid-template-rows: minmax(0, 1fr);')
+    const wall = scoped('CollectionWall')
+    expect(rule(wall, '.wall')).toMatch(/display: flex;\s*flex-direction: column;\s*flex: 1;\s*min-height: 0;/)
+    expect(rule(wall, '.body')).toMatch(/flex: 1;\s*min-height: 0;\s*overflow: auto;/)
+  })
+})
+
 describe('titles of the collection wall', () => {
   const style = scoped('CollectionWall')
 

@@ -13,6 +13,8 @@ import { dialog } from '../dialogs'
 import { store } from '../store'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
 import CollectionSelector from './CollectionSelector.vue'
+import CollectionStats from './CollectionStats.vue'
+import CollectionSummary from './CollectionSummary.vue'
 import CollectionView from './CollectionView.vue'
 import CollectionWall from './CollectionWall.vue'
 
@@ -81,28 +83,41 @@ beforeEach(() => {
 })
 
 describe('page of the Collection tab', () => {
-  it('shows the title of the tab and what the collection shows', async () => {
-    const w = await open(view())
-    expect(w.get('h2').text()).toBe('Collection')
-    expect(w.get('.intro').text()).toBe(
-      'The collection shows the uniques, set items, runes and runewords found and missing.',
-    )
+  /** titles of the three windows */
+  const titles = (w: Awaited<ReturnType<typeof open>>) => w.findAll('h2').map((h) => h.text())
+
+  it('is three windows: the collections, the collection shown and its statistics', async () => {
+    const w = await open(view({ state: 'started', found: 3 }))
+    expect(titles(w)).toEqual(['Collections', 'Global collection', 'Statistics'])
+    expect(w.get('.collections').findComponent(CollectionSelector).exists()).toBe(true)
+    expect(w.get('.collections').findComponent(CollectionSummary).exists()).toBe(true)
+    expect(w.get('.wall-window').findComponent(CollectionWall).exists()).toBe(true)
+    expect(w.get('.statistics').findComponent(CollectionStats).exists()).toBe(true)
+    expect(w.text()).not.toContain('The collection shows the uniques')
   })
 
-  it('shows them in the language of the interface', async () => {
+  it('names its windows in the language of the interface', async () => {
     store.status!.language = 'fr'
-    const w = await open(view())
-    expect(w.get('h2').text()).toBe('Collection')
-    expect(w.get('.intro').text()).toBe(
-      'La collection montre les uniques, les objets de set, les runes et les mots runiques trouvés et manquants.',
-    )
+    expect(titles(await open(view()))).toEqual(['Collections', 'Collection globale', 'Statistiques'])
+  })
+
+  it.each([
+    ['not started', view(), '.state'],
+    ['unreadable', view({ state: 'unreadable', total: 0, categories: [] }), '.error-text'],
+  ])('keeps its windows without a collection (%s), the message in the middle one', async (_name, v, message) => {
+    const w = await open(v)
+    expect(titles(w)).toEqual(['Collections', 'Global collection', 'Statistics'])
+    expect(w.get('.wall-window').find(message).exists()).toBe(true)
+    expect(w.get('.collections').findComponent(CollectionSelector).exists()).toBe(true)
+    expect(w.findComponent(CollectionSummary).exists()).toBe(false)
+    expect(w.findComponent(CollectionStats).exists()).toBe(false)
   })
 
   it('tells that it loads as long as the collection is not read', async () => {
     vi.spyOn(api, 'collection').mockReturnValue(new Promise(() => {}))
     const w = mount(CollectionView)
     await flushPromises()
-    expect(w.get('.loading').text()).toBe('Loading…')
+    expect(w.get('.wall-window .loading').text()).toBe('Loading…')
     expect(w.find('.state').exists()).toBe(false)
   })
 
@@ -174,8 +189,9 @@ describe('page of the Collection tab', () => {
     expect(w.find('.found').exists()).toBe(true)
     store.revision++
     await flushPromises()
-    expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
+    expect(w.get('.wall-window .error-text').text()).toBe('Backend unreachable: is it running?')
     expect(w.find('.found').exists()).toBe(false)
+    expect(w.findComponent(CollectionStats).exists()).toBe(false)
   })
 })
 
@@ -267,6 +283,7 @@ describe('dated collection and trophies in the Collection tab', () => {
     expect(read).toHaveBeenLastCalledWith({ which: 'dated' })
     expect(status).toHaveBeenCalledOnce()
     expect(w.get('.choices [aria-current]').text()).toContain('Dated collection, since ')
+    expect(w.get('.wall-window h2').text()).toContain('Dated collection, since ')
     expect(w.find('button.start').exists()).toBe(false)
     expect(w.get('button.delete').text()).toBe('Delete the dated collection')
   })
