@@ -477,7 +477,8 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 
   it('puts the choice of the weapon set of the character sheet at the right end of the bar under the tabs', () => {
-    expect(rule(scoped('CharacterDetail'), '.sheet-bar')).toMatch(/display: flex;[^}]*justify-content: flex-end;/)
+    expect(rule(scoped('CharacterDetail'), '.sheet-bar')).toMatch(/display: flex;[^}]*align-items: flex-end;/)
+    expect(rule(scoped('CharacterDetail'), '.weapon-set')).toContain('margin-left: auto;')
   })
 
   it('keeps the title of the Horadric Cube, whose grid is only three cells wide, on one line', () => {

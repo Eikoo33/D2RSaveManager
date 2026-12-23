@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { CharacterInfo, FolderInfo, ItemRecord } from '../api'
+import type { ItemRecord } from '../api'
 import { t } from '../i18n'
 import { itemFilter } from '../itemMatch'
 import { useListKeys } from '../listKeys'
@@ -13,29 +13,24 @@ import FavouriteMark from './FavouriteMark.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemFavourites from './ItemFavourites.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
-import MoveMenu from './MoveMenu.vue'
 
 /**
- * Items tab of the character sheet: the action bar (move, filter) then the list of the items by group. The filter and
- * the folded groups belong to the sheet, which keeps them when the tab changes.
+ * Items tab of the character sheet: the filter then the list of the items by group. The filter, shared with the
+ * Overview, and the folded groups belong to the sheet, which keeps them when the tab changes.
  */
 const props = defineProps<{
-  character: CharacterInfo
-  folders: FolderInfo[]
   items: ItemRecord[]
   /** the items are being read */
   loading: boolean
   /** tells whether a group is folded, by its location */
   isCollapsed: (group: string) => boolean
   selected: ItemRecord | null
-  /** sheet of a backup copy: no move, no picking, no buffer and no favourites */
+  /** sheet of a backup copy: no picking, no buffer and no favourites */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
   toggleGroup: [group: string]
-  /** the character has been moved to another folder */
-  moved: []
 }>()
 const filter = defineModel<string>('filter', { required: true })
 
@@ -56,7 +51,7 @@ const groups = computed(() => {
 const navigable = computed(() => groups.value.flatMap((g) => (props.isCollapsed(g.key) ? [] : g.items)))
 const listEl = ref<HTMLElement | null>(null)
 
-/** up / down arrows, filter included; "Move to…" keeps its own */
+/** up / down arrows, filter included */
 const onKey = useListKeys(
   () => navigable.value,
   computed({ get: () => props.selected, set: (r) => emit('select', r!) }),
@@ -72,21 +67,11 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
   if (!props.readOnly && e.ctrlKey && isPickable(r)) togglePick(r)
   else emit('select', r)
 }
-
-const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 </script>
 
 <template>
   <div class="tab-panel items" role="tabpanel" @keydown="onKey">
     <div class="actions">
-      <template v-if="!readOnly">
-        <MoveMenu
-          :refs="refs"
-          :folders="folders"
-          :label="character.archived ? t('move.to') : t('move.archiveTo')"
-          @moved="emit('moved')"
-        />
-      </template>
       <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
     </div>
     <div ref="listEl" class="list scroll" :class="{ checking }">

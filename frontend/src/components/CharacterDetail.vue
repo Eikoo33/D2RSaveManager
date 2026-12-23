@@ -23,6 +23,7 @@ import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
 import { useFloatingCards } from '../floatingCards'
 import { rereadItem } from '../rereadItem'
+import MoveMenu from './MoveMenu.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { prunePicks } from '../selection'
 import { followBuffer } from '../moveBuffer'
@@ -147,6 +148,7 @@ const selected = computed<ItemRecord | null, ItemRecord>({
 })
 /** free spots hovered in the free space strip, shown in green in the layout of the Overview */
 const highlight = ref<Spot[]>([])
+/** text of the filter, shared by the Overview, which dims its tiles, and by the Items tab */
 const filter = ref('')
 
 // buffer button and mark, star of the favourite lists on each row; none on a backup copy
@@ -215,6 +217,7 @@ const tabs = computed<Tab[]>(() => [
 ])
 /** tab shown: the overview in place of a tab no longer offered (mercenary gone, character turned into a mule) */
 const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'overview'))
+const offersWeaponSets = computed(() => hasWeaponSets.value && WEAPON_SET_TABS.includes(shownTab.value))
 /**
  * quest chosen in the Quests and waypoints tab, detailed in the right column (the summary if none); forgotten when
  * leaving the tab, so also on a change of character (back to the overview)
@@ -406,8 +409,25 @@ async function restore() {
     </div>
 
     <!-- what acts on the tab, above its columns: at the same place on each tab, whatever their width -->
-    <div v-if="hasWeaponSets && WEAPON_SET_TABS.includes(shownTab)" class="sheet-bar">
-      <ViewSelector v-model="weaponSet" :label="t('layout.weaponSets')" show-label :options="weaponSetOptions()" />
+    <div v-if="shownTab === 'overview' || offersWeaponSets" class="sheet-bar">
+      <template v-if="shownTab === 'overview'">
+        <MoveMenu
+          v-if="!readOnly"
+          :refs="refs"
+          :folders="folders"
+          :label="character.archived ? t('move.to') : t('move.archiveTo')"
+          @moved="emit('close')"
+        />
+        <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
+      </template>
+      <ViewSelector
+        v-if="offersWeaponSets"
+        v-model="weaponSet"
+        class="weapon-set"
+        :label="t('layout.weaponSets')"
+        show-label
+        :options="weaponSetOptions()"
+      />
     </div>
 
     <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
@@ -426,8 +446,6 @@ async function restore() {
         <SheetItems
           v-if="shownTab === 'items'"
           v-model:filter="filter"
-          :character="character"
-          :folders="folders"
           :items="items"
           :loading="loading"
           :is-collapsed="isCollapsed"
@@ -435,7 +453,6 @@ async function restore() {
           :read-only="readOnly"
           @select="selected = $event"
           @toggle-group="toggleGroup"
-          @moved="emit('close')"
         />
         <div v-else-if="loading" class="tab-panel" role="tabpanel">
           <div class="empty">{{ t('loading') }}</div>
@@ -444,6 +461,7 @@ async function restore() {
           v-else-if="shownTab === 'overview'"
           :weapon-set="weaponSet"
           v-model:highlight="highlight"
+          :filter="filter"
           :character="character"
           :mule="mule"
           :items="items"
@@ -693,10 +711,20 @@ h2 {
 .subtabs {
   --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
 }
-/* bar under the tabs: the choice of the weapon set at its right end */
+/* bar under the tabs: on the Overview, the move of the character then the filter; the choice of the weapon set at its
+   right end, on each tab */
 .sheet-bar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.filter {
+  flex: 0 1 220px;
+  min-width: 160px;
+}
+.weapon-set {
+  margin-left: auto;
 }
 .tab-panel {
   flex: 1 0 auto;

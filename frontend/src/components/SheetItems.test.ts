@@ -138,15 +138,6 @@ describe('keyboard navigation in the list of the items', () => {
     expect(selectedName(w)).toBe('casque')
   })
 
-  it('leaves the arrows to the "Move to…" list', async () => {
-    const w = await sheet()
-    const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
-    w.find('select').element.dispatchEvent(ev)
-    await flushPromises()
-    expect(ev.defaultPrevented).toBe(false)
-    expect(w.find('.item.sel').exists()).toBe(false)
-  })
-
   it('ignores the other keys and an empty list', async () => {
     const w = await sheet()
     await press(w, 'Enter')

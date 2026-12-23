@@ -12,6 +12,7 @@ import {
   full,
   ITEMS,
   overview,
+  sheet,
   text,
   WITH_MERC,
 } from '../characterSheet.fixture'
@@ -65,18 +66,29 @@ describe('Overview tab', () => {
     })
   })
 
+  it('explains the marks of the tiles above the layout, those of the saves left out on a backup copy', async () => {
+    const w = await overview()
+    const legend = w.getComponent({ name: 'LayoutLegend' })
+    expect(legend.text()).toMatch(/^Legend/)
+    expect(legend.element.nextElementSibling).toBe(overviewLayout(w).element)
+    expect(legend.props('readOnly')).toBe(false)
+    vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS } as never)
+    const copy = await sheet(CHARACTER, { backupDay: '20261216-ROTW' }, 'Overview')
+    expect(copy.getComponent({ name: 'LayoutLegend' }).props('readOnly')).toBe(true)
+  })
+
   describe('free space of a mule', () => {
     it('is shown for a mule only', async () => {
       const w = await overview()
       expect(w.findComponent({ name: 'FreeSpacePanel' }).exists()).toBe(false)
     })
 
-    it('in the Overview, above the grids that it highlights at the hovered spots', async () => {
+    it('in the Overview, above the legend and the grids that it highlights at the hovered spots', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       const w = await overview({ ...CHARACTER, name: 'MuleA' })
       const panel = w.findComponent({ name: 'FreeSpacePanel' })
       expect(panel.element.parentElement).toBe(tabPanel(w).element)
-      expect(panel.element.nextElementSibling).toBe(overviewLayout(w).element)
+      expect(panel.element.nextElementSibling).toBe(w.getComponent({ name: 'LayoutLegend' }).element)
       expect(panel.props('items')).toEqual(ITEMS)
       const spots = [{ location: 'stash', x: 1, y: 2, width: 2, height: 3 }]
       panel.vm.$emit('highlight', spots)

@@ -4,6 +4,7 @@ import {
   api,
   ApiError,
   type CharacterInfo,
+  type FolderInfo,
   type ItemRecord,
   type MercenaryInfo,
   type MercenaryStats,
@@ -184,7 +185,7 @@ describe('sheet of the character', () => {
     const MERC_SHEET = { ...EMPTY_SHEET, items: [...ITEMS, full('Insight', 'mercenary')] }
     const WITH_MERC = { ...CHARACTER, hasMercenary: true }
 
-    it('opens the sheet on the Overview: a single whole layout, without a list nor an action bar', async () => {
+    it('opens the sheet on the Overview: a single whole layout, without a list nor statistics', async () => {
       const w = await overview()
       expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Skills', 'Quests and Waypoints', 'Items'])
       expect(currentTab(w)).toBe('Overview')
@@ -199,8 +200,6 @@ describe('sheet of the character', () => {
       expect(parts).toEqual([undefined])
       expect(overviewLayout(w).props()).toMatchObject({ name: 'Azula', items: ITEMS, hasMercenary: false })
       expect(w.find('.list').exists()).toBe(false)
-      expect(w.find('.actions').exists()).toBe(false)
-      expect(w.find('input.filter').exists()).toBe(false)
       expect(w.findComponent({ name: 'StatsPanel' }).exists()).toBe(false)
     })
 
@@ -219,19 +218,28 @@ describe('sheet of the character', () => {
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
     })
 
-    it('puts the action bar and the filter in the Items tab only, above the list', async () => {
-      const w = await overview()
-      for (const label of ['Overview', 'Character']) {
-        await openTab(w, label)
-        expect(w.find('.actions').exists(), label).toBe(false)
-      }
-      await openTab(w, 'Items')
-      expect(currentTab(w)).toBe('Items')
+    it('puts the filter above the list of the Items tab, and in no other tab but the Overview', async () => {
+      const w = await sheet()
       const panel = tabPanel(w).element
       expect(panel.firstElementChild).toBe(w.get('.actions').element)
       expect(w.get('.actions').element.nextElementSibling).toBe(w.get('.list').element)
       expect(w.find('.actions input.filter').exists()).toBe(true)
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+      await openTab(w, 'Character')
+      expect(w.find('input.filter').exists()).toBe(false)
+    })
+
+    it('shares the text of the filter between the Overview, which dims the tiles, and the Items tab', async () => {
+      const w = await overview()
+      expect(overviewLayout(w).props('filter')).toBe('')
+      await w.get('.sheet-bar input.filter').setValue('skills')
+      expect(overviewLayout(w).props('filter')).toBe('skills')
+      await openTab(w, 'Items')
+      expect(w.get<HTMLInputElement>('.actions input.filter').element.value).toBe('skills')
+      expect(listed(w)).toEqual(['Anneau'])
+      await w.get('.actions input.filter').setValue('')
+      await openTab(w, 'Overview')
+      expect(w.get<HTMLInputElement>('.sheet-bar input.filter').element.value).toBe('')
     })
 
     it('keeps the selected item when the tab changes', async () => {
@@ -767,14 +775,14 @@ describe('sheet of the character', () => {
     const restoreButton = (w: W) => w.find('header button.restore')
 
     it('offers to archive an active character, without a button to put it back in the game', async () => {
-      const w = await sheet()
+      const w = await overview()
       expect(restoreButton(w).exists()).toBe(false)
       expect(w.find('button.primary').exists()).toBe(false)
-      expect(w.get('.actions select option').text()).toBe('Archive to…')
+      expect(w.get('.sheet-bar select option').text()).toBe('Archive to…')
     })
 
     it('closes the sheet once the character is moved by the list', async () => {
-      const w = await sheet()
+      const w = await overview()
       w.findComponent({ name: 'MoveMenu' }).vm.$emit('moved')
       expect(w.emitted('close')).toHaveLength(1)
     })
@@ -794,12 +802,17 @@ describe('sheet of the character', () => {
       }
     })
 
-    it('leaves "Move to…" in the Items tab alone, without a restore button in its bar', async () => {
-      const w = await overview(ARCHIVED)
-      expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
-      await openTab(w, 'Items')
-      expect(w.get('.actions select option').text()).toBe('Move to…')
-      expect(w.find('.actions button').exists()).toBe(false)
+    it('puts the list of the folders before the filter, in the bar of the Overview only', async () => {
+      const folders = [{ name: 'old', active: false }] as FolderInfo[]
+      const w = await sheet(ARCHIVED, { folders }, 'Overview')
+      const menu = w.getComponent({ name: 'MoveMenu' })
+      expect(menu.props()).toMatchObject({ refs: [{ folder: 'old', name: 'Azula' }], folders, label: 'Move to…' })
+      expect(menu.element.parentElement).toBe(w.get('.sheet-bar').element)
+      expect(menu.element.nextElementSibling).toBe(w.get('.sheet-bar input.filter').element)
+      for (const label of ['Character', 'Items']) {
+        await openTab(w, label)
+        expect(w.findComponent({ name: 'MoveMenu' }).exists(), label).toBe(false)
+      }
     })
 
     it('has the same label for an archived mule, whose badge names its folder', async () => {
@@ -1908,6 +1921,9 @@ describe('sheet of a character of a backup copy, read-only', () => {
     expect(api.favourites).not.toHaveBeenCalled()
     // the filter stays
     expect(w.find('.actions input.filter').exists()).toBe(true)
+    await openTab(w, 'Overview')
+    expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
+    expect(w.find('.sheet-bar input.filter').exists()).toBe(true)
   })
 
   it('ignores the selection, the buffer and the favourites of the saves, same ids included, untouched', async () => {

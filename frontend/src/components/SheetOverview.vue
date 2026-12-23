@@ -3,11 +3,12 @@ import type { CharacterInfo, CharacterStats, ItemRecord, MercenaryStats, Occupie
 import type { Spot } from '../freeSpace'
 import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
+import LayoutLegend from './LayoutLegend.vue'
 
 /**
  * Overview of the character sheet, in three columns like the Transfer tab: the dolls (the one of the mercenary under
- * the one of the character, none for a mule), the inventory and the cube, the personal stash; the free space of a mule
- * above.
+ * the one of the character, none for a mule), the inventory and the cube, the personal stash; above, the free space of
+ * a mule and the legend of the marks of the tiles.
  */
 defineProps<{
   character: CharacterInfo
@@ -23,6 +24,8 @@ defineProps<{
   /** weapon set shown (0 = I, 1 = II), chosen in the sheet */
   weaponSet: number
   selectedId?: string
+  /** text of the filter: the tiles that do not match it are dimmed */
+  filter: string
   /** sheet of a backup copy */
   readOnly?: boolean
 }>()
@@ -34,6 +37,7 @@ const highlight = defineModel<Spot[]>('highlight', { required: true })
 <template>
   <div class="tab-panel" role="tabpanel">
     <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
+    <LayoutLegend :read-only="readOnly" />
     <CharacterLayout
       :name="character.name"
       :items="items"
@@ -44,6 +48,7 @@ const highlight = defineModel<Spot[]>('highlight', { required: true })
       :weapon-set="weaponSet"
       hide-weapon-sets
       :selected-id="selectedId"
+      :filter="filter"
       :unusable="stats?.unusableItems"
       :read-only="readOnly"
       :mercenary-unusable="mercenaryStats?.unusableItems"
