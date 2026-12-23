@@ -28,6 +28,10 @@ Open a page in a browser to see it. It loads nothing from the network.
 
 The pages load the fonts and the pictures of the items from the folder of the mockup of the Characters tab. If that folder moves, the pages lose the fonts and the pictures.
 
+## Difference with the application
+
+Some pages and screenshots show "In no list" in the card of an item that is in no favourite list. The application does not. It hides the block of the favourite lists of such an item. The pages and the screenshots stay as they are.
+
 ## The two variants
 
 | Element | Variant A | Variant B |

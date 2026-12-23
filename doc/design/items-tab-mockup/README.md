@@ -37,11 +37,20 @@ The script keeps the Edge profile in the Windows temporary folder, outside the r
 
 The rows are illustrative. The items, the owners, the counts and the properties are examples. No page reads a save.
 
+## Difference with the application
+
+Some pages and screenshots show "In no list" in the card of an item that is in no favourite list. The application does not. It hides the block of the favourite lists of such an item. The pages and the screenshots stay as they are.
+
+Two other points differ:
+
+| Element | Mockup | Application |
+|---|---|---|
+| a copy of an open group | its base, with the name of the item under it | the name of the item, with its base under it |
+| the block All / Active / Archived | "Location" | "Saves" |
+
 ## Decisions
 
 The decisions on this mockup are in the notes of Backlog task TASK-106. Backlog task TASK-117 applies them.
-
-The mockup differs from the decisions on one point. It draws a single ★ favourite button on a row. The user kept the two favourite buttons of the application.
 
 ## Wide screens
 
