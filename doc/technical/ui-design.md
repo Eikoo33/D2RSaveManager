@@ -496,9 +496,7 @@ Other text styles:
 | keys (`kbd`) | monospace 11.5 px, framed in `--border-strong`, bottom border 2 px, `--panel-2` background |
 
 - **Item names in a list** are semi-bold so that the colour of the quality reads: a unique is almost white, in a thin stroke. They are used in the rows of the Items tab, the entries of the Favourites sub-tab, and the results of the item search.
-- **Panel titles** are a global rule of `style.css`. The components only add their layout:
-  - `CharacterLayout` (the item layout of an owner): room on the right of the title of the equipment, for the choice of the weapon set;
-  - `FavouritesPanel`: no bottom margin, since the title sits in the title strip.
+- **Panel titles** are a global rule of `style.css`. In a title strip (`.title-strip`), another global rule removes their bottom margin and gives them the look of the strip. One component adds its layout: `CharacterLayout` (the item layout of an owner) keeps room on the right of the title of the equipment, for the choice of the weapon set.
 
   A count follows in parentheses: "Inventory (12)".
 
@@ -521,11 +519,12 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 **The title strip.** A window with a title shows it in a strip at its top.
 
 - The strip runs between the inner hairlines, over the whole width.
-- The title is centred: display font, 15 px, `--gold-pale`, letter spacing 0.1em.
+- The title is in the display font, 15 px, `--gold-pale`, letter spacing 0.1em.
+- The title is centred. Two strips of Transfer › Move start at the left instead: the title of an owner and the head of the favourites panel (section 7.8).
 - Its background is the ornament band: a row of embossed ornaments, as high as the strip, darker at its top and bottom.
 - A strip of worn gold closes it, between two dark lines. A `--gold-deep` line runs under them.
 - The title has a black shadow, so that it reads on the ornaments.
-- `.window-title` is a strip that holds the title alone.
+- `.window-title` is a strip that holds the title alone. The title of an owner in Transfer › Move also holds a portrait, the level and a badge.
 - `.title-strip` is a strip that also holds a button: the favourites panel, a favourite list. The button stays on one line. A long title wraps.
 
 **Scrolling.** A window never scrolls: its frame would scroll away. Its content scrolls inside the frame, in `.window-body`.
@@ -1014,7 +1013,12 @@ A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws ever
 
 The gem and the line rely on `aria-selected`: a test checks that every tab bar sets it.
 
-**Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a divider as wide as their content. The divider is a strip of worn gold between two dark lines, 4 px high ([Textures](#textures)). The gold line and the gem of the open tab lie on it. The bars are those of the Transfer tab, of a shared stash in this tab, of the Settings window and of the character sheet. None styles its tabs locally.
+**Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a divider as wide as their content. The divider is a strip of worn gold between two dark lines, 4 px high ([Textures](#textures)). The gold line and the gem of the open tab lie on it. None styles its tabs locally. The bars are those of:
+
+- the Transfer tab;
+- a shared stash in the Transfer tab;
+- the Settings window;
+- the character sheet.
 
 A bar changes the look of its tabs with variables only:
 
@@ -2121,7 +2125,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 
 - The bar is a shared sub-tab bar (`.subtabs`, section 5), at the left of the strip.
 - On Move, the strip also holds the help line (muted, 13 px), then `MoveSelectionBar`.
-- The strip is 44 px high at least, padding 8 × 12, gap 4 × 18. It wraps in a narrow window.
+- The strip is at least 44 px high (padding 8 px at the top, 12 px on each side, none at the bottom; gap 4 × 18). It wraps in a narrow window.
 - The strip stays in place. Only what is under it scrolls.
 - The last sub-tab chosen is remembered.
 
@@ -2129,9 +2133,9 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 
 | Part | Width |
 |---|---|
-| strip of the sub-tabs | the **whole width**. Its sides line up with the windows of Move |
+| strip of the sub-tabs | the **whole width**, with its sides level with the windows of Move |
 | content of **Move** | the **whole width** of the window, 12 px on each side |
-| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`, the width of the Scans page). At least 22 px on each side, as this page |
+| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`), at least 22 px on each side, as the Scans page |
 
 The centring of Favourites widens the side padding of its scroll container (`.centred-page` of `style.css`). So the scroll bar stays at the edge of the window.
 
@@ -2141,9 +2145,9 @@ The windows fill the height under the strip (`.move-view`). The gap between them
 
 Top → bottom:
 
-1. the read error, if any, and the line of a mode without any save;
+1. the read error, if any, then the line of a mode without any save;
 2. the message of a drop that the buffer refused;
-3. three windows side by side: **owner, buffer, owner**. They take the height left;
+3. three windows side by side, in the height left: **owner, buffer, owner**;
 4. *(favourite lists)* the **favourites panel**, over the whole width.
 
 | Width of the sub-tab | Buffer | Each owner |
@@ -2151,7 +2155,14 @@ Top → bottom:
 | more than 1300 px | 16 % of the width, from 232 to 300 px | half of the rest |
 | 1300 px or less | 212 px | half of the rest |
 
-**Gold lines on one level.** The choice of an owner and the title of the buffer are 46 px high. The title of an owner and the note of the buffer are 48 px high. So the gold lines of the three windows run level. In a narrow window, the choice of an owner takes several rows, and the lines no longer do.
+**Gold lines on one level.** The gold lines of the three windows run level, because their bands have the same heights:
+
+| Height | Owner window | Buffer |
+|---|---|---|
+| 46 px | the choice of the owner | the title |
+| 48 px | the title | the note |
+
+In a narrow window, the choice of an owner takes several rows. The gold lines are then no longer level.
 
 #### Floating cards of the Transfer tab
 
@@ -2164,13 +2175,13 @@ In Move, hovering an item opens its **floating card** over the windows (`ItemCar
 
 A card holds:
 
-1. the band: the owner, the place and the size of the item, with the pin and the ✕ in its corner;
+1. the band. It gives the owner, the place and the size of the item. The pin and the ✕ are in its corner;
 2. the description (`ItemTooltip`);
 3. *(favourite lists)* the favourite lists of the item (`ItemFavouriteLists`).
 
 It has no block of copies.
 
-The item of the front card has the gold mark everywhere the sub-tab draws it:
+The sub-tab marks the item of the front card in gold, everywhere it draws this item:
 
 | Where | Mark |
 |---|---|
@@ -2185,12 +2196,26 @@ A window (section 3), with 12 px of padding, gap 8. Top → bottom:
 2. **Note**: a band over the whole width, 12.5 px, on `--bg`. It says that the items stay in their save.
 3. Read error and refusal lines.
 4. The part that scrolls:
-   - the **notices**: the text (yellow), a small "Remove" button for an unverified reference, ✕ (`ghost`). In a narrow window, the buttons go under the text;
+   - the **notices** (below);
    - the **tiles** (below).
-5. **Invitation** to drop an item: 12.5 px, muted, in a dashed `--border-strong` frame with rounded corners. It comes right under the tiles, and always stays in view. While an item is dragged over the buffer, its text is in `--text`.
+5. **Invitation** to drop an item (below).
 6. The small **"Empty the buffer"** button, when entries or unverified references exist.
 
-**Tile grid:** the global `.tile-grid`, rows of **64 px**, gap 6. A tile is never wider than the window. In the width of the buffer, there is one tile per row.
+**A notice**, left → right:
+
+1. the text, in yellow;
+2. a small "Remove" button, for an unverified reference;
+3. ✕ (`ghost`).
+
+In a narrow window, the buttons go under the text.
+
+**The invitation:**
+
+- Its text is muted, 12.5 px. It turns to `--text` while an item is dragged over the buffer. It stays muted for a compact item (rune, gem, potion) and for an item of the buffer itself.
+- Its frame is a dashed `--border-strong` line with rounded corners.
+- It comes right under the tiles. It always stays in view.
+
+**Tile grid:** the global `.tile-grid`, rows of **64 px**, gap 6. The buffer shows one tile per row. A tile is never wider than the window.
 
 **A tile**, left → right (padding 4 × 6, a `--border` line, corners of 12 px as what floats, gap 8, drag cursor, `--panel-3` on hover):
 
@@ -2214,30 +2239,69 @@ Shared pieces:
 
 Top → bottom:
 
-1. **The choice of the owner**, a band on `--bg` closed by a gold line (gap 6, padding 6 × 10). It wraps:
-   - two lists, active characters and mules, in the usual `select` style. They share the width. Each one keeps 165 px, the width of its prompt, so a narrow window takes several rows. An empty list is not shown;
-   - a list on its prompt ("Active character…", "Mule…") is muted (`--muted`, its options in `--text`);
-   - the list of the owner shown is gold: `--gold-pale` text, `--gold` border and lower line;
-   - one text button per shared stash, never stretched, named after the stash, muted. The button of the stash shown is gold with a `--gold-dim` border.
-2. **The title strip**, when an owner is shown. It is aligned to the left, unlike the other titles. A character has:
-   - its portrait of 30 px, with a border in the colour of its class;
-   - its name, 17 px, in the colour of its class. A long name wraps;
-   - its class and its level, 13.5 px, in `--text`;
-   - the "Mule" badge.
-3. **The body** (padding 10, gap 10), which scrolls:
-   1. the message of a refused drop: a red frame, thicker on its left, with a ✕. The warnings are yellow. "refused here", in error text of 12.5 px, follows the title of the grid;
-   2. the **carry-limit warnings** of a character: the same yellow lines as on the character sheet (section 7.3);
-   3. the read error, or the free-space strip of a character, then the grids.
+1. **the choice of the owner**;
+2. **the title strip**, when an owner is shown;
+3. **the body**, which scrolls.
+
+**The choice of the owner** is a band on `--bg`, closed by a gold line (gap 6, padding 6 × 10). It holds:
+
+1. two lists in the usual `select` style: the active characters, then the mules. An empty list is not shown;
+2. one text button per shared stash, named after the stash. It is never stretched.
+
+The two lists share the width. Each one keeps at least 165 px, the width of its prompt. So the band takes several rows in a narrow window.
+
+| Control | Look |
+|---|---|
+| a list on its prompt ("Active character…", "Mule…") | `--muted`, its options in `--text` |
+| the list of the owner shown | `--gold-pale` text, `--gold` border and lower line |
+| the button of a stash | muted |
+| the button of the stash shown | gold, with a `--gold-dim` border |
+
+**The title strip** is aligned to the left, like the head of the favourites panel. For a shared stash, it holds only its name, 17 px. For a character, it holds:
+
+1. the portrait, 30 px, with a border in the colour of the class;
+2. the name, 17 px, in the colour of the class. A long name wraps;
+3. the class and the level, 13.5 px, in `--text`;
+4. the "Mule" badge, for a mule.
+
+**The body** (padding 10, gap 10), top → bottom:
+
+1. the message of a refused drop (below);
+2. the **carry-limit warnings** of a character: the same yellow lines as on the character sheet (section 7.3);
+3. the read error, or the free room of a character (below);
+4. the grids.
+
+**The free room** is the free-space strip of the character sheet ([ui-design-character-sheet.md](ui-design-character-sheet.md#free-space-strip-freespacepanel)), in a plain form (`.free-space.plain`):
+
+- no frame, no background, no padding;
+- 4 px between its lines, and a gap of 4 × 6 between the sizes;
+- the help line shows once for both owners: on the right, or on the left when the right shows no character.
+
+**The message of a refused drop** has a red frame, thicker on its left, and a ✕. Its warnings are yellow. The words "refused here" follow the title of the grid, in error text of 12.5 px.
 
 **Grids:**
 
 | Owner | Grids |
 |---|---|
-| a character | two columns, 16 px apart: the equipment with the mercenary below it; the inventory, the personal stash, then the cube |
-| a mule | neither the equipment nor the cube |
-| a shared stash | a sub-tab bar, each tab followed by its number of free cells in `--faint`. Under it, the sentence of the free cells of the open tab, then its grid |
+| a character | two columns, 16 px apart (below) |
+| a mule | the same, without the equipment nor the cube. The mercenary stays when the mule has one |
+| a shared stash | one tab at a time (below) |
 
-- **Size of the cells**: from **24 to 34 px** (`--cell`). It follows the width of the window, so that the 8 cells of the equipment and the 10 cells of the inventory stay side by side.
+The columns of a character:
+
+1. the equipment, with the mercenary below it;
+2. the inventory, the personal stash, then the cube.
+
+A shared stash, top → bottom:
+
+1. a sub-tab bar. The number of free cells follows the name of each tab, in `--faint`;
+2. the sentence of the free cells of the open tab;
+3. the title of the open tab, with its number of items: "Tab 1 (12)". "refused here" follows it when this tab refused the last drop;
+4. the grid of the open tab.
+
+Size and place of the grids:
+
+- **Size of the cells**: from **24 to 34 px** (`--cell`). It follows the width of the window. So the 8 cells of the equipment and the 10 cells of the inventory stay side by side.
 - In a window too narrow for this, the columns wrap.
 - The grids are **centred horizontally**, wrapped rows included (`safe center`). The character sheet keeps its layout aligned to the left.
 - The window scrolls sideways only when it is narrower than one grid. Then the grid starts at the left edge (`safe`), so the scroll reaches it.
@@ -2255,7 +2319,9 @@ Top → bottom:
 **Open**, under the head:
 
 1. the refusal line (error text);
-2. the entries, as tiles like those of the buffer: the same frame, the same height of 64 px, the same `ItemTile` content. They are on **one row**, each from 200 to 250 px wide. A long list scrolls sideways.
+2. the entries, as tiles like those of the buffer.
+
+The tiles have the same frame, the same height of 64 px and the same `ItemTile` content as in the buffer. They are on **one row**. Each one is from 200 to 250 px wide. A long list scrolls sideways.
 
 Differences with the buffer tiles:
 
@@ -2374,7 +2440,8 @@ Leaving a result shows again what was there before.
 
 *(item move)* The bar of the picked items. It is used by the character sheet, the stash sheet and the Transfer tab.
 
-- On the sheets, shown only while at least one item is picked. In the Transfer tab, always in place: its buttons are disabled when nothing is picked.
+- On the sheets, the bar is shown only while at least one item is picked.
+- In the Transfer tab, the bar is always in place. Its buttons are disabled when nothing is picked.
 - One line: square, gap 12, padding 6 × 12, `--gold-dim` border.
 - Left → right: "N items selected", then `small` text buttons:
 
@@ -2382,10 +2449,11 @@ Leaving a result shows again what was there before.
   |---|---|
   | "Unselect all" | unticks every picked item |
   | "Move to…" | opens `ItemMoveDialog` |
-  | "Move to {owner}" | opens `ItemMoveDialog` on this owner. In the Transfer tab only, when exactly one owner shown holds no picked item |
+  | "Move to {owner}" (below) | opens `ItemMoveDialog` on this owner |
   | *(favourite lists, TASK-26)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
 
-- That menu has one plain line per list, then the field of a new list. The lines have no tick: the picked items may be in some lists and not others.
+- "Move to {owner}" exists in the Transfer tab only. It is shown when exactly one of the owners shown holds no picked item.
+- The menu of the lists has one plain line per list, then the field of a new list. The lines have no tick: the picked items may be in some lists and not others.
 
 #### Star of a row
 
@@ -3128,12 +3196,17 @@ Every owner name is a link (`OwnerLink`). It has a permanent 1 px underline, in 
   - from and to the buffer panel;
   - inside the "Move to…" preview.
 - The footprint (section 4) shows where the item would land before the drop.
-- The server preview checks the drop. A refused drop, or one with warnings, moves nothing and says why, at the top of the window of the owner that refused it.
+- The server preview checks the drop. A refused drop, or one with warnings, moves nothing. The reason is shown at the top of the window of the owner that refused it. A refusal of the buffer is shown above the windows.
 - An item dragged over a tab of a shared stash opens this tab.
 
 ### Floating card moved by its band
 
-The floating card of an item can be moved, so that it never hides what the user looks at. This holds for the cards of the Overview of the character sheet, for the cards of the collection wall, for the cards of Transfer › Move, and for the card of Transfer › Favourites. `useDraggableCard` of `draggableCard.ts` holds the behaviour.
+The floating card of an item can be moved, so that it never hides what the user looks at. `useDraggableCard` of `draggableCard.ts` holds the behaviour. It applies to:
+
+- the cards of the Overview of the character sheet;
+- the cards of the collection wall;
+- the cards of Transfer › Move;
+- the card of Transfer › Favourites.
 
 **On every screen:**
 
@@ -3171,8 +3244,9 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 **In Transfer › Move**, the hover of an item opens its card ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)). The gestures are those of the Overview. The differences are:
 
-- the hover opens the card, since a click picks the item;
-- hovering an item whose card is open brings this card to the front, without the focus;
+- a click picks the item. So the hover opens the card, not the click;
+- a card opened by a hover takes the focus only when its tile had it;
+- the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer or of the favourites panel, the card opens beside its tile;
 - the start of a drag closes the card without a pin. It does not come back;
 - the cards of the sub-tab are counted apart.
