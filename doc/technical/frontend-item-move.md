@@ -351,7 +351,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 2. on Move only, the help line (`p.help`, `moveView.help`);
 3. on Move only, the [`MoveSelectionBar`](#moveselectionbar), with `always`.
 
-`MoveView` emits `owners`, at first and at each change: the owners shown, each one once. `TransferView` gives them to the bar.
+`MoveView` emits `owners` at first, then at each change. This event holds the owners shown, each one once. `TransferView` gives them to the bar.
 
 #### Windows of the sub-tab
 
@@ -373,7 +373,7 @@ The columns of `.transfer`:
 | more than 1300 px | 16 % of the grid, from 232 to 300 px | half of the rest |
 | 1300 px or less | 212 px | half of the rest |
 
-The width is read by a container query (`move-view`).
+A container query (`move-view`) reads this width.
 
 The buffer, the favourites panel and each owner panel are windows of the page. Each has the class `window` and its gold frame (see [frontend.md, Windows of a page](frontend.md#windows-of-a-page)). The gap between two windows is `--window-gap`.
 
@@ -410,44 +410,54 @@ The title is an `h2.window-title`. Its content depends on the owner:
 | Owner | Title |
 |---|---|
 | a character | its portrait, its name in the colour of its class, its class and level (`detail.levelLine`), and the badge `mule.badge` of a mule |
-| an archived character | the same, its folder after its name (`ownerLabel`) |
+| an archived character | the same, with its folder after its name (`ownerLabel`) |
 | a shared stash | its name alone |
 
 #### Free room of a character
 
-`FreeSpacePanel` stands above the grids of a character, mule or not. It is the strip of the sheet of a mule (see [Free-space strip](frontend-character-sheet.md#free-space-strip)).
+`FreeSpacePanel` stands above the grids of a character, mule or not. It is the strip of the sheet of a mule (see [Free-space strip](frontend-character-sheet.md#free-space-strip)), with two props of its own:
+
+- `plain` removes its frame and tightens its lines;
+- `help` shows its help line. `MoveView` gives it to one side only (`helpSide`, then `space-help` of `OwnerPanel`): the right one, or the left one when the right shows no character.
+
+What it does:
 
 - It counts the inventory and the personal stash. The hidden cells count as taken.
-- Hovering a size sends its spots to `CharacterLayout` through `highlight`. The layout draws them in green.
-- Another owner forgets these spots.
+- Hovering or focusing a size sends its spots to `CharacterLayout` through `highlight`. The layout draws them in green. They go away when the mouse leaves the size, or when the size loses the focus.
+- A change of owner clears these spots.
 
 #### Grids of the owner
 
 | Owner | Content |
 |---|---|
-| a character | `CharacterLayout` with `movable`, in two columns: the equipment with the mercenary below it; the inventory, the personal stash, then the cube |
+| a character | `CharacterLayout` with `movable`, in the two columns below |
 | a mule (`isMule` of the `name` prop) | no equipment panel nor cube. Neither is a drop target, as in "Move to…". The mercenary stands alone in its column when it has one |
 | a stash | `StashTabs`, one 10×10 grid shown at a time |
 
-The Overview of the character sheet, without `movable`, has three columns. It shows no doll at all for a mule.
+The two columns of a character, from top to bottom:
+
+- the first one holds the equipment, then the mercenary. The mercenary is drawn only when the character has one, or has items on it (`showMerc`);
+- the second one holds the inventory, the personal stash, then the cube. The cube is drawn only when the character owns one (`showCube`).
+
+The Overview of the character sheet does not set `movable`. It has three columns. For a mule, it has two columns and no doll at all.
 
 ### Tabs of a shared stash (`StashTabs`)
 
-`StashTabs` shows the normal tabs of a stash as a bar `.subtabs` (`role="tablist"`), empty tabs included.
+`StashTabs` shows the normal tabs of a stash as a bar `.subtabs` (`role="tablist"`). The empty tabs are there too.
 
 - Each tab shows its name ("Tab N") and its number of free cells. Its `title` is the whole sentence (`mule.free`).
-- The first tab is open at first, and when another stash is chosen.
+- The first tab is open at first. Choosing another stash opens its first tab.
 - A click opens a tab.
-- `dragenter` of a dragged item opens the tab too. So the item can be dropped in its grid.
+- An item dragged over a tab opens it too (`dragenter`). So the item can be dropped in the grid of this tab.
 
 Above the grid of the open tab:
 
 1. the sentence of its free cells (`p.free-line`, `mule.free`);
 2. its title and its number of items ("Tab 1 (12)").
 
-The free cells come from `gridSpace` of `freeSpace.ts`. It counts one grid, whatever its owner. They show once the stash is read.
+The free cells come from `gridSpace` of `freeSpace.ts`. This function counts one grid, whatever its owner. The free cells show once the stash is read.
 
-The grids of the closed tabs stay in the page, hidden by `v-show`. Removing the tile under drag would lose its `dragend`.
+The grids of the closed tabs stay in the page, hidden by `v-show`. Removing the dragged tile would lose its `dragend`.
 
 ### Owners remembered (`shownOwners.ts`)
 
@@ -461,14 +471,20 @@ The browser remembers the owner chosen on each side, per game mode.
 - `side` is `left` or `right`.
 - The key in `localStorage` is `d2r.shownOwner.<gameKind>.<softcore or hardcore>.<side>`.
 
-`MoveView` reads the lists of the owners when it is mounted, at each change of the saves, and at each change of the mode shown. Then it gives each side the first of these owners that exists:
+`MoveView` reads the lists of the owners:
+
+- when it is mounted;
+- at each change of the saves;
+- at each change of the mode shown.
+
+Then it gives each side the first of these owners that exists:
 
 1. the owner the side shows;
 2. the owner remembered for this side and this mode;
 3. none.
 
 - A change of mode empties both sides at once.
-- An owner that is gone empties its side. The memory keeps it, so it comes back when it exists again.
+- When the owner of a side is gone, the side becomes empty. The browser still remembers this owner. So it comes back when it exists again.
 
 ### Reading the owners
 
@@ -504,7 +520,7 @@ Native HTML5 drag and drop. With `movable`:
 | `ItemGrid` | lays one invisible `.drop-cell` per cell under the tiles, emitting `drop({ x, y })`: the top left cell of the item |
 | `EquipmentDoll` | emits `drop(slot)`: the slot of the weapon set shown (II gives 11 / 12) |
 | `CharacterLayout` | relays `drop({ place, slot \| cell })` |
-| `StashTabs` | emits `drop({ place, cell })`, the place being its tab |
+| `StashTabs` | emits `drop({ place, cell })`. The place is the tab |
 | `OwnerPanel` | adds the `owner` |
 
 #### Footprint
@@ -544,8 +560,9 @@ The panels of `CharacterLayout` have fixed widths, and wrap instead of shrinking
 
 The size of a cell is `--cell`. `OwnerPanel` sets it on its `.window-body`, from the width of this window:
 
-- it is `clamp(24px, calc((100cqi - 17px) / 18), 34px)`;
-- so the 8 cells of the equipment and the 10 cells of the inventory stay side by side, as long as a cell has 24 px;
+- it is `clamp(24px, calc((100cqi - 28px) / 18), 34px)`;
+- the 28 px are 16 px between the columns, 10 px for the scroll bar and 2 px for the rounding. `100cqi` counts the scroll bar;
+- the 8 cells of the equipment and the 10 cells of the inventory stay side by side, down to cells of 24 px;
 - in a narrower window, the columns wrap.
 
 | Panel | Width |
@@ -559,7 +576,7 @@ The size of a cell is `--cell`. `OwnerPanel` sets it on its `.window-body`, from
 
 - A grid has no border of its own, only its title (`.panel-title`) above it.
 - An owner panel keeps its content in its window. When the window is narrower than a grid, the content scrolls inside it (`.window-body`).
-- An owner panel centres the columns of a character, wrapped rows included, with `justify-content: safe center`. This rule reaches the `.layout-panels` of its `CharacterLayout` through `:deep`. The character sheet does not centre its panels this way.
+- An owner panel centres the columns of a character with `justify-content: safe center`, wrapped rows included. This rule reaches the `.layout-panels` of its `CharacterLayout` through `:deep`. The character sheet does not centre its panels this way.
 - `StashTabs` centres its grid with `align-items: safe center`.
 
 #### What a drop does
@@ -579,15 +596,18 @@ Each drop is checked by `api.previewItemMove`.
 
 | What refused | Place of the message |
 |---|---|
-| an owner | at the top of the body of the window of this owner. `RefusedHere` ("refused here" / « refusé ici ») stands next to the title of the grid, of the doll or of the tab |
+| an owner | at the top of the body of its window |
 | the buffer | above the windows, over the whole width |
 | the removal from the buffer, after a move that succeeded | above the windows, over the whole width |
+
+When an owner refuses, `RefusedHere` ("refused here" / « refusé ici ») also stands next to the title of the grid, of the doll or of the tab.
 
 The message goes away:
 
 - with its ✕;
-- at the next drop that is not on its own place;
-- when the side that refused shows another owner.
+- at the next drop on an owner. Two drops keep it: an item on its own place, and a drop without a dragged item (a file, a text);
+- at a drop on the buffer panel, even one that puts nothing in the buffer. The panel does not accept the drop of a compact item, so the message stays;
+- when the side that refused shows another owner. This holds for the message of an owner only.
 
 **A drop on its own place does nothing**:
 
@@ -614,9 +634,12 @@ Each card is an `ItemCardColumn` with `floating` and without its third block (`c
 
 | Component | Event |
 |---|---|
-| `ItemGrid`, `EquipmentDoll` | `hover(item)` on `mouseenter` of a tile, in every mode. Only the Transfer tab listens to it. `CharacterLayout`, `StashTabs` and `OwnerPanel` relay it |
+| `ItemGrid`, `EquipmentDoll` | `hover(item)` on `mouseenter` of a tile |
 | `BufferPanel` | `hover(entry)` on `mouseenter` of a tile |
 | `FavouritesPanel` | `hover(entry)`, for an entry that has a copy |
+
+- `ItemGrid` and `EquipmentDoll` emit `hover` in every mode. Only the Transfer tab listens to it.
+- `CharacterLayout`, `StashTabs` and `OwnerPanel` relay it.
 
 What a hover does:
 
@@ -628,7 +651,7 @@ What a hover does:
 
 - Leaving the tile keeps the card.
 - The click still picks a layout tile, and does nothing special on a tile of the buffer or of the favourites.
-- `startDrag` closes the card without a pin. It does not come back after the drag. The pinned cards stay.
+- `startDrag` closes the card without a pin. This card does not come back after the drag. The pinned cards stay.
 
 #### Place and size of a card
 
@@ -682,10 +705,10 @@ A card keeps its **source**: where its item was hovered.
 
 1. `OwnerPanel` emits `items(list)` at the end of each read, hidden items included. The list is empty without an owner, or when the read fails.
 2. `MoveView` watches these items, the buffer, the favourite lists and the lists of the owners. At each change, it calls `refresh`.
-3. A card whose item is found shows it as it is now, at the same place.
-4. A card whose item is gone closes. It does not come back if the item returns.
+3. When the item of a card is found, the card shows it as it is now. The card stays at the same place.
+4. When the item of a card is gone, the card closes. It does not come back if the item returns.
 
-`MoveView` keys the cards by a number of their own, not by the id of the item. A read can give the id of a closed card to another item.
+Each card has a number of its own. `MoveView` uses it as the key of the card, not the id of the item. A read can give the id of a closed card to another item.
 
 #### Visit to another tab
 
@@ -936,7 +959,7 @@ Other content:
 ### Drops on the buffer panel
 
 - An item dropped on the panel is put in the buffer. A refusal shows above the windows (see [What a drop does](#what-a-drop-does)).
-- An entry dropped back on it is ignored.
+- An entry dropped back on it stays in the buffer. This drop only clears the message of the previous one.
 
 Outline while an item of a layout is dragged over the panel:
 
@@ -1237,7 +1260,9 @@ An entry (`li.entry`) holds:
 
 The column is `aside.item-card`, with `position: sticky; top: 0` and `align-self: start`. It is not a window. It has no frame of its own.
 
-It shows a floating card. This card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). It has the blocks and the band of a card of the Move sub-tab (see [Band of a card](#band-of-a-card)). It is alone, without a pin nor a ✕:
+It shows a floating card. This card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). It has the blocks and the band of a card of the Move sub-tab (see [Band of a card](#band-of-a-card)). There is only one card, without a pin nor a ✕.
+
+How this card behaves:
 
 - its top band shows the owner, the place and the size of the item, and a `FolderBadge` for an archived owner;
 - the user moves it by its band;
@@ -1308,7 +1333,7 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 - The panel is a `section.favourites-panel.window`, a window of the page. It stands at the bottom of `MoveView`, over the whole width.
 - Its head is a title strip (`.head.title-strip`) with a `ghost` ▸ / ▾ button, then the `panel-title` `favourites.panelTitle`. The button is not `small`. It uses `favourites.panelShow` / `favourites.panelHide` and has `aria-expanded`.
 - Its state is in `localStorage`, key `favouritesPanel`. The value `open` opens it. Any other value collapses it, so it is collapsed by default.
-- Open, the strip also holds the list selector and "Put in the buffer". Collapsed, the panel is its strip alone.
+- When the panel is open and a list exists, the strip also holds the list selector and "Put in the buffer". When the panel is collapsed, only the strip is left.
 
 #### Open panel
 
