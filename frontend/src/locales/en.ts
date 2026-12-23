@@ -120,13 +120,32 @@ const messages = {
   'settings.tab.data': 'Data',
   'data.intro':
     'The export holds the settings, the collections, the favourite lists and the histories of the scans and backups. The collections include the dated collections and the trophies. The export does not hold the move buffer, the versions set aside nor the logs.',
+  'data.group.export': 'Export',
+  'data.group.import': 'Import',
+  'data.group.files': 'Where the files are',
+  'data.holds': 'The export holds',
+  'data.holds.settings': 'the settings',
+  'data.holds.collections': 'the collections, with the dated collections and the trophies',
+  'data.holds.favourites': 'the favourite lists',
+  'data.holds.histories': 'the histories of the scans and backups',
+  'data.leavesOut': 'The export does not hold',
+  'data.leavesOut.buffer': 'the move buffer',
+  'data.leavesOut.setAside': 'the versions set aside',
+  'data.leavesOut.logs': 'the logs',
+  'data.leavesOut.saves': 'the saves',
+  'data.exportHint': 'One zip file, downloaded by the browser.',
+  'data.importText':
+    'Choose a zip made by the export. A window then lists what it holds and what it replaces. Nothing is written before you confirm.',
+  'data.filesText':
+    'The data folder holds the settings, the collections, the favourite lists, the histories and the logs. The logs folder is its {folder} sub-folder.',
   'data.export': 'Export the data…',
   'data.import': 'Import data…',
   'data.inspecting': 'Reading the file…',
   'data.import.title': 'Import data',
   'data.import.origin': 'Export of {date}, made by D2R Save Manager {version}.',
   'data.import.rules':
-    'The files listed replace those of the application, without a copy of what they replace. What the file does not hold is kept.',
+    'The files listed replace those of the application, {noCopy}. What the file does not hold is kept.',
+  'data.import.noCopy': 'without a copy of what they replace',
   'data.import.settings.true':
     'Settings: replace the current settings; the paths of another computer are imported as they are',
   'data.import.settings.false': 'Settings: not in the file, the current settings are kept',

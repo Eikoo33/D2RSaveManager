@@ -67,7 +67,7 @@ describe('content of the file', () => {
     const w = open()
     expect(w.get('[role="dialog"] h3').text()).toBe('Import data')
     expect(w.get('.origin').text()).toBe(`Export of ${formatDate(EXPORTED)}, made by D2R Save Manager 1.4.0.`)
-    expect(w.get('.rules').text()).toBe(
+    expect(w.get('.replaces').text()).toBe(
       'The files listed replace those of the application, without a copy of what they replace. ' +
         'What the file does not hold is kept.',
     )
@@ -188,7 +188,7 @@ describe('closing without an import', () => {
     expect(body.find('h3').exists()).toBe(false)
     expect(w.find('.dialog > h3').exists()).toBe(true)
     expect(body.find('.origin').exists()).toBe(true)
-    expect(body.find('.rules').exists()).toBe(true)
+    expect(body.find('.replaces').exists()).toBe(true)
     expect(body.find('.actions').exists()).toBe(false)
     expect(w.find('.dialog > .dialog-foot > .actions').exists()).toBe(true)
   })

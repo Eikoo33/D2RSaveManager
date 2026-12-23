@@ -15,6 +15,7 @@ import { importData } from '../dataImport'
 import { modeName, sameMode } from '../gameMode'
 import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { toast } from '../store'
+import ImportRule from './ImportRule.vue'
 import PopWindow from './PopWindow.vue'
 
 // Window "Import data" of the Data tab of the settings: what the chosen zip holds (`inspection`, read by the backend
@@ -133,7 +134,7 @@ async function confirm() {
         t('data.import.origin', { date: formatDate(inspection.exportedAt), version: inspection.applicationVersion })
       }}
     </p>
-    <p class="rules">{{ t('data.import.rules') }}</p>
+    <ImportRule />
     <p class="settings">{{ t(`data.import.settings.${inspection.settings}`) }}</p>
     <section v-if="inspection.collections.length" class="collections">
       <h4>{{ t('data.import.collections') }}</h4>

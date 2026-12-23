@@ -117,13 +117,32 @@ const messages: Record<Key, string> = {
   'settings.tab.data': 'Données',
   'data.intro':
     "L'export contient les réglages, les collections, les listes de favoris et les historiques des scans et des sauvegardes. Les collections comprennent les collections datées et les trophées. L'export ne contient ni le tampon de déplacement, ni les versions mises de côté, ni les journaux.",
+  'data.group.export': 'Export',
+  'data.group.import': 'Import',
+  'data.group.files': 'Où sont les fichiers',
+  'data.holds': "L'export contient",
+  'data.holds.settings': 'les réglages',
+  'data.holds.collections': 'les collections, avec les collections datées et les trophées',
+  'data.holds.favourites': 'les listes de favoris',
+  'data.holds.histories': 'les historiques des scans et des backups',
+  'data.leavesOut': "L'export ne contient pas",
+  'data.leavesOut.buffer': 'le tampon de déplacement',
+  'data.leavesOut.setAside': 'les versions mises de côté',
+  'data.leavesOut.logs': 'les journaux',
+  'data.leavesOut.saves': 'les sauvegardes du jeu',
+  'data.exportHint': 'Un seul fichier zip, téléchargé par le navigateur.',
+  'data.importText':
+    "Choisissez un zip fait par l'export. Une fenêtre liste ensuite ce qu'il contient et ce qu'il remplace. Rien n'est écrit avant votre confirmation.",
+  'data.filesText':
+    'Le dossier des données contient les réglages, les collections, les listes de favoris, les historiques et les journaux. Le dossier des journaux est son sous-dossier {folder}.',
   'data.export': 'Exporter les données…',
   'data.import': 'Importer des données…',
   'data.inspecting': 'Lecture du fichier…',
   'data.import.title': 'Importer des données',
   'data.import.origin': 'Export du {date}, fait par D2R Save Manager {version}.',
   'data.import.rules':
-    "Les fichiers listés remplacent ceux de l'application, sans copie de ce qu'ils remplacent. Ce que le fichier ne contient pas est gardé.",
+    "Les fichiers listés remplacent ceux de l'application, {noCopy}. Ce que le fichier ne contient pas est gardé.",
+  'data.import.noCopy': "sans copie de ce qu'ils remplacent",
   'data.import.settings.true':
     "Réglages : remplacent les réglages actuels ; les chemins d'un autre ordinateur sont importés tels quels",
   'data.import.settings.false': 'Réglages : absents du fichier, les réglages actuels sont gardés',
