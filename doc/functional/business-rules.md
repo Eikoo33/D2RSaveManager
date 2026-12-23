@@ -430,7 +430,7 @@ Adding an identifier already in the list changes nothing.
 
 ### Order of a list
 
-The entries of a list keep the order of the list. No action sorts them.
+A list has an order of its own. No action sorts its entries.
 
 | Action | Place of the entries |
 |---|---|
@@ -440,7 +440,9 @@ The entries of a list keep the order of the list. No action sorts them.
 | an item already in the list is added again | it keeps its place, whatever the position asked for |
 | an entry is removed | the entries after it move up by one |
 
-So an item removed from a list can be added again at its former place.
+So an item removed from a list can be added again at its former place. The last scan must still find it, as for any addition.
+
+This order is a choice of the application, not a rule of the game.
 
 ### Copies of an entry
 

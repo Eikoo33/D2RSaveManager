@@ -1147,9 +1147,9 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
     | `position` | Where the entry goes |
     |---|---|
     | absent or `null` | at the end |
-    | from 0 to the number of entries | at this index; the entries from there on move down by one |
+    | from 0 to the number of entries | at this index, before the entry that held it |
     | greater than the number of entries | at the end |
-    | negative, decimal or a text | nowhere: the body is refused ([`MALFORMED_BODY`](#malformed-body), 400) |
+    | negative, decimal or a text | the body is refused ([`MALFORMED_BODY`](#malformed-body), 400) |
 
   - An item whose game identifier is already in the list changes nothing, whatever `position` is (answered 200). The entry keeps its place.
   - The item is looked for among the listed items and the hidden items served to the layouts.
