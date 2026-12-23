@@ -726,7 +726,6 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--page-width` | 1180 px | width of the centred pages, `.centred-page`. No view uses it |
 | `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 64 / 6 px | the item tiles of `.tile-grid` |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |

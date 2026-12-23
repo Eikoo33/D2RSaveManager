@@ -61,7 +61,6 @@ describe('TransferView', () => {
     const strip = () => [...w.get('.strip').element.children].map((e) => e.classList[0])
     expect(w.get('.transfer-view').element.firstElementChild).toBe(w.get('.strip').element)
     expect(strip()).toEqual(['subtabs', 'help', 'move-selection'])
-    expect(w.get('.subtabs').classes()).not.toContain('centred-page')
     expect(w.get('.help').text()).toBe(
       'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
     )

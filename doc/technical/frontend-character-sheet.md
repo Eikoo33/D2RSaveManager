@@ -49,7 +49,6 @@ The character sheet of the web application: its components, their props and even
     - [Grid sizes repeated in the front end](#grid-sizes-repeated-in-the-front-end)
     - [Hidden items](#hidden-items)
     - [Counts in the panel titles](#counts-in-the-panel-titles)
-    - [Centred pages](#centred-pages)
     - [Frames and columns](#frames-and-columns)
     - [Parts](#parts)
     - [Unusable items](#unusable-items)
@@ -946,15 +945,6 @@ Hatched cells:
 - Each panel title shows the number of items it holds, "(N)" (`span.faint`): equipment, mercenary, inventory, cube and personal stash.
 - The equipment counts every equipped item, both weapon sets included, whichever set is shown.
 - Hidden items are never counted.
-
-#### Centred pages
-
-`style.css` defines `--page-width` (1180 px) and the class `.centred-page`.
-
-- `.centred-page` centres the content of an element on `--page-width` by widening its left and right padding: `max(22px, calc((100% - max) / 2 + 22px))`.
-- The element keeps its full width, so a scroll container keeps its scroll bar at the edge of the window.
-- A sub-tab bar with the same class lines up with the content below it.
-- No view uses it.
 
 #### Frames and columns
 

@@ -3174,7 +3174,6 @@ Seven of these windows are side windows:
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
 | `.tile-grid` | a grid of item tiles: the buffer, the favourites panel |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
-| `.centred-page` | a strip centred on `--page-width`. No view uses it |
 | `.settings-page`, `.settings-grid` | the page of a tab with its settings in a column on the right, see below |
 | `.form-field` | a field of a form: its label above, its input, its hint under it. A text input takes the full width |
 | `.field-label` | the label of a field, in `--muted` |

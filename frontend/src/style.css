@@ -103,8 +103,6 @@
   /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps
      this height and the whole sheet scrolls (.detail.scroll) to reach it */
   --list-min-height: 300px;
-  /* maximum width of the centred pages (.centred-page) */
-  --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   /* rim and deep shadow of what floats over the page */
   --shadow-float:
@@ -956,15 +954,6 @@ kbd {
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
   background: var(--panel-2);
-}
-
-/* strip centred on the width of the pages (--page-width), at least 22 px of margin on each side: the width stays the
-   one of the element, only its left and right padding grows; a scroll container thus keeps its bar at the edge of the
-   window, and a sub-tab bar lines up with the content under it (the percentages of the padding refer to the same
-   width) */
-.centred-page {
-  padding-left: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
-  padding-right: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
 }
 
 /* error message (text): same red everywhere */
