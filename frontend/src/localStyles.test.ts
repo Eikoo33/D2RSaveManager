@@ -202,6 +202,7 @@ describe('elements that float', () => {
   })
 
   it.each([
+    ['CollectionProgressChart', 'periods', '.periods'],
     ['ExportMenu', 'options', '.options'],
     ['FavouriteListMenu', 'menu', '.menu'],
     ['SizeSelect', 'options', '.options'],

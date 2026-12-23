@@ -10,7 +10,7 @@ const OPTIONS = [
   { value: 'other', label: 'Other', title: 'Every other entry' },
 ]
 
-const selector = (props: { showLabel?: boolean; wide?: boolean; compact?: boolean } = {}) =>
+const selector = (props: { showLabel?: boolean; wide?: boolean; compact?: boolean; stacked?: boolean } = {}) =>
   mount(ViewSelector<string>, { props: { label: 'Show', options: OPTIONS, modelValue: 'all', ...props } })
 /** text of each button, with plain spaces */
 const texts = (w: ReturnType<typeof selector>) => w.findAll('button').map((b) => b.text().replace(/\s/g, ' '))
@@ -69,5 +69,9 @@ describe('view selector', () => {
     expect(looks(selector())).toEqual(['views'])
     expect(looks(selector({ wide: true }))).toEqual(['views', 'wide'])
     expect(looks(selector({ compact: true }))).toEqual(['views', 'compact'])
+  })
+
+  it('puts its buttons one under the other on request, for long labels in a narrow place', () => {
+    expect(selector({ stacked: true }).get('[role="group"]').classes()).toEqual(['views', 'stacked'])
   })
 })
