@@ -26,6 +26,10 @@ const SHIFT = 24
 const shifted = (value: number, distance: number, first: number, last: number) =>
   value + distance <= last ? value + distance : Math.max(first, value - distance)
 
+/** highest place of a card: the top of the room, or the ceiling when it is lower */
+const highest = ({ room, ceiling }: Pick<FloatingMeasures, 'room' | 'ceiling'>) =>
+  Math.max(room.top, ceiling ?? room.top)
+
 /**
  * Opening place of a floating card, as the style of the card: on the right of its anchor and level with its top, on the
  * left when the right is too narrow, higher when the card would pass the bottom. It stays inside the room, whose left
@@ -41,7 +45,7 @@ export function floatingPlace({
   gap,
   taken = [],
 }: FloatingMeasures & { gap: number; taken?: Place[] }): Place {
-  const firstTop = Math.max(room.top, ceiling ?? room.top)
+  const firstTop = highest({ room, ceiling })
   const lastLeft = room.right - card.width
   const lastTop = room.bottom - card.height
   const onRight = anchor.right + gap
@@ -55,6 +59,16 @@ export function floatingPlace({
     !taken.some((t) => Math.abs(parseFloat(t.left) - p.left) < 1 && Math.abs(parseFloat(t.top) - p.top) < 1)
   const free = places.find(isFree) ?? places[0]
   return { left: `${free.left}px`, top: `${free.top}px` }
+}
+
+/**
+ * Place of an open card whose height has changed: the same one, or higher when the card would pass the bottom of the
+ * room, with the same limits as at its opening.
+ */
+export function raisedPlace(place: Place, measures: Omit<FloatingMeasures, 'anchor'>): Place {
+  const lastTop = measures.room.bottom - measures.card.height
+  const top = Math.min(parseFloat(place.top), Math.max(highest(measures), lastTop))
+  return { left: place.left, top: `${top}px` }
 }
 
 /**
