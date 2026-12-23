@@ -523,19 +523,16 @@ Widths of the statistics columns of the Mercenary tab, with 16 px between column
 
 They are left-aligned and never stretched. A column only shrinks when the tab itself is narrower than it.
 
-**Width of the block.** The two rows have a set width per width of the tab:
+**Rows by width.** The rows wrap when the tab is too narrow for them:
 
-| Width of the tab | Rows | Width of the block |
-|---|---|---|
-| 796 px or more | the second row (440 + 16 + 340) has Resistances and Others side by side | 796 px at most |
-| under 796 px | the second row wraps | 560 px at most: the first row (doll of 6 columns, 204 px, + 16 + 340) |
-| under 796 px, mule without doll | the second row wraps | 440 px at most: the Resistances |
-| under 560 px | the first row wraps too: doll, then Statistics under it | 440 px at most, with or without doll |
+| Width of the tab | Rows |
+|---|---|
+| 796 px or more | Resistances and Others side by side (440 + 16 + 340) |
+| under 796 px | Others go under Resistances |
+| under 560 px | Statistics go under the doll too (doll of 6 columns, 204 px, + 16 + 340) |
 
-- Under 560 px, the Resistances are the widest panel: wider than the doll, even with 8 columns (272 px).
-- A width that fits the content is not used. It would count Resistances at their content width, and Others would wrap under them.
-- Known limit: the full 8-column doll (272 px) appears when a mercenary item is outside its four slots. Its first row needs 628 px (272 + 16 + 340). In a tab between 628 and 796 px wide, the block is still limited to 560 px. That row then does not get the width it needs.
-- The CSS rules that set these widths: [frontend-character-sheet.md, Mercenary tab](frontend-character-sheet.md#mercenary-tab).
+- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its first row then needs 628 px.
+- The CSS rules of these blocks: [frontend-character-sheet.md, Mercenary tab](frontend-character-sheet.md#mercenary-tab).
 
 ### Mercenary card
 

@@ -485,7 +485,6 @@ async function restore() {
       class="body"
       :class="{
         whole: !hasSide,
-        'beside-summary': hasSide,
         'beside-trees': shownTab === 'skills',
         'own-scroll': shownTab === 'items',
       }"
@@ -710,7 +709,8 @@ h2 {
 .body {
   /* the floating cards count their place from here */
   position: relative;
-  --preview-width: 360px;
+  /* side window of Skills, Quests and waypoints, Mercenary: narrow, at the same width in every window */
+  --preview-width: 250px;
   --column-gap: 32px;
   /* all the free height of the sheet, never less than its content: in a window that is too low, the whole sheet
      scrolls */
@@ -732,10 +732,6 @@ h2 {
   grid-template-rows: minmax(0, 1fr);
   align-content: stretch;
   min-height: calc(var(--list-min-height) + 48px);
-}
-/* side window of Skills, Quests and waypoints, Mercenary: narrow, at the same width in every window */
-.body.beside-summary {
-  --preview-width: 250px;
 }
 /* Skills tab: the trees take the room of a wide gap */
 .body.beside-trees {
@@ -864,7 +860,6 @@ h2 {
 }
 @media (max-width: 1200px) {
   .body {
-    --preview-width: 300px;
     --column-gap: 14px;
   }
   .detail {

@@ -87,34 +87,4 @@ const emit = defineEmits<{
 .help-line {
   margin-bottom: 10px;
 }
-/* Mercenary tab: its two rows of statistics, in a block at the width of the wider row. Explicit widths per
-   step of the tab (a fit-content width would count the resistances, flex: 0 1 440px, at the width of their content, and
-   the block, too narrow, would push the others under the resistances): by default, the second row, resistances (440 px)
-   + gap (16 px) + others (340 px), that is 796 px, or the tab if it is narrower */
-.mercenary {
-  container: merc-wearer / inline-size;
-}
-.merc-body {
-  width: min(100%, 796px);
-}
-/* narrower, the second row wraps (resistances, then the others below): the block is bounded to the first row, the doll
-   at its ideal width (six columns of cells of 34 px, 204 px) + gap (16 px) + statistics (340 px), that is 560 px;
-   without a doll (mule), to the resistances (440 px), wider than the statistics */
-@container merc-wearer (width < 796px) {
-  .merc-body {
-    width: min(100%, 560px);
-  }
-  .merc-body:not(:has(.wearer-doll)) {
-    width: min(100%, 440px);
-  }
-}
-/* narrower still, the first row wraps too (doll, then statistics below): the widest column is then the one of the
-   resistances (440 px, wider than the doll, even with eight columns: 272 px), the block is bounded to it, with or
-   without a doll; narrower than 440 px, it fills the tab. After the previous rule, to win over it at equal
-   specificity */
-@container merc-wearer (width < 560px) {
-  .merc-body {
-    width: min(100%, 440px);
-  }
-}
 </style>

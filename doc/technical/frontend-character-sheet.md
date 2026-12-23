@@ -193,7 +193,8 @@ Under the header come, in order:
    | Class | When | Shape |
    |---|---|---|
    | `whole` | no side window (`hasSide` is false) | one column. The [floating cards](#floating-cards-of-the-sheet) are over it |
-   | `beside-summary` | a side window (`hasSide` is true) | two columns: the tab (`.tabs-column`), then the side window (`.preview-column`) |
+   | none of them | a side window (`hasSide` is true) | two columns: the tab (`.tabs-column`), then the side window (`.preview-column`) |
+   | `beside-trees` | the Skills tab | the same two columns, with a narrower gap. The side window goes under the tab sooner |
    | `own-scroll` | the Items tab, with `whole` | exactly the height left by the header |
 
    In a sheet narrower than 800 px, the side window goes under the tab (see [Selection and width of the columns](#selection-and-width-of-the-columns)).
@@ -758,7 +759,7 @@ The waypoints have no detail, so they scroll nothing.
 |---|---|
 | the tab, without a side window | the whole sheet |
 | the tab, with a side window | what the side window leaves (`minmax(0, 1fr)`) |
-| the side window (`--preview-width` of `.body.beside-summary`) | 250 px, in every window, when it is at the side |
+| the side window (`--preview-width` of `.body`) | 250 px, in every window, when it is at the side |
 | the gap between them (`--column-gap`) | 32 px |
 | the same gap, on the Skills tab (`.body.beside-trees`) | 16 px |
 | the same gap, on the other tabs, in a window 1200 px wide or less | 14 px |
@@ -1064,13 +1065,13 @@ The widths come from `components/wearer.css`:
 
 A column shrinks only when the tab itself is narrower. The columns wrap when the tab is narrower than the row.
 
-`.merc-body` has a set width per width of the tab. `.mercenary` is the container of the query (`merc-wearer`):
+The width of the tab decides the shape:
 
-| Width of the tab | Width of `.merc-body` | Shape |
-|---|---|---|
-| 796 px or more | 796 px | both rows whole |
-| from 560 to 796 px | 560 px (440 px without a doll) | the others go under the resistances |
-| under 560 px | 440 px | the statistics go under the doll too |
+| Width of the tab | Shape |
+|---|---|
+| 796 px or more | both rows whole |
+| from 560 to 796 px | the others go under the resistances |
+| under 560 px | the statistics go under the doll too |
 
 The auras are in the side window ([`MercenaryAuras`](#mercenaryauras)).
 

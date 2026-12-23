@@ -206,7 +206,7 @@ describe('Skills tab and its summary, 250 px wide', () => {
   it('keeps the summary beside the trees only where their columns have 76 px, otherwise puts it under them', () => {
     // three trees of three columns of 76 px, with their margins and their frame, the borders shared
     const trees = 3 * (3 * 76 + 2 * px('SkillTreesPanel', '.tree', 'padding-inline') + 2) - 2
-    const summary = px('CharacterDetail', '.body.beside-summary', '--preview-width')
+    const summary = px('CharacterDetail', '.body', '--preview-width')
     const gap = px('CharacterDetail', '.body.beside-trees', '--column-gap')
     // the query counts the 10 px of the scroll bar
     const [, threshold, narrow] = /@container \(width < (\d+)px\) \{\n  \.body\.beside-trees \{([\s\S]*?)\n\}/.exec(
