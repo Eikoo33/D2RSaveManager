@@ -1,10 +1,10 @@
 ---
 id: TASK-118
 title: Collection tab laid out as in its mockup
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T16:13:08Z'
-updated_date: '2026-12-22T15:55:52Z'
+updated_date: '2026-12-23T08:26:40Z'
 labels:
   - frontend
   - docs
@@ -51,6 +51,25 @@ Review of the readability and of the journeys of the Collection tab (TASK-107): 
 - [ ] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | frontend-developer | Pure functions of the wall: filter by name with the headings kept, paths of the parent groups of an entry (collectionWall.ts) | - | - | In progress |
+| 1 | 2 | frontend-developer | Pace sentence computed from the points of the chart, period chosen in a floating selector and kept by the browser | - | - | To do |
+| 1 | 3 | frontend-developer | Left window: list of the collections always visible, Restore and Delete always present with a help line, label of the collection shown | - | - | In progress |
+| 1 | 4 | frontend-developer | CollectionStats split: summary with clickable categories (CollectionSummary.vue), chart then last finds over the height, whole rows only | - | - | To do |
+| 1 | 5 | frontend-developer | Entry card: picture next to the name, one short line per copy, owner underlined, place in grey, help line | - | - | To do |
+| 2 | 6 | frontend-developer | View in three windows over the height, title of the wall = collection shown, intro sentence removed | - | - | To do |
+| 2 | 7 | frontend-developer | Bar of the wall: text buttons, Find by name field, legend row | - | - | To do |
+| 3 | 8 | frontend-developer | Headings of the wall: word of the count under a filter, green count of a complete group, rule per level, tiles aligned | - | - | To do |
+| 3 | 9 | frontend-developer | Entry card floating beside its tile, on the base of the floating cards (pin, cross, limit); the wall no longer reflows | - | - | To do |
+| 3 | 10 | frontend-developer | Journeys: click on a last find (filter back to All, name emptied, unfold, scroll, open), click on a category (scroll) | - | - | To do |
+| 4 | 11 | writer, doc-reviewer | Documents: frontend.md, ui-design.md (7.10 to 7.14), functional-specification.md, testing.md; wording review | - | - | To do |
+| 4 | 12 | orchestrator | Screenshots at 1440 x 900, 1100 px and 3840 x 2160 against the mockup | - | - | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -69,4 +88,18 @@ Decisions of 2026-12-22 at the launch of the layout tasks:
 | 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
 | 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
 | 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
+
+Decisions at the launch (answers of the user to the questions of the audit, dialog of 2026-12-22; task started on 2026-12-23):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The card of an entry follows the base of the floating cards: pin, cross, Escape, limit maxFloatingCards | user |
+| 2026-12-22 | A click on a last find hidden by the filter or the name puts the filter back to All and empties the name, then unfolds, scrolls and opens | user |
+| 2026-12-22 | The last finds show whole rows only, without a scroll | user |
+| 2026-12-22 | The pace sentence has a period chosen by the user: a button near the chart opens a floating selector with 7 days, 30 days, 90 days, 1 year and since the beginning; the choice is kept by the browser, not by the backend; the sentence is added under the current one | user |
+| 2026-12-22 | With the dated collections switched off, Delete stays, disabled, with its help line | user |
+| 2026-12-22 | The place of a copy is written in grey, as the mockup (criterion 14 to reword at the end) | user |
+| 2026-12-22 | The intro sentence of the tab is removed; its key collection.intro becomes a dead-code candidate | user |
+| 2026-12-22 | Other points of the audit (texts of the mockup translated, card at the left of its tile when the room lacks, card following its tile, two help lines, three windows, runes side by side, no highlight of the tile): the recommendation of the audit is taken | orchestrator, told to the user |
+| 2026-12-23 | One developer runs several small increments in a row, one commit each; at most three developers at a time over the layout tasks | orchestrator |
 <!-- SECTION:NOTES:END -->

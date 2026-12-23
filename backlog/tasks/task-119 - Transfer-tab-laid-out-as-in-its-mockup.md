@@ -1,10 +1,10 @@
 ---
 id: TASK-119
 title: Transfer tab laid out as in its mockup
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T16:16:55Z'
-updated_date: '2026-12-22T15:55:52Z'
+updated_date: '2026-12-23T08:26:41Z'
 labels:
   - frontend
   - docs
@@ -47,6 +47,27 @@ Review of the readability and of the journeys of the Transfer tab (TASK-108): 14
 - [ ] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | 2 | frontend-developer | freeSpace.ts: free cells of any grid (a stash tab) | - | - | In progress |
+| 1 | 3 | frontend-developer | shownOwners.ts: owners shown remembered per game mode and per side, in the browser | - | - | To do |
+| 1 | 4 | frontend-developer | MoveSelectionBar: prop that keeps it in place, buttons disabled without a selection | - | - | To do |
+| 1 | 1 | frontend-developer | Keys of the new texts, in English and in French, from the mockup | - | - | To do |
+| 2 | 6 | frontend-developer | OwnerPanel split: OwnerPicker (three controls), OwnerTitle (portrait, class, level, Mule badge) | - | - | To do |
+| 2 | 11 | frontend-developer | Buffer: note line, permanent drop hint, Empty the buffer at the bottom, list over the height | - | - | To do |
+| 2 | 12 | frontend-developer | Favourites as a strip over the full width, folded by default | - | - | To do |
+| 3 | 5 | frontend-developer | Second button of the selection bar: opens Move to on the owner shown opposite | - | - | To do |
+| 3 | 8 | frontend-developer | Shared stash: row of tabs, one grid, free cells per tab; a hovered tab opens during a drag | - | - | To do |
+| 3 | 7, 9, 10 | frontend-developer | Free room under the title of a character; refusals and warnings at the top of the target owner; owners read again at the mount and at a change of mode | - | - | To do |
+| 4 | 13, 14, 15 | frontend-developer | Strip (sub-tabs, help, selection bar); layout owner, buffer, owner, favourites below, card column removed; cells from 24 to 34 px that follow the window | - | - | To do |
+| 5 | 16, 17 | frontend-developer | Item described in gold, card closed at the start of a drag; floating cards on the shared base, opened by the hover, kept by the pin | - | - | To do |
+| 6 | 18 | writer, doc-reviewer | Documents: frontend-item-move.md, ui-design.md 7.8, functional-specification.md, frontend.md, testing.md; wording review | - | - | To do |
+| 6 | 19 | orchestrator | Screenshots at 1440 x 900, 1100 px and 3840 x 2160 against the mockup | - | - | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -69,4 +90,16 @@ Decisions of 2026-12-22 at the launch of the layout tasks:
 | 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
 | 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
 | 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
+
+Decisions at the launch (answers of the user to the questions of the audit, dialog of 2026-12-22; task started on 2026-12-23):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The owner is chosen by three controls and the window has a title band as the mockup (criterion 4 to reword at the end) | user |
+| 2026-12-22 | The second button of the selection bar opens Move to on the other owner; no new placement rule | user |
+| 2026-12-22 | The hover opens the card of an item, the pin keeps it, the next hover opens another one; a click still picks the item | user |
+| 2026-12-22 | The cells go from 24 to 34 px with the window, on top of the page zoom | user |
+| 2026-12-22 | Other points of the audit (texts of the mockup translated, no folding at 1100 px, the other owner is the one shown that holds no picked item, warnings at the top of the target owner, a hovered stash tab opens during a drag, the fold of the favourites kept and folded by default): the recommendation of the audit is taken | orchestrator, told to the user |
+| 2026-12-22 | Open point: the floating card shows no copies in the mockup; criterion 13 says no copies: the card of this tab shows no copies block | orchestrator, from criterion 13 |
+| 2026-12-23 | A card never moved that grows must stay in the window here too (left by TASK-105 for this tab) | orchestrator |
 <!-- SECTION:NOTES:END -->
