@@ -75,6 +75,7 @@ const COLOURS: Allowed = {
     '#ffb3ab': BANNER,
     '#33280f': BANNER,
     '#ffd98a': BANNER,
+    '#5fd6cc': TURQUOISE,
   },
   BackupHistory: { '#6b2f2a': 'border of the red badge of a git error' },
   CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },

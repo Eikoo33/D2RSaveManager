@@ -4,6 +4,7 @@ import { closeToast, refreshStatus, store, type ToastAction } from './store'
 import { config, ensureConfig } from './config'
 import { scanNow, scans } from './scans'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
+import { newerRelease } from './updateCheck'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import CollectionView from './components/CollectionView.vue'
@@ -165,7 +166,16 @@ onUnmounted(() => clearTimeout(poll))
           >?</a
         >
         <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
-        <button class="ghost" :title="t('about')" :aria-label="t('about')" @click="showAbout = true">ⓘ</button>
+        <!-- the dot stays while a newer version exists, even when its notice was ignored -->
+        <button class="ghost" :title="t('about')" :aria-label="t('about')" @click="showAbout = true">
+          ⓘ<span
+            v-if="newerRelease"
+            class="news"
+            role="img"
+            :title="t('update.available', { version: newerRelease.version })"
+            :aria-label="t('update.available', { version: newerRelease.version })"
+          />
+        </button>
       </div>
     </header>
 
@@ -321,7 +331,19 @@ onUnmounted(() => clearTimeout(poll))
   margin-left: auto;
 }
 .icons .ghost {
+  position: relative;
   padding: 6px 8px;
+}
+/* dot of a newer version, in the turquoise of its notice, cut out of the metal of the header */
+.news {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5fd6cc;
+  box-shadow: 0 0 0 2px #161412;
 }
 .content {
   flex: 1;

@@ -12,6 +12,7 @@ import { openFavourites, store, toast } from './store'
 import { config } from './config'
 import { newScans, refreshScans, scanNow, scans } from './scans'
 import { scanPage, scanRun } from './scans.fixture'
+import { dismissVersion, newUpdateCheck, updateCheck } from './updateCheck'
 import { formatDate } from './i18n'
 import App from './App.vue'
 import source from './App.vue?raw'
@@ -137,6 +138,7 @@ beforeEach(() => {
     trophiesReadable: true,
   })
   Object.assign(scans, newScans())
+  Object.assign(updateCheck, newUpdateCheck())
   config.loaded = false
   config.settings = null
   config.backup = null
@@ -290,6 +292,20 @@ describe('header', () => {
   it('keeps its four buttons in one group, which goes to the next line as a whole in a narrow window', async () => {
     const w = await open()
     expect(w.findAll('header .icons > .ghost').map((b) => b.text())).toEqual(['⟳', '?', '⚙', 'ⓘ'])
+  })
+
+  it.each([
+    ['en', 'Version 1.3 is available.'],
+    ['fr', 'La version 1.3 est disponible.'],
+  ] as const)('marks the About button in %s while a newer version exists, even ignored', async (language, tip) => {
+    vi.mocked(api.status).mockResolvedValue(status({ language }))
+    dismissVersion('1.3')
+    const w = await open()
+    expect(w.find('.icons .news').exists()).toBe(false)
+    Object.assign(updateCheck, { done: true, latest: { version: '1.3', url: 'https://github.com/x' } })
+    await flushPromises()
+    expect(w.findAll('.icons .news')).toHaveLength(1)
+    expect(aboutButton(w).get('.news').attributes()).toMatchObject({ role: 'img', title: tip, 'aria-label': tip })
   })
 
   it('tells in French that the guide is in English', async () => {
