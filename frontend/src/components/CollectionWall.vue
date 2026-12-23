@@ -65,13 +65,19 @@ const allPaths = computed(() => {
 
 /**
  * count in the title of a group: what the filter shows (found, missing or no longer owned) out of the total of the
- * group; the text shown, without the word, and the `title` of the title, which names it (hover, screen reader)
+ * group; the text shown, which names what it counts under a filter, the `title` of the title, which always names it
+ * (hover, screen reader), and whether every entry of the group is found
  */
 const count = (g: CollectionGroup) => {
   const { kind, count } = groupCount(g, filter.value)
   const percent = collectionPercentText(count, g.total)
   const params = { count: formatNumber(count), total: formatNumber(g.total), percent }
-  return { text: t('collection.wall.count', params), title: t(`collection.wall.countTitle.${kind}`, params) }
+  const title = t(`collection.wall.countTitle.${kind}`, params)
+  return {
+    text: filter.value === 'all' ? t('collection.wall.count', params) : title,
+    title,
+    complete: kind === 'found' && count === g.total,
+  }
 }
 
 /** a row of the wall: a group, its depth and its path of keys (`uniques/weapons/elite`), unique in the tree */
@@ -81,7 +87,7 @@ interface Row {
   path: string
   collapsed: boolean
   /** count of the title, according to the filter */
-  count: { text: string; title: string }
+  count: { text: string; title: string; complete: boolean }
 }
 
 /**
@@ -177,7 +183,7 @@ async function close() {
             >
               <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 l6 6 6 -6" /></svg>
               <span class="label">{{ r.group.label }}</span>
-              {{ ' ' }}<span class="count">{{ r.count.text }}</span>
+              {{ ' ' }}<span class="count" :class="{ complete: r.count.complete }">{{ r.count.text }}</span>
             </button>
           </component>
           <div v-if="!r.collapsed && r.group.entries.length > 0" class="tiles">
@@ -223,17 +229,23 @@ async function close() {
 .empty {
   margin: 8px 0;
 }
+/* one vertical rule per level above the group, under the chevron of the title of that level. The groups touch each
+   other, so that a rule goes on from one to the next */
 .group {
-  margin-top: 10px;
+  --level: 0;
+  --step: 16px;
+  padding: 10px 0 0 calc(var(--level) * var(--step));
+  background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px var(--step)) 11px 0 /
+    calc(var(--level) * var(--step)) 100% no-repeat;
 }
 .group.depth-1 {
-  margin-left: 12px;
+  --level: 1;
 }
 .group.depth-2 {
-  margin-left: 24px;
+  --level: 2;
 }
 .group.depth-3 {
-  margin-left: 36px;
+  --level: 3;
 }
 .group-head {
   margin: 0;
@@ -289,12 +301,17 @@ async function close() {
   font-weight: normal;
   color: var(--muted);
 }
+.count.complete {
+  color: var(--ok);
+}
 .tiles {
   display: flex;
   flex-wrap: wrap;
   /* 10 px between the rows: the "New" badge sticks out 7 px above its tile */
   gap: 10px 6px;
-  margin: 6px 0 4px 22px;
+  /* under the chevron of the title, which has 4 px of padding */
+  margin: 0;
+  padding: 6px 0 4px 4px;
 }
 /* one line: the filter, the search, then the buttons "unfold all" and "fold all" at the right edge */
 .bar {

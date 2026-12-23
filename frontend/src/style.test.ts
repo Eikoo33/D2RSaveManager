@@ -726,6 +726,28 @@ describe('recessed grids', () => {
   })
 })
 
+describe('titles of the collection wall', () => {
+  const style = scoped('CollectionWall')
+
+  it('writes the count of a complete group in green', () => {
+    expect(rule(style, '.count.complete')).toContain('color: var(--ok);')
+  })
+
+  it('draws a vertical rule per level on the left of a group, without a gap between two groups', () => {
+    const group = rule(style, '.group')!
+    expect(group).toMatch(/repeating-linear-gradient\(\s*90deg,\s*var\(--border\) 0 1px,/)
+    expect(group).toContain('padding: 10px 0 0 calc(var(--level) * var(--step));')
+    expect(group).not.toContain('margin')
+    const levels = [1, 2, 3].map((n) => rule(style, `.group.depth-${n}`))
+    expect(levels).toEqual([1, 2, 3].map((n) => expect.stringContaining(`--level: ${n};`)))
+  })
+
+  it('aligns the tiles under the chevron of their title', () => {
+    expect(rule(style, '.fold')).toContain('padding: 2px 4px;')
+    expect(rule(style, '.tiles')).toMatch(/margin: 0;\s*padding: 6px 0 4px 4px;/)
+  })
+})
+
 describe('name of an owner', () => {
   const style = scoped('OwnerLink')
 
