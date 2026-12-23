@@ -30,6 +30,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Quests tab](#quests-tab)
   - [Right column of the Quests tab](#right-column-of-the-quests-tab)
   - [Right column of the Skills tab](#right-column-of-the-skills-tab)
+  - [Floating cards of the Overview](#floating-cards-of-the-overview)
   - [Card column of the character sheet](#card-column-of-the-character-sheet)
 
 ## 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
@@ -38,9 +39,9 @@ The sheet is a column of the drawer height (padding 16 × 18, gap 10). In a wind
 
 1. **Header** (below).
 2. The partial-read error line (`.error-text`), when the save was read partially. Then the **carry-limit warnings** (below).
-3. **Files line** (12 px, faint): file names and date.
+3. **Modification line** (12 px, faint): "modified {date}" / « modifié le {date} ». The names of the files are in its tooltip.
 4. **Tab bar**, across the whole sheet (see "Tabs" below).
-5. **Body** (below): the tab shown on the left, the card column on the right. On a narrow sheet, the card column is under the tab.
+5. **Body** (below). On the Overview, the layout takes the whole width, and the cards of the items float over it. On the other tabs, the tab shown is on the left and the card column on the right. On a narrow sheet, the card column is under the tab.
 
 The free-space strip is in the **Overview** tab. The action bar is in the **Items** tab.
 
@@ -75,7 +76,7 @@ The sheet uses the two fonts of the application: the display font (`--display`, 
 | the name of the mercenary | mercenary card |
 | the name of a skill, of an aura or of a quest | its detail in the right column |
 | the small titles of the right column: a difficulty, "Level composition" | Skills and Quests tabs |
-| the title bands of the item card: the name of a set, of a unique or of a runeword, "Favourite lists" | card column |
+| the title bands of the item card: the name of a set, of a unique or of a runeword, "Favourite lists" | card column, floating cards |
 
 Everything else is in the body font:
 
@@ -125,16 +126,20 @@ Mules only. In the **Overview** tab, above the grids.
 
 - Full width, in a 1 px `--border` border on a `--panel-2` background, padding 8 × 10, 13 px.
 - First wrapping line: "N free cells of M" in bold, then "Inventory a / b · Stash c / d" (muted).
-- Second wrapping line: "Fits:" followed by one entry per item size (gap 12, 12 px). An entry shows:
+- Second wrapping line: "Room left for:" / « Place pour : », followed by one entry per item size (gap 12, 12 px). An entry shows:
   - the size drawn cell by cell (5 px cells);
   - "w×h";
   - the count in bold.
+- Then a **help line**, always visible (12.5 px, muted): "How many more items of each size still fit. Hover a size to see where."
 - A size that fits nowhere is at 45 % opacity.
 - Hovering or focusing a size draws its free spots in the grids. The size itself turns to the green of the spots (`--spot-line`).
+- A free spot has a thick dashed outline (2 px, `--spot-line`) over a very light fill (`--spot-bg`). The grid stays visible underneath ([ui-design.md, section 4](ui-design.md#states-of-an-item)).
 
 ### Body of the character sheet
 
-A grid under the tab bar. It takes the remaining height, never less than its content (`flex: 1 0 auto`). The width of the sheet chooses its columns:
+A grid under the tab bar. It takes the remaining height, never less than its content (`flex: 1 0 auto`). **On the Overview**, the body has one column at every width. No room is kept for a card at the right of the grids. An open card covers the grids beside its own.
+
+**On the other tabs**, the width of the sheet chooses the columns:
 
 | Width of the sheet | Body |
 |---|---|
@@ -142,7 +147,7 @@ A grid under the tab bar. It takes the remaining height, never less than its con
 | under 800 px | one column, over the full width: the tab shown, then the card column, 14 px under it |
 
 - The width of the sheet is measured inside its padding, as for the tabs.
-- In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1418 px.
+- In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1382 px. This width is computed from the widths of the columns.
 - The sheet of a backup is as wide as its window over the Backups tab, 900 px at most. It is in two columns at that width.
 - The other sections call the second column the "card column" or the "right column", whatever its place.
 
@@ -182,7 +187,7 @@ While the sheet is read, every tab but Items shows "Loading…".
 
 ### Tabs
 
-The tab bar goes across the whole sheet. It sits under the files line and above the body. Roles `role="tablist"` / `tab` / `tabpanel`.
+The tab bar goes across the whole sheet. It sits under the modification line and above the body. Roles `role="tablist"` / `tab` / `tabpanel`.
 
 **Look of the bar** (`.subtabs`). It is the look of the tabs of the application header, described in [ui-design.md](ui-design.md):
 
@@ -225,6 +230,7 @@ A tab has 6 px of padding above its text and 8 px below.
   2. the inventory, with the cube below it;
   3. the personal stash.
 - The three columns sit on one row, with no empty band. They wrap on a narrow window.
+- A click on an item opens its **floating card** (see "Floating cards of the Overview" below).
 
 **Character**:
 
@@ -272,7 +278,7 @@ Which panels appear:
 - Past 18 px the columns wrap to the next line.
 - Larger cells (64 px) would be too big: they push the item list out of reach.
 - In the Transfer tab, the columns have a fixed width of `cols × 34` px, and wrap without shrinking.
-- The left column of the body has a width of its own. So the Layout columns reach their 34 px width by themselves.
+- The left column of the body has a width of its own. On the Overview, it is the whole width of the sheet. So the Layout columns reach their 34 px width by themselves.
 - The dolls of the wearer blocks force their ideal width. The width of the screen (`--screen-width`) is the width of the window divided by the zoom of the page. Their `.column` gets this width, capped by its maximum width. So their `max-content` is the 34 px width.
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
@@ -332,7 +338,7 @@ Which panels appear:
 
 | State of the tile | Look |
 |---|---|
-| the item shown (its card is open) | a `--gold` border doubled by a 1 px gold line inside, on a gold background (a gradient from `rgba(120, 92, 40, 0.55)` to `rgba(70, 54, 26, 0.35)`) |
+| the item shown (its card is open; with several cards, the one focused last) | a `--gold` border doubled by a 1 px gold line inside, on a gold background (a gradient from `rgba(120, 92, 40, 0.55)` to `rgba(70, 54, 26, 0.35)`) |
 | an item picked for a move | the same gold frame and background, and a tick in its bottom left corner (`PickMark`) |
 | an unusable item, shown or picked | the gold frame, on its red background (`--unusable-bg`) |
 
@@ -858,9 +864,23 @@ Rows are 12.5 px, separated by 1 px `--border` rules, like the detail of a quest
 
 The hover tooltips of the trees stay non-interactive.
 
+### Floating cards of the Overview
+
+On the Overview, the card of an item floats over the layout. It is the shared card of the application (`ItemCardColumn`) in its floating look ([ui-design.md, 7.9](ui-design.md#itemcardcolumn)).
+
+- **Width**: 300 px. In a window of 1300 px or less, 268 px.
+- **Blocks**: the description, the favourite lists, then the set or the copies. They are rounded and 6 px apart. An item in no list has no block of favourite lists.
+- **Description**: never cut, and without a scroll bar of its own.
+- **Band**: the owner, the place and the size of the item. At its right end, the pin then ✕, both `ghost`.
+- **Place**: 10 px from the grid of the item or from its doll. On its right when the card fits there, otherwise on its left. Its top is level with the top of the grid, or higher when the card would pass the bottom of the sheet. The card never opens above the tab bar.
+- **Several cards**: a card that would open exactly on another one is shifted by 24 px, down and to the right. So the band of the other card stays visible. The card focused last is above the others.
+- **Highlight**: only the tile of the card focused last is highlighted.
+
+How the user moves, pins and closes a card is in [ui-design.md, section 10](ui-design.md#floating-card-moved-by-its-band).
+
 ### Card column of the character sheet
 
-The card column shows the card of the selected item. It is on the right of the tab, or under it on a narrow sheet (see "Body of the character sheet"). The card is the shared card of the application (`ItemCardColumn`): a column of three blocks, gap 8, each in its own frame.
+On the Character, Mercenary and Items tabs, the card column shows the card of the selected item. It is on the right of the tab, or under it on a narrow sheet (see "Body of the character sheet"). The card is the shared card of the application (`ItemCardColumn`): a column of three blocks, gap 8, each in its own frame.
 
 | Block | Content | Absent when |
 |---|---|---|
@@ -868,7 +888,7 @@ The card column shows the card of the selected item. It is on the right of the t
 | 2. favourite lists *(favourite lists)* | one band: "★ Favourite lists", then one chip per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
-**Frame of a block** (`.card-block`). On the sheet the card is docked in its page, so its blocks are square:
+**Frame of a block** (`.card-block`). In the card column, the card is docked in its page, so its blocks are square:
 
 - a 1 px `--gold-deep` border, with a 1 px black line around it;
 - a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.

@@ -609,7 +609,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the message of the last action (section 9) | `.floats`, with a full `--gold` border |
 | the open list of a selector: `SizeSelect` | `.floats` |
 | the menus: `ExportMenu`, `FavouriteListMenu` | `.floats` |
-| the blocks of a floating item card, in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
+| the blocks of a floating item card, on the Overview of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, when it floats | `.floats`, on the same very dark stone. In the wall it is docked, with a square `--gold-deep` frame and no texture |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and has no shadow |
 | the entries of a favourite list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
@@ -758,9 +758,10 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | Window width | What changes |
 |---|---|
 | 1600 px and less | the application name leaves the header, the logo stays (section 7.1) |
-| about 1418 px and less | the character sheet of the Characters tab has one column: the card goes under the tab (section 7.3) |
+| about 1382 px and less | the character sheet of the Characters tab has one column on every tab: the card column goes under the tab (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
+| 1300 px and less | the rows of the characters beside an open sheet take 236 px instead of 264 px (section 7.2). A floating card of the Overview takes 268 px instead of 300 px (section 7.3) |
 | 1200 px and less | the card column of the Items tab narrows to 300 px (section 7.5) |
 | 1200 px and less | the card column of a character sheet in two columns narrows to 300 px (section 7.3) |
 | 1200 px and less | the sheets take 10 px of side padding |
@@ -807,7 +808,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | Free spots of a size (mule room) | cells outlined with 2 px **green dashes** (`--spot-line`) over a very light green fill (`--spot-bg`), shown while a size is hovered (`.spot`). The border is drawn inside the spot, so the spot keeps the size of its cells | character sheet of a mule |
 | *(item move)* Item picked for a move | the same **gold** frame and background as the item shown, plus a **gold tick** in the bottom left corner of its tile (`PickMark`). In a list: its ticked checkbox | lists, layouts |
 | *(TASK-49)* Duplicated identifier (`duplicateId`) | **orange** ⧉ mark (details below) | lists, layouts, buffer, Items tab |
-| *(TASK-50)* Character present in several folders (`homonymFolders`) | **orange** badge "⧉ n copies" (details below) | character cards, character sheet |
+| *(TASK-50)* Character present in several folders (`homonymFolders`) | **orange** badge "⧉ n copies" (details below). On a row of the narrow list, the sign ⧉ alone | character cards and rows, character sheet |
 | *(item move)* Item in the buffer | **cyan** inbox mark in the top right corner of its image (`BufferMark`), and on its banner (`×N` for a group of copies) | lists, layouts, Items tab |
 | *(item move)* Arriving item in the "Move to…" preview | **cyan** 2 px outline (`.arriving`) | preview of the dialog |
 | *(item move)* Item tile of the "Move to…" series | included, excluded or greyed (details below) | tiles of the dialog |
@@ -938,6 +939,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 - **`ghost` is reserved for icon-only buttons**:
   - ✎ and 🗑 of the folders;
   - ✕ to close;
+  - the drawn pin of a floating item card;
   - ⟳, ?, ⚙ and ⓘ of the header;
   - "Expand all" and "Collapse all" of the collection wall;
   - *(favourite lists, TASK-26)* ★ and + of an item row;
@@ -1061,7 +1063,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | Variant | Component | Use | Look |
 |---|---|---|---|
 | `homonym` | `HomonymBadge` | a character present in several folders (section 4) | `--duplicate` |
-| `space` | `CharactersView` | free-room count of a mule card, with the item shape | light green `#a6e0a6` on a dark green |
+| `space` | `CharactersView` | free-room count of a mule card or row, with the item shape | light green `#a6e0a6` on a dark green |
 | `copies` | Items tab | "N copies" of a group | `--gold` on a `--gold-dim` border |
 | `novelties` | header (`App.vue`) | on the Collection tab, the number of finds of the collection not seen yet. Tooltip and label: "N new finds", or "1 new find" | `--gold` on a `--gold-dim` border, like `copies`, in the body font. The count draws the eye but is not a warning |
 | `trig` | `ScansView` | trigger of a scan of the history | see below |
@@ -1109,7 +1111,8 @@ All are files of `frontend/src/components/`.
 | Component | What it draws |
 |---|---|
 | `App` | the application frame: header, banner, tabs, messages of the last action |
-| `CharactersView` | the Characters tab: left menu, cards, sheet drawer |
+| `CharactersView` | the Characters tab: left menu, cards or rows of the characters, sheet drawer |
+| `CharacterCard`, `CharacterRow` | a character of the list: a card over the full width, a row beside an open sheet |
 | `FolderSidebar` | the left menu of the Characters tab: folders and sub-entries |
 | `CharacterDetail` | the character sheet |
 | `CharacterLayout` | the item layout of a character: equipment, mercenary, inventory, cube, personal stash |
@@ -1280,10 +1283,11 @@ A CSS grid, full height. Each column is a window (section 3). The windows are 8 
 | State | Columns |
 |---|---|
 | list alone | menu 240 · list `minmax(0, 1fr)` · (no sheet) |
-| a character sheet open | menu 240 · list **300** · sheet `minmax(0, 1fr)` |
-| Shared stash view with a stash sheet open | menu 240 · list 300 · sheet `minmax(0, 1fr)`: the same columns as with a character sheet open, so that the layouts of the sheet get the width |
+| a character sheet open | menu 240 · list **264** · sheet `minmax(0, 1fr)` |
+| the same, in a window of 1300 px or less | menu 240 · list **236** · sheet `minmax(0, 1fr)` |
+| Shared stash view with a stash sheet open | menu 240 · list **300** · sheet `minmax(0, 1fr)`, whatever the window width. The stashes keep their cards, which need more width than a row |
 
-There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever the window width.
+The menu stays 240 px whatever the window width, so its labels keep their room.
 
 #### Left menu (`FolderSidebar`)
 
@@ -1320,20 +1324,50 @@ States of an entry:
 
 A side window, in worn metal (section 3). Its title strip names what is listed: the folder, "Played", "Mules", or "Shared stash". Top → bottom:
 
-1. **Toolbar**: one wrapping line (padding 12 14 8, gap 10, centred). Left → right:
+1. **Toolbar**: one wrapping line (padding 12 14 8, gap 10). Its controls are aligned at the bottom, whether they have a label above them or not. Left → right:
    1. the "invisible" badge, for an archive folder;
    2. the filter field (search);
    3. the class list: gold border and text while it filters;
-   4. `SizeSelect` (the item-size list): only when the shown folder holds mules and the view is not Played;
-   5. the sort list, disabled while a size is chosen;
+   4. `SizeSelect` (the item-size list), under its label "Free space": only when the shown folder holds mules and the view is not Played;
+   5. the sort list, under its label "Sort". It is disabled while a size is chosen;
    6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
+
+   A label above a list is 12 px, `--muted`, 2 px over it. The list is as wide as its longest value, so a value is never cut. With a sheet open:
+   - the name and the class take a line each;
+   - "Free space" and "Sort" share the next line, side by side. In a window of 1300 px or less, their side padding goes from 10 to 4 px;
+   - the two buttons go one under the other when their labels are too long.
 2. **Selection bar** (characters). It slides open (`max-height` 0 → 60 px, 0.18 s) as soon as one character is ticked.
    - Margin 0 × 14, padding 8 × 12, square, warm background `--chosen-bg`, `--gold-dim` border.
    - Left → right: "N selected", then `MoveMenu` (the "Move to…" / "Archive to…" list).
-3. **Cards area** (padding 10 14 24). It is the only part that scrolls. In the active saves it has two sections, Played then Mules, 18 px apart. Each one has a section title (`.section-title`) with its count. When only one kind is shown, it has no title.
+3. **Cards area**, or rows area beside an open character sheet (padding 10 14 24). It is the only part that scrolls. In the active saves it has two sections, Played then Mules, 18 px apart. Each one has a section title (`.section-title`) with its count. When only one kind is shown, it has no title.
 4. **Sheet column**: see below.
 
-**Grid of cards**: `repeat(auto-fill, minmax(230px, 1fr))`, gap 10. One column (`minmax(0, 1fr)`) while a sheet is open.
+**Grid of cards**: `repeat(auto-fill, minmax(230px, 1fr))`, gap 10. One column (`minmax(0, 1fr)`) while a stash sheet is open.
+
+**Character row** (`CharacterRow`), beside an open character sheet. One line: padding 4 × 6, gap 8, a 1 px `--border` line under it. Left → right:
+
+1. **Class portrait**, 24 px: square, border in the class colour. When there is no image, the class abbreviation. Its tooltip is the class;
+2. **Name**: body font, 14.5 px, semi-bold, class colour. Cut with an ellipsis when the row is too narrow;
+3. **Class**: 12 px, faint. It takes the room left by the name. It is cut before the name. When four letters do not fit, it is hidden instead of cut;
+4. **Alert marks**, small badges with a sign and a tooltip:
+
+   | Sign | Meaning | Look |
+   |---|---|---|
+   | ☠ | dead hardcore character | `dead` (section 6) |
+   | ⚠ | save partly read | `warn` (section 6) |
+   | ⧉ | the name is in several folders | `homonym` (section 6) |
+
+5. **Free room** of a mule during a room search: the shape of the size and the number, in the `space` badge;
+6. **Level**: 13 px, `--muted`, never cut;
+7. **Checkbox**, 16 px. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
+
+A row has no hardcore banner, no mark of Ladder, *Reign of the Warlock* nor Mule, no item count and no date. Only the alerts have a mark.
+
+| State of a row | Look |
+|---|---|
+| hovered | `--panel-2` background |
+| ticked | `--chosen-bg` background |
+| open | a 2 px `--gold` line on its left, visible on a ticked row too, and a `--panel-2` background |
 
 **Character card**: left → right, padding 12, gap 12, square, a `--border` line, a vertical gradient from `--panel-2` to `--panel`.
 
@@ -2321,7 +2355,8 @@ The card of an item, wherever the application shows one. It is a column of block
 | Where | Card | Band |
 |---|---|---|
 | Items tab | docked | owner, place, size |
-| character sheet, stash sheet | docked | size |
+| character sheet, Overview | floating, several at the same time | owner, place, size |
+| character sheet, other tabs with a card; stash sheet | docked | size |
 | Transfer › Move and Favourites | floating | owner, place, size |
 
 | Card | Frame of each block |
@@ -2336,6 +2371,12 @@ The card of an item, wherever the application shows one. It is a column of block
 - A floating card has its band when its page gives it the place of the item. The Move and Favourites sub-tabs always give it, even for an item of the buffer.
 - A card without a band has no grip: it cannot be moved.
 - While the card is moved, its blocks have a full `--gold` line.
+
+**The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. The band keeps room for them, so no text runs under them.
+
+- **The pin**, on the cards of the Overview: a drawn pin of 14 px. Pinned, it is filled and `--gold`. Its tooltip is "Pin this card", then "Unpin this card".
+- **✕**, at the right of the pin.
+- The floating card of the Transfer tab has neither: it follows the item hovered.
 
 #### `ItemTooltip`
 
@@ -2437,7 +2478,7 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 
 **`SizeSelect`**:
 
-- the trigger: square, 34 px high at least, padding 6 × 10, gap 10. It shows the label, the shape of the size cell by cell (4 px cells) and a 12 px chevron. It is gold while a size is chosen;
+- the trigger: square, 36 px high at least, padding 5 × 10, gap 10. It shows the size, or "any". Then come the shape of the size cell by cell (4 px cells) and, at the right end, a 12 px chevron. It is gold while a size is chosen;
 - its list has the floating look of `ExportMenu`. Each option shows its label on the left and the shape on the right;
 - the option under the pointer or the keys has the `--chosen-bg` background and `--gold-pale` text;
 - the current choice is gold, with a ✓ at its right end.
@@ -2934,7 +2975,7 @@ A toast is the message of the last action.
 
 ### Checkboxes shown on hover
 
-The Gmail / Google Photos pattern. It applies to the checkboxes of the character cards, and of the item rows of the character and stash sheets.
+The Gmail / Google Photos pattern. It applies to the checkboxes of the character cards and rows, and of the item rows of the character and stash sheets.
 
 | Situation | Checkbox |
 |---|---|
@@ -2953,7 +2994,7 @@ Global rules of `style.css`:
 Clicks:
 
 - **Ctrl+click** on a card or a pickable row ticks or unticks it, without opening it.
-- **Shift+click** on a card extends the range.
+- **Shift+click** on a card or a row of a character extends the range.
 
 ### Navigation
 
@@ -2971,16 +3012,38 @@ Every owner name is a link (`OwnerLink`). It opens the sheet, selects the item, 
 
 ### Floating card moved by its band
 
-The floating card of an item (Transfer › Move and Favourites) can be moved, so that it never hides what the user looks at. `useDraggableCard` of `draggableCard.ts` holds the behaviour.
+The floating card of an item can be moved, so that it never hides what the user looks at. This holds for the cards of the Overview of the character sheet and for the card of Transfer › Move and Favourites. `useDraggableCard` of `draggableCard.ts` holds the behaviour.
+
+**On both screens:**
 
 - **By its band.** The user presses the top band of the card and drags. The band shows a grip of six dots and the move cursor (section 7.9). A link or a button of the band keeps its click.
-- **It starts in the right column** of its sub-tab, and is dragged from there.
-- **It stops at the edges.** The card stays inside the window. It also stops at the edges of its sub-tab, because the sub-tab would cut it there. So its band never slides under the header.
+- **It stops at the edges.** The card stays inside the window. It also stops at the edges of its sheet or of its sub-tab, which would cut it there. So its band never slides under the header.
 - **The band stays in reach.** For a card taller than its room, the left and top edges win: the band stays in view.
-- **Above the windows.** A card moved over the windows of its sub-tab is drawn above their gold frames.
-- **It keeps its place** for the next item hovered. When the new card is taller, or the window gets smaller, the card is brought back inside.
+- **It keeps the place** where the user moved it. When the window gets smaller, or the card taller, the card is brought back inside.
 - **The distance is exact on a zoomed page**: the card follows the pointer at every zoom step (section 3).
-- **Pointer only.** The card has no keyboard way to be moved. It hides no control: it shows the item the pointer is on.
+- **Pointer only.** The card has no keyboard way to be moved.
+
+**In the Transfer tab**, one card follows the item hovered:
+
+- It starts in the right column of its sub-tab, and is dragged from there.
+- It keeps its place for the next item hovered.
+- Moved over the windows of its sub-tab, it is drawn above their gold frames.
+
+**On the Overview of the character sheet**, a click on an item opens its card. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
+
+| Gesture | Effect |
+|---|---|
+| click on another item | its card replaces the card without a pin, and opens beside its own grid. The move of the card replaced is forgotten |
+| the pin of the band | the card stays open. The next item clicked opens another card |
+| click on an item whose card is open | the card comes to the front, where it is |
+| click, or keyboard focus, in a card | the card comes to the front |
+| ✕ of the band | closes the card, even pinned |
+| Escape | closes the card focused last, even pinned |
+| click outside the cards | closes the cards without a pin |
+
+- At most 10 cards are open. The next one closes the oldest, even pinned. The number is changed [in the settings file only](configuration.md#number-of-floating-cards).
+- A card takes the keyboard focus when it opens. Closed, it gives the focus back to the item in the layout.
+- After a scan, the cards of the items still there stay as they were.
 
 The card of a collection entry can move the same way. No screen shows it floating.
 
