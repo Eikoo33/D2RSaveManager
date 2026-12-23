@@ -685,17 +685,19 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 | prop `wearer` | the wearer of the chosen item, for its card |
 | prop `readOnly` | the sheet of a backup |
 | `v-model:filter` | the text of the filter |
+| prop `places` | the groups of the list, in their order. Without it, those of a character (`ORDER`). Only `StashDetail` gives it |
+| prop `quantities` | the quantity of a stack follows its name. Only `StashDetail` gives it |
 | event `select` | an item was chosen |
 | event `toggleGroup` | the title of a group was clicked |
 | event `close` | the ✕ of the card was clicked |
 
-The filter, the folded groups and the chosen item belong to `CharacterDetail`. So they stay when the tab changes.
+The filter, the folded groups and the chosen item belong to the sheet, `CharacterDetail` or `StashDetail`. So they stay when the tab changes.
 
 ### Selection and width of the columns
 
 #### Shared state of the tabs
 
-**The chosen item** (`selected`) is shared by every tab. It is a computed value over the open cards of [`useFloatingCards`](frontend.md#several-floating-cards-usefloatingcards):
+**The chosen item** (`selected`) is shared by every tab. `useSheetCards` of `sheetCards.ts` gives it. It is a computed value over the open cards of [`useFloatingCards`](frontend.md#several-floating-cards-usefloatingcards):
 
 - reading it gives the item of `front`, the card that had the focus last;
 - writing an item opens the card of this item. `null` is never written.
@@ -717,7 +719,7 @@ From one tab to the next:
 
 1. `closeDocked` closes the card of its item, pinned or not, through `close` of `useFloatingCards`;
 2. `undocked` becomes true. `selected` then reads `null`, even when another card is pinned;
-3. a new choice, or another tab, puts `undocked` back to false.
+3. a new choice, or another tab (`tabChanged`), puts `undocked` back to false.
 
 **The other shared values:**
 
@@ -887,14 +889,13 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 
 #### Grid sizes repeated in the front end
 
-The backend defines the grid sizes once (`d2r-core` `placement::Grid`). It does not serve them. The front end repeats them in five places. These places must change together:
+The backend defines the grid sizes once (`d2r-core` `placement::Grid`). It does not serve them. The front end repeats them in four places. These places must change together:
 
 | File | Where |
 |---|---|
 | `CharacterLayout.vue` | `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)` and `grid('stash', …, 10, 10)` |
-| `StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` |
 | `ItemMoveDialog.vue` | `GRID_SIZES` |
-| `freeSpace.ts` | `GRIDS`, and `STASH_COLS` / `STASH_ROWS` for the tabs of a shared stash in the Transfer tab |
+| `freeSpace.ts` | `GRIDS`, and `STASH_COLS` / `STASH_ROWS` for the tabs of a shared stash |
 | `StashGrids.vue` | its style is written for 10 columns: the width of a grid, the size of a cell in the overview, and the widths 524, 348 and 240 px of its container queries |
 
 #### Hidden items
@@ -993,7 +994,7 @@ The optional prop `part: 'equipment' | 'mercenary'` renders one part only.
 
 The Items tab (`SheetItems`) lists the items by location, in collapsible groups.
 
-- `ORDER` is the order of the groups. `groups` holds the groups that have an item after the filter.
+- `ORDER` is the order of the groups of a character. `groups` holds the groups that have an item after the filter.
 - The belt is collapsed by default, and so is the equipment for a mule.
 - The state of the groups is kept in `localStorage`, key `d2r.collapsedGroups`, or `d2r.collapsedGroups.mule` for a mule. `CharacterDetail` keeps it (`useCollapsedGroups`) and gives `isCollapsed` to the tab.
 
@@ -1420,7 +1421,7 @@ Style of the sections:
 
 ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12))
 
-On the Overview, Character and Mercenary tabs (`FLOATING_TABS`), `CharacterDetail` draws one floating [`ItemCardColumn`](#itemcardcolumn) per open card. `useFloatingCards` of `floatingCards.ts` holds the cards. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes how they open, are pinned, are folded and close.
+On the Overview, Character and Mercenary tabs (`FLOATING_TABS`), `CharacterDetail` draws one floating [`ItemCardColumn`](#itemcardcolumn) per open card. `useSheetCards` of `sheetCards.ts` gives the cards, and `useFloatingCards` of `floatingCards.ts` holds them. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes how they open, are pinned, are folded and close.
 
 The elements:
 
@@ -1457,7 +1458,7 @@ What happens next:
 
 - The layout highlights the tile of `selected` only.
 - A click on a tile (`.tile`), on a link (`.link`) or on the tab bar (`.subtabs`) does not close the cards. A click elsewhere closes the cards without a pin. The choice of the weapon set is such a click.
-- `load` reads the sheet. It keeps the cards of the items still there, with `hold`, `refresh` and `rereadItem`.
+- `load` reads the sheet. It keeps the cards of the items still there, with `hold` and `reread` of `useSheetCards`.
 - A card that grows stays inside the visible part of the sheet:
   - `useFloatingCards` raises a card that was never moved. It never raises it above `.subtabs`;
   - `useDraggableCard` brings back a card that was moved.
@@ -1534,7 +1535,7 @@ The card of an item. See [frontend.md, Item card](frontend.md#item-card-itemcard
 - `CharacterDetail` renders it floating, once per open card, on the Overview, Character and Mercenary tabs (see [Floating cards of the sheet](#floating-cards-of-the-sheet)).
 - `SheetItems` renders it docked, for the chosen item (see [Docked card of the Items tab](#docked-card-of-the-items-tab)).
 - In both, its band shows the owner, the place and the size.
-- `StashDetail` renders it docked for the selected item, with `size`. Its band shows the size alone.
+- The stash sheet uses it the same way: `StashDetail` renders it floating on its Overview, `SheetItems` docked.
 
 #### `CopyList` and `CopiesPanel`
 
@@ -1583,7 +1584,7 @@ Where the sheet uses `ViewSelector`:
 | the drawing of the buffer (`BUFFER_ICON` of `moveBuffer.ts`) | `buffer.in` | "In the buffer" / « Dans le tampon » | not shown |
 | ⧉ | `layout.legend.duplicate` | "Duplicate" / « Doublon » | shown |
 
-`readOnly` is its only prop.
+A second prop, `noWearer`, leaves out "Requirements not met". The sheet of a shared stash gives it: no one wears its items.
 
 **The legend of the Character tab** is a `LegendRow` of `SheetCharacter`. It explains the colours of the values:
 

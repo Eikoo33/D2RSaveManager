@@ -93,7 +93,7 @@ What it is:
   - Their cases may need adding by hand.
 - **Front internal**:
   - base image in `assets/bases/` + `index.json` (or `assets/items/` for a rune, gem, material);
-  - a new material: `MATERIALS` of `components/StashDetail.vue` (the sub-groups of the Materials tab) and its `stash.sub.*` i18n key.
+  - a new material: `MATERIALS` of `components/StashStacks.vue` (the sub-groups of the Materials tab) and its `stash.sub.*` i18n key.
 
 ### 3. New item type or category
 
@@ -1143,7 +1143,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
    - A new **real quest item** (type `ques`, Quest) is hidden only if its code is added to `REAL_QUEST_ITEMS` (`codec_tables.rs`, with the array length).
    - Add a test in the same file, and update `business-rules.md` ("Miscellaneous items").
 5. **A rune, gem or material** (shared stash Runes / Gems / Materials tabs).
-   - The order and the sub-groups of the stacks are in `frontend/src/components/StashDetail.vue`:
+   - The order and the sub-groups of the stacks are in `frontend/src/components/StashStacks.vue`:
 
      | Name | What it does |
      |---|---|
@@ -1157,7 +1157,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
      2. Compare with the rune upgrade rows of `cubemain.txt` of the patch.
      3. When they differ, change `cube_upgrade` and its tests. The collection relies on it to tell a rune made in the cube from one picked up.
    - A gem follows `g[cfslp][vybgrw]`: `g`, then the grade (c chipped, f flawed, s plain, l flawless, p perfect), then the colour (v amethyst, y topaz, b sapphire, g emerald, r ruby, w diamond).
-   - A new material code falls into the `other` sub-group, sorted last. It stays there until it is added to a list of `MATERIALS`, or to a new list. A new list needs its `stash.sub.<key>` key in every `locales/<code>.ts`. Add a test in `StashDetail.test.ts`.
+   - A new material code falls into the `other` sub-group, sorted last. It stays there until it is added to a list of `MATERIALS`, or to a new list. A new list needs its `stash.sub.<key>` key in every `locales/<code>.ts`. Add a test in `StashStacks.test.ts`.
    - Its icon goes into `frontend/src/assets/items/<code>.png` (named by the code, see `assets/items/README.md`).
 6. **Image** of the base ([Item images](#item-images-front-end)).
 7. Golden files: unchanged, unless a reference save holds the base.

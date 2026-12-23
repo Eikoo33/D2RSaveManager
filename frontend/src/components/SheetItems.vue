@@ -18,9 +18,9 @@ import type { Wearer } from './ItemTooltip.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Items tab of the sheet of a character or of a shared stash: the filter then the list of the items by group and, at their right, the docked card
- * of the chosen item. The filter, shared with the Overview, and the folded groups belong to the sheet, which keeps them
- * when the tab changes.
+ * Items tab of the sheet of a character or of a shared stash: the filter then the list of the items by group and, at
+ * their right, the docked card of the chosen item. The filter, shared with the Overview, and the folded groups belong
+ * to the sheet, which keeps them when the tab changes.
  */
 const props = defineProps<{
   items: ItemRecord[]

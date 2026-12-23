@@ -77,6 +77,16 @@ The application follows the mockup, except on these points of the character shee
 | Quests page at 1440 px | two columns of acts, small rows | one column, rows of 40 px. The sheet scrolls |
 | Character page at 1440 px | three blocks on one line | two rows, the doll at its full size |
 
+And on these points of the sheet of the shared stash:
+
+| Subject | The mockup | The application |
+|---|---|---|
+| ✕ of the sheet | in the top right corner | none. Another location leaves the sheet |
+| legend of the Overview | not drawn | under the filter: the marks of a tile and the help sentence |
+| card of an item on the Overview | not drawn | a floating card, as on the character sheet |
+| size of the cells at 1440 px | 23 px, all the grids in view | 34 px, as in the Transfer tab. The sheet scrolls |
+| free cells | not drawn | above the grids, and in the title of each one |
+
 The visual design of the application is in [ui-design-character-sheet.md](../../technical/ui-design-character-sheet.md).
 
 ## Wide screens

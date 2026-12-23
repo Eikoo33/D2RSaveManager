@@ -384,7 +384,7 @@ Other backgrounds a text sits on:
 |---|---|---|---|
 | status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`) | the pictogram and the value of a status icon on a row of a list | one colour per statistic: the colour tells the statistics apart |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
-| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the line of the open list among the favourite lists, the star of a row with its menu open, the chosen tab chip of a stash sheet | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
+| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the line of the open list among the favourite lists, the star of a row with its menu open | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
 | `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
 | `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock, the cause of a failed backup in the history | a colour of the game, kept as the game writes it |
 | `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items | the red of the game for these two lines |
@@ -432,7 +432,6 @@ States that dim a text are not text levels. They lower any ratio by design:
 | a tile of the favourites panel not found in the saves | 50 % |
 | the image of an item not found, in the Favourites sub-tab | 35 % |
 | an excluded tile of "Move to…" | 45 % |
-| an empty tab chip of a stash sheet | 55 % |
 | a size without free room, in the free-space strip of a mule | 45 % |
 
 **On a texture.** The ratios above hold on the plain colours of the palette. A texture has lighter and darker points.
@@ -467,7 +466,6 @@ Two fonts ship with the application, in `frontend/src/assets/fonts/`. Each file 
 | the title of a panel or of a grid | `.panel-title` |
 | the title of a part of a window: a group of characters, a history | `.section-title` |
 | the titles of the groups of a list of a sheet | `.group-title`, `.subgroup-title` |
-| the titles of the layout of a stash sheet | `.layout-title`, `.layout-tab-title` |
 | the titles of the filter blocks of the Items tab | `.block-title` |
 | the categories of the collection wall | `.depth-0 > .group-head` |
 | the name in the header of a sheet: character, shared stash | `.sheet-name` |
@@ -766,7 +764,6 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | about 1582 px and less | in the character sheet of the Characters tab, the side window of the Skills tab goes under the trees (section 7.3) |
 | about 1584 px and less | in the Items tab of the character sheet, the card takes 306 px instead of 336 px (section 7.3) |
 | about 1382 px and less | in the character sheet of the Characters tab, the side window of the other tabs goes under the tab. The tabs take their small size (section 7.3) |
-| about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
 | 1300 px and less | in the Items tab, the card takes 306 px instead of 336 px (section 7.5) |
 | 1300 px and less | in the Items tab, the columns of the rows are narrower. An open card hides the status icons of the rows (section 7.5) |
@@ -1139,9 +1136,8 @@ The trigger "change" / « Changement » is that of a scan that follows an action
   - the amount, semi-bold, in `--gold-pale`.
 
   It has the box of a badge: `--border` line, 13 px. A character sheet shows two of them, a stash sheet one.
-- Stash cards carry quality-coloured badges: Runes, Gems, Materials, Uniques, Sets, Runewords, Gold. Each one is shown only when non-zero.
 - Numbers go through `formatNumber` (`i18n.ts`), with the separators of the interface language.
-- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. The collection wall uses it for the looks of its tiles (section 7.12). The character sheet uses it for the marks of a tile and for the colours of a value (section 7.3).
+- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. The collection wall uses it for the looks of its tiles (section 7.12). The character sheet uses it for the marks of a tile and for the colours of a value (section 7.3). The stash sheet uses it for the marks of a tile (section 7.4).
 
 ## 7. Screen layout
 
@@ -1159,7 +1155,7 @@ All are files of `frontend/src/components/`.
 | `FolderSidebar` | the left menu of the Characters tab: folders and sub-entries |
 | `CharacterDetail` | the character sheet: header, tabs, bar under the tabs, side window, floating cards |
 | `SheetOverview`, `SheetCharacter`, `SheetMercenary`, `SheetItems` | the Overview, Character, Mercenary and Items tabs of the character sheet |
-| `LayoutLegend` | the legend of the marks of a tile, on the Overview |
+| `LayoutLegend` | the legend of the marks of a tile, on the Overview of a character and of a shared stash |
 | `CharacterLayout` | the item layout of a character: equipment, mercenary, inventory, cube, personal stash |
 | `EquipmentDoll` | an equipment doll (character or mercenary) |
 | `ItemGrid` | a grid of items: inventory, cube, stash |
@@ -1176,7 +1172,9 @@ All are files of `frontend/src/components/`.
 | `SkillDetails`, `SkillsSummary` | the side window of the Skills tab: detail of a skill, summary. `SkillDetails` also serves an aura of the mercenary |
 | `QuestsPanel` | the Quests and Waypoints tab: the choice of the view, one block per act |
 | `QuestDetails` | the side window of the Quests tab: summary, detail, legend |
-| `StashDetail` | the shared stash sheet |
+| `StashDetail` | the shared stash sheet: header, tabs, floating cards |
+| `StashOverview` | the Overview tab of the shared stash sheet |
+| `StashStacks` | the Runes, Gems and Materials tabs of the shared stash sheet |
 | `ItemsView` | the Items tab |
 | `SettingsDialog`, `AboutDialog` | the Settings dialog, the About window |
 | `DataPanel`, `DataImportDialog` | the Data tab of the Settings dialog, the window "Import data" |
@@ -1196,7 +1194,7 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | the window of an owner of the Move sub-tab |
 | `OwnerPicker`, `OwnerTitle` | the choice of the owner and the title of this window |
 | `StashTabs` | the tabs of a shared stash in this window |
-| `StashGrids` | the grids of these tabs: all of them together (overview), or one alone |
+| `StashGrids` | the grids of these tabs: all of them together (overview), or one alone. The Overview of the stash sheet uses it too |
 | `RefusedDrop`, `RefusedHere` | the message of a refused drop, the words "refused here" next to the title of a grid |
 | `FavouritesView` | the Favourites sub-tab: its three windows and its floating cards |
 | `FavouriteLists`, `ListRename` | the window of the lists, the renaming of a list |
@@ -1347,10 +1345,10 @@ A CSS grid, full height. Each column is a window (section 3). The windows are 8 
 | list alone | menu 240 · list `minmax(0, 1fr)` · (no sheet) |
 | a character sheet open | menu 240 · list **264** · sheet `minmax(0, 1fr)` |
 | the same, in a window of 1300 px or less | menu 240 · list **236** · sheet `minmax(0, 1fr)` |
-| Shared stash view with a stash sheet open | menu 240 · list **300** · sheet `minmax(0, 1fr)`, whatever the window width |
+| Shared stash | menu 240 · stash sheet `minmax(0, 1fr)`, no list |
 
 - The menu stays 240 px whatever the window width, so its labels keep their room.
-- The shared stashes keep their cards beside an open sheet. A card needs more width than a row.
+- The Shared stash entry opens the sheet at once. A game mode has one shared stash, so there is nothing to choose.
 
 #### Left menu (`FolderSidebar`)
 
@@ -1387,7 +1385,7 @@ The open row of the list beside the menu carries the same gold bar. On an entry 
 
 #### List column (`main`)
 
-A side window, in worn metal (section 3). Its title strip names what is listed: the folder, "Played", "Mules", or "Shared stash". Top → bottom:
+A side window, in worn metal (section 3). Its title strip names what is listed: the folder, "Played" or "Mules". Top → bottom:
 
 1. **Toolbar**: one wrapping line (padding 12 14 8, gap 10). Its controls are aligned at the bottom, whether they have a label above them or not. Left → right:
    1. the "invisible" badge, for an archive folder;
@@ -1407,7 +1405,7 @@ A side window, in worn metal (section 3). Its title strip names what is listed: 
 3. **Cards area**, or rows area beside an open character sheet (padding 10 14 24). It is the only part that scrolls. In the active saves it has two sections, Played then Mules, 18 px apart. Each one has a section title (`.section-title`) with its count. When only one kind is shown, it has no title.
 4. **Sheet column**: see below.
 
-**Grid of cards**: `repeat(auto-fill, minmax(230px, 1fr))`, gap 10. One column (`minmax(0, 1fr)`) while a stash sheet is open.
+**Grid of cards**: `repeat(auto-fill, minmax(230px, 1fr))`, gap 10.
 
 **Character row** (`CharacterRow`), beside an open character sheet. One line: padding 4 × 6, gap 8, a 1 px `--border` line under it. Left → right:
 
@@ -1460,24 +1458,13 @@ States of a card:
 |---|---|
 | hover | lifted by 1 px, with a shadow and a `--border-strong` line |
 | ticked | gold border, lighter gradient (`--panel-3` to `--panel-2`) |
-| open (card of a shared stash only) | gold-dim inner ring |
-
-**Shared stash view**:
-
-- the window has no toolbar, only its title strip;
-- without an open sheet, the cards are in **one column as wide as the widest card, 230 px at least**, with the name on one line;
-- with a stash sheet open, the cards take the **300 px** of the list column. The badges wrap on several lines, and a long name wraps inside the card;
-- the name is never truncated (no ellipsis);
-- dashed border;
-- a 30 px chest drawing instead of the portrait;
-- badges: archive folder, partial, then the quality-coloured counts.
 
 #### Sheet column (`aside.drawer`)
 
 - A window, full height, without a title strip.
 - The sheet scrolls inside its frame, as a whole when it does not fit.
 - It slides in from 30 px on the right with a fade (0.18 s).
-- It holds `CharacterDetail` or `StashDetail`.
+- It holds `CharacterDetail`. The stash sheet is not a drawer: it takes the place of the list.
 
 **Closing.**
 
@@ -1490,97 +1477,46 @@ Described in [ui-design-character-sheet.md](ui-design-character-sheet.md#73-char
 
 ### 7.4 Shared stash sheet (`StashDetail`)
 
-Same layout as the character sheet (padding 16 × 18, gap 10), in the sheet window. Top → bottom:
+Same layout as the character sheet (padding 16 × 18, gap 10; 10 px at the sides in a window of 1200 px or less). It has no side window. It is in a window of stone, beside the left menu. Top → bottom:
 
-1. **Header**: no portrait. A title block, and ✕ at the top right. The title block holds:
+1. **Header**: no portrait and no ✕. It holds:
    - the name: display font, 22 px, `--gold` (`.sheet-name`);
    - "N tabs · M items" (muted);
-   - the file name as a badge, then the gold line (`GoldLine`, section 6): "Stash:" and the amount.
-2. **Actions**: one wrapping line (gap 8):
-   - first the **tab chips**: square buttons on `--panel-2` with a `--border` line, padding 3 × 9, 12.5 px, gap 5, wrapping. "All tabs", then one chip per tab with its count (faint, 11 px). The chosen chip is gold, with a gold border on `--chosen-bg`. An empty tab is at 55 % opacity;
-   - then the filter field: it takes the rest, 160 px at least.
-3. `MoveSelectionBar` *(item move)*, the partial-read error line, the "modified" line (12 px, faint).
-4. **Body** (below).
+   - the gold line (`GoldLine`, section 6): "Stash:" and the amount.
+2. The partial-read error line, when there is one.
+3. The "modified" line (12 px, faint). Its tooltip is the name of the file.
+4. **Tabs** (`.subtabs`): Overview, Items, Runes, Gems, Materials. The count follows the name: body font, 12 px, muted.
+5. `MoveSelectionBar` *(item move)*, when items are picked.
+6. The tab shown (below).
 
-#### Body of the stash sheet
+#### Overview of the stash sheet
 
-A grid. On a wide sheet, it has two columns, gap 14:
+Top → bottom, gap 10:
 
-| List column | Card column |
-|---|---|
-| `minmax(0, 1fr)` | **360 px** |
+1. **Filter**: a field of 220 px, 160 px at least. The result of the filter is beside it (12.5 px, muted).
+2. **Legend** (`LayoutLegend`): Favourite, In the buffer, Duplicate, then the help sentence at the right end.
+3. **Free cells** of the whole stash.
+4. **Grids** (`StashGrids`): the overview of the Transfer tab (section 7.8), aligned on the left. A row holds three grids. The cells go from 16 to 34 px.
 
-Its rows are "layout" (natural height), then "rest". The list scrolls and keeps 300 px at least (`--list-min-height`). Below that height, the whole sheet scrolls.
+- A tile that the filter leaves out is dimmed, as on the character sheet.
+- The whole sheet scrolls when the grids do not fit. At 1440 × 900, the cells have their full size, and the second row of grids is partly out of view.
+- The card of an item floats beside its grid. It is 300 px wide, 268 px in a window of 1300 px or less.
 
-On a narrow sheet, the grid has one column (below).
+#### Items tab of the stash sheet
 
-What the body shows depends on the tab chosen:
+It is the Items tab of the character sheet: the filter, its help sentence, the list by group, and the docked card at the right.
 
-| Tab chosen | Body |
-|---|---|
-| **All tabs** or **one normal tab** | layout and list, placed by the width of the sheet (below) |
-| **Runes, Gems or Materials** | no layout and no card column. The list takes the whole width |
+- One group per tab of the stash. None is collapsed by default.
+- The quantity `×N` follows the name.
+- The list and the card scroll apart. The header stays in view.
 
-The card column (`.preview-column`) holds the card. The card is an `ItemCardColumn` docked in the sheet, with the size of the item in its band (section 7.9). In two columns, the card is sticky and scrolls inside itself.
+#### Runes, Gems and Materials tabs
 
-#### Placement by the width of the sheet
+The filter, with "N types · M in total" beside it, then the **stacks**. The list scrolls alone.
 
-The placement depends on the width of the sheet. Both views (all tabs, one tab) follow the same rule.
-
-- A container query chooses the placement. There is no JavaScript measure.
-- `.detail` is the `stash-sheet` container. The query measures the sheet inside its padding, scroll bar included.
-
-| Sheet | Width of the sheet | Placement |
-|---|---|---|
-| **wide** | at least **776 px** | two columns. The layout is in the left column above the list. Its grids wrap within that column. The card column spans both rows |
-| **narrow** | below 776 px | one column, over the full width: the layout, the list, then the card |
-
-**Wide sheet.**
-
-- 776 px is the sum of these widths:
-  - two layout grids of 190 px (`minmax(190px, 1fr)` of `.layout-grids`);
-  - their 12 px gap;
-  - the 14 px column gap of the body;
-  - the 360 px card column;
-  - the 10 px scroll bar of the sheet, which the query counts.
-- A row of the list needs 384 px. In a narrower row, the status values and the buttons cover the name. From 776 px, the left column has this width beside the card.
-- *(Backlog task TASK-51)* The card column starts level with the layout, just under the selection bar and the "modified" line. It runs beside the layout and the list down the whole sheet.
-
-**Narrow sheet.**
-
-- The sheet is narrow when the window is under about 1394 px.
-- The list is 300 px high (`--list-min-height`). The card is 14 px under it, at the height of its content. So choosing an item does not resize the list.
-- The card is not sticky: it scrolls with the sheet. Choosing an item does not scroll the sheet to its card.
-- The one-tab view follows the same 776 px threshold. Its single grid (at most 340 px) would fit beside the card on a narrower sheet. The same threshold keeps the placement from jumping when switching between one tab and all tabs.
-- The Runes, Gems and Materials tabs have no card. Their list keeps the rest of the height.
-
-#### Layout
-
-- A collapsible "Layout" title, remembered (`localStorage` `stashLayout`): display font, 11.5 px, upper case, muted.
-- Then the 10 × 10 grids (`ItemGrid`), side by side: `repeat(auto-fill, minmax(190px, 1fr))`, gap 12, 10 px below.
-- A single grid is limited to 340 px (`minmax(0, 340px)`).
-- Above each grid, its tab name and count, as a button that selects that tab. It looks like a panel title: display font, 12.5 px, `--gold`, `--gold-pale` on hover. Its count is in the body font.
-- Each grid is recessed and has no box (section 4).
-
-#### List
-
-**Groups**: one group per tab, with the collapsible group titles of the character sheet (chevron, label, count).
-
-- None is collapsed by default.
-- The collapsed state is remembered (`localStorage` `d2r.collapsedGroups.stash`).
-- Every group is expanded during a search.
-- The group of an item asked for by another screen is opened, without remembering it.
-
-**Rows** are as on the character sheet, without the place of the item:
-
-- the checkbox is always present: every item of a normal tab can be moved;
-- the quantity `×N` follows the name.
-
-**Stacks.** Runes / Gems / Materials are drawn as **stacks**:
-
-- subgroups with a gold title in the display font (13.5 px, underlined by a border) and its total;
-- then a grid of tiles, `repeat(auto-fill, minmax(170px, 1fr))`, gap 4;
-- each tile: square, `--panel-2` background, `--border` line. It holds a 28 px image, the name (ellipsis), and `×quantity` in bold gold on the right.
+- Subgroups have a gold title in the display font (13.5 px, underlined by a border) and their total.
+- The tiles are on a grid, `repeat(auto-fill, minmax(170px, 1fr))`, gap 4.
+- Each tile is square, with a `--panel-2` background and a `--border` line. It holds a 28 px image, the name (ellipsis), and `×quantity` in bold gold on the right.
 
 ### 7.5 Items tab (`ItemsView`)
 
@@ -2650,7 +2586,8 @@ The description is never cut and has no scroll bar of its own. The exception is 
 | Items tab | docked | owner, place, size |
 | character sheet: Overview, Character, Mercenary | floating, several at the same time | owner, place, size |
 | character sheet: Items | docked | owner, place, size |
-| stash sheet | docked | size |
+| stash sheet: Overview | floating, several at the same time | owner, place, size |
+| stash sheet: Items | docked | owner, place, size |
 | Transfer › Move | floating, several at the same time | owner, place, size |
 | Transfer › Favourites | floating, several at the same time | owner, place, size |
 
@@ -3393,7 +3330,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - **The distance is exact on a zoomed page**: the card follows the pointer at every zoom step (section 3).
 - **Pointer only.** The card has no keyboard way to be moved.
 
-**On the character sheet** (Overview, Character and Mercenary tabs), a click on an item opens its card. A click on the name of an item opens its card too. These names are in the detail of a value and in the auras of the mercenary. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
+**On the character sheet** (Overview, Character and Mercenary tabs), a click on an item opens its card. The Overview of the stash sheet works the same way. A click on the name of an item opens its card too. These names are in the detail of a value and in the auras of the mercenary. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
 
 | Gesture | Effect |
 |---|---|

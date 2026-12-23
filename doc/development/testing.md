@@ -462,7 +462,7 @@ The lists of these tests are exact sets, like the ledgers:
 - On `--panel`, it also checks the order of the three ranks of the text. `--text` has more contrast than `--muted`. `--muted` has more contrast than `--faint`.
 - Keep these floors when you change one of these colours or backgrounds. The measured ratios are in [ui-design.md, Contrast of the texts](../technical/ui-design.md#contrast-of-the-texts).
 
-`style.test.ts` also guards the body of the two sheets, `CharacterDetail` and `StashDetail`, in a narrow window. Each sheet puts its one-column rules in a container query.
+`style.test.ts` also guards the body of the character sheet, `CharacterDetail`, in a narrow window. The sheet puts its one-column rules in a container query.
 
 - The component writes the wide rules of `.body`, `.preview-column` and `.preview` before the container query. After it, only a media query may write rules for them. Otherwise a wide rule would win over the narrow one.
 - The test checks the threshold of the query against the widths it comes from. Subtract the 10 px scroll bar (`SCROLL_BAR`), the card (`--preview-width`) and the column gap from the threshold. At least `ITEM_ROW` (384 px) must remain for the left column.
