@@ -106,7 +106,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - The next item you click replaces the card, unless it is pinned. So several cards can stay open, 10 at most.
   - A click outside the cards closes those that are not pinned. Escape closes the card you used last, even pinned.
 - **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.
-- **Side window:** the Mercenary, Skills and Quests and Waypoints tabs show a summary or a detail in a window at the right of the tab. In a narrow window, it goes under the tab. Scroll down the sheet to see it.
+- **Side window:** the Mercenary, Skills and Quests and Waypoints tabs show a summary or a detail in a window at the right of the tab. When the sheet is narrow, it goes under the tab. The Skills tab needs the most width, so its window goes under the trees first. Scroll down the sheet to see it.
 - **Statistics of the character:** its attributes, life, mana and stamina, its remaining points, its resistances for Normal, Nightmare and Hell, its speeds, its magic and gold find and its damage reductions. The attributes, life, mana and stamina have two columns, **Base** and **With items**. A resistance gives its value with the items, then its base in brackets. The items counted are those of the weapon set displayed, with their set bonuses, runewords and socketed items.
   - **Colours:** blue when the items raise a value, red when they lower it, gold when it is at its maximum.
   - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open: the item names in it then open the card of the item.
@@ -220,7 +220,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The Items tab](images/user-guide/items.png)
 
-*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of each row, the buffer button and the star of the favourite lists. The star is gold when the item is in a list: Aldur's Advance is in one, also marked by the small ★ after its name. The group of Andariel's Visage shows ★×2, both copies being in a list. The menu of the lists is open on the star of Aldur's Advance.*
+*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of the row of an item, the buffer button and the star of the favourite lists. The row of a group has neither, and a stack of runes or gems has no buffer button. The star is gold when the item is in a list: Aldur's Advance is in one, also marked by the small ★ after its name. The group of Andariel's Visage shows ★×2, both copies being in a list. The menu of the lists is open on the star of Aldur's Advance.*
 
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
@@ -267,7 +267,19 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ### Windows: the installer
 
-The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) installs the application for the current user, without administrator rights, starts it at session logon with a notification-area icon. You choose the installation folder (by default `%LOCALAPPDATA%\Programs\D2R Save Manager`, or the folder of the installed version); when a version is already installed, the installer tells you which one and where before doing anything: **OK** uninstalls it, then installs the new version (if you picked another folder, the old folder is deleted too); **Cancel** stops the installation without touching anything. Your data and preferences (settings, histories, logs) are kept, in the [data folder](#data-folder-of-the-installation) you choose. At the first installation, a **Game mode** page asks which [game mode](#game-modes) the application shows at its first start (Reign of the Warlock or Expansion, softcore or hardcore); an update never asks again nor changes the mode you use. Git is not included: to commit / push the saves after a backup, install [Git for Windows](https://git-scm.com/download/win) (`git` on the `PATH`); everything else works without it. The Start menu shortcut opens the interface; installing an update or [uninstalling](#uninstalling) stops the running application first. It is published with each release on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) since 1.0 (the releases up to 0.17 install the former Java backend, as a Windows service). To build it yourself: `installer/windows/build.sh`. Details: [windows-installer.md](../installation/windows-installer.md).
+Download `D2RSaveManager-setup-<version>.exe` from the [releases page](https://github.com/Eikoo33/D2RSaveManager/releases) and run it. It installs the application for your Windows account, without administrator rights.
+
+- **Installation folder:** you choose it. The installer proposes `%LOCALAPPDATA%\Programs\D2R Save Manager`, or the folder of the installed version.
+- **Update:** when a version is already installed, the installer says which one and where before doing anything. It stops the running application first.
+  - **OK** uninstalls that version, then installs the new one. If you picked another folder, the old one is deleted too.
+  - **Cancel** stops the installation without touching anything.
+- **Your data:** the settings, histories and logs are kept, in the [data folder](#data-folder-of-the-installation) you choose.
+- **Game mode:** at the first installation, the **Game mode** page asks which [game mode](#game-modes) the application shows at its first start: Reign of the Warlock or Expansion, softcore or hardcore. An update does not change the mode you use.
+- **Git:** it is not included. To commit and push the saves after a backup, install [Git for Windows](https://git-scm.com/download/win), with `git` on the `PATH`. Everything else works without it.
+- **Start:** the application starts when you log on to Windows, with an icon in the notification area. The Start menu shortcut opens the interface.
+- **Version 0.17 or older:** it is a separate application for Windows. The installer neither removes it nor takes over its settings.
+
+To build the installer yourself, run `installer/windows/build.sh`. Details: [windows-installer.md](../installation/windows-installer.md).
 
 #### Data folder of the installation
 
