@@ -305,6 +305,7 @@ const messages = {
   'collection.detail.source': 'Dropped by',
   'collection.detail.copies': '{n} copies in the saves',
   'collection.detail.copiesOne': '{n} copy in the saves',
+  'collection.detail.help': 'Click a line to open the sheet of its owner on the item.',
   'collection.detail.noCopy': 'No copy left in the saves.',
   'collection.detail.socketedIn': 'socketed in {item}',
   // titles of two windows of the Backups tab

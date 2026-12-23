@@ -4,13 +4,15 @@ import type { CollectionCopy, CollectionEntry, FindOrigin } from '../api'
 import { entryTone, groupCopies } from '../collectionWall'
 import { formatDate, t, tCount } from '../i18n'
 import { useDraggableCard } from '../draggableCard'
+import CollectionPicture from './CollectionPicture.vue'
 import FolderBadge from './FolderBadge.vue'
 import OwnerLink from './OwnerLink.vue'
 
 /**
- * Detail of a found entry of the collection wall: its find (date, origin, source), then where its copies are according
- * to the last scan, those socketed in the same item on one line followed by "×n" (`groupCopies`). Each line opens the
- * sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel takes the
+ * Detail of a found entry of the collection wall: its picture and its name, its find (date, origin, source), then where
+ * its copies are according to the last scan, one short line each, those socketed in the same item on one line followed
+ * by "×n" (`groupCopies`). A place too long for its line is shortened: the tip of the line gives it whole. Each line
+ * opens the sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel takes the
  * focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is rounded and moves
  * by its head.
  */
@@ -38,7 +40,10 @@ const place = (c: CollectionCopy) =>
     :aria-labelledby="titleId"
   >
     <header class="head" :class="{ grip: floating }" @pointerdown="startDrag">
-      <h3 :id="titleId" :class="entryTone(entry.key)">{{ entry.name }}</h3>
+      <div class="heading">
+        <CollectionPicture class="picture" :entry="entry" />
+        <h3 :id="titleId" :class="entryTone(entry.key)">{{ entry.name }}</h3>
+      </div>
       <button class="ghost close" type="button" :title="t('close')" :aria-label="t('close')" @click="emit('close')">
         ✕
       </button>
@@ -64,6 +69,8 @@ const place = (c: CollectionCopy) =>
       <ul class="copies">
         <li v-for="{ copy: c, count } in lines" :key="c.itemId">
           <OwnerLink
+            class="owner"
+            :title="`${c.ownerName} · ${place(c)}`"
             :owner-type="c.ownerType"
             :owner-id="c.ownerId"
             :name="c.ownerName"
@@ -75,6 +82,7 @@ const place = (c: CollectionCopy) =>
           <FolderBadge v-if="c.archived">{{ c.folder }}</FolderBadge>
         </li>
       </ul>
+      <p class="help field-hint">{{ t('collection.detail.help') }}</p>
     </template>
     <p v-else class="no-copy muted">{{ t('collection.detail.noCopy') }}</p>
   </section>
@@ -105,7 +113,22 @@ const place = (c: CollectionCopy) =>
   justify-content: space-between;
   gap: 8px;
 }
+/* the picture before the name; the runes of a long runeword push the name under them */
+.heading {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.picture {
+  --pic-width: 40px;
+  --pic-height: 40px;
+  min-width: 40px;
+}
 h3 {
+  flex: 1 1 110px;
   margin: 0;
   font-size: 17px;
   line-height: 1.2;
@@ -113,11 +136,11 @@ h3 {
 .facts {
   margin: 10px 0 0;
   display: grid;
-  gap: 4px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
 }
 .facts > div {
-  display: flex;
-  gap: 6px;
+  display: contents;
 }
 dt {
   color: var(--muted);
@@ -139,11 +162,30 @@ dd {
   padding: 0 0 0 8px;
   border-left: 2px solid var(--gold-deep);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   font-size: 12.5px;
 }
-.copies .badge {
-  margin-left: 6px;
+/* never more than one line per copy: a long place is shortened, before what follows it */
+.copies li {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.copies li > :not(.owner) {
+  flex: none;
+}
+.owner {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.owner :deep(.detail) {
+  color: var(--muted);
+}
+.help {
+  margin-top: 8px;
 }
 .no-copy {
   margin: 14px 0 0;

@@ -306,6 +306,7 @@ const messages: Record<Key, string> = {
   'collection.detail.source': 'Lâché par',
   'collection.detail.copies': '{n} exemplaires dans les sauvegardes',
   'collection.detail.copiesOne': '{n} exemplaire dans les sauvegardes',
+  'collection.detail.help': "Cliquez sur une ligne pour ouvrir la fiche de son propriétaire sur l'objet.",
   'collection.detail.noCopy': 'Plus aucun exemplaire dans les sauvegardes.',
   'collection.detail.socketedIn': 'serti dans {item}',
   'backup.tab.restore': 'Restauration',

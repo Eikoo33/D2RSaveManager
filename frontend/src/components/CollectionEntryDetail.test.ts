@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { CollectionCopy, CollectionEntry, EntryFind, FindOrigin, Status } from '../api'
 import { formatDate } from '../i18n'
+import { itemIcon, itemImage } from '../itemIcons'
 import { store } from '../store'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import FolderBadge from './FolderBadge.vue'
@@ -73,6 +74,18 @@ describe('detail of a found entry of the collection', () => {
     expect(row(w, 'Dropped by')).toBeUndefined()
   })
 
+  it('draws the picture of the entry before its name', () => {
+    const head = mountDetail(entry()).get('.head')
+    expect(head.findAll('img').map((i) => i.attributes('src'))).toEqual([itemImage('hax', { uniqueId: 0 })])
+    expect(head.get('.pic').element.nextElementSibling).toBe(head.get('h3').element)
+  })
+
+  it('draws the runes of a runeword side by side, in order', () => {
+    const runes = ['r07', 'r10', 'r09', 'r11']
+    const w = mountDetail(entry({ key: 'runeword:spirit', name: 'Spirit', code: null, category: null, runes }))
+    expect(w.findAll('.head img').map((i) => i.attributes('src'))).toEqual(runes.map(itemIcon))
+  })
+
   it('gives the source of a find of the Chronicle', () => {
     const w = mountDetail(entry({}, { origin: 'chronicle', source: 'Andariel' }))
     expect(row(w, 'Origin')).toBe('Chronicle')
@@ -130,6 +143,20 @@ describe('detail of a found entry of the collection', () => {
     expect(lines[1].find('.times').exists()).toBe(false)
   })
 
+  it('gives the whole line in the tip of a copy, whose place can be shortened', () => {
+    const w = mountDetail(entry({ copies: [copy({ socketedIn: 'Spirit', locationLabel: 'Equipped — Left hand' })] }))
+    expect(w.get('.owner-link').attributes('title')).toBe('Azula · Equipped — Left hand · socketed in Spirit')
+  })
+
+  it('tells under the copies what a click on a line does', () => {
+    const e = entry()
+    expect(mountDetail(e).get('.help').text()).toBe('Click a line to open the sheet of its owner on the item.')
+    store.status!.language = 'fr'
+    expect(mountDetail(e).get('.help').text()).toBe(
+      "Cliquez sur une ligne pour ouvrir la fiche de son propriétaire sur l'objet.",
+    )
+  })
+
   it('opens the sheet of the owner on the item, on a click on a copy', async () => {
     const w = mountDetail(entry({ copies: [copy({ ownerType: 'stash', ownerId: 'SharedStash', itemId: 'i9' })] }))
     await w.get('.owner-link').trigger('click')
@@ -140,6 +167,7 @@ describe('detail of a found entry of the collection', () => {
     const w = mountDetail(entry({ state: 'notOwned', copies: [] }))
     expect(w.get('.no-copy').text()).toBe('No copy left in the saves.')
     expect(w.find('.copies').exists()).toBe(false)
+    expect(w.find('.help').exists()).toBe(false)
   })
 
   it('closes with its ✕ button', async () => {
