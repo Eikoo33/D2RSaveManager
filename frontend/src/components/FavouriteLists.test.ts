@@ -19,7 +19,7 @@ type Wrapper = ReturnType<typeof lists>
 const rows = (w: Wrapper) => w.findAll('.lists li')
 
 describe('FavouriteLists, parts of the window', () => {
-  it('scrolls the lists and the number of lists of an item alone, the creation of a list in the foot under them', async () => {
+  it('scrolls the lists and the number of them that hold an item, the creation of a list in the foot', async () => {
     const w = lists()
     await w.setProps({ filteredFrom: 3 })
     expect([...w.element.children].map((e) => e.classList[0])).toEqual(['window-title', 'window-body', 'window-foot'])
@@ -67,7 +67,12 @@ describe('FavouriteLists, choice of a list', () => {
 
   it.each([
     ['en', '2 of 3 lists hold this item.', '1 of 3 lists holds this item.', 'This item is in no list.'],
-    ['fr', '2 listes sur 3 contiennent cet objet.', '1 liste sur 3 contient cet objet.', 'Cet objet n’est dans aucune liste.'],
+    [
+      'fr',
+      '2 listes sur 3 contiennent cet objet.',
+      '1 liste sur 3 contient cet objet.',
+      'Cet objet n’est dans aucune liste.',
+    ],
   ])('says above them how many lists hold the asked item (%s)', async (language, two, one, none) => {
     store.status = { language, itemLanguage: 'en' } as Status
     const w = lists()

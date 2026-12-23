@@ -23,8 +23,8 @@ import ItemCardColumn from './ItemCardColumn.vue'
 followFavourites()
 
 /**
- * id of the item asked by `openFavourites`: only the lists that hold it (one of their items has a copy with this id) are
- * shown, and its rows highlighted, until the request is cleared ("Show every list", in the strip of `TransferView`)
+ * id of the item asked by `openFavourites`: only the lists that hold it (one of their items has a copy with this id)
+ * are shown, and its rows highlighted, until the request is cleared ("Show every list", strip of `TransferView`)
  */
 const askedId = computed(() => store.openFavourites?.item?.id)
 const holdsItem = (e: FavouriteItem) => e.copies.some((c) => c.id === askedId.value)

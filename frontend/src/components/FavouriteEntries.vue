@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { FavouriteItem, FavouriteList } from '../api'
 import { favouritesToBuffer, removeFromList } from '../favourites'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
 import { locationLabel, notFoundText, recordOwner } from '../ownerLabel'
 import { keepRefusal } from '../refusal'
 import { qualityClass } from '../store'
@@ -10,12 +11,13 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import OwnerLink from './OwnerLink.vue'
 
 /**
- * Window of the chosen list of the Favourites sub-tab: its name, then its items (image and name of their snapshot,
- * copies found at the last scan), each with a ✕ that removes it from the list. An item not found has its image dimmed;
- * its row gives the last place where it was seen, why it may be missing, and the button "Remove from the list". The
- * owner of a copy is a link that opens its sheet on the item. An item with several copies says that the first one goes
- * to the buffer. The items scroll alone; "Put in the buffer" stays in the foot. The row of an item found carries the id
- * of its first copy (`data-item-id`). The hovering of each row is signalled, for the card of its item.
+ * Window of the chosen list of the Favourites sub-tab: its name, its numbers of items, then its items (image and name
+ * of their snapshot, copies found at the last scan), each with a ✕ that removes it from the list. An item not found has
+ * its image dimmed; its row gives the last place where it was seen, why it may be missing, and the button "Remove from
+ * the list". The owner of a copy is a link that opens its sheet on the item. An item with several copies says that the
+ * first one goes to the buffer. The items scroll alone; "Put in the buffer" stays in the foot, with what it does or why
+ * it is disabled. The row of an item found carries the id of its first copy (`data-item-id`). The hovering of each row
+ * is signalled, for the card of its item.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
@@ -33,6 +35,10 @@ const emit = defineEmits<{
 }>()
 
 const holds = (e: FavouriteItem, id?: string) => e.copies.some((c) => c.id === id)
+
+/** number of items of the open list that have a copy in the saves */
+const found = computed(() => props.list!.entries.filter((e) => e.copies.length > 0).length)
+const missing = computed(() => props.list!.entries.length - found.value)
 
 function removeEntry(e: FavouriteItem) {
   void keepRefusal(refusal, () => removeFromList(props.list!.name, e.id))
@@ -53,63 +59,77 @@ function toBuffer() {
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
     <div class="window-body">
       <p v-if="!list" class="none-open muted">{{ t('favourites.noneOpen') }}</p>
-      <ul v-else-if="list.entries.length > 0" class="entries">
-        <li
-          v-for="e in list.entries"
-          :key="e.id"
-          class="entry"
-          :class="{ missing: e.copies.length === 0, target: holds(e, askedId), shown: holds(e, shownId) }"
-          :aria-current="holds(e, shownId) || undefined"
-          :data-item-id="e.copies[0]?.id"
-          @mouseenter="emit('hover', e)"
-        >
-          <span class="icon-box">
-            <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" />
-            <DuplicateMark v-if="e.copies.length > 1" class="corner" />
-          </span>
-          <span class="text">
-            <span class="title">
-              <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
-              <template v-if="e.copies.length > 1">
-                <span class="times" :title="t('favourites.firstCopyGoes')">×{{ e.copies.length }}</span>
-                <span class="first-copy">{{ t('favourites.firstCopyGoes') }}</span>
+      <p v-else-if="list.entries.length === 0" class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
+      <template v-else>
+        <p class="summary">
+          <strong>{{ tCount('count.items', list.entries.length, { n: list.entries.length }) }}</strong> ·
+          {{ tCount('favourites.foundCount', found, { n: found }) }} ·
+          <template v-if="missing > 0">
+            <span class="not-found">{{ tCount('favourites.notFoundCount', missing, { n: missing }) }}</span> ·
+          </template>
+          <span class="muted">{{ t('favourites.order') }}</span>
+        </p>
+        <ul class="entries">
+          <li
+            v-for="e in list.entries"
+            :key="e.id"
+            class="entry"
+            :class="{ missing: e.copies.length === 0, target: holds(e, askedId), shown: holds(e, shownId) }"
+            :aria-current="holds(e, shownId) || undefined"
+            :data-item-id="e.copies[0]?.id"
+            @mouseenter="emit('hover', e)"
+          >
+            <span class="icon-box">
+              <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" />
+              <DuplicateMark v-if="e.copies.length > 1" class="corner" />
+            </span>
+            <span class="text">
+              <span class="title">
+                <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
+                <template v-if="e.copies.length > 1">
+                  <span class="times" :title="t('favourites.firstCopyGoes')">×{{ e.copies.length }}</span>
+                  <span class="first-copy">{{ t('favourites.firstCopyGoes') }}</span>
+                </template>
+              </span>
+              <span v-for="c in e.copies" :key="c.id" class="copy">
+                <OwnerLink
+                  :owner-type="c.ownerType"
+                  :owner-id="c.ownerId"
+                  :name="recordOwner(c)"
+                  :item-id="c.id"
+                  :detail="locationLabel(c.location, c.x)"
+                />
+              </span>
+              <template v-if="e.copies.length === 0">
+                <span class="not-found">{{ notFoundText(e) }}</span>
+                <span class="why muted">{{ t('favourites.notFoundWhy') }}</span>
               </template>
             </span>
-            <span v-for="c in e.copies" :key="c.id" class="copy">
-              <OwnerLink
-                :owner-type="c.ownerType"
-                :owner-id="c.ownerId"
-                :name="recordOwner(c)"
-                :item-id="c.id"
-                :detail="locationLabel(c.location, c.x)"
-              />
-            </span>
-            <template v-if="e.copies.length === 0">
-              <span class="not-found">{{ notFoundText(e) }}</span>
-              <span class="why muted">{{ t('favourites.notFoundWhy') }}</span>
-            </template>
-          </span>
-          <button v-if="e.copies.length === 0" type="button" class="small remove" @click="removeEntry(e)">
-            {{ t('favourites.remove') }}
-          </button>
-          <button v-else type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
-            ✕
-          </button>
-        </li>
-      </ul>
-      <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
+            <button v-if="e.copies.length === 0" type="button" class="small remove" @click="removeEntry(e)">
+              {{ t('favourites.remove') }}
+            </button>
+            <button v-else type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
+              ✕
+            </button>
+          </li>
+        </ul>
+      </template>
     </div>
     <div class="window-foot">
-      <button
-        v-if="list"
-        type="button"
-        class="primary to-buffer"
-        :disabled="!list.entries.some((e) => e.copies.length > 0)"
-        :title="t('favourites.toBufferHint')"
-        @click="toBuffer"
-      >
-        {{ t('buffer.put') }}
-      </button>
+      <template v-if="list">
+        <p class="to-buffer-help muted">
+          {{ found > 0 ? tCount('favourites.toBufferHelp', found, { n: found }) : t('favourites.noneFound') }}
+        </p>
+        <button
+          type="button"
+          class="primary to-buffer"
+          :disabled="found === 0"
+          :title="t('favourites.toBufferHint')"
+          @click="toBuffer"
+        >
+          {{ t('buffer.put') }}
+        </button>
+      </template>
     </div>
   </section>
 </template>
@@ -128,6 +148,15 @@ function toBuffer() {
 }
 p {
   margin: 0;
+}
+.summary {
+  margin-bottom: 8px;
+}
+.to-buffer-help {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
 }
 ul {
   list-style: none;

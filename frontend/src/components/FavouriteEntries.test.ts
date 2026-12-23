@@ -1,7 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
-import { api, type BufferedItem, type FavouriteLastSeen, type Status } from '../api'
+import { api, type BufferedItem, type FavouriteItem, type FavouriteLastSeen, type Status } from '../api'
 import { favourites } from '../favourites'
 import { entry, GRIP, list, RING, SHAKO, VIEW } from '../favourites.fixture'
 import { moveBuffer } from '../moveBuffer'
@@ -171,6 +171,50 @@ describe('FavouriteEntries, items shown', () => {
     await entries(w)[1].trigger('mouseenter')
     await entries(w)[2].trigger('mouseenter')
     expect(w.getComponent(FavouriteEntries).emitted('hover')).toEqual([[SHAKO], [RING]])
+  })
+})
+
+describe('FavouriteEntries, numbers and foot', () => {
+  const shown = (entries: FavouriteItem[], language = 'en') => {
+    store.status = { language, itemLanguage: 'en' } as Status
+    const w = mount(FavouriteEntries, { props: { list: list('Build', entries) } })
+    return { summary: w.find('.window-body > .summary'), foot: w.get('.window-foot .to-buffer-help').text() }
+  }
+
+  it.each([
+    [
+      'en',
+      '3 items · 2 found · 1 not found · In the order they were added.',
+      'Puts the 2 items found in the buffer of the Move sub-tab. The list is unchanged.',
+    ],
+    [
+      'fr',
+      '3 objets · 2 trouvés · 1 introuvable · Dans l’ordre de leur ajout.',
+      'Met les 2 objets trouvés dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+    ],
+  ])('sums up the list above its items, and says what the buffer receives (%s)', (language, summary, foot) => {
+    const w = shown([GRIP, SHAKO, RING], language)
+    expect(w.summary.text()).toBe(summary)
+    expect(w.foot).toBe(foot)
+  })
+
+  it.each([
+    ['en', '1 item · 1 found', 'Puts {n} item found in the buffer of the Move sub-tab. The list is unchanged.'],
+    ['fr', '1 objet · 1 trouvé', 'Met {n} objet trouvé dans le tampon du sous-onglet Déplacer. La liste ne change pas.'],
+  ])('writes the singular, and nothing about the items not found when there is none (%s)', (language, start, foot) => {
+    const w = shown([GRIP], language)
+    expect(w.summary.text().split(' · ').slice(0, -1).join(' · ')).toBe(start)
+    expect(w.foot).toBe(foot.replace('{n}', '1'))
+  })
+
+  it.each([
+    ['en', 'No item of this list is found in the saves.'],
+    ['fr', 'Aucun objet de cette liste n’est trouvé dans les sauvegardes.'],
+  ])('writes why "Put in the buffer" is disabled (%s)', (language, reason) => {
+    expect(shown([RING], language).foot).toBe(reason)
+    const empty = shown([], language)
+    expect(empty.foot).toBe(reason)
+    expect(empty.summary.exists()).toBe(false)
   })
 })
 

@@ -351,6 +351,8 @@ const messages: Record<Key, string> = {
   'favourites.listEmpty': 'Cette liste est vide.',
   'favourites.notFound': 'Introuvable',
   'favourites.notFoundWhy': 'Échangé, détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.',
+  'favourites.foundCount': '{n} trouvés',
+  'favourites.foundCountOne': '{n} trouvé',
   'favourites.notFoundCount': '{n} introuvables',
   'favourites.notFoundCountOne': '{n} introuvable',
   'favourites.notFoundLastSeen': 'Introuvable — vu en dernier : {place}',
@@ -364,6 +366,12 @@ const messages: Record<Key, string> = {
   'favourites.deleteText': 'La liste {name} est supprimée ; ses objets restent dans leurs sauvegardes.',
   'favourites.delete': 'Supprimer',
   'favourites.remove': 'Retirer de la liste',
+  'favourites.order': 'Dans l’ordre de leur ajout.',
+  'favourites.toBufferHelp':
+    'Met les {n} objets trouvés dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+  'favourites.toBufferHelpOne':
+    'Met {n} objet trouvé dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+  'favourites.noneFound': 'Aucun objet de cette liste n’est trouvé dans les sauvegardes.',
   'favourites.toBufferHint':
     'Ajoute au tampon les objets de cette liste trouvés dans les sauvegardes ; la liste ne change pas',
   'favourites.added': 'Mis dans le tampon : {names}.',
