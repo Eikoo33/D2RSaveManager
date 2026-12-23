@@ -682,6 +682,8 @@ A click on a banner can leave no item chosen. The arrows then go on from the gro
 | ↓ | open | the item before the group, or none | its first copy |
 | ↓ | closed | its last copy | the item after the group |
 
+At an end of the loaded rows, the arrow stays on the group: ↑ reaches its first copy when the group is first, ↓ reaches its last copy when a closed group is last. A closed group then opens.
+
 - `toggled` does not depend on the focus.
 - `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` answers like `resumeFrom`.
 - `toggleGroup` sets `toggled` and forgets the card closed by the ✕.

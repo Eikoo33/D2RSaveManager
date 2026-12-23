@@ -1024,11 +1024,11 @@ The interface is a web application, served on the user's machine by the backend,
     | open | its first copy | the row before the group |
     | closed | the row after the group | the row before the group |
 
-    - When no row comes before the group, ↑ goes to its first copy.
-    - When no row comes after a closed group, ↓ goes to its last copy. The group then opens.
-    - The focus can be elsewhere in the tab. For example, it can be in the search field.
-    - A new search closes the group. The arrows still go on from it while the results hold it. Otherwise they start at the first row.
-    - When the ✕ closes a card after this click, the arrows no longer go on from the group.
+    - When no row comes before the group, ↑ goes to its first copy. A closed group then opens.
+    - When no loaded row comes after a closed group, ↓ goes to its last copy. The group then opens.
+    - The focus can be elsewhere in the tab. For example, it can be in the search field. But a drop-down list that has the focus, such as the sort, keeps its arrows.
+    - A new search closes the group. The arrows still go on from it when the first page of the new results holds it. Otherwise they start at the first row.
+    - When the ✕ closes a card after this click, the arrows no longer go on from the group. The same applies when a new search removes the chosen item.
 
   - **Click after the arrows**: a click on another row does not close a group that an arrow opened. This group closes the next time an arrow leaves it. A click on its banner closes it at once.
   - **Look**: the row of the chosen item has a gold highlight. The banner of a closed group that holds the chosen copy has it too.
