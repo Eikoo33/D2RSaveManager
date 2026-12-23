@@ -334,7 +334,7 @@ Front end:
 
 - `locationLabel` shows the raw i18n key `group.<key>` (`ownerLabel.ts`): `translate` falls back to the key (`i18n.ts`).
 - The character sheet **drops the item silently**: `groups` keeps only the keys of `ORDER` (`SheetItems.vue`).
-- The stash sheet shows the item in the Items tab (`places` of `StashDetail.vue`). Each unknown location has its own group, after the normal tabs. The name of the group is the label the backend sends. The row gives no column nor row. No grid of the Overview draws the item.
+- The stash sheet shows the item in the Items tab (`places` of `StashDetail.vue`). Each unknown location has its own group, after the normal tabs. The name of the group is the label the backend sends. The row of the item gives no column and no row. No grid of the Overview draws the item.
 
 ### A new section inserted before a known one in a `.d2s`
 
@@ -497,18 +497,18 @@ First ask the user, and record the answers in `business-rules.md`:
 
    **A tab of stacks**, like Runes, Gems and Materials:
    1. `StashDetail.vue`, `STACK_TABS`: add the key of the tab and its location.
-   2. `StashDetail.vue`, `tabs`: it shows the tabs of `STACK_TABS` only when `stash.materialsTab` is true. When the new tab has its own field in `StashInfo`, give it its own condition there.
+   2. `StashDetail.vue`, `tabs`: today, the tabs of `STACK_TABS` show only when `stash.materialsTab` is true. If the new tab has its own field in `StashInfo`, give it its own condition there.
    3. `locales/en.ts` and `locales/fr.ts`: add `stash.<key>`, the name of the tab.
-   4. `StashStacks.vue`, `stackOrder`: add the order of its stacks. For sub-groups with a title, change `subgroupOf` too.
+   4. `StashStacks.vue`, `stackOrder`: add the order of its stacks. To show them in sub-groups with a title, change `subgroupOf` too.
 
    **A tab with a grid**:
-   1. `StashDetail.vue`, `placeOrder`: give the place of its group in the Items tab. It orders the groups by the number of `stash-tab-<n>`, and puts the others after them.
-   2. `freeSpace.ts`, `stashSpace`: add the grid of the tab, with its key and its size. This function only builds the keys `stash-tab-<n>`, from the number of normal tabs.
+   1. `StashDetail.vue`, `placeOrder`: give the place of its group in the Items tab. This function puts the groups `stash-tab-<n>` first, by number. The other groups come after them.
+   2. `freeSpace.ts`, `stashSpace`: add the grid of the tab, with its key and its size. Today, this function only builds the keys `stash-tab-<n>`, from the number of normal tabs.
    3. `StashGrids.vue`, `tabs`: give the title of the grid. Today, every title is `stash.tabN` with the rank of the grid.
-   4. `StashGrids.vue`, style: `.grid-block` is as wide as 10 columns. Change this width for a grid of another width.
-   5. `StashTabs.vue`, `tabs`: it reads `stashSpace` too, so the new tab also shows in the Transfer tab. Give its label there. Leave the tab out if it is not a destination.
+   4. `StashGrids.vue`, style: change the width of `.grid-block` if the grid does not have 10 columns. Today, this width is 10 columns.
+   5. `StashTabs.vue`, `tabs`: give the label of the tab. This list reads `stashSpace` too, so the new tab also shows in the Transfer tab. If the tab is not a destination, leave it out.
 
-   **Any other tab**: only `placeOrder` of `StashDetail.vue`, for the place of its group.
+   **Any other tab**: change only `placeOrder` of `StashDetail.vue`. It gives the place of the group.
 
    Without any change, an unknown location still shows in the Items tab. It has its own group, after the normal tabs, and no grid.
 

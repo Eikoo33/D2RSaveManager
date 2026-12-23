@@ -1486,7 +1486,7 @@ The sheet is in a window of stone, beside the left menu. It has the same layout 
    - the gold line (`GoldLine`, section 6): "Stash:" and the amount.
 2. The partial-read error line, when there is one.
 3. The "modified" line (12 px, faint). Its tooltip is the name of the file.
-4. **Tabs** (`.subtabs`): Overview and Items, then Runes, Gems and Materials when the stash has a materials tab. The count follows the name: body font, 12 px, muted.
+4. **Tabs** (`.subtabs`): Overview, then Items. Runes, Gems and Materials follow when the stash has a materials tab. The count follows the name: body font, 12 px, muted.
 5. `MoveSelectionBar` *(item move)*, when items are picked.
 6. The tab shown (below).
 
@@ -1510,7 +1510,7 @@ It is the same as the Items tab of the character sheet. It holds the filter, its
 - One group per tab of the stash. An item of an unknown place has a group after them.
 - No group is collapsed by default. The browser remembers the collapsed groups. A search expands every group.
 - The quantity `×N` follows the name.
-- The list and the card scroll apart. The header stays in view, except in a very low window: the whole sheet then scrolls.
+- The list and the card scroll apart. The header stays in view. In a very low window, the whole sheet scrolls, header included.
 
 #### Runes, Gems and Materials tabs
 

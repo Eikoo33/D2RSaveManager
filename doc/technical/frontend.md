@@ -311,7 +311,11 @@ From top to bottom:
 - Each tab shows its count once the stash is read. The Overview and the Items tab have the same count.
 - Every tab shares `filter`, the text of the filter.
 - The Overview and the Items tab share `selected`, the chosen item. `useSheetCards` of `sheetCards.ts` gives it, as on the character sheet (see [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs)).
-- `applyFocus` shows the item that another screen asks for. It empties the filter. It opens the tab of its stack, or the Items tab. In the Items tab, it also opens the group of the item (`forceOpen`, not remembered), selects the item and scrolls to its row.
+- `applyFocus` shows the item that another screen asks for:
+  1. it empties the filter;
+  2. it opens the tab of the stack of the item, or the Items tab;
+  3. in the Items tab, it opens the group of the item with `forceOpen`. This opening is not remembered;
+  4. in the Items tab, it then selects the item and scrolls to its row.
 
 ### Overview of the stash (`StashOverview`)
 
@@ -372,7 +376,7 @@ The total of the stacks shown is beside the filter (`stash.stackSummary`).
 | Items | the list and the docked card, each apart |
 | Runes, Gems, Materials | the list |
 
-Outside the Overview, the body has the class `own-scroll`, as on the [character sheet](frontend-character-sheet.md#scrolling). It has a minimum height. In a lower window, the whole sheet scrolls.
+Outside the Overview, the body has the class `own-scroll`, as on the [character sheet](frontend-character-sheet.md#scrolling). The body has a minimum height. When the window is too low for it, the whole sheet scrolls.
 
 ## Items tab
 
@@ -1906,7 +1910,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection, goes on from the item of the argument `resume()`. Without such an item, takes the first item;
+- without a selection, goes on from the item that the argument `resume()` gives. If it gives none, takes the first item;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
