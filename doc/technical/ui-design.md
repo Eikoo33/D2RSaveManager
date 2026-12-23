@@ -1481,7 +1481,7 @@ States of a card:
 
 **Closing.**
 
-- ✕ closes the sheet. On the sheet of a character, Escape does it too, after everything that is above the sheet (section 10, "Keyboard").
+- ✕ closes the sheet. Escape closes the sheet of a character too. What is above the sheet closes first (section 10, "Keyboard").
 - On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
 - While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
 
@@ -3334,7 +3334,8 @@ A toast is the message of the last action.
 - **Escape closes one thing at a time**, the one on top first:
   1. the window, the menu, the list or the detail of a value that is open;
   2. on the sheet of a character, the floating card focused last;
-  3. the sheet itself, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)). A search field that holds a text keeps the sheet open.
+  3. the sheet itself, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
+- Escape pressed in a search field that holds a text leaves the sheet open.
 
 ### Multiple selection of characters
 

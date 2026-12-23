@@ -194,7 +194,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
     | any other case | the sheet closes |
 
-    The next Escape closes the next thing, then the sheet. The docked card of the Items tab does not hold the key: the sheet closes with it. The key does not close the sheet of a shared stash.
+    The next Escape closes the next thing. When nothing else is left to close, it closes the sheet. The docked card of the Items tab does not keep the sheet open: it goes away with the sheet. Escape does not close the sheet of a shared stash.
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |

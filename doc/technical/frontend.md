@@ -71,14 +71,17 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
 
-Escape sets `opened` to null, like the event `close` of the sheet. `onEscape` of `CharactersView` listens to `keydown` on `window`. Everything else listens to an element of the page or to `document`. So `onEscape` hears the key last, whatever the order in which the components are mounted.
+Escape sets `opened` to null, like the event `close` of the sheet. `onEscape` of `CharactersView` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So `onEscape` hears the key last, whatever the order in which the components are mounted.
 
 `onEscape` leaves the sheet open in these cases:
 
 | Case | How `onEscape` knows it |
 |---|---|
-| a floating card, a menu of the favourite lists or the detail of a value has just closed | it does not hear the key: `useFloatingCards`, `FavouriteListMenu` and `SourcedValue` stop the event |
-| a window or the list of `SizeSelect` has just closed | `defaultPrevented`: `PopWindow` and `SizeSelect` prevent the default action |
+| a floating card has just closed | it does not hear the key: `useFloatingCards` stops the event |
+| a menu of the favourite lists has just closed | it does not hear the key: `FavouriteListMenu` stops the event |
+| the detail of a value has just closed | it does not hear the key: `SourcedValue` stops the event |
+| a window has just closed | `defaultPrevented` is true: `PopWindow` prevents the default action |
+| the list of the item sizes has just closed | `defaultPrevented` is true: `SizeSelect` prevents the default action |
 | a window is open, but the focus is out of it | the page has an element `[aria-modal]` |
 | the focus is in a search field that holds a text | the target is an `input type="search"` with a value |
 
@@ -246,7 +249,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
 - Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
 - Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. It listens to the `mousedown` of the page only while the list is open.
-- Escape closes the list. Its default action is prevented, so the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
+- Escape closes the list. `SizeSelect` prevents the default action of the key. So the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
@@ -2516,8 +2519,9 @@ It renders, from the outside in:
 
 | Event | When |
 |---|---|
-| `close` | Escape, whose default action is prevented, or a press on the veil. A press inside the window does not close it |
+| `close` | Escape, or a press on the veil. A press inside the window does not close it |
 
+- `PopWindow` prevents the default action of Escape. So the character sheet under the window stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - The attributes and the other listeners that the caller gives go to the window, not to the veil. This is how `DialogHost` gives its `aria-label` and its `@submit`.
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
 - The size of the window is counted with `--screen-width` and `--screen-height` (see [Zoom of the page](#zoom-of-the-page)).
