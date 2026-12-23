@@ -1006,6 +1006,8 @@ The Items tab (`SheetItems`) lists the items by location, in collapsible groups.
 4. the place of the item in its group (`.place`, 84 px, on the right), given by `itemPlace` of `itemPlace.ts`;
 5. the buttons of the buffer (`BufferToggle`) and of the favourites (`ItemFavourites`).
 
+The row has the global class `item-line`. It draws the line under the row, as in the Items tab of the application (see [Shared classes](frontend.md#shared-classes)).
+
 `itemPlace` gives:
 
 | Location of the item | Text |

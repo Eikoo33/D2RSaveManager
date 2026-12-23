@@ -122,7 +122,7 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
           <div
             v-for="r in isCollapsed(g.key) ? [] : g.items"
             :key="r.id"
-            class="row hover-check-host"
+            class="row item-line hover-check-host"
           >
             <template v-if="!readOnly">
               <input

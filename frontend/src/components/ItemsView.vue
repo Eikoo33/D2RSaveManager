@@ -249,7 +249,7 @@ followFavourites()
           <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
             <!-- the whole line opens the group, its empty column of buttons included; the button serves the keyboard -->
-            <div v-if="isGroup(g)" class="result" @click="toggleGroup(g)">
+            <div v-if="isGroup(g)" class="result item-line" @click="toggleGroup(g)">
               <button
                 class="row group-row"
                 :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"

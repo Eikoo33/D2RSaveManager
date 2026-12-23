@@ -1358,6 +1358,23 @@ describe('marks of the item shown and of the item picked', () => {
   })
 })
 
+describe('line between the rows of a list of items', () => {
+  // the lists of the Items tab and of the two sheets
+  const rows = ['ItemsView', 'ItemResultRow', 'SheetItems']
+  const LINE = '#app .item-line'
+
+  it('is drawn by one rule, whose id wins over the transparent border of a row of a sheet', () => {
+    expect(rule(css, LINE)?.trim()).toBe('border-bottom: 1px solid var(--border);')
+    expect(rule(components['./components/itemRow.css'], '.result')).not.toContain('border')
+    expect(rule(scoped('SheetItems'), '.row')).not.toContain('border-bottom')
+  })
+
+  it.each(rows)('is under every row of %s', (component) => {
+    const elements = [...template(component).matchAll(/<div\b[^>]*?\sclass="((?:result|row)(?: [^"]*)?)"/g)]
+    expect(elements.map(([, classes]) => classes.split(' ').includes('item-line'))).toEqual([true])
+  })
+})
+
 describe('square corners of the items', () => {
   it.each([
     'CharacterDetail',

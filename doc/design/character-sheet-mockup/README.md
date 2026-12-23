@@ -70,6 +70,7 @@ The application follows the mockup, except on these points of the character shee
 | place of the weapon set | three places | always at the right end of the bar under the tabs |
 | marks explained on the Overview | two | the four marks of a tile |
 | rows of the Items page | the tick box, the name, the place | also the status icons, the buffer button and the star |
+| line between the rows of the Items page | `#221e19` | the ordinary border colour, `--border`, as in the general Items tab |
 | auras of the mercenary | in the page, under its card | in a side window |
 | waypoints counted per difficulty | a box in the side window | no box. The choice of the view gives the total |
 | tabs in French at 1100 px | not drawn | on two lines |
