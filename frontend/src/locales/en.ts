@@ -110,6 +110,7 @@ const messages = {
   'settings.group.collection': 'Collection',
   'settings.group.log': 'Log',
   'settings.savesDir': 'Saves folder',
+  'settings.savesDirImposed': 'This folder is set when the application starts. It cannot be changed here.',
   'settings.you': 'you',
   'settings.language': 'Interface language',
   'settings.itemLanguage': 'Item language',

@@ -9,6 +9,7 @@ import SettingsDialog from './SettingsDialog.vue'
 
 const SETTINGS: Settings = {
   savesDir: '/mnt/c/Users/moi/Saved Games/Diablo II Resurrected',
+  savesDirImposed: false,
   language: 'fr',
   itemLanguage: 'en',
   scanIntervalMinutes: 5,
@@ -606,6 +607,40 @@ describe('changes not saved', () => {
     await w.findAll('[role="tab"]')[1].trigger('click')
     await w.get('.actions button.primary').trigger('click')
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ muleRegex: '^Toto' }))
+  })
+})
+
+describe('saves folder given at the start of the application', () => {
+  type W = Awaited<ReturnType<typeof open>>
+  const IMPOSED: Settings = { ...SETTINGS, savesDir: 'D:\\Copy of the saves', savesDirImposed: true }
+  const folder = (w: W) => w.get<HTMLInputElement>('input[type="text"]')
+  /** text that describes the field to assistive technologies */
+  const description = (w: W) => w.get(`[id="${folder(w).attributes('aria-describedby')}"]`).text()
+
+  it('shows the folder in use in a disabled field, and says why in place of the example of a path', async () => {
+    config.settings = IMPOSED
+    const w = await open()
+    expect(folder(w).element.value).toBe('D:\\Copy of the saves')
+    expect(folder(w).element.disabled).toBe(true)
+    expect(description(w)).toBe('This folder is set when the application starts. It cannot be changed here.')
+    expect(w.text()).not.toContain('Windows:')
+  })
+
+  it('says why in French', async () => {
+    store.status = { language: 'fr' } as Status
+    config.settings = IMPOSED
+    const w = await open()
+    expect(description(w)).toBe(
+      "Ce dossier est fixé au lancement de l'application. Il ne peut pas être changé ici.",
+    )
+  })
+
+  it('leaves the field editable, with the example of a path, when no folder is given at the start', async () => {
+    const w = await open()
+    expect(folder(w).element.disabled).toBe(false)
+    expect(folder(w).attributes('aria-describedby')).toBeUndefined()
+    expect(w.text()).toContain('Windows: C:\\Users\\<you>\\Saved Games\\Diablo II Resurrected')
+    expect(w.text()).not.toContain('This folder is set when the application starts.')
   })
 })
 

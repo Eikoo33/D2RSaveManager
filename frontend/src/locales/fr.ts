@@ -107,6 +107,7 @@ const messages: Record<Key, string> = {
   'settings.group.collection': 'Collection',
   'settings.group.log': 'Journal',
   'settings.savesDir': 'Dossier des sauvegardes',
+  'settings.savesDirImposed': "Ce dossier est fixé au lancement de l'application. Il ne peut pas être changé ici.",
   'settings.you': 'vous',
   'settings.language': "Langue de l'interface",
   'settings.itemLanguage': 'Langue des objets',
