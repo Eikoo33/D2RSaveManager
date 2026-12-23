@@ -339,7 +339,9 @@ The interface is a web application, served on the user's machine by the backend,
 
     - Around a closed place, the arrows go to the rows that the first table gives for a closed place.
     - When the ✕ closes the card of an item whose row is visible, the place whose title was clicked is forgotten.
+    - The chosen item can be in a closed place although no title was clicked since its choice. This happens when the filter that showed it is emptied. After the ✕, the arrows then start at the first row.
     - When the filter hides the chosen item, the arrows start at the first row.
+    - After the ✕, when the filter hides the item, the arrows go on from the last title clicked since its choice. If there is none, or if the filter leaves no item of this place, they start at the first row.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
   - **Characters**: each character takes one row. From left to right:
