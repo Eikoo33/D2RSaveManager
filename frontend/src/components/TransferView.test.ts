@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type ItemRecord, type Status } from '../api'
+import { VIEW } from '../favourites.fixture'
 import { clearPicks, togglePick } from '../selection'
 import { openFavourites, store } from '../store'
 import MoveView from './MoveView.vue'
@@ -168,6 +169,17 @@ describe('TransferView', () => {
     openFavourites()
     await flushPromises()
     expect(selected(w)).toEqual(['Favourites'])
+  })
+
+  it('opens the asked list of the favourites, left for Move', async () => {
+    vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
+    const w = view()
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    await tabs(w)[0].trigger('click')
+    openFavourites(undefined, 'runes')
+    await flushPromises()
+    expect(w.get('.entries-column .window-title').text()).toBe('runes')
   })
 
   it('opens on Favourites when the request comes before its opening', () => {

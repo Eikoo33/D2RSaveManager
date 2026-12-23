@@ -88,6 +88,12 @@ describe('card of an item, a column of blocks', () => {
     expect(api.unique).not.toHaveBeenCalled()
   })
 
+  it('gives the favourite lists the item to look for: its id and its name', async () => {
+    store.openFavourites = null
+    await column().get('.item-favourite-lists button').trigger('click')
+    expect(store.openFavourites).toEqual({ item: { id: 'i1', name: 'Harlequin Crest' }, list: 'Build' })
+  })
+
   it('leaves the favourite lists out on a read-only sheet, whose copies open nothing', () => {
     const w = column({ item: described({ uniqueId: 248 }), readOnly: true })
     expect(blocks(w)).toEqual([['description'], ['copies-panel', 'unique-panel']])

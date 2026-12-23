@@ -70,6 +70,8 @@ describe('navigation and look', () => {
     openFavourites(item)
     expect(store.openFavourites).toEqual({ item })
     expect(store.openFavourites).not.toBe(first)
+    openFavourites(item, 'Build')
+    expect(store.openFavourites).toEqual({ item, list: 'Build' })
     openFavourites()
     expect(store.openFavourites).toEqual({ item: undefined })
   })

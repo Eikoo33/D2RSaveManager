@@ -262,6 +262,25 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, false])
   })
 
+  it('opens the asked list among the ones that hold the item, without the refusal of the previous one', async () => {
+    openFavourites(asked('/Eikar#0badc0de'), 'Gear')
+    const w = await view()
+    expect(lists(w)).toEqual(['Build 2', 'Gear 2'])
+    expect(chosen(w)).toEqual(['Gear'])
+    vi.spyOn(api, 'removeFavourite').mockRejectedValue(new Error('Not in the list.'))
+    await w.get('button.remove').trigger('click')
+    await flushPromises()
+    openFavourites(asked('/Eikar#0badc0de'), 'Build')
+    await flushPromises()
+    expect(chosen(w)).toEqual(['Build'])
+    expect(w.find('.entries-column .refused').exists()).toBe(false)
+    // the same list asked again, after another one was opened
+    await w.findAll('.lists li')[1].trigger('click')
+    openFavourites(asked('/Eikar#0badc0de'), 'Build')
+    await flushPromises()
+    expect(chosen(w)).toEqual(['Build'])
+  })
+
   it('shows the list just created, which does not hold the item: every list comes back', async () => {
     vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [...VIEW3.lists, list('Sets')] })
     openFavourites(asked('1a2b3c4d'))

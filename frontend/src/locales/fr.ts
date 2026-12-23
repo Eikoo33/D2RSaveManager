@@ -607,6 +607,7 @@ const messages: Record<Key, string> = {
   'favourite.addSelection': 'Ajouter à une liste…',
   'favourite.addSelectionHint': 'Ajouter les objets sélectionnés à une liste de favoris',
   'favourite.create': 'Créer',
+  'favourite.manage': 'Gérer les listes',
   'favourite.cannot': 'Ne peut pas être un favori',
   'favourite.addedTo': 'Ajouté à {list} : {names}.',
   'favourite.alreadyInNames': 'Déjà dans la liste : {names}.',

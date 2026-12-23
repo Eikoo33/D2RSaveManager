@@ -32,6 +32,8 @@ const shownLists = computed(() =>
   askedId.value === undefined ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
 )
 
+/** refusal of the last action on the items of the chosen list, cleared by the choice of a list */
+const entryRefusal = ref<string | null>(null)
 /** name of the chosen list; the first one shown when it is not (or no longer) shown */
 const chosenName = ref<string | null>(null)
 const current = computed(() => shownLists.value.find((l) => l.name === chosenName.value) ?? shownLists.value[0])
@@ -39,14 +41,19 @@ function choose(name: string) {
   chosenName.value = name
   entryRefusal.value = null
 }
+// the list asked with the lists of the item
+watch(
+  () => store.openFavourites,
+  (request) => {
+    if (request?.list) choose(request.list)
+  },
+  { immediate: true },
+)
 /** follows a list just created or renamed; a new one does not hold the asked item: every list comes back with it */
 function follow(name: string) {
   chosenName.value = name
   if (!shownLists.value.some((l) => l.name === name)) store.openFavourites = null
 }
-
-/** refusal of the last action on the items of the chosen list, cleared by a click on a list */
-const entryRefusal = ref<string | null>(null)
 
 /** where the item of a card was hovered: in the open list (its game id), or in the results of the search */
 type Source = { favourite: string } | { result: ItemRecord }

@@ -25,9 +25,10 @@ export const store = reactive({
   navigate: null as { kind: 'character' | 'stash'; id: string; itemId?: string } | null,
   /**
    * request to open the Transfer tab on its Favourites sub-tab: a new object at each request. With `item`, it is also
-   * the filter of the sub-tab, which shows only the lists of this item until the request is cleared (null)
+   * the filter of the sub-tab, which shows only the lists of this item until the request is cleared (null); `list` is
+   * the name of the list to open
    */
-  openFavourites: null as { item?: AskedItem } | null,
+  openFavourites: null as { item?: AskedItem; list?: string } | null,
 })
 
 /**
@@ -38,9 +39,9 @@ export function openOwner(ownerType: string, ownerId: string, itemId?: string) {
   store.navigate = { kind: ownerType === 'stash' ? 'stash' : 'character', id: ownerId, itemId }
 }
 
-/** Opens Transfer › Favourites, on the lists of this item when it is given. */
-export function openFavourites(item?: AskedItem) {
-  store.openFavourites = { item }
+/** Opens Transfer › Favourites: only the lists of this item when it is given, on this list when it is given. */
+export function openFavourites(item?: AskedItem, list?: string) {
+  store.openFavourites = { item, list }
 }
 
 /** pattern of the mules (setting), null when it is empty or invalid; kept as long as the setting does not change */

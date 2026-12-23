@@ -600,6 +600,7 @@ const messages = {
   'favourite.addSelection': 'Add to a list…',
   'favourite.addSelectionHint': 'Add the selected items to a favourite list',
   'favourite.create': 'Create',
+  'favourite.manage': 'Manage the lists',
   'favourite.cannot': 'Cannot be a favourite',
   'favourite.addedTo': 'Added to {list}: {names}.',
   'favourite.alreadyInNames': 'Already in the list: {names}.',
