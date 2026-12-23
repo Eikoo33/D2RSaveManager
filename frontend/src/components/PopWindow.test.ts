@@ -89,6 +89,20 @@ describe('window that opens over a page', () => {
     expect(inside.emitted('close')).toHaveLength(1)
   })
 
+  it('tells the page that Escape has closed it, and no other key', async () => {
+    const heard: [string, boolean][] = []
+    const listen = (e: KeyboardEvent) => heard.push([e.key, e.defaultPrevented])
+    window.addEventListener('keydown', listen)
+    const dialog = open().get('.dialog')
+    await dialog.trigger('keydown', { key: 'Enter' })
+    await dialog.trigger('keydown', { key: 'Escape' })
+    window.removeEventListener('keydown', listen)
+    expect(heard).toEqual([
+      ['Enter', false],
+      ['Escape', true],
+    ])
+  })
+
   it('focuses the element marked autofocus when it opens, without scrolling', () => {
     const focus = vi.spyOn(HTMLElement.prototype, 'focus')
     const w = open()

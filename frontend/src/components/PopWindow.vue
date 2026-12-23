@@ -53,6 +53,8 @@ onUnmounted(() => release())
 
 function onEscape(e: KeyboardEvent) {
   if (props.nested) e.stopPropagation()
+  // the page under the window knows that the key has been used
+  e.preventDefault()
   emit('close')
 }
 </script>

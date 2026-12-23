@@ -182,6 +182,22 @@ describe('choice of the size searched on the mules', () => {
     expect(w.emitted('update:modelValue')).toBeUndefined()
   })
 
+  it('tells the page that Escape has closed the list, and leaves Tab to the browser', async () => {
+    const heard: [string, boolean][] = []
+    const listen = (e: KeyboardEvent) => heard.push([e.key, e.defaultPrevented])
+    window.addEventListener('keydown', listen)
+    const w = select()
+    for (const k of ['Tab', 'Escape']) {
+      await trigger(w).trigger('click')
+      await key(w, k)
+    }
+    window.removeEventListener('keydown', listen)
+    expect(heard).toEqual([
+      ['Tab', false],
+      ['Escape', true],
+    ])
+  })
+
   it('ignores the other keys in the list', async () => {
     const w = select()
     await trigger(w).trigger('click')

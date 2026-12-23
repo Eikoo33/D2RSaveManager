@@ -69,6 +69,8 @@ function onListKey(e: KeyboardEvent) {
     e.preventDefault()
     choose(options.value[active.value])
   } else if (e.key === 'Escape' || e.key === 'Tab') {
+    // the page knows that Escape has been used; Tab goes on to the next element
+    if (e.key === 'Escape') e.preventDefault()
     close()
   }
 }
