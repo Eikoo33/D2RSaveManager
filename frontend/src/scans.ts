@@ -69,10 +69,18 @@ export function setHideUnchanged(hide: boolean) {
   scans.runs.setPage(0)
 }
 
-/** reads the owners that the Characters tab can open; those known are kept, without a message, if it fails */
+/** number of the last read of the owners started */
+let lastOwnersRead = 0
+
+/**
+ * reads the owners that the Characters tab can open; those known are kept, without a message, if it fails. Only the
+ * last read started counts: the answer of an older one is dropped
+ */
 export async function readOwners() {
+  const read = ++lastOwnersRead
   try {
     const [characters, stashes] = await Promise.all([api.characters(), api.stashes()])
+    if (read !== lastOwnersRead) return
     scans.owners = Object.fromEntries([
       ...characters.map((c) => [c.id, 'character']),
       ...stashes.map((s) => [s.id, 'stash']),
