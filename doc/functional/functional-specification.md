@@ -1604,10 +1604,16 @@ Moving items between saves, and inside one save.
       | a two-handed weapon, except a bow or a crossbow | arrows or bolts | "Arrows go with a bow, bolts with a crossbow." |
       | a bow or a crossbow | a shield, a grimoire, a one-handed weapon, another bow or crossbow | "A two-handed weapon needs the other hand free." |
 
-    - This table applies when the slot aimed at is free. A taken slot gives "This slot already holds an item."
-    - "Move to…" can try several slots. It keeps the first refusal, as the next point says. Example: the right hand holds a staff, the left hand is free and the second weapon set takes no shield. A shield is refused with "This slot already holds an item.", because the right hand is tried first.
+    - This table applies when the item goes to a free hand. An item dragged onto a taken slot gives "This slot already holds an item."
     - The other classes cannot hold a grimoire next to a two-handed weapon. One case differs: a barbarian holds a one-or-two-handed sword in one hand. Its other hand takes a grimoire, with the class warning.
-  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused with the refusal of the first slot that takes its type.
+  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused. This holds for every class and for the mercenary:
+
+    | Slots that take the type of the item | Message |
+    |---|---|
+    | a rule refuses the item on at least one of them | the message of that rule. When several slots are refused by a rule, the first one counts |
+    | all are taken, and no rule refuses the item | "This slot already holds an item." |
+
+    Example: a Warlock holds a staff in its right hand. Its left hand is free, and the two hands of its second weapon set are taken. A shield is refused with "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." Another class gets "A two-handed weapon needs the other hand free."
   - **Slot chosen by dragging**: it is checked as it is.
 
 - <a id="rg-dep-07"></a>**RG-DEP-07** Equipping the mercenary: blocking. Sources: Maxroll, Amazon Basin and DiabloBytes.

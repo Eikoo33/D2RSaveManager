@@ -693,6 +693,7 @@ Where the rules come from, in the repository:
 | Where an item lies | `d2r-save` | `item` | reads the mode, the page, the body slot and the cell of an item |
 | Where an item lies | `d2r-core` | `scan_labels::character_location` | turns them into the location of the item |
 | Equipment slots | `d2r-core` | `placement::equipment` | the slots that take a type; served as `DescribedItem.equipSlots` |
+| Equipment slots | `d2r-core` | `first_free_slot` | finds the first free slot that takes an item. Without one, it keeps the first refusal other than `EquipRefusal::SlotTaken`. It answers `SlotTaken` when it met no other refusal. It ignores the slots that do not take the type (`WrongSlot`, `NotAMercenarySlot`) |
 | Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
 | Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
 | Hands | `d2r-core` | `held_with_a_grimoire` | checks the exception of the Warlock: a two-handed weapon next to a grimoire. `check_hands` calls this function |
