@@ -64,7 +64,7 @@ describe('history of the scans', () => {
         `12/${p(started.getDate())}/2026, ${p(h12)}:${p(started.getMinutes())} ${ampm}`,
         'Startup',
         '3 characters · 1 stash · 1,234 items',
-        '2 files rewritten, 1 removed · 1 unreadable file',
+        '2 files rewritten, 1 removed · ⚠ 1 unreadable file',
         '1.5 s',
       ],
       ['12/07/2026, 03:04 PM', 'Manual', '3 characters · 1 stash · 1,234 items', 'unchanged', '250 ms'],
@@ -130,7 +130,7 @@ describe('history of the scans', () => {
       'inchangé',
       '250 ms',
     ])
-    expect(rows(w)[0][3]).toBe('2 fichiers réécrits, 1 retiré · 1 fichier illisible')
+    expect(rows(w)[0][3]).toBe('2 fichiers réécrits, 1 retiré · ⚠ 1 fichier illisible')
     expect(rows(w)[0][4]).toBe('1,5 s')
     expect(w.get('li.run .files-title').text().replace(/\s+/g, ' ')).toContain(
       ' · Toutes les sauvegardes ont été réécrites · ',
@@ -142,8 +142,8 @@ describe('history of the scans', () => {
       'en',
       [
         '0 files rewritten, 0 removed',
-        '1 file rewritten, 1 removed · 1 unreadable file',
-        '2 files rewritten, 2 removed · 2 unreadable files',
+        '1 file rewritten, 1 removed · ⚠ 1 unreadable file',
+        '2 files rewritten, 2 removed · ⚠ 2 unreadable files',
       ],
       [
         '0 saves read from disk, 0 from the cache · /saves',
@@ -156,8 +156,8 @@ describe('history of the scans', () => {
       'fr',
       [
         '0 fichier réécrit, 0 retiré',
-        '1 fichier réécrit, 1 retiré · 1 fichier illisible',
-        '2 fichiers réécrits, 2 retirés · 2 fichiers illisibles',
+        '1 fichier réécrit, 1 retiré · ⚠ 1 fichier illisible',
+        '2 fichiers réécrits, 2 retirés · ⚠ 2 fichiers illisibles',
       ],
       [
         '0 sauvegarde relue sur disque, 0 reprise du cache · /saves',

@@ -1069,6 +1069,12 @@ describe('page of the scans', () => {
     expect(rule(scoped('ScanHistory'), '.list-title')).toContain('flex: none;')
   })
 
+  it('frames the state in red, with a bar on its left, when the last scan left files unread', () => {
+    const state = rule(scoped('ScanState'), '.scan.error')
+    expect(state).toContain('border-color: var(--game-red);')
+    expect(state).toContain('box-shadow: inset 2px 0 0 var(--game-red);')
+  })
+
   it('folds the rows of the history on the width of the page, not of the browser window', () => {
     expect(scoped('ScanHistory')).not.toContain('@media')
     expect(rule(narrow('ScanHistory'), '.row')).toContain('grid-template-areas:')

@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { instantMs } from '../api'
 import HistoryPager from './HistoryPager.vue'
-import { formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
-import { scans } from '../scans'
+import { formatDate, formatDuration, t, tCount, type Key } from '../i18n'
+import { contentRead, scans, triggerLabel } from '../scans'
 
 // History of the Scans tab, in its main window under the state: the scans of the page read by the tab (scans.ts), which
 // scroll alone, and their pager in the foot of the window.
@@ -27,12 +27,6 @@ function statusLabel(status: string): string {
   const label = t(key)
   return label === key ? status : label
 }
-
-function triggerLabel(trigger: string): string {
-  const key = `scans.trigger.${trigger}` as Key
-  const label = t(key)
-  return label === key ? trigger : label
-}
 </script>
 
 <template>
@@ -47,11 +41,7 @@ function triggerLabel(trigger: string): string {
           <summary class="row">
             <span class="when-col">{{ formatDate(instantMs(s.startedAt)) }}</span>
             <span class="badge trig" :class="s.triggerType.toLowerCase()">{{ triggerLabel(s.triggerType) }}</span>
-            <span class="target muted">
-              {{ tCount('count.characters', s.characterCount, { n: s.characterCount }) }} ·
-              {{ tCount('count.stashes', s.stashCount, { n: s.stashCount }) }} ·
-              {{ tCount('count.items', s.itemCount, { n: formatNumber(s.itemCount) }) }}
-            </span>
+            <span class="target muted">{{ contentRead(s) }}</span>
             <span class="result">
               <span v-if="s.changed" class="ok"
                 >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},

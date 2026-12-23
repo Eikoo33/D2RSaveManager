@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { api, type ScanRun } from './api'
+import { formatNumber, t, tCount, type Key } from './i18n'
 import { usePagedHistory } from './pagedHistory'
 import { changed } from './store'
 
@@ -34,6 +35,22 @@ export async function refreshScans() {
   } catch {
     // backend stopped: the banner of the header already says so
   }
+}
+
+/** what started a scan, as its badge says it; a trigger without a text is written as it is */
+export function triggerLabel(trigger: string): string {
+  const key = `scans.trigger.${trigger}` as Key
+  const label = t(key)
+  return label === key ? trigger : label
+}
+
+/** what a scan read: its characters, its stashes and its items */
+export function contentRead(run: ScanRun): string {
+  return [
+    tCount('count.characters', run.characterCount, { n: run.characterCount }),
+    tCount('count.stashes', run.stashCount, { n: run.stashCount }),
+    tCount('count.items', run.itemCount, { n: formatNumber(run.itemCount) }),
+  ].join(' · ')
 }
 
 /** scans the saves now, has the views reload, then shows the first page of the history; rejects if the scan fails */

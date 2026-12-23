@@ -57,9 +57,8 @@ describe('page of the Scans tab', () => {
       'Scans of the saves',
       'Settings',
     ])
-    expect(w.findAll('.state-line, .intro, .list-title, li.run, .pager, form').map((e) => e.classes()[0])).toEqual([
-      'state-line',
-      'state-line',
+    expect(w.findAll('.scan, .intro, .list-title, li.run, .pager, form').map((e) => e.classes()[0])).toEqual([
+      'scan',
       'intro',
       'section-title',
       'run',
@@ -73,7 +72,7 @@ describe('page of the Scans tab', () => {
     const w = await view()
     const body = w.get('.card > .window-body')
     expect(body.findAll('li.run')).toHaveLength(2)
-    expect(body.find('.state-line, .intro, .list-title, .pager').exists()).toBe(false)
+    expect(body.find('.scan, .intro, .list-title, .pager').exists()).toBe(false)
     expect(w.find('.card > .window-foot').exists()).toBe(true)
   })
 
