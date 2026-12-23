@@ -18,8 +18,6 @@ defineProps<{
   /** the card can be dragged (to a folder) */
   draggable?: boolean
   selected?: boolean
-  /** its sheet is open */
-  open?: boolean
 }>()
 
 defineEmits<{
@@ -33,7 +31,7 @@ defineEmits<{
 <template>
   <article
     class="card"
-    :class="{ 'hover-check-host': selectable, selected, open, hardcore: character.hardcore }"
+    :class="{ 'hover-check-host': selectable, selected, hardcore: character.hardcore }"
     :draggable="draggable"
     @dragstart="$emit('dragstart', $event)"
     @click="$emit('click', $event)"
@@ -98,9 +96,6 @@ defineEmits<{
 .card.selected {
   border-color: var(--gold);
   background: linear-gradient(180deg, var(--panel-3), var(--panel-2));
-}
-.card.open {
-  box-shadow: 0 0 0 1px var(--gold-dim) inset;
 }
 .check {
   position: absolute;

@@ -35,9 +35,6 @@ const lists = computed(() => listsOf(props.itemId))
   font-size: 12px;
   color: var(--gold);
 }
-.none {
-  font-style: italic;
-}
 /* three whole lines of chips at most, then they scroll */
 .lists {
   box-sizing: content-box;
