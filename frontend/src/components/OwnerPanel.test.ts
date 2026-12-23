@@ -167,7 +167,7 @@ describe('panel of an owner: choice', () => {
     expect(stashButtons(w)[0].attributes('aria-pressed')).toBe('false')
   })
 
-  it('shows the equipment, the mercenary, the inventory, the cube and the personal stash of a character', async () => {
+  it('shows the equipment, the mercenary, the inventory, the personal stash and the cube of a character', async () => {
     const w = open()
     await choose(w, '/Azula')
     expect(characterSheet).toHaveBeenCalledWith('', 'Azula')
@@ -175,14 +175,14 @@ describe('panel of an owner: choice', () => {
       'Equipment (1)',
       'Mercenary (0)',
       'Inventory (1)',
-      'Horadric Cube (1)',
       'Personal stash (1)',
+      'Horadric Cube (1)',
     ])
     expect(w.findAll('.tile').map((b) => [b.attributes('title'), b.attributes('draggable')])).toEqual([
       ['Objet 1', 'true'],
       ['Objet 2', 'true'],
-      ['Objet 3', 'true'],
       ['Objet 4', 'true'],
+      ['Objet 3', 'true'],
     ])
     // hidden cell without a served item: hatched
     expect(w.findAll('.hidden-cell')).toHaveLength(1)
@@ -341,8 +341,8 @@ describe('panel of an owner: reading again', () => {
       'Equipment (1)',
       'Mercenary (0)',
       'Inventory (1)',
-      'Horadric Cube (1)',
       'Personal stash (1)',
+      'Horadric Cube (1)',
     ])
     expect(w.findAll('.hidden-cell')).toHaveLength(1)
     expect(w.emitted('items')).toEqual([[AZULA]])
@@ -514,7 +514,7 @@ describe('panel of an owner: selection and drag and drop', () => {
     await w.findAll('.tile')[2].trigger('dragstart', { dataTransfer: new DataTransfer() })
     await choose(w, '/Shared.d2i')
     await w.findAll('.tile')[1].trigger('dragstart', { dataTransfer: new DataTransfer() })
-    expect(w.emitted('drag')).toEqual([[AZULA[2]], [SHARED[1]]])
+    expect(w.emitted('drag')).toEqual([[AZULA[3]], [SHARED[1]]])
   })
 
   it('sends the hovered item, for a character as for a stash', async () => {
@@ -523,7 +523,7 @@ describe('panel of an owner: selection and drag and drop', () => {
     await w.findAll('.tile')[2].trigger('mouseenter')
     await choose(w, '/Shared.d2i')
     await w.findAll('.tile')[1].trigger('mouseenter')
-    expect(w.emitted('hover')).toEqual([[AZULA[2]], [SHARED[1]]])
+    expect(w.emitted('hover')).toEqual([[AZULA[3]], [SHARED[1]]])
   })
 
   it('sends the destination of the drop on a character: owner, place, cell or slot', async () => {
@@ -532,7 +532,7 @@ describe('panel of an owner: selection and drag and drop', () => {
     const panels = w.findAll('section.grid-block')
     dispatch(panels[0].findAll('.slot')[1].element, 'drop')
     dispatch(panels[1].findAll('.slot')[0].element, 'drop')
-    dispatch(panels[3].findAll('.drop-cell')[5].element, 'drop')
+    dispatch(panels[4].findAll('.drop-cell')[5].element, 'drop')
     expect(w.emitted('drop')).toEqual([
       [{ owner: '/Azula', place: 'equipped', slot: 1 }],
       [{ owner: '/Azula', place: 'mercenary', slot: 4 }],
@@ -567,7 +567,7 @@ describe('panel of an owner: selection and drag and drop', () => {
       await choose(left, '/Azula')
       await choose(right, '/Shared.d2i')
       await grab(left, 'Objet 6')
-      await left.findAll('section.grid-block')[4].findAll('.drop-cell')[55].trigger('dragenter')
+      await left.findAll('section.grid-block')[3].findAll('.drop-cell')[55].trigger('dragenter')
       expect(isBad(left.get('.footprint'))).toBe(false)
       const rhand = SLOTS.findIndex((s) => s.key === 'rhand')
       await left.findAll('section.grid-block')[0].findAll('.slot')[rhand].trigger('dragenter')

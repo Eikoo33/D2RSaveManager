@@ -14,11 +14,11 @@ import { weaponSetOptions } from '../weaponSets'
 
 /**
  * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
- * Horadric Cube (3 × 4) just under the inventory, and personal stash (10 × 10). The panels are arranged in three
- * columns: the dolls (the mercenary under the equipment), the inventory and the cube, the personal stash; so in the
- * Overview of the sheet and, with drag and drop, in the Transfer tab. A click on an item selects it. The hidden items
- * (miscellaneous items not listed: potions, tomes, quivers…) are drawn there like items, in their grid or on the doll,
- * outside the count of their panel.
+ * Horadric Cube (3 × 4) and personal stash (10 × 10). The first column holds the dolls, the mercenary under the
+ * equipment. In the Overview of the sheet, two more columns follow: the inventory and the cube, then the personal
+ * stash. With drag and drop (Transfer tab), one more: the inventory, the personal stash and the cube. A click on an item
+ * selects it. The hidden items (miscellaneous items not listed: potions, tomes, quivers…) are drawn there like items,
+ * in their grid or on the doll, outside the count of their panel.
  * `part` shows only a part of it: the Character and Mercenary tabs of the sheet place the doll of their wearer there.
  */
 const props = defineProps<{
@@ -134,9 +134,10 @@ const grid = (key: GridKey, title: string, cols: number, rows: number): Panel =>
   list: inLocation(key),
 })
 /**
- * panels, column by column: equipment then mercenary just under it, inventory then cube, personal stash; those of the
- * requested part only. A mule has neither equipment nor cube: no doll on its sheet; with drag and drop, only its
- * mercenary, if it has one, remains a place where to drop
+ * panels, column by column: equipment then mercenary just under it, then the grids: inventory and cube, personal stash
+ * next to them; with drag and drop, inventory, personal stash and cube in one column. Those of the requested part only.
+ * A mule has neither equipment nor cube: no doll on its sheet; with drag and drop, only its mercenary, if it has one,
+ * remains a place where to drop
  */
 const columns = computed(() => {
   const equipment: Panel = { key: 'equipped', cols: DOLL_COLS }
@@ -144,7 +145,9 @@ const columns = computed(() => {
   const muleDolls = props.movable ? mercenary : []
   const dolls = isMule(props.name) ? muleDolls : [equipment, ...mercenary]
   const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
-  const grids = [[grid('inventory', t('layout.inventory'), 10, 4), ...cube], [grid('stash', t('layout.stash'), 10, 10)]]
+  const inventory = grid('inventory', t('layout.inventory'), 10, 4)
+  const stash = grid('stash', t('layout.stash'), 10, 10)
+  const grids = props.movable ? [[inventory, stash, ...cube]] : [[inventory, ...cube], [stash]]
   const parts = { equipment: [[equipment]], mercenary: [mercenary] }
   return (props.part ? parts[props.part] : [dolls, ...grids]).filter((col) => col.length > 0)
 })
