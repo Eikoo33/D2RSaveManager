@@ -686,13 +686,24 @@ describe('tabs', () => {
     const w = await open()
     await tabs(w)[1].trigger('click')
     await flushPromises()
-    expect(w.get('p.written').text()).toBe('Level written at present: Warning')
+    expect(w.get('.log-panel .summary').text()).toBe('Level written at present: Warning (General tab)')
     config.settings = { ...SETTINGS, logLevel: 'error' }
     await tabs(w)[0].trigger('click')
     await tabs(w)[1].trigger('click')
     await flushPromises()
     expect(logs).toHaveBeenCalledTimes(2)
-    expect(w.get('p.written').text()).toBe('Level written at present: Error')
+    expect(w.get('.log-panel .summary').text()).toBe('Level written at present: Error (General tab)')
+  })
+
+  it('goes from the Log to the field of the log level, which takes the focus', async () => {
+    vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
+    const w = await open()
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    await w.get('.log-panel button.link').trigger('click')
+    await flushPromises()
+    expect(tabs(w)[0].attributes('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(w.findAll('select')[2].element)
   })
 
   it('goes to the Data: the panel of the export and of the import, with a single Close button', async () => {

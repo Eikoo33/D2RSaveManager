@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { LOG_LEVELS, type Settings } from '../api'
 import DataPanel from './DataPanel.vue'
 import LogPanel from './LogPanel.vue'
@@ -63,6 +63,14 @@ const saving = ref(false)
 type Tab = 'general' | 'log' | 'data'
 const TABS: Tab[] = ['general', 'log', 'data']
 const tab = ref<Tab>('general')
+
+const logLevelField = ref<HTMLSelectElement | null>(null)
+/** link of the Log tab: the field that sets the level written, which takes the focus of the link gone */
+async function openLogLevel() {
+  tab.value = 'general'
+  await nextTick()
+  logLevelField.value!.focus()
+}
 
 /** settings read again while the form was open, some of its fields having another value */
 const reread = ref(false)
@@ -155,7 +163,7 @@ async function goToTab(target: 'scans' | 'backup') {
         </button>
       </div>
     </template>
-    <div role="tabpanel">
+    <div role="tabpanel" :class="{ fills: tab === 'log' }">
       <!-- kept while another tab is shown: the Save button of the foot submits it from there too -->
       <form v-show="tab === 'general'" id="settings-form" class="columns" @submit.prevent="save">
         <div>
@@ -253,7 +261,7 @@ async function goToTab(target: 'scans' | 'backup') {
                 <span class="field-label">{{ t('settings.logLevel') }}</span>
                 <span v-if="isChanged('logLevel')" class="badge changed">{{ t('settings.changed') }}</span>
               </span>
-              <select v-model="form.logLevel" class="level">
+              <select ref="logLevelField" v-model="form.logLevel" class="level">
                 <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.level.${l}`) }}</option>
               </select>
               <span class="field-hint">{{ t('settings.logLevelHint') }}</span>
@@ -271,7 +279,7 @@ async function goToTab(target: 'scans' | 'backup') {
           </p>
         </div>
       </form>
-      <LogPanel v-if="tab === 'log'" />
+      <LogPanel v-if="tab === 'log'" @open-general="openLogLevel" />
       <DataPanel v-if="tab === 'data'" />
     </div>
     <!-- the same foot on the three tabs -->
@@ -315,6 +323,13 @@ async function goToTab(target: 'scans' | 'backup') {
 }
 .no-change {
   flex: 1;
+}
+/* the log takes the height of the window and scrolls in its own list; in a very low window, the tab scrolls instead */
+.fills {
+  flex: 1 0 0;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
 }
 /* general settings: titled groups on two columns, all of them in view in a page of 1440 x 900 */
 .columns {
