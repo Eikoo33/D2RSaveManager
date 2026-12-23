@@ -36,6 +36,7 @@ const Page = defineComponent({
         v-bind="bind(card)"
       >
         <button class="pin" @click="bind(card).onPin()" />
+        <button class="chevron" @click="bind(card).onFold()" />
         <button class="cross" @click="bind(card).onClose()" />
       </div>
     </div>`,
@@ -72,6 +73,10 @@ async function click(el: Element) {
 const open = (id: string) => click(document.getElementById(id)!)
 const card = (id: string) => document.querySelector<HTMLElement>(`[data-card="${id}"]`)!
 const pin = (id: string) => click(card(id).querySelector('.pin')!)
+const fold = (id: string) => click(card(id).querySelector('.chevron')!)
+/** ids of the folded cards: the page gives `folded` to their element */
+const folded = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-card][folded="true"]')].map((el) => el.dataset.card)
 const cross = (id: string) => click(card(id).querySelector('.cross')!)
 const outside = () => click(document.querySelector('.text')!)
 async function escape() {
@@ -117,6 +122,54 @@ describe('floating cards: pin', () => {
     await pin('i1')
     await open('i3')
     expect(ids()).toEqual(['i2', 'i3'])
+  })
+})
+
+describe('floating cards: fold', () => {
+  it('folds one card alone, and unfolds it', async () => {
+    await page(['i1', 'i2'], ['i1'])
+    expect(folded()).toEqual([])
+    await fold('i1')
+    expect(folded()).toEqual(['i1'])
+    await fold('i2')
+    expect(folded()).toEqual(['i1', 'i2'])
+    await fold('i1')
+    expect(folded()).toEqual(['i2'])
+  })
+
+  it('keeps a card folded when it is pinned, unpinned, moved or behind another one', async () => {
+    const w = await page(['i1'])
+    await fold('i1')
+    await pin('i1')
+    await open('i2')
+    await click(card('i1'))
+    w.vm.cards[0].offset.value = { x: 200, y: 0 }
+    await pin('i1')
+    expect(folded()).toEqual(['i1'])
+  })
+
+  it('keeps a card folded when its item is read again', async () => {
+    const w = await page(['i1'])
+    await fold('i1')
+    w.vm.refresh(({ id }) => ({ id }))
+    await flushPromises()
+    expect(folded()).toEqual(['i1'])
+  })
+
+  it('opens unfolded the card that replaces a folded one, or that opens again after it was closed', async () => {
+    await page(['i1'])
+    await fold('i1')
+    await open('i2')
+    expect([ids(), folded()]).toEqual([['i2'], []])
+    await fold('i2')
+    await cross('i2')
+    await open('i2')
+    expect([ids(), folded()]).toEqual([['i2'], []])
+  })
+
+  it('leaves no trace on a card without a fold, which is never folded', async () => {
+    await page(['i1'])
+    expect(card('i1').hasAttribute('folded')).toBe(false)
   })
 })
 
@@ -300,6 +353,30 @@ describe('floating cards: place', () => {
     await grow('i2', 300, resized)
     await grow('i2', 100, resized)
     expect(place('i2')).toEqual(['174px', '74px'])
+  })
+
+  it('keeps its place when it is folded, then unfolded', async () => {
+    const { resized } = stubResizeObserver()
+    openerTop = 450
+    await page(['i1'])
+    await fold('i1')
+    await grow('i1', 100, resized)
+    expect(place('i1')).toEqual(['150px', '450px'])
+    await fold('i1')
+    await grow('i1', 200, resized)
+    expect(place('i1')).toEqual(['150px', '450px'])
+  })
+
+  it('goes up when it is unfolded in a window made smaller meanwhile', async () => {
+    const { resized } = stubResizeObserver()
+    openerTop = 450
+    await page(['i1'])
+    await fold('i1')
+    await grow('i1', 100, resized)
+    vi.stubGlobal('innerHeight', 600)
+    await fold('i1')
+    await grow('i1', 200, resized)
+    expect(place('i1')).toEqual(['150px', '400px'])
   })
 
   it('stays beside its item, even out of view, when its tab is left then shown again', async () => {

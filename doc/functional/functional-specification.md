@@ -427,6 +427,27 @@ The interface is a web application, served on the user's machine by the backend,
     | it still fits | it keeps its place |
 
   - **Pin**: a button of the band keeps the card open when another item is chosen. So several cards can be open at the same time. The button is "Pin this card" / "Épingler cette fiche". On a pinned card, it is "Unpin this card" / "Détacher cette fiche".
+  - **Fold**: a button of the band folds the card. A folded card takes less room. The button is "Fold the card" / "Replier la fiche". On a folded card, it is "Unfold the card" / "Déplier la fiche".
+
+    | Part of the card | Folded card |
+    |---|---|
+    | the picture and the name of the item | shown |
+    | the runes of a runeword, under the name | shown |
+    | the name of the base, when it differs from the name of the item | shown |
+    | the line with the quality, the type, the tier and the level of the item | shown |
+    | the grip, the fold button, the pin and ✕ | shown |
+    | the owner, the place, the size and the archive folder | hidden |
+    | the defence, the durability, the quantity and the requirements | hidden |
+    | the line of an unidentified item | hidden |
+    | the properties and the set bonuses | hidden |
+    | the line of an ethereal item or of an item with sockets | hidden |
+    | the list of the socketed items | hidden |
+    | the favourite lists, the pieces of the set and the copies | hidden |
+
+    - Each card folds on its own. A new card always opens unfolded.
+    - The card stays folded until the user unfolds it or closes it. A move, the pin, another tab of the sheet and a scan do not unfold it.
+    - The card keeps its place when the user folds it.
+    - When the user unfolds it, the card goes up if it would pass the bottom of the window.
   - **Another item clicked**:
 
     | Case | Result |
@@ -453,12 +474,12 @@ The interface is a web application, served on the user's machine by the backend,
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
   - **Keyboard**: a card takes the focus when it opens. Tab then goes through its buttons and its links. When the card closes, the focus goes back to the item in the layout.
-  - **Change of tab**: the cards stay open, with their pins.
+  - **Change of tab**: the cards stay open, with their pins. A floating card that was folded stays folded.
 
     | Tab opened | The cards |
     |---|---|
     | Overview, Character, Mercenary | each one stands beside its item on this tab. A card moved by the user keeps its place |
-    | Items | the card of the selected item is docked beside the list. Its ✕ closes it, even pinned |
+    | Items | the card of the selected item is docked beside the list. It is always whole and has no fold button. Its ✕ closes it, even pinned |
     | Skills, Quests and Waypoints | none is shown. They come back with the next tab that shows them |
 
   - **After a scan**: the card of an item still on the character stays open, at the same place on the screen, with its pin. It shows the item as it is now. A card closes when its item is not found again on the character.
@@ -672,7 +693,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the sheet of a mule ([EF-MULE-02](#ef-mule-02)) | the free cells and the room left per size |
     | the room search ([EF-MULE-04](#ef-mule-04)) | the room left for one size |
     | the Transfer tab, for a character that is a mule or not ([EF-DEP-04](#ef-dep-04)) | the free cells and the room left per size |
-    | the Transfer tab, for each tab of a shared stash | the free cells only |
+    | the Transfer tab, for each tab of a shared stash and for all of them together | the free cells only |
 
 ### 4.4 Shared stashes
 
@@ -1425,10 +1446,29 @@ Moving items between saves, and inside one save.
   - **Grids of a character** ([RG-DEP-04](#rg-dep-04)), in two columns:
     1. the equipment, with the mercenary below it;
     2. the inventory, the personal stash below it, then the cube.
-  - **Grids of a shared stash**: a bar of tabs, one per normal tab, empty ones included. One 10 × 10 grid is shown at a time.
-    - Each tab gives its number of free cells.
+  - **Grids of a shared stash**: a bar of tabs. The first one is **Overview** ("Overview" / "Vue d'ensemble"). Then comes one tab per normal tab of the stash, empty ones included.
+    - A stash opens on Overview.
+    - Overview shows the 10 × 10 grids of all the normal tabs together. It does not show the tabs of the gems, of the runes and of the materials.
+    - Each other tab shows its grid alone. Its cells have the size of the cells of a character.
+    - A grid works the same way in Overview and alone: hover, click, drag and drop.
     - A click opens a tab. An item dragged over a tab opens it too.
+    - The open tab stays open when the stash is read again. If the stash cannot be read, its tabs give way to the error. At the next successful reading, the stash opens on Overview.
+    - Another stash opens on Overview.
+    - The free cells are written in these places:
+
+    | Place | Free cells given |
+    |---|---|
+    | the name of a normal tab, in the bar | those of this tab |
+    | the title of a grid, in Overview | those of its tab ("33 free" / "33 libres") |
+    | the line above the grids, in Overview | those of all the normal tabs together ("279 free cells out of 500" / "279 cases libres sur 500") |
+    | the line above a grid alone | those of its tab |
+    | the tooltip of Overview, in the bar | those of all the normal tabs together, as a full sentence |
+    | the tooltip of a normal tab, in the bar | those of this tab, as a full sentence |
+    | the tooltip of the free cells in the title of a grid, in Overview | those of its tab, as a full sentence |
+
   - **Size of the cells**: it follows the width of the owner window, between 24 and 34 pixels. The equipment and the inventory stand side by side when the width allows it.
+    - In the Overview of a shared stash, the size goes from 16 to 34 pixels. A row holds three grids at most.
+    - The window scrolls its content when some of it does not fit.
   - **Dragging**: the user drags an item from an owner or from the buffer. The item goes onto a cell or a slot of either owner. The hovered cell is the top left cell of the item.
     - While dragging, the cells the item would take are outlined in white.
     - They are outlined in red when it would not fit:
@@ -1461,7 +1501,7 @@ Moving items between saves, and inside one save.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
 
@@ -2050,7 +2090,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - An item may be in any number of lists. A result that is only in other lists is an ordinary result.
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
-    - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it and close it.
+    - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
     - It stays when the mouse leaves the row. The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.
     - Hovering an item not found also closes the card that has no pin.
@@ -2627,6 +2667,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - **Tiles that move**: the tiles move when the window of the wall changes its size, when a group is folded or unfolded, and when the filter or the search changes the rows. The card stays beside its tile. A card moved by the user keeps its place.
   - **Long list**: beyond about ten copies, the list of the copies scrolls inside the card.
   - **Pin, other tile clicked, limit, move by the band**: they work as on the floating cards of the character sheet ([EF-PERS-12](#ef-pers-12)). The limit is the same.
+  - **Fold**: the card of an entry cannot be folded.
   - **Highlight**: the wall highlights the tile of the card focused last.
   - **Close**:
 

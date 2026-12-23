@@ -263,7 +263,8 @@ frontend/src/
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      freeSpace(): free cells and number of storable items per size of a character (inventory + personal
-                    stash). gridSpace(): free cells of one grid, for a tab of a shared stash in the Transfer tab
+                    stash). gridSpace(): free cells of one grid. stashSpace(): free cells of each normal tab of a shared
+                    stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
@@ -288,10 +289,10 @@ frontend/src/
   floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
                     raisedPlace(): higher place of an open card that grows. measureFloating(): reads in the page the
                     measures that these two functions need
-  floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the limit (setting
-                    maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
-                    card. The cards stay after a new read. A card that grows goes up. A card follows an item that
-                    its page moves.
+  floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit
+                    (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside
+                    closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
+                    that its page moves.
                     Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by
                     hoverCards.ts
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
@@ -356,7 +357,7 @@ frontend/src/
                     (the copies socketed in the same item on one line of the card), shared by CollectionWall,
                     CollectionTile, CollectionEntryDetail and CollectionStats
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
-  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashTabs, StashDetail and ItemMoveDialog
+  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashGrids, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
   style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts, textures.test.ts
@@ -2064,8 +2065,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a pin and a ✕ |
-| Items | `CardTools` | the pin and the ✕ in the corner of a card. Shared by ItemCardColumn and CollectionEntryDetail |
+| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |
@@ -2108,7 +2109,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `OwnerPanel` | window of an owner: its choice, its title, its messages, its free room, its grids |
 | Item move | `OwnerPicker` | choice of the owner of a side: active characters, mules, shared stashes |
 | Item move | `OwnerTitle` | title strip of the owner shown |
-| Item move | `StashTabs` | tabs of a shared stash, each with its free cells, one grid at a time |
+| Item move | `StashTabs` | tabs of a shared stash: the overview, then each normal tab with its free cells |
+| Item move | `StashGrids` | grids of the normal tabs of a shared stash: all of them together (overview), or one alone |
 | Item move | `RefusedDrop` | message of the last drop that moved nothing, with its ✕ |
 | Item move | `RefusedHere` | "refused here", next to the title of the grid, the doll or the tab |
 | Item move | `BufferPanel` | panel of the move buffer |

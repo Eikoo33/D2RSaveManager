@@ -18,6 +18,8 @@ export interface FloatingCard<T> {
   item: T
   /** stays when another item is chosen, and on a click outside */
   pinned: boolean
+  /** reduced to what tells its item */
+  folded: boolean
   /** the higher, the more recently the card had the focus */
   rank: number
   /** place where the card has opened, or higher since its content has grown */
@@ -91,6 +93,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     const card = shallowReactive<FloatingCard<T>>({
       item,
       pinned: false,
+      folded: false,
       rank: ++lastRank,
       place: { left: '0px', top: '0px' },
       height: 0,
@@ -192,6 +195,13 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       pinned: card.pinned,
       onPin: () => {
         card.pinned = !card.pinned
+      },
+      // no attribute on the card of a page without a fold
+      folded: card.folded || undefined,
+      onFold: () => {
+        card.folded = !card.folded
+        // its next height counts as a growth: the room may have changed while the card was folded
+        card.height = 0
       },
       onClose: () => close(card),
       onFocusin: toFront,

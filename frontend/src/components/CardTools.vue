@@ -2,19 +2,38 @@
 import { t } from '../i18n'
 
 /**
- * Buttons in the top right corner of a card, whose band is positioned: the pin, gold and filled while the card is
- * pinned, then the ✕. A card without any of the two has no box.
+ * Buttons in the top right corner of a card, whose band is positioned: the chevron that folds the card, turned over
+ * while it is folded; the pin, gold and filled while the card is pinned; the ✕. A card without any of them has no box.
  */
-defineProps<{ pinnable?: boolean; pinned?: boolean; closable?: boolean }>()
-const emit = defineEmits<{ pin: []; close: [] }>()
+defineProps<{
+  foldable?: boolean
+  folded?: boolean
+  pinnable?: boolean
+  pinned?: boolean
+  closable?: boolean
+}>()
+const emit = defineEmits<{ fold: []; pin: []; close: [] }>()
 </script>
 
 <template>
-  <span v-if="pinnable || closable" class="tools">
+  <span v-if="foldable || pinnable || closable" class="tools">
+    <button
+      v-if="foldable"
+      type="button"
+      class="ghost drawn fold-card"
+      :title="t(folded ? 'itemCard.unfold' : 'itemCard.fold')"
+      :aria-label="t(folded ? 'itemCard.unfold' : 'itemCard.fold')"
+      :aria-expanded="!folded"
+      @click="emit('fold')"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path :d="folded ? 'M3.5 5.5L8 10.5L12.5 5.5' : 'M3.5 10.5L8 5.5L12.5 10.5'" />
+      </svg>
+    </button>
     <button
       v-if="pinnable"
       type="button"
-      class="ghost pin"
+      class="ghost drawn pin"
       :title="t(pinned ? 'itemCard.unpin' : 'itemCard.pin')"
       :aria-label="t(pinned ? 'itemCard.unpin' : 'itemCard.pin')"
       :aria-pressed="pinned"
@@ -44,12 +63,13 @@ const emit = defineEmits<{ pin: []; close: [] }>()
   right: 2px;
   display: flex;
 }
-.pin {
+/* button whose icon is drawn */
+.drawn {
   display: grid;
   place-items: center;
   padding: 6px;
 }
-.pin svg {
+.drawn svg {
   width: 14px;
   height: 14px;
   fill: none;

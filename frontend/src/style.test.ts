@@ -441,7 +441,49 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(body).toContain('container-type: inline-size;')
     expect(body).toContain('--cell: clamp(24px, calc((100cqi - 28px) / 18), 34px);')
     expect(rule(scoped('CharacterLayout'), '.layout-panels')).toContain('gap: 12px 16px;')
-    expect(rule(scoped('StashTabs'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
+    expect(rule(scoped('StashGrids'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
+  })
+
+  // out of the width: the gaps of 16 px, the 10 px of the scroll bar, which 100cqi counts, and 2 px for the rounding.
+  // Three grids of 10 cells of 16 px need 524 px, two of them 348 px
+  it('shows the tabs of a stash together three on a row, in cells from 16 to 34 px, on fewer columns when narrow', () => {
+    const style = scoped('StashGrids')
+    const grids = rule(style, '.stash-grids.overview')
+    expect(grids).toContain('--columns: 3;')
+    expect(grids).toContain(
+      '--cell: clamp(16px, calc((100cqi - 12px - (var(--columns) - 1) * 16px) / (10 * var(--columns))), 34px);',
+    )
+    expect(grids).toContain('grid-template-columns: repeat(var(--columns), auto);')
+    expect(grids).toContain('gap: 12px 16px;')
+    const narrower = (width: number, columns: number) =>
+      new RegExp(`@container \\(width < ${width}px\\) \\{\\s*\\.stash-grids\\.overview \\{\\s*--columns: ${columns};`)
+    expect(style).toMatch(narrower(524, 2))
+    expect(style).toMatch(narrower(348, 1))
+    expect(style.indexOf('width < 524px')).toBeLessThan(style.indexOf('width < 348px'))
+  })
+
+  it('leaves the scroll of the tabs of a stash to the window of its owner, and centres the grids in it', () => {
+    for (const component of ['StashTabs', 'StashGrids']) expect(scoped(component)).not.toContain('overflow')
+    expect(rule(scoped('StashGrids'), '.stash-grids')).toContain('justify-content: safe center;')
+    expect(rule(scoped('StashGrids'), '.free-line')).toContain('grid-column: 1 / -1;')
+  })
+
+  it('keeps the image of an item in view in small cells: smaller marks, no space around the image', () => {
+    const style = scoped('StashGrids')
+    expect(rule(style, '.grid-block')).toContain('container: stash-grid / inline-size;')
+    // the only cell of the tile has its size: without it, a tall image keeps its own height and is cut
+    expect(rule(style, '.overview .grid-block :deep(.tile)')).toContain('grid-template: 100% / 100%;')
+    const small = style.split('@container stash-grid (width < 240px) {')[1]
+    expect(small).toMatch(/\.grid-block :deep\(\.tile\) \{\s*padding: 0;/)
+    expect(small).toMatch(/\.grid-block :deep\(\.corner\) \{\s*scale: 0\.6;\s*transform-origin: right top;/)
+    // each mark shrinks towards its own corner
+    expect(small).toMatch(/:deep\(\.corner-left\) \{\s*transform-origin: left top;/)
+    expect(small).toMatch(/:deep\(\.corner-bottom\) \{\s*transform-origin: right bottom;/)
+    expect(small).toMatch(/:deep\(\.corner-left\.corner-bottom\) \{\s*transform-origin: left bottom;/)
+  })
+
+  it('tightens the tabs of a stash, so that the English ones stay on one line at 1440 px', () => {
+    expect(rule(scoped('StashTabs'), '.subtabs')).toContain('--tab-side: 8px;')
   })
 
   it('writes the free room of an owner without a frame, on compact lines', () => {
@@ -691,7 +733,7 @@ describe('tabs of the header and sub-tabs', () => {
   // the six French tabs hold on one line from 781 px, their letters at the full size: only their sides give way
   it('keeps the letters of the sheet tabs at the size of the mockup, their sides following the width of the sheet', () => {
     const sheet = styleOf('./components/CharacterDetail.vue')
-    expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);')
+    expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(4px, calc((100cqi - 749px) / 12), 12px);')
     expect(rule(sheet, '.subtabs')).not.toMatch(/--tab-size|--tab-spacing/)
   })
 
@@ -1029,7 +1071,7 @@ describe('tiles of the buffer and of the favourites panel', () => {
   const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
   const declared = (selector: string, name: string) =>
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
-  const image = '#app .tile-grid .type-icon'
+  const image = '#app :is(.tile-grid, .favourites-view .entries) .type-icon'
 
   it('keeps the frame of the tallest image inside the tile, its padding and its border', () => {
     const padding = px(declared('.tile-grid > li', 'padding')?.split(' ')[0])
@@ -1052,6 +1094,45 @@ describe('tiles of the buffer and of the favourites panel', () => {
     expect(declared('.tile-grid > li:hover', 'background')).toBe('var(--panel-3)')
     // the gold is translucent: it lies on the background of the tile, not on the texture
     expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
+  })
+})
+
+describe('rows of the Favourites sub-tab', () => {
+  const entries = scoped('FavouriteEntries')
+  const results = scoped('ItemSearchPicker')
+  const declared = (source: string, selector: string, name: string) =>
+    new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(source, selector) ?? '')?.[1]
+
+  it('gives a row of the open list the measures of a tile, so that its image stays inside', () => {
+    expect(rule(css, '#app :is(.tile-grid, .favourites-view .entries) .type-icon')).toContain('max-height: 60px;')
+    expect(declared(entries, '.entry', 'padding')).toBe(declared(css, '.tile-grid > li', 'padding'))
+    // a row grows with the number of its copies
+    expect(declared(entries, '.entry', 'min-height')).toBe('var(--tile-height)')
+    expect(declared(entries, '.entry', 'height')).toBeUndefined()
+  })
+
+  it('sets the rows off from the texture of their window, with the backgrounds of a tile', () => {
+    const background = declared(css, '.tile-grid > li', 'background')
+    const hovered = declared(css, '.tile-grid > li:hover', 'background')
+    expect(declared(entries, '.entry', 'background')).toBe(background)
+    expect(declared(entries, '.entry:hover', 'background')).toBe(hovered)
+    expect(declared(results, '.result', 'background')).toBe(background)
+    expect(declared(results, ".result:has(> .pick:hover:not(:disabled, [aria-disabled='true']))", 'background')).toBe(
+      hovered,
+    )
+  })
+
+  it('lays the gold of the item shown over the background of its row, which nothing hides', () => {
+    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)')
+    expect(mark).toContain('background-image:')
+    expect(mark).not.toMatch(/background(-color)?:/)
+    // the button of a result covers its row: it stays transparent, hovered or not
+    expect(declared(results, '.pick', 'background')).toBe('transparent')
+    expect(declared(results, '.pick:hover:not(:disabled)', 'background')).toBe('transparent')
+  })
+
+  it('never cuts the image of a result: its row has no height of its own', () => {
+    for (const selector of ['.result', '.pick']) expect(rule(results, selector)).not.toContain('height')
   })
 })
 

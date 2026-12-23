@@ -64,6 +64,11 @@ describe('FavouriteEntries, parts of the window', () => {
 })
 
 describe('FavouriteEntries, items shown', () => {
+  it('gives the image of a tall item the height of its size, like the tiles of the buffer', () => {
+    const w = mount(FavouriteEntries, { props: { list: list('Build', [{ ...GRIP, invHeight: 3 }]) } })
+    expect(w.get('.entry .type-icon').attributes('style')).toContain('height: 48px')
+  })
+
   it('shows each item: image, name in the colour of its quality, copies, or "Not found"', async () => {
     const w = view()
     const [grip, shako, ring] = entries(w)

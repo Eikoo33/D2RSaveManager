@@ -1,8 +1,10 @@
 import type { ItemRecord, OccupiedCells } from './api'
+import { formatNumber, tCount } from './i18n'
 
 /**
- * Free room of the grids: the inventory and the personal stash of a character together (`freeSpace`), or one grid
- * alone (`gridSpace`). The taken cells follow the real size of each item (width × height in cells).
+ * Free room of the grids: the inventory and the personal stash of a character together (`freeSpace`), one grid alone
+ * (`gridSpace`), or the normal tabs of a shared stash (`stashSpace`). The taken cells follow the real size of each
+ * item (width × height in cells).
  */
 
 /** grid of cells; `key` is the location of its items (`ItemRecord.location`) */
@@ -94,14 +96,33 @@ export function gridSpace(grid: Grid, items: ItemRecord[], hidden: OccupiedCells
   return { ...grid, free: countFree(gridCells(grid, items, hidden)), total: grid.cols * grid.rows }
 }
 
+/** sentence of the free cells: "33 free cells out of 100" */
+export const freeCellsText = ({ free, total }: CellCount) =>
+  tCount('mule.free', free, { n: formatNumber(free), total: formatNumber(total) })
+
+const together = (grids: CellCount[]): CellCount => ({
+  free: grids.reduce((sum, g) => sum + g.free, 0),
+  total: grids.reduce((sum, g) => sum + g.total, 0),
+})
+
+const STASH_COLS = 10
+const STASH_ROWS = 10
+
+/** free cells of each normal tab of a shared stash, by its number, and of all of them together */
+export function stashSpace(normalTabs: number, items: ItemRecord[], hidden: OccupiedCells[]) {
+  const tabs = Array.from({ length: normalTabs }, (_, i) =>
+    gridSpace({ key: `stash-tab-${i + 1}`, cols: STASH_COLS, rows: STASH_ROWS }, items, hidden),
+  )
+  return { tabs, ...together(tabs) }
+}
+
 /** `hidden`: cells taken by hidden items (miscellaneous items, not listed), counted as taken */
 export function freeSpace(items: ItemRecord[], hidden: OccupiedCells[] = []): FreeSpace {
   const occs = GRIDS.map((d) => ({ d, occ: gridCells(d, items, hidden) }))
   const grids = occs.map(({ d, occ }) => ({ ...d, total: d.cols * d.rows, free: countFree(occ) }))
   return {
     grids,
-    free: grids.reduce((s, g) => s + g.free, 0),
-    total: grids.reduce((s, g) => s + g.total, 0),
+    ...together(grids),
     fits: ITEM_SIZES.map(([w, h]) => {
       const spots = occs.flatMap(({ d, occ }) => placeFits(occ, w, h).map((p) => ({ location: d.key, ...p, w, h })))
       return { w, h, n: spots.length, spots }

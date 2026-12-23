@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DescribedItem, ItemRecord, OccupiedCells } from './api'
-import { freeSpace, gridSpace, ITEM_SIZES } from './freeSpace'
+import { freeSpace, gridSpace, ITEM_SIZES, stashSpace } from './freeSpace'
 
 /** minimal item put in a grid; only its size counts here */
 function record(location: string, x: number, y: number, w?: number, h?: number): ItemRecord {
@@ -65,5 +65,22 @@ describe('gridSpace', () => {
       { location: 'stash-tab-1', x: 6, y: 0, width: 1, height: 2 },
     ]
     expect(gridSpace(TAB, items, hidden)).toEqual({ ...TAB, free: 100 - 8 - 1 - 2, total: 100 })
+  })
+})
+
+describe('stashSpace', () => {
+  it('counts the free cells of each normal tab of a shared stash, empty ones included, and of all of them', () => {
+    const items = [record('stash-tab-1', 0, 0, 2, 3), record('stash-runes', 0, 0, 5, 5)]
+    const hidden = [{ location: 'stash-tab-3', x: 4, y: 0, width: 1, height: 2 }] as OccupiedCells[]
+    const tab = { cols: 10, rows: 10, total: 100 }
+    expect(stashSpace(3, items, hidden)).toEqual({
+      tabs: [
+        { ...tab, key: 'stash-tab-1', free: 94 },
+        { ...tab, key: 'stash-tab-2', free: 100 },
+        { ...tab, key: 'stash-tab-3', free: 98 },
+      ],
+      free: 292,
+      total: 300,
+    })
   })
 })

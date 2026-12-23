@@ -18,7 +18,8 @@
   --panel: #141210;
   --panel-2: #1d1a17;
   --panel-3: #26221d;
-  /* item tiles in a grid (.tile-grid): buffer and favourites panel of Transfer › Move */
+  /* item tiles in a grid (.tile-grid): buffer and favourites panel of Transfer › Move. The rows of the open list of
+     Transfer › Favourites take their height and their gap */
   --tile-width: 220px;
   --tile-height: 72px;
   --tile-gap: 6px;
@@ -680,9 +681,10 @@ input::placeholder {
 .tile-grid > li:hover {
   background: var(--panel-3);
 }
-/* the frame of the image never leaves its tile: this limit wins over the height that ItemTypeIcon gives to a tall item,
-   and the image shrinks with it. In px: a percentage would have no height to refer to */
-#app .tile-grid .type-icon {
+/* the frame of the image never leaves its tile, nor its row in the open list of Transfer › Favourites: this limit wins
+   over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
+   no height to refer to */
+#app :is(.tile-grid, .favourites-view .entries) .type-icon {
   width: 40px;
   height: 40px;
   max-height: 60px;

@@ -289,7 +289,7 @@ describe('sheet of the character', () => {
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
       expect(tabLabels(w)).toEqual([
-        'Vue globale',
+        "Vue d'ensemble",
         'Personnage',
         'Mercenaire',
         'Compétences',
@@ -1838,6 +1838,25 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       expect(cards(w).map((c) => c.get('button.pin').attributes('aria-pressed'))).toEqual(['true', 'false'])
       // the ring takes the place that the sword has left
       expect(places(w)).toEqual([before[0], ['330px', '120px', '']])
+    })
+
+    it('keeps a card folded after a move, another tab and a new read, the other card being whole', async () => {
+      const w = await two()
+      const folded = () => cards(w).map((c) => !c.find('.where .owner').exists())
+      expect(folded()).toEqual([false, false])
+      await click(cards(w)[0].get('button.fold-card').element)
+      expect(folded()).toEqual([true, false])
+      await drag(w)
+      await click(tabButton(w, 'Items').element)
+      expect(w.find('.card-beside button.fold-card').exists()).toBe(false)
+      await click(tabButton(w, 'Overview').element)
+      expect(folded()).toEqual([true, false])
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(names(w)).toEqual(['Épée', 'Anneau'])
+      expect(folded()).toEqual([true, false])
+      await click(cards(w)[0].get('button.fold-card').element)
+      expect(folded()).toEqual([false, false])
     })
 
     it('judges the requirements of each item for its own wearer', async () => {

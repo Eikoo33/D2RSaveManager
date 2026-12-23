@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ItemRecord, OccupiedCells } from '../api'
-import { t, tCount, formatNumber } from '../i18n'
-import { freeSpace, type Spot } from '../freeSpace'
+import { t, tCount } from '../i18n'
+import { freeCellsText, freeSpace, type Spot } from '../freeSpace'
 
 /**
  * Free room of a character: free cells of the inventory and of the personal stash, and items that can still be put there.
@@ -26,9 +26,7 @@ const space = computed(() => freeSpace(props.items, props.hidden))
 <template>
   <div class="free-space" :class="{ plain }">
     <div class="line">
-      <strong>{{
-        tCount('mule.free', space.free, { n: formatNumber(space.free), total: formatNumber(space.total) })
-      }}</strong>
+      <strong>{{ freeCellsText(space) }}</strong>
       <span class="muted">
         <template v-for="(g, i) in space.grids" :key="g.key">
           <template v-if="i"> · </template>{{ t(g.key === 'inventory' ? 'layout.inventory' : 'layout.stash') }} {{ g.free }} / {{ g.total }}
