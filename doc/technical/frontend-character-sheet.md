@@ -336,7 +336,7 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 - The three trees (`skills.trees`) stand side by side and wrap (`flex-wrap`).
 - Each tree is a framed `.panel` titled with the tree name. Two neighbours share one line.
 - The trees and the frame of the skills from items stand in a `.trees-block`. The block is as wide as the trees of its first row, through the container `skill-trees` (see [ui-design-character-sheet.md, Skills tab](ui-design-character-sheet.md#skills-tab)).
-- `.skill-trees`, `.trees-block`, `.trees`, `.tree` and `.grid` are flex children that grow (`flex: 1 0 auto`, `1 1 0` for the width of a tree). So the trees fill the free width and height of the tab.
+- `.skill-trees`, `.trees-block`, `.trees`, `.tree` and `.grid` are flex children that grow (`flex: 1 0 auto`, `1 1 0` for the width of a tree). So the trees fill the free width of the tab, and its free height when the body has two columns.
 - The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). `min-width: 182px` of `.tree` keeps the columns at 60 px at least.
 - Under 544 px of tab, the container query gives each tree a fixed width of 182 px, and the trees wrap.
 - Each skill is placed by `grid-area: row / column`.
@@ -551,13 +551,13 @@ A [`ViewSelector`](#viewselector-and-weaponsetsts) with `show-label` chooses the
 
 #### Blocks of the acts
 
-Each act is a framed block (`section.act.panel`) with one table. The blocks fill two columns, or one when the tab is too narrow. A block is never cut between two columns.
+Each act is a framed block (`section.act.panel`) with one table. The blocks fill two columns when each one has 340 px and its frame (`columns: calc(340px + var(--panel-frame)) 2`), one otherwise. A block is never cut between two columns.
 
 The header row of the table holds the act (`th.act-title`, `quests.act`, Roman numeral: "Act I" / « Acte I »), then the three difficulties (`stats.normal` / `stats.nightmare` / `stats.hell`).
 
 **A row of a quest**:
 
-1. its icon (`img.quest-icon`, `alt` = the name), 20 px, and its name. A long name wraps;
+1. its icon (`img.quest-icon`, `alt` = the name), 36 px, and its name. A long name wraps;
 2. one cell per difficulty, holding the state mark and, when `reward` is set, the reward mark.
 
 The quest icon comes from `questIcon(id)` of `questIcons.ts`, built like `skillIcons.ts`. The images are `src/assets/quests/<id>.png`, named after the API id `a1q1` … `a5q6` (act 1 quest 1 … act 5 quest 6). An unknown id has no image.
@@ -703,7 +703,7 @@ From one tab to the next:
 
 **The side window** of the Mercenary, Skills and Quests tabs:
 
-| Element | Sheet of 800 px or more (two columns) | Sheet narrower than 800 px (one column) |
+| Element | Sheet of 800 px or more, 1000 px on the Skills tab (two columns) | Narrower sheet (one column) |
 |---|---|---|
 | place of the side window (`.preview-column`) | right of the tab | under the tab, 14 px lower |
 | its height | the whole height of the body, without enlarging it | the height of its content |
@@ -726,7 +726,7 @@ In one column, `align-content: start` keeps the rows of the body at the height o
 |---|---|
 | the tab, without a side window | the whole sheet |
 | the tab, with a side window | what the side window leaves (`minmax(0, 1fr)`) |
-| the side window (`--preview-width` of `.body.beside-summary`) | 250 px, in every window |
+| the side window (`--preview-width` of `.body.beside-summary`) | 250 px, in every window, when it is at the side |
 | the gap between them (`--column-gap`) | 32 px. It is 16 px on the Skills tab (`.body.beside-trees`). On the other tabs, it is 14 px in a window 1200 px wide or less |
 | the docked card of the Items tab | 336 px. It is 306 px when the tab is 1002 px wide or less |
 
@@ -738,10 +738,11 @@ In a layout, the cells measure from 18 to 34 px (`MIN_CELL_PX` / `MAX_CELL_PX` o
 **One column.** Under 800 px of sheet, the body is a single column (`grid-template-columns: minmax(0, 1fr)` in `@container (width < 800px)`). The side window then takes the full width of the sheet.
 
 - The query measures the content of `section.detail`, its scroll bar included.
+- The Skills tab has its own query, `@container (width < 1000px)`, on `.body.beside-trees`. 1000 px are three trees with columns of 76 px (724 px), the gap (16 px), the side window (250 px) and the scroll bar (10 px).
 - 800 px is also the width under which the tabs take their small size (see [Tabs of the sheet](#tabs-of-the-sheet)).
 - The Items tab does not change: its card stays beside its list.
 - In `CharactersView`, the sheet is under 800 px when the window is under about 1382 px. This width is computed from the widths of the CSS.
-- In `BackupSheet`, the sheet has the width of its window, 900 px at most. It keeps two columns at that width.
+- In `BackupSheet`, the sheet has the width of its window, 900 px at most. It keeps two columns at that width, except on the Skills tab.
 
 ### Backup mode
 
@@ -994,13 +995,13 @@ Each wearer has its own tab (character sheet in tabs).
 1. the legend of the colours of the values, a [`LegendRow`](#legendrow-and-layoutlegend);
 2. `section.wearer.character`: three blocks in a wrapping flex, with gaps of 12 and 16 px.
 
-| Block | Content | `flex` | Maximum |
-|---|---|---|---|
-| `.wearer-doll` | the doll of the character | `1 1 196px` | 272 px |
-| `.stats-main` | the main statistics | `1 1 268px` | 340 px |
-| `.stats-side` | the resistances, above the others | `1 1 324px` | 440 px |
+| Block | Content | `flex` |
+|---|---|---|
+| `.wearer-doll` | the doll of the character | `0 1 272px` |
+| `.stats-main` | the main statistics | `0 1 340px` |
+| `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-others` (`0 1 340px`) | `1 1 440px` |
 
-- A narrow window puts the third block below the two others.
+- Beside the two others, `.stats-side` has no room for its two parts on a line: they stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - A mule has no doll.
 - The level and the experience of the character are in the [bar under the tabs](#bar-under-the-tabs).
 

@@ -156,11 +156,12 @@ A grid under the tab bar, or under the bar of the tab when there is one.
 | Width of the sheet | Body |
 |---|---|
 | 800 px or more | two columns: the **tab shown** on the left, the side window on the right |
-| under 800 px | one column, over the full width: the tab shown, then the side window, 14 px under it |
+| under 800 px, or under 1000 px on the Skills tab | one column, over the full width: the tab shown, then the side window, 14 px under it |
 
 - The width of the sheet is measured inside its padding, as for the tabs.
 - In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1382 px. The 1382 px are computed from the widths of the columns.
-- The sheet of a backup is as wide as its window over the Backups tab, 900 px at most. It is in two columns at that width.
+- On the Skills tab, the limit is 1000 px. The side window stays at the side only when the columns of the trees have 76 px. In the drawer, it takes a window of about 1580 px.
+- The sheet of a backup is as wide as its window over the Backups tab, 900 px at most. It is in two columns at that width, except on the Skills tab.
 - 800 px is also the width under which the tabs take their small size.
 
 **The two columns:**
@@ -168,10 +169,10 @@ A grid under the tab bar, or under the bar of the tab when there is one.
 | Element | Width |
 |---|---|
 | the tab | all the width the side window leaves |
-| the side window | **250 px**, in every window |
+| the side window | **250 px**, in every window, when it is at the side |
 | the gap | 32 px, 16 px on the Skills tab, where the trees take the room. On the other tabs, it is 14 px in a window of 1200 px or less |
 
-250 px leave room for the three skill trees and for two columns of acts. In the side window, a long name of a source goes on two lines.
+In the side window, a long name of a source goes on two lines.
 
 **The tab** holds, top → bottom, gap 10:
 
@@ -469,19 +470,28 @@ In the Items tab, under the filter. It scrolls on its own. Its 12 px right paddi
 
 ### Character tab
 
-The tab holds the legend of the colours, then three blocks side by side. It has no block title: the tab names it.
+The tab holds the legend of the colours, then its blocks. It has no block title: the tab names it.
 
-| Block | Narrowest on the line | Widest |
-|---|---|---|
-| the doll | 196 px (cells of about 24 px) | 272 px (cells of 34 px) |
-| Statistics | 268 px | 340 px |
-| Resistances, above Others | 324 px | 440 px |
+| Block | Width |
+|---|---|
+| the doll | 272 px (cells of 34 px) |
+| Statistics | 340 px |
+| Resistances | 440 px |
+| Others | 340 px |
 
-- The gaps are 16 px between the blocks and 12 px between Resistances and Others.
-- The three blocks hold on one line in a window of 1440 px. Each one takes its share of what is left, up to its widest.
-- In a narrower window, the third block goes under the two others. There is never a horizontal scroll.
+- The gaps are 16 px between two blocks and 12 px between two rows.
+- The width of the tab chooses the rows:
+
+  | Width of the tab | Rows |
+  |---|---|
+  | 1084 px or more | the doll, Statistics, then Resistances above Others |
+  | from 796 to 1084 px, as in a window of 1440 px | the doll and Statistics, then Resistances and Others |
+  | from 628 to 796 px | the doll and Statistics, then Resistances, then Others |
+  | under 628 px, as in a window of 1100 px | one block per row |
+
+- When the rows are higher than the window, the whole sheet scrolls. There is never a horizontal scroll.
 - A mule has no doll.
-- The values stay close to their labels, since no block passes its widest size.
+- The values stay close to their labels, since no block passes its width.
 
 **Framed statistics**. Each statistics column of the Character and Mercenary tabs is a thin box (`.panel`, see "Frames of the character sheet").
 
@@ -670,17 +680,18 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 - Each tree is a thin box (`.panel`). Its panel title, centred, is the tree name.
 - Each is a grid of 3 columns × 6 rows. The three trees have the same width. Two neighbours share a single line.
-- The trees take all the width left of the side window, and all the free height of the sheet. The room goes into the cells, never into the icons:
+- The trees take all the width of the tab. Beside the side window, they also take all the free height of the sheet. The room goes into the cells, never into the icons:
 
   | Window | Column | Row |
   |---|---|---|
-  | 1440 × 900 | 64 px | 92 px |
-  | 1100 px wide | 61 px | 84 px |
-  | 1920 × 1080, sizes before the zoom of the page | about 90 px | about 98 px |
+  | 1100 px wide, summary under the trees | 61 px | 84 px |
+  | 1440 × 900, summary under the trees | 90 px | 84 px |
+  | 1610 × 900, summary at the side | 80 px | 92 px |
+  | 1920 × 1080, summary at the side, sizes before the zoom of the page | 86 px | 98 px |
 
 - A column is never narrower than 60 px, nor a row lower than 84 px. In a window that is too low, the whole sheet scrolls.
 - The block stops growing at 1030 px wide and 710 px high: columns and rows of about 110 px. Beyond, the arrows would only get longer.
-- A tree has a side margin of 2 px. It has none in a tab narrower than 556 px.
+- A tree has a side margin of 6 px. It has none in a tab narrower than 580 px.
 - They wrap when the tab is narrower than 544 px. Each tree is then 182 px wide:
 
   | Trees on one row | Width of the block |
@@ -700,7 +711,7 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 - It leaves 8 px of its column free. A long name wraps, so it stays apart from its neighbours.
 - A word is never cut. The longest ones, as « Immobilisation », take their whole column.
-- In a tab narrower than 556 px, its letters are 0.2 px closer.
+- In a tab narrower than 562 px, its letters are 0.2 px closer. Otherwise two long words side by side would touch.
 - It is `--faint` at level 0 and `--gold` on the chosen skill.
 
 **States of the icon:**
@@ -786,9 +797,9 @@ A skill chosen then hidden by the toggle keeps its detail in the side window.
 
 The tab always opens on the quests.
 
-**One block per act.** Each act is a thin box (`.panel`), padding 4 × 10, with 6 px between the blocks.
+**One block per act.** Each act is a thin box (`.panel`), with 16 px between the blocks.
 
-- The blocks fill a column, then the next one. There are two columns when the tab has room for two blocks of 260 px, one otherwise. The gap is 16 px.
+- The blocks fill a column, then the next one. There are two columns when the tab has room for two blocks of 366 px (340 px and their frame), one otherwise. In a window of 1440 px, there is one column, and the sheet scrolls. The gap is 16 px.
 - A block is never cut between two columns.
 
 **Header of a block:**
@@ -796,11 +807,11 @@ The tab always opens on the quests.
 - the act title on the left: "Act I" … "Act V", display font, 12.5 px, semi-bold, `--gold`;
 - then the three difficulties, 11 px, muted, centred.
 
-**Difficulty columns**. They are 54 px wide each. They are 48 px wide, with headers of 10 px, when the tab is under 592 px. A set width lines them up from one block to the other. The name column takes the rest.
+**Difficulty columns**. They are 64 px wide each. A set width lines them up from one block to the other. The name column takes the rest.
 
-**Quest row** (13 px, 24 px high at least):
+**Quest row** (13 px, 40 px high at least):
 
-- a 20 px quest icon at the left, vertically centred, 6 px before the name;
+- a 36 px quest icon at the left, vertically centred, 6 px before the name;
 - a name too long for its column wraps onto a second line, never cut;
 - then one centred cell per difficulty.
 

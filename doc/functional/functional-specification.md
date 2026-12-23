@@ -192,7 +192,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | a card docked at the right of the list. It gives the owner, the place and the size of the item. Its ✕ closes it, and the list takes the whole width |
     | Skills, Quests and Waypoints | none |
 
-  - **Side window**: three tabs have a window at their right:
+  - **Side window**: three tabs have a side window:
 
     | Tab | Side window |
     |---|---|
@@ -200,7 +200,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Skills | the summary, or the chosen skill ([`RG-SKL-03`](#rg-skl-03)) |
     | Quests and Waypoints | the summary, or the chosen quest ([`RG-QUE-02`](#rg-que-02)) |
 
-    In a wide sheet, it stays at the top of the visible part. In a narrow sheet, it goes under the tab, over the whole width.
+    In a wide sheet, it is at the right of the tab, and stays at the top of the visible part. In a narrow sheet, it goes under the tab, over the whole width. The Skills tab puts it under the trees sooner, so that the trees keep their room.
   - **What scrolls**: on the Items tab, the list and the card scroll apart, and the header stays in view. On the other tabs, the whole sheet scrolls.
   - **Modification date**: one short line under the header, "modified {date}" / "modifié le {date}". The names of the files of the character are in its tooltip: "Files: {files}" / "Fichiers : {files}".
 
@@ -258,10 +258,13 @@ The interface is a web application, served on the user's machine by the backend,
     | gold | "At its maximum" / « À son maximum » |
 
   - **Level and experience**: the level, a bar and the percent reached towards the next level, in the bar under the tabs.
-  - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)), three blocks side by side:
+  - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)), in this order:
     1. its equipment doll;
     2. its statistics;
-    3. its resistances, above its others. This block goes under the two first ones on a narrow window.
+    3. its resistances;
+    4. its others.
+
+    The blocks keep their size. They go on as many rows as the width of the window requires.
 
     The mercenary's are in the **Mercenary** tab. Nothing of it is collapsible.
 
