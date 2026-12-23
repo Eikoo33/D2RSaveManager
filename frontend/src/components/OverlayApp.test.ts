@@ -23,9 +23,9 @@ function nativeShell() {
   return posted
 }
 
-/** surfaces shown, in the order of the page: the band, then the title of each framed one */
+/** surfaces shown, in the order of the page: the band, then the name of each framed one */
 const surfaces = (w: VueWrapper) =>
-  w.findAll('.overlay-band, .overlay-surface').map((s) => (s.classes('overlay-band') ? 'band' : s.get('h2').text()))
+  w.findAll('.overlay-band, .overlay-surface').map((s) => (s.classes('overlay-band') ? 'band' : s.attributes('aria-label')))
 
 const button = (w: VueWrapper, label: string) => w.get(`button[aria-label="${label}"]`)
 const press = async (key: string) => {
