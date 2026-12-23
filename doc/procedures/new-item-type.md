@@ -234,7 +234,7 @@ flowchart TD
 | [`frontend/src/itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts) | `CATEGORY_PATHS`: one SVG pictogram per category. `CODE_PATHS`: per code, the three charm sizes | C: a pictogram for the new category. A: optional per-code pictogram |
 | [`frontend/src/itemIcons.ts`](../../frontend/src/itemIcons.ts) + `assets/` | real images by code (folders below) | A, C: a new image. A new type with several pictures (`VarInvGfx` of `itemtypes.txt`): `VARIANTS` |
 | [`frontend/src/components/ItemTypeIcon.vue`](../../frontend/src/components/ItemTypeIcon.vue) | the icon of an item; falls back to `misc` without a category | never |
-| [`frontend/src/components/ItemFilters.vue`](../../frontend/src/components/ItemFilters.vue) | category chips from the prop `facets.categories` and the reference values (labels come from the backend). The base-type chips show for one category only; their icon takes the selected category | never |
+| [`frontend/src/components/ItemFilters.vue`](../../frontend/src/components/ItemFilters.vue) | category chips, from the prop `facets.categories` and the reference values. Their labels come from the backend. The base-type chips show for one category only. Their icon takes the selected category | C, if the new category should have sub-type chips |
 | [`frontend/src/itemFilters.ts`](../../frontend/src/itemFilters.ts) | `SUB_TYPE_CATEGORY = 'char'`: the one category that has base-type chips. `useReferenceValues` reads every value of the filters, and the base types of this category | C, if the new category should have sub-type chips |
 | [`frontend/src/charmTones.ts`](../../frontend/src/charmTones.ts) | the tone of a charm: `category !== 'char'` → no tone | only if a new charm-like category should be toned |
 | [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) (backend) | `STAT_CODES` (`cm1`, `cm2`, `cm3`, `jew`, `cjw`, `rin`, `amu`): the bases whose statistics are shown as icons. `SKILL_TAB_CODE` (`cm3`): the base whose skill tab is shown as an icon | only if the new type should get status icons (by code) |
@@ -471,7 +471,7 @@ Only when a response changes: case C, or a reference item changes category, size
 
 1. **Pictogram** of a new category (case C), in [`frontend/src/itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts):
    - one entry in `CATEGORY_PATHS`: key = the category code, value = SVG paths in a `0 0 24 24` viewBox, stroke only;
-   - the other entries are the model. Keep the French comment style of the file;
+   - the other entries are the model. Write the comments you add in English;
    - test first in `itemTypeIcons.test.ts`: extend "dessine le pictogramme de la catégorie d'un objet sans image" with the new category. It expects `kind: 'svg'` and the new paths, not those of `misc`.
 2. **Per-code pictogram** (optional, e.g. sizes of a family, like the charms): `CODE_PATHS`.
 3. **Real image** of a new base:
@@ -487,11 +487,13 @@ Only when a response changes: case C, or a reference item changes category, size
 ### 8. Front end: filters and badges
 
 1. **Sub-type chips** (case C, when users must tell the bases of the category apart, like charm sizes):
-   - [`itemFilters.ts`](../../frontend/src/itemFilters.ts) knows one category with sub-types: `SUB_TYPE_CATEGORY`. Turn it into a list of category codes;
-   - in the same file, `useReferenceValues` reads the base types with one search inside this category. It needs one search per category, and must keep the base types of each one apart;
-   - in [`ItemFilters.vue`](../../frontend/src/components/ItemFilters.vue), `values` compares the chosen category with `SUB_TYPE_CATEGORY`. It must accept the new one, and take the base types of the chosen category. The chip icons take the selected category;
-   - the backend already returns `codes` for any category asked;
-   - tests in `components/ItemFilters.test.ts` (values at 0, sizes of the charms) and `components/ItemsView.test.ts`, around the `.sub-types` tests: the chips appear for the category, not for another, and the click sets `code`.
+   - `SUB_TYPE_CATEGORY` of [`itemFilters.ts`](../../frontend/src/itemFilters.ts) holds the one category with sub-types. Turn it into a list of category codes.
+   - `useReferenceValues`, in the same file, reads the base types with one search inside this category. Make it run one search per category. Keep the base types of each category apart.
+   - `values` of [`ItemFilters.vue`](../../frontend/src/components/ItemFilters.vue) compares the chosen category with `SUB_TYPE_CATEGORY`. Make it accept the new category. Make it take the base types of the chosen category. `sizesToCome`, in the same function, also tests `SUB_TYPE_CATEGORY`: it waits for the base types of the next answer. Make it test the chosen category too.
+   - The chip icons need no change: they take the selected category.
+   - The backend needs no change: it already returns `codes` for any category asked.
+   - Extend the tests of `components/ItemFilters.test.ts`: values at 0, sizes of the charms.
+   - Extend the tests of `components/ItemsView.test.ts`, around the `.sub-types` tests. The chips appear for the category, not for another. The click sets `code`.
 2. **Status icons**: the backend chooses them by code, with `STAT_CODES` of [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) and its tests. Nothing to do on the front end, unless a new statistic needs a drawing (`STAT_BADGES` of `itemBadges.ts`).
 3. **Charm tone**: [`charmTones.ts`](../../frontend/src/charmTones.ts), only if the new category is a kind of charm.
 4. **Materials tab** grouping: `MATERIALS` of `StashDetail.vue`, with its i18n labels. `locales/en.ts` defines the key, every `locales/<code>.ts` gets it, `i18n.test.ts` checks parity.

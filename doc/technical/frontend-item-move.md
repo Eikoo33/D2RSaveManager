@@ -105,7 +105,8 @@ The bar holds, in order:
 
 "Add to a list…" opens `FavouriteListMenu` under it, without `checked`:
 
-- one plain button per list, with its number of items, then the field of a new list;
+- it shows one plain button per list, with the number of items of the list;
+- the field of a new list comes after these buttons;
 - it uses `useDropdown`;
 - it closes on Escape, on a click elsewhere, on a second click, and after each choice. Escape gives the focus back to the button;
 - the list chosen, or created, receives the picked items through `addToFavouriteList(list, pickedItems(), create)`;
@@ -666,7 +667,7 @@ An icon-only button `.buffer-toggle`:
 It is rendered only for a movable item (`isPickable`):
 
 - after the item button of each row of the lists of `CharacterDetail` and `StashDetail`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`). The list has a 12 px right padding;
-- in the column of the buttons (`.row-buttons`) of each result or unfolded copy of the Items tab (`ItemResultRow`). Its place stays empty when the item has no buffer button. A `div.result` holds the row and this column. It carries:
+- in the column of the buttons (`.row-buttons`) of each result or unfolded copy of the Items tab (`ItemResultRow`). When the item has no buffer button, the place of the button stays empty. A `div.result` holds the row and this column. This `div.result` carries:
   - the bottom rule;
   - a right padding of 10 px;
   - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the buttons.
@@ -814,7 +815,7 @@ An entry dropped on a cell or slot:
 |---|---|
 | `transfer.*` | the two sub-tabs |
 | `favourites.*` | the sub-tab, the panel, and the summary of "Put in the buffer" |
-| `favourite.*` | the star of a row, the menu of the lists, "Add to a list…" and its summary, the title of the lists box under a card |
+| `favourite.*` | the star of a row, the menu of the lists, "Add to a list…" and its summary, the title of the lists block in a card |
 
 ### Shared module
 
@@ -900,11 +901,14 @@ Its content:
 
 - a `section.card-block.item-favourite-lists` (look: [ui-design.md, `ItemFavouriteLists`](ui-design.md#itemfavouritelists));
 - a title band (`.card-band`), which holds two elements:
-  - a `h4.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the box is not part of the description;
+  - a `h4.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
   - the number of lists, `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
-- under the band, a `ul.chip-list.lists`: one `li` per list of `listsOf(itemId)`, in the order of the lists, shown as chips. A long name is cut with "…", and its `title` gives it whole. The chips take three lines at most, then they scroll;
-- nothing when the item is in no list. The block shows with the first list of the item and leaves with its last one;
-- read-only.
+- under the band, a `ul.chip-list.lists`, which shows the lists as chips:
+  - one `li` per list of `listsOf(itemId)`, in the order of the lists;
+  - a long name is cut with "…". The `title` of its chip gives the whole name;
+  - the chips take three lines at most. Beyond, they scroll.
+
+The block is read-only. It shows nothing when the item is in no list. It appears when the item enters its first list, and disappears when the item leaves its last one.
 
 It does not read the lists itself: the view around it calls `followFavourites()`.
 
@@ -945,11 +949,11 @@ Pure component:
 | `lists` | `FavouriteList[]` | every list |
 | `disabled` | `boolean`, optional | the item cannot be a favourite |
 | event `toggle` | `(list, on)` | the item enters or leaves a list |
-| event `create` | `(name)` | a new list is asked for |
+| event `create` | `(name)` | the user asks for a new list |
 
 It is a `span.favourite-buttons`. Its clicks stop there (`@click.stop`), so they never select nor pick a row.
 
-It holds one button, `button.small.star` (`aria-haspopup="menu"`, `aria-expanded`). It opens or closes `FavouriteListMenu`, with `checked` = `inLists`.
+It holds one button, `button.small.star` (`aria-haspopup="menu"`, `aria-expanded`). This button opens or closes `FavouriteListMenu`, with `checked` = `inLists`.
 
 | Item | Star | `title` and `aria-label` |
 |---|---|---|
@@ -967,23 +971,26 @@ Pure: props `lists`, `checked?`; events `toggle`, `add`, `create`, `escape`.
 
 `lists` is a `FavouriteList[]`. `checked` holds the names of the lists that hold the item.
 
-It is a `div.menu.floats` (`role="menu"`, named by `favourite.listsTitle`), under its button and aligned on its right edge. It holds, in order:
+It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-label`. The menu stands under its button, aligned on the right edge of the button. It holds, in order:
 
 1. a title band (`.card-band`): a gold ★, then `favourite.listsTitle`;
-2. one line per list (`.lines`): its name and its number of items (`count.items`). The lines scroll when they are many;
-3. the form `.create-form`, always visible: a field (`favourites.newPlaceholder`) and a `small` "Create" (`favourite.create`). The button is disabled while the field is blank. It emits `create` with the trimmed name.
+2. one line per list (`.lines`): the name of the list and its number of items (`count.items`). The lines scroll when there are many;
+3. the form `.create-form`, always visible:
+   - a field (`favourites.newPlaceholder`);
+   - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name.
 
 | Mode | One line per list | Emits |
 |---|---|---|
-| with `checked` | a `label.line` (`role="menuitemcheckbox"`, `aria-checked`) that holds a checkbox. Its class is `on` when it is ticked | `toggle(list, checked)` |
+| with `checked` | a `label.line` (`role="menuitemcheckbox"`, `aria-checked`) that holds a checkbox. The line has the class `on` when the checkbox is ticked | `toggle(list, checked)` |
 | without it (several items, the pick bar) | a `button.ghost.line` (`role="menuitem"`) | `add(list)` |
 
 The keyboard:
 
 - When the menu opens, it scrolls into view as a whole. Its first field or button takes the focus.
-- `trapFocus` of `focusTrap.ts` keeps the focus inside, and gives it back to the button when the menu closes.
+- `trapFocus` of `focusTrap.ts` keeps the focus inside the menu. It gives the focus back to the button when the menu closes.
 - Escape emits `escape`.
-- The keys typed in the menu do not reach the list behind it. Tab is the exception, since `trapFocus` listens to it on the page. ↑ / ↓ do nothing.
+- The keys typed in the menu do not reach the list behind it. Tab is the exception, since `trapFocus` listens to it on the page.
+- ↑ / ↓ do nothing.
 
 ### Navigation to the favourites
 

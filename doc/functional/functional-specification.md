@@ -172,9 +172,9 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Overview | a floating card, over the layout ([`EF-PERS-12`](#ef-pers-12)) |
     | Character, Mercenary, Items | the preview, in a column of the sheet |
-    | Skills, Quests and Waypoints | none: this column holds the detail of a skill or of a quest |
+    | Skills, Quests and Waypoints | none. The column holds the detail of a skill or of a quest |
 
-  - **Preview**: the column of the preview is under the bar of the tabs. The place of the column depends on the width of the sheet:
+  - **Preview**: it stands in a column, under the bar of the tabs. The place of the column depends on the width of the sheet:
 
     | Width of the sheet | Place of the column | When the sheet scrolls |
     |---|---|---|
@@ -190,11 +190,12 @@ The interface is a web application, served on the user's machine by the backend,
   - **Characters**: each character takes one row. From left to right:
     1. a small portrait of the class;
     2. the name in the class colour;
-    3. the class, in small. It gives up its room to a long name first, and is hidden when too little room is left. The tooltip of the portrait names the class;
-    4. the alert marks, below;
+    3. the class, in small;
+    4. the alert marks, listed below;
     5. the free spots of a mule, during a room search ([`EF-MULE-04`](#ef-mule-04));
     6. the level;
     7. the checkbox ([`EF-PERS-04`](#ef-pers-04)).
+  - **Long name**: the class gives up its room first. It is hidden when too little room is left. The tooltip of the portrait names the class.
   - **Alert marks**: each one is a sign, explained by its tooltip.
 
     | Sign | Meaning |
@@ -302,22 +303,26 @@ The interface is a web application, served on the user's machine by the backend,
     | the place is taken by another card | shifted, so that the band of the other card stays visible |
     | the layout does not draw the item | beside the whole layout |
 
-  - **Move**: the user drags the card by its top band. The card stays inside the visible part of the sheet. A card taller than this part keeps its band in view and passes the bottom.
-  - **A card that grows** stays inside the window. Its content can grow after the opening: the copies arrive, or the item enters a favourite list.
+  - **Move**: the user drags the card by its top band. The card stays inside the visible part of the sheet. A card taller than this part passes the bottom. Its band stays in view.
+  - **A card that grows**: the content of a card can grow after the opening. This happens when the copies arrive, or when the item enters a favourite list. The card stays inside the window when it can:
 
     | Card | What happens |
     |---|---|
     | it passes the bottom | it goes up, just enough to show its bottom |
     | it is taller than the room | it starts at the top and passes the bottom. Its band stays in view |
     | it still fits | it keeps its place |
-  - **Pin**: a button of the band, "Pin this card" / "Épingler cette fiche", then "Unpin this card" / "Détacher cette fiche". It keeps the card open when another item is chosen. So several cards can be open at the same time.
+
+  - **Pin**: a button of the band keeps the card open when another item is chosen. So several cards can be open at the same time. The button is "Pin this card" / "Épingler cette fiche". On a pinned card, it is "Unpin this card" / "Détacher cette fiche".
   - **Another item clicked**:
 
     | Case | Result |
     |---|---|
     | its card is already open | this card comes to the front and stays where it is |
-    | a card without a pin is open | the new card replaces it, and opens at its own place. With several cards without a pin, it replaces the one opened last |
+    | one card without a pin is open | the new card replaces it |
+    | several cards without a pin are open | the new card replaces the one opened last |
     | every open card is pinned | the new card opens in addition |
+
+    The new card opens at its own place, not at the place of the card it replaces.
 
   - **Limit**: 10 cards at the same time. The next one closes the oldest card, even pinned. The limit is changed in the settings file only ([Number of floating cards](../technical/configuration.md#number-of-floating-cards)).
   - **Close**:
@@ -325,9 +330,11 @@ The interface is a web application, served on the user's machine by the backend,
     | Action | Cards closed |
     |---|---|
     | ✕ of the band | this card, even pinned |
-    | Escape | the card focused last, even pinned. The next Escape closes the next card. A menu or a window open above the sheet takes Escape first |
+    | Escape | the card focused last, even pinned |
     | click outside the cards | the cards without a pin |
     | another character opened | all |
+
+    The next Escape closes the next card. A menu or a window open above the sheet takes Escape first.
 
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
@@ -343,8 +350,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). There, Escape closes the window of the sheet.
 
 - <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side.
-  - They fill the height of the browser window. The content of each one scrolls inside its frame, so a higher screen shows more rows.
-  - The window of the locations and the one of the list have a fixed width. An open sheet takes the rest.
+  - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
+  - The windows of the locations and of the list have a fixed width. An open sheet takes the rest.
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:
@@ -506,7 +513,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-mule-01"></a>**EF-MULE-01** A character is a mule if its name matches the mule pattern. The pattern is the setting "Mule pattern" of ⚙ Settings ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)). It is a case-insensitive regular expression, `^(Mule|Toto)` by default. An empty pattern means there are no mules.
 
-- <a id="ef-mule-02"></a>**EF-MULE-02** A mule's sheet hides the equipment and the mercenary, and shows a free-room strip in its Overview:
+- <a id="ef-mule-02"></a>**EF-MULE-02** A mule's sheet hides the equipment and the mercenary. Its Overview shows a free-room strip:
   - the number of free cells out of 140 (inventory out of 40, personal stash out of 100);
   - the number of items of each common size (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) that can still be stored, after "Room left for:" / "Place pour :";
   - a help line, always visible: "How many more items of each size still fit. Hover a size to see where." / "Nombre d'objets de chaque taille qui tiennent encore. Survolez une taille pour voir où."
@@ -514,7 +521,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-mule-03"></a>**EF-MULE-03** Hovering a size, or focusing it with the keyboard, draws its counted spots in the layout. Each spot has a thick dashed green outline and a very light green fill. The grid stays visible underneath.
 
 - <a id="ef-mule-04"></a>**EF-MULE-04** Room search: the "Free space" / "Place libre" list keeps only the mules of the current folder where the chosen size still fits.
-  - The mules are sorted from the most free to the least free. The "Sort" list is disabled meanwhile.
+  - The mules are sorted from the most free to the least free. The "Sort" list is disabled during the room search.
   - A card shows the shape of the size and "N free spots" / "N places libres".
   - A row shows the shape and the number alone, just before the level. Its tooltip gives the full sentence.
 
@@ -700,7 +707,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
-  - **Field**: a ✕ empties it, "Clear the search" / "Vider la recherche". It shows only while the field holds text. The cursor then goes back to the field.
+  - **Field**: a ✕, "Clear the search" / "Vider la recherche", empties it. The cursor then goes back to the field. The ✕ shows only while the field holds text.
   - **Help**: the syntax is written under the field.
   - **Examples**: buttons under the help. A click on an example replaces the text of the field.
   - **Syntax**:
@@ -724,22 +731,22 @@ The interface is a web application, served on the user's machine by the backend,
   | minimum number of sockets | 1 to 6 | no |
   | owner | the owners of the items found | yes |
 
-  - **A value without item**: a quality, a type or a size of charm that the search does not find keeps its place, dimmed, with the number 0. It cannot be clicked, unless it is the chosen value. The list of the owners only holds the owners of the items found.
+  - **A value without item**: the search may find no item of a quality, of a type or of a size of charm. This value keeps its place, dimmed, with the number 0. It cannot be clicked, unless it is the chosen value. The list of the owners only holds the owners of the items found.
   - **Chosen value**: outlined in gold. A second click on a quality, a type or a size removes it.
   - **Reset**: "Reset filters" is above the results ([EF-RECH-08](#ef-rech-08)).
 
 - <a id="ef-rech-04"></a>**EF-RECH-04** Sort, count and pages of the results.
   - **Sort**: by name, quality, owner or required level.
-  - **Count**, above the results: the items and the rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
+  - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
   - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list.
 
-- <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06): a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
-  - **Open and close**: a click anywhere on the banner opens the group, and lists its copies under it. A second click closes it.
+- <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
+  - **Open and close**: a click anywhere on the banner opens the group. Its copies are then listed under the banner. A second click closes it.
   - **Opening** chooses no copy. The card shown stays.
   - **Closing** a group that holds the chosen copy removes the choice. Its card closes.
-  - **Differences**: under each copy of an open group stand the lines of its description that are not the same on every copy. The defense and the properties are compared. The durability and the requirements are not.
-  - A new search closes the groups.
+  - **Differences**: in an open group, some lines of the description are not the same on every copy. Each copy shows these lines under it. The defense and the properties are compared. The durability and the requirements are not.
+  - **New search**: it closes the groups.
 
 - <a id="ef-rech-06"></a>**EF-RECH-06** Choice of an item in the results.
   - **Mouse**: a click on a row chooses its item and shows its card ([EF-RECH-10](#ef-rech-10)).
@@ -750,25 +757,26 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-rech-07"></a>**EF-RECH-07** Windows of the Items tab. The tab holds two windows side by side: "Search" / "Recherche" and "Items" / "Objets".
   - They fill the height of the browser window. A higher screen shows more rows.
-  - In "Search", the filters scroll alone. The search field stays at the top, and the full export ([EF-EXP-01](#ef-exp-01)) at the bottom.
-  - In "Items", the rows scroll alone. The count and the active filters stay at the top, and the foot at the bottom.
+  - In "Search", only the filters scroll. The search field stays at the top, and the full export ([EF-EXP-01](#ef-exp-01)) at the bottom.
+  - In "Items", only the rows scroll. The count and the active filters stay at the top, and the foot at the bottom.
 
 - <a id="ef-rech-08"></a>**EF-RECH-08** Active filters, on a line above the results.
-  - **One label per active filter**, after "Filters:" / "Filtres :", in the order of the search window. It gives the name of the filter, when the value needs it, and its value. The searched text is one of them.
-  - **✕ of a label**, "Remove this filter" / "Retirer ce filtre": removes this filter alone. Removing a type also removes the size of the charms.
-  - **"Reset filters"** / "Réinitialiser les filtres": removes them all, the searched text included. The sort stays.
+  - **One label per active filter**, after "Filters:" / "Filtres :", in the order of the search window. The label gives the value of the filter. It also gives the name of the filter when the value needs it. The searched text is one of them.
+  - **✕ of a label**, "Remove this filter" / "Retirer ce filtre": it removes this filter alone. Removing a type also removes the size of the charms.
+  - **"Reset filters"** / "Réinitialiser les filtres": it removes every filter, the searched text included. The sort stays.
   - **Without any filter**: "No filter." / "Aucun filtre.".
 
-- <a id="ef-rech-09"></a>**EF-RECH-09** Row of a result. Its columns start at the same place on every row:
-  1. the image of the item;
-  2. its name, its marks, its base and its quality;
-  3. its status icons. In an open group, the lines that differ between the copies are under them;
-  4. its owner, with the folder of an archived owner, then its location;
-  5. its buttons: the buffer button ([EF-DEP-05](#ef-dep-05)) and the star of the favourite lists ([EF-FAV-03](#ef-fav-03)). The place of a missing button stays empty. The banner of a group has none.
-
-  A status icon gives its number, then its meaning in short words: "faster cast", "life", "sockets". The words show when the column is wide enough. The meaning is always in the tooltip of the icon.
-
-  In a narrow window, an open card takes the place of the status icons. They come back when it closes. The lines that differ stay.
+- <a id="ef-rech-09"></a>**EF-RECH-09** Row of a result.
+  - **Columns**: they start at the same place on every row.
+    1. the image of the item;
+    2. its name, its marks, its base and its quality;
+    3. its status icons;
+    4. its owner, with the folder of an archived owner, then its location;
+    5. its buttons: the buffer button ([EF-DEP-05](#ef-dep-05)) and the star of the favourite lists ([EF-FAV-03](#ef-fav-03)).
+  - **Differences**: in an open group, the lines that differ between the copies are under the status icons.
+  - **Buttons**: the place of a missing button stays empty. The banner of a group has no button.
+  - **Status icon**: it gives its number, then its meaning in short words: "faster cast", "life", "sockets". The words show when the column is wide enough. The meaning is always in the tooltip of the icon.
+  - **Narrow window**: an open card takes the place of the status icons. The icons come back when the card closes. The lines that differ stay.
 
 - <a id="ef-rech-10"></a>**EF-RECH-10** Card of the chosen item. It is a column at the right of the rows, inside the window "Items". It cannot be moved.
   - **Without a chosen item**, there is no column. The rows take the whole width.
@@ -779,13 +787,13 @@ The interface is a web application, served on the user's machine by the backend,
     3. the pieces of its set, or the copies of the unique or of the runeword.
   - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
   - **Height**: the card never leaves the window. When the room is short, the third block shrinks first and scrolls. The description scrolls after it.
-  - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus, so ↑ / ↓ go on from it.
+  - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus. ↑ / ↓ then go on from this row.
 
 ### 4.7 Navigation between views
 
 - <a id="ef-nav-01"></a>**EF-NAV-01** Every character or stash name is a link, always underlined with a thin line. It opens the Characters tab on the right folder, scrolls the card into view and opens the sheet.
 
-- <a id="ef-nav-02"></a>**EF-NAV-02** From an item (result, card, set / unique box), the link also selects the item, expands its location or opens the stash tab.
+- <a id="ef-nav-02"></a>**EF-NAV-02** From an item (result, card, set / unique box), the link also selects the item. It expands its location or opens the stash tab.
 
 ### 4.8 Archiving characters
 
@@ -1748,23 +1756,23 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **The card** of the hovered search result. Otherwise, the card of the first copy of the last hovered item that has a copy. Until then, the column shows "Hover an item to see its card" / "Survolez un objet pour voir sa fiche". The card has the same band as the card of the Move sub-tab. The user moves it in the same way ([EF-DEP-04](#ef-dep-04)).
 
 - <a id="ef-fav-03"></a>**EF-FAV-03** Favourites on the item rows, marks and card box.
-  - **Star**, one button at the end of each item row, after the buffer button. It is on the rows of the character and stash sheets, and on the results of the Items tab. The read-only sheet of a backup has none. A click opens the menu of the lists under it.
+  - **Star**: a button at the end of each item row, after the buffer button. It is on the rows of the character and stash sheets, and on the results of the Items tab. The read-only sheet of a backup has no star. A click on the star opens the menu of the lists under it.
 
     | Item | Star | Tooltip |
     |---|---|---|
     | in no list | hollow (☆) | "Add to a favourite list" / "Ajouter à une liste de favoris" |
     | in at least one list | full and gold (★) | "In: {lists}" / "Dans : {lists}" |
 
-    An item is in a list when its copy is a copy of an entry of the list.
+    An item is in a list when an entry of the list has this item among its copies.
   - **Menu of the lists**:
-    - a title, "Favourite lists" / "Listes de favoris";
-    - one checkbox per list, with the name of the list and its number of items. It is ticked when the item is in the list. Ticking adds the item, unticking removes its entry;
-    - a field "Name of the new list" / "Nom de la nouvelle liste", always shown, and "Create" / "Créer". The list is created, then the item is added to it;
-    - the menu closes with Escape, a second click on the star, a click elsewhere, and after each action;
-    - the keys typed in the menu do not move the choice in the results behind it;
-    - a refusal is an error toast with the message of the server.
-  - **Compact item**: its star stays visible but disabled, its tooltip saying "Cannot be a favourite" / "Ne peut pas être un favori" ([RG-FAV-02](#rg-fav-02)).
-  - **Picks**: clicking the star or its menu never picks nor chooses the row.
+    - **Title**: "Favourite lists" / "Listes de favoris".
+    - **Lists**: one checkbox per list, with the name of the list and its number of items. It is ticked when the item is in the list. Ticking it adds the item. Unticking it removes the entry of the item.
+    - **New list**: a field "Name of the new list" / "Nom de la nouvelle liste", always shown, and the button "Create" / "Créer". This button creates the list, then adds the item to it.
+    - **Closing**: the menu closes with Escape, a second click on the star, a click elsewhere, and after each action.
+    - **Keys**: the keys typed in the menu do not move the choice in the results behind it.
+    - **Refusal**: an error toast shows the message of the server.
+  - **Compact item**: its star stays visible but disabled. Its tooltip says "Cannot be a favourite" / "Ne peut pas être un favori" ([RG-FAV-02](#rg-fav-02)).
+  - **Picks**: a click on the star or on its menu neither picks nor chooses the row.
   - **Gold ★ mark**: an item in at least one list carries a small gold ★ mark (tooltip and label "In: {lists}" / "Dans : {lists}"), like the buffer mark:
     - on its image in the layouts (inventory, stashes, cube, equipment), in the bottom right corner (the buffer mark is top right, the duplicate mark top left);
     - after its name on the rows of the sheets and of the Items tab, after the buffer mark;
@@ -1803,7 +1811,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   | duplicated | "First copy only (duplicated identifier): {names}." / "Premier exemplaire seulement (identifiant en double) : {names}." |
 
 - <a id="ef-fav-06"></a>**EF-FAV-06** "Add to a list…" / "Ajouter à une liste…" in the pick bar ("Add the selected items to a favourite list" / "Ajouter les objets sélectionnés à une liste de favoris").
-  - **Menu**, under the button: the menu of the star ([EF-FAV-03](#ef-fav-03)), with one button per list instead of a checkbox. The menu closes with Escape, a second click on the button, a click elsewhere and after each choice. The picks stay.
+  - **Menu**, under the button: it is the menu of the star ([EF-FAV-03](#ef-fav-03)). Each list has a button instead of a checkbox. The menu closes with Escape, a second click on the button, a click elsewhere and after each choice. The picks stay.
   - **Adding**: the list chosen, or created, receives the picked items one by one. A compact item ([RG-FAV-02](#rg-fav-02)) and an item already in the list are skipped.
   - **Toast**, each part only when it names items:
 
@@ -1867,7 +1875,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   |---|---|
   | each scan, each backup of the saves, each change of settings | information |
   | a change of the game mode shown, its lock and its unlock | information |
-  | the settings file that cannot be read just before a save: the number of floating cards in memory is kept ([`EF-PERS-12`](#ef-pers-12)) | warning |
+  | the settings file that cannot be read just before a save. The number of floating cards in memory is kept ([`EF-PERS-12`](#ef-pers-12)) | warning |
   | a change of settings refused because they changed elsewhere since the page read them ([EF-REG-03](#ef-reg-03)) | information |
   | the older copy of a character removed from the backup of the day ([RG-COP-07](#rg-cop-07)) | information |
   | a file of an older copy that cannot be removed | warning |
@@ -1980,7 +1988,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - <a id="ef-mod-03"></a>**EF-MOD-03** Lock. The setting "Lock the game mode" / "Verrouiller le mode de jeu" of the Settings window locks the mode shown. While it is locked, the two selectors and "Switch" are not in the header. The mode shown stays written, after a small padlock. Hovering the padlock shows "The game mode is locked. Unlock it in the settings." / "Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres.". The user unlocks the mode from the Settings window.
 
-- <a id="ef-mod-04"></a>**EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, hanging from the top right corner of its card and of the header of its sheet, as in the character list of the game. The card has no "HC" pill. A row of the narrow list has no banner ([`EF-PERS-07`](#ef-pers-07)). A dead hardcore character keeps its "Dead" indication.
+- <a id="ef-mod-04"></a>**EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, as in the character list of the game. The banner hangs from the top right corner of its card and of the header of its sheet. The card has no "HC" pill. A row of the narrow list has no banner ([`EF-PERS-07`](#ef-pers-07)). A dead hardcore character keeps its "Dead" indication.
 
 - <a id="rg-mod-01"></a>**RG-MOD-01** Mode of a save. The mode of a character is its kind of game and its hardcore flag, read in its save. The mode of a shared stash comes from its file name. A character whose file cannot be read has no known mode.
 
@@ -2537,7 +2545,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Tab / screen | Main content | Requirements |
 |---|---|---|
 | Characters | folder menu, cards or rows of the characters, character or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
-| Items | two windows: the search with its filters and the full export; the grouped results with the active filters and the card of the chosen item | 4.5, 4.6, 4.13 |
+| Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |

@@ -241,7 +241,7 @@ frontend/src/
                     band-ornament.webp and cell-slot.png
   api.ts            TypeScript types of the DTOs + REST client
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
-                    on the lists of an item; called by no component), muleRegex()/isMule()
+                    on the lists of an item), muleRegex()/isMule(). No component calls openFavourites
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), formatNumber, formatDate,
                     formatDay (a calendar day YYYY-MM-DD)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
@@ -251,11 +251,11 @@ frontend/src/
                     of uniques and set pieces (assets/uniques + index.json), base items (assets/bases + index.json)
   itemTypeIcons.ts  icon of an item type: real image (itemIcons.ts) or SVG category pictogram; recordIcon() for a read item, shared by ItemGrid and EquipmentDoll
   itemBadges.ts     status icons: the statistics chosen by the backend (`DescribedItem.badges`), one drawing per `BadgeStat` (`STAT_BADGES`, vue-tsc refuses a missing one), then ethereal and sockets, decided here. Each one has its meaning in short words, except the skill tree
-  itemFilters.ts    filters of the Items tab: the empty ones (NO_FILTER), every value they can take in the saves
-                    (useReferenceValues()), these values with the numbers of the last search, 0 included
-                    (withReference()). Shared by ItemsView and ItemFilters
-  copyDifferences.ts  copyDifferences(): lines (defense, properties) of each copy of a group that are not the same on
-                    every copy. Used by ItemsView
+  itemFilters.ts    filters of the Items tab. NO_FILTER: the empty filters. useReferenceValues(): every value the
+                    filters can take in the saves. withReference(): these values with the numbers of the last search,
+                    0 included. Shared by ItemsView and ItemFilters
+  copyDifferences.ts  copyDifferences(): compares the lines (defense, properties) of the copies of a group. It gives,
+                    for each copy, the lines that are not the same on every copy. Used by ItemsView
   classIcons.ts     images and tints of the classes, by class identifier
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card
@@ -263,7 +263,7 @@ frontend/src/
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
-  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view, an item to go on from without a selection; shared by the two sheets and the Items view
+  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from an item given by the view. Shared by the two sheets and the Items view
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
@@ -276,18 +276,19 @@ frontend/src/
                     When the window closes, the focus goes back to the element that had it. Called by PopWindow
                     and by FavouriteListMenu
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
-                    and inside the part of the page that scrolls, also when it grows (ResizeObserver). The move takes the zoom of the page into account.
-                    Shared by ItemCardColumn and CollectionEntryDetail. visibleRoom() and cssZoom(): the part of the
-                    page where a card can be seen, and its zoom. Shared with floatingPlace.ts
+                    and inside the part of the page that scrolls. A card that grows stays inside too (ResizeObserver).
+                    The move takes the zoom of the page into account. Shared by ItemCardColumn and CollectionEntryDetail.
+                    visibleRoom(): the part of the page where a card can be seen. cssZoom(): the zoom of the page.
+                    Both are shared with floatingPlace.ts
   floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
-                    raisedPlace(): higher place of an open card that grows. measureFloating(): the measures they
-                    need, read in the page
-  floatingCards.ts  useFloatingCards(): the floating item cards of a page. Pin, limit (setting maxFloatingCards), front
-                    card, focus, closing by the cross, Escape or a click outside, cards kept after a new read,
-                    card raised when it grows.
+                    raisedPlace(): higher place of an open card that grows. measureFloating(): reads in the page the
+                    measures that these two functions need
+  floatingCards.ts  useFloatingCards(): the floating item cards of a page. It handles the pin, the limit (setting
+                    maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
+                    card. The cards stay after a new read. A card that grows goes up.
                     Used by CharacterDetail on its Overview
-  rereadItem.ts     rereadItem(): an item found again in a new read of its owner, by its game identifier, otherwise by
-                    its place and its content. Used by CharacterDetail after a scan
+  rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
+                    the item, otherwise for its place and its content. Used by CharacterDetail after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
                     Shared by CharacterLayout and SkillTreesPanel
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
@@ -2070,8 +2071,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Transfer tab | `TransferView` | Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView) |
 | Favourite lists (TASK-26) | `FavouritesView` | Favourites sub-tab: lists, items of a list, search to add, card column |
 | Favourite lists (TASK-26) | `FavouritesPanel` | collapsible favourites panel under the buffer of Transfer › Move |
-| Favourite lists (TASK-26) | `FavouriteButtons` | star of an item row, which opens the menu of the lists, pure |
-| Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists, with the field of a new one, under the star of a row or "Add to a list…" of the pick bar, pure |
+| Favourite lists (TASK-26) | `FavouriteButtons` | star of an item row, pure. It opens the menu of the lists |
+| Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar |
 | Favourite lists (TASK-26) | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
 | Favourite lists (TASK-26) | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. Each row is a button that emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists (TASK-26) | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card |
