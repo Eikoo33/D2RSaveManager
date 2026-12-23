@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProgressPoint, Status } from '../api'
+import { collection } from '../collection'
 import { store } from '../store'
 import CollectionProgressChart from './CollectionProgressChart.vue'
 
@@ -11,6 +12,7 @@ afterEach(() => vi.useRealTimers())
 
 beforeEach(() => {
   localStorage.clear()
+  collection.choice = { which: 'global' }
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31, 12) })
   store.status = { language: 'en' } as Status
 })
@@ -116,6 +118,15 @@ describe('recent pace of the finds, under the chart', () => {
     expect(chart([]).find('.pace').exists()).toBe(false)
   })
 
+  it('says nothing about the pace of a trophy, which is over, nor offers a period', () => {
+    collection.choice = { which: 'trophy', started: 1 }
+    const w = chart(PROGRESS, 1500)
+    expect(w.find('figcaption').exists()).toBe(true)
+    expect(w.find('.pace').exists()).toBe(false)
+    collection.choice = { which: 'dated' }
+    expect(pace(chart(PROGRESS, 1500))).toBe('6 finds in the last 30 days')
+  })
+
   /** chart attached to the document (focus, clicks outside), with the button of the period */
   const attached = () =>
     mount(CollectionProgressChart, { props: { progress: PROGRESS, total: 1500 }, attachTo: document.body })
@@ -147,7 +158,7 @@ describe('recent pace of the finds, under the chart', () => {
     ['7 days', '1 find in the last 7 days'],
     ['90 days', '26 finds in the last 90 days'],
     ['1 year', '1,316 finds in the last year'],
-    ['Since the beginning', '1,326 finds since the beginning'],
+    ['Since the beginning', '1,316 finds since the beginning'],
   ])('counts the finds of the period chosen: %s', async (label, text) => {
     const w = attached()
     await choose(w, label)
@@ -199,7 +210,7 @@ describe('recent pace of the finds, under the chart', () => {
     await choose(w, '7 jours')
     expect(pace(w)).toBe('1 trouvaille ces 7 derniers jours')
     await choose(w, 'Depuis le début')
-    expect(pace(w)).toBe('1\u202f326 trouvailles depuis le début')
+    expect(pace(w)).toBe('1\u202f316 trouvailles depuis le début')
     await trigger(w).trigger('click')
     expect(choices(w).map((b) => b.text())).toEqual(['7 jours', '30 jours', '90 jours', '1 an', 'Depuis le début'])
     await choices(w)[3].trigger('click')

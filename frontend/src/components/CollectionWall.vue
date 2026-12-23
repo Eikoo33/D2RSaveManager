@@ -91,7 +91,8 @@ interface Row {
 }
 
 /**
- * groups kept by the filter and the search, flat in the order of the tree; the descendants of a folded group are not in it
+ * groups kept by the filter and the search, flat in the order of the tree; the descendants of a folded group are not in
+ * it
  */
 const rows = computed(() => {
   const out: Row[] = []

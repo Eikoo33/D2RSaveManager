@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import type { ProgressPoint } from '../api'
+import { collection } from '../collection'
 import {
   CHART_HEIGHT,
   CHART_WIDTH,
@@ -19,7 +20,7 @@ import ViewSelector from './ViewSelector.vue'
  * Progress of the collection over time: the number of entries found at the end of each day that has a find, in steps (a
  * running count only rises by jumps), on a height that goes from 0 to the total of the catalogue. The same numbers are
  * said in words (aria-label and caption). Under them, the recent pace: the finds of a period, chosen in a
- * floating selector and kept in the browser (`d2r.collectionPacePeriod`).
+ * floating selector and kept in the browser (`d2r.collectionPacePeriod`). A trophy, which is over, has none.
  */
 const props = defineProps<{
   /** one point per day that has a find, the oldest first */
@@ -101,7 +102,7 @@ function closePeriods() {
       </div>
       <figcaption class="muted">{{ summary }}</figcaption>
     </figure>
-    <div class="pace">
+    <div v-if="collection.choice.which !== 'trophy'" class="pace">
       <span class="pace-text">{{ pace }}</span>
       <span ref="picker" class="period" @keydown.esc="closePeriods">
         <button

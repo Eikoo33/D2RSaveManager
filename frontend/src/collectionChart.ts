@@ -50,13 +50,13 @@ export function stepArea(points: ChartPoint[]): string {
 
 /**
  * number of finds of the last `days` days, today included (`Infinity`: since the beginning), from the points of the
- * progress (at least one); `today`: a moment of the current day, in the time zone of the user, like the days of the
- * points
+ * progress (at least one). The first day never counts: it holds the items already owned at the start. `today`: a moment
+ * of the current day, in the time zone of the user, like the days of the points
  */
 export function foundSince(progress: ProgressPoint[], days: number, today: Date): number {
   const dayBefore = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY_MS - days
-  const start = progress.filter((p) => dayNumber(p.date) <= dayBefore).at(-1)
-  return progress[progress.length - 1].found - (start?.found ?? 0)
+  const start = progress.filter((p, i) => i === 0 || dayNumber(p.date) <= dayBefore).at(-1)!
+  return progress[progress.length - 1].found - start.found
 }
 
 /** periods of the pace of the finds, in the order of their choice, each with its number of days */

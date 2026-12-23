@@ -90,8 +90,14 @@ describe('foundSince', () => {
     expect(foundSince(progress, 1, today)).toBe(0)
   })
 
-  it('counts every find when the collection is younger than the period, or without a limit', () => {
-    expect(foundSince(progress, 90, today)).toBe(60)
-    expect(foundSince(progress, Infinity, today)).toBe(60)
+  it('leaves out the first day when the collection is younger than the period, or without a limit', () => {
+    // the items already owned at the start all have the date of the first day
+    expect(foundSince(progress, 31, today)).toBe(50)
+    expect(foundSince(progress, 90, today)).toBe(50)
+    expect(foundSince(progress, Infinity, today)).toBe(50)
+  })
+
+  it('counts nothing on the first day', () => {
+    expect(foundSince([{ date: '2026-12-31', found: 344 }], 7, today)).toBe(0)
   })
 })
