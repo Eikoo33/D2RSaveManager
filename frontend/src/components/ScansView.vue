@@ -46,7 +46,4 @@ watch(() => store.revision, readOwners, { immediate: true })
   --side-width-narrow: 264px;
   height: 100%;
 }
-.window-body {
-  padding: 14px 16px 18px;
-}
 </style>

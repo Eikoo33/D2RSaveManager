@@ -161,9 +161,6 @@ function statusLabel(status: string): string {
   margin: 0;
   padding: 0;
 }
-.run {
-  border-bottom: 1px solid var(--border);
-}
 /* day of the scans under it */
 .day {
   padding: 7px 12px 5px;
@@ -175,9 +172,6 @@ function statusLabel(status: string): string {
 }
 .history-row:last-child {
   border-bottom: none;
-}
-.run.error {
-  background: color-mix(in srgb, var(--red) 6%, transparent);
 }
 .row {
   display: grid;
@@ -210,9 +204,6 @@ function statusLabel(status: string): string {
 }
 .changed {
   font-weight: 600;
-}
-.badge.trig {
-  justify-self: start;
 }
 .list-empty {
   padding: 10px 0;

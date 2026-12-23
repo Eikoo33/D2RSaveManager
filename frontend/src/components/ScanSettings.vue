@@ -100,15 +100,7 @@ async function saveScans() {
   flex-wrap: wrap;
   gap: 8px;
 }
-.line small {
-  margin-left: 6px;
-}
 .num {
   width: 80px;
-}
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 </style>
