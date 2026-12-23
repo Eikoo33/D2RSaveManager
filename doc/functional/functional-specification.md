@@ -1176,7 +1176,7 @@ The interface is a web application, served on the user's machine by the backend,
   - An invalid mule pattern is refused.
   - "Show miscellaneous items in the item lists" is unticked by default. It has a hint.
 
-  The other settings are in two tabs of the application. The Scans tab holds the scan interval and the live scan. The Backups tab holds the backup settings. A note at the bottom of the right column names these two tabs. Each name is a link. The link closes the window and opens the tab. When there are changes not saved, a question comes first ([EF-REG-04](#ef-reg-04)). The tab opens only when the user confirms.
+  The other settings are in two tabs of the application. The Scans tab holds the scan interval and the live scan. The Backups tab holds the backup settings. A note at the bottom of the right column names these two tabs. Each name is a link. The link closes the window and opens the tab. With changes not saved, a question comes first ([EF-REG-04](#ef-reg-04)). The tab then opens only when the user confirms.
 
   The window keeps its place and its size:
   - it fills the height of the page on its three tabs, less 36 px above and 36 px below;
@@ -1208,9 +1208,13 @@ The interface is a web application, served on the user's machine by the backend,
   | the page loads | it reads every setting once: those of the Settings window, of the Scans tab and of the Backups tab |
   | a screen is shown, the game mode is switched, the saves change | it reads no setting: the forms are filled from what it keeps |
   | a setting is saved in the page | it keeps the settings the application answers |
-  | the settings were changed elsewhere (another browser tab, another client) | it notices it at its next reading of the state of the application and reads the settings again by itself. It shows no message, except in the Settings window when it is open (below) |
-  | a form is saved while the settings changed elsewhere since the page read them | the save is refused and nothing is changed. The page reads the settings again and shows the message below. The forms of the Scans tab and of the Backups tab take the settings read. The Settings window keeps the fields the user changed (next row) |
+  | the settings were changed elsewhere (another browser tab, another client) | it notices the change at its next reading of the state of the application. It then reads the settings again by itself. It shows no message, except in an open Settings window (last row) |
+  | a form is saved while the settings changed elsewhere since the page read them | the save is refused and nothing is changed. The page reads the settings again and shows the message of the refused save (below) |
   | the settings are read again while the Settings window is open | only the fields the user did not change take the new values. The bottom of the window says so when at least one setting of the window has a new value |
+
+  After a refused save, the forms do not all behave the same way:
+  - the forms of the Scans tab and of the Backups tab take the settings read;
+  - the Settings window keeps the fields the user changed, as in the last row of the table.
 
   The text at the bottom of the Settings window: "The settings were read again. Only the fields you had not changed were replaced." / "Les réglages ont été relus. Seuls les champs que vous n'aviez pas modifiés ont été remplacés."
 
@@ -2990,7 +2994,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
   | the favourite lists of each game mode | |
   | the history of the scans and the history of the backups | the saves of the game |
 
-  - The Data tab lists what the export holds and what it does not hold, the saves included. Its list does not name the technical files of the data folder.
+  - The Data tab lists what the export holds and what it does not hold. The saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
   - Each file is exported as it is, only when it exists. The export changes nothing.
   - When a file cannot be read, nothing is exported, and the error names the file.
@@ -3003,12 +3007,18 @@ The data of the application live in its data folder ([storage.md](../technical/s
      |---|---|
      | the export | the name of the zip, its date and the version of the application that made it |
      | the settings | whether the zip holds them |
-     | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable). It says "replaces the current one" / "remplace l'actuelle" in two cases: the current collection has another start or other finds, or it cannot be read. It says nothing when the current collection is not started |
+     | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable). It also says whether it replaces the current one (below) |
      | each favourite list | its game mode, its name, and whether a list of that name already exists |
      | each history | the scans or the backups, and whether it already exists |
      | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable) |
      | the trophies of a mode, without its dated collection | the game mode, when one of these trophies ends the dated collection in progress of that mode |
      | the trophies of each mode | the game mode, the number of trophies of the zip, and how many of them are new for that mode |
+
+     A collection says "replaces the current one" / "remplace l'actuelle" in two cases:
+     - the current collection has another start or other finds;
+     - the current collection cannot be read.
+
+     It says nothing when the current collection is not started.
 
      The window first gives the name of the zip, then the date of the export and the version. The rule of the import comes under them, in a red frame. The question on the dated collections comes right under the rule, when there is one.
 

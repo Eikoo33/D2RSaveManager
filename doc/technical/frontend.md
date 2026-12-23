@@ -2250,7 +2250,7 @@ The two rules of `ImportRule`:
 Every row has the same grid:
 
 - the element is on the left;
-- `.fate` is on the right. `.fate.replaced` is in `--warn`. It marks what replaces something, and the text "your choice above" of a dated collection;
+- `.fate` is on the right. `.fate.replaced` is in `--warn`. It marks what replaces something. It also marks the text "your choice above" of a dated collection;
 - the details (`.sub`) are under the element.
 
 The row of `.settings`:

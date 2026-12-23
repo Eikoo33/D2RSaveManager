@@ -1729,7 +1729,7 @@ Size of the Settings window:
 - It fills the height of the page, less 36 px above and 36 px below.
 - It keeps the same place and the same size on its three tabs.
 - When the content of the General tab or of the Data tab is taller, the tab scrolls inside the frame.
-- In the Log tab, only the table of the events scrolls. The tab keeps a height of 240 px at least. In a lower window, the tab scrolls too.
+- In the Log tab, only the table of the events scrolls. The tab keeps a height of 240 px at least. When the window is too low for this height, the tab scrolls too.
 - The foot stays at the bottom of the window, even under a short content.
 
 #### Settings
@@ -1785,7 +1785,7 @@ When the user unticks "Dated collections", Save first asks a confirmation. Its c
    - the number of events shown;
    - the numbers of errors and warnings, in bold. They are not buttons;
    - the level written at present, with a link to the General tab;
-3. the table of the events, in a zone boxed by a `--border` line. The zone takes the height left. It is the only part that scrolls, except in a very low window, where the tab scrolls too. Its header is sticky;
+3. the table of the events, in a zone boxed by a `--border` line. The zone takes the height left. Only the zone scrolls. In a very low window, the tab scrolls too. The header of the table is sticky;
 4. after the oldest event, "Show more events", centred. It shows while the log may hold others. It disappears at 1000 events, the limit.
 
 The filter by level of the Log tab is a minimum, and says so:
@@ -1859,7 +1859,15 @@ The window always opens at its top: the title, the file, the rule and the questi
    - the imported collection gives its start and its finds;
    - the current one gives its start and its finds, "not started" or "cannot be read".
 
-   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows have the parts of every row: the game mode on the left, what becomes of the dated collection on the right, the details stacked under the game mode. When the file brings only trophies for a mode, the row shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
+   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows have the parts of every row:
+
+   - the game mode, on the left;
+   - what becomes of the dated collection, on the right;
+   - the details, stacked under the game mode.
+
+   When the file brings only trophies for a mode, the row shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress.
+
+   What becomes of a dated collection:
 
    | Case | Text on the right |
    |---|---|
