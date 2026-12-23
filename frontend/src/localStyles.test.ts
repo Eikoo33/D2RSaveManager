@@ -103,7 +103,7 @@ const COLOURS: Allowed = {
   },
   ItemResultRow: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
   PickMark: { '#1a1408': 'dark tick on its gold plate' },
-  ScansView: {
+  ScanHistory: {
     '#9fc7e8': AUTOMATIC,
     '#2f4a61': AUTOMATIC,
   },
