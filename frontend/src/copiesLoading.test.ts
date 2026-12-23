@@ -4,7 +4,7 @@ import { defineComponent, reactive } from 'vue'
 import { store } from './store'
 import { useCopiesLoading } from './copiesLoading'
 
-/** promesse à résoudre ou rejeter plus tard, pour observer le chargement */
+/** promise to resolve or reject later, to observe the loading */
 function deferred<T>() {
   let resolve!: (v: T) => void
   let reject!: (e: unknown) => void
@@ -32,14 +32,14 @@ beforeEach(() => {
 })
 
 describe('useCopiesLoading', () => {
-  it("ne demande rien tant qu'il n'y a pas de clé", async () => {
+  it('asks for nothing as long as there is no key', async () => {
     const w = mount(Loaded)
     await flushPromises()
     expect(w.find('.state').text()).toBe('-')
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('indique le chargement, puis montre la réponse demandée pour la clé', async () => {
+  it('tells that it is loading, then shows the answer asked for the key', async () => {
     const d = deferred<string>()
     fetch.mockReturnValueOnce(d.promise)
     state.key = 'a'
@@ -51,7 +51,7 @@ describe('useCopiesLoading', () => {
     expect(w.find('.state').text()).toBe('exemplaires de a')
   })
 
-  it('recharge quand la clé change, et se vide quand elle disparaît', async () => {
+  it('loads again when the key changes, and empties when it disappears', async () => {
     state.key = 'a'
     const w = mount(Loaded)
     await flushPromises()
@@ -65,7 +65,7 @@ describe('useCopiesLoading', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
-  it('recharge à chaque changement de révision', async () => {
+  it('loads again at each change of revision', async () => {
     state.key = 'a'
     mount(Loaded)
     await flushPromises()
@@ -74,7 +74,7 @@ describe('useCopiesLoading', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
-  it("ignore une réponse arrivée après un changement de clé", async () => {
+  it('ignores an answer that arrives after a change of key', async () => {
     const old = deferred<string>()
     fetch.mockReturnValueOnce(old.promise)
     state.key = 'a'
@@ -86,7 +86,7 @@ describe('useCopiesLoading', () => {
     expect(w.find('.state').text()).toBe('-')
   })
 
-  it("signale un échec par un message et reste vide", async () => {
+  it('reports a failure with a message and stays empty', async () => {
     const d = deferred<string>()
     fetch.mockReturnValueOnce(d.promise)
     state.key = 'a'

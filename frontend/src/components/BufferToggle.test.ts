@@ -17,8 +17,8 @@ beforeEach(() => {
   moveBuffer.entries = []
 })
 
-describe('bouton du tampon sur la ligne d’un objet', () => {
-  it('est un bouton icône encadré (small, pas ghost), qui propose de mettre l’objet dans le tampon', () => {
+describe('buffer button on the row of an item', () => {
+  it('is a framed icon button (small, not ghost), which offers to put the item in the buffer', () => {
     const b = mount(BufferToggle, { props: { item: rec('inventory') } }).get('button.buffer-toggle')
     expect(b.classes()).not.toContain('ghost')
     expect(b.classes()).toContain('small')
@@ -29,7 +29,7 @@ describe('bouton du tampon sur la ligne d’un objet', () => {
     expect(b.text()).toBe('')
   })
 
-  it('propose de le retirer quand il y est, et se distingue', () => {
+  it('offers to remove it when it is there, and stands out', () => {
     moveBuffer.entries = [ENTRY]
     const b = mount(BufferToggle, { props: { item: rec('inventory') } }).get('button.buffer-toggle')
     expect(b.attributes('title')).toBe('Remove from the buffer')
@@ -38,7 +38,7 @@ describe('bouton du tampon sur la ligne d’un objet', () => {
     expect(b.classes()).toContain('on')
   })
 
-  it('en français', async () => {
+  it('in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = mount(BufferToggle, { props: { item: rec('inventory') } })
     expect(w.get('button').attributes('title')).toBe('Mettre dans le tampon')
@@ -47,19 +47,19 @@ describe('bouton du tampon sur la ligne d’un objet', () => {
     expect(w.get('button').attributes('title')).toBe('Retirer du tampon')
   })
 
-  it("n'existe que pour un objet que le tampon accepte : pas la ceinture, ni les piles de runes", () => {
+  it('exists only for an item that the buffer accepts: not the belt, nor the stacks of runes', () => {
     for (const location of ['equipped', 'mercenary', 'inventory', 'stash', 'cube', 'stash-tab-2'])
       expect(mount(BufferToggle, { props: { item: rec(location) } }).find('button').exists(), location).toBe(true)
     for (const location of ['belt', 'stash-runes', 'corpse'])
       expect(mount(BufferToggle, { props: { item: rec(location) } }).find('button').exists(), location).toBe(false)
   })
 
-  it("n'existe pas pour un objet compact (rune, gemme, potion…), qui ne quitte pas son fichier", () => {
+  it('does not exist for a compact item (rune, gem, potion…), which does not leave its file', () => {
     const item = { ...rec('inventory'), compact: true }
     expect(mount(BufferToggle, { props: { item } }).find('button').exists()).toBe(false)
   })
 
-  it("met l'objet dans le tampon au clic, puis le retire au clic suivant, sans sélectionner la ligne", async () => {
+  it('puts the item in the buffer on click, then removes it on the next click, without selecting the row', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(view({ entries: [ENTRY] }))
     const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(view())
     const parentClick = vi.fn()

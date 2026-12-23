@@ -1,7 +1,7 @@
-// Guide utilisateur en PDF (npm run user-guide:pdf) : doc/functional/user-guide.md et ses captures
-// (doc/functional/images/user-guide/) → HTML (marked, images intégrées en data:) → PDF par Edge sans interface,
-// écrit dans public/user-guide.pdf et servi avec le front. À relancer chaque fois que le guide ou ses captures changent
-// (doc/development/development.md). Variable EDGE : chemin de msedge.exe, s'il n'est pas à sa place habituelle.
+// User guide as a PDF (npm run user-guide:pdf): doc/functional/user-guide.md and its screenshots
+// (doc/functional/images/user-guide/) → HTML (marked, images embedded as data:) → PDF by headless Edge,
+// written to public/user-guide.pdf and served with the front end. Run it again each time the guide or its screenshots
+// change (doc/development/development.md). Variable EDGE: path of msedge.exe, if it is not in its usual place.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { release, tmpdir } from 'node:os'
@@ -20,13 +20,13 @@ const edge =
     ? '/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
     : 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe')
 
-// Edge est un programme Windows : depuis WSL, il lui faut des chemins Windows.
+// Edge is a Windows program: from WSL, it needs Windows paths.
 const forEdge = (path) => (wsl ? execFileSync('wslpath', ['-w', path], { encoding: 'utf8' }).trim() : path)
 
-// URL file: d'un chemin Windows, local (C:\…) ou réseau (\\wsl.localhost\…)
+// file: URL of a Windows path, local (C:\…) or network (\\wsl.localhost\…)
 const fileUrl = (path) => 'file:' + (path.startsWith('\\\\') ? '' : '///') + path.replaceAll('\\', '/')
 
-// ancre d'un titre, comme GitHub : minuscules, ponctuation retirée, espaces en tirets
+// anchor of a heading, like GitHub: lower case, punctuation removed, spaces turned into hyphens
 const slug = (text) =>
   text
     .toLowerCase()
@@ -34,7 +34,7 @@ const slug = (text) =>
     .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .replace(/\s/g, '-')
 
-// lien relatif vers un autre document du dépôt → lien GitHub ; ancre interne et lien absolu inchangés
+// relative link to another document of the repository → GitHub link; internal anchor and absolute link unchanged
 const rewriteLink = (href) => {
   if (/^([a-z]+:|#)/i.test(href)) return href
   const target = posix.normalize(posix.join('doc/functional', href))
@@ -60,7 +60,7 @@ const marked = new Marked({
 })
 
 const version = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version.replace(/\.0$/, '')
-// la ligne de navigation « [← Index](../../llm.md) » n'a pas de sens sur papier
+// the navigation line "[← Index](../../llm.md)" makes no sense on paper
 const markdown = readFileSync(guide, 'utf8').replace(/^\[← Index\]\([^)]*\)\s*$/m, '')
 const body = marked.parse(markdown)
 
@@ -108,7 +108,7 @@ try {
   const page = resolve(work, 'user-guide.html')
   const pdf = resolve(work, 'user-guide.pdf')
   writeFileSync(page, html)
-  if (!existsSync(edge)) throw new Error(`Edge introuvable : ${edge} (variable EDGE)`)
+  if (!existsSync(edge)) throw new Error(`Edge not found: ${edge} (variable EDGE)`)
   execFileSync(edge, [
     '--headless=new',
     '--disable-gpu',
@@ -117,9 +117,9 @@ try {
     `--print-to-pdf=${forEdge(pdf)}`,
     fileUrl(forEdge(page)),
   ], { stdio: 'pipe' })
-  if (!existsSync(pdf) || statSync(pdf).size === 0) throw new Error("Edge n'a pas produit le PDF")
+  if (!existsSync(pdf) || statSync(pdf).size === 0) throw new Error('Edge did not produce the PDF')
   writeFileSync(output, readFileSync(pdf))
-  console.log(`${relative(repo, output)} : ${statSync(output).size} octets`)
+  console.log(`${relative(repo, output)}: ${statSync(output).size} bytes`)
 } finally {
   rmSync(work, { recursive: true, force: true })
 }

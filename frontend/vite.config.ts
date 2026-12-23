@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// Le backend écoute sur 8080 ; le front y relaie les appels /api.
+// The backend listens on 8080; the front end relays the /api calls to it.
 const backend = process.env.BACKEND_URL ?? 'http://127.0.0.1:8080'
 const proxy = {
   '/api': { target: backend, changeOrigin: true },
@@ -10,7 +10,8 @@ const proxy = {
 export default defineConfig({
   plugins: [vue()],
   build: {
-    // images des objets (assets/bases, assets/charms, assets/items, assets/jewelry, assets/uniques) : fichiers séparés, mis en cache, plutôt qu'intégrées au JS
+    // images of the items (assets/bases, assets/charms, assets/items, assets/jewelry, assets/uniques): separate files,
+    // cached, rather than bundled in the JS
     assetsInlineLimit: (file: string) => (/[\\/]assets[\\/](bases|charms|items|jewelry|uniques)[\\/]/.test(file) ? false : undefined),
   },
   server: {

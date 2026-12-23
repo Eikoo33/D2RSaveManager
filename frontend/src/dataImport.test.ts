@@ -24,7 +24,7 @@ const RESULT: DataImportResult = {
 }
 const IMPORTED = { language: 'fr', settingsVersion: 4 } as Settings
 
-/** réglages et statut que le backend répond après l'import */
+/** settings and status that the backend answers after the import */
 function stubReads() {
   return {
     settings: vi.spyOn(api, 'settings').mockResolvedValue(IMPORTED),
@@ -40,27 +40,27 @@ beforeEach(() => {
   config.version = 3
 })
 
-describe('import des données', () => {
-  it('envoie le zip, puis relit les réglages, le statut et les vues ; renvoie ce qui a été écrit', async () => {
+describe('import of the data', () => {
+  it('sends the zip, then reads the settings, the status and the views again; returns what was written', async () => {
     const send = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
     const reads = stubReads()
     await expect(importData(ZIP)).resolves.toEqual(RESULT)
     expect(send).toHaveBeenCalledWith(ZIP, undefined)
     expect(config.settings).toEqual(IMPORTED)
     expect(reads.backup).toHaveBeenCalled()
-    // la langue de l'interface suit les réglages importés, sans recharger la page
+    // the language of the interface follows the imported settings, without reloading the page
     expect(lang.value).toBe('fr')
     expect(store.revision).toBe(1)
   })
 
-  it('transmet le choix de la collection datée', async () => {
+  it('passes on the choice of the dated collection', async () => {
     const send = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
     stubReads()
     await importData(ZIP, 'keep')
     expect(send).toHaveBeenCalledWith(ZIP, 'keep')
   })
 
-  it("écriture en partie faite (DATA_IMPORT_WRITE_FAILED) : relit tout aussi, puis lève l'erreur", async () => {
+  it('writing partly done (DATA_IMPORT_WRITE_FAILED): reads everything again too, then throws the error', async () => {
     const error = new ApiError(500, 'DATA_IMPORT_WRITE_FAILED', 'Écriture impossible')
     vi.spyOn(api, 'importData').mockRejectedValue(error)
     const reads = stubReads()
@@ -71,7 +71,7 @@ describe('import des données', () => {
   })
 
   it.each(['BACKUP_RUNNING', 'BACKUP_DELETION_RUNNING', 'DATED_COLLECTION_CHOICE_REQUIRED'] satisfies ApiErrorCode[])(
-    'refus sans écriture (%s, comme un fichier refusé ou un import en cours) : rien n’est relu',
+    'refusal without writing (%s, like a refused file or an import in progress): nothing is read again',
     async (code) => {
       const error = new ApiError(409, code, 'Un travail est en cours')
       vi.spyOn(api, 'importData').mockRejectedValue(error)

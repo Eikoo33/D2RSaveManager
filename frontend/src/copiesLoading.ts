@@ -2,9 +2,10 @@ import { ref, watch, type Ref } from 'vue'
 import { store, toastError } from './store'
 
 /**
- * chargement des exemplaires d'un objet sous sa carte, partagé par `UniquePanel` et `RunewordPanel` : `key()` donne
- * ce qu'il faut demander (null : rien à demander), `fetch(key)` appelle l'API. Rechargé quand la clé change et à chaque
- * révision ; une réponse arrivée après un changement de clé est périmée et ignorée ; un échec part en message d'erreur.
+ * loading of the copies of an item under its card, shared by `UniquePanel` and `RunewordPanel`: `key()` gives what to
+ * ask for (null: nothing to ask for), `fetch(key)` calls the API. Loaded again when the key changes and at each
+ * revision. An answer that arrives after a change of key is out of date and ignored. A failure is shown as an error
+ * message.
  */
 export function useCopiesLoading<K, T>(key: () => K | null, fetch: (key: K) => Promise<T>) {
   const info = ref(null) as Ref<T | null>

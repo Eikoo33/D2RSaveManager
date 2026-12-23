@@ -6,14 +6,14 @@ import { BUFFER_ICON, bufferEntryOf, toggleBuffer } from '../moveBuffer'
 import { isPickable } from '../selection'
 
 /**
- * Bouton du tampon sur la ligne d'un objet : le met dans le tampon, ou l'en retire s'il y est (cyan). Seulement pour
- * un objet que le tampon accepte : les mêmes emplacements que la case de sélection, et jamais un objet compact (rune,
- * gemme, potion…), qui ne quitte pas son fichier. Le clic ne sélectionne pas la ligne.
- * Bouton icône encadré (`small`), exception à la règle des boutons icônes `ghost`.
+ * Buffer button on the row of an item: puts it in the buffer, or removes it if it is there (cyan). Only for an item
+ * that the buffer accepts: the same locations as the selection checkbox, and never a compact item (rune, gem, potion…),
+ * which does not leave its file. The click does not select the row.
+ * Framed icon button (`small`), an exception to the rule of the `ghost` icon buttons.
  */
 const props = defineProps<{ item: ItemRecord }>()
 
-/** l'objet est dans le tampon */
+/** the item is in the buffer */
 const inBuffer = computed(() => !!bufferEntryOf(props.item.id))
 const label = computed(() => (inBuffer.value ? t('buffer.remove') : t('buffer.put')))
 </script>
@@ -34,7 +34,7 @@ const label = computed(() => (inBuffer.value ? t('buffer.remove') : t('buffer.pu
 </template>
 
 <style scoped>
-/* encadré comme un bouton (fond et bordure de style.css) : 18 px d'icône + 4 px de marge + bordure = 28 px */
+/* framed like a button (background and border of style.css): 18 px of icon + 4 px of padding + border = 28 px */
 .buffer-toggle {
   flex: none;
   display: grid;

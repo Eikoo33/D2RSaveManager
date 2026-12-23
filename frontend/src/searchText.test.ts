@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeSearchText } from './searchText'
 
-describe('texte de recherche normalisé', () => {
-  it('met en minuscules', () => {
+describe('normalised search text', () => {
+  it('puts in lower case', () => {
     expect(normalizeSearchText('Harlequin CREST')).toBe('harlequin crest')
   })
 
-  it('retire les accents et les autres signes diacritiques', () => {
+  it('removes the accents and the other diacritics', () => {
     expect(normalizeSearchText('Épée de Maître, Ça où ñ')).toBe('epee de maitre, ca ou n')
   })
 
-  it('garde les espaces, les chiffres et la ponctuation', () => {
+  it('keeps the spaces, the digits and the punctuation', () => {
     expect(normalizeSearchText('  +2 à  Sorcière ')).toBe('  +2 a  sorciere ')
   })
 })

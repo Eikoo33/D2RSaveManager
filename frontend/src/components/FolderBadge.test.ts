@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import FolderBadge from './FolderBadge.vue'
 import FolderIcon from './FolderIcon.vue'
 
-describe("pastille d'un dossier d'archive", () => {
-  it('montre le pictogramme de dossier, décoratif, avant son texte', () => {
+describe('badge of an archive folder', () => {
+  it('shows the folder icon, decorative, before its text', () => {
     const w = mount(FolderBadge, { slots: { default: 'Mules' } })
     expect(w.element.tagName.toLowerCase()).toBe('span')
     expect(w.classes()).toEqual(['badge', 'archived'])
@@ -14,7 +14,7 @@ describe("pastille d'un dossier d'archive", () => {
     expect(w.element.firstChild).toBe(icon.element)
   })
 
-  it('transmet son titre', () => {
+  it('passes its title on', () => {
     const w = mount(FolderBadge, { attrs: { title: 'Invisible du jeu' }, slots: { default: 'old' } })
     expect(w.attributes('title')).toBe('Invisible du jeu')
   })

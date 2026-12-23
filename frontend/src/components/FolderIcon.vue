@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Dossier fermé : celui d'un dossier d'archive dans la barre des dossiers et dans les pastilles d'archive.
+// Closed folder: the one of an archive folder in the folder side bar and in the archive badges.
 </script>
 
 <template>

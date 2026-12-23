@@ -4,8 +4,8 @@ import { t } from '../i18n'
 import { BUFFER_ICON, bufferEntryOf } from '../moveBuffer'
 
 /**
- * Marque d'un objet du tampon : un petit pictogramme cyan, « Dans le tampon » en infobulle. Pour des exemplaires
- * regroupés (une liste d'ids), elle compte ceux qui sont dans le tampon (×N) ; rien si aucun n'y est.
+ * Mark of an item in the buffer: a small cyan pictogram, with the tooltip "In the buffer". For grouped copies (a list
+ * of ids), it counts those that are in the buffer (×N). It shows nothing if none is there.
  */
 const props = defineProps<{ itemId: string | string[] }>()
 

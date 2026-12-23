@@ -1,6 +1,6 @@
-Portraits des classes affichés sur les cartes des personnages et dans l'icône « +1 aux compétences » des charmes géants.
+Portraits of the classes shown on the character cards and in the "+1 to skills" icon of the grand charms.
 
-Les fichiers `.webp` (100 × 100) sont les portraits du jeu, repris de [Maxroll](https://maxroll.gg/d2).
-Pour remplacer une image, déposez un fichier du même nom (svg, png, webp ou jpg, idéalement carré) :
+The `.webp` files (100 × 100) are the portraits of the game, taken from [Maxroll](https://maxroll.gg/d2).
+To replace an image, drop a file with the same name (svg, png, webp or jpg, ideally square):
 amazon, sorceress, necromancer, paladin, barbarian, druid, assassin, warlock.
-En cas de doublon de nom, supprimez l'ancien fichier. Une classe sans image garde son abréviation (Am, So…).
+If a name is duplicated, delete the old file. A class without an image keeps its abbreviation (Am, So…).

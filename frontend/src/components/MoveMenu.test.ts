@@ -16,7 +16,7 @@ const options = (w: ReturnType<typeof menu>) => w.findAll('option').map((o) => [
 
 const moved = (...names: string[]) => ({ moved: names.map((name) => ({ name }) as MoveResult) })
 
-/** attend la boîte de saisie du nom du dossier et y répond */
+/** waits for the dialog that asks for the name of the folder and answers it */
 async function answer(value: string | null) {
   await vi.waitFor(() => expect(dialog.current).not.toBeNull())
   dialog.current!.resolve(value)
@@ -30,8 +30,8 @@ beforeEach(() => {
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
 })
 
-describe('menu de déplacement', () => {
-  it("propose les dossiers sauf celui d'où viennent tous les personnages", () => {
+describe('move menu', () => {
+  it('offers the folders except the one that all the characters come from', () => {
     expect(options(menu([{ folder: 'Mules', name: 'A' }]))).toEqual([
       ['', 'Move to…'],
       ['__root__', '↩ Active characters (restore)'],
@@ -40,7 +40,7 @@ describe('menu de déplacement', () => {
     ])
   })
 
-  it('propose tous les dossiers quand les personnages viennent de plusieurs dossiers', () => {
+  it('offers every folder when the characters come from several folders', () => {
     const w = menu([
       { folder: '', name: 'A' },
       { folder: 'Mules', name: 'B' },
@@ -48,14 +48,14 @@ describe('menu de déplacement', () => {
     expect(options(w).map(([v]) => v)).toEqual(['', '__root__', 'Mules', 'Runes', '__new__'])
   })
 
-  it('remplace le libellé par défaut et se désactive sans personnage', () => {
+  it('replaces the default label and is disabled without a character', () => {
     const w = menu([], 'Archiver')
     expect(w.get('option').text()).toBe('Archiver')
     expect(w.get('select').attributes('disabled')).toBeDefined()
     expect(menu([{ folder: '', name: 'A' }]).get('select').attributes('disabled')).toBeUndefined()
   })
 
-  it("déplace les personnages vers le dossier choisi, l'annonce et revient au libellé", async () => {
+  it('moves the characters to the chosen folder, announces it and goes back to the label', async () => {
     const move = vi.spyOn(api, 'move').mockResolvedValue(moved('A'))
     const refs = [{ folder: '', name: 'A' }]
     const w = menu(refs)
@@ -66,7 +66,7 @@ describe('menu de déplacement', () => {
     expect(w.emitted('moved')).toHaveLength(1)
   })
 
-  it('restaure vers les personnages actifs', async () => {
+  it('restores to the active characters', async () => {
     const move = vi.spyOn(api, 'move').mockResolvedValue(moved('A'))
     const w = menu([{ folder: 'Mules', name: 'A' }])
     await w.get('select').setValue('__root__')
@@ -75,7 +75,7 @@ describe('menu de déplacement', () => {
     expect(w.emitted('moved')).toHaveLength(1)
   })
 
-  it("n'annonce rien si le déplacement échoue", async () => {
+  it('announces nothing when the move fails', async () => {
     vi.spyOn(api, 'move').mockRejectedValue(new Error('Disque plein'))
     const w = menu([{ folder: '', name: 'A' }])
     await w.get('select').setValue('Mules')
@@ -83,7 +83,7 @@ describe('menu de déplacement', () => {
     expect(w.emitted('moved')).toBeUndefined()
   })
 
-  it('crée un nouveau dossier puis y déplace les personnages', async () => {
+  it('creates a new folder then moves the characters to it', async () => {
     const create = vi.spyOn(api, 'createFolder').mockResolvedValue([])
     const move = vi.spyOn(api, 'move').mockResolvedValue(moved('A'))
     const w = menu([{ folder: '', name: 'A' }])
@@ -94,7 +94,7 @@ describe('menu de déplacement', () => {
     expect(w.emitted('moved')).toHaveLength(1)
   })
 
-  it('ne déplace rien si la création du dossier est annulée', async () => {
+  it('moves nothing when the creation of the folder is cancelled', async () => {
     const move = vi.spyOn(api, 'move')
     const w = menu([{ folder: '', name: 'A' }])
     await w.get('select').setValue('__new__')
@@ -103,7 +103,7 @@ describe('menu de déplacement', () => {
     expect(w.emitted('moved')).toBeUndefined()
   })
 
-  it('ignore le retour au libellé du menu', async () => {
+  it('ignores the return to the label of the menu', async () => {
     const move = vi.spyOn(api, 'move')
     const w = menu([{ folder: 'Mules', name: 'A' }])
     await w.get('select').setValue('')
@@ -111,7 +111,7 @@ describe('menu de déplacement', () => {
     expect(move).not.toHaveBeenCalled()
   })
 
-  it('ne transmet pas le clic sur le menu à la ligne qui le contient', async () => {
+  it('does not pass a click on the menu on to the row that holds it', async () => {
     const row = mount({
       components: { MoveMenu },
       data: () => ({ clicks: 0, refs: [{ folder: '', name: 'A' }], folders: FOLDERS }),
