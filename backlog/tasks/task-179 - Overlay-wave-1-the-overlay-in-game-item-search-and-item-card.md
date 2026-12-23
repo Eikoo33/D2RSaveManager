@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-23T23:20:10Z'
+updated_date: '2026-12-23T23:59:05Z'
 labels:
   - backend
   - frontend
@@ -193,4 +193,24 @@ Decisions of 2026-12-24 (after increments 1, 2 and 3):
 | 2026-12-24 | A value of the opacity outside its range in the file is brought back to the nearest limit; the API refuses it (400 `BAD_REQUEST`) | developer, accepted by the orchestrator |
 
 Still to confirm with the user: the golden lines follow the opacity (the mockup keeps them opaque); the settings replace the search in the panel through an icon button (the mockup has tabs); the page receives orders of the shell (`receive`) and also follows its address: one mechanism to keep.
+
+State saved on 2026-12-24 when the session stopped:
+
+| # | State | Commits |
+|---|---|---|
+| 4 | done: hand test in D2R by the user, 20 openings and 20 folds, the band never in front, no simulated key | outside the repository |
+| 1b | merged, runner green (3439 passed) | merge `3915e09c` |
+| 7a | merged, runner green (3436 passed on its branch) | merge `40ca6217` |
+| 8 | developer finished, documents reviewed; runner not green yet (stopped; its first full run failed, cause unknown) | branch `wt/t179-8`, `eaf920f1` |
+| 6 | unfinished, no report | branch `wt/t179-6`, `c89d2892` |
+| 7 | unfinished, saved as one `wip:` commit, never verified | branch `wt/t179-7`, `be4bdf38` |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-24 | `unsafe` is allowed in one module of the overlay only (the Win32 calls of its windows); forbidden everywhere else | user |
+| 2026-12-24 | The band is shown with a small button to open; the cursor of the game should stay over the band | user |
+| 2026-12-24 | When Windows refuses the foreground, the panel shows without the keyboard, with one log line; never a simulated key | user |
+| 2026-12-24 | The card loads its group with a new parameter `key` of `GET /api/items`; it describes the first copy of the group | orchestrator |
+
+Findings of the keyboard trial: the band took the keyboard on a click while the panel was in front; fixed by a non-focusable window, the container of its page disabled, and `MA_NOACTIVATE`; the panel takes the keyboard by its own `SetForegroundWindow` after a gesture, never by `set_focus` of `tao` (which may send a left Alt). Incident: during the first automated run, D2R very probably received a simulated Alt, because the driver did not stop when the user went back to the game.
 <!-- SECTION:NOTES:END -->
