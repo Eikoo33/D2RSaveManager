@@ -1,10 +1,10 @@
 ---
 id: TASK-122
 title: Scans tab laid out as in its mockup
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T17:13:04Z'
-updated_date: '2026-12-22T15:55:54Z'
+updated_date: '2026-12-23T10:07:42Z'
 labels:
   - frontend
   - docs
