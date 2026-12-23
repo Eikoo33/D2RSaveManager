@@ -12,13 +12,13 @@ beforeEach(() => {
   moveBuffer.entries = []
 })
 
-describe("marque d'un objet du tampon", () => {
-  it("n'apparaît pas pour un objet hors du tampon", () => {
+describe('mark of an item in the buffer', () => {
+  it('does not appear for an item outside the buffer', () => {
     moveBuffer.entries = [ENTRY]
     expect(mount(BufferMark, { props: { itemId: '/Azula#5' } }).find('.buffer-mark').exists()).toBe(false)
   })
 
-  it('est une petite icône, nommée « In the buffer » en infobulle et pour les lecteurs d’écran', () => {
+  it('is a small icon, named "In the buffer" in its tooltip and for screen readers', () => {
     moveBuffer.entries = [ENTRY]
     const mark = mount(BufferMark, { props: { itemId: '/Azula#4' } }).get('.buffer-mark')
     expect(mark.attributes('title')).toBe('In the buffer')
@@ -27,7 +27,7 @@ describe("marque d'un objet du tampon", () => {
     expect(mark.find('svg').exists()).toBe(true)
   })
 
-  it('« Dans le tampon » en français', () => {
+  it('"Dans le tampon" in French', () => {
     store.status = { language: 'fr' } as Status
     moveBuffer.entries = [ENTRY]
     const mark = mount(BufferMark, { props: { itemId: '/Azula#4' } }).get('.buffer-mark')
@@ -35,7 +35,7 @@ describe("marque d'un objet du tampon", () => {
     expect(mark.attributes('aria-label')).toBe('Dans le tampon')
   })
 
-  it("suit le tampon : apparaît quand l'objet y entre, disparaît quand il en sort", async () => {
+  it('follows the buffer: appears when the item enters it, disappears when it leaves it', async () => {
     const w = mount(BufferMark, { props: { itemId: '/Azula#4' } })
     expect(w.find('.buffer-mark').exists()).toBe(false)
     moveBuffer.entries = [ENTRY]
@@ -46,12 +46,12 @@ describe("marque d'un objet du tampon", () => {
     expect(w.find('.buffer-mark').exists()).toBe(false)
   })
 
-  it("n'affiche pas de nombre pour un seul objet", () => {
+  it('shows no number for a single item', () => {
     moveBuffer.entries = [ENTRY]
     expect(mount(BufferMark, { props: { itemId: '/Azula#4' } }).get('.buffer-mark').text()).toBe('')
   })
 
-  it("pour des exemplaires regroupés, compte ceux qui sont dans le tampon", async () => {
+  it('for grouped copies, counts those that are in the buffer', async () => {
     const copies = ['/Azula#4', '/Azula#5', '/Bob#1']
     const w = mount(BufferMark, { props: { itemId: copies } })
     expect(w.find('.buffer-mark').exists()).toBe(false)

@@ -2,25 +2,25 @@ import { reactive } from 'vue'
 import type { ItemRecord } from './api'
 
 /**
- * Glisser en cours d'un objet (onglet Transfert, aperçu de « Déplacer vers… »), partagé par toutes les grilles et
- * poupées : l'objet saisi, sa taille et les emplacements d'équipement qui l'acceptent, et la zone survolée (une
- * grille ou une poupée), où s'affiche son empreinte. Une seule zone à la fois : une seule empreinte. Le navigateur
- * entre dans la case suivante avant de quitter la précédente, et un emplacement reçoit aussi les entrées de l'objet
- * qu'il contient : un compteur d'entrées et de sorties dit quand la zone est vraiment quittée.
+ * Current drag of an item (Transfer tab, preview of "Move to…"), shared by all the grids and dolls. It holds the item
+ * taken, its size and the equipment slots that accept it, and the zone hovered (a grid or a doll), where its footprint
+ * is shown. One zone at a time: one footprint. The browser enters the next cell before it leaves the previous one, and
+ * a slot also receives the entries of the item it holds: a counter of entries and exits tells when the zone is really
+ * left.
  */
 export const itemDrag = reactive({
-  /** `stayIn` : propriétaire d'un objet compact, qui ne quitte pas son fichier ; null pour un autre objet */
+  /** `stayIn`: owner of a compact item, which does not leave its file; null for another item */
   item: null as { id: string; width: number; height: number; equipSlots: number[]; stayIn: string | null } | null,
-  /** zone survolée, et son nombre d'entrées non suivies d'une sortie */
+  /** zone hovered, and its number of entries not followed by an exit */
   zone: null as symbol | null,
   depth: 0,
 })
 
 /**
- * Début du glisser d'un objet : son id dans les données du glisser, que Firefox exige pour lancer le glisser, et un
- * déplacement comme seul effet permis. Sa taille d'inventaire donne son empreinte ; inconnue, une case. Ses
- * emplacements d'équipement (`equipSlots`) disent ceux d'une poupée qui l'acceptent. `stayIn` : le propriétaire d'un
- * objet compact, seul à pouvoir le recevoir.
+ * Start of the drag of an item: its id in the data of the drag, which Firefox requires to start the drag, and a move as
+ * the only effect allowed. Its inventory size gives its footprint; one cell when it is unknown. Its equipment slots
+ * (`equipSlots`) tell which ones of a doll accept it. `stayIn`: the owner of a compact item, the only one that can
+ * receive it.
  */
 export function startItemDrag(
   e: DragEvent,
@@ -36,27 +36,27 @@ export function startItemDrag(
 }
 
 /**
- * début du glisser d'un objet lu (grille ou poupée) : son id, sa taille d'inventaire, ses emplacements, et son
- * propriétaire s'il est compact
+ * start of the drag of a read item (grid or doll): its id, its inventory size, its slots, and its owner if it is
+ * compact
  */
 export function startRecordDrag(e: DragEvent, r: ItemRecord): void {
   startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight, r.item.equipSlots, r.compact ? r.ownerId : null)
 }
 
-/** vrai si l'objet glissé est un objet compact d'un autre propriétaire que `owner` : il n'y tiendrait pas */
+/** true if the dragged item is a compact item of another owner than `owner`: it would not fit there */
 export function outOfFile(owner?: string): boolean {
   const { stayIn } = itemDrag.item!
   return stayIn !== null && stayIn !== owner
 }
 
-/** fin du glisser (dépôt ou abandon) : plus d'objet saisi ni d'empreinte */
+/** end of the drag (drop or cancel): no more item taken nor footprint */
 export function endItemDrag(): void {
   itemDrag.item = null
   itemDrag.zone = null
   itemDrag.depth = 0
 }
 
-/** entrée dans une partie d'une zone ; vrai si elle compte (un objet est saisi) : la zone montre alors l'empreinte */
+/** entry into a part of a zone; true if it counts (an item is taken): the zone then shows the footprint */
 export function enterDropZone(zone: symbol): boolean {
   if (!itemDrag.item) return false
   if (itemDrag.zone !== zone) {
@@ -67,7 +67,7 @@ export function enterDropZone(zone: symbol): boolean {
   return true
 }
 
-/** sortie d'une partie d'une zone : la dernière efface l'empreinte */
+/** exit from a part of a zone: the last one erases the footprint */
 export function leaveDropZone(zone: symbol): void {
   if (itemDrag.zone !== zone) return
   itemDrag.depth--
@@ -75,8 +75,8 @@ export function leaveDropZone(zone: symbol): void {
 }
 
 /**
- * La cible d'un dépôt (une case, ou un emplacement d'équipement) est la place actuelle `at` de l'objet : sa case
- * (x, y), ou son emplacement (x est le numéro d'emplacement d'un objet équipé). Le dépôt n'y change alors rien.
+ * The target of a drop (a cell, or an equipment slot) is the current place `at` of the item: its cell (x, y), or its
+ * slot (x is the slot number of an equipped item). The drop then changes nothing.
  */
 export const isOwnSpot = (target: { cell?: { x: number; y: number }; slot?: number }, at: { x: number; y: number }) =>
   target.slot === at.x || (target.cell?.x === at.x && target.cell.y === at.y)

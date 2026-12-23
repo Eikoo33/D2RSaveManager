@@ -24,7 +24,7 @@ The [functional specification](../functional/functional-specification.md) detail
 | Storage | no database (see [storage.md](storage.md)). Settings in `settings.json`, scan and backup histories in `history/*.json`, logs in `logs/` of the data folder. Parsed saves are cached in memory only |
 | Game data | D2R `.txt` tables and `.json` strings in `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`, embedded in the executable |
 | Formats read | `.d2s` v97 to v105 (D2R 1.0 to Reign of the Warlock), `.d2i` (shared stash, normal tabs, the modern materials tab and the Chronicle tab) |
-| Language of the code | English in `backend/` (identifiers, comments, rustdoc, log messages). The front end (`frontend/`) keeps French comments for now |
+| Language of the code | English in `backend/` and `frontend/` (identifiers, comments, test names, rustdoc, log messages) |
 | Language of the documentation | English |
 | Interface languages | English and French (en / fr) |
 | Application languages | two independent settings: [`language`](configuration.md#language) (interface, `en` by default) and `itemLanguage` (item text, `en` by default) |

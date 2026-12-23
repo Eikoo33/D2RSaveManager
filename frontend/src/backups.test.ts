@@ -80,6 +80,92 @@ describe('signal of a finished run', () => {
   })
 })
 
+describe('order of the answers', () => {
+  /** the state of the backups arrives when the test decides: one entry per read, in the order asked */
+  function slowStates() {
+    const answers: { answer: (state: BackupOverview) => void; fail: (error: Error) => void }[] = []
+    vi.spyOn(api, 'backup').mockImplementation(
+      () => new Promise((answer, fail) => answers.push({ answer, fail })),
+    )
+    vi.spyOn(api, 'backupRuns').mockResolvedValue(pageOf(1))
+    return answers
+  }
+
+  it('keeps the state of the last read when an older answer arrives after it', async () => {
+    const answers = slowStates()
+    const older = readBackups()
+    const newer = readBackups()
+    answers[1]!.answer(overview(2))
+    await newer
+    answers[0]!.answer(overview(1))
+    await older
+    expect(backups.overview).toEqual(overview(2))
+    expect(backups.finishedRuns).toBe(0)
+  })
+
+  it('ignores the failure of an older read that arrives after the last answer', async () => {
+    const answers = slowStates()
+    const older = readBackups()
+    const newer = readBackups()
+    answers[1]!.answer(overview(2))
+    await newer
+    answers[0]!.fail(new Error('too late'))
+    await expect(older).resolves.toBeUndefined()
+    expect(backups.overview).toEqual(overview(2))
+  })
+
+  it('keeps the answer of "Back up now" over a read started before it', async () => {
+    keepOverview(overview(1))
+    const answers = slowStates()
+    vi.spyOn(api, 'runBackup').mockResolvedValue(overview(2))
+    const older = readBackups()
+    await runBackup()
+    answers[0]!.answer(overview(1))
+    await older
+    expect(backups.overview).toEqual(overview(2))
+  })
+
+  it('counts the run of "Back up now" once when a read started before it arrives after it', async () => {
+    keepOverview(overview(1))
+    const answers = slowStates()
+    vi.spyOn(api, 'runBackup').mockResolvedValue(overview(2))
+    const older = readBackups()
+    await runBackup()
+    answers[0]!.answer(overview(1))
+    await older
+    const next = readBackups()
+    answers[1]!.answer(overview(2))
+    await next
+    expect(backups.finishedRuns).toBe(1)
+  })
+
+  it('keeps the answer of a save over a read started before it', async () => {
+    keepOverview(overview(1))
+    const answers = slowStates()
+    const older = readBackups()
+    keepOverview(overview(1, 'E:\\Copies'))
+    answers[0]!.answer(overview(1))
+    await older
+    expect(backups.overview?.dir).toBe('E:\\Copies')
+  })
+
+  it('keeps a read that ends while "Back up now" is running, then the answer of the run', async () => {
+    keepOverview(overview(1))
+    const answers = slowStates()
+    let end!: (state: BackupOverview) => void
+    vi.spyOn(api, 'runBackup').mockReturnValue(new Promise((answer) => (end = answer)))
+    const run = runBackup()
+    const read = readBackups()
+    answers[0]!.answer({ ...overview(1), running: true })
+    await read
+    expect(backups.overview?.running).toBe(true)
+    end(overview(2))
+    await run
+    expect(backups.overview).toEqual(overview(2))
+    expect(backups.finishedRuns).toBe(1)
+  })
+})
+
 describe('causes of the failures of a run', () => {
   it('gives every one the API serves, the mark of a cut list included', () => {
     const failures = ['C.d2s: locked', 'D.d2s: access denied', '…']

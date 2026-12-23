@@ -4,34 +4,34 @@ import { defineComponent, h, ref } from 'vue'
 import type { ItemRecord } from './api'
 import { charmTone, provideSourceTones, useSourceTone } from './charmTones'
 
-/** objet décrit réduit à ce que lit le ton : sa catégorie et son unique */
+/** described item reduced to what the tone reads: its category and its unique */
 const item = (category: string, uniqueId: number | null = null) => ({
   category,
   uniqueId,
 })
-/** fiche d'objet réduite à son identifiant et à sa description */
+/** item record reduced to its identifier and its description */
 const record = (id: string, category: string, uniqueId: number | null = null) =>
   ({ id, item: item(category, uniqueId) }) as unknown as ItemRecord
 
 describe('charmTone', () => {
-  it('un charme, de toute qualité, a le ton des charmes', () => {
+  it('a charm, of any quality, has the tone of the charms', () => {
     expect(charmTone(item('char'))).toBe('charm')
-    // unique quelconque (Gheed's Fortune)
+    // any unique (Gheed's Fortune)
     expect(charmTone(item('char', 401))).toBe('charm')
   })
 
-  it("la Torche de l'Enfer et Annihilus ont leur ton propre", () => {
+  it('the Hellfire Torch and Annihilus have their own tone', () => {
     expect(charmTone(item('char', 400))).toBe('torch')
     expect(charmTone(item('char', 381))).toBe('annihilus')
   })
 
-  it("un objet qui n'est pas un charme n'a pas de ton", () => {
+  it('an item that is not a charm has no tone', () => {
     expect(charmTone(item('ring', 381))).toBeNull()
   })
 })
 
 describe('provideSourceTones / useSourceTone', () => {
-  /** classe de chaque identifiant, lue par un composant enfant du fournisseur */
+  /** class of each identifier, read by a child component of the provider */
   const classes = (provided: boolean, ids: (string | null | undefined)[]) => {
     const Child = defineComponent(() => {
       const tone = useSourceTone()
@@ -44,11 +44,11 @@ describe('provideSourceTones / useSourceTone', () => {
     return mount(Parent).text()
   }
 
-  it("la classe d'une source suit le ton de son objet parmi ceux de la fiche", () => {
+  it('the class of a source follows the tone of its item among those of the sheet', () => {
     expect(classes(true, ['c', 't', 'r', 'absent', null, undefined])).toBe('tone-charm tone-torch null null null null')
   })
 
-  it('sans fournisseur, aucune source n’a de ton', () => {
+  it('without a provider, no source has a tone', () => {
     expect(classes(false, ['c'])).toBe('null')
   })
 })

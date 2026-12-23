@@ -1,7 +1,7 @@
-// Données de test partagées : statistiques d'un porteur (fiches de personnage des tests). Hors application.
+// Shared test data: statistics of a bearer (character sheets of the tests). Outside the application.
 import type { CharacterStats, StatBreakdown, StatValues } from './api'
 
-/** statistiques d'un porteur ; `over` remplace les champs donnés */
+/** statistics of a bearer; `over` replaces the given fields */
 export const statValues = (over: Partial<StatValues> = {}): StatValues => ({
   strength: 30,
   dexterity: 20,
@@ -25,7 +25,7 @@ export const statValues = (over: Partial<StatValues> = {}): StatValues => ({
   ...over,
 })
 
-/** détail par source sans aucune ligne ; `over` remplace les champs donnés */
+/** breakdown by source without any line; `over` replaces the given fields */
 export const breakdown = (over: Partial<StatBreakdown> = {}): StatBreakdown => ({
   strength: [],
   dexterity: [],
@@ -48,7 +48,7 @@ export const breakdown = (over: Partial<StatBreakdown> = {}): StatBreakdown => (
   ...over,
 })
 
-/** statistiques d'un personnage sans points à dépenser, mêmes valeurs pour la base et les deux jeux d'armes */
+/** statistics of a character without points to spend, same values for the base and the two weapon sets */
 export const characterStats = (): CharacterStats => ({
   unusedStatPoints: 0,
   unusedSkillPoints: 0,

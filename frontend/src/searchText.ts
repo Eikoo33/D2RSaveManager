@@ -1,6 +1,6 @@
 /**
- * Texte ramené à la forme comparée par les filtres (personnages, objets d'une fiche, classes) : sans accents ni
- * autres signes diacritiques, en minuscules. Les espaces sont gardés.
+ * Text brought to the form compared by the filters (characters, items of a sheet, classes): without accents nor other
+ * diacritics, in lower case. The spaces are kept.
  */
 export const normalizeSearchText = (s: string): string =>
   s

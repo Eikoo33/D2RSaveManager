@@ -1,6 +1,6 @@
-// Barrière de couverture du front : chaque fichier de src/ est couvert à 100 % (lignes et branches), sauf ceux de
-// coverage-ledger.txt. Ensemble exact, comme côté backend (CoverageLedgerTest) : un fichier incomplet absent du
-// registre fait échouer, un fichier du registre devenu complet aussi (il faut l'en retirer).
+// Coverage gate of the front end: each file of src/ is covered at 100% (lines and branches), except those of
+// coverage-ledger.txt. It is an exact set, as on the backend side (CoverageLedgerTest). An incomplete file absent from
+// the ledger makes the gate fail. A file of the ledger that became complete does too (it must be removed from it).
 import { readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
@@ -16,8 +16,8 @@ readFileSync(resolve(root, 'coverage-ledger.txt'), 'utf8')
     if (!l || l.startsWith('#')) return
     const sep = l.lastIndexOf(' | ')
     const file = (sep < 0 ? l : l.slice(0, sep)).trim()
-    if (sep < 0 || !l.slice(sep + 3).trim()) problems.push(`coverage-ledger.txt:${i + 1} sans justification : ${file}`)
-    if (ledger.has(file)) problems.push(`inscrit deux fois : ${file}`)
+    if (sep < 0 || !l.slice(sep + 3).trim()) problems.push(`coverage-ledger.txt:${i + 1} no justification: ${file}`)
+    if (ledger.has(file)) problems.push(`listed twice: ${file}`)
     ledger.set(file, true)
   })
 
@@ -28,14 +28,14 @@ for (const [abs, s] of Object.entries(summary)) {
   files.add(file)
   const complete = s.lines.pct === 100 && s.branches.pct === 100
   if (!complete && !ledger.has(file))
-    problems.push(`pas couvert à 100 % (lignes ${s.lines.pct} %, branches ${s.branches.pct} %) : ${file}`)
-  if (complete && ledger.has(file)) problems.push(`couvert à 100 % : retire-le de coverage-ledger.txt : ${file}`)
+    problems.push(`not covered at 100% (lines ${s.lines.pct}%, branches ${s.branches.pct}%): ${file}`)
+  if (complete && ledger.has(file)) problems.push(`covered at 100%, remove it from coverage-ledger.txt: ${file}`)
 }
 for (const file of ledger.keys())
-  if (!files.has(file)) problems.push(`fichier inconnu (renommé ou supprimé ?) : ${file}`)
+  if (!files.has(file)) problems.push(`unknown file (renamed or deleted?): ${file}`)
 
 if (problems.length) {
-  console.error(`${problems.length} écart(s) avec coverage-ledger.txt :\n  ${problems.join('\n  ')}`)
+  console.error(`${problems.length} gap(s) with coverage-ledger.txt:\n  ${problems.join('\n  ')}`)
   process.exit(1)
 }
-console.log(`Barrière de couverture : ${files.size} fichiers, ${ledger.size} dans le registre, aucun écart.`)
+console.log(`Coverage gate: ${files.size} files, ${ledger.size} in the ledger, no gap.`)

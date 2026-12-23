@@ -1,12 +1,11 @@
 import { ref, watch } from 'vue'
 
 /**
- * groupes repliés d'une fiche (titre et nombre d'objets seulement), partagés par la fiche de personnage et celle du
- * coffre partagé. Le choix est mémorisé dans le navigateur sous la clé `key()` ; sans choix retenu (ou si la valeur
- * est illisible), les groupes `defaults()` sont repliés. Un changement de clé reprend le choix retenu sous la
- * nouvelle clé. Les groupes repliés peuvent aussi être remplacés d'un coup (`setCollapsed`, comme un choix à la
- * main). Un groupe peut être ouvert de force pour montrer un objet demandé (non mémorisé), et pendant une recherche
- * (`searching()`) tous les groupes sont dépliés.
+ * collapsed groups of a sheet (title and number of items only), shared by the character sheet and the shared stash
+ * sheet. The choice is remembered in the browser under the key `key()`. Without a remembered choice (or if the value is
+ * unreadable), the groups `defaults()` are collapsed. A change of key takes the choice remembered under the new key.
+ * The collapsed groups can also be replaced at once (`setCollapsed`, like a choice made by hand). A group can be forced
+ * open to show a requested item (not remembered). During a search (`searching()`), all the groups are expanded.
  */
 export function useCollapsedGroups(key: () => string, defaults: () => string[], searching: () => boolean) {
   function load(): Set<string> {
@@ -14,14 +13,14 @@ export function useCollapsedGroups(key: () => string, defaults: () => string[], 
       const saved = JSON.parse(localStorage.getItem(key()) ?? 'null')
       if (Array.isArray(saved)) return new Set(saved.filter((k): k is string => typeof k === 'string'))
     } catch {
-      // valeur illisible : défaut
+      // unreadable value: default
     }
     return new Set(defaults())
   }
   const collapsed = ref(load())
   watch(key, () => (collapsed.value = load()))
 
-  /** groupes dépliés pour montrer l'objet demandé, même s'ils sont repliés par défaut (non mémorisé) */
+  /** groups expanded to show the requested item, even if they are collapsed by default (not remembered) */
   const forcedOpen = ref(new Set<string>())
   function forceOpen(group: string) {
     forcedOpen.value = new Set([...forcedOpen.value, group])
@@ -35,7 +34,7 @@ export function useCollapsedGroups(key: () => string, defaults: () => string[], 
       const forced = new Set(forcedOpen.value)
       forced.delete(group)
       forcedOpen.value = forced
-      // groupe replié par défaut et ouvert de force : le clic le replie
+      // group collapsed by default and forced open: the click collapses it
       if (collapsed.value.has(group)) return
     }
     const next = new Set(collapsed.value)
@@ -43,7 +42,7 @@ export function useCollapsedGroups(key: () => string, defaults: () => string[], 
     remember(next)
   }
 
-  /** replie exactement `groups` et déplie tous les autres (« tout replier », « tout déplier »), comme à la main */
+  /** collapses exactly `groups` and expands all the others ("Collapse all", "Expand all"), as by hand */
   function setCollapsed(groups: string[]) {
     clearForced()
     remember(new Set(groups))

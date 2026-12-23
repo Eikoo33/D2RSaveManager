@@ -20,7 +20,7 @@ Ne lance jamais `npm run dev` ni un serveur Vite.
 
 - **Rouge** : `npx vitest run <fichier.test.ts> -t '<nom du test>'`. Succès de l'étape = le test échoue sur une assertion (pas une erreur d'import ou de syntaxe).
 - **Vert** : la même commande, puis `npm test`. Succès = 0 échec.
-- **Refactorisation / barrières** : `npm run test:coverage` puis `npx vue-tsc --noEmit`. Succès = les deux terminent avec le code 0 (la barrière affiche « aucun écart »).
+- **Refactorisation / barrières** : `npm run test:coverage` puis `npx vue-tsc --noEmit`. Succès = les deux terminent avec le code 0 (la barrière affiche « no gap »).
 
 ## Rapport (court, factuel)
 

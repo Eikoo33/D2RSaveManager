@@ -8,8 +8,8 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe("marque d'un identifiant en double", () => {
-  it('est un petit « ⧉ », expliqué en infobulle et pour les lecteurs d’écran', () => {
+describe('mark of a duplicated identifier', () => {
+  it('is a small "⧉", explained in a tooltip and to screen readers', () => {
     const mark = mount(DuplicateMark).get('.duplicate-mark')
     const text = 'Duplicated identifier: another item has the same game identifier (duplicated item).'
     expect(mark.text()).toBe('⧉')
@@ -18,7 +18,7 @@ describe("marque d'un identifiant en double", () => {
     expect(mark.attributes('aria-label')).toBe(text)
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr' } as Status
     const mark = mount(DuplicateMark).get('.duplicate-mark')
     const text = 'Identifiant en double : un autre objet porte le même identifiant du jeu (objet dupliqué).'
