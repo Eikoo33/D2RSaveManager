@@ -81,6 +81,8 @@ pub(super) fn update_settings(
             .map_err(|error| app_error(&error, &settings))?,
         hardcore: body.hardcore,
         game_mode_locked: body.game_mode_locked,
+        overlay_opacity: None,
+        overlay_start_with_game: None,
         settings_version: body.settings_version,
     };
     let settings = state
@@ -206,6 +208,8 @@ mod tests {
                 game_kind: Some(GameKind::Expansion),
                 hardcore: Some(true),
                 game_mode_locked: Some(true),
+                overlay_opacity: None,
+                overlay_start_with_game: None,
                 settings_version: Some(8),
             })]
         );

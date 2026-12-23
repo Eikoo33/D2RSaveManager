@@ -372,6 +372,14 @@ impl<S: SettingsStore> AppSettings<S> {
                 description: error.to_string(),
             })?;
         }
+        if let Some(percent) = update.overlay_opacity
+            && !(MIN_OVERLAY_OPACITY..=MAX_OVERLAY_OPACITY).contains(&percent)
+        {
+            return Err(SettingsError::OverlayOpacityOutOfRange {
+                min: MIN_OVERLAY_OPACITY,
+                max: MAX_OVERLAY_OPACITY,
+            });
+        }
         if let Some(minutes) = update.scan_interval_minutes {
             if !(0..=MAX_SCAN_INTERVAL).contains(&minutes) {
                 return Err(SettingsError::ScanIntervalOutOfRange {
@@ -435,6 +443,21 @@ impl<S: SettingsStore> AppSettings<S> {
         if locked != settings.game_mode_locked {
             settings.game_mode_locked = locked;
             tracing::info!("Game mode {}", if locked { "locked" } else { "unlocked" });
+        }
+        if let Some(percent) = update.overlay_opacity
+            && percent != settings.overlay_opacity
+        {
+            settings.overlay_opacity = percent;
+            tracing::info!("Overlay opacity: {percent}%");
+        }
+        if let Some(start) = update.overlay_start_with_game
+            && start != settings.overlay_start_with_game
+        {
+            settings.overlay_start_with_game = start;
+            tracing::info!(
+                "Start of the overlay with the game turned {}",
+                if start { "on" } else { "off" }
+            );
         }
         let level = settings.log_level;
         self.save(&mut current, &before);
@@ -655,6 +678,10 @@ pub struct SettingsUpdate {
     pub hardcore: Option<bool>,
     /// Lock of the mode shown, applied before the mode of the same update.
     pub game_mode_locked: Option<bool>,
+    /// Opacity of the overlay, [`MIN_OVERLAY_OPACITY`] to [`MAX_OVERLAY_OPACITY`] percent.
+    pub overlay_opacity: Option<i32>,
+    /// Whether the overlay starts and stops with the game.
+    pub overlay_start_with_game: Option<bool>,
     /// Version of the settings this change was made on: refused if they are no longer at it;
     /// absent = not checked.
     pub settings_version: Option<u64>,
@@ -678,6 +705,14 @@ pub enum SettingsError {
     /// The interval of the scan is not between 0 and `max` minutes.
     #[error("scan interval must be between 0 and {max} minutes")]
     ScanIntervalOutOfRange {
+        /// Highest value.
+        max: i32,
+    },
+    /// The opacity of the overlay is not between `min` and `max` percent.
+    #[error("overlay opacity must be between {min} and {max} percent")]
+    OverlayOpacityOutOfRange {
+        /// Lowest value.
+        min: i32,
         /// Highest value.
         max: i32,
     },
@@ -1938,6 +1973,8 @@ mod tests {
             hardcore: Some(true),
             // locked, the mode could not change in the same update
             game_mode_locked: Some(false),
+            overlay_opacity: Some(80),
+            overlay_start_with_game: Some(false),
             // the current version: accepted
             settings_version: Some(1),
         };
@@ -1955,8 +1992,8 @@ mod tests {
             game_mode: GameMode::new(Expansion, true),
             game_mode_locked: false,
             max_floating_cards: 10,
-            overlay_opacity: 50,
-            overlay_start_with_game: true,
+            overlay_opacity: 80,
+            overlay_start_with_game: false,
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
@@ -2223,6 +2260,76 @@ mod tests {
         assert_eq!(update(Some(false)), []);
         assert_eq!(update(Some(true)), info("Dated collections turned on"));
         assert!(settings.current().dated_collections);
+    }
+
+    #[test]
+    fn a_change_of_the_opacity_of_the_overlay_is_logged_and_an_unchanged_one_is_not() {
+        let (settings, _) = app_settings();
+        let update = |overlay_opacity| {
+            let update = SettingsUpdate {
+                overlay_opacity,
+                ..SettingsUpdate::default()
+            };
+            captured(|| settings.update(&update)).1
+        };
+        let info = |text: &str| vec![(Level::INFO, text.to_owned())];
+        assert_eq!(update(Some(50)), []);
+        assert_eq!(update(Some(10)), info("Overlay opacity: 10%"));
+        assert_eq!(settings.current().overlay_opacity, 10);
+        assert_eq!(update(None), []);
+        assert_eq!(update(Some(10)), []);
+        assert_eq!(update(Some(100)), info("Overlay opacity: 100%"));
+        assert_eq!(settings.current().overlay_opacity, 100);
+    }
+
+    #[test]
+    fn turning_the_start_of_the_overlay_with_the_game_off_or_on_is_logged_and_an_unchanged_value_is_not()
+     {
+        let (settings, _) = app_settings();
+        let update = |overlay_start_with_game| {
+            let update = SettingsUpdate {
+                overlay_start_with_game,
+                ..SettingsUpdate::default()
+            };
+            captured(|| settings.update(&update)).1
+        };
+        let info = |text: &str| vec![(Level::INFO, text.to_owned())];
+        assert_eq!(update(Some(true)), []);
+        assert_eq!(
+            update(Some(false)),
+            info("Start of the overlay with the game turned off")
+        );
+        assert!(!settings.current().overlay_start_with_game);
+        assert_eq!(update(None), []);
+        assert_eq!(update(Some(false)), []);
+        assert_eq!(
+            update(Some(true)),
+            info("Start of the overlay with the game turned on")
+        );
+        assert!(settings.current().overlay_start_with_game);
+    }
+
+    #[test]
+    fn an_opacity_of_the_overlay_out_of_its_range_is_refused_before_anything_changes() {
+        let (settings, store) = app_settings();
+        for overlay_opacity in [i32::MIN, 0, 9, 101, i32::MAX] {
+            // the other values of the request are valid
+            let update = SettingsUpdate {
+                scan_interval_minutes: Some(5),
+                live_scan_seconds: Some(30),
+                overlay_start_with_game: Some(false),
+                overlay_opacity: Some(overlay_opacity),
+                ..SettingsUpdate::default()
+            };
+            assert_eq!(
+                settings.update(&update),
+                Err(SettingsError::OverlayOpacityOutOfRange { min: 10, max: 100 }),
+                "{overlay_opacity}"
+            );
+        }
+        assert_eq!(settings.current(), configured_settings());
+        assert_eq!(settings.versioned().version, 1);
+        assert_eq!(store.saved(), []);
     }
 
     #[test]
@@ -3052,6 +3159,10 @@ mod tests {
             (
                 SettingsError::ScanIntervalOutOfRange { max: 1440 },
                 "scan interval must be between 0 and 1440 minutes",
+            ),
+            (
+                SettingsError::OverlayOpacityOutOfRange { min: 10, max: 100 },
+                "overlay opacity must be between 10 and 100 percent",
             ),
             (
                 SettingsError::BackupIntervalOutOfRange { max: 1440 },

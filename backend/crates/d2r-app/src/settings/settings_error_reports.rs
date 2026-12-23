@@ -26,6 +26,11 @@ impl ToErrorReport for SettingsError {
             SettingsError::ScanIntervalOutOfRange { max } => {
                 with_max("error.settings.scanIntervalOutOfRange", max)
             }
+            SettingsError::OverlayOpacityOutOfRange { min, max } => text_with(
+                language,
+                "error.settings.overlayOpacityOutOfRange",
+                &[("min", min), ("max", max)],
+            ),
             SettingsError::BackupIntervalOutOfRange { max } => {
                 with_max("error.settings.backupIntervalOutOfRange", max)
             }
@@ -201,6 +206,19 @@ mod tests {
                 ErrorCode::BadRequest,
                 "Invalid mule pattern: regex parse error",
                 "Motif des mules invalide : regex parse error",
+            )
+        );
+    }
+
+    #[test]
+    fn an_opacity_of_the_overlay_out_of_its_range_is_a_bad_request_naming_the_limits() {
+        let error = SettingsError::OverlayOpacityOutOfRange { min: 10, max: 100 };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Overlay opacity must be between 10 and 100%",
+                "L'opacité de l'overlay doit être comprise entre 10 et 100 %",
             )
         );
     }
