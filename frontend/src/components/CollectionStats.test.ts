@@ -4,7 +4,7 @@ import type { CollectionGroup, CollectionView, Status } from '../api'
 import { store } from '../store'
 import CollectionStats from './CollectionStats.vue'
 
-/** catégorie du mur, sans sous-groupe ni entrée */
+/** category of the wall, without a subgroup nor an entry */
 const category = (key: string, label: string, total: number, found = 0): CollectionGroup => ({
   key,
   label,
@@ -14,10 +14,10 @@ const category = (key: string, label: string, total: number, found = 0): Collect
   entries: [],
 })
 
-/** 7 décembre 2026, 15 h 04, heure locale */
+/** 7 December 2026, 3:04 PM, local time */
 const AT = new Date(2026, 11, 7, 15, 4).getTime()
 
-/** collection commencée du mode affiché */
+/** started collection of the mode shown */
 function view(over: Partial<CollectionView> = {}): CollectionView {
   return {
     gameMode: { gameKind: 'rotw', hardcore: false },
@@ -47,8 +47,8 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('CollectionStats : résumé', () => {
-  it('ce qui est trouvé sur le total, son pourcentage arrondi vers le bas et sa barre', () => {
+describe('summary of the collection', () => {
+  it('tells what is found out of the total, its percentage rounded down and its bar', () => {
     const w = stats(view())
     expect(w.get('.found').text()).toBe('687 / 688 found (99%)')
     const bar = w.get('.summary > [role="progressbar"]')
@@ -58,7 +58,7 @@ describe('CollectionStats : résumé', () => {
     expect(bar.classes()).not.toContain('complete')
   })
 
-  it('une barre par catégorie : libellé, compte, pourcentage', () => {
+  it('has a bar per category: label, count, percentage', () => {
     const w = stats(view())
     const rows = w.findAll('.categories li')
     expect(rows.map((r) => [r.get('.label').text(), r.get('.count').text(), r.get('.percent').text()])).toEqual([
@@ -70,7 +70,7 @@ describe('CollectionStats : résumé', () => {
     expect(rows[1].get('[role="progressbar"]').attributes('aria-label')).toBe('Set items')
   })
 
-  it('100 % se voit : barre et pourcentage marqués complets', () => {
+  it('shows 100%: the bar and the percentage are marked complete', () => {
     const w = stats(view({ found: 688 }))
     expect(w.get('.summary > [role="progressbar"]').classes()).toContain('complete')
     const rows = w.findAll('.categories li')
@@ -79,14 +79,14 @@ describe('CollectionStats : résumé', () => {
     expect(rows[1].get('[role="progressbar"]').classes()).toContain('complete')
   })
 
-  it('rien à trouver : 0 %, jamais complet', () => {
+  it('gives 0%, never complete, when there is nothing to find', () => {
     const w = stats(view({ found: 0, total: 0, categories: [category('runes', 'Runes', 0)] }))
     expect(w.get('.found').text()).toBe('0 / 0 found (0%)')
     expect(w.get('.categories .percent').text()).toBe('0%')
     expect(w.find('.complete').exists()).toBe(false)
   })
 
-  it('des trouvailles sous 1 % : « < 1% », jamais 0 %', () => {
+  it('writes "< 1%", never 0%, for finds under 1%', () => {
     const w = stats(view({ found: 3, total: 688, categories: [category('setItems', 'Set items', 135, 1)] }))
     expect(w.get('.found').text()).toBe('3 / 688 found (< 1%)')
     expect(w.get('.categories .percent').text()).toBe('< 1%')
@@ -96,7 +96,7 @@ describe('CollectionStats : résumé', () => {
     expect(fr.get('.categories .percent').text()).toBe('< 1 %')
   })
 
-  it('en français, les nombres dans le format de la langue', () => {
+  it('writes the numbers in the format of the language in French', () => {
     store.status!.language = 'fr'
     const w = stats(view({ found: 1000, total: 1000, categories: [category('uniques', 'Uniques', 1421, 1421)] }))
     expect(w.get('.found').text()).toBe('1\u202f000 / 1\u202f000 trouvés (100 %)')
@@ -105,8 +105,8 @@ describe('CollectionStats : résumé', () => {
   })
 })
 
-describe('CollectionStats : dernières trouvailles', () => {
-  it('dans l’ordre reçu : nom, date et heure, origine, source quand il y en a une', () => {
+describe('last finds of the collection', () => {
+  it('come in the order received: name, date and time, origin, source when there is one', () => {
     const w = stats(
       view({
         lastFinds: [
@@ -126,7 +126,7 @@ describe('CollectionStats : dernières trouvailles', () => {
     expect(rows[0].get('.source').text()).toBe('Baal')
   })
 
-  it('le nom dans la couleur de sa sorte, comme dans le jeu', () => {
+  it('write their name in the colour of its kind, as in the game', () => {
     const w = stats(
       view({
         lastFinds: [
@@ -145,13 +145,13 @@ describe('CollectionStats : dernières trouvailles', () => {
     ])
   })
 
-  it('aucune trouvaille : une courte phrase', () => {
+  it('give way to a short sentence when there is no find', () => {
     const w = stats(view())
     expect(w.find('.last-finds').exists()).toBe(false)
     expect(w.get('.no-finds').text()).toBe('No find yet.')
   })
 
-  it('en français', () => {
+  it('follows the language of the interface', () => {
     store.status!.language = 'fr'
     const w = stats(view())
     expect(w.get('.recent h3').text()).toBe('Dernières trouvailles')
@@ -159,14 +159,14 @@ describe('CollectionStats : dernières trouvailles', () => {
   })
 })
 
-describe('CollectionStats : progression', () => {
-  it('le graphique de la progression, sur le total de la collection', () => {
+describe('progress of the collection', () => {
+  it('is drawn by the chart, on the total of the collection', () => {
     const w = stats(view({ progress: [{ date: '2026-12-01', found: 344 }] }))
     expect(w.get('.progress h3').text()).toBe('Progress')
     expect(w.get('.progress svg').attributes('aria-label')).toBe('On 12/01/2026: 344 / 688 found')
   })
 
-  it('en français', () => {
+  it('follows the language of the interface', () => {
     store.status!.language = 'fr'
     expect(stats(view()).get('.progress h3').text()).toBe('Progression')
   })

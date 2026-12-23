@@ -10,7 +10,7 @@ import CollectionSelector from './CollectionSelector.vue'
 const STARTED = Date.UTC(2026, 11, 1, 10)
 const TROPHY = { startedAt: Date.UTC(2026, 0, 1, 8), endedAt: Date.UTC(2026, 0, 4, 13, 30), found: 688 }
 
-/** collection datée et trophées du mode affiché : par défaut, réglage actif, aucune collection datée ni trophée */
+/** dated collection and trophies of the mode shown: by default, the setting on, no dated collection nor trophy */
 const overview = (over: Partial<DatedCollections> = {}): DatedCollections => ({
   enabled: true,
   total: 688,
@@ -20,7 +20,7 @@ const overview = (over: Partial<DatedCollections> = {}): DatedCollections => ({
   ...over,
 })
 
-/** collection datée dans l'état donné, et éventuellement des trophées */
+/** dated collection in the given state, and possibly trophies */
 const dated = (state: DatedCollections['dated']['state'], trophies = [TROPHY]) =>
   overview({
     dated: {
@@ -32,7 +32,7 @@ const dated = (state: DatedCollections['dated']['state'], trophies = [TROPHY]) =
     trophies,
   })
 
-/** sélecteur monté sur la collection datée lue `d` */
+/** selector mounted on the dated collection read `d` */
 async function open(d: DatedCollections | null) {
   collection.dated = d
   const w = mount(CollectionSelector, { attachTo: document.body })
@@ -58,13 +58,13 @@ beforeEach(() => {
   collection.choice = { which: 'global' }
   collection.dated = null
   vi.spyOn(api, 'status').mockResolvedValue(store.status)
-  // relue après un refus : la même collection datée, la collection globale sans nouveauté
+  // read again after a refusal: the same dated collection, the global collection without a new find
   vi.spyOn(api, 'datedCollections').mockImplementation(async () => collection.dated!)
   vi.spyOn(api, 'collection').mockResolvedValue({ novelties: 0 } as CollectionView)
 })
 
-describe('CollectionSelector : sélecteur', () => {
-  it('propose la collection globale, la collection datée depuis son début, puis chaque trophée', async () => {
+describe('list of the collections', () => {
+  it('offers the global collection, the dated collection since its start, then each trophy', async () => {
     const w = await open(dated('inProgress'))
     expect(w.get('label span').text()).toBe('Collection shown')
     expect(options(w)).toEqual([
@@ -78,7 +78,7 @@ describe('CollectionSelector : sélecteur', () => {
     expect((w.get('select').element as HTMLSelectElement).value).toBe('global')
   })
 
-  it('marque la collection datée en pause ou complète', async () => {
+  it('marks a paused or complete dated collection', async () => {
     let w = await open(dated('paused', []))
     expect(options(w)[1][1]).toBe(`Dated collection, since ${formatDate(STARTED)} (paused)`)
     w.unmount()
@@ -86,7 +86,7 @@ describe('CollectionSelector : sélecteur', () => {
     expect(options(w)[1][1]).toBe(`Dated collection, since ${formatDate(STARTED)} (complete)`)
   })
 
-  it('en français', async () => {
+  it('follows the language of the interface', async () => {
     store.status!.language = 'fr'
     const w = await open(dated('paused'))
     expect(w.get('label span').text()).toBe('Collection affichée')
@@ -97,12 +97,12 @@ describe('CollectionSelector : sélecteur', () => {
     ])
   })
 
-  it('une collection datée illisible ne se propose pas ; les trophées restent', async () => {
+  it('does not offer an unreadable dated collection; the trophies stay', async () => {
     const w = await open(dated('unreadable'))
     expect(options(w).map(([value]) => value)).toEqual(['global', `trophy:${TROPHY.startedAt}`])
   })
 
-  it('sans collection datée ni trophée à montrer, pas de sélecteur', async () => {
+  it('shows no list without a dated collection nor a trophy to show', async () => {
     let w = await open(overview())
     expect(w.find('select').exists()).toBe(false)
     w.unmount()
@@ -110,7 +110,7 @@ describe('CollectionSelector : sélecteur', () => {
     expect(w.find('select').exists()).toBe(false)
   })
 
-  it('montre la collection choisie', async () => {
+  it('shows the chosen collection', async () => {
     vi.spyOn(api, 'datedCollections').mockResolvedValue(dated('inProgress'))
     const read = vi.spyOn(api, 'collection').mockResolvedValue({ novelties: 0 } as CollectionView)
     const w = await open(dated('inProgress'))
@@ -127,30 +127,30 @@ describe('CollectionSelector : sélecteur', () => {
   })
 })
 
-describe('CollectionSelector : états', () => {
+describe('states of the dated collection', () => {
   it.each([
     [null],
     [overview({ enabled: false })],
-  ])('réglage coupé ou collection datée pas lue (%#) : rien ne se montre', async (d) => {
+  ])('shows nothing with the setting off or before the dated collection is read (%#)', async (d) => {
     const w = await open(d)
     expect(w.html()).toBe('<!--v-if-->')
   })
 
-  it('en cours : ni message ni bouton de début', async () => {
+  it('in progress: neither a message nor a start button', async () => {
     collection.choice = { which: 'dated' }
     const w = await open(dated('inProgress'))
     expect(w.findAll('p')).toHaveLength(0)
     expect(buttons(w)).toEqual(['Delete the dated collection'])
   })
 
-  it('complète : dit qu’elle devient un trophée au prochain scan, sans bouton', async () => {
+  it('complete: tells that it becomes a trophy at the next scan, without a button', async () => {
     collection.choice = { which: 'dated' }
     const w = await open(dated('complete'))
     expect(w.get('p.state').text()).toBe('The dated collection is complete. It becomes a trophy at the next scan.')
     expect(buttons(w)).toEqual([])
   })
 
-  it('en pause : dit qu’elle reprend au prochain scan qui lit toutes les sauvegardes', async () => {
+  it('paused: tells that it resumes at the next scan that reads every save', async () => {
     collection.choice = { which: 'dated' }
     const w = await open(dated('paused'))
     expect(w.get('p.state').text()).toBe(
@@ -160,13 +160,13 @@ describe('CollectionSelector : états', () => {
     expect(buttons(w)).toEqual(['Delete the dated collection'])
   })
 
-  it('illisible : le dit comme une erreur, avec le bouton de suppression', async () => {
+  it('unreadable: tells it as an error, with the delete button', async () => {
     const w = await open(dated('unreadable'))
     expect(w.get('p.error-text').text()).toBe('The dated collection cannot be read. It can only be deleted.')
     expect(buttons(w)).toEqual(['Delete the dated collection'])
   })
 
-  it('la liste montre la collection globale ou un trophée : pas de bouton de suppression', async () => {
+  it('has no delete button while the global collection or a trophy is shown', async () => {
     for (const state of ['inProgress', 'paused'] as const) {
       for (const choice of [{ which: 'global' }, { which: 'trophy', started: TROPHY.startedAt }] as const) {
         collection.choice = choice
@@ -177,12 +177,12 @@ describe('CollectionSelector : états', () => {
     }
   })
 
-  it('trophées illisibles : le dit comme une erreur', async () => {
+  it('tells as an error that the trophies cannot be read', async () => {
     const w = await open(overview({ trophiesReadable: false }))
     expect(w.get('p.error-text').text()).toBe('The trophies cannot be read.')
   })
 
-  it('en français', async () => {
+  it('follows the language of the interface', async () => {
     store.status!.language = 'fr'
     let w = await open(dated('complete'))
     expect(w.get('p.state').text()).toBe(
@@ -208,15 +208,15 @@ describe('CollectionSelector : états', () => {
   })
 })
 
-describe('CollectionSelector : nouvelle collection datée', () => {
-  it('sans collection datée, un bouton texte encadré la propose', async () => {
+describe('new dated collection', () => {
+  it('is offered by a framed text button when there is no dated collection', async () => {
     const w = await open(overview())
     const button = w.get('button.start')
     expect(button.text()).toBe('New dated collection')
     expect(button.classes()).toEqual(['start', 'small'])
   })
 
-  it('demande une confirmation qui dit ce qu’est une collection datée ; refusée, rien ne commence', async () => {
+  it('asks for a confirmation that tells what a dated collection is; refused, nothing starts', async () => {
     const start = vi.spyOn(api, 'startDatedCollection')
     const w = await open(overview())
     await w.get('button.start').trigger('click')
@@ -233,7 +233,7 @@ describe('CollectionSelector : nouvelle collection datée', () => {
     expect(start).not.toHaveBeenCalled()
   })
 
-  it('confirmée, la commence et la choisit ; les boutons attendent la réponse', async () => {
+  it('starts and is chosen once confirmed; the buttons wait for the answer', async () => {
     let done!: (v: { startedAt: number }) => void
     const start = vi.spyOn(api, 'startDatedCollection').mockReturnValue(new Promise((r) => (done = r)))
     const w = await open(overview())
@@ -249,7 +249,7 @@ describe('CollectionSelector : nouvelle collection datée', () => {
     expect(w.get('button.start').attributes('disabled')).toBeUndefined()
   })
 
-  it('un refus montre le message du backend, effacé par l’essai suivant', async () => {
+  it('shows the message of the backend on a refusal, cleared by the next try', async () => {
     const start = vi
       .spyOn(api, 'startDatedCollection')
       .mockRejectedValueOnce(
@@ -269,7 +269,7 @@ describe('CollectionSelector : nouvelle collection datée', () => {
     expect(w.find('p.error-text').exists()).toBe(false)
   })
 
-  it('un refus relit la collection datée ; réglage coupé ailleurs, plus rien ne se montre', async () => {
+  it('reads the dated collection again on a refusal; nothing is shown any more when the setting was turned off elsewhere', async () => {
     vi.spyOn(api, 'startDatedCollection').mockRejectedValue(
       new ApiError(409, 'DATED_COLLECTIONS_TURNED_OFF', 'The dated collections are turned off.'),
     )
@@ -282,7 +282,7 @@ describe('CollectionSelector : nouvelle collection datée', () => {
     expect(w.html()).toBe('<!--v-if-->')
   })
 
-  it('le message d’un refus disparaît quand le mode affiché change', async () => {
+  it('drops the message of a refusal when the mode shown changes', async () => {
     vi.spyOn(api, 'startDatedCollection').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_NO_SAVES', 'No save.'))
     const w = await open(overview())
     await w.get('button.start').trigger('click')
@@ -294,7 +294,7 @@ describe('CollectionSelector : nouvelle collection datée', () => {
     expect(w.find('p.error-text').exists()).toBe(false)
   })
 
-  it('en français', async () => {
+  it('follows the language of the interface', async () => {
     store.status!.language = 'fr'
     const w = await open(overview())
     await w.get('button.start').trigger('click')
@@ -308,18 +308,18 @@ describe('CollectionSelector : nouvelle collection datée', () => {
   })
 })
 
-describe('CollectionSelector : suppression de la collection datée', () => {
+describe('deletion of the dated collection', () => {
   const SET_ASIDE = 'C:\\data\\set-aside\\20261221\\dated-collection-ROTW-101500.json'
 
-  // le bouton ne se propose que sur la collection datée montrée
+  // the button is only offered while the dated collection is shown
   beforeEach(() => (collection.choice = { which: 'dated' }))
 
-  it('un bouton danger, encadré', async () => {
+  it('has a framed danger button', async () => {
     const w = await open(dated('inProgress'))
     expect(w.get('button.delete').classes()).toEqual(['delete', 'danger', 'small'])
   })
 
-  it('confirmation de danger : nomme le mode, dit que les trouvailles et leurs dates sont perdues', async () => {
+  it('asks for a danger confirmation: names the mode, tells that the finds and their dates are lost', async () => {
     const remove = vi.spyOn(api, 'deleteDatedCollection')
     const w = await open(dated('inProgress'))
     await w.get('button.delete').trigger('click')
@@ -336,7 +336,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(remove).not.toHaveBeenCalled()
   })
 
-  it('illisible : la confirmation dit qu’elle ne se lit pas et que son fichier est mis de côté', async () => {
+  it('tells that an unreadable one cannot be read and that its file is set aside', async () => {
     store.status!.gameMode = { gameKind: 'expansion', hardcore: true }
     const w = await open(dated('unreadable'))
     await w.get('button.delete').trigger('click')
@@ -349,7 +349,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(d.danger).toBe(true)
   })
 
-  it('confirmée, la supprime, dit les trouvailles perdues et où le fichier est mis de côté', async () => {
+  it('deletes it once confirmed, tells the finds lost and where the file is set aside', async () => {
     const remove = vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue({ found: 4, setAside: SET_ASIDE })
     const w = await open(dated('inProgress'))
     await w.get('button.delete').trigger('click')
@@ -358,7 +358,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(remove).toHaveBeenCalledOnce()
     expect(collection.choice).toEqual({ which: 'global' })
     expect(store.revision).toBe(1)
-    // il donne un chemin complet : il reste jusqu'à ce que l'utilisateur le ferme
+    // it gives a full path: it stays until the user closes it
     expect(store.toasts.map((t) => [t.kind, t.text, t.closable])).toEqual([
       ['ok', `Dated collection deleted: 4 finds lost. Its file was set aside in ${SET_ASIDE}.`, true],
     ])
@@ -367,13 +367,13 @@ describe('CollectionSelector : suppression de la collection datée', () => {
   it.each([
     [{ found: null, setAside: SET_ASIDE }, `Dated collection deleted. Its file was set aside in ${SET_ASIDE}.`],
     [{ found: 1234, setAside: null }, 'Dated collection deleted: 1,234 finds lost.'],
-  ])('sans trouvailles connues ou sans fichier (%#)', async (deleted, text) => {
+  ])('tells the deletion without known finds or without a file (%#)', async (deleted, text) => {
     vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue(deleted)
     const w = await open(dated('inProgress'))
     await w.get('button.delete').trigger('click')
     dialog.current!.resolve('ok')
     await flushPromises()
-    // sans chemin aussi, le message reste jusqu'à ce que l'utilisateur le ferme
+    // without a path too, the message stays until the user closes it
     expect(store.toasts.map((t) => [t.text, t.closable])).toEqual([[text, true]])
   })
 
@@ -383,7 +383,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     ['fr', 0, 'Collection datée supprimée : 0 trouvaille perdue.'],
     ['fr', 1, 'Collection datée supprimée : 1 trouvaille perdue.'],
     ['fr', 1234, 'Collection datée supprimée : 1\u202f234 trouvailles perdues.'],
-  ] as const)('accorde le nombre de trouvailles perdues en %s : %i', async (language, found, text) => {
+  ] as const)('agrees the number of finds lost in %s: %i', async (language, found, text) => {
     store.status!.language = language
     vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue({ found, setAside: null })
     const w = await open(dated('inProgress'))
@@ -393,7 +393,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(store.toasts.map((t) => t.text)).toEqual([text])
   })
 
-  it('un refus montre le message du backend', async () => {
+  it('shows the message of the backend on a refusal', async () => {
     vi.spyOn(api, 'deleteDatedCollection').mockRejectedValue(
       new ApiError(500, 'IO_ERROR', 'The dated collection could not be set aside. Nothing was changed.'),
     )
@@ -405,7 +405,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it('en français', async () => {
+  it('follows the language of the interface', async () => {
     store.status!.language = 'fr'
     vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue({ found: 4, setAside: SET_ASIDE })
     const w = await open(dated('unreadable'))
@@ -424,7 +424,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     ])
   })
 
-  it('en français, la confirmation d’une collection lisible', async () => {
+  it('asks for the confirmation of a readable one in French', async () => {
     store.status!.language = 'fr'
     const w = await open(dated('paused'))
     await w.get('button.delete').trigger('click')
