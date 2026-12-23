@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:38:24Z'
+updated_date: '2026-12-23T16:39:04Z'
 labels:
   - backend
   - frontend
@@ -212,4 +212,8 @@ Choices of the mockup, to be validated by the user:
 - the game is not blurred behind the overlay.
 
 Point to check on the user's machine: how the texts read above a bright scene of the game.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The opacity of the overlay is 50% by default | user |
 <!-- SECTION:NOTES:END -->
