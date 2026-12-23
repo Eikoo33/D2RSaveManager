@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-22T20:40:26Z'
+updated_date: '2026-12-23T16:39:04Z'
 labels:
   - backend
   - frontend
@@ -141,4 +141,79 @@ Drawing choices of the V1 mockup, still to be validated by the user:
 | Freshness | The time of the last reading of the saves is always shown at the bottom |
 
 Point to check on the user's machine: the game may show the life bar of an enemy at the top centre of the screen. The open band would cover it. The full mockup has a left / centre / right setting for this.
+
+Scope of the first version extended (2026-12-23). It now holds six functions. This table replaces the decision "The first version holds three functions" of 2026-12-22.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Three functions are added to the first version: the quality of the rolls of an item, the reference card of an item never found, the pieces of a set with their owners | user |
+| 2026-12-23 | The buttons "Set as a goal", "Put in the buffer" and "Favourite" of the full mockup stay out of the first version, with the goals, the buffer and the favourite lists | orchestrator (consequence of the choices above, to be confirmed by the user) |
+
+| Function added | What it shows | What exists today | What is missing |
+|---|---|---|---|
+| Quality of the rolls | A tab "Rolls" of the card: each variable value between its minimum and its maximum, and one score for the item | The columns min and max of uniqueitems.txt and setitems.txt are embedded in d2r-core | No route gives them. A rule for the score is to be written in business-rules.md |
+| Reference card | The card of a unique or a set item never found, with its ranges ("+20 to 30 to Strength") | The Collection lists the missing entries, without their properties | A description of an item from the tables alone, without a copy in the saves |
+| Pieces of a set | A tab "Set" of the card: each piece, its owner and its place, or "Missing" | The card of the application already has a block for the pieces of the set | To check: whether its content is enough for the overlay |
+
+Points to decide or to check for the rolls:
+- how the score is computed: the mockup takes the plain mean of the values;
+- the values that must not count as a roll: those changed by a socketed rune, gem or jewel, by the ethereal state or by the level of the character;
+- whether the runewords have a score too. The magic, rare and crafted items are not covered by the mockup.
+
+Mockup updated: the row "V1 retenue : six fonctions" of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf has three more screens (V1Reference, V1Rolls, V1Set). The figures of its items are examples.
+
+Pieces of a set, checked on 2026-12-23: EF-OBJ-02 already gives everything the tab needs (all the pieces, the number owned, the holders and the place of each one, archives included). Nothing is missing in the rules; only the display in the overlay is new.
+
+Scope of the first version widened to the whole mockup (2026-12-23). This replaces the scopes of three then six functions, and the line that left the buttons "Set as a goal", "Put in the buffer" and "Favourite" out.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Every function of the full mockup is in the first version ("tout dans la v1") | user |
+
+| Group | Functions | Known need in the backend |
+|---|---|---|
+| Search | Folded band, recent searches, search with card, commands typed after "/", settings of the overlay | Storage of the settings and of the recent searches |
+| Judge a drop | "Do I already have it?", reference card, quality of the rolls, try on a character, pieces of a set | Ranges and score of the rolls, card without a copy, comparison with the item worn |
+| Craft and tidy | Runewords that can be made, cube upgrades, free room of the mules, spare copies, buffer | Rule of the runewords that can be made, cube recipes, rule of the spare copies |
+| Progress | Character, Collection, goals, session, favourite lists | Breakpoints of the speeds, storage of the goals, run counter and comparison of a session |
+| While fighting | Pinned card, goals on screen, alert for a new find of the Collection | None known for the pinned card; the goals and the finds above |
+
+The breakpoints and the cube recipes of the mockup were written from memory. They must be checked against a source before they become rules.
+
+The limits do not change: the overlay reads nothing from the game, its data are those of the last save, and an item is never moved while the game runs.
+
+Mockup: the board Main of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf is now the reference of the first version. The row of the former reduced version is kept, with a title that says so.
+
+Look of the overlay (2026-12-23).
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The overlay follows the art direction of the Vue interface: ui-design.md, sections "Textures", "Windows of a page", "Floating elements" and "Tabs and sub-tabs" | user |
+
+| Part of the overlay | Look taken from the application |
+|---|---|
+| Folded band, search field and tabs | worn metal closed by the gold strip; tabs with the gold line and the blue gem |
+| Open band | a window: stone with pale veins, gold frame with a flourish at each corner, square corners |
+| Item card, goals on screen, alert | floating elements: rounded corners, very dark stone, ornament band as title |
+| Buttons | stone plate; the main button of a view has the gold frame and the two gems |
+| Selected row | gold bar on the left and gold highlight |
+
+Choice of the mockup, to be validated by the user: the opacity setting fades the stone only. The frame, the texts and the metal of the header stay opaque.
+
+Transparency of the overlay (2026-12-23). It replaces the choice on the opacity noted above.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Every surface of the overlay is transparent ("Tout rendre transparent"): folded band, metal of the header, window, cards, goals, alert, buttons, cells and fields | user |
+
+Choices of the mockup, to be validated by the user:
+- one setting drives them all, from 30% to 100%, 50% by default;
+- the texts, the images of the items and the gold lines stay opaque. The texts have a dark shadow;
+- the game is not blurred behind the overlay.
+
+Point to check on the user's machine: how the texts read above a bright scene of the game.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The opacity of the overlay is 50% by default | user |
 <!-- SECTION:NOTES:END -->

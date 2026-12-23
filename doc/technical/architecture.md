@@ -384,6 +384,8 @@ frontend/src/
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
+  monotonicClock.fixture.ts  monotonic(): a clock that never goes back. Not part of the application
+  vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
@@ -1052,7 +1054,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 - clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store;
 - settings_store, history_store, table_writer, log_levels, log_files, folder_opener;
 - backup_target: `FakeBackupTarget`, the fake of the port `BackupTarget`;
-- bounded_wait: `received` waits for a signal sent to a test. It waits at most `WAIT` (10 seconds). Without a signal, the test fails with a message that names what was awaited;
+- bounded_wait: `received` waits for a signal. A test waits for the signal of a fake, or a fake waits for the signal of the test. The wait lasts at most `WAIT` (10 seconds). Without a signal, the test fails with a message that names what was awaited;
 - trash: `FakeTrash`, the fake of the port `Trash`. `during_next_send` runs a test action while the next path is sent to the Recycle Bin;
 - collection_store: `FakeCollectionStore`.
   - As the fake of `CollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes.
