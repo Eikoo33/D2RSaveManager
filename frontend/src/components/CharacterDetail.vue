@@ -16,7 +16,7 @@ import {
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, t } from '../i18n'
-import { normalizeSearchText } from '../searchText'
+import { itemFilter } from '../itemMatch'
 import { moveCharacters } from '../dialogs'
 import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
@@ -298,13 +298,8 @@ watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
 
 const groups = computed(() => {
-  const f = normalizeSearchText(filter.value.trim())
   const map = new Map<string, ItemRecord[]>()
-  for (const r of items.value) {
-    if (f) {
-      const text = normalizeSearchText([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
-      if (!f.split(/\s+/).every((t) => text.includes(t))) continue
-    }
+  for (const r of items.value.filter(itemFilter(filter.value))) {
     const list = map.get(r.location) ?? []
     list.push(r)
     map.set(r.location, list)
