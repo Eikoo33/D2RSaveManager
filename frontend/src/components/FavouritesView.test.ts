@@ -509,6 +509,20 @@ describe('FavouritesView, floating cards', () => {
     expect(places(w)).toEqual([['1060px', '100px']])
   })
 
+  it('keeps a pinned card when another list is opened, and puts it beside the page when it is drawn again', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    await cards(w)[0].get('button.pin').trigger('click')
+    await click(w.findAll('.lists li')[1].element)
+    expect(w.findAll('.entry')).toHaveLength(0)
+    expect(places(w)).toEqual([['1060px', '100px']])
+    await w.setProps({ shown: false })
+    await w.setProps({ shown: true })
+    await flushPromises()
+    expect(names(w)).toEqual(['Venom Grip'])
+    expect(places(w)).toEqual([['0px', '0px']])
+  })
+
   it('watches the size of its windows only as long as it exists', async () => {
     const w = await opened()
     const layout = w.get('.layout').element
