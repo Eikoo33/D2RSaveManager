@@ -55,7 +55,7 @@ describe('FavouriteEntries, parts of the window', () => {
 })
 
 describe('FavouriteEntries, items shown', () => {
-  it('shows each item: image, name in the colour of its quality, copies, greyed when not found', async () => {
+  it('shows each item: image, name in the colour of its quality, copies, or "Not found"', async () => {
     const w = view()
     const [grip, shako, ring] = entries(w)
     expect(grip.get('.type-icon').classes()).toContain('q-unique')
@@ -116,6 +116,23 @@ describe('FavouriteEntries, items shown', () => {
     expect(entries(w)[0].get('.not-found').text()).toBe(
       'Not found — last seen: Lydia (Season 1) · Equipment — Right ring',
     )
+  })
+
+  it.each([
+    ['en', 'Traded, destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves.', 'Remove from the list'],
+    ['fr', 'Échangé, détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.', 'Retirer de la liste'],
+  ])('says why an item may not be found, and removes it with a written button (%s)', async (language, why, label) => {
+    store.status = { language, itemLanguage: 'en' } as Status
+    const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [list('Build', [GRIP])] })
+    const [grip, , ring] = entries(view())
+    expect(ring.get('.not-found + .why').text()).toBe(why)
+    expect(grip.find('.why').exists()).toBe(false)
+    const button = ring.get('button.remove')
+    expect(button.text()).toBe(label)
+    expect(button.classes()).toContain('small')
+    expect(button.classes()).not.toContain('ghost')
+    await button.trigger('click')
+    expect(remove).toHaveBeenCalledWith('Build', 'deadbeef')
   })
 
   it('writes the names in the font of the item names of the Items tab', async () => {

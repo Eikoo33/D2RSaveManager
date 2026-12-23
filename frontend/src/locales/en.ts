@@ -348,6 +348,7 @@ const messages = {
   'favourites.noneOpen': 'No list is open.',
   'favourites.listEmpty': 'This list is empty.',
   'favourites.notFound': 'Not found',
+  'favourites.notFoundWhy': 'Traded, destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves.',
   'favourites.notFoundCount': '{n} not found',
   'favourites.notFoundCountOne': '{n} not found',
   'favourites.notFoundLastSeen': 'Not found — last seen: {place}',

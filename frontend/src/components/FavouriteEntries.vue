@@ -11,11 +11,11 @@ import OwnerLink from './OwnerLink.vue'
 
 /**
  * Window of the chosen list of the Favourites sub-tab: its name, then its items (image and name of their snapshot,
- * copies found at the last scan, "not found" greyed, with the last place where it was seen), each with a ✕ that removes
- * it from the list. The owner of a copy is a link that opens its sheet on the item. An item with several copies says
- * that the first one goes to the buffer. The items scroll alone; "Put in the buffer" stays in the foot. The row of an
- * item found carries the id of its first copy (`data-item-id`). The hovering of each row is signalled, for the card of
- * its item.
+ * copies found at the last scan), each with a ✕ that removes it from the list. An item not found has its image dimmed;
+ * its row gives the last place where it was seen, why it may be missing, and the button "Remove from the list". The
+ * owner of a copy is a link that opens its sheet on the item. An item with several copies says that the first one goes
+ * to the buffer. The items scroll alone; "Put in the buffer" stays in the foot. The row of an item found carries the id
+ * of its first copy (`data-item-id`). The hovering of each row is signalled, for the card of its item.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
@@ -84,9 +84,15 @@ function toBuffer() {
                 :detail="locationLabel(c.location, c.x)"
               />
             </span>
-            <span v-if="e.copies.length === 0" class="not-found">{{ notFoundText(e) }}</span>
+            <template v-if="e.copies.length === 0">
+              <span class="not-found">{{ notFoundText(e) }}</span>
+              <span class="why muted">{{ t('favourites.notFoundWhy') }}</span>
+            </template>
           </span>
-          <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
+          <button v-if="e.copies.length === 0" type="button" class="small remove" @click="removeEntry(e)">
+            {{ t('favourites.remove') }}
+          </button>
+          <button v-else type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
             ✕
           </button>
         </li>
@@ -150,9 +156,9 @@ ul {
 .entry.shown {
   border-color: var(--gold);
 }
-/* item not found in the saves: greyed */
-.entry.missing {
-  opacity: 0.5;
+/* item not found in the saves: only its image is dimmed, what to do about it stays readable */
+.entry.missing .icon-box {
+  opacity: 0.35;
 }
 /* the image, and the mark of a duplicated identifier set in its top left corner (like ItemTile) */
 .icon-box {
@@ -190,8 +196,16 @@ ul {
   }
 }
 .copy,
-.not-found {
+.not-found,
+.why {
   font-size: 12px;
   line-height: 1.3;
+}
+.not-found {
+  color: var(--warn);
+}
+.small.remove {
+  flex: none;
+  white-space: nowrap;
 }
 </style>

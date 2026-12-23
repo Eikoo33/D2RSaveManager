@@ -485,6 +485,13 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(view).not.toContain('grid-area')
   })
 
+  it('dims only the image of a favourite not found: its texts and its button stay clear', () => {
+    const entries = scoped('FavouriteEntries')
+    expect(rule(entries, '.entry.missing .icon-box')).toContain('opacity: 0.35;')
+    expect(entries).not.toContain('.entry.missing {')
+    expect(rule(entries, '.not-found')).toContain('color: var(--warn);')
+  })
+
   it('hides the note of a duplicated favourite in a narrow page, where the hint of its ×2 gives it', () => {
     expect(scoped('FavouriteEntries')).toMatch(
       /@container favourites-view \(width <= 1300px\) \{\s*\.first-copy \{\s*display: none;/,
