@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { api, ApiError, type Status } from '../api'
+import { api, ApiError, type CharacterInfo, type Status } from '../api'
 import { config } from '../config'
 import { newScans, scans } from '../scans'
 import { SCAN_SETTINGS, scanPage, scanRun, scanStatus } from '../scans.fixture'
@@ -10,6 +10,8 @@ import ScansView from './ScansView.vue'
 enableAutoUnmount(afterEach)
 
 let read: MockInstance<typeof api.scans>
+let characters: MockInstance<typeof api.characters>
+let stashes: MockInstance<typeof api.stashes>
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
@@ -19,6 +21,8 @@ beforeEach(() => {
   store.toasts.splice(0)
   store.revision = 0
   read = vi.spyOn(api, 'scans').mockResolvedValue(scanPage([scanRun(7), scanRun(6)]))
+  characters = vi.spyOn(api, 'characters').mockResolvedValue([{ id: '/Azula' } as CharacterInfo])
+  stashes = vi.spyOn(api, 'stashes').mockResolvedValue([])
   config.settings = SCAN_SETTINGS
   config.version = 4
   vi.spyOn(api, 'settings')
@@ -124,6 +128,20 @@ describe('refresh of the history', () => {
     w.unmount()
     vi.advanceTimersByTime(20000)
     expect(pages()).toHaveLength(3)
+  })
+
+  it('reads the owners to open on opening and when the saves change, not every 5 s', async () => {
+    await view()
+    expect(scans.owners).toEqual({ '/Azula': 'character' })
+    await fiveSeconds()
+    expect(characters).toHaveBeenCalledTimes(1)
+    expect(stashes).toHaveBeenCalledTimes(1)
+    characters.mockResolvedValue([])
+    store.revision++
+    await flushPromises()
+    expect(characters).toHaveBeenCalledTimes(2)
+    expect(stashes).toHaveBeenCalledTimes(2)
+    expect(scans.owners).toEqual({})
   })
 
   it('stops when the tab is hidden and starts again at once when it comes back', async () => {

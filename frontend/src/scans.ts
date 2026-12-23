@@ -13,6 +13,8 @@ export function newScans() {
     runs: usePagedHistory<ScanRun>('d2r.scanPageSize', (page, size) => api.scans(page, size)),
     /** last scan recorded, whatever the page shown; null before the first read or without a scan */
     last: null as ScanRun | null,
+    /** type of each owner that the Characters tab can open, by its identifier: those of the game mode shown */
+    owners: {} as Record<string, 'character' | 'stash'>,
   }
 }
 
@@ -34,6 +36,19 @@ export async function refreshScans() {
     await readScans()
   } catch {
     // backend stopped: the banner of the header already says so
+  }
+}
+
+/** reads the owners that the Characters tab can open; those known are kept, without a message, if it fails */
+export async function readOwners() {
+  try {
+    const [characters, stashes] = await Promise.all([api.characters(), api.stashes()])
+    scans.owners = Object.fromEntries([
+      ...characters.map((c) => [c.id, 'character']),
+      ...stashes.map((s) => [s.id, 'stash']),
+    ])
+  } catch {
+    // the names of the history stay plain text, or keep the links already known
   }
 }
 

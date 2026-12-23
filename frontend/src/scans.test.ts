@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type Status } from './api'
-import { newScans, readScans, refreshScans, scanNow, scans } from './scans'
+import { api, type CharacterInfo, type StashInfo, type Status } from './api'
+import { newScans, readOwners, readScans, refreshScans, scanNow, scans } from './scans'
 import { scanPage, scanRun } from './scans.fixture'
 import { store } from './store'
 
@@ -74,6 +74,32 @@ describe('last scan', () => {
   it('has its error thrown to the tab that opens', async () => {
     vi.spyOn(api, 'scans').mockRejectedValue(new Error('History unreadable'))
     await expect(readScans()).rejects.toThrow('History unreadable')
+  })
+})
+
+describe('owners that the Characters tab can open', () => {
+  const characters = [{ id: '/Azula' }, { id: 'Mules/Toto' }] as CharacterInfo[]
+  const stashes = [{ id: '/ModernSharedStashSoftCoreV2.d2i' }] as StashInfo[]
+
+  it('are the characters and the shared stashes listed there, each with its type', async () => {
+    vi.spyOn(api, 'characters').mockResolvedValue(characters)
+    vi.spyOn(api, 'stashes').mockResolvedValue(stashes)
+    expect(scans.owners).toEqual({})
+    await readOwners()
+    expect(scans.owners).toEqual({
+      '/Azula': 'character',
+      'Mules/Toto': 'character',
+      '/ModernSharedStashSoftCoreV2.d2i': 'stash',
+    })
+  })
+
+  it('stay the ones known, without an error, when a list cannot be read', async () => {
+    vi.spyOn(api, 'characters').mockResolvedValue(characters)
+    const read = vi.spyOn(api, 'stashes').mockResolvedValue([])
+    await readOwners()
+    read.mockRejectedValue(new Error('offline'))
+    await readOwners()
+    expect(Object.keys(scans.owners)).toEqual(['/Azula', 'Mules/Toto'])
   })
 })
 
