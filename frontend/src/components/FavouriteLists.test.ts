@@ -5,6 +5,8 @@ import { dialog } from '../dialogs'
 import { GRIP, list, RING, VIEW } from '../favourites.fixture'
 import { store } from '../store'
 import FavouriteLists from './FavouriteLists.vue'
+import source from './FavouriteLists.vue?raw'
+import sidebar from './FolderSidebar.vue?raw'
 
 enableAutoUnmount(afterEach)
 
@@ -251,5 +253,32 @@ describe('FavouriteLists, management of the lists', () => {
       'Build 3',
       'runes 0',
     ])
+  })
+})
+
+describe('FavouriteLists, chosen list', () => {
+  /** body of a rule of a component; empty when there is none */
+  const rule = (component: string, selector: string) => component.split(`\n${selector} {`)[1]?.split('}')[0] ?? ''
+  /** declaration of a property in a rule */
+  const declared = (body: string, name: string) => new RegExp(`\\s${name}: [^;]+;`).exec(body)?.[0].trim()
+
+  it('has the gold bar of the chosen location, without moving its text', () => {
+    const chosen = rule(source, '.lists li.on')
+    const location = rule(sidebar, 'li.active:not(.drop)')
+    for (const name of ['border-left', 'box-shadow']) {
+      expect(declared(chosen, name)).toMatch(/var\(--gold\);$/)
+      expect(declared(chosen, name)).toBe(declared(location, name))
+    }
+    // the border of the frame comes first: it would take the gold away from the left edge
+    expect(chosen.indexOf('border-color:')).toBeLessThan(chosen.indexOf('border-left:'))
+    expect(chosen).not.toContain('padding')
+    expect(rule(source, '.lists li')).toContain('border: 1px solid transparent;')
+  })
+
+  it('stays marked while it is renamed, and is the only one marked', async () => {
+    const w = lists()
+    await rows(w)[0].get('button.rename').trigger('click')
+    expect(w.findComponent({ name: 'ListRename' }).exists()).toBe(true)
+    expect(rows(w).map((li) => li.classes('on'))).toEqual([true, false])
   })
 })

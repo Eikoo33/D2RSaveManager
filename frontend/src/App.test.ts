@@ -12,6 +12,7 @@ import { openFavourites, store, toast } from './store'
 import { config } from './config'
 import { newScans, refreshScans, scanNow, scans } from './scans'
 import { scanPage, scanRun } from './scans.fixture'
+import { dismissVersion, newUpdateCheck, updateCheck } from './updateCheck'
 import { formatDate } from './i18n'
 import App from './App.vue'
 import source from './App.vue?raw'
@@ -105,9 +106,12 @@ const shownView = (w: Wrapper) =>
   (Object.keys(VIEWS) as (keyof typeof VIEWS)[]).filter((k) => w.findComponent(VIEWS[k]).exists())
 
 const tabButton = (w: Wrapper, label: string) => w.findAll('[role="tab"]').find((b) => b.text() === label)!
-const rescanButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === '⟳')!
-const settingsButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === '⚙')!
-const aboutButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === 'ⓘ')!
+/** button of the header by its sign */
+const headerButton = (w: Wrapper, sign: string) =>
+  w.findAll('.icons button').find((b) => b.get('.sign').text() === sign)!
+const rescanButton = (w: Wrapper) => headerButton(w, '⟳')
+const settingsButton = (w: Wrapper) => headerButton(w, '⚙')
+const aboutButton = (w: Wrapper) => headerButton(w, 'ⓘ')
 
 enableAutoUnmount(afterEach)
 
@@ -137,6 +141,7 @@ beforeEach(() => {
     trophiesReadable: true,
   })
   Object.assign(scans, newScans())
+  Object.assign(updateCheck, newUpdateCheck())
   config.loaded = false
   config.settings = null
   config.backup = null
@@ -279,7 +284,7 @@ describe('header', () => {
   it('offers the user guide as a PDF, next to the settings', async () => {
     const w = await open()
     const guide = w.get('header a.ghost')
-    expect(guide.text()).toBe('?')
+    expect(guide.get('.sign').text()).toBe('?')
     expect(guide.attributes('href')).toBe('/user-guide.pdf')
     expect(guide.attributes('download')).toBe('D2R-Save-Manager-user-guide.pdf')
     expect(guide.attributes('title')).toBe('User guide (PDF)')
@@ -289,7 +294,32 @@ describe('header', () => {
 
   it('keeps its four buttons in one group, which goes to the next line as a whole in a narrow window', async () => {
     const w = await open()
-    expect(w.findAll('header .icons > .ghost').map((b) => b.text())).toEqual(['⟳', '?', '⚙', 'ⓘ'])
+    expect(w.findAll('header .icons > .ghost').map((b) => b.get('.sign').text())).toEqual(['⟳', '?', '⚙', 'ⓘ'])
+  })
+
+  it.each([
+    ['en', ['Scan', 'Guide', 'Settings', 'About']],
+    ['fr', ['Scanner', 'Guide', 'Réglages', 'À propos']],
+  ] as const)('writes a word in %s under the sign of each button', async (language, words) => {
+    vi.mocked(api.status).mockResolvedValue(status({ language }))
+    const buttons = (await open()).findAll('header .icons > .ghost')
+    expect(buttons.map((b) => b.get('.sign + .word').text())).toEqual(words)
+    // the sign is a drawing: a screen reader reads the word
+    for (const b of buttons) expect(b.get('.sign').attributes('aria-hidden')).toBe('true')
+  })
+
+  it.each([
+    ['en', 'Version 1.3 is available.'],
+    ['fr', 'La version 1.3 est disponible.'],
+  ] as const)('marks the About button in %s while a newer version exists, even ignored', async (language, tip) => {
+    vi.mocked(api.status).mockResolvedValue(status({ language }))
+    dismissVersion('1.3')
+    const w = await open()
+    expect(w.find('.icons .news').exists()).toBe(false)
+    Object.assign(updateCheck, { done: true, latest: { version: '1.3', url: 'https://github.com/x' } })
+    await flushPromises()
+    expect(w.findAll('.icons .news')).toHaveLength(1)
+    expect(aboutButton(w).get('.news').attributes()).toMatchObject({ role: 'img', title: tip, 'aria-label': tip })
   })
 
   it('tells in French that the guide is in English', async () => {
@@ -305,20 +335,34 @@ describe('header in a narrow window', () => {
   /** rules of the scoped style that apply up to `width` px */
   const upTo = (width: number) => source.split(`@media (max-width: ${width}px) {`)[1]?.split('\n}')[0]
 
-  it('up to 1600 px, takes the title off the screen, still read by a screen reader next to the logo', () => {
-    const title = /\.brand h1 \{([^}]*)\}/.exec(upTo(1600) ?? '')?.[1]
+  it('up to 1900 px, takes the title off the screen, still read by a screen reader next to the logo', () => {
+    const title = /\.brand h1 \{([^}]*)\}/.exec(upTo(1900) ?? '')?.[1]
     expect(title).toContain('position: absolute;')
     expect(title).toContain('width: 1px;')
     expect(title).toContain('clip-path: inset(50%);')
     expect(source).not.toMatch(/h1 \{\s*display: none/)
   })
 
-  it('keeps the size of the tabs down to 1346 px: tighter up to 1345 px, the French header stays on one line', () => {
-    expect(upTo(1600)).not.toContain('.tabs')
-    expect(upTo(1345)).toContain('--header-gap: 10px;')
-    expect(upTo(1345)).toContain('--tab-inset: 7px;')
+  it('keeps the size of the tabs down to 1440 px: tighter below, the French header stays on one line', () => {
+    expect(upTo(1900)).not.toContain('.tabs')
+    expect(upTo(1439)).toContain('--header-gap: 10px;')
+    expect(upTo(1439)).toContain('--tab-inset: 7px;')
+  })
+
+  it('up to 1270 px, brings everything closer: the French header with new finds holds on one line at 1100 px', () => {
+    expect(upTo(1270)).toContain('padding-inline: 8px;')
+    expect(upTo(1270)).toMatch(/\.tabs \{\s*--tab-inset: 5px;\s*gap: 0;/)
+    expect(upTo(1270)).toMatch(/\.icons \{\s*gap: 0;/)
+    expect(upTo(1270)).toContain('width: 44px;')
     const thresholds = [...source.matchAll(/@media \(max-width: (\d+)px\)/g)].map(([, width]) => width)
-    expect(thresholds).toEqual(['1600', '1345'])
+    expect(thresholds).toEqual(['1900', '1439', '1270'])
+  })
+
+  it('gives the same width to the four buttons, whatever their word', () => {
+    const box = /\n\.icons \.ghost \{([^}]*)\}/.exec(source)![1]
+    expect(box).toContain('width: 52px;')
+    // the whole width for the word: "Réglages" takes 45 px
+    expect(box).toContain('padding: 2px 0;')
   })
 })
 
@@ -704,10 +748,11 @@ describe('banners and settings', () => {
 
   it('opens the About window with the ⓘ button, just after ⚙, and closes it at its request', async () => {
     const w = await open()
-    const icons = w.findAll('header button.ghost').map((b) => b.text())
+    const icons = w.findAll('header button.ghost').map((b) => b.get('.sign').text())
     expect(icons.slice(icons.indexOf('⚙'))).toEqual(['⚙', 'ⓘ'])
     expect(aboutButton(w).attributes('title')).toBe('About')
-    expect(aboutButton(w).attributes('aria-label')).toBe('About')
+    // no aria-label: it would hide the dot of a newer version from a screen reader
+    expect(aboutButton(w).attributes('aria-label')).toBeUndefined()
     expect(w.findComponent(AboutDialog).exists()).toBe(false)
     await aboutButton(w).trigger('click')
     const dialog = w.findComponent(AboutDialog)

@@ -174,9 +174,9 @@ describe('side bar of the folders', () => {
     // body of a rule of the component; empty when there is none
     const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0] ?? ''
     const bar = rule('li.active:not(.drop)')
-    // 2 px: the 1 px border that every entry already has, then 1 px inside it
+    // the 1 px border that every entry already has, then the rest of the width inside it
     expect(bar).toContain('border-left: 1px solid var(--gold);')
-    expect(bar).toContain('box-shadow: inset 1px 0 0 var(--gold);')
+    expect(bar).toContain('box-shadow: inset calc(var(--selection-bar) - 1px) 0 0 var(--gold);')
     expect(bar).not.toContain('padding')
     expect(rule('li')).toContain('border: 1px dashed transparent;')
     // the drop target keeps its dashed frame alone

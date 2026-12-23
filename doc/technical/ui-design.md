@@ -126,7 +126,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, panels, text fields, lists |
-| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer or of the favourites panel, a row of the Favourites sub-tab (open list and results of "Add items") |
+| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer, of the favourites panel or of "Move to…", a row of the Favourites sub-tab (open list and results of "Add items") |
 | `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the Favourites sub-tab, a hovered tile, a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
@@ -291,7 +291,8 @@ A component keeps a literal colour only when `localStyles.test.ts` lists it with
 | `#c9b48c`, `#f0d48a` | the tabs of the header | a tab at rest, the open tab |
 | `#3a1714` with text `#ffb3ab` | banner "backend unreachable" | an error over the full width |
 | `#33280f` with text `#ffd98a` | banner "saves folder missing" | a warning over the full width |
-| `#0f3236` with text `#8fe3dc`, link `#b5f0ea` | new version banner (`UpdateBanner`) | a notice, in turquoise |
+| `#0f3236` with texts `#8fe3dc` and `#d4f7f3`, borders `#1d5b61` and `#3d8f96` | new version banner (`UpdateBanner`), state "a newer version" of the About window | a notice, in turquoise |
+| `#5fd6cc` | the dot of the About button, the mark and the left bar of the state "a newer version" of the About window | the same notice, on a small mark |
 | `#9fc7e8` on a `#2f4a61` border | `mule` badge, scheduled trigger of a scan, a modified file of a scan | a light blue, for what is automatic. The trigger badge of a backup takes the same blue from `--automatic` |
 | `#a6e0a6` on `#2f7a3a`, background `rgba(24, 92, 38, 0.35)` | free-room badge of a mule card | free room |
 | `#9fc4d6` | ethereal status icon | the spectral blue of the ethereal state |
@@ -370,7 +371,7 @@ Other backgrounds a text sits on:
 | the tick of the pick mark, `#1a1408` | `--gold-pale` | 11.31 |
 | `#ffb3ab` | the red banner `#3a1714` | 9.36 |
 | `#ffd98a` | the yellow banner `#33280f` | 10.71 |
-| `#8fe3dc`, and the link `#b5f0ea` | the new version banner `#0f3236` | 9.27, and 10.86 |
+| `#8fe3dc`, and `#d4f7f3` | the new version banner `#0f3236` | 9.27, and 12.03 |
 | `mule` badge, `#9fc7e8` | `--panel-2` | 9.74 |
 | free-room badge, `#a6e0a6` | its green over `--panel-2` | 9.19 |
 | ethereal status icon, `#9fc4d6` | `--panel` | 10.09 |
@@ -614,6 +615,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
+| the tiles of the window "Move to…" | rounded only, by the same rule. They carry the class `.item-frame`. Section 4 gives the look of each state |
 | the items of the open list, in the Favourites sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
@@ -643,7 +645,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
 | title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
 | button | `button` and `a.button`, except the buttons without a plate (below) | `stone-button.webp`, a lighter stone | 256 × 256 px |
-| main button | `button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
+| main button | `button.primary`, `a.button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
 | grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |
 | floating item card, floating collection entry | `.card-column.floating > .card-block`, `.entry-detail.floats` | `stone-page.webp`, under a dark veil | 512 × 512 px |
 | divider under a group title | `.section-title` | `gold-trim.webp` | 128 × 2 px |
@@ -726,7 +728,8 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The open list of the Favourites sub-tab uses the height and the gap for its rows |
+| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The tiles of "Move to…" use them too. The open list of the Favourites sub-tab uses the height and the gap for its rows |
+| `--selection-bar` | 2 px | width of the vertical gold bar of a selection (section 4) |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
 
@@ -756,18 +759,18 @@ The heights are those of a maximised browser: about 950 px on a 1920 × 1080 scr
 
 The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `App.vue` and in every component. It also checks the steps and that the zoom is applied once.
 
-**Media queries see the real window**, not the zoomed page. From the first step, the page is never narrower than 1565 px (1800 / 1.15). So the rules for a narrow window never apply on a zoomed page.
+**Media queries see the real window**, not the zoomed page. From the first step, the page is never narrower than 1565 px (1800 / 1.15). So the rules for a narrow window do not apply on a zoomed page. There is one exception. Up to 1900 px, the application name leaves the header.
 
 **Narrow windows.** No rule sets a minimum width. The widths at which a layout changes are:
 
 | Window width | What changes |
 |---|---|
-| 1600 px and less | the application name leaves the header, the logo stays (section 7.1) |
+| 1900 px and less | the application name leaves the header, the logo stays (section 7.1) |
 | about 1582 px and less | in the character sheet of the Characters tab, the side window of the Skills tab goes under the trees (section 7.3) |
 | about 1584 px and less | in the Items tab of the character sheet, the card takes 306 px instead of 336 px (section 7.3) |
+| 1439 px and less | the tabs of the header tighten (section 7.1) |
 | about 1382 px and less | in the character sheet of the Characters tab, the side window of the other tabs goes under the tab. The tabs take their small size (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
-| 1345 px and less | the tabs of the header tighten (section 7.1) |
 | 1300 px and less | in the Items tab, the card takes 306 px instead of 336 px (section 7.5) |
 | 1300 px and less | in the Items tab, the columns of the rows are narrower. An open card hides the status icons of the rows (section 7.5) |
 | 1300 px and less | the rows of the characters beside an open sheet take 236 px instead of 264 px (section 7.2) |
@@ -775,13 +778,14 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | 1300 px and less | in Transfer › Favourites, the side windows and the floating cards are narrower. The note of a duplicated identifier is only a tooltip (section 7.8) |
 | 1300 px and less | in the Collection tab, the window "Statistics" takes 244 px instead of 264 px (section 7.10) |
 | 1300 px and less | a card of the collection wall takes 272 px instead of 292 px (section 7.12) |
+| 1270 px and less | the header tightens again: its sides, its tabs and its four buttons (section 7.1) |
 | 1200 px and less | in the character sheet of a backup, the gap between a tab and its side window narrows from 32 to 14 px. It stays at 16 px on the Skills tab. In the Characters tab, the side window is already under the tab (section 7.3) |
 | 1200 px and less | the sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
 
 The threshold of the Items tab is measured on the room of the rows and the card, not on the window.
 
-The screens are checked at 1440 px and at 1100 px of width. Under that, the header and the bars wrap on several lines.
+The screens are checked at 1440 px and at 1100 px of width. Under that, the header and the bars wrap on several lines. While the game runs, the header can wrap a little earlier (section 7.1).
 
 ### Scrolling and empty lists
 
@@ -815,7 +819,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | State | Mark | Where |
 |---|---|---|
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background, lighter on hover. A rune keeps the white border of a normal item | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
-| Item shown (selected, its card displayed) | **gold** frame and gold background of its tile; **gold** highlight of its row, with a gold mark on its left (details below) | sheets, layouts, Items tab, collection wall |
+| Item shown (selected, its card displayed) | on a tile, a **gold** frame and a gold background. On a row, a **gold** highlight and a gold bar on the left (details below) | sheets, layouts, Items tab, collection wall, Favourites sub-tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Item that does not match the filter | tile at 22 % opacity, still clickable | Overview of the character sheet |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
@@ -835,6 +839,28 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 ### Details of some marks
 
+**Vertical gold bar of a selection.** A `--gold` bar on the left edge tells which line of a list is selected.
+
+- It is 2 px wide everywhere. The variable `--selection-bar` of `style.css` gives this width. A guard test refuses any other width.
+- It takes no room: the text of the line does not move.
+- On a line with a border, the bar starts at the outer edge of the border. It covers the 1 px of the border and 1 px inside the line. A gold border does not make the bar wider.
+
+| Line | Component |
+|---|---|
+| the row of the item shown | none: the rule of `style.css` for the rows of items, described below |
+| the current entry of the left menu | `FolderSidebar` |
+| the open row of the narrow list of characters | `CharacterRow` |
+| the open favourite list | `FavouriteLists` |
+| a list that holds the item, in the menu of the star | `FavouriteListMenu` |
+| the collection shown | `CollectionSelector` |
+| the chosen quest | `QuestsPanel` |
+| the level row of the shown weapon set, in the detail of a skill | `SkillDetails` |
+
+These two vertical lines are not this bar:
+
+- the line on the left of a list of copies. It is `--gold-deep` and marks the whole list, not a selection;
+- the bar of the current piece of a set. It is green, the colour of the sets.
+
 **Item shown and item picked.** Both have the same gold mark. Only a picked item has a tick in addition. The rules are global, in `style.css`: no component draws its own mark, and none is blue.
 
 - **A tile** (grid, equipment, collection wall), shown (`.sel`, `.shown`) or picked (`.picked`):
@@ -846,11 +872,16 @@ A grid has no box around it. Its title is a `.panel-title` above it.
   - It is decorative (`aria-hidden`). The tile tells its state to a screen reader with `aria-pressed`.
   - The read-only sheet of a backup shows no pick: neither the tick nor the frame.
 - **A row** of a list whose item is shown:
-  - a 3 px `--gold` mark on its left;
+  - the vertical `--gold` bar described above, on its left, 2 px wide;
   - a gold highlight over the whole line, buttons included: `rgba(120, 92, 40, 0.42)` on the left to `rgba(70, 54, 26, 0.3)` on the right.
   - On this row, the value of every status icon is written in `--text`. The pictogram and the border of the icon keep their colour.
-  - The mark and the highlight apply to a row of a sheet, a row of the Items tab, and a closed group banner that holds the item shown.
-  - In the Items tab, a copy listed under its group is indented. Its mark and its highlight start after the 20 px indent, on the line of the group.
+  - The bar and the highlight apply to these rows:
+    - a row of a sheet;
+    - a row of the Items tab;
+    - a closed group banner that holds the item shown;
+    - a row of the open list, in the Favourites sub-tab (it also has a gold border);
+    - a result of "Add items", in the same sub-tab.
+  - In the Items tab, a copy listed under its group is indented. Its bar and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
 
 **Hidden item.** A hidden item is a miscellaneous item ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01): potion, tome, scroll, key, quiver…), neither listed nor counted.
@@ -922,7 +953,7 @@ In the sub-tab, the texts say what to do. So they stay readable.
 | `primary` | the main button (below) | the main action of a screen, of a form or of a window |
 | `danger` | a red frame `#8a332d` on a dark red plate `#1c0f0d`, light text `#ffb3ad`, no gem. On hover the frame turns `--red` | an action that cannot be undone from its window |
 | `small` | the compact version: padding 3×8 px, 12.5 px | compact buttons |
-| `ghost` | transparent, muted, no frame. On hover: `--text`, `--panel-3` background, `--border` frame | icon-only buttons |
+| `ghost` | transparent, muted, no frame. On hover: `--text`, `--panel-3` background, `--border` frame | icon-only buttons, and the four buttons of the header |
 | `small star` (`FavouriteButtons`) | icon-only but framed: the hairline of a text button, on a flat plate | the star of an item row *(favourite lists)* |
 | `small buffer-toggle` (`BufferToggle`) | icon-only but framed: the hairline of a text button, on a flat plate | the buffer button *(item move)* |
 | `a.button` | the plate and the hairline of `button` | a link presented as a button |
@@ -952,18 +983,19 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 - **Pressed**: the plate sinks. It is darker, under a black inner shadow.
 - **Focus**: the cut corners would cut an outline drawn outside. So the gold outline is drawn inside the frame, in `--gold-pale`.
 - **Disabled**: it keeps its full opacity, and turns grey and darker (`grayscale(0.7) brightness(0.75)`).
+- **Link**: a link can have the same look (`a.button.primary`). "Download" of the About window is such a link. It opens a page.
 - It is taller than the other buttons. In the foot of a window, each button keeps its own height, centred on the line.
 
 ### Rules
 
 - **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, "Put in the buffer" of the open favourite list, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button. The Scans tab has one main action per window. "Scan now" is the main action of the scans window. "Save" is the main action of the settings window. "Export the data…" is the main action of the Data tab of the Settings dialog.
 - **A dangerous action is `danger`, never `primary`.** Examples: the deletion of a folder, of a backup or of a dated collection, the import of the data.
-- **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
-- **`ghost` is reserved for icon-only buttons**:
+- **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. A text button never has the `ghost` class. There is one exception: the four buttons of the header. They carry a word under their sign, and they are `ghost`.
+- **`ghost` is reserved for icon-only buttons**, and for the four buttons of the header:
   - ✎ and 🗑 of the folders;
   - ✕ to close, to empty the search field, to remove an active filter;
   - the drawn chevron and the drawn pin of a floating item card;
-  - ⟳, ?, ⚙ and ⓘ of the header;
+  - ⟳, ?, ⚙ and ⓘ of the header, each with a word under its sign. They stay without frame, like the tabs beside them;
   - ✎ and the drawn bin of a favourite list (`small`);
   - ✕ that removes an item from its favourite list;
   - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads);
@@ -980,7 +1012,15 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - a hollow ☆, muted, when the item is in no list;
   - a full ★ with a gold border when it is in a list;
   - with its menu open: gold too, on `--chosen-bg`.
-- **A link presented as a button** (`a.button`, global rule of `style.css`, About window):
+- **A link presented as a button** (`a.button`, global rule of `style.css`).
+
+  It is used for:
+  - "Download" of the new version banner;
+  - the export of the data.
+
+  "Download" of the About window is a link too, but it has the look of the main button (`a.button.primary`, above).
+
+  Its look:
   - the same stone plate, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
@@ -1276,29 +1316,33 @@ Its content:
       - if the status still shows another mode, a message names the mode asked and the mode shown instead;
    3. the **statistics** (12.5 px, muted).
 5. The yellow **"game running"** badge (`warn`), while the game runs.
-6. **Four buttons**, all `ghost`, 2 px apart. They stay together on the right when the header takes several lines:
+6. **Four buttons**, all `ghost`, 2 px apart. They stay together on the right when the header takes several lines. Each one holds a sign (17 px), with a word under it (12 px). Each one is 52 px wide, whatever its word:
 
-   | Button | Action |
+   | Button and word | Action |
    |---|---|
-   | ⟳ | "Scan now". Its `title` gives this name, then the last and next scans. It is disabled while a scan asked by the user runs, like "Scan now" of the Scans tab |
-   | ? | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons: it leads to a file rather than acting in the page |
-   | ⚙ | settings |
-   | ⓘ | about |
+   | ⟳ "Scan" | "Scan now". Its `title` gives this name, then the last and next scans. It is disabled while a scan asked by the user runs, like "Scan now" of the Scans tab |
+   | ? "Guide" | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons: it leads to a file rather than acting in the page |
+   | ⚙ "Settings" | settings |
+   | ⓘ "About" | about. Its sign can carry a dot (below) |
+
+   While a newer version exists, the sign ⓘ carries a turquoise dot. The dot is 8 px, `#5fd6cc`, with a ring in the dark colour of the header. It stays even when the user ignored the notice.
 
 **Locked game mode.** While the mode is locked, the line of the selectors is absent. The mode shown is larger (15 px) and follows a small gold padlock (13 px). The padlock has a tip, which is also its accessible name: "The game mode is locked. Unlock it in the settings."
 
-**Widths at which the header changes.** The header must stay on one line in French, with the badge of the new finds and the "game running" badge.
+**Widths at which the header changes.** In a window of about 1180 px or more, the header stays on one line. This holds in French, with the badge of the new finds and the "game running" badge.
 
 | Window width | Header |
 |---|---|
-| more than 1600 px | the logo and the application name. Tabs of 15.5 px, 11 px on each side. Gap 18 |
-| 1600 px and less | the application name leaves the screen and the logo stays alone. A screen reader still reads the name |
-| 1345 px and less | tighter tabs: 13 px, 7 px on each side. Gap 10 |
+| more than 1900 px | the logo and the application name. Tabs of 15.5 px, 11 px on each side. Gap 18 |
+| 1900 px and less | the application name leaves the screen and the logo stays alone. A screen reader still reads the name |
+| 1439 px and less | tighter tabs: 13 px, 7 px on each side. Gap 10 |
+| 1270 px and less | side padding 8. Tabs with 5 px on each side, without gap. Buttons 44 px wide, without gap, their word at 11 px |
 
-- With its name, the header needs up to 1560 px to stay on one line.
-- At their normal size, the tabs need up to 1344 px.
+- With its name, the header needs up to 1651 px to stay on one line. At the first zoom step, a window of 1900 px gives a page of 1652 px.
+- With the tabs at their normal size, the header needs up to 1435 px to stay on one line. So the tabs keep this size in a window of 1440 px.
+- In a window of 1100 px, the French header stays on one line with the badge of the new finds. With the "game running" badge, it takes two lines.
 
-On a narrower window the header wraps (`flex-wrap`) instead of overflowing. The tabs themselves wrap if needed.
+When the room is short, the header wraps (`flex-wrap`) instead of overflowing. The tabs themselves wrap if needed.
 
 #### Banner
 
@@ -1312,11 +1356,14 @@ Full width under the header, one line (padding 8 × 18, 13 px, gap 10):
 
 The new version banner (`UpdateBanner`) shows:
 
-- the version;
-- an underlined "Download" link (`#b5f0ea`, 10.86:1) to its GitHub release;
-- at the right end, a ✕ (`ghost`, in the colour of the text) that ignores this version.
+- the new version, semi-bold in `#d4f7f3`;
+- then the running version, in the text colour of the banner;
+- "Download", a framed `small` button with the mark of an external link. It opens the GitHub release;
+- at the right end, "Ignore this version", a framed `small` text button.
 
-It comes after the red and yellow banners.
+The two buttons keep the stone plate. Their border and their text are turquoise. On hover, the border turns gold. "Ignore this version" is quieter. Its border is darker (`#1d5b61`). Its text has the text colour of the banner.
+
+The new version banner comes after the red and yellow banners.
 
 #### Content
 
@@ -1380,10 +1427,10 @@ States of an entry:
 | State | Look |
 |---|---|
 | hovered | `--panel-3` background |
-| current entry | a dark veil over the metal (42 % black), gold text, a 2 px `--gold` bar on its left edge |
+| current entry | a dark veil over the metal (42 % black), gold text, a `--gold` bar on its left edge (`--selection-bar`, 2 px) |
 | drop target | dashed gold border on a faint gold background, without the gold bar |
 
-The open row of the list beside the menu carries the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
+The open row of the list beside the menu and the open list of the [Favourites sub-tab](#favourites-sub-tab) carry the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
 
 #### List column (`main`)
 
@@ -1649,7 +1696,7 @@ The buttons follow in a last column of 68 px: the buffer button, then the star, 
 - The column is always there, even empty. It is the same on every row and on a group banner. So the owners start at the same place on every row.
 - The buttons are at the right of the column. A missing buffer button leaves its hole on the left.
 - A `div.result` wraps the row and this column. It carries the bottom rule and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole line, buttons included.
-- Selected row: the gold highlight and the 3 px gold mark on its left (section 4).
+- Selected row: the gold highlight and the 2 px gold bar on its left (section 4).
 
 **In a window of 1300 px or less**:
 
@@ -1908,17 +1955,29 @@ The window always opens at its top: the title, the file, the rule and the questi
 Top → bottom:
 
 1. the title;
-2. a **centred header** (column, gap 6). A 1 px `--border` separator closes it, 14 px below:
+2. a header, on the left:
    - the application icon: the logo of the header, `/favicon.svg`, 64 px;
-   - the name of the application in the display font (22 px, `--gold`);
-   - "Version x.y.z" as a `badge`;
-3. the licence (centred);
-4. the two links, GitHub repository and releases:
-   - **compact text buttons** side by side, centred, gap 8 (`a.button small`);
-   - each ends with a 12 px muted external-link mark (`aria-hidden`);
-   - opened in a new tab;
-5. the sentence on the third-party components (muted, 12.5 px, centred);
-6. a single "Close" text button, in the foot. It has the focus on opening: the window has no field, so Escape closes it at once.
+   - on its right, the name of the application in the display font (21 px, `--gold-pale`);
+   - under the name, "Version x.y.z" (17 px, semi-bold);
+3. the state of the version, in a framed line. It is absent while the check is running. It holds a round mark (18 px) and a text. Two states have a second line (12.5 px). The look depends on the state:
+
+   | State | Look | Second line |
+   |---|---|---|
+   | the latest version | `--panel-2`, a `--border` frame, a tick in `--ok` | none |
+   | a newer version | the turquoise of the banner, a 3 px bar on the left, an arrow down, "Download" on the right | `#8fe3dc`, the text colour of the banner |
+   | not checked | `--panel-2`, a `--border` frame, a dash and a text in `--muted` | `--muted` |
+
+   - "Download" is a `primary` button. It is the main action of the window.
+   - The state "not checked" stays muted, because nothing is wrong.
+
+4. two groups of links, "Help" then "Sources and licenses":
+   - the title of a group is a `.section-title`;
+   - one link per line, `--gold-pale` and underlined. Its hint is at the right end (muted, 12.5 px);
+   - a `--border` line separates two links;
+   - a link that opens another site ends with a 12 px arrow in its colour (`aria-hidden`);
+5. a single "Close" text button, in the foot. It has the focus on opening. The window has no field, so Escape closes it at once.
+
+The whole window shows without a scroll at 1440 × 900 and at 1100 × 800. In a lower window, the content scrolls inside the frame.
 
 #### Confirmation, alert, prompt
 
@@ -1937,9 +1996,11 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 
 1. **Title**, in the title strip.
 2. **The items of the series**, as tiles, always shown:
-   - a grid of columns **220 px** wide at least, stretched to the width (`repeat(auto-fill, minmax(220px, 1fr))`, gap 6). Each tile is as high as its content, aligned to the top;
-   - a tile is a clickable `label`: square, min height 64 px, padding 4 × 6, gap 8, pointer cursor, `--panel-3` on hover;
-   - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): type icon, name in its quality colour, owner, then container. The icon keeps its ordinary size of 32 px. Owner and container are muted, 12 px;
+   - a grid of columns **220 px** wide at least (`--tile-width`), stretched to the width, gap 6 (`--tile-gap`). Each tile is as high as its content, aligned to the top;
+   - a tile is a clickable `label` with a pointer cursor. It has the look of a tile of the [buffer](#buffer-panel): corners of 12 px, padding 5 × 8, gap 8, `--panel-2` background, `--panel-3` on hover;
+   - a tile is 72 px high at least (`--tile-height`);
+   - a tile holds the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): type icon, name in its quality colour, owner, then container. Owner and container are muted, 12 px;
+   - the frame of the image has the sizes of the buffer: 40 px wide, 60 px high at most. So the image of a tall item stays inside its tile;
    - states: section 4;
    - under a refused or warned tile (gap 3), its reason, 12 px, padding 0 × 6. A refusal is in error text. Warnings are a yellow list, indented 24 px.
 3. **Read error**, if any.
@@ -2382,8 +2443,11 @@ Shared pieces:
 | Piece | Shared with |
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
-| grid, frame and background: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
-| size of the image: the rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel, the rows of the open list in the Favourites sub-tab |
+| grid: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
+| frame, background and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…" |
+| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab |
+
+The class `.item-frame` is for a tile that is not a direct child of a `.tile-grid`.
 
 The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root`.
 
@@ -2555,8 +2619,8 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 
 | State | Look |
 |---|---|
-| open list | gold text, `--border-strong` border, a dark veil over the metal (42 % black) |
-| being renamed | the field takes the width of the line. Under it: the keys to use (12 px, muted), the small button "Rename", ✕ |
+| open list | gold text, `--border-strong` border, a dark veil over the metal (42 % black), a 2 px gold bar on its left edge, like the current entry of the [left menu](#left-menu-foldersidebar) |
+| being renamed | the field takes the width of the line. Under it: the keys to use (12 px, muted), the small button "Rename", ✕. The open list keeps its gold bar |
 
 The two tool buttons:
 
@@ -2597,7 +2661,7 @@ Each state of a line has its own look:
 | State | Look |
 |---|---|
 | hovered | `--panel-3` background |
-| item shown in the front card | gold border, gold mark on the left, gold highlight over the background |
+| item shown in the front card | gold border, gold bar on the left (2 px, border included), gold highlight over the background |
 | item of the filter | gold border only |
 | not found | image dimmed, same background |
 
@@ -2623,7 +2687,7 @@ Each state of a line has its own look:
 A result row:
 
 - *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "+ Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
-- The button stays transparent. So the background and the gold mark of the line show through.
+- The button stays transparent. So the background and the gold bar of the line show through.
 - The row shows the 26 px image. With a real image, its frame is 39 px high for an item of three rows, 52 px for four. With a pictogram, the frame stays 26 px high. The row grows with the frame. So the frame never leaves the row.
 - After the image comes the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
 - The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
@@ -2846,7 +2910,7 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - the look of what floats (section 3), 264 px wide, `z-index: 30`, 13.5 px;
 - first, a title band (`.card-band`): a gold ★ and "Favourite lists";
 - then one line per list: the name, and the number of items at the right end (12 px, muted). A line has a padding of 6 × 12. `--border` lines separate the lists. Beyond 300 px, the lines of the lists scroll;
-- under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 3 px gold mark on its left;
+- under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 2 px gold bar on its left;
 - under "Add to a list…", a line has no checkbox;
 - hovered or focused, a line has the `--chosen-bg` background;
 - then the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;

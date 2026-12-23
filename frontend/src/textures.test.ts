@@ -106,6 +106,7 @@ describe('textured elements', () => {
     ['a small button', '<button class="small" data-it></button>', 'stone-button'],
     ['a link framed as a button', '<a class="button" data-it></a>', 'stone-button'],
     ['the main button', '<button class="primary" data-it></button>', 'stone-button'],
+    ['a link framed as the main button', '<a class="button primary" data-it></a>', 'stone-button'],
     ['a grid of items', '<div class="grid cells" data-it></div>', 'cell-slot'],
     ['the line under the secondary tabs', '<div class="subtabs" data-it></div>', 'gold-trim'],
     ['the line under a group title', '<h3 class="section-title" data-it></h3>', 'gold-trim'],
@@ -192,7 +193,7 @@ describe('states and sizes of the textured elements', () => {
     expect(pressed).toContain('--plate-top: rgba(0, 0, 0, 0.5);')
     expect(pressed).toMatch(/--plate-relief: inset 0 2px 5px 1px var\(--black\)/)
     expect(pressed).not.toContain('255, 255, 255')
-    expect(rule('#app button.primary:active:not(:disabled)')).toContain('inset 0 3px 6px var(--black)')
+    expect(rule('#app :is(button, a).primary:active:not(:disabled)')).toContain('inset 0 3px 6px var(--black)')
     // the pressed look comes after the hovered one, that a pressed button also has
     expect(layer.indexOf(':active:not(:disabled)')).toBeGreaterThan(layer.indexOf(':hover:not(:disabled)'))
   })
