@@ -8,7 +8,7 @@ import { store } from '../store'
 import ScanHistory from './ScanHistory.vue'
 
 const CHANGED = scanRun(7, {
-  startedAt: '2026-12-07T14:04:00.000Z',
+  startedAt: new Date(2026, 11, 7, 17, 20, 9).toISOString(),
   durationMs: 1530,
   triggerType: 'STARTUP',
   changed: true,
@@ -55,19 +55,15 @@ describe('history of the scans', () => {
     const w = await view()
     expect(w.get('.list-title').text()).toBe('Scan history')
     expect(w.find('.list-empty').exists()).toBe(false)
-    const started = new Date(Date.parse('2026-12-07T14:04:00Z'))
-    const p = (n: number) => String(n).padStart(2, '0')
-    const h12 = started.getHours() % 12 || 12
-    const ampm = started.getHours() < 12 ? 'AM' : 'PM'
     expect(rows(w)).toEqual([
       [
-        `12/${p(started.getDate())}/2026, ${p(h12)}:${p(started.getMinutes())} ${ampm}`,
+        '05:20:09 PM',
         'Startup',
         '3 characters · 1 stash · 1,234 items',
         '2 changed, 1 removed · ⚠ 1 unreadable file',
         '1.5 s',
       ],
-      ['12/07/2026, 03:04 PM', 'Manual', '3 characters · 1 stash · 1,234 items', 'unchanged', '250 ms'],
+      ['03:04:00 PM', 'Manual', '3 characters · 1 stash · 1,234 items', 'unchanged', '250 ms'],
     ])
     expect(w.findAll('li.history-row').map((li) => li.classes())).toEqual([
       ['history-row', 'error'],
@@ -79,6 +75,25 @@ describe('history of the scans', () => {
     ])
     expect(w.findAll('.result .ok').length).toBe(1)
     expect(w.find('.pager').text()).toContain('1–2 of 2')
+  })
+
+  it('writes the day once, above the first scan of that day', async () => {
+    const at = (day: number, hour: number) => ({ startedAt: new Date(2026, 11, day, hour).toISOString() })
+    read.mockResolvedValue(
+      scanPage([scanRun(4, at(8, 0)), scanRun(3, at(7, 23)), scanRun(2, at(7, 9)), scanRun(1, at(5, 9))]),
+    )
+    const lines = (w: W) => w.findAll('.runs > li').map((li) => (li.classes('day') ? li : li.get('.when-col')).text())
+    expect(lines(await view())).toEqual([
+      '12/08/2026',
+      '12:00:00 AM',
+      '12/07/2026',
+      '11:00:00 PM',
+      '09:00:00 AM',
+      '12/05/2026',
+      '09:00:00 AM',
+    ])
+    store.status = scanStatus({ language: 'fr' })
+    expect(lines(await view()).slice(0, 2)).toEqual(['08/12/2026', '00:00:00'])
   })
 
   it('lists the files of a scan: status, character without the "/" of the root, error, truncated detail', async () => {
@@ -124,7 +139,7 @@ describe('history of the scans', () => {
     const w = await view()
     expect(w.get('.list-title').text()).toBe('Historique des scans')
     expect(rows(w)[1]).toEqual([
-      '07/12/2026 15:04',
+      '15:04:00',
       'Manuel',
       '3 personnages · 1 coffre · 1\u202f234 objets',
       'inchangé',
