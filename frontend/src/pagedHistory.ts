@@ -10,7 +10,7 @@ export const PAGE_SIZES = [20, 50, 100]
  * used only if it is one of `PAGE_SIZES` (the API refuses a size outside 1 to 100).
  * `fetchPage` reads a page of the API; `load()` reads the current page again and rejects if the API fails,
  * `setPage()` and `setSize()` (those of `HistoryPager`) show the error.
- * Only the last request started counts: the answer of an older one is dropped.
+ * Only the last request started counts: the answer or the failure of an older one is dropped.
  */
 export function usePagedHistory<T>(storageKey: string, fetchPage: (page: number, size: number) => Promise<RunPage<T>>) {
   const history = ref(null) as Ref<RunPage<T> | null>
@@ -23,7 +23,13 @@ export function usePagedHistory<T>(storageKey: string, fetchPage: (page: number,
 
   async function load(): Promise<void> {
     const request = ++lastRequest
-    const r = await fetchPage(page.value, size.value)
+    let r: RunPage<T>
+    try {
+      r = await fetchPage(page.value, size.value)
+    } catch (e) {
+      if (request !== lastRequest) return
+      throw e
+    }
     if (request !== lastRequest) return
     // page that became empty (shorter history): back to the last page
     if (!r.items.length && r.total && page.value > 0) {

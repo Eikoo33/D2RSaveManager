@@ -136,4 +136,27 @@ describe('usePagedHistory', () => {
     await older
     expect(h.history.value!.items).toEqual(['newer'])
   })
+
+  it('stays on the page asked last when an older request finds its page empty', async () => {
+    const { requests, fetchPage } = slowServer()
+    const h = usePagedHistory(KEY, fetchPage)
+    h.setPage(7)
+    h.setPage(1)
+    requests[0]!.answer(pageOf())
+    await flushPromises()
+    expect(h.page.value).toBe(1)
+    expect(fetchPage).toHaveBeenCalledTimes(2)
+  })
+
+  it('ignores the failure of an older request that arrives after the last answer', async () => {
+    const { requests, fetchPage } = slowServer()
+    const h = usePagedHistory(KEY, fetchPage)
+    const older = h.load()
+    const newer = h.load()
+    requests[1]!.answer(pageOf('newer'))
+    await newer
+    requests[0]!.fail(new Error('too late'))
+    await expect(older).resolves.toBeUndefined()
+    expect(h.history.value!.items).toEqual(['newer'])
+  })
 })
