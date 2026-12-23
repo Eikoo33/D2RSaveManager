@@ -1336,7 +1336,7 @@ Rules:
 
 - PNG.
 - The source and its rules are recorded in the `README.md` of the folder. The images come from diablo2.io. Each file `<name>_graphic.png` is renamed without the suffix.
-- The READMEs of `frontend/src/assets/` stay in French, like the rest of the front end.
+- The READMEs of `frontend/src/assets/` are in English, like the rest of the documentation.
 - The README "Sources and licences" lists the image sources.
 - Tests: `frontend/src/itemIcons.test.ts` and `itemTypeIcons.test.ts`.
   - An entry added to an `index.json` is data, covered by the existing tests.
