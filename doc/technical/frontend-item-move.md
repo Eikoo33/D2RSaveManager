@@ -629,7 +629,10 @@ Hovering an item opens its card over the windows. No column is kept for the card
 
 Each card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has two blocks: the description, then the favourite lists that hold the item (`ItemFavouriteLists`).
 
-`useFloatingCards` of `floatingCards.ts` holds the cards, as on the character sheet. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes the pin, the limit, the closing and the front card. This section gives what `MoveView` adds.
+`useHoverCards` of `hoverCards.ts` holds the cards. This section gives what `MoveView` adds. Two sections of `frontend.md` describe the rest:
+
+- [Cards of the hovered items](frontend.md#cards-of-the-hovered-items-usehovercards): the hover;
+- [Several floating cards](frontend.md#several-floating-cards-usefloatingcards): the pin, the limit, the closing and the front card. They work as on the character sheet.
 
 #### Hover of an item
 
@@ -642,11 +645,12 @@ Each card is an `ItemCardColumn` with `floating` and without its third block (`c
 - `ItemGrid` and `EquipmentDoll` emit `hover` in every mode. Only the Transfer tab listens to it.
 - `CharacterLayout`, `StashTabs` and `OwnerPanel` relay it.
 
-What a hover does:
+What a hover does (`hover` of `useHoverCards`):
 
 | Case | What happens |
 |---|---|
 | an item is being dragged (`itemDrag.item`) | nothing |
+| `describe` gives no item for the source | no card opens. The cards without a pin close |
 | the card of the item is open | this card comes to the front. It does not take the focus |
 | otherwise | the card opens. It replaces the last one without a pin |
 
@@ -675,7 +679,7 @@ What a hover does:
 | another tab of a shared stash opens | the event `moved` of `StashTabs`, relayed by `OwnerPanel` |
 
 - A card that the user has moved keeps its place.
-- The card of an item in a closed tab of the stash stays where it is. `tileOf` gives no tile for it. The card goes back beside the grid when the tab opens again.
+- The card of an item in a closed tab of the stash stays where it is. Its tile is not visible, so `tilesOf` leaves it out. The card goes back beside the grid when the tab opens again.
 - Scrolling a window does not move the cards.
 
 #### Band of a card
@@ -1404,7 +1408,7 @@ flowchart TD
 
 #### Floating cards of the sub-tab
 
-`FavouritesView` opens its cards with `useFloatingCards` of `floatingCards.ts`, like `MoveView` (see [Floating cards of the Move sub-tab](#floating-cards-of-the-move-sub-tab)). Each card is an `ItemCardColumn` with `floating` and `copies` false.
+`FavouritesView` opens its cards with [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards) of `hoverCards.ts`, like `MoveView` (see [Floating cards of the Move sub-tab](#floating-cards-of-the-move-sub-tab)). Each card is an `ItemCardColumn` with `floating` and `copies` false.
 
 | Hovered row | Card |
 |---|---|
@@ -1412,10 +1416,18 @@ flowchart TD
 | an entry without a copy | none. The card without a pin closes |
 | a search result, hovered or focused | the result |
 
+The other cases of a hover are those of [Hover of an item](#hover-of-an-item). For example, the card already open of an item comes to the front.
+
 What `FavouritesView` adds:
 
-- The card opens beside its row, which `rowOf` finds by its `data-item-id`. The row of a result carries the id of the result. The row of an entry carries the id of its first copy. An entry without a copy has no `data-item-id`.
-- Hovering an item whose card is open brings this card to the front.
+- The card opens beside its row. `rowsOf` gives the rows of the window. `useHoverCards` finds the row by its `data-item-id`:
+
+  | Row of | Its `data-item-id` |
+  |---|---|
+  | a result | the id of the result |
+  | an entry with a copy | the id of its first copy |
+  | an entry without a copy | none |
+
 - A scroll in a window closes the card without a pin. The listener is on `.layout`, in the capture phase, since a scroll does not bubble.
 - A press on a row closes no card: `keep` is `.entry, .result`.
 - A new read of the lists refreshes the cards (`describe`):

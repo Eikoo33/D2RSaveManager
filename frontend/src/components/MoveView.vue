@@ -13,10 +13,10 @@ import {
 import { bufferPlace, type ItemPlace } from '../bufferPlace'
 import { alertDialog } from '../dialogs'
 import { favourites } from '../favourites'
-import { useFloatingCards } from '../floatingCards'
 import { noSaveInMode } from '../gameMode'
+import { useHoverCards } from '../hoverCards'
 import { t } from '../i18n'
-import { isOwnSpot, itemDrag } from '../itemDrag'
+import { isOwnSpot } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
 import { ownerLabel } from '../ownerLabel'
 import { rereadItem } from '../rereadItem'
@@ -38,7 +38,7 @@ import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
  * it, whose grid is marked. A running game opens an alert, without a way to force the move. The panel of the buffer
  * takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
  * removed from the buffer. The panel of the favourites puts a list in the buffer. The hovering of an item opens its
- * floating card (`floatingCards.ts`): an item of the buffer, of a grid, or the first copy of a favourite. The next
+ * floating card (`hoverCards.ts`): an item of the buffer, of a grid, or the first copy of a favourite. The next
  * item replaces it, unless it is pinned. The owner chosen on each side is remembered per game mode
  * (`shownOwners.ts`): both come back at the next opening of the application, and at each change of the mode shown.
  */
@@ -109,21 +109,19 @@ interface Described {
   item: DescribedItem
   place: ItemPlace
   source: Source
-  /** number of its card: another reading can give its id to another item */
-  key: number
 }
 /** the item of this source, as it is now; undefined when it is no longer there */
-function describe(source: Source, key: number): Described | undefined {
+function describe(source: Source): Described | undefined {
   if ('reference' in source) {
     const e = moveBuffer.entries.find((e) => e.reference === source.reference)
-    return e && { id: e.itemId, item: e.item, place: bufferPlace(e, characters.value, stashes.value), source, key }
+    return e && { id: e.itemId, item: e.item, place: bufferPlace(e, characters.value, stashes.value), source }
   }
   if ('side' in source) {
     const record = rereadItem(source.record, ownerItems.value[source.side])
-    return record && { id: record.id, item: record.item, place: record, source: { ...source, record }, key }
+    return record && { id: record.id, item: record.item, place: record, source: { ...source, record } }
   }
   const r = favourites.lists.flatMap((l) => l.entries).find((e) => e.id === source.favourite)?.copies[0]
-  return r && { id: r.id, item: r.item, place: r, source, key }
+  return r && { id: r.id, item: r.item, place: r, source }
 }
 
 const root = ref<HTMLElement | null>(null)
@@ -132,42 +130,30 @@ function windowOf(source: Source): Element {
   if ('side' in source) return root.value!.querySelectorAll('.owner-panel')[source.side]
   return root.value!.querySelector('reference' in source ? '.buffer-panel' : '.favourites-panel')!
 }
-/** tile that has opened the card of this item, in the window where it was hovered; none in a closed tab of a stash */
-function tileOf(id: string): HTMLElement | undefined {
-  const { source } = cards.value.find((c) => c.item.id === id)!.item
-  const tiles = windowOf(source).querySelectorAll<HTMLElement>('[data-item-id]')
-  return [...tiles].find((tile) => tile.dataset.itemId === id && tile.checkVisibility())
-}
+/** tiles shown in the window of a source: those of a closed tab of a stash are left out */
+const tilesOf = (source: Source) =>
+  [...windowOf(source).querySelectorAll<HTMLElement>('[data-item-id]')].filter((tile) => tile.checkVisibility())
 /** floating cards of the hovered items: beside their grid or their doll, or beside their tile */
 const {
   cards,
   front,
-  open: openCard,
+  hover,
   closeUnpinned,
   refresh: refreshCards,
   follow: followTiles,
   bind: bindCard,
-} = useFloatingCards<Described>({
-  origin: () => root.value!,
-  bar: () => root.value!,
-  opener: tileOf,
-  anchor: (tile) => tile?.closest('.grid, .entry') ?? root.value!,
+} = useHoverCards<Source, Described>({
+  root: () => root.value!,
+  describe,
+  openers: tilesOf,
+  anchor: '.grid, .entry',
   keep: '.tile, .entry',
 })
-let lastKey = 0
-/** hovering of a tile: opens its card, or brings it to the front, without the focus; nothing during a drag */
-function hover(source: Source) {
-  if (itemDrag.item) return
-  const item = describe(source, ++lastKey)!
-  const already = cards.value.find((c) => c.item.id === item.id)
-  if (already) bindCard(already).onMousedown()
-  else openCard(item)
-}
 // the owners, the buffer or the favourites have been read again: each card shows its item as it is now, and closes when
 // the item is gone (other owner, out of the buffer, favourite without a copy)
 watch(
   () => [ownerItems.value.flat(), moveBuffer.entries, favourites.lists, characters.value, stashes.value],
-  () => refreshCards(({ source, key }) => describe(source, key)),
+  refreshCards,
 )
 // what opens the cards moves when the windows change their size, or when a tile or a message goes from the buffer; each
 // owner panel tells when its grids move (`moved`)
