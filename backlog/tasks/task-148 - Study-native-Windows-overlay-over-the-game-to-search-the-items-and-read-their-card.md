@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:32:39Z'
+updated_date: '2026-12-23T16:36:26Z'
 labels:
   - backend
   - frontend
@@ -183,4 +183,20 @@ The breakpoints and the cube recipes of the mockup were written from memory. The
 The limits do not change: the overlay reads nothing from the game, its data are those of the last save, and an item is never moved while the game runs.
 
 Mockup: the board Main of https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf is now the reference of the first version. The row of the former reduced version is kept, with a title that says so.
+
+Look of the overlay (2026-12-23).
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The overlay follows the art direction of the Vue interface: ui-design.md, sections "Textures", "Windows of a page", "Floating elements" and "Tabs and sub-tabs" | user |
+
+| Part of the overlay | Look taken from the application |
+|---|---|
+| Folded band, search field and tabs | worn metal closed by the gold strip; tabs with the gold line and the blue gem |
+| Open band | a window: stone with pale veins, gold frame with a flourish at each corner, square corners |
+| Item card, goals on screen, alert | floating elements: rounded corners, very dark stone, ornament band as title |
+| Buttons | stone plate; the main button of a view has the gold frame and the two gems |
+| Selected row | gold bar on the left and gold highlight |
+
+Choice of the mockup, to be validated by the user: the opacity setting fades the stone only. The frame, the texts and the metal of the header stay opaque.
 <!-- SECTION:NOTES:END -->
