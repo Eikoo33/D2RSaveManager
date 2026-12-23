@@ -36,7 +36,7 @@ The application has two independent language settings ([`EF-LANG-01`](../functio
 | Default | `en` (`d2r.language`; `DEFAULT_LANGUAGE` of `d2r-app` `settings.rs`) | `en` (`d2r.item-language`; the same constant) |
 | Texts written by the application (backend) | `d2r-core/translations/<code>.json` (list below) | — |
 | Texts of the game (game string tables, `enUS` / `frFR` columns) | class names, mercenary identity, quest titles and waypoint areas (functions below) | everything the describer produces, the Skills tab, the searched text, set names (list below) |
-| Texts of the front end | `t()` with `frontend/src/locales/<code>.ts` | `tItem()` and `tItemCount()` (labels of an item's card, `ItemTooltip`, words and tooltips of the status icons, Skills tab), the search examples of the Items tab |
+| Texts of the front end | `t()` with `frontend/src/locales/<code>.ts` | `tItem()` and `tItemCount()` (labels of an item's card in `ItemTooltip`, words and tooltips of the status icons, Skills tab), the search examples of the Items tab |
 
 The backend texts of the interface language, in `translations/<code>.json`:
 
@@ -419,12 +419,13 @@ Then:
    - same `{param}` placeholders, no empty text;
    - no plural written with brackets, such as "file(s)": a test of `i18n.test.ts` refuses it;
    - a text with a count has two keys: the plural under its key, the singular under the same key suffixed `One`. Translate both;
-   - `tCount` of `i18n.ts` chooses between them for the interface, `tItemCount` for a text that describes an item. Each takes the `One` key when `Intl.PluralRules` of the `locale` gives the category `one` for the number. It takes the plural key for every other category;
+   - two functions of `i18n.ts` choose between them: `tCount` for a text of the interface, `tItemCount` for a text that describes an item;
+   - each function takes the `One` key when `Intl.PluralRules` of the `locale` gives the category `one` for the number. It takes the plural key for every other category;
    - check which numbers the new language puts in `one`: English puts 1 there, French 0 and 1;
-   - `t()` and `tItem()` have no plural rule. Every text that agrees with a number goes through `tCount` or `tItemCount`;
+   - `t()` and `tItem()` have no plural rule. Every text that agrees with a number goes through `tCount` or `tItemCount`. A text whose number is always 2 or more has one key, read with `t()` (see [Writing texts](../technical/frontend.md#writing-texts));
    - a `One` text never writes its number as a digit: it keeps the placeholder of the number. A test of `i18n.test.ts` refuses a digit in a `One` text;
    - four `One` keys name one thing and agree with no number: `itemMove.titleOne`, `itemMove.doneOne`, `buffer.putOne`, `collection.stats.chartOne`. Their caller chooses them with `t()` (see [`One` keys chosen by the caller](../technical/frontend.md#one-keys-chosen-by-the-caller));
-   - `tCount` and `tItemCount` know two forms only: `one` and `other`. A language with more plural forms (Polish, Czech: `few`, `many`) needs one key per form and a change of `translateCount` of `i18n.ts`, which both functions call. Agree on this change with the user;
+   - `tCount` and `tItemCount` know two forms only: `one` and `other`. A language with more plural forms (Polish, Czech: `few`, `many`) needs one key per form. It also needs a change of `translateCount` of `i18n.ts`, which both functions call. Agree on this change with the user;
    - the `userGuide` key says the PDF is in English: keep saying so.
 
    Rules of `searchExamples`:
@@ -547,7 +548,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
 - **Golden files**: an unexpected difference under `en/` or `fr/` is a bug. A key added to a golden JSON written by a test goes in its alphabetical place (`CLAUDE.md`).
 - **Contract**: the server accepts the new code as soon as it is in `Language::ALL`. The enums of `openapi.yaml` are written by hand and must list it too, or the golden exchanges in that language fail the contract test.
 - **Same game version**: rebuilding the string tables from a newer source than the embedded tables changes English and French texts too. Keep the two operations apart.
-- **Plurals**: a text with a count has a singular key (`…One`) and a plural one. `tCount` and `tItemCount` choose between them on the front end, `text_counted` in the backend. They know two forms only. A language with more forms needs more keys, and a change of `translateCount` of `i18n.ts`, of `text_counted` and of `Language::is_singular`.
+- **Plurals**: a text with a count has a singular key (`…One`) and a plural one. `tCount` and `tItemCount` choose between them on the front end, `text_counted` in the backend. These functions know two forms only. A language with more forms needs more keys. It also needs a change of `translateCount` of `i18n.ts`, of `text_counted` and of `Language::is_singular`.
 - **`settings.json` format**: one key per line, non-ASCII escaped, `\r\n`. The installer rewrites the `language` and `itemLanguage` lines itself.
 - **Windows only, no `unsafe`**: no change of platform code is needed for a language. Keep the log messages in English.
 

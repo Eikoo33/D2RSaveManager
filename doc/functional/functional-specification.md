@@ -896,7 +896,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   Otherwise the item has a pictogram of its type, tinted according to quality.
 
-- <a id="ef-obj-04"></a>**EF-OBJ-04** Status icons in the lists, for charms, jewels, rings and amulets, the same in every item language:
+- <a id="ef-obj-04"></a>**EF-OBJ-04** Status icons in the lists, for charms, jewels, rings and amulets. An item has the same icons in every item language:
   - ethereal;
   - sockets (hovering shows the number of filled sockets);
   - skills of a grand charm;

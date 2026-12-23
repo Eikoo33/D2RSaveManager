@@ -243,8 +243,9 @@ frontend/src/
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites(item?, list?) (opens
                     Transfer › Favourites on the lists of an item, and on the list named. ItemFavourites gives the item,
                     ItemFavouriteLists gives the item and the list), muleRegex()/isMule()
-  i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), formatNumber, formatDate,
-                    formatDay (a calendar day YYYY-MM-DD), formatDayOf and formatTime (local day and time of an instant)…
+  i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), tItemCount(),
+                    formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf and
+                    formatTime (local day and time of an instant)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
                     examples, size units
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
