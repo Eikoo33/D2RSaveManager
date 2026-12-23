@@ -124,7 +124,7 @@ The line is a small box: 1 px `--border` border, `--panel-2` background, padding
 
 ### Free-space strip (`FreeSpacePanel`)
 
-On the character sheet, for mules only: in the **Overview** tab, above the grids. In the Transfer tab, for every character: above its grids ([ui-design.md, Owner window](ui-design.md#owner-window)).
+On the character sheet, for mules only: in the **Overview** tab, above the grids. In the Transfer tab, for every character: above its grids, without the frame, and with the help line on one side only ([ui-design.md, Owner window](ui-design.md#owner-window)). The list below describes the strip of the sheet.
 
 - Full width, in a 1 px `--border` border on a `--panel-2` background, padding 8 × 10, 13 px.
 - First wrapping line: "N free cells of M" in bold, then "Inventory a / b · Stash c / d" (muted).
