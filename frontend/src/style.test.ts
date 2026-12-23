@@ -428,6 +428,15 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('FavouritesPanel'), '.favourites-panel')).toContain('flex: none;')
   })
 
+  // 18 cells: the equipment and the inventory side by side, with their gap of 16 px and a margin for the rounding
+  it('sizes the cells of an owner by the width of its window, from 24 to 34 px, the same in every grid', () => {
+    const body = rule(scoped('OwnerPanel'), '.window-body')
+    expect(body).toContain('container-type: inline-size;')
+    expect(body).toContain('--cell: clamp(24px, calc((100cqi - 17px) / 18), 34px);')
+    expect(rule(scoped('CharacterLayout'), '.layout-panels')).toContain('gap: 12px 16px;')
+    expect(rule(scoped('StashTabs'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
+  })
+
   it('gives each owner list the width of its prompt, on several lines in a narrow window', () => {
     expect(rule(scoped('OwnerPicker'), '.owners')).toContain('flex-wrap: wrap;')
     expect(rule(scoped('OwnerPicker'), '.owner')).toContain('flex: 1 1 165px;')

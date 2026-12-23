@@ -178,7 +178,12 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
 </template>
 
 <style scoped>
+/* --cell: size of the cells of every grid of the owner, from 24 to 34 px. It follows the width of the window, so that
+   the equipment (8 cells) and the inventory (10) stay side by side, 16 px apart, one more pixel for the rounding; in a
+   narrower window, the columns wrap */
 .window-body {
+  container-type: inline-size;
+  --cell: clamp(24px, calc((100cqi - 17px) / 18), 34px);
   display: flex;
   flex-direction: column;
   gap: 10px;

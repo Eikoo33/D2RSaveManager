@@ -124,8 +124,8 @@ function dragOver(tab: number) {
 .free-line {
   margin: 0 0 8px;
 }
-/* fixed width, like the grids of the character with drag and drop (10 cells of 34 px, CharacterLayout) */
+/* the size of the cells comes from the window of the owner (OwnerPanel), as for the grids of a character */
 .grid-block {
-  width: 340px;
+  width: calc(10 * var(--cell));
 }
 </style>

@@ -478,14 +478,14 @@ describe('drag and drop (Transfer tab)', () => {
     ])
   })
 
-  it('sets the width of each column and of each grid: cells of 34 px, wrapped', () => {
+  it('sets the width of each column by the cell of its window, wrapped', () => {
     const w = layout({ items: [BOX], movable: true, hasMercenary: true })
     expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([
-      'flex-shrink: 0; flex-basis: 272px;',
-      'flex-shrink: 0; flex-basis: 340px;',
-      'flex-shrink: 0; flex-basis: 340px;',
+      'flex-shrink: 0; flex-basis: calc(8 * var(--cell));',
+      'flex-shrink: 0; flex-basis: calc(10 * var(--cell));',
+      'flex-shrink: 0; flex-basis: calc(10 * var(--cell));',
     ])
-    // equipment 272 px, mercenary 204, inventory 340, cube 102, personal stash 340
+    // equipment 8 cells, mercenary 6, inventory 10, cube 3, personal stash 10
     expect(w.findAll('section.grid-block').map((p) => p.attributes('style'))).toEqual([
       'width: calc(100% * 8 / 8);',
       'width: calc(100% * 6 / 8);',

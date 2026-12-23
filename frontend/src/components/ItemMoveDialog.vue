@@ -46,7 +46,7 @@ const emit = defineEmits<{ close: [] }>()
 
 /** size of the grids of the character; a tab of a shared stash is 10 × 10 */
 const GRID_SIZES: Record<string, [number, number]> = { inventory: [10, 4], stash: [10, 10], cube: [3, 4] }
-/** size of a cell of the preview, in px (the one of the grids of the Transfer tab) */
+/** size of a cell of the preview, in px (the largest one of the grids of the Transfer tab) */
 const CELL_PX = 34
 
 interface PlaceOption {

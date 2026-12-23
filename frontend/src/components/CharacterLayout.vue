@@ -63,18 +63,19 @@ const emit = defineEmits<{
 
 /**
  * size of the cells, the same for every part (dolls alone or whole layout): the panels shrink down to MIN then wrap
- * rather than going below it, and do not grow beyond MAX (with drag and drop, always MAX)
+ * rather than going below it, and do not grow beyond MAX; not used with drag and drop
  */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
 /**
  * width of a column by the number of columns of cells of its first panel (the next ones take their share of it): cells
  * of the same size from one panel to the other. The column starts from nothing and grows by its cells.
- * With drag and drop (Transfer tab), fixed width at the largest cell size: the columns wrap without shrinking.
+ * With drag and drop (Transfer tab), the window of the owner gives the size of the cells (`--cell`): the columns wrap
+ * without shrinking.
  */
 const columnStyle = (cols: number) =>
   props.movable
-    ? { flexShrink: 0, flexBasis: `${cols * MAX_CELL_PX}px` }
+    ? { flexShrink: 0, flexBasis: `calc(${cols} * var(--cell))` }
     : {
         flexGrow: cols,
         flexBasis: '0px',
