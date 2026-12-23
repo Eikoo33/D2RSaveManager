@@ -393,7 +393,7 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** A palette PNG is much smaller than the PNG of Edge, which keeps the repository light: the 37 screenshots weigh 10.2 MB instead of 46.7 MB.
+5. **Store each screenshot as a palette PNG.** A palette PNG is much smaller than the PNG of Edge. It keeps the repository light. The 37 screenshots weigh 10.2 MB as palette PNG, and 46.7 MB as Edge writes them.
    - The Node library `sharp` does it:
      ```js
      await sharp(file).png({ palette: true, quality: 50, effort: 10 }).toFile(output)
@@ -411,7 +411,7 @@ Steps:
 The banner of `new-version.png` shows only when GitHub publishes a release newer than the running version. The front end asks GitHub itself (`latestRelease` of `frontend/src/updateCheck.ts`), with the version that the server gives in its status. Two things are needed for the screenshot:
 
 1. **A server whose version has no `-beta`.** A beta version asks nothing: `latestRelease` only asks for a version made of numbers and dots. The server takes its version from `backend/Cargo.toml` when it is built. Build it in a copy of the repository where that version has no `-beta` (`1.8.0` instead of `1.8.0-beta`). Never change the version in the repository for this.
-2. **An answer in place of GitHub.** The page `zz-shot.html` answers the request of the application to `https://api.github.com/repos/Eikoo33/D2RSaveManager/releases/latest` itself. Its answer names a newer release: a `tag_name` made of numbers and dots (`1.9`) and an `html_url`. No request leaves the machine.
+2. **An answer in place of GitHub.** The page `zz-shot.html` answers the request of the application to `https://api.github.com/repos/Eikoo33/D2RSaveManager/releases/latest` itself. Its answer names a newer release: a `tag_name` made of numbers and dots (`1.9`) and an `html_url`.
 
 ## User guide as a PDF
 
@@ -437,7 +437,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 50 pages, 5.5 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 60 pages, 14 MB.
 
 ## Updating the game data after a D2R patch
 
