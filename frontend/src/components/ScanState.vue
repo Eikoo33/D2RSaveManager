@@ -129,4 +129,17 @@ async function scanNow() {
   margin: 10px 2px 0;
   font-size: 13px;
 }
+/* narrow page: less room for the block, more for the list */
+@container settings-page (width <= 1300px) {
+  .scan {
+    gap: 16px;
+    padding: 10px 14px;
+  }
+  .last {
+    font-size: 16px;
+  }
+  .outcome {
+    font-size: 14px;
+  }
+}
 </style>

@@ -1069,6 +1069,21 @@ describe('page of the scans', () => {
     expect(rule(scoped('ScanHistory'), '.list-title')).toContain('flex: none;')
   })
 
+  it('gives the list of the scans the height left by what stays above it, whatever the height of the window', () => {
+    const body = rule(css, '.window-body')
+    expect(body).toContain('flex: 1;')
+    expect(body).toContain('min-height: 0;')
+    expect(body).toContain('overflow: auto;')
+    // no local height: the tab fills the window, then its page and its columns do (.settings-page, .settings-grid)
+    expect(rule(scoped('ScansView'), '.scans-view')).toContain('height: 100%;')
+    expect(rule(scoped('ScanHistory'), '.window-body')).not.toMatch(/flex|height/)
+  })
+
+  it('makes the last scan smaller in a narrow page, where its date and its trigger share the line with the button', () => {
+    expect(rule(scoped('ScanState'), '.last')).toContain('font-size: 18px;')
+    expect(rule(narrow('ScanState'), '.last')).toContain('font-size: 16px;')
+  })
+
   it('frames the state in red, with a bar on its left, when the last scan left files unread', () => {
     const state = rule(scoped('ScanState'), '.scan.error')
     expect(state).toContain('border-color: var(--game-red);')
