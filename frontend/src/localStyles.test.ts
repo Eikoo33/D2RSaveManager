@@ -51,13 +51,20 @@ const CHEST = 'drawing of the chest: wood and lock'
 const BANNER = 'background and text of a full-width message'
 const HEADER = 'stone plate of the header and text of its tabs, values of the mockup'
 const HARDCORE = 'drawing of the hardcore banner'
-const TURQUOISE = 'turquoise of the new version banner, kept by its mockup'
+const TURQUOISE = 'turquoise of a new version (notice, state in the About window), kept by its mockup'
 const WELL = 'recessed cells of the grids: background, lines and rim'
 const TILE = 'background of an item tile, at rest and hovered'
 const PORTRAIT = 'background of the portrait'
 const NESTED = 'row of a floating menu: its corner follows the one of the menu, 4 px inside'
 
 const COLOURS: Allowed = {
+  AboutDialog: {
+    '#0f3236': TURQUOISE,
+    '#1d5b61': TURQUOISE,
+    '#5fd6cc': TURQUOISE,
+    '#8fe3dc': TURQUOISE,
+    '#d4f7f3': TURQUOISE,
+  },
   App: {
     '#211d1a': HEADER,
     '#161412': HEADER,
@@ -68,6 +75,7 @@ const COLOURS: Allowed = {
     '#ffb3ab': BANNER,
     '#33280f': BANNER,
     '#ffd98a': BANNER,
+    '#5fd6cc': TURQUOISE,
   },
   BackupHistory: { '#6b2f2a': 'border of the red badge of a git error' },
   CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },
@@ -102,7 +110,13 @@ const COLOURS: Allowed = {
   },
   ItemResultRow: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
   PickMark: { '#1a1408': 'dark tick on its gold plate' },
-  UpdateBanner: { '#0f3236': TURQUOISE, '#8fe3dc': TURQUOISE, '#b5f0ea': TURQUOISE },
+  UpdateBanner: {
+    '#0f3236': TURQUOISE,
+    '#1d5b61': TURQUOISE,
+    '#3d8f96': TURQUOISE,
+    '#8fe3dc': TURQUOISE,
+    '#d4f7f3': TURQUOISE,
+  },
 }
 
 const RADII: Allowed = {
@@ -295,8 +309,8 @@ describe('elements that float', () => {
     expect(source('App')).not.toMatch(/\.toast\.(ok|info|error)\b/)
   })
 
-  it('rounds the entries of the buffer and of the favourites', () => {
-    expect(shared('.tile-grid > li')).toContain('border-radius: var(--radius-float);')
+  it('rounds the entries of the buffer and of the favourites, and the tiles of "Move to…"', () => {
+    expect(shared(':is(.tile-grid > li, .item-frame)')).toContain('border-radius: var(--radius-float);')
     expect(rule('FavouriteEntries', '.entry')).toContain('border-radius: var(--radius-float);')
   })
 
@@ -446,7 +460,8 @@ describe('shared style sheet', () => {
   it('has square corners, or the shared radius of what floats', () => {
     expect(css).toMatch(/--radius: 0;\n\s*--radius-float: 12px;/)
     expect(localRadii(css)).toEqual([])
-    expect(css.split('\n.tile-grid > li {')[1].split('}')[0]).toContain('border-radius: var(--radius-float);')
+    const tile = css.split('\n:is(.tile-grid > li, .item-frame) {')[1].split('}')[0]
+    expect(tile).toContain('border-radius: var(--radius-float);')
   })
 
   it('keeps no colour of the old palette', () => {

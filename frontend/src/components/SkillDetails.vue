@@ -174,7 +174,7 @@ table.facts {
   background: var(--panel-3);
 }
 .facts tr.shown > :first-child {
-  box-shadow: inset 2px 0 0 var(--gold);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
 }
 /* composition: under a small gold title, the block of the tooltip placed in the column (neither floating nor shadowed),
    at the width of its text, aligned on the left (user feedback, 2026-12-15: it took the whole column); it catches the

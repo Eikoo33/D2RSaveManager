@@ -3,6 +3,7 @@ import html from '../index.html?raw'
 import frame from './assets/frame.svg?raw'
 import tooltip from './components/ItemTooltip.vue?raw'
 import css from './style.css?raw'
+import textures from './textures.css?raw'
 
 // files of the fonts folder: only the keys matter, none is loaded
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
@@ -14,10 +15,12 @@ const components = import.meta.glob<string>(['./**/*.vue', './components/*.css']
   import: 'default',
 })
 
+const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '')
+
 /** declarations of the first rule whose selector is exactly `selector` */
 const rule = (source: string, selector: string) => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(source.replace(/\/\*[\s\S]*?\*\//g, ''))?.[1]
+  return new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(withoutComments(source))?.[1]
 }
 
 /** value of a declaration (variable or property) of `:root` */
@@ -634,22 +637,22 @@ describe('buttons', () => {
   })
 
   it('draws the main button as a plate in a bevelled gold frame with cut corners', () => {
-    const main = rule(css, 'button.primary')
+    const main = rule(css, ':is(button, a).primary')
     expect(main).toMatch(/linear-gradient\([^;]*padding-box,[^;]*linear-gradient\([^;]*border-box;/)
     expect(main).toContain('clip-path: polygon(')
     expect(main).not.toContain('url(')
   })
 
   it('sets a blue gem at each end of the main button, and only there', () => {
-    expect(rule(css, 'button.primary::before,\nbutton.primary::after')).toContain('radial-gradient(')
-    expect(rule(css, 'button.primary::before')).toContain('left: 10px;')
-    expect(rule(css, 'button.primary::after')).toContain('right: 10px;')
+    expect(rule(css, ':is(button, a).primary::before,\n:is(button, a).primary::after')).toContain('radial-gradient(')
+    expect(rule(css, ':is(button, a).primary::before')).toContain('left: 10px;')
+    expect(rule(css, ':is(button, a).primary::after')).toContain('right: 10px;')
     expect(css).not.toMatch(/button(\.danger)?::(before|after)/)
   })
 
   // the cut corners cut what is drawn outside the button, its focus outline included
   it('keeps the keyboard focus of the main button visible, inside its frame', () => {
-    expect(rule(css, 'button.primary:focus-visible')).toMatch(/outline-offset: -\d+px;/)
+    expect(rule(css, ':is(button, a).primary:focus-visible')).toMatch(/outline-offset: -\d+px;/)
   })
 
   it('keeps the other buttons of a dialog at their own height next to the main button, which is taller', () => {
@@ -1067,33 +1070,65 @@ describe('words of the status marks', () => {
   })
 })
 
+/** a tile of an item: the entries of a grid of tiles, and the tiles of "Move to…", which stand above a reason */
+const TILE = ':is(.tile-grid > li, .item-frame)'
+/** the image of a tile, and the one of a row of the Favourites sub-tab */
+const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon'
+
 describe('tiles of the buffer and of the favourites panel', () => {
   const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
   const declared = (selector: string, name: string) =>
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
-  const image = '#app :is(.tile-grid, .favourites-view .entries) .type-icon'
 
   it('keeps the frame of the tallest image inside the tile, its padding and its border', () => {
-    const padding = px(declared('.tile-grid > li', 'padding')?.split(' ')[0])
+    const padding = px(declared(TILE, 'padding')?.split(' ')[0])
     // without a limit, the icon gives itself 64 px for an item of four rows
-    const frame = px(declared(image, 'max-height') ?? '64px')
+    const frame = px(declared(IMAGE, 'max-height') ?? '64px')
     expect(frame + 2 * padding + 2).toBeLessThanOrEqual(px(root('--tile-height')))
     expect(rule(scoped('ItemTypeIcon'), 'img')).toContain('object-fit: contain;')
   })
 
   it('gives 72 px to a tile, and a frame of 40 px at least to its image', () => {
     expect(root('--tile-height')).toBe('72px')
-    expect(declared('.tile-grid > li', 'padding')).toBe('5px 8px')
-    expect(declared(image, 'width')).toBe('40px')
-    expect(declared(image, 'height')).toBe('40px')
-    expect(declared(image, 'max-height')).toBe('60px')
+    expect(declared(TILE, 'padding')).toBe('5px 8px')
+    expect(declared(IMAGE, 'width')).toBe('40px')
+    expect(declared(IMAGE, 'height')).toBe('40px')
+    expect(declared(IMAGE, 'max-height')).toBe('60px')
   })
 
   it('sets a tile off from the texture of its window, and keeps its hover and its gold mark apart', () => {
-    expect(declared('.tile-grid > li', 'background')).toBe('var(--panel-2)')
-    expect(declared('.tile-grid > li:hover', 'background')).toBe('var(--panel-3)')
+    expect(declared(TILE, 'background')).toBe('var(--panel-2)')
+    expect(declared(`${TILE}:hover`, 'background')).toBe('var(--panel-3)')
     // the gold is translucent: it lies on the background of the tile, not on the texture
     expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
+  })
+})
+
+describe('tiles of "Move to…"', () => {
+  const style = scoped('ItemMoveDialog')
+
+  it('take the frame, the backgrounds and the image of the shared tiles', () => {
+    expect(template('ItemMoveDialog')).toContain('<label class="item-frame">')
+    // written once, in style.css
+    for (const body of [rule(style, '.member label'), rule(style, '.member.excluded label')]) {
+      expect(body).not.toMatch(/background|padding|radius|[^-]height: \d/)
+    }
+    expect(rule(style, '.member label:hover')).toBeUndefined()
+  })
+
+  it('have the measures of the grid of the buffer; a long name or a reason makes them higher, never lower', () => {
+    expect(rule(style, '.member label')).toContain('min-height: var(--tile-height);')
+    const grid = rule(style, '.series')
+    expect(grid).toContain('grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));')
+    expect(grid).toContain('gap: var(--tile-gap);')
+  })
+
+  it('keep their states apart on this background', () => {
+    // included: gold line; excluded: neutral dashes, the tile dimmed; refused: the content alone in grey
+    expect(rule(style, '.member label')).toContain('border-color: var(--gold-dim);')
+    expect(rule(style, '.member.excluded label')).toContain('border: 1px dashed var(--border);')
+    expect(rule(style, '.member.excluded label')).toContain('opacity: 0.45;')
+    expect(rule(style, '.member.blocked .item-tile')).toContain('filter: grayscale(1);')
   })
 })
 
@@ -1104,16 +1139,16 @@ describe('rows of the Favourites sub-tab', () => {
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(source, selector) ?? '')?.[1]
 
   it('gives a row of the open list the measures of a tile, so that its image stays inside', () => {
-    expect(rule(css, '#app :is(.tile-grid, .favourites-view .entries) .type-icon')).toContain('max-height: 60px;')
-    expect(declared(entries, '.entry', 'padding')).toBe(declared(css, '.tile-grid > li', 'padding'))
+    expect(rule(css, IMAGE)).toContain('max-height: 60px;')
+    expect(declared(entries, '.entry', 'padding')).toBe(declared(css, TILE, 'padding'))
     // a row grows with the number of its copies
     expect(declared(entries, '.entry', 'min-height')).toBe('var(--tile-height)')
     expect(declared(entries, '.entry', 'height')).toBeUndefined()
   })
 
   it('sets the rows off from the texture of their window, with the backgrounds of a tile', () => {
-    const background = declared(css, '.tile-grid > li', 'background')
-    const hovered = declared(css, '.tile-grid > li:hover', 'background')
+    const background = declared(css, TILE, 'background')
+    const hovered = declared(css, `${TILE}:hover`, 'background')
     expect(declared(entries, '.entry', 'background')).toBe(background)
     expect(declared(entries, '.entry:hover', 'background')).toBe(hovered)
     expect(declared(results, '.result', 'background')).toBe(background)
@@ -1133,6 +1168,89 @@ describe('rows of the Favourites sub-tab', () => {
 
   it('never cuts the image of a result: its row has no height of its own', () => {
     for (const selector of ['.result', '.pick']) expect(rule(results, selector)).not.toContain('height')
+  })
+})
+
+describe('vertical gold bar of a selection', () => {
+  const WIDTH = 'var(--selection-bar)'
+  // on a border of the row: its first pixel is the gold left border, the rest is inside
+  const WITH_BORDER = 'calc(var(--selection-bar) - 1px)'
+
+  // the first length of a gold shadow that goes sideways only
+  const SHADOW = /(calc\([^;]*?\)|var\(--[\w-]+\)|[\d.]+px)\s+0\s+0(?:\s+0)?\s+var\(--gold\)/
+
+  /** every vertical gold bar of a source: the selector of its rule, and its width when it is not the shared one */
+  const bars = (source: string) =>
+    [...withoutComments(source).matchAll(/([^{};]+)\{([^{}]*)\}/g)].flatMap(([, selector, body]) => {
+      const value = (name: string) => new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+);`).exec(body)?.[1]
+      const shadow = SHADOW.exec(value('box-shadow') ?? '')?.[1]
+      const border = /^(\S+)\s+solid\s+var\(--gold\)$/.exec(
+        value('border-left') ?? value('border-inline-start') ?? '',
+      )?.[1]
+      const strip = /^\s*linear-gradient\(var\(--gold\), var\(--gold\)\)/.test(value('background-image') ?? '')
+      // a rule that only moves the strip of another one gives its size again
+      const size = /^\s*(\S+) 100%,/.exec(value('background-size') ?? '')?.[1]
+      // by default, a background starts inside the border: a gold border, given by another rule, would add its width
+      const besideBorder = size && strip && value('background-origin') !== 'border-box'
+      const band = besideBorder ? `border + ${size}` : size
+      // the width of a border whose colour alone changes is in another rule
+      const recoloured = value('border-left-color') === 'var(--gold)'
+      const drawn = border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? band)
+      const width = drawn ?? (strip || recoloured ? 'not given' : undefined)
+      return width ? [[selector.trim().replace(/\s+/g, ' '), width]] : []
+    })
+
+  it('has one width, written once', () => {
+    expect(root('--selection-bar')).toBe('2px')
+  })
+
+  it('has this width wherever it is drawn', () => {
+    const sources = { 'style.css': css, 'textures.css': textures, ...components }
+    const found = Object.entries(sources).flatMap(([path, source]) =>
+      bars(source).map(([selector, width]) => [path.split('/').pop(), selector, width]),
+    )
+    expect(found.filter(([, , width]) => width !== WIDTH)).toEqual([])
+    expect(found.map(([file, selector]) => `${file} ${selector}`).sort()).toEqual([
+      'CharacterRow.vue .character-row.open',
+      'CollectionSelector.vue .choices li.on',
+      'FavouriteListMenu.vue .line.on',
+      'FavouriteLists.vue .lists li.on',
+      'FolderSidebar.vue li.active:not(.drop)',
+      'QuestsPanel.vue tbody tr.selected > :first-child',
+      'SkillDetails.vue .facts tr.shown > :first-child',
+      'style.css #app .result:has(> .row.child.sel)',
+      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)',
+    ])
+  })
+
+  it.each([
+    ['a shadow', 'box-shadow: inset 3px 0 0 var(--gold);', '3px'],
+    ['a shadow after another one', 'box-shadow: 0 1px 2px #000, inset 4px 0 0 0 var(--gold);', '4px'],
+    ['a border', 'border-left: 3px solid var(--gold);', '3px'],
+    [
+      'a border and the whole width inside',
+      `border-left: 1px solid var(--gold); box-shadow: inset ${WIDTH} 0 0 var(--gold);`,
+      '1px',
+    ],
+    ['a strip of the background', 'background-size: 3px 100%, 100% 100%;', '3px'],
+    [
+      'a strip that starts after the border of its line',
+      `background-image: linear-gradient(var(--gold), var(--gold)); background-size: ${WIDTH} 100%, 100% 100%;`,
+      `border + ${WIDTH}`,
+    ],
+    ['a strip without a size', 'background-image: linear-gradient(var(--gold), var(--gold));', 'not given'],
+    ['the colour of a border', 'border-left-color: var(--gold);', 'not given'],
+  ])('finds another width written as %s', (_, body, width) => {
+    expect(bars(`.row { ${body} }`)).toEqual([['.row', width]])
+  })
+
+  it.each([
+    ['a frame', 'box-shadow: inset 0 0 0 1px var(--gold);'],
+    ['a line under a tab', 'box-shadow: inset 0 -2px 0 var(--gold);'],
+    ['the rule of a nested list', 'border-left: 2px solid var(--gold-deep);'],
+    ['the red bar of an error', 'box-shadow: inset 2px 0 0 var(--game-red);'],
+  ])('is not %s', (_, body) => {
+    expect(bars(`.row { ${body} }`)).toEqual([])
   })
 })
 
@@ -1176,7 +1294,7 @@ describe('marks of the item shown and of the item picked', () => {
     expect(mark).toMatch(
       /background-image:\s*linear-gradient\(var\(--gold\), var\(--gold\)\),\s*linear-gradient\(90deg,/,
     )
-    expect(mark).toMatch(/background-size:\s*3px 100%,/)
+    expect(mark).toMatch(/background-size:\s*var\(--selection-bar\) 100%,/)
   })
 
   it('writes the value of every status mark of the lit row in the main text colour', () => {
@@ -1197,7 +1315,7 @@ describe('marks of the item shown and of the item picked', () => {
 
   it('puts the gold mark of a copy after the indent, on the line of its group', () => {
     expect(rule(css, child)).toMatch(/background-position:\s*20px 0,/)
-    expect(rule(css, child)).toMatch(/background-size:\s*3px 100%,\s*calc\(100% - 20px\) 100%;/)
+    expect(rule(css, child)).toMatch(/background-size:\s*var\(--selection-bar\) 100%,\s*calc\(100% - 20px\) 100%;/)
   })
 
   it.each(owners)('leaves the marks of %s to the shared rules', (component) => {
