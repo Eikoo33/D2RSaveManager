@@ -3260,7 +3260,7 @@ Seven of these windows are side windows:
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
-| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel |
+| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the size of the image also covers the rows of `FavouriteEntries` |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
 | `.settings-page`, `.settings-grid` | the page of a tab with its settings in a column on the right, see below |
 | `.form-field` | a field of a form: its label above, its input, its hint under it. A text input takes the full width |

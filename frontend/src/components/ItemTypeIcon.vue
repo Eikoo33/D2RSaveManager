@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import type { DescribedItem } from '../api'
 import { qualityClass } from '../store'
-import type { ImageHints } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
@@ -17,8 +16,7 @@ type IconItem = Pick<
 
 /**
  * Icon of the type of an item (real image or pictogram of its category), tinted by its quality.
- * With a described item (`item`), or with its code, its category and its quality (items of a set, for instance), and
- * its image hints (`hints`: variant, unique, set piece; snapshot of a favourite).
+ * With an item (`item`), or with its code, its category and its quality (items of a set, for instance).
  */
 const props = defineProps<{
   item?: IconItem
@@ -26,7 +24,6 @@ const props = defineProps<{
   category?: string
   categoryLabel?: string
   quality?: string
-  hints?: ImageHints
   /** compact variant, for the narrow lists */
   small?: boolean
 }>()
@@ -37,7 +34,7 @@ const label = computed(() => props.item?.categoryLabel ?? props.categoryLabel ??
 const tint = computed(() =>
   qualityClass(props.item?.quality ?? props.quality ?? 'normal', props.item?.runeword ?? false, category.value),
 )
-const icon = computed(() => itemTypeIcon(code.value, category.value, props.item ?? props.hints))
+const icon = computed(() => itemTypeIcon(code.value, category.value, props.item))
 
 /** height of an inventory cell in the icon: the image of a tall item (sword, armour…) keeps its proportions */
 const CELL_PX = 16

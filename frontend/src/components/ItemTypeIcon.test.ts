@@ -15,8 +15,8 @@ function item(over: Partial<DescribedItem> = {}): DescribedItem {
   } as DescribedItem
 }
 
-describe("icône du type d'objet", () => {
-  it("montre l'image réelle d'un objet décrit, teintée par sa qualité, avec sa catégorie en infobulle", () => {
+describe('icon of the type of an item', () => {
+  it('shows the real image of a described item, tinted by its quality, with its category as its hint', () => {
     const w = mount(ItemTypeIcon, { props: { item: item() } })
     const box = w.get('.type-icon')
     expect(box.classes()).toEqual(['type-icon', 'q-unique', 'tall'])
@@ -27,14 +27,14 @@ describe("icône du type d'objet", () => {
     expect(w.find('svg').exists()).toBe(false)
   })
 
-  it("grandit avec la hauteur de l'objet dans l'inventaire, en 16 px par case, ou 13 px en variante compacte", () => {
+  it('grows with the height of the item in the inventory, 16 px per cell, or 13 px in the compact variant', () => {
     expect(mount(ItemTypeIcon, { props: { item: item() } }).get('.type-icon').attributes('style')).toBe('height: 48px;')
     const small = mount(ItemTypeIcon, { props: { item: item({ invHeight: 4 }), small: true } }).get('.type-icon')
     expect(small.attributes('style')).toBe('height: 52px;')
     expect(small.classes()).toEqual(['type-icon', 'q-unique', 'small', 'tall'])
   })
 
-  it('garde la taille du cadre pour un objet de deux cases de haut ou moins, ou de hauteur inconnue', () => {
+  it('keeps the size of the frame for an item of two cells of height or less, or of unknown height', () => {
     for (const invHeight of [2, null]) {
       const box = mount(ItemTypeIcon, { props: { item: item({ invHeight }) } }).get('.type-icon')
       expect(box.attributes('style')).toBeUndefined()
@@ -42,12 +42,12 @@ describe("icône du type d'objet", () => {
     }
   })
 
-  it('prend la teinte des mots runiques plutôt que celle de la qualité', () => {
+  it('takes the tint of the runewords rather than the one of the quality', () => {
     const box = mount(ItemTypeIcon, { props: { item: item({ quality: 'normal', runeword: true }) } }).get('.type-icon')
     expect(box.classes()).toContain('q-runeword')
   })
 
-  it('dessine le pictogramme de la catégorie sans image, à partir du code, de la catégorie et de la qualité', () => {
+  it('draws the pictogram of the category without an image, from the code, the category and the quality', () => {
     const w = mount(ItemTypeIcon, { props: { code: 'zzz', category: 'ring', categoryLabel: 'Ring', quality: 'set' } })
     const box = w.get('.type-icon')
     expect(box.classes()).toEqual(['type-icon', 'q-set'])
@@ -60,12 +60,7 @@ describe("icône du type d'objet", () => {
     ])
   })
 
-  it("montre l'image propre d'un unique sans l'objet décrit, d'après ses indices (instantané d'un favori)", () => {
-    const w = mount(ItemTypeIcon, { props: { code: 'hax', category: 'weap', quality: 'unique', hints: { uniqueId: 0 } } })
-    expect(w.get('img').attributes('src')).toMatch(/\/uniques\/thegnasher\.png$/)
-  })
-
-  it("montre le parchemin des objets divers, en qualité normale, sans libellé, sans rien savoir de l'objet", () => {
+  it('shows the scroll of the misc items, in normal quality and without a label, for an unknown item', () => {
     const w = mount(ItemTypeIcon)
     const box = w.get('.type-icon')
     expect(box.classes()).toEqual(['type-icon', 'q-normal'])

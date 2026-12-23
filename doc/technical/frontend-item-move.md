@@ -1015,7 +1015,7 @@ The image and three lines are the component `ItemTile`, shared with the item til
 | `times` (optional) | the ×N after the name |
 
 - The global `.tile-grid` of `style.css` gives the grid, the frame and the background of the tiles. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26).
-- `.tile-grid .type-icon` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
+- The rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
 - The drag and the ✕ stay in `BufferPanel`.
 - The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then opens its card.
 - A click on a tile chooses nothing.
@@ -1411,7 +1411,7 @@ The foot depends on the entries:
 
 An entry holds:
 
-- `ItemTypeIcon`, from the snapshot of the entry (`code`, `category`, `quality`, the entry as hints);
+- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. So the frame of the image follows the height of the item. The rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` limits the height of the frame;
 - its name, with the global class `.item-name`;
 - with several copies:
   - `DuplicateMark` on its image;

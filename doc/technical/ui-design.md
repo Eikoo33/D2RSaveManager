@@ -126,8 +126,8 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, panels, text fields, lists |
-| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer or of the favourites panel |
-| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of a tile, a chosen line |
+| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer or of the favourites panel, a row of the Favourites sub-tab (open list and results of "Add items") |
+| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the Favourites sub-tab, a hovered tile, a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
 | `--border` | `#3a3127` | ordinary borders, separators, the thin box of a panel |
@@ -614,7 +614,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
-| the items of the open list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
+| the items of the open list, in the Favourites sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
 A floating element being moved has a full `--gold` border (`.dragging`).
@@ -726,7 +726,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid` |
+| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The open list of the Favourites sub-tab uses the height and the gap for its rows |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
 
@@ -2263,7 +2263,7 @@ The sub-tab marks the item of the front card in gold, everywhere it draws this i
 |---|---|
 | a tile of a grid or of a doll | the gold mark of the item shown (section 4) |
 | an entry of the buffer or of the favourites panel | the same frame and gold background, on `.tile-grid > li.shown`. The gold lies over `--panel-2` |
-| a row of the Favourites sub-tab | the background of the row of the item shown. A row of the open list also has a `--gold` border |
+| a row of the Favourites sub-tab | the background of the row of the item shown. The gold lies over the background of the row. It stays on hover. A row of the open list also has a `--gold` border |
 
 #### Buffer panel
 
@@ -2331,7 +2331,8 @@ Shared pieces:
 | Piece | Shared with |
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
-| grid, frame, background and size of the image: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
+| grid, frame and background: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
+| size of the image: the rule `#app :is(.tile-grid, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel, the rows of the open list in the Favourites sub-tab |
 
 The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root`.
 
@@ -2518,9 +2519,16 @@ The two tool buttons:
 3. the outcome of "Put in the buffer", between the items and the foot (below);
 4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled.
 
-**An item line** (4 px between lines, padding 4 × 6, 1 px `--border` border, corners of 12 px as what floats, hover `--panel-3`, gap 8):
+**The look of an item line** is the one of a tile of the [buffer](#buffer-panel):
 
-1. the 32 px image. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
+- padding 5 × 8, gap 8, 6 px between two lines (`--tile-gap`);
+- a 1 px `--border` border, corners of 12 px as what floats;
+- a flat `--panel-2` background, `--panel-3` on hover. It sets the line off from the stone of the window;
+- 72 px high at least (`--tile-height`). So the size of the item does not change the height of the line. Only its texts can make a line higher. The lines of two copies still fit, those of three copies do not.
+
+**An item line**, left → right:
+
+1. the image in its frame, with the same sizes as in a tile of the buffer. The frame never leaves the line. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
 2. a text column:
    - the name in its quality colour (`.item-name`), then `×N` in `--duplicate`;
    - after `×N`, the note "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden. The tooltip of `×N` gives it;
@@ -2533,7 +2541,14 @@ An item **not found** differs:
 - "Not found — last seen: owner · place" is in `--warn`. Under it, a muted line says why;
 - a small text button "Remove from the list" takes the place of the two buttons. This removal cannot be undone. So its button is in words, and the application asks for a confirmation.
 
-The line of the filtered item has a gold border.
+Each state of a line has its own look:
+
+| State | Look |
+|---|---|
+| hovered | `--panel-3` background |
+| item shown in the front card | gold border, gold mark on the left, gold highlight over the background |
+| item of the filter | gold border only |
+| not found | image dimmed, same background |
 
 **The outcome of "Put in the buffer"** is a block with a square `--ok-border` line, 13.5 px:
 
@@ -2545,7 +2560,7 @@ The line of the filtered item has a gold border.
 
 1. a search field across the width, under its label;
 2. one line that depends on the search (below);
-3. one row per result (bottom rule).
+3. one row per result, with a flat `--panel-2` background and a bottom rule.
 
 | Search | Line under the field |
 |---|---|
@@ -2556,8 +2571,10 @@ The line of the filtered item has a gold border.
 
 A result row:
 
-- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hover `--panel-3` background, focus the gold outline of the buttons.
-- The row shows the 26 px image, taller for an item of three rows or more, then the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
+- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "+ Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
+- The button stays transparent. So the background and the gold mark of the line show through.
+- The row shows the 26 px image. With a real image, its frame is 39 px high for an item of three rows, 52 px for four. With a pictogram, the frame stays 26 px high. The row grows with the frame. So the frame never leaves the row.
+- After the image comes the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
 - The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
 - A click adds the item to the open list, without a menu (TASK-26).
 
@@ -2573,7 +2590,8 @@ The mark of an item already in the open list:
 
 - "✓ Already in the list" stands at the end of its row, in gold, 11.5 px, without wrapping. The tooltip of the row says the same without the ✓;
 - the row is not greyed. It keeps its card on hover;
-- it has no hover background and a default cursor.
+- it keeps its `--panel-2` background on hover;
+- it has a default cursor.
 
 Without a list, the field is disabled: 45 % opacity.
 
@@ -2723,7 +2741,7 @@ The third block of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code` and `hints`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8) |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8). So do the rows of the open list of the Favourites sub-tab |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
