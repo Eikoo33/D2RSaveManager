@@ -105,6 +105,10 @@ const messages = {
   'settings.showMiscItems': 'Show miscellaneous items in the item lists',
   'settings.showMiscItemsHint':
     'Potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. Hidden, they stay drawn in the layouts.',
+  'settings.changed': 'changed',
+  'settings.noChange': 'No change to save',
+  'settings.unsaved': '{n} changes not saved:',
+  'settings.unsavedOne': '{n} change not saved:',
   'settings.save': 'Save',
   'settings.saved': 'Settings saved',
   'settings.tab.general': 'General',

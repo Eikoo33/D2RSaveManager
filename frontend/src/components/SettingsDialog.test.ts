@@ -35,7 +35,7 @@ const value = (w: Awaited<ReturnType<typeof open>>, selector: string) =>
   (w.get(selector).element as HTMLInputElement | HTMLSelectElement).value
 
 /** names of the settings: above a field, or beside a checkbox */
-const LABELS = '.field-label, .check > span'
+const LABELS = '.field-label, .check > span:not(.changed)'
 
 enableAutoUnmount(afterEach)
 afterEach(() => {
@@ -101,7 +101,6 @@ describe('settings', () => {
         'Hidden, they stay drawn in the layouts.',
     )
     expect(w.text()).toContain('Scan settings are in the “Scans” tab, backup settings in the “Backups” tab.')
-    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
     // text button: framed, not "ghost"
     expect(w.get('.actions button').classes()).not.toContain('ghost')
   })
@@ -303,12 +302,12 @@ describe('settings', () => {
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Réglages enregistrés']])
     expect(store.revision).toBe(1)
     expect(w.emitted('close')).toHaveLength(1)
-    expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
   })
 
   it('shows the error of the save and stays open', async () => {
     vi.spyOn(api, 'saveSettings').mockRejectedValue(new Error('Dossier introuvable'))
     const w = await open()
+    await w.get('input.lock').setValue(true)
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Dossier introuvable']])
@@ -445,10 +444,88 @@ describe('settings: dated collections', () => {
   })
 })
 
+describe('changes not saved', () => {
+  type W = Awaited<ReturnType<typeof open>>
+  const foot = (w: W) => w.get('.dialog-foot')
+  const buttons = (w: W) => w.findAll('.actions button').map((b) => b.text())
+  const marked = (w: W) => w.findAll('.changed').map((m) => [m.text(), m.element.parentElement!.querySelector(LABELS)!.textContent])
+  const pattern = (w: W) => w.get('input[placeholder="^(Mule|Toto)"]')
+
+  it('says that there is no change to save, with one Close button', async () => {
+    const w = await open()
+    expect(foot(w).text()).toContain('No change to save')
+    expect(buttons(w)).toEqual(['Close'])
+    expect(marked(w)).toEqual([])
+    expect(w.find('.tab-mark').exists()).toBe(false)
+  })
+
+  it('names the changed settings on the three tabs, with Cancel and Save, and marks them and their tab', async () => {
+    vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
+    const w = await open()
+    await w.findAll('select')[1].setValue('fr')
+    await pattern(w).setValue('^(Mule|Toto|Bank)')
+    expect(marked(w)).toEqual([
+      ['changed', 'Item language'],
+      ['changed', 'Mule pattern'],
+    ])
+    for (const tab of w.findAll('[role="tab"]')) {
+      await tab.trigger('click')
+      expect(w.get('.unsaved').text()).toBe('2 changes not saved: Item language, Mule pattern')
+      expect(buttons(w)).toEqual(['Cancel', 'Save'])
+    }
+    const mark = w.findAll('[role="tab"]')[0].get('.tab-mark')
+    expect([mark.attributes('role'), mark.attributes('aria-label')]).toEqual(['img', 'Changes not saved'])
+    expect(w.findAll('.tab-mark')).toHaveLength(1)
+  })
+
+  it('marks each of the eight settings when it changes', async () => {
+    const w = await open()
+    await w.get('input[type="text"]').setValue('F:\\Saves')
+    const [language, itemLanguage, logLevel] = w.findAll('select')
+    await language.setValue('en')
+    await itemLanguage.setValue('fr')
+    await logLevel.setValue('debug')
+    await pattern(w).setValue('^Toto')
+    for (const box of w.findAll<HTMLInputElement>('input[type="checkbox"]')) await box.setValue(!box.element.checked)
+    expect(marked(w).map(([, label]) => label)).toEqual(w.findAll(LABELS).map((label) => label.text()))
+    expect(marked(w)).toHaveLength(8)
+  })
+
+  it('counts no change for a value typed then put back, nor for spaces around the pattern', async () => {
+    const w = await open()
+    await pattern(w).setValue('^Toto')
+    expect(w.get('.unsaved').text()).toBe('1 change not saved: Mule pattern')
+    await pattern(w).setValue('  ^Mule ')
+    expect(w.find('.unsaved').exists()).toBe(false)
+    expect(marked(w)).toEqual([])
+  })
+
+  it('says it in French', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    expect(foot(w).text()).toContain('Aucune modification à enregistrer')
+    await pattern(w).setValue('^Toto')
+    expect(w.get('.unsaved').text()).toBe('1 modification non enregistrée : Motif des mules')
+    expect(marked(w)).toEqual([['modifié', 'Motif des mules']])
+    await w.get('input.lock').setValue(true)
+    expect(w.get('.unsaved').text()).toBe('2 modifications non enregistrées : Motif des mules, Verrouiller le mode de jeu')
+  })
+
+  it('saves from another tab', async () => {
+    vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
+    const save = vi.spyOn(api, 'saveSettings').mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    await pattern(w).setValue('^Toto')
+    await w.findAll('[role="tab"]')[1].trigger('click')
+    await w.get('.actions button.primary').trigger('click')
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ muleRegex: '^Toto' }))
+  })
+})
+
 describe('tabs', () => {
   const tabs = (w: Awaited<ReturnType<typeof open>>) => w.findAll('[role="tab"]')
 
-  it('opens the window on General, which has the form and its buttons', async () => {
+  it('opens the window on General, which has the form', async () => {
     const w = await open()
     expect(w.find('[role="tablist"]').exists()).toBe(true)
     expect(tabs(w).map((b) => [b.text(), b.attributes('aria-selected')])).toEqual([
@@ -456,13 +533,13 @@ describe('tabs', () => {
       ['Log', 'false'],
       ['Data', 'false'],
     ])
-    expect(w.get('[role="tabpanel"]').find('form').exists()).toBe(true)
-    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
+    expect(w.get('[role="tabpanel"]').find('form').isVisible()).toBe(true)
   })
 
   it('keeps the tabs and the buttons out of the content that scrolls; Save still submits the form', async () => {
     const save = vi.spyOn(api, 'saveSettings').mockReturnValue(new Promise(() => {}))
     const w = await open()
+    await w.get('input.lock').setValue(true)
     expect(w.find('.dialog-body [role="tabpanel"] form').exists()).toBe(true)
     expect(w.find('.dialog-body').element.querySelector('[role="tablist"], .actions')).toBeNull()
     await w.get('.dialog-foot button.primary').trigger('click')
@@ -481,7 +558,7 @@ describe('tabs', () => {
     expect(tabs(w).map((b) => b.text())).toEqual(['Général', 'Journal', 'Données'])
   })
 
-  it('goes to the Log without the form, with one Close button, then comes back to the text being typed', async () => {
+  it('goes to the Log without the form, then comes back to the text being typed', async () => {
     const logs = vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
     const w = await open()
     expect(logs).not.toHaveBeenCalled()
@@ -494,11 +571,9 @@ describe('tabs', () => {
     expect(logs).toHaveBeenCalledOnce()
     expect(w.get('.dialog').classes()).toEqual(classes)
     expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true', 'false'])
-    expect(w.find('form').exists()).toBe(false)
-    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Close'])
-    await w.get('.actions button').trigger('click')
-    expect(w.emitted('close')).toHaveLength(1)
+    expect(w.get('form').isVisible()).toBe(false)
     await tabs(w)[0].trigger('click')
+    expect(w.get('form').isVisible()).toBe(true)
     expect(value(w, 'input[type="text"]')).toBe('F:\\Saves')
   })
 
@@ -521,7 +596,7 @@ describe('tabs', () => {
     await tabs(w)[2].trigger('click')
     expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'false', 'true'])
     expect(w.get('[role="tabpanel"]').findComponent({ name: 'DataPanel' }).exists()).toBe(true)
-    expect(w.find('form').exists()).toBe(false)
+    expect(w.get('form').isVisible()).toBe(false)
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Close'])
     await w.get('.actions button').trigger('click')
     expect(w.emitted('close')).toHaveLength(1)

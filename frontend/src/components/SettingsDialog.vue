@@ -1,27 +1,55 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { LOG_LEVELS, type LogLevel, type Settings } from '../api'
+import { LOG_LEVELS, type Settings } from '../api'
 import DataPanel from './DataPanel.vue'
 import LogPanel from './LogPanel.vue'
 import PopWindow from './PopWindow.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { config, saveSettings } from '../config'
 import { confirmDialog } from '../dialogs'
-import { itemLang, LANGUAGES, lang, t, type Lang } from '../i18n'
+import { itemLang, LANGUAGES, lang, t, tCount } from '../i18n'
 
 const emit = defineEmits<{ close: [] }>()
-const savesDir = ref('')
-const language = ref<Lang>(lang.value)
-const itemLanguage = ref<Lang>(itemLang.value)
-const muleRegex = ref('^(Mule|Toto)')
-const showMiscItems = ref(false)
-const datedCollections = ref(true)
-const logLevel = ref<LogLevel>('info')
-const gameModeLocked = ref(false)
+/** settings of the form, in the order of the screen; the label of each one is `settings.<name>` */
+const FIELDS = [
+  'savesDir',
+  'language',
+  'itemLanguage',
+  'muleRegex',
+  'showMiscItems',
+  'gameModeLocked',
+  'datedCollections',
+  'logLevel',
+] as const
+type Field = (typeof FIELDS)[number]
+type Form = Pick<Settings, Field>
+
+/** the settings of the form alone: the game mode (gameKind, hardcore) is chosen in the header, never sent from here */
+const formOf = (s: Form) => Object.fromEntries(FIELDS.map((field) => [field, s[field]])) as Form
+
+/** default values, shown until the configuration is read */
+const form = ref<Form>({
+  savesDir: '',
+  language: lang.value,
+  itemLanguage: itemLang.value,
+  muleRegex: '^(Mule|Toto)',
+  showMiscItems: false,
+  datedCollections: true,
+  logLevel: 'info',
+  gameModeLocked: false,
+})
+/** settings as the form sends them */
+const typed = computed(() => ({ ...form.value, muleRegex: form.value.muleRegex.trim() }))
+/** the same settings when the form was filled */
+const received = ref(typed.value)
+/** settings changed in the form and not saved */
+const changes = computed(() => FIELDS.filter((field) => typed.value[field] !== received.value[field]))
+const isChanged = (field: Field) => changes.value.includes(field)
+
 /** syntax error of the pattern, also checked in the browser, where it is applied */
 const muleError = computed(() => {
   try {
-    new RegExp(muleRegex.value.trim(), 'i')
+    new RegExp(typed.value.muleRegex, 'i')
     return ''
   } catch (e) {
     // an invalid pattern always throws a SyntaxError
@@ -34,17 +62,11 @@ type Tab = 'general' | 'log' | 'data'
 const TABS: Tab[] = ['general', 'log', 'data']
 const tab = ref<Tab>('general')
 
-/** form filled from the kept configuration; until it is read, the form starts from the default values */
+/** form filled from the kept configuration */
 function fill(s: Settings | null) {
   if (!s) return
-  savesDir.value = s.savesDir
-  language.value = s.language
-  itemLanguage.value = s.itemLanguage
-  muleRegex.value = s.muleRegex
-  showMiscItems.value = s.showMiscItems
-  datedCollections.value = s.datedCollections
-  logLevel.value = s.logLevel
-  gameModeLocked.value = s.gameModeLocked
+  form.value = formOf(s)
+  received.value = typed.value
 }
 watch(() => config.settings, fill, { immediate: true })
 
@@ -54,7 +76,7 @@ async function save() {
     return
   }
   // turning them off pauses the dated collection in progress: what is found meanwhile will never count
-  if (config.settings?.datedCollections && !datedCollections.value) {
+  if (config.settings?.datedCollections && !typed.value.datedCollections) {
     const ok = await confirmDialog(
       t('settings.datedCollectionsOffTitle'),
       t('settings.datedCollectionsOffText'),
@@ -64,17 +86,7 @@ async function save() {
   }
   saving.value = true
   try {
-    await saveSettings({
-      savesDir: savesDir.value,
-      language: language.value,
-      itemLanguage: itemLanguage.value,
-      muleRegex: muleRegex.value.trim(),
-      showMiscItems: showMiscItems.value,
-      datedCollections: datedCollections.value,
-      logLevel: logLevel.value,
-      // the mode itself (gameKind, hardcore) is chosen in the header: never sent from here
-      gameModeLocked: gameModeLocked.value,
-    })
+    await saveSettings(typed.value)
     await refreshStatus()
     toast(t('settings.saved'))
     changed()
@@ -102,17 +114,30 @@ async function save() {
           @click="tab = k"
         >
           {{ t(`settings.tab.${k}`) }}
+          <!-- every setting is in the General tab -->
+          <span
+            v-if="k === 'general' && changes.length"
+            class="tab-mark"
+            role="img"
+            :title="t('backup.unsaved')"
+            :aria-label="t('backup.unsaved')"
+            >●</span
+          >
         </button>
       </div>
     </template>
     <div role="tabpanel">
-      <form v-if="tab === 'general'" id="settings-form" class="columns" @submit.prevent="save">
+      <!-- kept while another tab is shown: the Save button of the foot submits it from there too -->
+      <form v-show="tab === 'general'" id="settings-form" class="columns" @submit.prevent="save">
         <div>
           <section class="group">
             <h4 class="group-title">{{ t('settings.group.saves') }}</h4>
             <label class="form-field">
-              <span class="field-label">{{ t('settings.savesDir') }}</span>
-              <input v-model="savesDir" type="text" spellcheck="false" />
+              <span class="name">
+                <span class="field-label">{{ t('settings.savesDir') }}</span>
+                <span v-if="isChanged('savesDir')" class="badge changed">{{ t('settings.changed') }}</span>
+              </span>
+              <input v-model="form.savesDir" type="text" spellcheck="false" />
               <span class="field-hint">
                 Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code>
               </span>
@@ -122,14 +147,20 @@ async function save() {
             <h4 class="group-title">{{ t('settings.group.languages') }}</h4>
             <div class="pair">
               <label class="form-field">
-                <span class="field-label">{{ t('settings.language') }}</span>
-                <select v-model="language">
+                <span class="name">
+                  <span class="field-label">{{ t('settings.language') }}</span>
+                  <span v-if="isChanged('language')" class="badge changed">{{ t('settings.changed') }}</span>
+                </span>
+                <select v-model="form.language">
                   <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
                 </select>
               </label>
               <label class="form-field">
-                <span class="field-label">{{ t('settings.itemLanguage') }}</span>
-                <select v-model="itemLanguage">
+                <span class="name">
+                  <span class="field-label">{{ t('settings.itemLanguage') }}</span>
+                  <span v-if="isChanged('itemLanguage')" class="badge changed">{{ t('settings.changed') }}</span>
+                </span>
+                <select v-model="form.itemLanguage">
                   <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
                 </select>
               </label>
@@ -139,9 +170,12 @@ async function save() {
           <section class="group">
             <h4 class="group-title">{{ t('settings.group.characters') }}</h4>
             <label class="form-field">
-              <span class="field-label">{{ t('settings.muleRegex') }}</span>
+              <span class="name">
+                <span class="field-label">{{ t('settings.muleRegex') }}</span>
+                <span v-if="isChanged('muleRegex')" class="badge changed">{{ t('settings.changed') }}</span>
+              </span>
               <input
-                v-model="muleRegex"
+                v-model="form.muleRegex"
                 type="text"
                 spellcheck="false"
                 placeholder="^(Mule|Toto)"
@@ -152,8 +186,9 @@ async function save() {
             </label>
             <div class="form-field">
               <label class="check">
-                <input v-model="showMiscItems" type="checkbox" />
+                <input v-model="form.showMiscItems" type="checkbox" />
                 <span>{{ t('settings.showMiscItems') }}</span>
+                <span v-if="isChanged('showMiscItems')" class="badge changed">{{ t('settings.changed') }}</span>
               </label>
               <span class="field-hint">{{ t('settings.showMiscItemsHint') }}</span>
             </div>
@@ -164,8 +199,9 @@ async function save() {
             <h4 class="group-title">{{ t('settings.group.gameMode') }}</h4>
             <div class="form-field">
               <label class="check">
-                <input v-model="gameModeLocked" class="lock" type="checkbox" />
+                <input v-model="form.gameModeLocked" class="lock" type="checkbox" />
                 <span>{{ t('settings.gameModeLocked') }}</span>
+                <span v-if="isChanged('gameModeLocked')" class="badge changed">{{ t('settings.changed') }}</span>
               </label>
               <span class="field-hint">{{ t('settings.gameModeLockedHint') }}</span>
             </div>
@@ -174,8 +210,9 @@ async function save() {
             <h4 class="group-title">{{ t('settings.group.collection') }}</h4>
             <div class="form-field">
               <label class="check">
-                <input v-model="datedCollections" class="dated" type="checkbox" />
+                <input v-model="form.datedCollections" class="dated" type="checkbox" />
                 <span>{{ t('settings.datedCollections') }}</span>
+                <span v-if="isChanged('datedCollections')" class="badge changed">{{ t('settings.changed') }}</span>
               </label>
               <span class="field-hint">{{ t('settings.datedCollectionsHint') }}</span>
             </div>
@@ -183,8 +220,11 @@ async function save() {
           <section class="group">
             <h4 class="group-title">{{ t('settings.group.log') }}</h4>
             <label class="form-field">
-              <span class="field-label">{{ t('settings.logLevel') }}</span>
-              <select v-model="logLevel" class="level">
+              <span class="name">
+                <span class="field-label">{{ t('settings.logLevel') }}</span>
+                <span v-if="isChanged('logLevel')" class="badge changed">{{ t('settings.changed') }}</span>
+              </span>
+              <select v-model="form.logLevel" class="level">
                 <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.level.${l}`) }}</option>
               </select>
               <span class="field-hint">{{ t('settings.logLevelHint') }}</span>
@@ -193,11 +233,17 @@ async function save() {
           <p class="scan-note">{{ t('settings.scanMoved') }}</p>
         </div>
       </form>
-      <LogPanel v-else-if="tab === 'log'" />
-      <DataPanel v-else />
+      <LogPanel v-if="tab === 'log'" />
+      <DataPanel v-if="tab === 'data'" />
     </div>
+    <!-- the same foot on the three tabs -->
     <template #foot>
-      <template v-if="tab === 'general'">
+      <span v-if="changes.length" class="unsaved">
+        {{ tCount('settings.unsaved', changes.length, { n: changes.length }) }}
+        <b>{{ changes.map((field) => t(`settings.${field}`)).join(', ') }}</b>
+      </span>
+      <span v-else class="no-change muted">{{ t('settings.noChange') }}</span>
+      <template v-if="changes.length || saving">
         <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
         <!-- outside the form, which scrolls: the button names it -->
         <button type="submit" form="settings-form" class="primary" :disabled="saving">
@@ -212,6 +258,18 @@ async function save() {
 <style scoped>
 .subtabs {
   margin: 8px 18px 0;
+}
+.tab-mark {
+  margin-left: 4px;
+  font-family: var(--body);
+  color: var(--gold);
+}
+.unsaved b {
+  font-weight: 600;
+  color: var(--text);
+}
+.no-change {
+  flex: 1;
 }
 /* general settings: titled groups on two columns, all of them in view in a page of 1440 x 900 */
 .columns {
@@ -231,6 +289,16 @@ async function save() {
   font-size: 13px;
   letter-spacing: 0.1em;
   color: var(--gold);
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.changed {
+  line-height: 16px;
+  color: var(--gold-pale);
+  border-color: var(--gold-deep);
 }
 /* two short lists side by side */
 .pair {

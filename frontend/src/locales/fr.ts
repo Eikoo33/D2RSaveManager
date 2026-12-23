@@ -102,6 +102,10 @@ const messages: Record<Key, string> = {
   'settings.showMiscItems': "Afficher les objets divers dans les listes d'objets",
   'settings.showMiscItemsHint':
     'Potions, tomes, parchemins, clés, flèches et carreaux, potions de lancer, oreilles et objets de quête. Masqués, ils restent dessinés dans les dispositions.',
+  'settings.changed': 'modifié',
+  'settings.noChange': 'Aucune modification à enregistrer',
+  'settings.unsaved': '{n} modifications non enregistrées :',
+  'settings.unsavedOne': '{n} modification non enregistrée :',
   'settings.save': 'Enregistrer',
   'settings.saved': 'Réglages enregistrés',
   'settings.tab.general': 'Général',
