@@ -1039,7 +1039,7 @@ describe('sheet of the character', () => {
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     })
 
-    describe('aura of the mercenary detailed on the right', () => {
+    describe('aura of the mercenary detailed at the side', () => {
       /** Conviction of Infinity, for the item of the mercenary ("Insight" here) */
       const CONVICTION = {
         skill: 'Conviction',
@@ -1051,58 +1051,55 @@ describe('sheet of the character', () => {
       const withAura = (mercenary: MercenaryInfo | null = { ...INFO, auras: [CONVICTION] }) =>
         answer({ mercenaryStats: MERC, mercenary, items: [...ITEMS, MERC_ITEM] })
       const auras = (w: W) => tabPanel(w).getComponent({ name: 'MercenaryAuras' })
-      const detail = (w: W) => w.get('.preview').findComponent({ name: 'SkillDetails' })
+      const detail = (w: W) => w.findComponent({ name: 'SkillDetails' })
       /** aura chosen in the panel of the auras */
       const choose = async (w: W, skill: string | null) => {
         auras(w).vm.$emit('select', skill)
         await flushPromises()
       }
 
-      it('a chosen aura is detailed on the right, in the place of the card of the chosen item', async () => {
+      it('opens the side window, which shows the chosen aura only, and "← Summary" closes it', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
-        layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM)
-        await flushPromises()
-        expect(auras(w).props('selectedId')).toBeNull()
+        expect(w.find('.preview-column').exists()).toBe(false)
+        expect(w.get('.body').classes()).toContain('whole')
         await choose(w, 'Conviction')
         expect(auras(w).props('selectedId')).toBe('Conviction')
+        expect(w.get('.body').classes()).toEqual(['body', 'beside-summary'])
+        expect([...w.get('.preview').element.children]).toEqual([detail(w).element])
         expect(detail(w).props('skill')).toEqual(CONVICTION)
-        expect(tooltipItem(w).exists()).toBe(false)
-        // the item is no longer chosen: closing the aura invites to click an item
-        expect(layoutPart(w, 'mercenary').props('selectedId')).toBeUndefined()
         detail(w).vm.$emit('back')
         await flushPromises()
-        expect(detail(w).exists()).toBe(false)
+        expect(w.find('.preview-column').exists()).toBe(false)
         expect(auras(w).props('selectedId')).toBeNull()
-        expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
       })
 
-      it('choosing it again goes back to the usual column', async () => {
+      it('choosing it again closes the window', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         await choose(w, 'Conviction')
         await choose(w, null)
-        expect(detail(w).exists()).toBe(false)
-        expect(w.find('.preview .empty').exists()).toBe(true)
+        expect(w.find('.preview-column').exists()).toBe(false)
       })
 
-      it('a chosen item (doll, link of the panel or of the detail) replaces the aura, the tab kept', async () => {
+      it('stays beside the floating card of an item chosen on the doll, in the panel or in the detail', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
+        await choose(w, 'Conviction')
         const picks: (() => void)[] = [
           () => layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM),
           () => auras(w).vm.$emit('pick', 'Insight'),
           () => detail(w).vm.$emit('pick', 'Insight'),
         ]
         for (const pick of picks) {
-          await choose(w, 'Conviction')
           pick()
           await flushPromises()
           expect(currentTab(w)).toBe('Mercenary')
-          expect(detail(w).exists()).toBe(false)
-          expect(auras(w).props('selectedId')).toBeNull()
-          expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
+          expect(detail(w).props('skill')).toEqual(CONVICTION)
+          expect(w.get('.item-cards').findComponent({ name: 'ItemTooltip' }).props('item').name).toBe('Insight')
           expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
+          await w.get('.item-cards button.close').trigger('click')
+          expect(tooltipItem(w).exists()).toBe(false)
         }
       })
 
@@ -1121,7 +1118,7 @@ describe('sheet of the character', () => {
         expect(auras(w).props('selectedId')).toBeNull()
       })
 
-      it('follows the sheet read again; an aura gone, or the mercenary, gives the usual column back', async () => {
+      it('follows the sheet read again; the window closes when the aura or the mercenary is gone', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         await choose(w, 'Conviction')
@@ -1142,8 +1139,7 @@ describe('sheet of the character', () => {
         await w.setProps({ character: { ...WITH_MERC } })
         await flushPromises()
         expect(currentTab(w)).toBe('Mercenary')
-        expect(detail(w).exists()).toBe(false)
-        expect(w.find('.preview .empty').exists()).toBe(true)
+        expect(w.find('.preview-column').exists()).toBe(false)
       })
     })
 
@@ -1340,7 +1336,7 @@ describe('sheet of the character', () => {
   })
 })
 
-describe('item card of the Overview, floating beside the grids', () => {
+describe('item card of the Overview and of the Mercenary tab, floating beside the grids', () => {
   const CARD_STUBS = STUBS.filter((s) => s !== 'CharacterLayout')
   const at = (r: ItemRecord, x: number, y = 0) => ({ ...r, x, y })
   const HELM = at(full('Shako', 'equipped', {}, 'Equipment — Head'), 1)
@@ -1592,6 +1588,60 @@ describe('item card of the Overview, floating beside the grids', () => {
     await press(document.body, 'Escape')
     expect(w.get('.preview .card-column').classes()).not.toContain('floating')
     expect(w.find('.preview button.close').exists()).toBe(false)
+  })
+
+  describe('on the Mercenary tab', () => {
+    const INSIGHT = { ...at(full('Insight', 'mercenary', {}, 'Mercenary'), 4), ownerId: '/Azula' } as ItemRecord
+    const source = { kind: 'item' as const, name: 'Insight', pieces: null, itemId: 'Insight', value: 17 }
+    const MEDITATION = { skill: 'Meditation', name: 'Meditation', element: null, level: 17, sources: [source] }
+
+    async function mercenary(character: Partial<CharacterInfo> = {}) {
+      vi.mocked(api.character).mockResolvedValue({
+        ...EMPTY_SHEET,
+        items: [...PLACED, INSIGHT],
+        mercenary: { ...INFO, auras: [MEDITATION] },
+      } as never)
+      const w = await overview({ character: { ...WITH_MERC, ...character } })
+      await click(tabButton(w, 'Mercenary').element)
+      return w
+    }
+
+    it('floats beside the doll, the tab taking the whole width, and a click outside closes it', async () => {
+      const w = await mercenary()
+      await open(w, 'Insight')
+      expect(card(w).element.parentElement).toBe(w.get('.body.whole > .item-cards').element)
+      expect(card(w).classes()).toContain('floating')
+      expect(place(w)).toMatchObject({ left: '110px', top: '-40px' })
+      expect(w.find('.preview-column').exists()).toBe(false)
+      await click(w.get('.files').element)
+      expect(card(w).exists()).toBe(false)
+      expect(document.activeElement).toBe(tile(w, 'Insight').element)
+    })
+
+    it('stays open when it is a link of the auras that opens it', async () => {
+      const w = await mercenary()
+      await click(w.get('.merc-auras .link').element)
+      expect(shown(w)).toBe('Insight')
+    })
+
+    it('opens for a mule too, whose sheet draws no doll', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const w = await mercenary({ name: 'MuleA' })
+      expect(w.find('.tile').exists()).toBe(false)
+      await click(w.get('.merc-auras .link').element)
+      expect(shown(w)).toBe('Insight')
+    })
+
+    it('goes beside the doll of the tab when it was open on the Overview', async () => {
+      const w = await mercenary()
+      await click(tabButton(w, 'Overview').element)
+      await open(w, 'Jah')
+      expect(place(w)).toMatchObject({ left: '30px', top: '140px' })
+      await click(tabButton(w, 'Mercenary').element)
+      expect(shown(w)).toBe('Jah')
+      // no tile of the stash here: beside the whole layout
+      expect(place(w)).toMatchObject({ left: '410px', top: '90px' })
+    })
   })
 
   it('goes away while the character is read again', async () => {

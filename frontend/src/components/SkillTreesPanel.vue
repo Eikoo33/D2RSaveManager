@@ -7,10 +7,10 @@ import { skillKey } from '../skillKeys'
 
 /**
  * Skills tab of the sheet: the three trees of the class side by side (wrapping when the tab is too narrow), each in its
- * grid of 6 rows × 3 columns as in the game, an arrow from each prerequisite to the skill; under each icon the name of the skill, on its corner its level for the weapon set shown
- * (nothing at 0, in blue when the items raise it, in a dashed square when it comes from the items only). Under the
- * trees, in a frame like theirs, the skills given by the items outside the class that have a level for the weapon set
- * shown (the frame disappears when none has one), each as in a tree; an aura given by an item is there too, at its
+ * grid of 6 rows × 3 columns as in the game, an arrow from each prerequisite to the skill; under each icon the name of
+ * the skill, on its corner its level for the weapon set shown (nothing at 0, in blue when the items raise it, in a
+ * dashed square when it comes from the items only). Under the trees, in a frame like theirs, the skills given by the
+ * items outside the class that have a level for the weapon set shown (the frame disappears when none has one), each as in a tree; an aura given by an item is there too, at its
  * level, with the mention "Aura" under its name. The texts of the tab follow the language of the items (`tItem`),
  * except the mention "Aura", which follows the interface. The icon of a skill is a button: it chooses the skill,
  * detailed at the side with the composition of its level (`SkillDetails`). The choice is a key (`skillKey`): a skill
@@ -197,9 +197,9 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   flex-direction: column;
   gap: 12px;
 }
-/* block of the trees and of the skills of the items, as wide as the trees. A block whose trees wrap would take the whole
-   width of the tab: its width is limited to the one of the trees that fit on a line (tree of 182 px: grid of 180 and
-   its frame, which two neighbours share) */
+/* block of the trees and of the skills of the items, as wide as the trees. A block whose trees wrap would take the
+   whole width of the tab: its width is limited to the one of the trees that fit on a line (tree of 182 px: grid of 180
+   and its frame, which two neighbours share) */
 .trees-block {
   display: flex;
   flex-direction: column;

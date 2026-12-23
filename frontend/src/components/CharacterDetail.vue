@@ -108,19 +108,18 @@ const weaponSet = computed({
   get: () => (hasWeaponSets.value ? chosenWeaponSet.value : 0),
   set: (set) => (chosenWeaponSet.value = set),
 })
-/** what the floating cards of the Overview are measured from: the tab bar, the body that places them, the Overview */
+/** what the floating cards are measured from: the tab bar, the body that places them */
 const bar = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
-const overview = ref<InstanceType<typeof SheetOverview> | null>(null)
 /**
- * floating cards of the Overview, beside the grid or the doll that holds their item, otherwise beside the whole layout
- * (an item that it does not draw: belt, weapon set not shown…)
+ * floating cards of the Overview and of the Mercenary tab, beside the grid or the doll that holds their item, otherwise
+ * beside the whole layout (an item that it does not draw: belt, weapon set not shown…), or beside the tab when it has
+ * no layout (mercenary of a mule)
  */
 const {
   cards,
   front,
   open: openCard,
-  closeUnpinned,
   hold: holdCards,
   refresh: refreshCards,
   bind: bindCard,
@@ -128,20 +127,23 @@ const {
   origin: () => body.value!,
   bar: () => bar.value!,
   opener: (id) => {
-    const tiles = (overview.value!.layout!.$el as HTMLElement).querySelectorAll<HTMLElement>('.tile')
+    const tiles = body.value!.querySelectorAll<HTMLElement>('.layout-panels .tile')
     return [...tiles].find((tile) => tile.dataset.itemId === id)
   },
-  anchor: (tile) => tile?.closest('.grid') ?? overview.value!.layout!.$el,
-  // a tab of the sheet keeps the chosen item, which every tab shares
-  keep: '.tile, .subtabs',
+  anchor: (tile) =>
+    tile?.closest('.grid') ??
+    body.value!.querySelector('.layout-panels') ??
+    body.value!.querySelector('[role="tabpanel"]')!,
+  // a tile or a link opens a card; a tab of the sheet keeps the chosen item, which every tab shares
+  keep: '.tile, .link, .subtabs',
 })
 /**
  * chosen item, shared by every tab: the one of the card focused last. Choosing an item opens its card, shown floating
- * on the Overview and docked elsewhere; choosing none leaves the pinned cards
+ * on the Overview and on the Mercenary tab, docked elsewhere
  */
-const selected = computed<ItemRecord | null>({
+const selected = computed<ItemRecord | null, ItemRecord>({
   get: () => front.value && front.value.item,
-  set: (r) => (r ? openCard(r) : closeUnpinned()),
+  set: openCard,
 })
 /** free spots hovered in the free space strip, shown in green in the layout of the Overview */
 const highlight = ref<Spot[]>([])
@@ -227,8 +229,8 @@ watch(questView, () => (selectedQuest.value = null))
  */
 const selectedSkill = ref<string | null>(null)
 /**
- * aura of the mercenary's items chosen in its tab, detailed in the right column in place of the card of the item, by
- * its identifier (`MercenaryAura.skill`); forgotten when leaving the tab, like the chosen skill
+ * aura of the mercenary's items chosen in its tab, detailed in the side window, by its identifier
+ * (`MercenaryAura.skill`); forgotten when leaving the tab, like the chosen skill
  */
 const selectedAura = ref<string | null>(null)
 watch(shownTab, () => {
@@ -252,6 +254,11 @@ const chosenSkill = computed(() => {
 
 /** chosen aura looked up in the sheet read (a new read follows it); none if it or the mercenary is no longer there */
 const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill === selectedAura.value))
+
+/** tabs whose item cards float: they have no column for them */
+const floats = computed(() => shownTab.value === 'overview' || shownTab.value === 'mercenary')
+/** right column: the side window (skills, quests, chosen aura), or the docked card of the chosen item */
+const hasSide = computed(() => !floats.value || !!chosenAura.value)
 
 // folded groups, choice remembered separately for the mules: by default the belt, and also the equipment for a mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -312,20 +319,8 @@ function wearerOf(r: ItemRecord): Wearer | undefined {
   }
 }
 
-/** aura chosen in the panel of the mercenary's auras (null: back): the chosen item no longer is */
-function chooseAura(skill: string | null) {
-  selectedAura.value = skill
-  selected.value = null
-}
-
-/** item chosen on the doll of the mercenary: its card on the right, in place of the chosen aura */
-function selectMercenaryItem(r: ItemRecord) {
-  selected.value = r
-  selectedAura.value = null
-}
-
 /** item of the mercenary clicked in the panel of its auras or in the detail of an aura: chosen on its doll */
-const selectItem = (itemId: string) => selectMercenaryItem(items.value.find((r) => r.id === itemId)!)
+const selectItem = (itemId: string) => (selected.value = items.value.find((r) => r.id === itemId)!)
 
 const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 
@@ -416,13 +411,13 @@ async function restore() {
     </div>
 
     <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
-         under the tab. The Overview has one column: the cards of its items float beside the grids -->
+         under the tab. One column when the cards of the items float beside the grids and no side window is open -->
     <div
       ref="body"
       class="body"
       :class="{
-        whole: shownTab === 'overview',
-        'beside-summary': shownTab === 'skills' || shownTab === 'quests',
+        whole: !hasSide,
+        'beside-summary': shownTab === 'skills' || shownTab === 'quests' || !!chosenAura,
       }"
     >
       <div class="tabs-column">
@@ -447,7 +442,6 @@ async function restore() {
         </div>
         <SheetOverview
           v-else-if="shownTab === 'overview'"
-          ref="overview"
           :weapon-set="weaponSet"
           v-model:highlight="highlight"
           :character="character"
@@ -502,13 +496,14 @@ async function restore() {
           :selected-id="selected?.id"
           :selected-aura="selectedAura"
           :read-only="readOnly"
-          @select="selectMercenaryItem"
+          @select="selected = $event"
           @pick="selectItem"
-          @select-aura="chooseAura"
+          @select-aura="selectedAura = $event"
         />
       </div>
-      <!-- not while the sheet is read: the layout beside which they float is not there -->
-      <div v-if="shownTab === 'overview' && !loading" class="item-cards">
+      <!-- not while the sheet is read: the layout beside which they float is not there. Another tab draws them again:
+           each one finds its place beside the layout of that tab -->
+      <div v-if="floats && !loading" :key="shownTab" class="item-cards">
         <ItemCardColumn
           v-for="card in cards"
           :key="card.item.id"
@@ -522,10 +517,9 @@ async function restore() {
           v-bind="bindCard(card)"
         />
       </div>
-      <div v-if="shownTab !== 'overview'" class="preview-column">
-        <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary,
-             never the card of an item; on the mercenary tab, the chosen aura; elsewhere, the card of the chosen
-             item -->
+      <div v-if="hasSide" class="preview-column">
+        <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary;
+             on the mercenary tab, the chosen aura; elsewhere, the card of the chosen item -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -550,7 +544,7 @@ async function restore() {
             @pick="showItem"
           />
           <SkillDetails
-            v-else-if="shownTab === 'mercenary' && chosenAura"
+            v-else-if="chosenAura"
             :skill="chosenAura"
             @back="selectedAura = null"
             @pick="selectItem"
@@ -661,15 +655,16 @@ h2 {
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
 }
-/* Overview: no right column, the grids take its room */
+/* Overview, Mercenary without a chosen aura: no right column, the tab takes its room */
 .body.whole {
   grid-template-columns: minmax(0, 1fr);
 }
-/* Skills, Quests and waypoints: a narrow summary leaves their room to the three trees, to two columns of acts */
+/* side window of Skills, Quests and waypoints, Mercenary: narrow, at the same width in every window, it leaves their
+   room to the three trees, to two columns of acts */
 .body.beside-summary {
   --preview-width: 250px;
 }
-/* floating cards of the Overview, above the grids and below the menus and the windows: an empty box in the corner of
+/* floating item cards, above the grids and below the menus and the windows: an empty box in the corner of
    the body. The place and the order of each card are computed (floatingCards.ts) */
 .item-cards {
   position: absolute;
@@ -692,8 +687,9 @@ h2 {
   min-width: 0;
 }
 /* tabs at the sizes of the mockup. The letters of the six French tabs take 709 px: their twelve sides share what is
-   left of the sheet, from 6 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar, hence
-   724 px). Narrower than 800 px, the small size of the mockup (below): 661 px in French, then the bar wraps */
+   left of the sheet, from 6 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar,
+   hence 724 px). Narrower than 800 px, the small size of the mockup (below): about 540 px in English, one line in a
+   window of 1100 px (552 px); 661 px in French, two lines there */
 .subtabs {
   --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
 }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import type { CharacterInfo, CharacterStats, ItemRecord, MercenaryStats, OccupiedCells } from '../api'
 import type { Spot } from '../freeSpace'
 import CharacterLayout from './CharacterLayout.vue'
@@ -30,17 +29,12 @@ defineProps<{
 const emit = defineEmits<{ select: [item: ItemRecord] }>()
 /** free spots hovered in the free space strip, shown in green in the layout */
 const highlight = defineModel<Spot[]>('highlight', { required: true })
-
-/** what the floating cards of the sheet are placed beside */
-const layout = ref<InstanceType<typeof CharacterLayout> | null>(null)
-defineExpose({ layout })
 </script>
 
 <template>
   <div class="tab-panel" role="tabpanel">
     <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
     <CharacterLayout
-      ref="layout"
       :name="character.name"
       :items="items"
       :hidden="hiddenCells"
