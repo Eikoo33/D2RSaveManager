@@ -466,6 +466,13 @@ describe('sheet of the shared stash', () => {
       expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
     })
 
+    it('goes on with the arrows from the tab whose title was clicked, nothing chosen', async () => {
+      const w = await sheet(MODERN, 'Items')
+      await groupButton(w, 'Tab 2').trigger('click')
+      await w.get('.list').trigger('keydown', { key: 'ArrowUp' })
+      expect(tooltip(w).props('item').name).toBe('Clé')
+    })
+
     it('takes the remembered groups again, and unfolds every group during a search', async () => {
       localStorage.setItem(FOLDED, JSON.stringify(['stash-tab-1']))
       const w = await sheet(MODERN, 'Items')

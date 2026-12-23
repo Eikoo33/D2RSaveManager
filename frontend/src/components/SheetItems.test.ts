@@ -308,6 +308,105 @@ describe('Items tab', () => {
       expect(listed(w)).not.toContain('Shako')
     })
   })
+
+  describe('arrows after a click on the title of a place, with nothing chosen', () => {
+    let page: HTMLElement
+    beforeEach(() => {
+      page = document.body.appendChild(document.createElement('div'))
+    })
+    afterEach(() => page.remove())
+
+    /** the tab in the document, for the focus: these places folded, then a click on the title of `place` */
+    const clicked = async (place: string, folded: string[]) => {
+      localStorage.setItem('d2r.collapsedGroups', JSON.stringify(folded))
+      const w = await sheet(CHARACTER, { attach: page })
+      await clickTitle(w, place)
+      return w
+    }
+    /** a browser gives the focus to the title that is clicked */
+    const clickTitle = async (w: W, place: string) => {
+      ;(groupButton(w, place).element as HTMLElement).focus()
+      await groupButton(w, place).trigger('click')
+    }
+    const press = (w: W, key: string) => w.get('.list').trigger('keydown', { key })
+    const chosen = (w: W) => w.get('.item.sel .item-text > span').text()
+    const open = (w: W) => w.findAll('.group-title').map((b) => b.attributes('aria-expanded') === 'true')
+
+    it.each([
+      { place: 'Inventory', state: 'opened', folded: ['belt', 'inventory'], arrow: 'ArrowDown', next: 'Épée' },
+      { place: 'Inventory', state: 'opened', folded: ['belt', 'inventory'], arrow: 'ArrowUp', next: 'Shako' },
+      { place: 'Inventory', state: 'closed', folded: [], arrow: 'ArrowDown', next: 'potion' },
+      { place: 'Inventory', state: 'closed', folded: ['belt'], arrow: 'ArrowDown', next: 'Jah' },
+      { place: 'Inventory', state: 'closed', folded: ['belt'], arrow: 'ArrowUp', next: 'Shako' },
+      { place: 'Equipment', state: 'opened', folded: ['equipped'], arrow: 'ArrowUp', next: 'Shako' },
+      { place: 'Equipment', state: 'closed', folded: [], arrow: 'ArrowUp', next: 'Épée' },
+      { place: 'Horadric Cube', state: 'closed', folded: [], arrow: 'ArrowDown', next: 'potion' },
+      { place: 'Horadric Cube', state: 'closed', folded: [], arrow: 'ArrowUp', next: 'potion' },
+    ])('from $place just $state, $folded folded before, $arrow goes to $next', async (c) => {
+      const w = await clicked(c.place, c.folded)
+      const before = open(w)
+      await press(w, c.arrow)
+      expect(chosen(w)).toBe(c.next)
+      expect(open(w)).toEqual(before)
+    })
+
+    const row = (w: W, name: string) => w.findAll('.list .item').find((b) => b.text().includes(name))!
+    const choose = (w: W, name: string) => row(w, name).trigger('click')
+    const close = (w: W) => w.get('.card-column button.close').trigger('click')
+    const filterField = (w: W) => w.get<HTMLInputElement>('input.filter')
+
+    it('goes on from the place when the filter has the focus', async () => {
+      const w = await clicked('Inventory', ['belt'])
+      filterField(w).element.focus()
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Jah')
+    })
+
+    it('starts at the first item when the filter leaves nothing of the place', async () => {
+      const w = await clicked('Horadric Cube', [])
+      filterField(w).element.focus()
+      await filterField(w).setValue('skills')
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Anneau')
+    })
+
+    it('goes on from the row that takes the focus after the click', async () => {
+      const w = await clicked('Horadric Cube', ['belt', 'cube'])
+      ;(row(w, 'Shako').element as HTMLElement).focus()
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Épée')
+    })
+
+    it('goes on from the folded place of the chosen item once the cross has closed its card', async () => {
+      const w = await clicked('Belt', [])
+      await choose(w, 'Épée')
+      await clickTitle(w, 'Inventory')
+      await close(w)
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Jah')
+    })
+
+    it('forgets the place once the cross has given the focus back to the row of the item', async () => {
+      const w = await clicked('Horadric Cube', ['belt', 'cube'])
+      await choose(w, 'Shako')
+      await clickTitle(w, 'Horadric Cube')
+      await close(w)
+      filterField(w).element.focus()
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Shako')
+    })
+
+    it('forgets the place once the item chosen after the click has left the character', async () => {
+      const w = await clicked('Horadric Cube', ['belt', 'cube'])
+      await choose(w, 'Shako')
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS.slice(1) } as never)
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(w.find('.item.sel').exists()).toBe(false)
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Épée')
+    })
+  })
 })
 
 describe('choice of the items to move, on the character sheet', () => {
