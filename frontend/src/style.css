@@ -273,8 +273,9 @@ button:disabled {
 }
 
 /* main button: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each end. An original
-   drawing in CSS: no image, no texture of the game */
-button.primary {
+   drawing in CSS: no image, no texture of the game. A link takes the same look (a.button.primary: Download of the About
+   window) */
+:is(button, a).primary {
   position: relative;
   padding: 8px 34px;
   border: 3px solid transparent;
@@ -300,7 +301,7 @@ button.primary {
   letter-spacing: 0.05em;
 }
 
-button.primary:hover:not(:disabled) {
+:is(button, a).primary:hover:not(:disabled) {
   border-color: transparent;
   background:
     linear-gradient(#57524b, #3b3732 48%, #2b2824) padding-box,
@@ -311,8 +312,8 @@ button.primary:hover:not(:disabled) {
     inset 0 10px 12px -8px rgba(255, 255, 255, 0.18);
 }
 
-button.primary::before,
-button.primary::after {
+:is(button, a).primary::before,
+:is(button, a).primary::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -328,21 +329,21 @@ button.primary::after {
     0 0 7px 2px rgba(70, 130, 255, 0.35);
 }
 
-button.primary::before {
+:is(button, a).primary::before {
   left: 10px;
 }
 
-button.primary::after {
+:is(button, a).primary::after {
   right: 10px;
 }
 
 /* the cut corners also cut the outline drawn outside the button: the one of the focus is inside its frame */
-button.primary:focus-visible {
+:is(button, a).primary:focus-visible {
   outline-color: var(--gold-pale);
   outline-offset: -7px;
 }
 
-button.primary:disabled {
+:is(button, a).primary:disabled {
   opacity: 1;
   filter: grayscale(0.7) brightness(0.75);
 }

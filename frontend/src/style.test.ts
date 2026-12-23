@@ -637,22 +637,22 @@ describe('buttons', () => {
   })
 
   it('draws the main button as a plate in a bevelled gold frame with cut corners', () => {
-    const main = rule(css, 'button.primary')
+    const main = rule(css, ':is(button, a).primary')
     expect(main).toMatch(/linear-gradient\([^;]*padding-box,[^;]*linear-gradient\([^;]*border-box;/)
     expect(main).toContain('clip-path: polygon(')
     expect(main).not.toContain('url(')
   })
 
   it('sets a blue gem at each end of the main button, and only there', () => {
-    expect(rule(css, 'button.primary::before,\nbutton.primary::after')).toContain('radial-gradient(')
-    expect(rule(css, 'button.primary::before')).toContain('left: 10px;')
-    expect(rule(css, 'button.primary::after')).toContain('right: 10px;')
+    expect(rule(css, ':is(button, a).primary::before,\n:is(button, a).primary::after')).toContain('radial-gradient(')
+    expect(rule(css, ':is(button, a).primary::before')).toContain('left: 10px;')
+    expect(rule(css, ':is(button, a).primary::after')).toContain('right: 10px;')
     expect(css).not.toMatch(/button(\.danger)?::(before|after)/)
   })
 
   // the cut corners cut what is drawn outside the button, its focus outline included
   it('keeps the keyboard focus of the main button visible, inside its frame', () => {
-    expect(rule(css, 'button.primary:focus-visible')).toMatch(/outline-offset: -\d+px;/)
+    expect(rule(css, ':is(button, a).primary:focus-visible')).toMatch(/outline-offset: -\d+px;/)
   })
 
   it('keeps the other buttons of a dialog at their own height next to the main button, which is taller', () => {

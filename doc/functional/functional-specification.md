@@ -1208,34 +1208,66 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-etat-01"></a>**EF-ETAT-01** Header:
   - a "Game running" indicator;
-  - the ⟳ button, with the date of the last and next scan on hover.
+  - the ⟳ button, with the date of the last and next scan on hover;
+  - a word under each of the four buttons: "Scan" / "Scanner", "Guide", "Settings" / "Réglages", "About" / "À propos".
 
   A banner is shown if the backend is unreachable or the saves folder is not found.
 
-  The header follows the width of the window, so that it stays on one line:
+  The header follows the width of the window. It takes less room in a narrow window:
 
   | Width of the window | Header |
   |---|---|
-  | more than 1600 px | the logo, then the name "D2R Save Manager" |
-  | 1600 px or less | the logo alone. A screen reader still reads the name |
-  | 1345 px or less | the tabs are also closer together, and their text is smaller |
+  | more than 1900 px | the logo, then the name "D2R Save Manager" |
+  | 1900 px or less | the logo alone. A screen reader still reads the name |
+  | 1439 px or less | the tabs are also closer together, and their text is smaller |
+  | 1270 px or less | the tabs and the four buttons are closer still |
+
+  The header stays on one line in a window of about 1180 px or more. In a narrower window, it can take two lines. This happens at 1100 px in French while the game runs.
 
 - <a id="ef-etat-02"></a>**EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface. The French tooltip says so ("Guide utilisateur (PDF, en anglais)").
 
-- <a id="ef-etat-03"></a>**EF-ETAT-03** About: the ⓘ button of the header, next to ⚙, opens an "About" window with:
-  - the name of the application;
-  - its version (that of the status);
-  - its licence (Apache-2.0);
-  - links to the GitHub repository, to its releases and to its issues, to report a problem or ask a question (opened in a new tab);
-  - a sentence saying that the third-party components and their licences are listed in the repository.
+- <a id="ef-etat-03"></a>**EF-ETAT-03** About: the ⓘ button of the header, next to ⚙, opens a window "About" / "À propos" with:
+  - the logo and the name of the application;
+  - its version;
+  - the state of this version, one of the three below;
+  - two groups of links, one link per line with a short hint.
 
-  It closes with its "Close" button, Escape or a click outside.
+  | State of the version | What the window says |
+  |---|---|
+  | the running version is the latest | "This is the latest version." / "C'est la dernière version." |
+  | a newer version is published | "Version {version} is available." / "La version {version} est disponible.", a link to what each version changes, and a button "Download" / "Télécharger" |
+  | the latest version is not known | "The latest version could not be checked." / "La dernière version n'a pas pu être vérifiée.", with a link to the published versions |
+
+  The latest version is not known in three cases:
+
+  - the running version is a beta version;
+  - there is no internet access;
+  - GitHub answers with an error, or with an answer that the application cannot read.
+
+  The window shows no state while the check is running.
+
+  The links are in this order:
+
+  | Group | Link |
+  |---|---|
+  | "Help" / "Aide" | the user guide (PDF) |
+  | "Help" / "Aide" | the page to report a problem or ask a question |
+  | "Sources and licenses" / "Sources et licences" | the text of the licence (Apache-2.0) |
+  | "Sources and licenses" / "Sources et licences" | the third-party components and their licences |
+  | "Sources and licenses" / "Sources et licences" | the GitHub repository |
+  | "Sources and licenses" / "Sources et licences" | the releases of the repository |
+
+  The user guide is downloaded. Every other link opens a page of the GitHub repository in a new tab.
+
+  The window closes with its button "Close" / "Fermer", Escape or a click outside.
 
 - <a id="ef-etat-04"></a>**EF-ETAT-04** New version.
-  - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application, never a prerelease (the request: [frontend.md](../technical/frontend.md#new-version)).
-  - **Banner**: when that release is strictly greater than the version of the status, a turquoise banner under the header says "Version {version} is available." with a "Download" link to its release page.
-  - **Closing**: a ✕ closes it for that version (remembered in the browser). It comes back for the next one.
-  - **Nothing shown** without internet access or on a GitHub error.
+  - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application. A prerelease never counts. The request is in [frontend.md](../technical/frontend.md#new-version).
+  - **Notice**: when that release is newer than the running version, a turquoise notice appears under the header. It says "Version {version} is available. You have version {version}." / "La version {version} est disponible. Vous avez la version {version}." Its button "Download" / "Télécharger" opens the page of the release.
+  - **Ignoring**: the button "Ignore this version" / "Ignorer cette version" closes the notice for that version. The browser remembers it. The notice comes back for the next version.
+  - **Dot**: a dot stays on the button "About" / "À propos" of the header while a newer version exists. It stays even when the user ignores the notice. So ignoring a version never hides that it exists.
+  - **After an update**: the notice and the dot disappear as soon as the running version is the latest.
+  - **Without internet access or on a GitHub error**: the page shows neither the notice nor the dot. The About window says that the latest version could not be checked ([EF-ETAT-03](#ef-etat-03)).
   - **Beta**: a beta version (`0.9.0-beta`) never checks.
 
 - <a id="ef-etat-05"></a>**EF-ETAT-05** Size of the page. The page grows with the window. On a large window, the whole interface is enlarged. Texts, pictures, grids and windows keep their proportions.
@@ -3034,7 +3066,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
 | ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, miscellaneous items, lock of the game mode, log level; Log tab: the last lines of the log; Data tab: export and import of the data | 4.10, 4.11, 4.17, 4.21 |
-| ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
+| ⓘ About (dialogue) | name, version, state of the version, links to the user guide, the issues, the licences, the repository and its releases | 4.10 |
 
 The histories of the Backups and Scans tabs:
 
