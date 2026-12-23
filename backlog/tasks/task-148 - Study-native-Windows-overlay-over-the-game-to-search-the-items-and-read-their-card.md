@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T22:11:12Z'
+updated_date: '2026-12-23T22:28:40Z'
 labels:
   - backend
   - frontend
@@ -287,4 +287,17 @@ Decisions
 | 2026-12-23 | One Backlog task per wave, in the milestone 2.0 | user |
 
 Points kept for the start of their wave: number of open cards, opacity range, keyboard shortcut, screen, lifetime of a session, score of a roll, source of the speed breakpoints, putting an item in the buffer from the overlay.
+
+Corrections after the check of the study against the repository and the prototype log (TASK-177)
+
+| Statement of the notes above | Corrected fact | Evidence |
+|---|---|---|
+| The two processes talk through a named pipe like `--quit` and `--open` | only `--quit` uses the named pipe, and it carries no message: a connection stops the backend. The tray menu needs a second channel to give orders to the overlay | code of `d2r-server` |
+| The band took the keyboard once at start-up | the band took the keyboard at three moments of the in-game test, each after an opening of the panel, probably on a click on the band; twice it still had the keyboard when the panel folded | prototype log |
+| A non-focusable window and `with_focused(false)` are enough | they are not enough for the band: the first wave must find why and test it | prototype log |
+| Nothing exists for the cube, the free room and the new-find alert | `cube_upgrade` already gives the number of runes (the gems are missing); the sort, the count and the free spots of the mules exist for the shown folder; each scan already records the finds | repository |
+| The game tables give the minimum and maximum of each value | the columns are in the embedded files, the code does not read them yet | repository |
+| The backend must serve the overlay page | it already serves every file of its web folder; only the Vite entry is missing | repository |
+
+Two more findings, read in the sources of `tao` 0.38 and not observed in game: `Window::set_focus` asks Windows which window is in the foreground (`GetForegroundWindow`) to compare it with its own, and when Windows refuses the foreground it simulates a press of the left Alt key (`SendInput`), which the game could receive. `wry` does not support the suspension of a hidden page on Windows (`with_background_throttling` is unsupported there).
 <!-- SECTION:NOTES:END -->
