@@ -604,7 +604,7 @@ The free space, the equipment and the attributes of the item move.
 
 **Equipment.**
 
-- `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts. Otherwise it gives the refusal of the first slot that takes the type of the item.
+- `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts. Otherwise it gives the first refusal by a rule. It gives `EquipRefusal::SlotTaken` only when every slot that takes the type of the item is taken.
 - `required_class_id` gives the class a type is restricted to. It is read by `check_equip` and by the describer (`DescribedItem.requiredClass`).
 - `check_equip` checks that a `Slot` accepts the item for a `Wearer`.
   - It reads:

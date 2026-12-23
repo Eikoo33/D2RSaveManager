@@ -1008,7 +1008,7 @@ Messages and order of some refusals:
 **First free slot.** For `equipped` / `mercenary`, an item may have no slot: neither its own nor the one of the destination. It then goes to the first free slot that takes it, on the simulated destination of the series. The rule: [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06) of the [functional specification](../functional/functional-specification.md#414-item-move) and [Equipment slots](../functional/business-rules.md#equipment-slots).
 
 - The slot found is returned in `x` of the item's `MovePreview`, and in its `locationLabel` for the character.
-- When no slot is both free and accepted, the item gets [`EQUIP_REFUSED`](#equip-refused), with the refusal of the first slot that takes its type, or else with the refusal every slot gives.
+- When no slot is both free and accepted, the item gets [`EQUIP_REFUSED`](#equip-refused), with the first refusal by a rule. It gets the refusal of a taken slot only when every slot that takes its type is taken.
 
 **Order of the series.** The items are checked in the given order, on a simulated copy of the destination ([Series](../functional/business-rules.md#series), [`RG-DEP-12`](../functional/functional-specification.md#rg-dep-12)). An accepted item takes its room for the following ones. A refused item takes none and does not stop the others. For the API:
 

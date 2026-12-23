@@ -557,7 +557,7 @@ First ask the user:
       Tests first, in its `tests` module:
       - `accepted_slot_numbers` of a type whose `BodyLoc` is the new code;
       - `check_equip` accepted, and refused: `WrongSlot` (the slot does not accept the type of the item) and occupied slot;
-      - the `first_free_slot` order.
+      - the `first_free_slot` order, and its refusal: a rule met on a free slot comes before `EquipRefusal::SlotTaken`.
    2. `placement/attributes.rs` `worn_in_use` (`1..=3 | 6..=10`): decide whether an item on the new slot is active, and in which weapon set. Tests in its `tests` module: stats of a wearer with an item on the new slot. Check the other users of `body_location`:
       - `statistics/damage.rs` (`HANDS`);
       - `statistics/defense.rs`;

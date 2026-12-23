@@ -126,8 +126,11 @@ pub enum EquipRefusal {
     /// The slot already holds an item.
     SlotTaken,
     /// A two-handed weapon needs the other hand of its set free, but for the quiver of a bow
-    /// or a crossbow, and for the grimoire of a warlock next to any other weapon.
+    /// or a crossbow. A warlock gets [`EquipRefusal::OnlyAGrimoire`] for any other weapon.
     NeedsBothHands,
+    /// A warlock holds only a grimoire next to a two-handed weapon other than a bow or a
+    /// crossbow.
+    OnlyAGrimoire,
     /// The class cannot hold two weapons (barbarian only) or two claws (assassin only).
     TwoWeaponsNotAllowed,
     /// Arrows go only with a bow, bolts only with a crossbow.
@@ -261,9 +264,9 @@ fn attribute_warnings(
 }
 
 /// The first slot, in the order of their numbers, where `wearer` of `character` can equip
-/// `item` by every rule of [`check_equip`], and its warnings. When none can, the refusal of
-/// the first slot that takes the type of the item (a slot taken, the other hand, a class…),
-/// or the refusal of the item by every slot (an item no slot takes, no mercenary…).
+/// `item` by every rule of [`check_equip`], and its warnings. When none can, the first refusal
+/// by a rule (the other hand, a class…, or an item every slot refuses), and
+/// [`EquipRefusal::SlotTaken`] when every slot that takes the type of the item is taken.
 pub fn first_free_slot(
     kind: GameKind,
     character: &Character,
@@ -277,7 +280,9 @@ pub fn first_free_slot(
             Ok(warnings) => return Ok((slot, warnings)),
             Err(EquipRefusal::WrongSlot { .. } | EquipRefusal::NotAMercenarySlot) => {}
             Err(other) => {
-                refusal.get_or_insert(other);
+                if matches!(refusal, None | Some(EquipRefusal::SlotTaken)) {
+                    refusal = Some(other);
+                }
             }
         }
     }
@@ -485,10 +490,17 @@ fn check_hands(class: Option<&str>, item: &ItemBase, other: &ItemBase) -> Result
             Err(EquipRefusal::QuiverMismatch)
         };
     }
-    if [(item, other), (other, item)].iter().any(|(base, beside)| {
+    let hands = [(item, other), (other, item)];
+    if hands.iter().any(|(base, beside)| {
         in_both_hands(class, base) && !held_with_a_grimoire(class, base, beside)
     }) {
-        return Err(EquipRefusal::NeedsBothHands);
+        return Err(
+            if hands.iter().any(|(base, _)| takes_a_grimoire(class, base)) {
+                EquipRefusal::OnlyAGrimoire
+            } else {
+                EquipRefusal::NeedsBothHands
+            },
+        );
     }
     let weapon = |base: &ItemBase| TYPES.weapons.contains(&base.type_code);
     let claw = |base: &ItemBase| TYPES.claws.contains(&base.type_code);
@@ -511,12 +523,16 @@ fn in_both_hands(class: Option<&str>, base: &ItemBase) -> bool {
     base.two_handed && !(base.one_or_two_handed && class == Some(BARBARIAN))
 }
 
-/// `class` holds the two-handed `weapon` with `beside` in the other hand: a warlock holds any
-/// of them but a bow or a crossbow with a grimoire.
+/// `beside` is a grimoire that `class` holds next to the two-handed `weapon`
+/// ([`takes_a_grimoire`]).
 fn held_with_a_grimoire(class: Option<&str>, weapon: &ItemBase, beside: &ItemBase) -> bool {
-    class == Some(WARLOCK)
-        && TYPES.grimoires.contains(&beside.type_code)
-        && !TYPES.is_launcher(weapon)
+    takes_a_grimoire(class, weapon) && TYPES.grimoires.contains(&beside.type_code)
+}
+
+/// `base` is a two-handed weapon that `class` can hold with a grimoire: any of them but a bow
+/// or a crossbow, for a warlock.
+fn takes_a_grimoire(class: Option<&str>, base: &ItemBase) -> bool {
+    class == Some(WARLOCK) && in_both_hands(class, base) && !TYPES.is_launcher(base)
 }
 
 /// Code of the barbarian class, the only one that holds two weapons.
@@ -1072,22 +1088,87 @@ mod tests {
 
     #[test]
     fn a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon() {
-        // a shield, the class shields of the paladin and of the necromancer, a one-handed weapon
+        // 6cs (Elder Staff): 2handed; 2hs (Two-Handed Sword): 1or2handed too; a shield, the
+        // class shields of the paladin and of the necromancer, a one-handed weapon, another
+        // two-handed weapon, a bow
         for (taken, free) in HANDS {
-            for code in ["buc", "pa1", "ne1", "hax"] {
-                let wielding = character(WARLOCK, &[("6cs", taken)]);
+            for weapon in ["6cs", "2hs"] {
+                for code in ["buc", "pa1", "ne1", "hax", "lax", "sbw"] {
+                    let wielding = character(WARLOCK, &[(weapon, taken)]);
+                    assert_eq!(
+                        check(&wielding, code, free),
+                        Err(EquipRefusal::OnlyAGrimoire),
+                        "{code} next to {weapon} on {taken:?}"
+                    );
+                    let holding = character(WARLOCK, &[(code, taken)]);
+                    assert_eq!(
+                        check(&holding, weapon, free),
+                        Err(EquipRefusal::OnlyAGrimoire),
+                        "{weapon} next to {code} on {taken:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_bow_or_a_crossbow_of_a_warlock_needs_the_other_hand_free() {
+        for (taken, free) in HANDS {
+            for launcher in ["sbw", "am1", "lxb"] {
+                for code in ["buc", "hax"] {
+                    let shooting = character(WARLOCK, &[(launcher, taken)]);
+                    assert_eq!(
+                        check(&shooting, code, free),
+                        Err(EquipRefusal::NeedsBothHands),
+                        "{code} next to {launcher} on {taken:?}"
+                    );
+                    let holding = character(WARLOCK, &[(code, taken)]);
+                    assert_eq!(
+                        check(&holding, launcher, free),
+                        Err(EquipRefusal::NeedsBothHands),
+                        "{launcher} next to {code} on {taken:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_two_handed_weapon_of_another_class_needs_the_other_hand_free() {
+        for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
+            for (taken, free) in HANDS {
+                let wielding = character(class_id, &[("6cs", taken)]);
                 assert_eq!(
-                    check(&wielding, code, free),
+                    check(&wielding, "buc", free),
                     Err(EquipRefusal::NeedsBothHands),
-                    "{code} on {free:?}"
+                    "class {class_id}, a shield on {free:?}"
                 );
-                let holding = character(WARLOCK, &[(code, taken)]);
+                let shielded = character(class_id, &[("buc", taken)]);
                 assert_eq!(
-                    check(&holding, "6cs", free),
+                    check(&shielded, "6cs", free),
                     Err(EquipRefusal::NeedsBothHands),
-                    "a staff next to {code} on {taken:?}"
+                    "class {class_id}, a staff on {free:?}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn a_quiver_next_to_a_two_handed_weapon_of_a_warlock_still_asks_for_its_launcher() {
+        // aqv (Arrows)
+        for (taken, free) in HANDS {
+            let wielding = character(WARLOCK, &[("6cs", taken)]);
+            assert_eq!(
+                check(&wielding, "aqv", free),
+                Err(EquipRefusal::QuiverMismatch),
+                "arrows on {free:?}"
+            );
+            let loaded = character(WARLOCK, &[("aqv", taken)]);
+            assert_eq!(
+                check(&loaded, "6cs", free),
+                Err(EquipRefusal::QuiverMismatch),
+                "a staff on {free:?}"
+            );
         }
     }
 
@@ -2181,7 +2262,7 @@ mod tests {
     }
 
     #[test]
-    fn without_a_free_slot_the_refusal_is_the_one_of_the_first_slot_that_takes_the_item() {
+    fn an_item_whose_slots_are_all_taken_finds_its_slot_taken() {
         let ringed = character(
             SORCERESS,
             &[("rin", Slot::RightRing), ("rin", Slot::LeftRing)],
@@ -2189,6 +2270,108 @@ mod tests {
         assert_eq!(
             first_free(&ringed, "rin", None, Wearer::Character),
             Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    /// What `class_id` answers to `code` without a slot, when it wears `items` and its second
+    /// weapon set is full.
+    fn first_free_in_the_first_set(
+        class_id: u8,
+        items: &[(&str, Slot)],
+        code: &str,
+    ) -> Result<(Slot, Vec<EquipWarning>), EquipRefusal> {
+        let second_set = [("hax", Slot::RightHandSwap), ("buc", Slot::LeftHandSwap)];
+        let worn = [items, &second_set].concat();
+        first_free(&character(class_id, &worn), code, None, Wearer::Character)
+    }
+
+    #[test]
+    fn a_shield_refused_by_the_free_hand_of_a_warlock_says_that_only_a_grimoire_goes_there() {
+        for taken in [Slot::RightHand, Slot::LeftHand] {
+            assert_eq!(
+                first_free_in_the_first_set(WARLOCK, &[("6cs", taken)], "buc"),
+                Err(EquipRefusal::OnlyAGrimoire),
+                "a staff on {taken:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_item_refused_by_a_free_hand_gives_the_rule_of_the_hands_for_every_class() {
+        for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
+            assert_eq!(
+                first_free_in_the_first_set(class_id, &[("6cs", Slot::RightHand)], "buc"),
+                Err(EquipRefusal::NeedsBothHands),
+                "class {class_id}"
+            );
+        }
+        assert_eq!(
+            first_free_in_the_first_set(SORCERESS, &[("hax", Slot::RightHand)], "ssd"),
+            Err(EquipRefusal::TwoWeaponsNotAllowed)
+        );
+        assert_eq!(
+            first_free_in_the_first_set(AMAZON, &[("lxb", Slot::RightHand)], "aqv"),
+            Err(EquipRefusal::QuiverMismatch)
+        );
+    }
+
+    #[test]
+    fn the_free_hand_of_the_second_set_gives_its_rule_when_the_first_set_is_full() {
+        let armed = character(
+            WARLOCK,
+            &[
+                ("6cs", Slot::RightHand),
+                ("wa6", Slot::LeftHand),
+                ("6cs", Slot::RightHandSwap),
+            ],
+        );
+        assert_eq!(
+            first_free(&armed, "buc", None, Wearer::Character),
+            Err(EquipRefusal::OnlyAGrimoire)
+        );
+    }
+
+    #[test]
+    fn of_two_free_hands_refused_by_a_rule_the_first_one_gives_the_refusal() {
+        // a staff goes next to neither the arrows (quiver rule) nor the bow (two-handed rule)
+        let armed = character(
+            AMAZON,
+            &[("aqv", Slot::RightHand), ("sbw", Slot::RightHandSwap)],
+        );
+        assert_eq!(
+            first_free(&armed, "6cs", None, Wearer::Character),
+            Err(EquipRefusal::QuiverMismatch)
+        );
+    }
+
+    #[test]
+    fn a_shield_finds_its_slot_taken_when_every_hand_is_taken() {
+        let held = [("6cs", Slot::RightHand), ("wa6", Slot::LeftHand)];
+        assert_eq!(
+            first_free_in_the_first_set(WARLOCK, &held, "buc"),
+            Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    #[test]
+    fn a_shield_refused_by_the_first_weapon_set_goes_to_the_second_one() {
+        for class_id in CLASSES {
+            let wielding = character(class_id, &[("6cs", Slot::RightHand)]);
+            assert_eq!(
+                first_free(&wielding, "buc", None, Wearer::Character),
+                Ok((Slot::RightHandSwap, vec![])),
+                "class {class_id}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_free_hand_of_a_barbarian_mercenary_gives_the_rule_of_the_hands() {
+        // 2hs (Two-Handed Sword) takes both hands of a mercenary
+        let wielding = mercenary(BARBARIAN_MERCENARY, &[("2hs", Slot::RightHand)]);
+        assert_eq!(
+            first_free(&wielding, "ssd", None, Wearer::Mercenary),
+            Err(EquipRefusal::NeedsBothHands)
         );
     }
 
