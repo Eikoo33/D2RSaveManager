@@ -665,7 +665,6 @@ const messages = {
   'mule.fitsHelp': 'How many more items of each size still fit. Hover a size to see where.',
   'mule.fitTitle': '{n} more items of {w} × {h} cells (each size counted on its own)',
   'mule.fitTitleOne': '{n} more item of {w} × {h} cells (each size counted on its own)',
-  'layout.title': 'Layout',
   'layout.equipment': 'Equipment',
   'layout.hidden': 'Miscellaneous item (not listed)',
   'layout.inventory': 'Inventory',
@@ -719,15 +718,6 @@ const messages = {
   'stash.sub.shards': 'Worldstone shards',
   'stash.sub.statues': 'Colossal Ancient statues',
   'stash.sub.other': 'Other',
-  'stash.card.runes': 'Runes: {n}',
-  'stash.card.gems': 'Gems: {n}',
-  'stash.card.materials': 'Materials: {n}',
-  'stash.card.uniques': 'Uniques: {n}',
-  'stash.card.sets': 'Sets: {n}',
-  'stash.card.runewords': 'Runewords: {n}',
-  'stash.card.gold': 'Gold: {gold}',
-  'stash.allTabs': 'All tabs',
-  'stash.modified': 'Modified {date}',
 
   // move menu
   'move.to': 'Move to…',

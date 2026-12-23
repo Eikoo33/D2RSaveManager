@@ -49,8 +49,6 @@ const TITLES = [
   '.act-title',
   '.block-title',
   '.copies-title',
-  '.layout-title',
-  '.layout-tab-title',
   '.legend-title',
   '.depth-0 > .group-head',
   "button[role='tab']",
@@ -269,7 +267,7 @@ describe('fonts', () => {
   })
 
   it('draws the chevron of a foldable title in the body font: Cinzel has no "▾"', () => {
-    expect(rule(css, ':is(.group-title, .layout-title) .chevron')).toContain('font-family: var(--body);')
+    expect(rule(css, '.group-title .chevron')).toContain('font-family: var(--body);')
   })
 })
 
@@ -897,10 +895,6 @@ describe('narrow list of the characters beside an open sheet', () => {
       'grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);',
     )
     expect(view).toMatch(/@media \(max-width: 1300px\) \{\s*\.layout \{\s*--list-width: 236px;/)
-  })
-
-  it('keeps 300px for the cards of the shared stashes, at every width', () => {
-    expect(rule(view, '.layout.stash-view')).toContain('--list-width: 300px;')
   })
 
   it('puts the two labelled filters side by side, never narrower than their values', () => {

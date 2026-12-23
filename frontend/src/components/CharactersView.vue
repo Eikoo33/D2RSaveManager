@@ -416,10 +416,6 @@ function onMoved() {
   min-height: 0;
   padding: var(--window-gap);
 }
-/* the shared stashes keep their cards beside an open sheet: they need more width */
-.layout.stash-view {
-  --list-width: 300px;
-}
 /* open sheet of a character: the list becomes a single narrow column, the sheet takes the rest */
 .layout.has-drawer {
   grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);
@@ -517,34 +513,6 @@ select.on {
   padding: 8px 12px;
   border-color: var(--gold-dim);
 }
-/* Stashes without an open sheet: one card per line, all as wide as the widest (at least 230px), the name of the stash
-   in full on one line (no ellipsis). With an open sheet, the rule .layout.has-drawer .grid wins: column of 300px,
-   badges on several lines. */
-.stash-view .grid {
-  grid-template-columns: max-content;
-  justify-content: start;
-}
-.card.stash {
-  border-style: dashed;
-  width: 100%;
-  min-width: 230px;
-}
-.card.stash .name {
-  overflow: visible;
-  text-overflow: clip;
-}
-/* open sheet (column of 300px): the name of the stash wraps instead of overflowing the card */
-.layout.has-drawer .card.stash .name {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.chest {
-  color: var(--gold);
-}
-.chest svg {
-  width: 30px;
-  height: 30px;
-}
 .grid-wrap {
   flex: 1;
   min-height: 0;
@@ -557,55 +525,6 @@ select.on {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
-}
-/* card of a shared stash (the one of a character is CharacterCard, whose look it takes) */
-.card {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--panel-2), var(--panel));
-  border: 1px solid var(--border);
-  cursor: pointer;
-  user-select: none;
-  transition:
-    border-color 0.12s,
-    transform 0.12s,
-    box-shadow 0.12s;
-}
-.card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-}
-.card.open {
-  box-shadow: 0 0 0 1px var(--gold-dim) inset;
-}
-.avatar {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-  font-weight: 700;
-  border-radius: var(--radius);
-  background: radial-gradient(circle at 30% 30%, var(--panel-3), var(--panel));
-  border: 1px solid var(--border-strong);
-}
-.info {
-  min-width: 0;
-  flex: 1;
-}
-.name {
-  font-size: 15.5px;
-  font-weight: 600;
-  color: var(--gold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding-right: 18px;
 }
 .badge.space {
   display: inline-flex;
@@ -634,16 +553,6 @@ select.on {
 .badge.space .cell {
   background: currentColor;
   opacity: 0.5;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-}
-.date {
-  font-size: 11.5px;
-  margin-top: 6px;
 }
 .drawer {
   /* only used while closing: the layout leaves has-drawer at once and the sheet that goes out falls into the auto

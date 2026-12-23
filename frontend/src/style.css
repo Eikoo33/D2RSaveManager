@@ -191,8 +191,6 @@ h3 {
 .act-title,
 .block-title,
 .copies-title,
-.layout-title,
-.layout-tab-title,
 .legend-title,
 .depth-0 > .group-head,
 button[role='tab'] {
@@ -211,7 +209,7 @@ button[role='tab'] {
 }
 
 /* chevron of a foldable title: "▾" is missing from Cinzel, Source Sans 3 has it */
-:is(.group-title, .layout-title) .chevron {
+.group-title .chevron {
   font-family: var(--body);
 }
 

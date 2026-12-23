@@ -12,7 +12,7 @@ export function useListKeys(
   selected: Ref<ItemRecord | null>,
   listEl: Ref<HTMLElement | null>,
   rowSelector: string,
-  resume: () => ItemRecord | null = () => null,
+  resume: () => ItemRecord | null,
 ) {
   return function onKey(e: KeyboardEvent) {
     const list = navigable()

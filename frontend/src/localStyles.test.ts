@@ -79,7 +79,6 @@ const COLOURS: Allowed = {
     '#a6e0a6': FREE_ROOM,
     '#2f7a3a': FREE_ROOM,
     'rgba(24, 92, 38, 0.35)': FREE_ROOM,
-    'rgba(0, 0, 0, 0.35)': SHADOW,
   },
   EquipmentDoll: {
     '#3f3933': WELL,

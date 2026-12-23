@@ -4,11 +4,12 @@ import type { ItemRecord } from './api'
 import { useListKeys } from './listKeys'
 
 const record = (id: string) => ({ id }) as ItemRecord
+const nothing = () => null
 
 describe('up / down arrows on a list of items', () => {
   it('leaves its arrows to a drop-down list', () => {
     const selected = ref<ItemRecord | null>(null)
-    const onKey = useListKeys(() => [record('a')], selected, ref(null), '.item.sel')
+    const onKey = useListKeys(() => [record('a')], selected, ref(null), '.item.sel', nothing)
     const select = document.createElement('select')
     const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
     select.dispatchEvent(ev)
@@ -23,11 +24,11 @@ describe('up / down arrows on a list of items', () => {
     const press = (selected: Ref<ItemRecord | null>, key: string) => {
       const ev = new KeyboardEvent('keydown', { key, cancelable: true })
       listEl.value.dispatchEvent(ev)
-      useListKeys(() => ['a', 'b', 'c'].map(record), selected, listEl, '.sel')(ev)
+      useListKeys(() => ['a', 'b', 'c'].map(record), selected, listEl, '.sel', nothing)(ev)
       return ev.defaultPrevented
     }
 
-    it.each(['ArrowDown', 'ArrowUp'])('takes the first item with %s when none is selected', (key) => {
+    it.each(['ArrowDown', 'ArrowUp'])('takes the first item with %s when none is selected nor to go on from', (key) => {
       const selected = ref<ItemRecord | null>(null)
       expect(press(selected, key)).toBe(true)
       expect(selected.value?.id).toBe('a')
