@@ -6,13 +6,20 @@ import { store } from './store'
 
 const KEY = 'd2r.testPageSize'
 
-/** historique de `total` lignes numérotées, servi page par page */
+/** history of `total` numbered rows, served page by page */
 function server(total: number) {
   return vi.fn((page: number, size: number): Promise<RunPage<number>> => {
     const items = Array.from({ length: total }, (_, i) => i).slice(page * size, (page + 1) * size)
     return Promise.resolve({ items, total, page, size })
   })
 }
+/** history whose answers arrive when the test decides: one entry of `requests` per page asked, in the order asked */
+function slowServer() {
+  const requests: { answer: (page: RunPage<string>) => void; fail: (error: Error) => void }[] = []
+  const fetchPage = vi.fn(() => new Promise<RunPage<string>>((answer, fail) => requests.push({ answer, fail })))
+  return { requests, fetchPage }
+}
+const pageOf = (...items: string[]): RunPage<string> => ({ items, total: 45, page: 0, size: 20 })
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
 describe('usePagedHistory', () => {
@@ -23,7 +30,7 @@ describe('usePagedHistory', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('lit la première page de 20 lignes par défaut', async () => {
+  it('reads the first page of 20 rows by default', async () => {
     const fetchPage = server(45)
     const h = usePagedHistory(KEY, fetchPage)
     expect(h.history.value).toBeNull()
@@ -33,14 +40,14 @@ describe('usePagedHistory', () => {
     expect(h.history.value).toEqual({ items: Array.from({ length: 20 }, (_, i) => i), total: 45, page: 0, size: 20 })
   })
 
-  it('reprend la taille de page mémorisée, 20 si elle est illisible', async () => {
+  it('takes the page size remembered, or 20 when it cannot be read', async () => {
     localStorage.setItem(KEY, '50')
     expect(usePagedHistory(KEY, server(0)).size.value).toBe(50)
     localStorage.setItem(KEY, 'abc')
     expect(usePagedHistory(KEY, server(0)).size.value).toBe(20)
   })
 
-  it('ne reprend que les tailles proposées par la pagination, 20 sinon', () => {
+  it('takes only the sizes offered by the pager, or 20', () => {
     for (const s of PAGE_SIZES) {
       localStorage.setItem(KEY, String(s))
       expect(usePagedHistory(KEY, server(0)).size.value).toBe(s)
@@ -53,11 +60,11 @@ describe('usePagedHistory', () => {
     expect(usePagedHistory(KEY, server(0)).size.value).toBe(20)
   })
 
-  it('propose 20, 50 et 100 lignes par page', () => {
+  it('offers 20, 50 and 100 rows a page', () => {
     expect(PAGE_SIZES).toEqual([20, 50, 100])
   })
 
-  it('change de page', async () => {
+  it('changes the page', async () => {
     const fetchPage = server(45)
     const h = usePagedHistory(KEY, fetchPage)
     h.setPage(2)
@@ -67,7 +74,7 @@ describe('usePagedHistory', () => {
     expect(h.history.value!.items).toEqual([40, 41, 42, 43, 44])
   })
 
-  it('change de taille en gardant la première ligne affichée visible, et mémorise la taille', async () => {
+  it('changes the size with the first row shown still visible, and remembers the size', async () => {
     const fetchPage = server(200)
     const h = usePagedHistory(KEY, fetchPage)
     h.setPage(3)
@@ -80,7 +87,7 @@ describe('usePagedHistory', () => {
     expect(localStorage.getItem(KEY)).toBe('50')
   })
 
-  it('revient à la dernière page quand la page courante est devenue vide', async () => {
+  it('goes back to the last page when the current one became empty', async () => {
     const fetchPage = server(45)
     const h = usePagedHistory(KEY, fetchPage)
     h.page.value = 7
@@ -93,7 +100,7 @@ describe('usePagedHistory', () => {
     expect(h.history.value!.items).toEqual([40, 41, 42, 43, 44])
   })
 
-  it("garde une première page vide, et une page vide d'un historique vide", async () => {
+  it('keeps an empty first page, and an empty page of an empty history', async () => {
     const fetchPage = server(0)
     const h = usePagedHistory(KEY, fetchPage)
     await h.load()
@@ -104,17 +111,29 @@ describe('usePagedHistory', () => {
     expect(h.history.value).toEqual({ items: [], total: 0, page: 3, size: 20 })
   })
 
-  it('laisse load() rejeter, et affiche les erreurs des changements de page et de taille', async () => {
-    const h = usePagedHistory<number>(KEY, () => Promise.reject(new Error('backend arrêté')))
-    await expect(h.load()).rejects.toThrow('backend arrêté')
+  it('has load() reject, and shows the errors of the changes of page and of size', async () => {
+    const h = usePagedHistory<number>(KEY, () => Promise.reject(new Error('backend stopped')))
+    await expect(h.load()).rejects.toThrow('backend stopped')
     expect(toasts()).toEqual([])
     h.setPage(1)
     await flushPromises()
     h.setSize(50)
     await flushPromises()
     expect(toasts()).toEqual([
-      ['error', 'backend arrêté'],
-      ['error', 'backend arrêté'],
+      ['error', 'backend stopped'],
+      ['error', 'backend stopped'],
     ])
+  })
+
+  it('keeps the answer of the last request when an older one arrives after it', async () => {
+    const { requests, fetchPage } = slowServer()
+    const h = usePagedHistory(KEY, fetchPage)
+    const older = h.load()
+    const newer = h.load()
+    requests[1]!.answer(pageOf('newer'))
+    await newer
+    requests[0]!.answer(pageOf('older'))
+    await older
+    expect(h.history.value!.items).toEqual(['newer'])
   })
 })

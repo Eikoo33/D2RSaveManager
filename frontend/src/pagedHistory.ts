@@ -2,14 +2,15 @@ import { ref, type Ref } from 'vue'
 import type { RunPage } from './api'
 import { toastError } from './store'
 
-/** tailles de page proposées par `HistoryPager` ; une taille mémorisée hors de cette liste est ignorée */
+/** page sizes offered by `HistoryPager`; a remembered size that is not in this list is ignored */
 export const PAGE_SIZES = [20, 50, 100]
 
 /**
- * historique paginé (onglets Sauvegardes et Scans) : 20 lignes par défaut, taille mémorisée dans le navigateur sous
- * `storageKey`, reprise seulement si elle fait partie de `PAGE_SIZES` (l'API refuse une taille hors de 1 à 100).
- * `fetchPage` lit une page de l'API ; `load()` relit la page courante et rejette si l'API échoue,
- * `setPage()` et `setSize()` (ceux de `HistoryPager`) affichent l'erreur.
+ * paged history (Backups and Scans tabs): 20 rows by default. The browser remembers the size under `storageKey`; it is
+ * used only if it is one of `PAGE_SIZES` (the API refuses a size outside 1 to 100).
+ * `fetchPage` reads a page of the API; `load()` reads the current page again and rejects if the API fails,
+ * `setPage()` and `setSize()` (those of `HistoryPager`) show the error.
+ * Only the last request started counts: the answer of an older one is dropped.
  */
 export function usePagedHistory<T>(storageKey: string, fetchPage: (page: number, size: number) => Promise<RunPage<T>>) {
   const history = ref(null) as Ref<RunPage<T> | null>
@@ -17,9 +18,14 @@ export function usePagedHistory<T>(storageKey: string, fetchPage: (page: number,
   const stored = Number(localStorage.getItem(storageKey))
   const size = ref(PAGE_SIZES.includes(stored) ? stored : 20)
 
+  /** number of the last request started */
+  let lastRequest = 0
+
   async function load(): Promise<void> {
+    const request = ++lastRequest
     const r = await fetchPage(page.value, size.value)
-    // page devenue vide (historique raccourci) : retour à la dernière page
+    if (request !== lastRequest) return
+    // page that became empty (shorter history): back to the last page
     if (!r.items.length && r.total && page.value > 0) {
       page.value = Math.max(0, Math.ceil(r.total / size.value) - 1)
       return load()
@@ -33,7 +39,7 @@ export function usePagedHistory<T>(storageKey: string, fetchPage: (page: number,
   }
 
   function setSize(s: number) {
-    // garde la première ligne affichée visible
+    // keeps the first row shown visible
     page.value = Math.floor((page.value * size.value) / s)
     size.value = s
     localStorage.setItem(storageKey, String(s))
