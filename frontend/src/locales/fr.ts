@@ -20,7 +20,6 @@ const messages: Record<Key, string> = {
   'count.itemsOne': '{n} objet',
   'game.running': '● Jeu lancé',
   'game.runningHint': 'Fermez le jeu avant de déplacer des personnages',
-  'rescan': 'Relire les sauvegardes',
   'rescan.done': 'Scan terminé',
   'scan.last': 'Dernier scan : {date}',
   'scan.next': 'prochain scan automatique : {date}',

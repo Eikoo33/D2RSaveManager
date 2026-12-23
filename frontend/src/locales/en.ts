@@ -21,7 +21,6 @@ const messages = {
   'count.itemsOne': '{n} item',
   'game.running': '● Game running',
   'game.runningHint': 'Close the game before moving characters',
-  'rescan': 'Reload saves',
   'rescan.done': 'Scan done',
   'scan.last': 'Last scan: {date}',
   'scan.next': 'next automatic scan: {date}',
