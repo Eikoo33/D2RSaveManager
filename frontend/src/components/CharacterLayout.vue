@@ -9,7 +9,7 @@ import RefusedHere from './RefusedHere.vue'
 import ViewSelector from './ViewSelector.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
-import { itemFilter } from '../itemMatch'
+import { leftOut } from '../itemMatch'
 import { unservedCells } from '../hiddenItems'
 import { hasSecondWeaponSet, weaponSetOptions } from '../weaponSets'
 
@@ -49,7 +49,7 @@ const props = defineProps<{
   unusable?: string[][]
   /** ids of the unusable items of the mercenary: red background on its doll */
   mercenaryUnusable?: string[]
-  /** text of the filter: the tiles that do not match it are dimmed (`itemFilter`); none with an empty text */
+  /** text of the filter: the tiles that do not match it are dimmed (`leftOut`); none with an empty text */
   filter?: string
   /** the parent offers the choice of the weapon set itself */
   hideWeaponSets?: boolean
@@ -103,11 +103,7 @@ const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 const ownUnusable = computed(() => props.unusable?.[weaponSet.value])
 
 /** items that the filter leaves out, hidden ones included */
-const dimmed = computed(() => {
-  if (!props.filter?.trim()) return []
-  const matches = itemFilter(props.filter)
-  return [...props.items, ...(props.hiddenItems ?? [])].filter((r) => !matches(r)).map((r) => r.id)
-})
+const dimmed = computed(() => leftOut(props.filter ?? '', [...props.items, ...(props.hiddenItems ?? [])]))
 
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))

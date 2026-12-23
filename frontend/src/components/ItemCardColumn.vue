@@ -17,7 +17,7 @@ import UniquePanel from './UniquePanel.vue'
 /**
  * Card of an item, wherever the application shows one: a column of three blocks, each in its frame.
  * 1. the description, the last block to scroll; above it a band with the owner, the place and the size of the item
- *    (`place`), or its size alone (`size`), or no band. On a read-only sheet, the owner is not a link;
+ *    (`place`), or no band. On a read-only sheet, the owner is not a link;
  * 2. the favourite lists that hold the item: no block when no list does, nor on a read-only sheet;
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
@@ -34,7 +34,6 @@ const props = withDefaults(
     wearer?: Wearer
     readOnly?: boolean
     place?: ItemPlace
-    size?: boolean
     copies?: boolean
     floating?: boolean
     /** listener of `close`, declared as a prop to know whether the page can close the card */
@@ -71,7 +70,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
   >
     <div class="card-block description">
       <div
-        v-if="place || (size && item.invWidth && item.invHeight)"
+        v-if="place"
         class="where"
         :class="{
           grip: floating,
@@ -93,22 +92,20 @@ watch(() => props.item, keepInside, { flush: 'post' })
           @close="emit('close')"
         />
         <template v-if="!folded">
-          <template v-if="place">
-            <div>
-              <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
-                class="owner"
-                :owner-type="place.ownerType"
-                :owner-id="place.ownerId"
-                :name="place.ownerName"
-                :item-id="place.id"
-                :plain="readOnly"
-              />
-              <span v-if="place.ownerClass" class="faint">{{ ' ' }}({{ place.ownerClass }})</span>
-            </div>
-            <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ place.locationLabel }}</div>
-          </template>
+          <div>
+            <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
+              class="owner"
+              :owner-type="place.ownerType"
+              :owner-id="place.ownerId"
+              :name="place.ownerName"
+              :item-id="place.id"
+              :plain="readOnly"
+            />
+            <span v-if="place.ownerClass" class="faint">{{ ' ' }}({{ place.ownerClass }})</span>
+          </div>
+          <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ place.locationLabel }}</div>
           <ItemSize :item="item" />
-          <div v-if="place?.archived">
+          <div v-if="place.archived">
             <FolderBadge>{{ t('items.archivedIn', { folder: place.folder }) }}</FolderBadge>
           </div>
         </template>

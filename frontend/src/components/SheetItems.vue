@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ItemRecord } from '../api'
-import { t } from '../i18n'
+import { formatNumber, t } from '../i18n'
 import { itemFilter } from '../itemMatch'
 import { itemPlace } from '../itemPlace'
 import { useListKeys } from '../listKeys'
@@ -18,12 +18,16 @@ import type { Wearer } from './ItemTooltip.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Items tab of the character sheet: the filter then the list of the items by group and, at their right, the docked card
- * of the chosen item. The filter, shared with the Overview, and the folded groups belong to the sheet, which keeps them
- * when the tab changes.
+ * Items tab of the sheet of a character or of a shared stash: the filter then the list of the items by group and, at
+ * their right, the docked card of the chosen item. The filter, shared with the Overview, and the folded groups belong
+ * to the sheet, which keeps them when the tab changes.
  */
 const props = defineProps<{
   items: ItemRecord[]
+  /** groups of the list, in order, by the location of their items; those of a character by default */
+  places?: { key: string; label: string }[]
+  /** writes after its name the quantity of a stack */
+  quantities?: boolean
   /** the items are being read */
   loading: boolean
   /** tells whether a group is folded, by its location */
@@ -43,7 +47,7 @@ const emit = defineEmits<{
 const filter = defineModel<string>('filter', { required: true })
 
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
-const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
+const characterPlaces = () => ORDER.map((key) => ({ key, label: t(`group.${key}` as Parameters<typeof t>[0]) }))
 
 const groups = computed(() => {
   const map = new Map<string, ItemRecord[]>()
@@ -52,7 +56,9 @@ const groups = computed(() => {
     list.push(r)
     map.set(r.location, list)
   }
-  return ORDER.filter((k) => map.has(k)).map((k) => ({ key: k, label: groupLabel(k), items: map.get(k)! }))
+  return (props.places ?? characterPlaces())
+    .filter(({ key }) => map.has(key))
+    .map((place) => ({ ...place, items: map.get(place.key)! }))
 })
 
 /** items of the unfolded groups, in the order shown, for the keyboard navigation */
@@ -134,7 +140,9 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
               <ItemTypeIcon :item="r.item" small />
               <span class="item-text">
                 <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)"
-                  >{{ r.item.name }}<template v-if="!readOnly"
+                  >{{ r.item.name }}<span v-if="quantities && (r.item.quantity ?? 1) > 1" class="faint"
+                    >{{ ' ' }}×{{ formatNumber(r.item.quantity!) }}</span
+                  ><template v-if="!readOnly"
                     >{{ ' ' }}<BufferMark :item-id="r.id" />{{ ' ' }}<FavouriteMark :item-id="r.id" /></template
                   ><template v-if="r.duplicateId">{{ ' ' }}<DuplicateMark /></template
                 ></span>
@@ -182,7 +190,7 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
   flex: 1;
   min-width: 160px;
 }
-/* it takes the height left under the filter and scrolls alone (.body.own-scroll of CharacterDetail). 12 px on the
+/* it takes the height left under the filter and scrolls alone (.body.own-scroll of the sheet). 12 px on the
    right: the scroll bar does not touch the buttons of the rows */
 .list {
   flex: 1 1 0;

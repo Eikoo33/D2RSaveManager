@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ItemRecord } from './api'
-import { itemFilter } from './itemMatch'
+import { itemFilter, leftOut } from './itemMatch'
 
 const record = (name: string, baseName: string, properties: string[]) =>
   ({ item: { name, baseName, properties } }) as unknown as ItemRecord
@@ -30,5 +30,21 @@ describe('filter of the items of a sheet', () => {
   it('ignores the case and the accents, in the filter and in the item', () => {
     expect(itemFilter('epee MAITRE')(EPEE)).toBe(true)
     expect(itemFilter('hârlequin')(SHAKO)).toBe(true)
+  })
+})
+
+describe('items left out by a filter', () => {
+  const items = [
+    { ...SHAKO, id: 'shako' },
+    { ...EPEE, id: 'epee' },
+  ]
+
+  it('gives the ids of the items that do not match, in their order', () => {
+    expect(leftOut('shako', items)).toEqual(['epee'])
+    expect(leftOut('ring', items)).toEqual(['shako', 'epee'])
+  })
+
+  it('leaves none out while the filter is empty or blank', () => {
+    expect(['', '  '].map((text) => leftOut(text, items))).toEqual([[], []])
   })
 })

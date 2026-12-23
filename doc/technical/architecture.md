@@ -268,7 +268,7 @@ frontend/src/
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
-  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from an item given by the view. Shared by SheetItems, StashDetail and ItemsView
+  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from an item given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
@@ -296,8 +296,10 @@ frontend/src/
                     (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside
                     closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
                     that its page moves.
-                    Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by
-                    hoverCards.ts
+                    Used by sheetCards.ts, by CollectionWall and by hoverCards.ts
+  sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item. The tabs of the sheet share them.
+                    The cards float over the tabs that draw the items. They are docked on the Items tab.
+                    Built on useFloatingCards(). Shared by CharacterDetail and StashDetail
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
                     hover() alone decides whether a card opens. After a new read, refresh() shows
                     each item as the page gives it, and closes the card of an item that is gone.
@@ -308,7 +310,7 @@ frontend/src/
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
-                    the item, otherwise for its place and its content. Used by CharacterDetail and MoveView after a scan
+                    the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
                     hasSecondWeaponSet(): the second set holds an item. Shared by CharacterLayout and CharacterDetail
   statRow.ts        STAT_ROW: the second row of statistics of the Mercenary tab (resistances, others). Used by SheetMercenary
@@ -324,7 +326,7 @@ frontend/src/
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, itemMatch.ts and collectionWall.ts
-  itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems, CharacterLayout and StashDetail
+  itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out. CharacterLayout and StashOverview dim them
   itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
                     slotName(): name of an equipment slot, shared by itemPlace.ts and locationLabel()
@@ -364,7 +366,7 @@ frontend/src/
                     (the copies socketed in the same item on one line of the card), shared by CollectionWall,
                     CollectionTile, CollectionEntryDetail and CollectionStats
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
-  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashGrids, StashDetail and ItemMoveDialog
+  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashGrids and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
   style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts, textures.test.ts
@@ -378,6 +380,7 @@ frontend/src/
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
+  stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
@@ -2059,9 +2062,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
 | Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, main statistics, resistances and others |
 | Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, statistics |
-| Sheets | `SheetItems` | Items tab: filter, list of the items by location, docked card of the chosen item |
-| Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview mounts it |
-| Sheets | `StashDetail` | sheet of a shared stash |
+| Sheets | `SheetItems` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
+| Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
+| Sheets | `StashDetail` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
+| Sheets | `StashOverview` | Overview tab of a shared stash: filter, legend of the marks, grids of the normal tabs |
+| Sheets | `StashStacks` | Runes, Gems and Materials tabs of a shared stash: filter, stacks by sub-group |
 | Sheets | `CharacterLayout` | layout of a character: grids, doll, mercenary |
 | Sheets | `EquipmentDoll` | equipment doll, weapon sets I / II |
 | Sheets | `ItemGrid` | a grid of items |

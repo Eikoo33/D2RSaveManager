@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 3817, in 156 files | 100% | empty |
+| Front end | 3808, in 158 files | 100% | empty |
 | Rust backend | 3374 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -413,6 +413,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
 - `src/characterSheet.fixture.ts` serves the tests of the character sheet: `CharacterDetail` and its tabs `SheetOverview`, `SheetCharacter`, `SheetMercenary` and `SheetItems`. These tests open the whole sheet, then the tab.
+- `src/stashSheet.fixture.ts` serves the tests of the shared stash sheet: `StashDetail` and its tabs `StashOverview` and `StashStacks`. These tests open the whole sheet.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
@@ -466,7 +467,7 @@ The lists of these tests are exact sets, like the ledgers:
 - On `--panel`, it also checks the order of the three ranks of the text. `--text` has more contrast than `--muted`. `--muted` has more contrast than `--faint`.
 - Keep these floors when you change one of these colours or backgrounds. The measured ratios are in [ui-design.md, Contrast of the texts](../technical/ui-design.md#contrast-of-the-texts).
 
-`style.test.ts` also guards the body of the two sheets, `CharacterDetail` and `StashDetail`, in a narrow window. Each sheet puts its one-column rules in a container query.
+`style.test.ts` also guards the body of the character sheet, `CharacterDetail`, in a narrow window. The sheet puts its one-column rules in a container query.
 
 - The component writes the wide rules of `.body`, `.preview-column` and `.preview` before the container query. After it, only a media query may write rules for them. Otherwise a wide rule would win over the narrow one.
 - The test checks the threshold of the query against the widths it comes from. Subtract the 10 px scroll bar (`SCROLL_BAR`), the card (`--preview-width`) and the column gap from the threshold. At least `ITEM_ROW` (384 px) must remain for the left column.

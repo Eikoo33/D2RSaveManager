@@ -181,73 +181,6 @@ describe('selection of the characters', () => {
   })
 })
 
-describe('view of the shared stashes', () => {
-  it('sets the stash-view class on the layout in the view of the stashes, and only there', async () => {
-    const w = await view()
-    expect(w.get('.layout').classes()).not.toContain('stash-view')
-    w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
-    await flushPromises()
-    expect(w.get('.layout').classes()).toContain('stash-view')
-  })
-})
-
-describe('cards of the shared stashes', () => {
-  function stash(over: Partial<StashInfo> = {}): StashInfo {
-    return {
-      id: '/SharedStashSoftCoreV2.d2i',
-      name: 'Softcore',
-      file: 'SharedStashSoftCoreV2.d2i',
-      gameKind: 'expansion',
-      hardcore: false,
-      lastModified: 0,
-      tabCount: 8,
-      itemCount: 187,
-      error: null,
-      normalTabs: 5,
-      materialsTab: true,
-      gold: 0,
-      runes: 0,
-      gems: 0,
-      materials: 0,
-      uniques: 0,
-      sets: 0,
-      runewords: 0,
-      ...over,
-    }
-  }
-  async function stashCard(s: StashInfo) {
-    vi.spyOn(api, 'stashes').mockResolvedValue([s])
-    const w = await view()
-    w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
-    await flushPromises()
-    return w.get('article.card.stash')
-  }
-
-  it('shows quantities and gold as badges, uniques, sets and runewords in the colour of their quality', async () => {
-    const card = await stashCard(
-      stash({ runes: 1234, gems: 5, materials: 7, uniques: 12, sets: 3, runewords: 2, gold: 2500000 }),
-    )
-    const badges = card.findAll('.tags .badge')
-    expect(badges.map((b) => b.text())).toEqual([
-      'Runes: 1,234',
-      'Gems: 5',
-      'Materials: 7',
-      'Uniques: 12',
-      'Sets: 3',
-      'Runewords: 2',
-      'Gold: 2,500,000',
-    ])
-    expect(badges[3].classes()).toContain('q-unique')
-    expect(badges[4].classes()).toContain('q-set')
-    expect(badges[5].classes()).toContain('q-runeword')
-  })
-
-  it('shows no badge for a zero quantity', async () => {
-    const card = await stashCard(stash())
-    expect(card.findAll('.tags .badge')).toHaveLength(0)
-  })
-})
-
 const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1, holdsOtherModes: false }
 const STUBS = ['CharacterDetail', 'StashDetail', 'MoveMenu', 'SizeSelect']
 
@@ -945,58 +878,47 @@ describe('Characters tab', () => {
       expect(empty(w)).toBe('No save in Expansion, Hardcore.')
     })
 
-    it('lists the stashes by name, with their badges, without a folder badge', async () => {
-      vi.spyOn(api, 'stashes').mockResolvedValue([
-        stashInfo({ id: '/z', name: 'Zeta', tabCount: 1, itemCount: 1 }),
-        stashInfo({ id: '/h', name: 'Hardcore', error: 'tronqué', lastModified: 1 }),
-        stashInfo({ id: '/s', name: 'Softcore' }),
-        stashInfo({ id: '/a', name: 'Alpha' }),
-        stashInfo({ id: '/c', name: 'Classic' }),
-      ])
+    const stashSheet = (w: P) => w.get('.main.window').getComponent(StashDetail)
+
+    it('opens the sheet at once from the location, in place of the list, over the whole width', async () => {
+      vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
       const w = await page()
-      expect(sidebar(w).props('stashCount')).toBe(5)
+      expect(w.findComponent(StashDetail).exists()).toBe(false)
+      expect(sidebar(w).props('stashCount')).toBe(1)
       await select(w, STASH_VIEW)
-      expect(names(w)).toEqual(['Alpha', 'Classic', 'Hardcore', 'Softcore', 'Zeta'])
-      expect(tags(w, 'Hardcore')).toEqual(['⚠ partial read'])
-      expect(card(w, 'Hardcore').get('.badge.warn').attributes('title')).toBe('tronqué')
-      expect(tags(w, 'Zeta')).toEqual([])
-      expect(w.get('.grid-wrap').findComponent(FolderBadge).exists()).toBe(false)
-      expect(text(card(w, 'Softcore').get('.muted').text())).toBe('3 tabs · 10 items')
-      expect(text(card(w, 'Zeta').get('.muted').text())).toBe('1 tab · 1 item')
-      expect(card(w, 'Hardcore').get('.date').text()).not.toBe('')
-      expect(w.find('.grid-wrap .empty').exists()).toBe(false)
+      expect(stashSheet(w).props()).toEqual({ stash: stashInfo(), focus: null })
+      expect(w.findAll('.layout > .window').map((window) => window.classes()[0])).toEqual(['sidebar', 'main'])
+      expect(w.get('.layout').classes()).not.toContain('has-drawer')
+      // the name of the stash is the title of the window, which is no side window
+      expect(w.find('.main > h2').exists()).toBe(false)
+      expect(w.get('.main').classes()).not.toContain('side')
+      expect(w.find('article.card').exists()).toBe(false)
     })
 
-    it('a click opens the sheet of the stash, closed by its ✕ button; it follows the stash after a scan', async () => {
+    it('follows the stash after a scan, until its file is gone', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
       const w = await page()
       await select(w, STASH_VIEW)
-      await card(w, 'Softcore').trigger('click')
-      expect(w.getComponent(StashDetail).props()).toEqual({ stash: stashInfo(), focus: null })
-      expect(card(w, 'Softcore').classes()).toContain('open')
-      expect(w.get('.layout').classes()).toEqual(expect.arrayContaining(['has-drawer', 'stash-view']))
-
       vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo({ itemCount: 11 })])
       store.revision++
       await flushPromises()
-      expect(w.getComponent(StashDetail).props('stash')).toMatchObject({ itemCount: 11 })
+      expect(stashSheet(w).props('stash')).toMatchObject({ itemCount: 11 })
 
-      w.getComponent(StashDetail).vm.$emit('close')
-      await flushPromises()
-      expect(w.find('.drawer').exists()).toBe(false)
-      expect(card(w, 'Softcore').classes()).not.toContain('open')
-    })
-
-    it('closes the sheet of a stash gone after a scan', async () => {
-      vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
-      const w = await page()
-      await select(w, STASH_VIEW)
-      await card(w, 'Softcore').trigger('click')
       vi.spyOn(api, 'stashes').mockResolvedValue([])
       store.revision++
       await flushPromises()
-      expect(w.find('.drawer').exists()).toBe(false)
+      expect(w.findComponent(StashDetail).exists()).toBe(false)
+      expect(empty(w)).toBe('No shared stash found.')
       expect(sidebar(w).props('selected')).toBe(STASH_VIEW)
+    })
+
+    it('leaves its place to the characters when another location is chosen', async () => {
+      vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
+      const w = await page()
+      await select(w, STASH_VIEW)
+      await select(w, '')
+      expect(w.findComponent(StashDetail).exists()).toBe(false)
+      expect(names(w)).toContain('Azula')
     })
   })
 
@@ -1035,6 +957,17 @@ describe('Characters tab', () => {
       expect(w.getComponent(StashDetail).props()).toEqual({ stash: stashInfo(), focus: null })
     })
 
+    it('shows the requested item of the shared stash, forgotten when another location is chosen', async () => {
+      const w = await page()
+      await select(w, STASH_VIEW)
+      store.navigate = { kind: 'stash', id: '/SharedStashSoftCoreV2.d2i', itemId: 'i1' }
+      await flushPromises()
+      expect(w.getComponent(StashDetail).props('focus')).toEqual({ itemId: 'i1', seq: expect.any(Number) })
+      await select(w, '')
+      await select(w, STASH_VIEW)
+      expect(w.getComponent(StashDetail).props('focus')).toBeNull()
+    })
+
     it('waits until the lists are loaded', async () => {
       let resolve!: (v: FolderInfo[]) => void
       vi.spyOn(api, 'folders').mockReturnValue(new Promise((r) => (resolve = r)))
@@ -1055,6 +988,7 @@ describe('Characters tab', () => {
       await flushPromises()
       expect(store.navigate).toBeNull()
       expect(w.find('.drawer').exists()).toBe(false)
+      expect(w.findComponent(StashDetail).exists()).toBe(false)
       expect(sidebar(w).props('selected')).toBe('')
     })
 
@@ -1320,7 +1254,6 @@ describe('Escape beside the open sheet of a character', () => {
     const { w } = await opened()
     w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
     await flushPromises()
-    await w.get('article.card').trigger('click')
     await press(document.body)
     expect(w.findComponent(StashDetail).exists()).toBe(true)
   })

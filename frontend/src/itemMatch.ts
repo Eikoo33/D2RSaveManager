@@ -13,3 +13,10 @@ export function itemFilter(text: string): (r: ItemRecord) => boolean {
     return words.every((word) => searched.includes(word))
   }
 }
+
+/** ids of the items that the text of a filter leaves out: the grids dim them. None with an empty text */
+export function leftOut(text: string, items: ItemRecord[]): string[] {
+  if (!text.trim()) return []
+  const matches = itemFilter(text)
+  return items.filter((r) => !matches(r)).map((r) => r.id)
+}
