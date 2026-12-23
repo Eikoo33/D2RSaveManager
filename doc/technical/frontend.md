@@ -2093,12 +2093,12 @@ The form is a grid of two columns (`.columns`). Each column holds groups. A grou
 - A text field or a list is in a `.form-field`. Its label is a `.field-label`. Its hint is a `.field-hint`.
 - A checkbox is in a `.form-field` too. Its label is a `label.check`, without `.field-label`. Its hint is a `.field-hint`.
 - The two languages share one `.field-hint`. It is under them, outside their `.form-field`.
-- The hint of the saves folder gives the Windows path only.
+- The hint of the saves folder gives the Windows path only. A folder given at the start has another hint ([below](#saves-folder-given-at-the-start)).
 - The note is a `SlottedText`. Its two tab names are `button.link` (see [Text with elements inside it](#text-with-elements-inside-it-slottedtext)).
 
 | Field | What it does |
 |---|---|
-| saves folder | the folder of the saves |
+| saves folder | the folder of the saves. It is disabled when the folder is [given at the start](#saves-folder-given-at-the-start) |
 | interface language | one `<option>` per entry of `LANGUAGES` |
 | item language | one `<option>` per entry of `LANGUAGES` |
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
@@ -2114,6 +2114,20 @@ The log level field:
 
 For the miscellaneous items, the backend filters the item lists through the scan. The front end only sends the setting.
 
+### Saves folder given at the start
+
+([`EF-REG-05`](../functional/functional-specification.md#ef-reg-05))
+
+`savesDirImposed` of the `Settings` says that the folder was [given at the start](configuration.md#priority) of the application. `SettingsDialog` reads it in `config.settings` (`imposed`).
+
+| Part | Without a given folder | With a given folder |
+|---|---|---|
+| field | editable | `disabled`. It shows the `savesDir` of the settings, the folder in use |
+| hint | the Windows path, inside the `label` | `settings.savesDirImposed`, under the `label` |
+| link from the field to the hint | none: the hint is a part of the `label` | `aria-describedby` |
+| `changes` | the folder counts like any field | the folder never counts |
+| Save | sends the folder | sends the other fields, without `savesDir` |
+
 ### Changes not saved
 
 `SettingsDialog` keeps two copies of its eight fields (`FIELDS`):
@@ -2123,7 +2137,7 @@ For the miscellaneous items, the backend filters the item lists through the scan
 | `form` | what the fields show |
 | `received` | the values of the configuration when they were last read |
 
-`changes` lists the fields that differ between the two, in the order of the screen. The spaces around the mule pattern do not count. The text `settings.<field>` gives the name of a field.
+`changes` lists the fields that differ between the two, in the order of the screen. The spaces around the mule pattern do not count. A saves folder [given at the start](#saves-folder-given-at-the-start) does not count either. The text `settings.<field>` gives the name of a field.
 
 | Place | Display | Keys |
 |---|---|---|
@@ -2144,7 +2158,7 @@ With changes, it asks a confirmation first (`confirmDialog`). Keys `settings.clo
 
 **Configuration read again.** The window watches `config.settings`. When it is replaced:
 
-1. each field that the user changed keeps its value;
+1. each field that the user changed keeps its value. A typed saves folder is lost when the folder is now [given at the start](#saves-folder-given-at-the-start);
 2. every other field takes the new value;
 3. `.reread` (`role="status"`, key `settings.reread`) appears above the buttons when a field of the form has another value in the new configuration than in the previous one.
 
@@ -2153,7 +2167,9 @@ With changes, it asks a confirmation first (`confirmDialog`). Keys `settings.clo
 ```mermaid
 flowchart TD
   replaced["config.settings replaced"] --> each{"field changed by the user?"}
-  each -->|yes| kept["it keeps what was typed"]
+  each -->|yes| given{"saves folder, now given at the start?"}
+  given -->|no| kept["it keeps what was typed"]
+  given -->|yes| taken
   each -->|no| taken["it takes the new value"]
   replaced --> differs{"a field of the form has a new value?"}
   differs -->|yes| note[".reread in the foot"]
@@ -2162,7 +2178,7 @@ flowchart TD
 
 ### Buttons of the dialog
 
-- **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed) leaves the window open. The untouched fields take the settings read again.
+- **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. It does not send a saves folder [given at the start](#saves-folder-given-at-the-start). A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed) leaves the window open. The untouched fields take the settings read again.
 - **Turning the dated collections off.** When the setting kept is on and the box is unticked, Save first asks a confirmation (`confirmDialog`). Keys `settings.datedCollectionsOffTitle`, `settings.datedCollectionsOffText`, `settings.datedCollectionsOff`. It says that:
   - the dated collection in progress and the trophies are kept;
   - nothing is recorded in them while the setting is off;

@@ -531,6 +531,36 @@ mod tests {
         assert_eq!(read("-1e300"), Ok(Some(i32::MIN)));
     }
 
+    #[test]
+    fn the_folder_of_the_file_stays_on_its_line_while_another_one_is_imposed() {
+        let dir = TempDir::new().expect("temporary folder");
+        let file = dir.path().join("settings.json");
+        let imposed = ConfiguredSettings {
+            saves_dir: "D:\\imposed".to_owned(),
+            ..ConfiguredSettings::default()
+        };
+        // no file yet: the imposed folder is written; then the folder of the file is kept
+        for (before, line) in [
+            (None, r#"  "savesDir" : "D:\\imposed","#),
+            (
+                Some(r#"{"savesDir":"C:\\\u00c9lodie\\saves"}"#),
+                r#"  "savesDir" : "C:\\\u00C9lodie\\saves","#,
+            ),
+        ] {
+            if let Some(before) = before {
+                fs::write(&file, before).expect("written");
+            }
+            let settings = AppSettings::new(&imposed, store(&dir), PathBuf::new);
+            let update = SettingsUpdate {
+                saves_dir: Some("E:\\other".to_owned()),
+                ..SettingsUpdate::default()
+            };
+            assert_eq!(settings.update(&update), Ok(()));
+            let written = fs::read_to_string(&file).expect("read");
+            assert_eq!(written.lines().nth(1), Some(line));
+        }
+    }
+
     /// The settings of the application on the file in `dir`, which does not exist yet.
     fn app_settings(dir: &TempDir) -> AppSettings<JsonSettingsStore> {
         AppSettings::new(&ConfiguredSettings::default(), store(dir), || {

@@ -443,7 +443,9 @@ fn answer(
 
 /// `GET /api/status`.
 fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
-    let VersionedSettings { settings, version } = state.app.versioned_settings();
+    let VersionedSettings {
+        settings, version, ..
+    } = state.app.versioned_settings();
     let snapshot = snapshot(state, &settings);
     let snapshot_status = read_queries::snapshot_status(&snapshot);
     Ok(Status {
@@ -477,9 +479,16 @@ fn settings(state: &ApiState, (): ()) -> Result<SettingsView, Failure> {
 }
 
 /// The settings as served, with their version.
-fn settings_view(VersionedSettings { settings, version }: VersionedSettings) -> SettingsView {
+fn settings_view(
+    VersionedSettings {
+        settings,
+        version,
+        saves_dir_imposed,
+    }: VersionedSettings,
+) -> SettingsView {
     SettingsView {
         saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
+        saves_dir_imposed,
         language: settings.language,
         item_language: settings.item_language,
         scan_interval_minutes: settings.scan_interval_minutes,
@@ -554,7 +563,9 @@ fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanR
 
 /// `GET /api/backup`.
 fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
-    let VersionedSettings { settings, version } = state.app.versioned_settings();
+    let VersionedSettings {
+        settings, version, ..
+    } = state.app.versioned_settings();
     let dir_exists = state.app.backup_dir_exists(&settings);
     let saves_dir = std::path::absolute(&settings.saves_dir).unwrap_or(settings.saves_dir);
     let backup = settings.backup;

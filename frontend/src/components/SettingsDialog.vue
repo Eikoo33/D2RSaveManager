@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { LOG_LEVELS, type Settings } from '../api'
 import DataPanel from './DataPanel.vue'
 import LogPanel from './LogPanel.vue'
@@ -29,6 +29,10 @@ type Form = Pick<Settings, Field>
 /** the settings of the form alone: the game mode (gameKind, hardcore) is chosen in the header, never sent from here */
 const formOf = (s: Form) => Object.fromEntries(FIELDS.map((field) => [field, s[field]])) as Form
 
+/** saves folder given at the start of the application: shown, never changed from here */
+const imposed = computed(() => !!config.settings?.savesDirImposed)
+const imposedId = useId()
+
 /** default values, shown until the configuration is read */
 const form = ref<Form>({
   savesDir: '',
@@ -44,8 +48,10 @@ const form = ref<Form>({
 const typed = computed(() => ({ ...form.value, muleRegex: form.value.muleRegex.trim() }))
 /** the same settings when the form was filled */
 const received = ref(typed.value)
-/** settings changed in the form and not saved */
-const changes = computed(() => FIELDS.filter((field) => typed.value[field] !== received.value[field]))
+/** settings changed in the form and not saved: never the folder given at the start, even typed before it was known */
+const changes = computed(() =>
+  FIELDS.filter((field) => typed.value[field] !== received.value[field] && !(field === 'savesDir' && imposed.value)),
+)
 const isChanged = (field: Field) => changes.value.includes(field)
 
 /** syntax error of the pattern, also checked in the browser, where it is applied */
@@ -102,7 +108,9 @@ async function save() {
   }
   saving.value = true
   try {
-    await saveSettings(typed.value)
+    const { savesDir, ...others } = typed.value
+    // a folder given at the start is not a choice of the user: it is not sent
+    await saveSettings(imposed.value ? others : { savesDir, ...others })
     await refreshStatus()
     toast(t('settings.saved'))
     changed()
@@ -169,16 +177,26 @@ async function goToTab(target: 'scans' | 'backup') {
         <div>
           <section class="group">
             <h4 class="group-title">{{ t('settings.group.saves') }}</h4>
-            <label class="form-field">
-              <span class="name">
-                <span class="field-label">{{ t('settings.savesDir') }}</span>
-                <span v-if="isChanged('savesDir')" class="badge changed">{{ t('settings.changed') }}</span>
-              </span>
-              <input v-model="form.savesDir" type="text" spellcheck="false" />
-              <span class="field-hint">
-                Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code>
-              </span>
-            </label>
+            <div class="form-field">
+              <label class="form-field">
+                <span class="name">
+                  <span class="field-label">{{ t('settings.savesDir') }}</span>
+                  <span v-if="isChanged('savesDir')" class="badge changed">{{ t('settings.changed') }}</span>
+                </span>
+                <input
+                  v-model="form.savesDir"
+                  type="text"
+                  spellcheck="false"
+                  :disabled="imposed"
+                  :aria-describedby="imposed ? imposedId : undefined"
+                />
+                <span v-if="!imposed" class="field-hint">
+                  Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code>
+                </span>
+              </label>
+              <!-- outside the label: it describes the field, it is not a part of its name -->
+              <span v-if="imposed" :id="imposedId" class="field-hint">{{ t('settings.savesDirImposed') }}</span>
+            </div>
           </section>
           <section class="group">
             <h4 class="group-title">{{ t('settings.group.languages') }}</h4>
@@ -397,6 +415,12 @@ async function goToTab(target: 'scans' | 'backup') {
 code {
   font-size: 12px;
   color: var(--text);
+}
+/* folder given at the start: greyed, not faded, since its path is still to be read */
+input:disabled {
+  color: var(--muted);
+  background: var(--panel-3);
+  cursor: not-allowed;
 }
 .invalid {
   border-color: var(--red);

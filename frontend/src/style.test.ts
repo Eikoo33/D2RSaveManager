@@ -572,6 +572,14 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(field).toContain('cursor: not-allowed;')
   })
 
+  it('greys the saves folder given at the start without fading it: its path stays readable', () => {
+    const field = rule(scoped('SettingsDialog'), 'input:disabled')
+    expect(field).toContain('color: var(--muted);')
+    expect(field).toContain('background: var(--panel-3);')
+    expect(field).toContain('cursor: not-allowed;')
+    expect(field).not.toContain('opacity')
+  })
+
   it('keeps the name and the button of a new favourite list on one line', () => {
     expect(rule(scoped('FavouriteLists'), '.new-list')).not.toContain('flex-wrap')
     expect(rule(scoped('FavouriteLists'), '.new-list .form-field')).toMatch(/flex: 1;[^}]*min-width: 0;/)

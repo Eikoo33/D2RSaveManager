@@ -2343,8 +2343,10 @@ flowchart LR
      - the job is then closed without stopping what is left in it.
    - The repository shown in the tab (`GET /api/backup`) is detected by `GitSync` and cached for 30 s per folder.
    - Rules: [business-rules.md](../functional/business-rules.md).
-4. **Settings.** They live in `AppSettings` (`settings.rs`). They are kept with their version number in a `VersionedSettings { settings, version }`, under one lock:
-   - `versioned` reads both together;
+4. **Settings.** They live in `AppSettings` (`settings.rs`). They are kept in a `VersionedSettings { settings, version, saves_dir_imposed }`, under one lock:
+   - `versioned` reads the three fields together;
+   - `version` is the version number of the settings;
+   - `saves_dir_imposed` says that the saves folder was given at the start;
    - `check_version` refuses a change sent on another number than the current one (`SettingsError::SettingsChanged`);
    - each change of a value adds 1 to the number (see [api.md](api.md#version-of-the-settings));
    - `Backup::active`, `git_active`;

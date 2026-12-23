@@ -681,7 +681,11 @@ The lines logged, category `data`:
 | Source of the business rules | Name |
 |---|---|
 | the settings file | `settings.json` of the data folder ([storage.md](storage.md)) |
+| the argument of the command line for the saves folder | `--d2r.saves-dir` |
 | the environment variable of the saves folder | `D2R_SAVES_DIR` |
+| the saves folder is given at the start, by that argument or that variable | `savesDirImposed` of the settings answered by the API, `saves_dir_imposed` of `VersionedSettings` (`d2r-app` `settings.rs`) |
+| a change of the saves folder is ignored while it is given at the start | `AppSettings::update` (`d2r-app` `settings.rs`), when `configured_dir`, the folder given at the start, is set |
+| the saves folder of the settings file is kept, or the folder given at the start is written | `AppSettings::save`, which reads the file again just before it writes it |
 | the environment variables of the other settings | `D2R_…`, listed in [configuration.md](configuration.md) |
 
 ## Description of an item

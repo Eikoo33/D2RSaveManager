@@ -54,7 +54,10 @@ export interface GameMode {
 }
 
 export interface Settings {
+  /** saves folder in use */
   savesDir: string
+  /** saves folder given at the start of the application: the backend ignores another one */
+  savesDirImposed: boolean
   language: Lang
   itemLanguage: Lang
   scanIntervalMinutes: number

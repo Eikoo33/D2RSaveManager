@@ -9,6 +9,7 @@ import SettingsDialog from './SettingsDialog.vue'
 
 const SETTINGS: Settings = {
   savesDir: '/mnt/c/Users/moi/Saved Games/Diablo II Resurrected',
+  savesDirImposed: false,
   language: 'fr',
   itemLanguage: 'en',
   scanIntervalMinutes: 5,
@@ -606,6 +607,103 @@ describe('changes not saved', () => {
     await w.findAll('[role="tab"]')[1].trigger('click')
     await w.get('.actions button.primary').trigger('click')
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ muleRegex: '^Toto' }))
+  })
+})
+
+describe('saves folder given at the start of the application', () => {
+  type W = Awaited<ReturnType<typeof open>>
+  const IMPOSED: Settings = { ...SETTINGS, savesDir: 'D:\\Copy of the saves', savesDirImposed: true }
+  const folder = (w: W) => w.get<HTMLInputElement>('input[type="text"]')
+  /** text that describes the field to assistive technologies */
+  const description = (w: W) => w.get(`[id="${folder(w).attributes('aria-describedby')}"]`).text()
+
+  it('shows the folder in use in a disabled field, and says why in place of the example of a path', async () => {
+    config.settings = IMPOSED
+    const w = await open()
+    expect(folder(w).element.value).toBe('D:\\Copy of the saves')
+    expect(folder(w).element.disabled).toBe(true)
+    expect(description(w)).toBe('This folder is set when the application starts. It cannot be changed here.')
+    expect(w.text()).not.toContain('Windows:')
+  })
+
+  it('says why in French', async () => {
+    store.status = { language: 'fr' } as Status
+    config.settings = IMPOSED
+    const w = await open()
+    expect(description(w)).toBe(
+      "Ce dossier est fixé au lancement de l'application. Il ne peut pas être changé ici.",
+    )
+  })
+
+  it('leaves the field editable, with the example of a path, when no folder is given at the start', async () => {
+    const w = await open()
+    expect(folder(w).element.disabled).toBe(false)
+    expect(folder(w).attributes('aria-describedby')).toBeUndefined()
+    expect(w.text()).toContain('Windows: C:\\Users\\<you>\\Saved Games\\Diablo II Resurrected')
+    expect(w.text()).not.toContain('This folder is set when the application starts.')
+  })
+
+  it('drops the folder typed when the settings read again hold a folder given at the start, not the others', async () => {
+    const w = await open()
+    await folder(w).setValue('F:\\Saves')
+    await w.get('input.lock').setValue(true)
+    config.settings = { ...IMPOSED, settingsVersion: 7 }
+    await flushPromises()
+    expect(folder(w).element.value).toBe('D:\\Copy of the saves')
+    expect(folder(w).element.disabled).toBe(true)
+    expect(w.findAll('.changed')).toHaveLength(1)
+    expect(w.get('.unsaved').text()).toBe('1 change not saved: Lock the game mode')
+    expect(w.find('.reread').exists()).toBe(true)
+  })
+
+  it('gives the field back when the settings read again hold no folder given at the start any more', async () => {
+    config.settings = IMPOSED
+    const w = await open()
+    config.settings = { ...SETTINGS, settingsVersion: 7 }
+    await flushPromises()
+    expect(folder(w).element.value).toBe(SETTINGS.savesDir)
+    expect(folder(w).element.disabled).toBe(false)
+    expect(w.text()).toContain('Windows:')
+    await folder(w).setValue('F:\\Saves')
+    expect(w.get('.unsaved').text()).toBe('1 change not saved: Saves folder')
+  })
+
+  it('closes at once without a change, and asks about the other settings only', async () => {
+    config.settings = IMPOSED
+    const w = await open()
+    expect(w.get('.no-change').text()).toBe('No change to save')
+    await w.get('.actions button').trigger('click')
+    expect(w.emitted('close')).toHaveLength(1)
+    await w.get('input.lock').setValue(true)
+    await w.get('.actions button').trigger('click')
+    expect(dialog.current!.message).toBe('These changes will be lost: Lock the game mode.')
+  })
+
+  it('saves the other settings, without sending the folder', async () => {
+    config.settings = IMPOSED
+    const saved: Settings = { ...IMPOSED, gameModeLocked: true, settingsVersion: 7 }
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(saved)
+    const w = await open()
+    await w.get('input.lock').setValue(true)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(save.mock.calls).toEqual([
+      [
+        {
+          language: 'fr',
+          itemLanguage: 'en',
+          muleRegex: '^Mule',
+          showMiscItems: false,
+          gameModeLocked: true,
+          datedCollections: true,
+          logLevel: 'warn',
+          settingsVersion: 6,
+        },
+      ],
+    ])
+    expect(config.settings).toEqual(saved)
+    expect(store.toasts.map((toast) => toast.kind)).toEqual(['ok'])
+    expect(w.emitted('close')).toHaveLength(1)
   })
 })
 

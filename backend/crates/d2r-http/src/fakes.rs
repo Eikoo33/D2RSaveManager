@@ -90,6 +90,8 @@ pub(crate) struct FakeApp {
     pub settings: Settings,
     /// Version of [`FakeApp::settings`].
     pub settings_version: u64,
+    /// Whether the folder of the saves is imposed at start-up.
+    pub saves_dir_imposed: bool,
     pub snapshot: Arc<Snapshot>,
     pub last_trigger: Option<ScanTrigger>,
     pub game_running: bool,
@@ -176,6 +178,7 @@ impl FakeApp {
                 },
             },
             settings_version: 1,
+            saves_dir_imposed: false,
             snapshot: Arc::new(empty_snapshot(saves_dir)),
             last_trigger: Some(ScanTrigger::Startup),
             game_running: false,
@@ -260,6 +263,7 @@ impl Application for FakeApp {
         VersionedSettings {
             settings: self.settings.clone(),
             version: self.settings_version,
+            saves_dir_imposed: self.saves_dir_imposed,
         }
     }
 

@@ -1939,10 +1939,11 @@ components:
     Settings:
       type: object
       additionalProperties: false
-      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems,
-                 datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards, settingsVersion]
+      required: [savesDir, savesDirImposed, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
+                 showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards, settingsVersion]
       properties:
         savesDir: { type: string }
+        savesDirImposed: { type: boolean, description: 'the saves folder was given when the application started (`--d2r.saves-dir` or `D2R_SAVES_DIR`); never written to settings.json, never changed by this API' }
         language: { $ref: '#/components/schemas/Language' }
         itemLanguage: { $ref: '#/components/schemas/Language' }
         scanIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
@@ -1992,7 +1993,8 @@ components:
       type: object
       additionalProperties: false
       properties:
-        savesDir: { type: [string, 'null'], description: '"" = unchanged' }
+        savesDir: { type: [string, 'null'], description: '"" = unchanged; ignored while the saves folder is imposed (savesDirImposed of the settings)' }
+        savesDirImposed: { type: [boolean, 'null'], description: 'accepted and ignored, so that the settings read can be sent back whole: only the start of the application decides it' }
         language: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         itemLanguage: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         scanIntervalMinutes: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 1440 }

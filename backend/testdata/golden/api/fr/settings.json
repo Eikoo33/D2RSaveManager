@@ -10,6 +10,7 @@
     "contentType": "application/json",
     "body": {
       "savesDir": "<SAVES_DIR>",
+      "savesDirImposed": true,
       "language": "fr",
       "itemLanguage": "fr",
       "scanIntervalMinutes": 0,
