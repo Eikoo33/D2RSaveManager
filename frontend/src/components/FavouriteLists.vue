@@ -6,12 +6,13 @@ import { createList, deleteList, renameList } from '../favourites'
 import { t, tCount } from '../i18n'
 import { keepRefusal } from '../refusal'
 import BinIcon from './BinIcon.vue'
+import ListRename from './ListRename.vue'
 
 /**
  * Window of the lists of the Favourites sub-tab: the lists given, with their number of items and of items not found,
- * the chosen one marked; a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation. The lists
- * scroll alone; the foot of the window stays in place, with the field that creates a list. A refusal of one of these
- * actions is shown between the lists and the foot, until the next one.
+ * the chosen one marked; a click chooses one, ✎ renames it in place (`ListRename`), the bin deletes it after a
+ * confirmation. The lists scroll alone; the foot of the window stays in place, with the field that creates a list. A
+ * refusal of one of these actions is shown between the lists and the foot, until the next one.
  */
 const props = defineProps<{
   /** lists shown, in the order of the API */
@@ -45,20 +46,20 @@ async function create() {
   }
 }
 
-/** list being renamed, and the name typed */
+/** list being renamed */
 const editing = ref<string | null>(null)
-const renameText = ref('')
-function startRename(l: FavouriteList) {
-  editing.value = l.name
-  renameText.value = l.name
-}
 /** an empty or unchanged name gives up the renaming; a refusal keeps the field open */
-async function submitRename(l: FavouriteList) {
-  const name = renameText.value.trim()
+async function submitRename(l: FavouriteList, text: string) {
+  const name = text.trim()
   const wasCurrent = l === props.current
   if (name && name !== l.name && !(await keepRefusal(refusal, () => renameList(l.name, name)))) return
   editing.value = null
   if (wasCurrent && name) emit('follow', name)
+}
+/** gives up the renaming; its refusal goes with it */
+function cancelRename() {
+  editing.value = null
+  refusal.value = null
 }
 
 async function remove(l: FavouriteList) {
@@ -84,14 +85,11 @@ async function remove(l: FavouriteList) {
       </div>
       <ul v-if="lists.length > 0" class="lists">
         <li v-for="l in lists" :key="l.name" :class="{ on: l === current }" @click="emit('choose', l.name)">
-          <input
+          <ListRename
             v-if="editing === l.name"
-            v-model="renameText"
-            type="text"
-            class="rename-input"
-            @click.stop
-            @keydown.enter="submitRename(l)"
-            @keydown.esc="editing = null"
+            :name="l.name"
+            @rename="(text) => submitRename(l, text)"
+            @cancel="cancelRename"
           />
           <template v-else>
             <span class="list-text">
@@ -104,7 +102,12 @@ async function remove(l: FavouriteList) {
               </span>
             </span>
             <span class="tools" @click.stop>
-              <button type="button" class="ghost small rename" :title="t('favourites.rename')" @click="startRename(l)">
+              <button
+                type="button"
+                class="ghost small rename"
+                :title="t('favourites.rename')"
+                @click="editing = l.name"
+              >
                 ✎
               </button>
               <button type="button" class="ghost small delete" :title="t('favourites.deleteHint')" @click="remove(l)">
@@ -183,10 +186,6 @@ ul {
 }
 .count .not-found {
   color: var(--warn);
-}
-.rename-input {
-  flex: 1;
-  min-width: 0;
 }
 .tools {
   display: flex;

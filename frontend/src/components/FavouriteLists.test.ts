@@ -139,6 +139,68 @@ describe('FavouriteLists, management of the lists', () => {
     expect(w.find('input.rename-input').exists()).toBe(true)
   })
 
+  it('says how to rename, and does it with its button too', async () => {
+    const rename = vi.spyOn(api, 'renameFavouriteList').mockResolvedValue(VIEW)
+    const w = lists()
+    await rows(w)[1].get('button.rename').trigger('click')
+    const row = () => rows(w)[1]
+    expect(row().text()).toBe('Enter renames, Escape cancels.Rename✕')
+    expect(rows(w)[0].find('button.rename').exists()).toBe(true)
+    await row().get('input.rename-input').setValue(' Gems ')
+    await row().get('button.confirm').trigger('click')
+    await flushPromises()
+    expect(rename).toHaveBeenCalledExactlyOnceWith('runes', 'Gems')
+    expect(w.find('input.rename-input').exists()).toBe(false)
+    expect(w.emitted('choose')).toBeUndefined()
+  })
+
+  it('says it in French', async () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const w = lists()
+    await rows(w)[0].get('button.rename').trigger('click')
+    expect(rows(w)[0].text()).toBe('Entrée renomme, Échap annule.Renommer✕')
+    expect(rows(w)[0].get('button.cancel').attributes('title')).toBe('Annuler')
+  })
+
+  it('puts the cursor in the name to change, selected whole', async () => {
+    const w = mount(FavouriteLists, {
+      props: { lists: VIEW.lists, current: undefined, filtered: false },
+      attachTo: document.body,
+    })
+    await rows(w)[0].get('button.rename').trigger('click')
+    const field = w.get<HTMLInputElement>('input.rename-input').element
+    expect(document.activeElement).toBe(field)
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'Build'.length])
+  })
+
+  it('gives up the renaming with ✕ or with a click elsewhere, not inside, and takes its refusal away', async () => {
+    const rename = vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('Name already taken.'))
+    const w = mount(FavouriteLists, {
+      props: { lists: VIEW.lists, current: undefined, filtered: false },
+      attachTo: document.body,
+    })
+    const editing = () => w.find('input.rename-input').exists()
+    const press = (el: Element) => el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await rows(w)[0].get('button.rename').trigger('click')
+    await w.get('input.rename-input').setValue('Other')
+    await w.get('button.confirm').trigger('click')
+    await flushPromises()
+    press(w.get('.keys').element)
+    await flushPromises()
+    expect(editing()).toBe(true)
+    expect(w.get('.refused').text()).toBe('Name already taken.')
+    press(w.get('.window-title').element)
+    await flushPromises()
+    expect(editing()).toBe(false)
+    expect(w.find('.refused').exists()).toBe(false)
+    await rows(w)[0].get('button.rename').trigger('click')
+    expect(w.get('button.cancel').classes()).toContain('ghost')
+    expect(w.get('button.cancel').attributes('title')).toBe('Cancel')
+    await w.get('button.cancel').trigger('click')
+    expect(editing()).toBe(false)
+    expect(rename).toHaveBeenCalledTimes(1)
+  })
+
   it('deletes nothing without a confirmation, and shows a refusal', async () => {
     const remove = vi
       .spyOn(api, 'deleteFavouriteList')

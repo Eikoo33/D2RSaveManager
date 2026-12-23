@@ -355,6 +355,7 @@ const messages = {
   'favourites.newList': 'New list',
   'favourites.create': 'Create',
   'favourites.rename': 'Rename',
+  'favourites.renameKeys': 'Enter renames, Escape cancels.',
   'favourites.deleteHint': 'Delete the list',
   'favourites.deleteTitle': 'Delete the list?',
   'favourites.deleteText': 'The list {name} is deleted; its items stay in their saves.',

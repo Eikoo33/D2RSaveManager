@@ -355,6 +355,7 @@ const messages: Record<Key, string> = {
   'favourites.newList': 'Nouvelle liste',
   'favourites.create': 'Créer',
   'favourites.rename': 'Renommer',
+  'favourites.renameKeys': 'Entrée renomme, Échap annule.',
   'favourites.deleteHint': 'Supprimer la liste',
   'favourites.deleteTitle': 'Supprimer la liste ?',
   'favourites.deleteText': 'La liste {name} est supprimée ; ses objets restent dans leurs sauvegardes.',
