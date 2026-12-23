@@ -116,9 +116,15 @@ td {
 .total > * {
   font-weight: 600;
 }
-/* bonus: the bonus in the colour of the text, its source muted; an own set bonus in set green, the one of a complete set
-   in the gold of the game, the one of a charm in its colour (whole line), as in the detail */
+/* bonus: the bonus in the colour of the text, its source under it, muted; an own set bonus in set green, the one of a
+   complete set in the gold of the game, the one of a charm in its colour (whole line), as in the detail */
+.bonuses th,
 .bonuses td {
+  display: block;
+}
+.bonuses td {
+  padding-top: 0;
+  border-top: 0;
   color: var(--muted);
 }
 .bonuses .q-set > *,

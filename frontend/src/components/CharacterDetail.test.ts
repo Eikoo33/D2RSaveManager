@@ -535,6 +535,7 @@ describe('sheet of the character', () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills: SKILLS } as never)
         const w = await sheet(CHARACTER, {}, 'Skills')
         expect(currentTab(w)).toBe('Skills')
+        expect(w.get('.body').classes()).toContain('beside-summary')
         expect(skillsPanel(w).props()).toEqual({ skills: SKILLS, weaponSet: 0, selectedId: null })
         expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
         expect(w.find('.list').exists()).toBe(false)
@@ -653,7 +654,7 @@ describe('sheet of the character', () => {
         expect(rows.map((r) => r.classes('tone-torch'))).toEqual([true, false])
       })
 
-      it('choosing it again or "Close" goes back to the summary', async () => {
+      it('choosing it again or "← Summary" goes back to the summary', async () => {
         const w = await withSkills()
         await choose(w, 'tree-36')
         await choose(w, null)

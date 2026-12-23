@@ -198,6 +198,36 @@ describe('values and links that open something', () => {
   })
 })
 
+describe('Skills tab beside its summary, 250 px wide', () => {
+  /** width of a rule in px: `property` of `selector` in a component */
+  const px = (component: string, selector: string, property: string) =>
+    Number(new RegExp(`(?:^|[\\s;])${property}: (\\d+)px`).exec(rule(component, selector))![1])
+
+  it('holds the three trees on one line at 1440 px beside the summary, and at 1100 px above it', () => {
+    // three grids of 180 px, their borders shared
+    const trees = 3 * 182 - 2
+    expect(source('SkillTreesPanel')).toContain(`@container skill-trees (width < ${trees}px)`)
+    expect(rule('SkillTreesPanel', '.tree + .tree')).toContain('margin-left: -1px;')
+    // widths of the sheet without its scroll bar, 848 px at 1440 and 552 px at 1100; 844 px in the window of a backup
+    const summary = px('CharacterDetail', '.body.beside-summary', '--preview-width')
+    expect(844 - px('CharacterDetail', '.body', '--column-gap') - summary).toBeGreaterThanOrEqual(trees)
+    expect(552).toBeGreaterThanOrEqual(trees)
+  })
+
+  it('lays the level on the corner of its icon, which stays clickable under it', () => {
+    expect(rule('SkillTreesPanel', '.level')).toMatch(/position: absolute;[^}]*pointer-events: none;/)
+  })
+
+  it('hides the arrows behind the names', () => {
+    expect(rule('SkillTreesPanel', '.name')).toContain('background: var(--panel);')
+  })
+
+  it('writes the source of a bonus under it, and lets the lines of a composition wrap', () => {
+    expect(rule('SkillsSummary', '.bonuses th,\n.bonuses td')).toContain('display: block;')
+    expect(rule('SkillDetails', '.composition :deep(table)')).toContain('white-space: normal;')
+  })
+})
+
 describe('elements that float', () => {
   it('rounds the corners of the composition of a value', () => {
     expect(rule('StatSources', '.sources')).toContain('border-radius: var(--radius-float);')

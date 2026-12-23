@@ -442,7 +442,7 @@ async function restore() {
 
     <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
          under the tab. The Overview has one column: the cards of its items float beside the grids -->
-    <div ref="body" class="body" :class="{ whole: shownTab === 'overview' }">
+    <div ref="body" class="body" :class="{ whole: shownTab === 'overview', 'beside-summary': shownTab === 'skills' }">
       <div class="tabs-column">
         <!-- bar of the selection of items to move: above the tab, whatever it is -->
         <MoveSelectionBar v-if="!readOnly" />
@@ -827,6 +827,10 @@ h2 {
 /* Overview: no right column, the grids take its room */
 .body.whole {
   grid-template-columns: minmax(0, 1fr);
+}
+/* Skills: a narrow summary leaves their room to the three trees */
+.body.beside-summary {
+  --preview-width: 250px;
 }
 /* floating cards of the Overview, above the grids and below the menus and the windows: an empty box in the corner of
    the body. The place and the order of each card are computed (floatingCards.ts) */

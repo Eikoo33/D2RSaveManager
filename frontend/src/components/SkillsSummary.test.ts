@@ -191,7 +191,7 @@ describe('summary of the skills', () => {
     expect(w.get('.bonuses .none').text()).toBe('No skill bonus from items.')
   })
 
-  it('titles, total and line without a bonus in the language of the interface; the rest in the one of the items', () => {
+  it('titles, total and line without a bonus in the language of the interface, the rest in that of the items', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = summary()
     expect(w.get('.hint').text()).toBe('Cliquez sur une compétence pour voir le détail de son niveau.')

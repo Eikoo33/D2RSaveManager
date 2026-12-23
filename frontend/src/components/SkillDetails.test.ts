@@ -153,9 +153,10 @@ describe('detail of a skill', () => {
     expect(details(WARMTH).find('.composition').exists()).toBe(false)
   })
 
-  it('the button of the top goes back to the summary', async () => {
+  it('goes back to the summary with the same word as a quest', async () => {
     const w = details()
-    await w.get('button.close').trigger('click')
+    expect(w.get('button.back').text()).toBe('← Summary')
+    await w.get('button.back').trigger('click')
     expect(w.emitted('back')).toEqual([[]])
   })
 
@@ -177,7 +178,7 @@ describe('detail of a skill', () => {
   it('in French', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = details()
-    expect(w.get('button.close').text()).toBe('Fermer')
+    expect(w.get('button.back').text()).toBe('← Résumé')
     expect(rows(w)[0]).toEqual(['Type', 'Feu'])
     expect(rows(w).map((r) => r[0])).toEqual([
       'Type',
@@ -194,7 +195,7 @@ describe('detail of a skill', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
     const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
-    expect(w.get('button.close').text()).toBe('Fermer')
+    expect(w.get('button.back').text()).toBe('← Résumé')
     expect(w.get('.origin').text()).toBe('Fire Spells')
     expect(rows(w)).toEqual([
       ['Type', 'Fire'],
@@ -212,7 +213,7 @@ describe('detail of a skill', () => {
     store.status = { language: 'en', itemLanguage: 'fr' } as Status
     const tal: SourceLine = { kind: 'setBonus', name: 'Garde-robe de Tal Rasha', pieces: 3, itemId: null, value: 1 }
     const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
-    expect(w.get('button.close').text()).toBe('Close')
+    expect(w.get('button.back').text()).toBe('← Summary')
     expect(rows(w)).toEqual([
       ['Type', 'Feu'],
       ['Required level', '12'],
@@ -270,7 +271,8 @@ describe('detail of an aura of the items of the mercenary', () => {
 
   it('"Close" emits back', async () => {
     const w = aura()
-    await w.get('button.close').trigger('click')
+    expect(w.get('button.back').text()).toBe('Close')
+    await w.get('button.back').trigger('click')
     expect(w.emitted('back')).toEqual([[]])
   })
 
