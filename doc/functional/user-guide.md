@@ -82,7 +82,7 @@ The check needs internet access. Without it, the page shows neither the banner n
 The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md).
 
 **Characters**
-- **Cards:** class portrait and colour, level, Mule, the red banner of a hardcore character (and **Dead** when it died), Ladder, Reign of the Warlock, number of items, date last played. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet; hover it to see the other folders.
+- **Cards:** class portrait and colour, level, Mule, the red banner of a hardcore character (and **Dead** when it died), Ladder, Reign of the Warlock, number of items, date last played. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet. Hover it to see the other folders.
 - **Line of a character beside an open sheet:** its portrait, its name, its class and its level. Three signs warn you: ☠ a dead hardcore character, ⚠ a save read only in part, ⧉ a name that is also in another folder.
 - **Filters and sorting:** filter by name and by class, sort by name, level or date last played. **Free space** finds the mules where an item of a given size still fits.
 - **Header of the sheet:** the name, the class, the level, and the gold carried (**Character**) and stored (**Personal stash**). An archived character has the mark **Archived in** with its folder, and the button **Back to active characters**. The date of the save is under the header. Hover it to see the files of the character.
@@ -99,20 +99,41 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 - **Bar of the Overview tab:** the list **Archive to…**, which moves the character to a folder (**Move to…** for an archived character), and a filter. The items that do not match the filter are dimmed.
 - **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. It shows only when the second set holds an item. The three tabs share it.
-- **In-game layout:** 10 × 4 inventory with the Horadric Cube right below it (when the character owns one and is not a mule), and 10 × 10 personal stash. Each item is shown at its real size and position. As in the game, an item its wearer cannot use (level, class, strength or dexterity too low) is drawn on a red background and gives nothing to the statistics. Removing an item that gave strength can make another one turn red. A **Legend** line above the layout explains the marks of the items.
+- **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
+  - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
+  - Removing an item that gave strength can make another one turn red.
 - **Item card:** on the Overview, Character and Mercenary tabs, a click on an item opens its card over the sheet, beside the grid or the equipment of the item.
   - Drag the card by its top band to move it.
   - The buttons of the band fold it, pin it or close it. A folded card only keeps the name and the type of the item.
   - The next item you click replaces the card, unless it is pinned. So several cards can stay open, 10 at most.
   - A click outside the cards closes those that are not pinned. Escape closes the card you used last, even pinned.
 - **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.
-- **Side window:** the Mercenary, Skills and Quests and Waypoints tabs show a summary or a detail in a window at the right of the tab. When the sheet is narrow, it goes under the tab. The Skills tab needs the most width, so its window goes under the trees first. Scroll down the sheet to see it.
-- **Statistics of the character:** its attributes, life, mana and stamina, its remaining points, its resistances for Normal, Nightmare and Hell, its speeds, its magic and gold find and its damage reductions. The attributes, life, mana and stamina have two columns, **Base** and **With items**. A resistance gives its value with the items, then its base in brackets. The items counted are those of the weapon set displayed, with their set bonuses, runewords and socketed items.
+- **Side window:** the Mercenary, Skills and Quests and Waypoints tabs show a summary or a detail in a window at the right of the tab. When the sheet is narrow, this window goes under the tab. Scroll down the sheet to see it. The Skills tab needs the most width, so its window is the first to go under.
+- **Statistics of the character**, in three blocks:
+
+  | Block | What it shows |
+  |---|---|
+  | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), and the remaining points |
+  | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets |
+  | **Other** | the speeds, the magic and gold find, and the damage reductions |
+
+  - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
   - **Colours:** blue when the items raise a value, red when they lower it, gold when it is at its maximum.
-  - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open: the item names in it then open the card of the item.
-  - **Colours of the detail:** the own set bonus of an item in green, the bonus of a whole set in the game's gold, charms in dark blue, the Hellfire Torch in orange, Annihilus in yellow. The Skills tab uses the same colours.
-- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points, and with its **Defense** and its **Damage**. The damage is the total of every type, in the colour of its largest elemental part, as in the game. Its detail gives each type in the game's colour (fire red, cold blue, lightning yellow, poison green with its duration, magic orange) with its minimum and maximum, and where the physical damage comes from. The item names of this detail are not links.
-- **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. The level is blue when its items raise it; hover it to see the calculation. The card also has a **Dead** badge when the mercenary must be resurrected, its level and an experience bar towards the next level.
+  - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open. A click on an item name in it then opens the card of the item.
+  - **Colours of the detail**, the same in the Skills tab:
+
+    | Colour | What it marks |
+    |---|---|
+    | green | the own set bonus of an item |
+    | the game's gold | the bonus of a whole set |
+    | dark blue | a charm |
+    | orange | the Hellfire Torch |
+    | yellow | Annihilus |
+
+- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its **Defense** and its **Damage** are added.
+  - **Damage:** the total of every type. As in the game, it has the colour of its largest elemental part.
+  - **Detail of the damage:** the minimum and the maximum of each type, and where the physical damage comes from. Each type has its colour in the game: fire red, cold blue, lightning yellow, poison green, magic orange. The poison also gives its duration. The item names of this detail are not links.
+- **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
 - **Skills:** the **Skills** tab draws the three skill trees of the class as in the game. Each skill is at its place, with its name under its icon and arrows from its prerequisites. An arrow is grey when the skill it leads to has no point invested.
   - **Level of a skill**, in a square on the corner of its icon, for the weapon set displayed:
@@ -155,11 +176,11 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
-*The **Overview** tab: the equipment of the character and of its mercenary, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item opens its card over the sheet, here the card of Flame Rift. The staff and the boots, whose dexterity and strength Eikar lacks, are on a red background: they give nothing, as in the game. The helm and the belt, in favourite lists, carry a small gold ★ in their bottom right corner.*
+*The **Overview** tab: the equipment of the character and of its mercenary, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item opens its card over the sheet, here the card of Flame Rift. Eikar lacks the dexterity and the strength that the staff and the boots require. They are on a red background and give nothing, as in the game. The helm and the belt are in favourite lists: they carry a small gold ★ in their bottom right corner.*
 
 ![The skills of a character](images/user-guide/skills-summary.png)
 
-*The **Skills** tab: the three trees of a sorceress, the level of each skill on the corner of its icon, blue when items raise it. The sheet is narrow here, so the side window is under the trees. It gives the points invested per tree and the skill bonuses of her items, each with its item (a link to it).*
+*The **Skills** tab: the three trees of a sorceress. The level of each skill is on the corner of its icon, blue when items raise it. The sheet is narrow here, so the side window is under the trees. It gives the points invested per tree and the skill bonuses of her items. Each bonus names its item, with a link to it.*
 
 ![The bubble of a skill level](images/user-guide/skill-level-bubble.png)
 
@@ -208,7 +229,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included.
 - **Miscellaneous items:** potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. By default, they are neither listed, searched nor counted.
   - The Horadric Cube, the keys of Terror, Hate and Destruction, the organs, essences and the other uber materials stay listed.
-  - The layouts still draw them with their image: in the grids, on the equipment for a quiver, in the shared stash tabs. Select one to see its card, and move it like any item, but not to a shared stash nor into the buffer while they are hidden.
+  - The layouts still draw them with their image: in the grids, on the equipment for a quiver, in the shared stash tabs. Select one to see its card. You can move it like any item, with one limit: while these items are hidden, they go neither to a shared stash nor into the buffer.
   - The setting **Show miscellaneous items in the item lists** of ⚙ Settings lists them like any item. They then also go to a shared stash and into the buffer.
   - The layouts do not show the belt: its items are only in the lists.
 - **Description as in the game:**
@@ -222,7 +243,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - runes, gems, materials, weapons, armour, charms, rings, amulets and jewels, in the variant the game gave each copy;
   - own image of the uniques and set items that have one;
   - otherwise, a pictogram tinted by quality.
-- **Full-text search** with filters (saves, quality, type, ethereal, in the move buffer, sockets, owner) and sorting. Copies of the same unique or set item are grouped on one row, and so are the copies of a runeword made in the same kind of base (weapon, body armour, helm or shield).
+- **Full-text search** with filters (saves, quality, type, ethereal, in the move buffer, sockets, owner) and sorting. Copies of the same unique or set item are grouped on one row. So are the copies of a runeword made in the same kind of base: weapon, body armour, helm or shield.
 - **Full export of the inventory** from the Items tab, as CSV files (in a zip), JSON or an Excel workbook: every item of every character and stash, archived ones included, sorted into sheets by type.
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card. Each icon shows its number. Its meaning is written beside it when the row is wide enough, and always shows when you hover it. These words are in the item language.
 - **Card of an item:** its owner, its place and its size at the top, then its description. The favourite lists that hold it come next, then its set or its copies.
@@ -232,20 +253,33 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The Items tab](images/user-guide/items.png)
 
-*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of the row of an item, the buffer button and the star of the favourite lists. The row of a group has neither, and a stack of runes or gems has no buffer button. The star is gold when the item is in a list: Aldur's Advance is in one, also marked by the small ★ after its name. The group of Andariel's Visage shows ★×2, both copies being in a list. The menu of the lists is open on the star of Aldur's Advance.*
+*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of the row of an item, the buffer button and the star of the favourite lists. The row of a group has neither, and a stack of runes or gems has no buffer button. The star is gold when the item is in a list. Aldur's Advance is in one: a small ★ also follows its name. The group of Andariel's Visage shows ★×2, because both copies are in a list. The menu of the lists is open on the star of Aldur's Advance.*
 
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
-- **Three ways:** pick items and use **Move to…**, which previews where they will land; drag and drop in the **Transfer** tab, two owners side by side; or the **move buffer**, which keeps items aside to drop them later.
+- **Three ways:**
+  - pick items and use **Move to…**, which previews where they will land;
+  - drag and drop in the **Transfer** tab, two owners side by side;
+  - use the **move buffer**, which keeps items aside to drop them later.
 - **Undo:** after a drop in the Transfer tab, the message of the move has an **Undo** button for 10 seconds.
 - **Runes, gems and other compact items stay in their save:** runes, gems and skulls, drinkable potions, elixirs, scrolls of town portal and identify, most quest items of the acts (Horadric Scroll, Khalim's organs…) and ears, which the game saves without an identifier, move only inside their own character (inventory, personal stash, cube, equipment) or between the tabs of their shared stash, and never go into the buffer. A rune or a gem in a socket moves with its item.
 - **Duplicated items:** every other item keeps the identifier the game gave it, wherever it moves. When several items share one identifier (a duplicated item), each carries an orange **⧉** mark, on its row, its tile, its buffer tile and the banner of its group of copies; it still moves like any item.
-- **Safeguards:** refused while the game is running (cannot be forced); a safety copy (`.bak`) of each rewritten save, all or nothing; warnings (class, level, strength, dexterity) and the game's rules (free room, equipment slots, one Annihilus / Torch / Gheed's per inventory…) checked before anything is written. A refusal always says its reason.
+- **Safeguards:**
+  - a move is refused while the game is running. It cannot be forced;
+  - each rewritten save has a safety copy (`.bak`). A move is all or nothing;
+  - the warnings are checked before anything is written: class, level, strength, dexterity;
+  - so are the game's rules: free room, equipment slots, one Annihilus / Torch / Gheed's per inventory…
+  - a refusal always says its reason.
 
 **Favourite lists**
 - **Named lists of items:** keep the items you care about in lists of your own ("Magic find", "For Ilda"…), to find them again or to gather them in the move buffer in one click.
-- **A list follows its items:** an entry is a precise item, found again wherever it is moved, and each scan updates where it is; an item no longer in the saves stays in its list, marked **Not found**, with the last place it was seen in.
-- **Everywhere an item is listed:** a small gold ★ on its image in the layouts and after its name in the rows, a star button at the end of each item row, **Add to a list…** in the selection bar, the lists named in a box on the item card, and the Favourites panel of the Transfer tab.
+- **A list follows its items:** an entry is a precise item, found again wherever it is moved. Each scan updates where it is. An item no longer in the saves stays in its list, marked **Not found**, with the last place it was seen in.
+- **Everywhere an item is listed:**
+  - a small gold ★, on its image in the layouts and after its name in the rows;
+  - a star button at the end of each item row;
+  - **Add to a list…** in the selection bar;
+  - a box on the item card, which names its lists;
+  - the Favourites panel of the Transfer tab.
 
 **Collection**
 - **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
@@ -418,11 +452,11 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description, then a box naming the favourite lists that hold it (Magic find and Trade), and the list of where each copy is.*
+*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, Magic find and Trade. The last box lists where each copy is.*
 
 ### Exporting the inventory
 
-In the Items tab, **Full export**, at the bottom of the **Search** window, downloads the whole inventory, whatever the search and the filters: choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. The miscellaneous items hidden from the lists (see ⚙ Settings) are left out; once listed, they are exported with the materials, except the potions and the throwing potions, which are never exported.
+The button **Full export** is in the Items tab, at the bottom of the **Search** window. It downloads the whole inventory, whatever the search and the filters. Choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. The miscellaneous items hidden from the lists (see ⚙ Settings) are left out. Once listed, they are exported with the materials. The potions and the throwing potions are never exported.
 
 ![The Full export menu](images/user-guide/export.png)
 
@@ -447,7 +481,7 @@ In the Items tab, **Full export**, at the bottom of the **Search** window, downl
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
 - **Refusal:** the item stays where it was. The reason is written at the top of the window of the owner that refused, and **refused here** stands beside the title of the grid. The message stays until you close it with ✕ or drop another item.
 - **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes when you drag an item, unless it is pinned.
-- **Moving to the other side:** when only one of the two owners holds no picked item, the button **Move to** followed by its name opens **Move to…** on that owner.
+- **Moving to the other side:** pick items of one owner only. A button then shows **Move to** and the name of the other owner. It opens **Move to…** on that other owner.
 
 **Buffer.** It keeps items aside to drop them later.
 
@@ -460,7 +494,7 @@ In the Items tab, **Full export**, at the bottom of the **Search** window, downl
 **What stops a move.**
 
 - **Game modes:** an item only moves between saves of the same game mode (see [Game modes](#game-modes)).
-- **Rules and warnings:** a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown.
+- **Rules and warnings:** a move refused by the game's rules is not made. Nor is a move with a warning (class, level, strength, dexterity). The reason is shown.
 - **Game running:** quit the game before moving items.
 
 ![The Move to window](images/user-guide/move-to.png)
@@ -508,26 +542,30 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 **Where the favourites show.**
 
 - **Box "★ Favourite lists"** on the card of an item: it names all the lists of the item, right after its description. A click on a name opens that list in the Favourites sub-tab.
-- **Gold ★ on an item:** an item in at least one list also carries a small gold ★ in the bottom right corner of its image, in the layouts of the sheets and of the Transfer tab, and after its name (after the buffer mark) in the rows. The row of a group of copies shows **★×N**, the number of copies in a list. Hover it to see the lists.
+- **Gold ★ on an item:** an item in at least one list also carries a small gold ★. In the layouts of the sheets and of the Transfer tab, it is in the bottom right corner of the image. In the rows, it is after the name and the buffer mark. The row of a group of copies shows **★×N**, the number of copies in a list. Hover it to see the lists.
 - **Favourites panel**, at the bottom of the **Move** sub-tab: ▸ opens it. It shows the items of the list you choose, each with the owner and the place of its first copy.
 
-**Putting a list in the buffer.** **Put in the buffer**, in the Favourites sub-tab or in the Favourites panel, puts every item of the list that is found into the move buffer, after what it already holds.
+**Putting a list in the buffer.** The button **Put in the buffer** is in the Favourites sub-tab and in the Favourites panel. It puts every item found of the list into the move buffer, after what the buffer already holds.
 
 - A message names the items put in, those already there, and those not found. In the Favourites sub-tab, it stays until you close it, and its button **Open Move** shows the Move sub-tab.
 - Then drag the items from the buffer onto a grid as usual.
-- The list itself does not change, and nothing is written to the saves, so it works while the game is running.
+- The list itself does not change.
+- Nothing is written to the saves, so it works while the game is running.
 
 **What to know about the lists.**
 
-- **Always up to date:** after each scan (at start-up, at the scan interval, continuously while the game runs, or ⟳), the lists update the name, quality and image of their items, and where each one is. So a list always knows where its items are, even when you move them in the game.
-- **Not found:** an item no longer in the saves (traded, destroyed, or a miscellaneous item hidden by the settings) stays in its list, its image dimmed, with its name and the last place a scan saw it in: **Not found — last seen: Eikar · Inventory** (just **Not found** if no scan ever found it). Only **Remove from the list** removes it, after a confirmation that this cannot be undone. An item moved outside the application is found at the next scan.
+- **Always up to date:** each scan updates the name, quality and image of the items of the lists, and where each one is. A scan runs at start-up, at the scan interval, continuously while the game runs, or with ⟳. So a list always knows where its items are, even when you move them in the game.
+- **Not found:** an item no longer in the saves stays in its list. It keeps its name, and its image is dimmed. It was traded or destroyed, or it is a miscellaneous item hidden by the settings.
+  - Its row gives the last place a scan saw it in: **Not found — last seen: Eikar · Inventory**. It says just **Not found** if no scan ever found it.
+  - Only **Remove from the list** removes it, after a confirmation that this cannot be undone.
+  - An item moved outside the application is found at the next scan.
 - **Duplicated items:** when several items share one game identifier, the entry shows all of them (`×2`). The buffer takes the first one, and the row says so.
 - **Not in a list:** runes, gems, potions and the other compact items (their star is disabled), and the miscellaneous items while they are hidden from the lists.
 - **List names:** each list is a file of the data folder, so its name follows the rules of a Windows file name: up to 80 characters, none of `< > : " / \ | ? *`, no dot at the start or the end, not a name Windows keeps (`CON`, `NUL`, `COM1`…); two lists cannot have the same name, case ignored.
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle, with Goblin Toe found twice (a duplicated item) and The Meat Scraper no longer in the saves, last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find, and Eikar's Harlequin Crest, already in it, is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, Trade.*
+*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, Trade.*
 
 ### Collection
 
@@ -592,7 +630,7 @@ The wall, in the middle window, shows every entry by its picture, with its name:
 #### Statistics
 
 - **Found**, under the collections in the left window: the number and the percentage of entries found, for the whole collection and for each category. Click a category to go to it on the wall.
-- **Last finds**, in the right window: the most recent ones, 20 at most, as many as the window can show. Each has its date, its origin (**Chronicle** or **Scan**) and, for a find of the Chronicle, what dropped it. Click a find to show it on the wall, with its card. The entries found before the start are not listed there; they count everywhere else.
+- **Last finds**, in the right window: the most recent ones, 20 at most, as many as the window can show. Each has its date, its origin (**Chronicle** or **Scan**) and, for a find of the Chronicle, what dropped it. Click a find to show it on the wall, with its card. The entries found before the start are not listed there. They count everywhere else.
 - **Progress**, in the right window: the number of entries found over time, against the number of entries to find. A sentence under the chart gives the number of finds of the last 30 days. **Period** changes this period, from 7 days to the whole collection. A trophy has no such sentence.
 
 #### Where a found item is
@@ -851,9 +889,15 @@ The setting **Dated backups kept per game mode** of the **Settings** window limi
 
 #### Commit and push with git
 
-The saves folder can be a git repository. This needs [Git for Windows](https://git-scm.com/download/win) installed (`git` on the `PATH`, or the executable named by `D2R_GIT`): the installer does not include it, and the **Settings** window of the Backups tab says so when git is missing. With the git option, which needs automatic backups enabled, its changes are then committed after each backup (**Back up now** included), and pushed if the branch tracks a remote branch.
+The saves folder can be a git repository. With the git option, the changes of the saves folder are committed after each backup, **Back up now** included. They are also pushed if the branch tracks a remote branch. The option needs two things:
+
+- the automatic backups enabled;
+- [Git for Windows](https://git-scm.com/download/win) installed, with `git` on the `PATH` or the executable named by `D2R_GIT`. The installer does not include it. The **Settings** window of the Backups tab says so when git is missing.
+
+Two settings go with it:
+
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it. The default message follows the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French); a message you wrote yourself is never changed.
-- **SSH:** git runs with your account, your configuration and your SSH keys. If your key needs a passphrase that no agent provides, the push fails at once instead of waiting; you can then set an **SSH key** without a passphrase in the same window.
+- **SSH:** git runs with your account, your configuration and your SSH keys. If your key needs a passphrase that no agent provides, the push fails at once instead of waiting. You can then set an **SSH key** without a passphrase in the same window.
 
 Details: [windows-installer.md](../installation/windows-installer.md#commit--push-of-the-saves-git) and [business-rules.md](business-rules.md).
 
@@ -882,7 +926,14 @@ Three buttons act on the folders of the backups:
 
 *The characters of a backup, in the Restore window.*
 
-Click a character to open its sheet as it was in that backup. The sheet opens in a window over the tab, marked **Read only**: every tab and every item can be looked at, but nothing can be moved. ✕, Escape or a click outside closes it. **Restore**, at the top of the sheet, asks for a confirmation, then puts the character back where the character of that name is now (active, or in its archive folder), or, when there is none, in the folder it had in the backup.
+Click a character to open its sheet as it was in that backup. The sheet opens in a window over the tab, marked **Read only**. You can look at every tab and every item, but you cannot move anything. ✕, Escape or a click outside closes it.
+
+**Restore**, at the top of the sheet, asks for a confirmation. It then puts the character back:
+
+| Case | Where the character goes |
+|---|---|
+| a character of that name is in the saves | where that character is now: active, or in its archive folder |
+| there is none | in the folder it had in the backup |
 
 ![A character restored from a backup](images/user-guide/restore-character.png)
 
@@ -917,7 +968,9 @@ Click **Save** after changing them.
 
 ## Settings and data
 
-The interface reads the settings once, when the page loads, then follows their changes by itself: a setting changed in another browser tab shows a few seconds later. Settings made in the interface are saved in `settings.json` and take precedence over environment variables and `--name=value` arguments, which only provide the default values. The saves folder is the exception: the one given at the start of the application comes first.
+The interface reads the settings once, when the page loads. It then follows their changes by itself: a setting changed in another browser tab shows a few seconds later.
+
+The settings made in the interface are saved in `settings.json`. They take precedence over the environment variables and the `--name=value` arguments, which only provide the default values. The saves folder is the exception: the one given at the start of the application comes first.
 
 **The ⚙ Settings window** has three tabs:
 
@@ -931,7 +984,7 @@ The settings of the scans and of the backups are in their own tabs. Two links in
 - **Closing:** ✕ at the right of the title, the button **Close** (or **Cancel**), Escape or a click outside closes the window. With changes not saved, a question comes first.
 - **Saves folder greyed out:** the folder was given at the start of the application. The field shows the folder in use, and a line under it says that it cannot be changed here.
 
-The data folder is the folder of `settings.json`: the one chosen during the [installation](#data-folder-of-the-installation), `%USERPROFILE%\.d2r-save-manager\` by default. To find it, open the logs folder with the button of the Data tab of ⚙ Settings, or from the menu of the notification-area icon: it is its `logs` sub-folder. It holds:
+The data folder is the folder of `settings.json`: the one chosen during the [installation](#data-folder-of-the-installation), `%USERPROFILE%\.d2r-save-manager\` by default. To find it, open the logs folder, which is its `logs` sub-folder. The Data tab of ⚙ Settings has a button for that. The menu of the notification-area icon has an entry for it. The data folder holds:
 
 | File | Content |
 |---|---|
@@ -1032,9 +1085,9 @@ The application writes what it does to a log file: the scans, the backups, each 
 
 *The Log tab of the Settings window: the last events, filtered by level and by category.*
 
-- **Reading it.** Open ⚙ Settings, then the **Log** tab. It shows the last 200 events, the most recent on top, under the date of their day: time, level, category (scan, backup, git, move…) and message. Errors are red and warnings yellow. A line above the table gives the number of events, errors and warnings shown. **Show more events**, under the oldest one, adds 200 events, up to 1,000. **Details** unfolds the rest of a long message, such as the error text of git.
+- **Reading it.** Open ⚙ Settings, then the **Log** tab. It shows the last 200 events, the most recent on top, under the date of their day. Each row gives the time, the level, the category (scan, backup, git, move…) and the message. Errors are red and warnings yellow. A line above the table gives the number of events, errors and warnings shown. **Show more events**, under the oldest one, adds 200 events, up to 1,000. **Details** unfolds the rest of a long message, such as the error text of git.
 - **Filtering.** Choose a **Minimum level** or a **Category** above the table. **Refresh** reads the log again. The level filter shows the level chosen and the more serious ones, in the order Error > Warning > Information > Debug: "Warning and more serious" shows the warnings and the errors. It opens on the level written at present.
-- **Level written.** Under the filters, "Level written at present" recalls the log level of the General tab. **General** is a link to this setting. A filter entry marked "(not written at present)" is below it: nothing new is written at that level, so it only shows older lines, if any.
+- **Level written.** Under the filters, "Level written at present" recalls the log level of the General tab. **General** is a link to this setting. A filter entry marked "(not written at present)" is below it. Nothing new is written at that level: the filter only shows older lines, if any.
 - **Opening the files.** **Open the logs folder** opens the folder in the Explorer. The same button is in the **Data** tab, and the same entry in the menu of the notification-area icon.
 - **Choosing what is written.** **Log level** in the **General** tab: Error, Warning, Information (the default) or Debug. Debug also writes each request of the interface: keep it for a diagnosis. The change applies as soon as you save.
 - **Privacy.** The log stays on your machine. Your Windows user folder is written `%USERPROFILE%`, and the user name, password or token of a git address is never written. The names of your characters are written: check a log before sharing it.
@@ -1051,7 +1104,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **An old backup has disappeared.** Each game mode keeps only its most recent dated backups, 10 by default: the older ones are deleted for good after each backup. Raise **Dated backups kept per game mode** in the **Backups** tab, or set it to 0 to keep them all (see [How many backups are kept](#how-many-backups-are-kept)). A backup you deleted yourself with the bin is in the Windows Recycle Bin.
 - **"A backup is running: wait for its end before deleting a backup."** A backup cannot be deleted while the saves are being backed up: try again a few seconds later.
 - **"A backup deletion is running: wait for its end before deleting a backup."** Only one backup is deleted at a time. Try again once the first deletion is done.
-- **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed. Beside an open sheet, the line of the character only shows ⧉.
+- **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder. The tooltip names this folder. The character was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed. Beside an open sheet, the line of the character only shows ⧉.
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
 - **The star of a row is disabled.** Runes, gems, potions and the other compact items have no identifier of their own in the game, so they cannot be favourites.

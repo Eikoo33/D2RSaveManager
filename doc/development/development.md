@@ -365,7 +365,7 @@ The tests do not depend on this setting.
 
 ## Screenshots of the user guide
 
-The screenshots of the [user guide](../functional/user-guide.md) are in `doc/functional/images/user-guide/`: palette PNG, 1440 px wide.
+The screenshots of the [user guide](../functional/user-guide.md) are in `doc/functional/images/user-guide/`. They are palette PNG files (256 colours at most), 1440 px wide.
 
 - They are taken on the reference saves, in English.
 - Never on the real saves: their names and items become public in the repository.
@@ -393,8 +393,8 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** A palette PNG is much smaller than the PNG of Edge. It keeps the repository light. The 37 screenshots weigh 10.2 MB as palette PNG, and 46.7 MB as Edge writes them.
-   - The Node library `sharp` does it:
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 37 screenshots weigh 46.7 MB as Edge writes them, and 10.2 MB as palette PNG.
+   - Convert each file with the Node library `sharp`:
      ```js
      await sharp(file).png({ palette: true, quality: 50, effort: 10 }).toFile(output)
      ```
@@ -408,10 +408,17 @@ Steps:
 
 ### The new-version banner
 
-The banner of `new-version.png` shows only when GitHub publishes a release newer than the running version. The front end asks GitHub itself (`latestRelease` of `frontend/src/updateCheck.ts`), with the version that the server gives in its status. Two things are needed for the screenshot:
+The banner of `new-version.png` shows only when GitHub publishes a release newer than the running version. The server gives the running version in its status. The front end asks GitHub for the latest release itself, with the function `latestRelease` of `frontend/src/updateCheck.ts`.
 
-1. **A server whose version has no `-beta`.** A beta version asks nothing: `latestRelease` only asks for a version made of numbers and dots. The server takes its version from `backend/Cargo.toml` when it is built. Build it in a copy of the repository where that version has no `-beta` (`1.8.0` instead of `1.8.0-beta`). Never change the version in the repository for this.
-2. **An answer in place of GitHub.** The page `zz-shot.html` answers the request of the application to `https://api.github.com/repos/Eikoo33/D2RSaveManager/releases/latest` itself. Its answer names a newer release: a `tag_name` made of numbers and dots (`1.9`) and an `html_url`.
+The screenshot needs two things:
+
+1. **A server whose version has no `-beta`.** `latestRelease` sends its request only when the running version is made of numbers and dots. A beta version therefore asks nothing.
+   - The server takes its version from `backend/Cargo.toml` when it is built.
+   - Build it in a copy of the repository where that version has no `-beta` (`1.8.0` instead of `1.8.0-beta`).
+   - Never change the version in the repository for this.
+2. **An answer in place of GitHub.** The application sends its request to `https://api.github.com/repos/Eikoo33/D2RSaveManager/releases/latest`. The page `zz-shot.html` answers it itself. Its answer names a newer release with two fields:
+   - `tag_name`, the version, made of numbers and dots (`1.9`);
+   - `html_url`, the page of the release on GitHub.
 
 ## User guide as a PDF
 
