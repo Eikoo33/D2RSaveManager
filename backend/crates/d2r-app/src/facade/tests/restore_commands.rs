@@ -22,6 +22,7 @@ use crate::scan::library::ScanTrigger;
 use crate::scan::read_queries;
 use crate::scan::snapshot::Snapshot;
 use crate::settings::SettingsUpdate;
+use crate::testing::bounded_wait::received;
 use crate::testing::log_capture::captured;
 
 use super::{
@@ -225,7 +226,10 @@ fn a_backup_is_not_deleted_while_a_copy_runs() {
         deleted.send(refused).expect("test waiting");
     });
     facade.run_backup(BackupTrigger::Manual).expect("copied");
-    let (refused, logs) = deleted_rx.recv().expect("asked during the copy");
+    let (refused, logs) = received(
+        &deleted_rx,
+        "the answer asked during the copy of the backup",
+    );
     assert_eq!(refused, Err(RestoreError::BackupRunning));
     assert_eq!(
         logs,

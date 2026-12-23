@@ -102,7 +102,7 @@ graph TD
 - **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
 - **API DTOs**: in the folder of their domain, in files named `<topic>_dto`. The DTOs of the item move and the buffer are in `move_answer` and `buffer_view` of `item_move`. Those of the favourite lists are in `favourites_view` of `favourites`.
 - **Typed errors** and their en / fr texts.
-- **Module `testing`**, for the tests of the other crates: hand-written fakes and `log_capture`, behind the `testing` feature.
+- **Module `testing`**, for the tests of the other crates: hand-written fakes, `log_capture` and `bounded_wait`, behind the `testing` feature.
 
 ### Architecture rules
 
@@ -1025,7 +1025,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
 | `game_process` | `GameProcess`; the port `GameProbe` |
-| `testing.rs` + `testing/` | tests and `testing` feature only: the hand-written fakes of the ports, and `log_capture` (below) |
+| `testing.rs` + `testing/` | tests and `testing` feature only: the hand-written fakes of the ports, `log_capture` and `bounded_wait` (below) |
 
 **`PageSize`.**
 
@@ -1038,11 +1038,12 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
   | `HistoryPageSize` | 1 to 100 | 20 | `history::history_store` |
   | `ItemPageSize` | 1 to 1000 | 100 | `scan::search_index` |
 
-**`testing`.** Tests and `testing` feature only. Its submodules are hand-written fakes of the ports, plus `log_capture`:
+**`testing`.** Tests and `testing` feature only. Its submodules are hand-written fakes of the ports, plus `log_capture` and `bounded_wait`:
 
 - clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store;
 - settings_store, history_store, table_writer, log_levels, log_files, folder_opener;
 - backup_target: `FakeBackupTarget`, the fake of the port `BackupTarget`;
+- bounded_wait: `received` waits for a signal sent to a test. It waits at most `WAIT` (10 seconds). Without a signal, the test fails with a message that names what was awaited;
 - trash: `FakeTrash`, the fake of the port `Trash`. `during_next_send` runs a test action while the next path is sent to the Recycle Bin;
 - collection_store: `FakeCollectionStore`.
   - As the fake of `CollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes.
