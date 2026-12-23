@@ -695,10 +695,25 @@ Where the rules come from, in the repository:
 | Equipment slots | `d2r-core` | `placement::equipment` | the slots that take a type; served as `DescribedItem.equipSlots` |
 | Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
 | Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
+| Hands | `d2r-core` | `held_with_a_grimoire` | checks the exception of the Warlock: a two-handed weapon next to a grimoire. `check_hands` calls this function |
+| Hands | `d2r-core` | `EquipmentTypes.grimoires` | the type `grim` (grimoires) and its descendants in `itemtypes.txt` |
+| Hands | `d2r-core` | `EquipmentTypes::is_launcher` | whether a base is a bow or a crossbow. The exception of the Warlock does not cover these weapons |
 | Requirements | `d2r-core` | `check_equip` | checks an item against its wearer. It computes the requirements of the item with `describe::required_attributes`, the single place of the rule |
 | Requirements | `d2r-core` | `placement::attributes` | the effective strength and dexterity of a wearer, read by `check_equip` |
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
+
+These tests of `placement/equipment.rs` check the hands of a Warlock:
+
+| Test | What it checks | Result |
+|---|---|---|
+| `a_warlock_holds_a_two_handed_weapon_with_a_grimoire` | a staff, an axe and a two-handed sword, each with a grimoire | accepted |
+| `a_grimoire_does_not_free_a_two_handed_weapon_for_another_class` | a staff (`6cs`, Elder Staff) with a grimoire (`wa6`, Burnt Text), for each of the seven other classes | refused |
+| `a_barbarian_holds_a_one_or_two_handed_sword_with_a_grimoire_as_any_class_item` | a barbarian with a `1or2handed` sword (`2hs`, Two-Handed Sword) and a grimoire: the sword takes one hand only | accepted. The grimoire gives the class warning |
+| `a_warlock_holds_no_bow_nor_crossbow_with_a_grimoire` | a bow, an Amazon bow and a crossbow | refused |
+| `a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon` | a staff with a shield (`buc`), the class shield of the Paladin (`pa1`) or of the Necromancer (`ne1`), or a one-handed weapon (`hax`) | refused |
+| `a_grimoire_goes_in_a_free_hand_like_a_shield` | a grimoire alone, or with a one-handed weapon | accepted |
+| `the_reference_warlock_can_equip_again_its_staff_and_its_grimoire` | the same rule on the reference save `Eikar.d2s` | accepted |
 
 ### Tables of each kind of game
 

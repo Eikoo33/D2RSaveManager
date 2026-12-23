@@ -1498,10 +1498,11 @@ Moving items between saves, and inside one save.
   | the slot must accept the type of the item | "This slot does not take this item, which goes on: {slots}." / "Cet emplacement n'accepte pas cet objet, qui va sur : {slots}." |
   | the item must go on some slot | "This item cannot be equipped." / "Cet objet ne peut pas être équipé." |
   | the slot must be free | "This slot already holds an item." / "Cet emplacement contient déjà un objet." |
-  | a two-handed weapon needs the other hand of its weapon set free, except for its quiver. A barbarian holds a one-or-two-handed sword in one hand | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
+  | a two-handed weapon needs the other hand of its weapon set free, except for its quiver. A barbarian holds a one-or-two-handed sword in one hand. A Warlock holds a two-handed weapon with a grimoire | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
   | two weapons only for a barbarian, two claws only for an assassin | "Only a barbarian holds two weapons, and only an assassin two claws." / "Seul un barbare tient deux armes, et seule une assassine deux griffes." |
   | arrows only with a bow, bolts only with a crossbow | "Arrows go with a bow, bolts with a crossbow." / "Les flèches vont avec un arc, les carreaux avec une arbalète." |
 
+  - **Two-handed weapon of a Warlock**: the other hand can hold a grimoire, and nothing else. A bow or a crossbow still takes only its quiver. The other classes are refused. One case differs: a barbarian holds a one-or-two-handed sword in one hand, so its other hand takes a grimoire, with the class warning.
   - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused with the refusal of the first slot that takes its type.
   - **Slot chosen by dragging**: it is checked as it is.
 
