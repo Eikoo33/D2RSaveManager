@@ -380,6 +380,12 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(body).toContain('overflow: hidden;')
   })
 
+  // the Settings window keeps its place and its size whatever its tab holds: its foot stays at the bottom of the page
+  it('gives a tall dialog the height of the page, its content filling what its title and its foot leave', () => {
+    expect(rule(scoped('PopWindow'), '.dialog.tall')).toContain('height: calc(var(--screen-height) - 72px);')
+    expect(rule(scoped('PopWindow'), '.tall > .dialog-body')).toContain('flex: 1;')
+  })
+
   it('gives a dialog a deep shadow', () => {
     expect(rule(css, '.dialog')).toContain('box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);')
   })

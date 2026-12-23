@@ -425,10 +425,10 @@ describe('tabs', () => {
     expect(save).toHaveBeenCalledOnce()
   })
 
-  it('takes the focus without giving it to a field, and stays at the top of the page', async () => {
+  it('takes the focus without giving it to a field, and fills the height of the page', async () => {
     const w = await open()
     expect(document.activeElement).toBe(w.get('.dialog').element)
-    expect(w.get('.backdrop').classes()).toContain('at-top')
+    expect(w.get('.dialog').classes()).toContain('tall')
   })
 
   it('names them in French', async () => {

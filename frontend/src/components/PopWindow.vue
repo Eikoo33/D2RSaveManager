@@ -30,8 +30,8 @@ const props = withDefaults(
     nested?: boolean
     /** above the other windows */
     above?: boolean
-    /** at the top, not in the middle: the window does not move when the height of its content changes */
-    top?: boolean
+    /** it fills the height of the page, whatever its content: it does not move when its content changes */
+    tall?: boolean
   }>(),
   { tag: 'div', role: 'dialog' },
 )
@@ -60,7 +60,7 @@ function onEscape(e: KeyboardEvent) {
 <template>
   <div
     class="backdrop"
-    :class="{ 'at-top': top, above }"
+    :class="{ above }"
     @mousedown.self.prevent="emit('close')"
     @keydown.esc="onEscape"
   >
@@ -68,7 +68,7 @@ function onEscape(e: KeyboardEvent) {
       :is="tag"
       ref="box"
       class="dialog"
-      :class="{ sized: height }"
+      :class="{ sized: height, tall }"
       tabindex="-1"
       :role="role"
       aria-modal="true"
@@ -106,15 +106,9 @@ function onEscape(e: KeyboardEvent) {
 .dialog.sized {
   height: min(var(--pop-h), calc(var(--screen-height) - 32px));
 }
-/* not `top`: the scoped style of App (its header) reaches the root of this component */
-.backdrop.at-top {
-  align-items: start;
-}
-/* same gap at the top and, at most, at the bottom */
-.at-top > .dialog {
-  --edge: 112px;
-  margin-top: var(--edge);
-  max-height: calc(var(--screen-height) - 2 * var(--edge));
+/* 36 px of the page stay in view above and below */
+.dialog.tall {
+  height: calc(var(--screen-height) - 72px);
 }
 /* the content scrolls alone, inside the frame; its blocks keep their height */
 .dialog-body {
@@ -127,6 +121,10 @@ function onEscape(e: KeyboardEvent) {
 }
 .dialog-body > :slotted(*) {
   flex-shrink: 0;
+}
+/* the foot stays at the bottom, even under a short content */
+.tall > .dialog-body {
+  flex: 1;
 }
 /* a sheet has its own padding and its own scroll */
 .sized > .dialog-body {
