@@ -83,7 +83,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-scan-04"></a>**EF-SCAN-04** A scan takes place:
   - at startup;
   - then every N minutes. N is the setting "Automatic scan every … minutes" of the Scans tab ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)): 0 to 1,440, 10 by default, 0 = disabled;
-  - on demand: the ⟳ button of the header, or the button of the Scans tab. Both have the same name: "Scan now" / « Scanner maintenant ».
+  - on demand: the ⟳ button of the header, or the button of the Scans tab. Both have the same name, "Scan now" / « Scanner maintenant », and do the same thing: the saves are read, the history of the scans goes back to its first page, and a message says "Scan done" / « Scan terminé ».
 
 - <a id="ef-scan-05"></a>**EF-SCAN-05** Live scan: as long as `D2R.exe` is running, the system checks the date and size of the saves, and only rereads those that changed.
   - The check runs every N seconds. N is the setting "Continuous scan while the game is running, every … seconds" of the Scans tab ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)): 0 to 3,600, 2 by default, 0 = disabled.
