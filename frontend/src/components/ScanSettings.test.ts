@@ -62,6 +62,7 @@ describe('settings of the scan', () => {
     expect(save(w).element.disabled).toBe(true)
     await w.get('input.num').setValue('40')
     expect(foot(w)).toEqual(['Changes not saved', 'Save'])
+    expect(w.get('.window-foot .unsaved').text()).toBe('Changes not saved')
     expect(save(w).element.disabled).toBe(false)
     await w.get('input.num').setValue('15')
     expect(foot(w)).toEqual(['Save'])

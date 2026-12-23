@@ -1105,6 +1105,13 @@ describe('page with a settings column', () => {
     expect(foot).toContain('border-top: 1px solid var(--border);')
   })
 
+  it('marks the changes not saved with a gold dot, at the left of the foot', () => {
+    expect(rule(css, '.unsaved')).toContain('flex: 1;')
+    expect(rule(css, '.unsaved')).toContain('color: var(--gold-pale);')
+    expect(rule(css, '.unsaved::before')).toContain('color: var(--gold);')
+    expect(scoped('BackupSettings')).not.toContain('.unsaved')
+  })
+
   it('stacks the label, the input and the hint of a field, its texts in the readable secondary colour', () => {
     expect(rule(css, '.form-field')).toContain('display: grid;')
     // a long path wraps or scrolls in its input: it never widens the column

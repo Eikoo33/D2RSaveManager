@@ -581,6 +581,18 @@ input::placeholder {
   font-size: 13px;
 }
 
+/* mark of the changes not saved, next to Save: at the left of the foot, it wraps in a narrow window */
+.unsaved {
+  flex: 1;
+  min-width: 0;
+  color: var(--gold-pale);
+}
+.unsaved::before {
+  content: '●';
+  margin-right: 8px;
+  color: var(--gold);
+}
+
 /* field of a form: its label above (.field-label), its input, its hint under it (.field-hint, also used alone under a
    row of the form); a <strong> of a hint is the part that must be read */
 .form-field {

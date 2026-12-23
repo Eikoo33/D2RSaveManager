@@ -75,7 +75,7 @@ async function saveScans() {
       </form>
     </div>
     <div class="window-foot">
-      <span v-if="modified">{{ t('backup.unsaved') }}</span>
+      <span v-if="modified" class="unsaved">{{ t('backup.unsaved') }}</span>
       <!-- outside the form, which scrolls: the button names it -->
       <button type="submit" form="scan-settings-form" class="primary" :disabled="!modified || savingScans">
         {{ t('settings.save') }}
