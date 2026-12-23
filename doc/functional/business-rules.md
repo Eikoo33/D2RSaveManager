@@ -302,19 +302,26 @@ So a backup never sees an item twice, or not at all, between the two renames of 
 The undo is a rule of the application. The game has no such action.
 
 - The undo is a second move, in the other direction. It goes through the [checks](#check-order) of any move.
-- The destination is the owner, the place and the cell of origin. For the equipment of a character or of its mercenary, it is the slot of origin.
-- The [fingerprint](#fingerprint) of the item is checked, as for any move.
+- The item goes back to its owner, its place and its cell of origin. In the equipment of a character or of its mercenary, it goes back to its slot of origin.
+- The undo checks the [fingerprint](#fingerprint) of the item, as any move does.
 - The warnings (class, level, strength, dexterity) do not stop the undo. The item was there before the drop.
 - Only the last move can be undone.
 
 The undo is not a roll-back of the file:
 
-- the item goes to the end of its list ([Graft of bytes](#graft-of-bytes)). The save does not get its former bytes back;
-- each save has a single `.bak` copy ([All or nothing and read-back](#all-or-nothing-and-read-back)). The undo replaces the one made before the drop.
+- each save has a single `.bak` copy ([All or nothing and read-back](#all-or-nothing-and-read-back)). The undo replaces the copy made before the drop;
+- the item can change its rank in its list of origin ([Graft of bytes](#graft-of-bytes)):
 
-The item is named again before the undo ([Item id](#item-id)):
+| Drop | Rank of the item after the undo |
+| --- | --- |
+| inside one list: from the inventory to the personal stash of a character, or inside one tab of a shared stash | the same: the drop and the undo leave the item in place in its list |
+| from one list to another: to another save, to another tab, or between a character and its mercenary | the last: the undo puts the item at the end of its list of origin |
 
-| Item | How the undo names it |
+The undo never uses this rank to find the item.
+
+The name of an item can change with the drop ([Item id](#item-id)). So the undo finds the item first:
+
+| Item | How the undo finds it |
 | --- | --- |
 | a complete item whose identifier is held once | by its identifier, which has not changed |
 | a duplicated item | by its place and its fingerprint, read again in its save |

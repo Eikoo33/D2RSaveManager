@@ -154,17 +154,18 @@ The undo has no route of its own. It is a second `POST /items/move`.
 
 | Module of `frontend/src` | What it does |
 |---|---|
-| `moveUndo.ts` | the offer: `offerUndo` shows the message with its button, `withdrawUndo` takes it away |
+| `moveUndo.ts`, `offerUndo` | shows the message with its button |
+| `moveUndo.ts`, `withdrawUndo` | takes this message away |
 | `components/MoveView.vue`, `undo` | sends the item back to its place of origin |
-| `components/MoveView.vue`, `currentId` | gives the present id of the item |
+| `components/MoveView.vue`, `currentId` | gives the current id of the item |
 | `components/MoveView.vue`, `originTaken` | tells whether the refusal comes from an item on the place of origin |
 | `components/MoveView.vue`, `isHiddenInStash` | tells whether the item is a hidden one of a shared stash |
 
-- **Warnings**: `MoveService::execute` puts them in its answer, and moves the item. Only the preview lets the interface stop a move. The undo asks for no preview.
-- **Place of origin taken**:
-  - [`CELL_REFUSED`](api.md#cell-refused) for a cell;
-  - [`EQUIP_REFUSED`](api.md#equip-refused) for a slot, when an item read by the interface is on this slot. The code covers every refusal of a slot, so it is not enough.
-- **Hidden item**: `StashDetail.hiddenItems` of the stash that the item leaves.
+- **Warnings**: `MoveService::execute`, which runs a move, puts them in its answer and still moves the item. Only the preview lets the interface stop a move. The undo asks for no preview.
+- **Place of origin taken**: `originTaken` reads the code of the refusal.
+  - For a cell, [`CELL_REFUSED`](api.md#cell-refused) is enough.
+  - For a slot, [`EQUIP_REFUSED`](api.md#equip-refused) is not enough: it covers every refusal of a slot. Another item must also be on this slot, among the items read by the two sides shown. Otherwise the message of the server is shown.
+- **Hidden item**: `isHiddenInStash` looks for the item in `StashDetail.hiddenItems`, the hidden items of the stash that the item leaves.
 
 The whole path: [Undo of a drop](frontend-item-move.md#undo-of-a-drop) of the front end.
 
