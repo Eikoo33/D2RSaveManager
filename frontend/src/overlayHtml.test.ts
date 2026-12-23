@@ -11,7 +11,8 @@ describe('page of the overlay', () => {
   // built together, the two pages would share the chunk of style.css: the application would then read it before the
   // styles of its components, and no longer after them
   it('is built apart, after the application, into the same folder', () => {
-    expect(JSON.parse(manifest).scripts.build).toMatch(/ && vite build && vite build --config vite\.overlay\.config\.ts$/)
+    const { build } = JSON.parse(manifest).scripts
+    expect(build).toMatch(/ && vite build && vite build --config vite\.overlay\.config\.ts$/)
     expect(application.build?.rolldownOptions).toBeUndefined()
     expect(overlay.build).toMatchObject({
       ...application.build,
@@ -21,7 +22,8 @@ describe('page of the overlay', () => {
   })
 
   it('loads its own entry, not the application', () => {
-    expect([...page.querySelectorAll('script')].map((script) => script.getAttribute('src'))).toEqual(['/src/overlay.ts'])
+    const scripts = [...page.querySelectorAll('script')].map((script) => script.getAttribute('src'))
+    expect(scripts).toEqual(['/src/overlay.ts'])
     expect(page.querySelector('#app')).not.toBeNull()
   })
 
