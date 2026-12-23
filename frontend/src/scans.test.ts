@@ -110,6 +110,8 @@ describe('immediate scan', () => {
   it('has the views reload, then reads the first page of the history', async () => {
     vi.spyOn(api, 'rescan').mockResolvedValue({} as Status)
     const read = vi.spyOn(api, 'scans').mockResolvedValue(scanPage([scanRun(1)]))
+    await readScans()
+    read.mockClear()
     scans.runs.page = 2
     await scanNow()
     expect(store.revision).toBe(1)
@@ -119,10 +121,21 @@ describe('immediate scan', () => {
     ])
   })
 
+  it('does not read the history while the Scans tab was never opened', async () => {
+    vi.spyOn(api, 'rescan').mockResolvedValue({} as Status)
+    const read = vi.spyOn(api, 'scans')
+    await scanNow()
+    expect(read).not.toHaveBeenCalled()
+    expect(store.revision).toBe(1)
+    expect(toasts()).toEqual([['info', 'Scan done']])
+  })
+
   it('says it is done even if the history cannot be read afterwards', async () => {
     vi.spyOn(api, 'rescan').mockResolvedValue({} as Status)
-    vi.spyOn(api, 'scans').mockRejectedValue(new Error('offline'))
+    const read = vi.spyOn(api, 'scans').mockRejectedValue(new Error('offline'))
+    await refreshScans()
     await scanNow()
+    expect(read).toHaveBeenCalledTimes(4)
     expect(toasts()).toEqual([['info', 'Scan done']])
   })
 
