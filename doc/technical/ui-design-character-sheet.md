@@ -169,7 +169,7 @@ A grid under the tab bar, or under the bar of the tab when there is one.
 |---|---|
 | the tab | all the width the side window leaves |
 | the side window | **250 px**, in every window |
-| the gap | 32 px. It is 14 px in a window of 1200 px or less |
+| the gap | 32 px, 16 px on the Skills tab, where the trees take the room. On the other tabs, it is 14 px in a window of 1200 px or less |
 
 250 px leave room for the three skill trees and for two columns of acts. In the side window, a long name of a source goes on two lines.
 
@@ -668,39 +668,62 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 **The three trees side by side, as in the game.**
 
-- Each tree is a thin box (`.panel`), of fixed width. Its panel title, centred, is the tree name.
-- Each is a grid of 3 columns of 60 px × 6 rows of 84 px. With its frame, it is 182 px wide.
-- Two neighbours share a single line.
-- They wrap when the tab is narrower than the three:
+- Each tree is a thin box (`.panel`). Its panel title, centred, is the tree name.
+- Each is a grid of 3 columns × 6 rows. The three trees have the same width. Two neighbours share a single line.
+- The trees take all the width left of the side window, and all the free height of the sheet. The room goes into the cells, never into the icons:
+
+  | Window | Column | Row |
+  |---|---|---|
+  | 1440 × 900 | 64 px | 92 px |
+  | 1100 px wide | 61 px | 84 px |
+  | 1920 × 1080, sizes before the zoom of the page | about 90 px | about 98 px |
+
+- A column is never narrower than 60 px, nor a row lower than 84 px. In a window that is too low, the whole sheet scrolls.
+- The block stops growing at 1030 px wide and 710 px high: columns and rows of about 110 px. Beyond, the arrows would only get longer.
+- A tree has a side margin of 2 px. It has none in a tab narrower than 556 px.
+- They wrap when the tab is narrower than 544 px. Each tree is then 182 px wide:
 
   | Trees on one row | Width of the block |
   |---|---|
-  | three | 544 px |
+  | three | 544 px or more |
   | two | 363 px |
   | one | 182 px |
 
 - The trees and the skills from items share this block. So the frame of the skills from items is as wide as the trees of one row.
-- The rows of 84 px leave room for the name under the icon, on one to three lines, and for the arrow to the next row.
+- A row leaves room for the name under the icon, on one to three lines, and for the arrow to the next row.
 
 ### A skill in a tree
 
 **Icon.** 40 px, square, 1 px `--border` frame, `--panel-2` behind, 4 px from the top of its cell. Without an image, the skill name is written small (9 px, muted) in the same frame.
 
-**Name.** Under the icon, 10 px, centred, as wide as the cell. A long name wraps. It is `--faint` at level 0 and `--gold` on the chosen skill. Its background hides the arrows that pass behind it.
+**Name.** Under the icon, 10 px, centred:
+
+- It leaves 3 px of its column free. A long name wraps, so it does not touch its neighbours.
+- A word is never cut. The longest ones, as « Immobilisation », take their whole column.
+- In a tab narrower than 556 px, its letters are 0.2 px closer.
+- It is `--faint` at level 0 and `--gold` on the chosen skill.
 
 **States of the icon:**
 
 | State | Look |
 |---|---|
-| level 0 in the shown set | dimmed: partly greyed and darkened (`grayscale(0.7) brightness(0.45)`), like an unlearned skill in the game. Never transparent, so that the arrows stay hidden under it |
+| level 0 in the shown set | dimmed: partly greyed and darkened (`grayscale(0.7) brightness(0.45)`), like an unlearned skill in the game. Never transparent |
 | level **only from items** (no point invested, level above 0 in the shown set) | icon **half-dimmed** (`grayscale(0.35) brightness(0.72)`, between the normal icon and the level-0 state); level square **dashed**, blue number kept |
 
 **Arrows**:
 
-- One straight line (2 px, `--gold-dim`, small arrowhead) from the **centre** of each prerequisite's icon to the **edge** of the skill's icon.
-- Drawn under the icons. The SVG comes first, and the positioned skill cells are painted over it. So the line seems to come out of the prerequisite's icon.
-- The end point is where the centre-to-centre segment enters the 40 px square of the skill's icon, so the head stays visible.
-- A prerequisite on the same row gives a horizontal arrow. A prerequisite above gives a vertical arrow. Any other gives a diagonal.
+- A line (2 px, `--gold-dim`, small arrowhead) goes from each prerequisite to the **edge** of the skill's icon, so the head stays visible.
+- It starts 2 px **under the name** of the prerequisite. No name covers an arrow.
+- Its shape follows the place of the skill:
+
+  | The skill is | Arrow |
+  |---|---|
+  | in the same column | vertical |
+  | on the next row, in another column | diagonal |
+  | more than one row lower, in another column | vertical down to 10 px above the row of the skill, then diagonal. It goes round the skills between the two |
+  | on the same row | horizontal, from icon to icon |
+
+- Drawn under the icons and the names.
 - An arrow towards a skill with no point invested is **grey** (`--faint`, line and arrowhead), even when items give that skill a level. So the arrows leading to skills the character has not learned fade.
 - The colour does not depend on the I / II toggle. An arrow towards a skill with points invested keeps `--gold-dim`.
 
@@ -732,7 +755,7 @@ A frame below the three tree frames, inside the block of the trees. So it has it
 - A skill whose level is 0 in the shown set (given only by an item of the other set) is not shown at all.
 - The frame disappears when none is left. The I / II toggle updates it.
 
-**A cell.** Each skill is drawn like a tree cell (60 px wide): its 40 px icon, its level on the corner, its name under the icon. The level is blue and its square dashed, since no point is invested in it. There are no arrows.
+**A cell.** Each skill is drawn like a tree cell (60 px wide at least): its 40 px icon, its level on the corner, its name under the icon. The level is blue and its square dashed, since no point is invested in it. There are no arrows.
 
 **An aura given by an item** is a cell of the same frame, at the aura level. Under its name, the mention "Aura" / « Aura » (9 px, small capitals, `--faint`, interface language). A skill given both as a skill and as an aura shows two cells.
 
@@ -742,7 +765,7 @@ A skill chosen then hidden by the toggle keeps its detail in the side window.
 
 | Trees on one row | Cells per row |
 |---|---|
-| three | 9 |
+| three | 9 or more |
 | two | 6 |
 | one | 3 |
 

@@ -126,7 +126,7 @@ flowchart TD
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
   panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, three StatsPanel"]
   panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, three StatsPanel"]
-  panel --> skills["SkillTreesPanel"]
+  panel --> skills["SkillTreesPanel: one SkillArrows per tree"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
   panel --> items["SheetItems: filter, list, docked ItemCardColumn"]
   character --> values["StatsPanel: each value in a SourcedValue"]
@@ -326,6 +326,7 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 | Component | Props and events | What it does |
 |---|---|---|
 | `SkillTreesPanel` | `skills`: `CharacterDetail.skills`, read with the sheet; `weaponSet`: the weapon set of the sheet; `selectedId`; event `select` | draws the three trees and the frame of the skills from items |
+| `SkillArrows` | `tree`, `index` | the arrows of one tree, under its cells |
 | `SkillsSummary` | `skills`, `weaponSet`, `classId` (`character.classId`); event `pick` | side window when no skill is chosen |
 | `SkillDetails` | `skill`: the `SkillCell` or `ItemSkillLine`; `tree`: its `SkillTree`, `null` for a skill from items; `weaponSet`: the set shown; events `back`, `pick` | side window for the chosen skill |
 | `StatSources` | the source lines (`sources[weaponSet]` here) and the `total`; `pickable`; `itemTexts` | the composition of a level, laid in the side window |
@@ -335,7 +336,9 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 - The three trees (`skills.trees`) stand side by side and wrap (`flex-wrap`).
 - Each tree is a framed `.panel` titled with the tree name. Two neighbours share one line.
 - The trees and the frame of the skills from items stand in a `.trees-block`. The block is as wide as the trees of its first row, through the container `skill-trees` (see [ui-design-character-sheet.md, Skills tab](ui-design-character-sheet.md#skills-tab)).
-- The grid of a tree is fixed: 3 columns of 60 px × 6 rows of 84 px. The constants `COLUMN` and `ROW` give these sizes to the arrows. The CSS variables `--column` and `--row` give them to the grid.
+- `.skill-trees`, `.trees-block`, `.trees`, `.tree` and `.grid` are flex children that grow (`flex: 1 0 auto`, `1 1 0` for the width of a tree). So the trees fill the free width and height of the tab.
+- The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). `min-width: 182px` of `.tree` keeps the columns at 60 px at least.
+- Under 544 px of tab, the container query gives each tree a fixed width of 182 px, and the trees wrap.
 - Each skill is placed by `grid-area: row / column`.
 
 A cell (`.skill`) holds, in order:
@@ -348,8 +351,15 @@ The icon is dimmed (`.unlearned`) when the level is 0 for the weapon set shown.
 
 #### Arrows
 
-- An SVG of the size of the grid draws the arrows, under the skill cells.
-- One arrow (`line.arrow`, arrowhead `marker`) goes from the centre of the icon of each prerequisite (`requires`) to the point where the centre-to-centre segment enters the skill's icon.
+`SkillArrows` draws the arrows of one tree. Its props are the `tree` and its `index`, which makes the ids of the arrowheads unique.
+
+- It renders an SVG that covers the grid, under the skill cells.
+- The cells follow the free room, and a name takes one to three lines. So `SkillArrows` measures the size of the grid and the bottom of each `.name`:
+  - when it is mounted;
+  - when the grid changes size (`ResizeObserver`, disconnected when the tab closes);
+  - when the tree changes, for example after a change of the item language.
+- The measures are divided by the zoom of the page (`cssZoom` of `draggableCard.ts`).
+- One arrow (`polyline.arrow`, arrowhead `marker`) goes from under the name of each prerequisite (`requires`) to the edge of the icon of the skill. It turns once when the skill is more than one row lower in another column. The shapes are in [ui-design-character-sheet.md, A skill in a tree](ui-design-character-sheet.md#a-skill-in-a-tree).
 - When the target skill has no point invested, its arrow gets `.inactive` (grey, `--faint`). It also gets the tree's second marker, `skill-arrow-<k>-inactive`, whose head is grey.
 - "No point invested" means `base` 0, even with a level from items, whatever the weapon set shown.
 - A prerequisite that is not in the tree has no arrow.
@@ -373,7 +383,7 @@ The frame `section.item-skills.panel` "Skills from items" / « Compétences des 
 - It lists the computed `itemSkills`: the skills of `skills.itemSkills` whose `levels[weaponSet]` is above 0.
 - A skill given only by an item of the other set is not shown.
 - The frame disappears when no skill is left. Switching the set updates it.
-- Its cells `.skill.item-skill` form a grid `.cells` of 60 px columns. A row holds as many as the width of the trees allows.
+- Its cells `.skill.item-skill` form a grid `.cells` of equal columns, 60 px at least. A row holds as many as the width of the trees allows.
 - Each cell holds, in order:
   1. the `button.pick` icon;
   2. the `.level` square, always `.raised`. The cell is always `.from-items`, since an `ItemSkillLine` has no points;
@@ -717,7 +727,7 @@ In one column, `align-content: start` keeps the rows of the body at the height o
 | the tab, without a side window | the whole sheet |
 | the tab, with a side window | what the side window leaves (`minmax(0, 1fr)`) |
 | the side window (`--preview-width` of `.body.beside-summary`) | 250 px, in every window |
-| the gap between them (`--column-gap`) | 32 px. It is 14 px in a window 1200 px wide or less |
+| the gap between them (`--column-gap`) | 32 px. It is 16 px on the Skills tab (`.body.beside-trees`). On the other tabs, it is 14 px in a window 1200 px wide or less |
 | the docked card of the Items tab | 336 px. It is 306 px when the tab is 1002 px wide or less |
 
 In a layout, the cells measure from 18 to 34 px (`MIN_CELL_PX` / `MAX_CELL_PX` of `CharacterLayout`). On a narrower screen:

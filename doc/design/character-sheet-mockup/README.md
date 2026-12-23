@@ -44,7 +44,7 @@ The script keeps the Edge profile in the Windows temporary folder, outside the r
 - The whole Mercenary page is invented. No screenshot of this sub-tab exists.
 - The other values are illustrative. No page reads a save.
 
-The names of the waypoints and the arrows of the skill trees are not invented. The application reads both from the game data and shows them.
+The names of the waypoints and the arrows of the skill trees are not invented. The application already shows both, from the game data.
 
 ## Decisions
 
@@ -65,7 +65,7 @@ The application follows the mockup, except on these points of the character shee
 
 | Subject | The mockup | The application |
 |---|---|---|
-| help sentences | one on several pages | none for now |
+| help sentences | one on several pages | only two: one on the Skills tab, one on the free room of a mule |
 | scroll of the Items page at 1100 px | the whole sheet | the list and the card, each apart |
 | place of the weapon set | three places | always at the right end of the bar under the tabs |
 | marks explained on the Overview | two | the four marks of a tile |

@@ -169,6 +169,7 @@ Where each one is used:
   - the frame of the item shown and of the picked items, and the mark of the row of the item shown (section 4);
   - the titles of panels and of sections, the name in the header of a sheet;
   - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables), semi-bold. It wins over the blue.
+  - *(character statistics)* the points still to spend: `.remaining` of `StatsPanel`, semi-bold.
 - **`--gold-pale`**:
   - the title of a window in its strip, and the title band of a block of an item card;
   - the open tab, a hovered tab, the application name;
@@ -817,6 +818,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background, lighter on hover. A rune keeps the white border of a normal item | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
 | Item shown (selected, its card displayed) | **gold** frame and gold background of its tile; **gold** highlight of its row, with a gold mark on its left (details below) | sheets, layouts, Items tab, collection wall |
 | Ethereal item | tile at 70 % opacity | layouts |
+| Item that does not match the filter | tile at 22 % opacity, still clickable | layouts of the character sheet |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
 | Cells taken by a hidden item that is not served (no record) | hatched cells, dashed border (`.hidden-cell`), tooltip "Miscellaneous item (not listed)" | layouts |
 | Free spots of a size | cells outlined with 2 px **green dashes** (`--spot-line`) over a very light green fill (`--spot-bg`), shown while a size is hovered (`.spot`). The border is drawn inside the spot, so the spot keeps the size of its cells | character sheet of a mule, Transfer tab |
@@ -1154,6 +1156,7 @@ All are files of `frontend/src/components/`.
 | `ExperienceBar` | a level and experience bar |
 | `MercenaryAuras` | the Auras panel, in the side window of the Mercenary tab |
 | `SkillTreesPanel` | the Skills tab: the three trees and the skills from items |
+| `SkillArrows` | the arrows of a skill tree |
 | `SkillDetails`, `SkillsSummary` | the side window of the Skills tab: detail of a skill, summary. `SkillDetails` also serves an aura of the mercenary |
 | `QuestsPanel` | the Quests and Waypoints tab: the choice of the view, one block per act |
 | `QuestDetails` | the side window of the Quests tab: summary, detail, legend |

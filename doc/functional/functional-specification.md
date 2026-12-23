@@ -503,9 +503,10 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-skl-01"></a>**RG-SKL-01** Skill trees (feature "Skill trees", Backlog task TASK-15).
   - **Tab**: **Skills** of the character sheet (« Compétences » in French), between **Mercenary** and **Quests and Waypoints**, not for mules. It shows the three skill trees of the class as in the game.
   - **A tree**: a grid of 6 rows × 3 columns, with the icon of each skill at its place.
-    - An arrow comes from each prerequisite, from the centre of its icon.
+    - An arrow comes from each prerequisite, from under its name.
+    - No name covers an arrow nor another name.
     - The arrow is grey when the skill it leads to has no point invested, even when items give it a level.
-  - **Layout**: the trees side by side, the third below the first two on a narrow window. The levels follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)).
+  - **Layout**: the trees side by side, over the whole free room of the tab. The third goes below the first two on a narrow window. The levels follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)).
   - **Name** of each skill, under its icon.
   - **Level square**, on the corner of each icon:
 
