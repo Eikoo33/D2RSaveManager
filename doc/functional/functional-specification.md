@@ -1242,7 +1242,7 @@ The interface is a web application, served on the user's machine by the backend,
     - English: "SSH key not found: <path>"
     - French: "clé SSH introuvable : <chemin>"
 
-- <a id="ef-git-02"></a>**EF-GIT-02** The tab shows the detected repository (root, branch, remote branch or "commit only"), "not in a git repository" or "git not found". The git checkbox can only be ticked if a repository is found.
+- <a id="ef-git-02"></a>**EF-GIT-02** The tab shows the detected repository (root, branch, remote branch or "commit only"), "not in a git repository" or "git not found". The git checkbox can only be ticked if a repository is found. A hint under the git settings says that the user must install Git for Windows, because the setup does not include it ([`ENF-05`](#enf-05)).
 
 - <a id="ef-git-03"></a>**EF-GIT-03** Configurable commit message.
   - **Content**: a line of at most 200 characters, with the parameters `{date}`, `{time}` and `{trigger}`.

@@ -1800,6 +1800,8 @@ The "Git" block is a `fieldset`. While automatic backup is not ticked, it is dis
 | "Commit message" field `gitMessage` | 200 characters; see below |
 | "SSH key (push)" field `gitSshKey` | path of a private key without a passphrase. Empty: the ssh configuration of the account running the application. Disabled like the message when `git` is not ticked |
 
+The hint `backup.gitHint` ends the block. It says that the user must install Git for Windows, what is committed and when the push happens.
+
 The line of the detected repository (`small.git-repo`) shows one of three texts:
 
 | Text | Look |
