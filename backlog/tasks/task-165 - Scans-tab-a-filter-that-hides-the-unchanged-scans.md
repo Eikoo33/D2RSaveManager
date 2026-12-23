@@ -1,10 +1,10 @@
 ---
 id: TASK-165
 title: 'Scans tab: a filter that hides the unchanged scans'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T16:17:38Z'
-updated_date: '2026-12-23T16:21:22Z'
+updated_date: '2026-12-23T16:54:25Z'
 labels:
   - backend
   - frontend
