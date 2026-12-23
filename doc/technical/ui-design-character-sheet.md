@@ -303,7 +303,7 @@ They are absent when the experience is unknown.
 
 A legend is a line of samples that starts with the word "Legend" (`LegendRow`, [ui-design.md](ui-design.md)). Two tabs have one at their top.
 
-**Overview** (`LayoutLegend`): the marks of a tile.
+**Overview** (`LayoutLegend`): the marks of a tile. The Overview of the stash sheet has the same legend, without "Requirements not met".
 
 | Sample | Words | On the sheet of a backup |
 |---|---|---|

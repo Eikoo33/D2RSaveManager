@@ -11,6 +11,7 @@ import RefusedHere from './RefusedHere.vue'
  * Grids of the normal tabs of a shared stash: all of them together, in smaller cells and on rows (overview), or one
  * tab alone at its full size. The free cells of what is shown are written above; in the overview, the title of each
  * grid gives its own. Every grid works the same way in both.
+ * The items are dragged and dropped only with `movable` (Transfer tab).
  * The grids that are not shown stay in the page: removing the tile that is dragged would lose the end of its drag.
  * The parent is inside a query container of the width (`container-type: inline-size`), which sizes the cells of the
  * overview; `--cell` is the size of a cell of a tab alone.
@@ -30,6 +31,10 @@ const props = defineProps<{
   refusedAt?: string
   /** item whose card is shown: its tile is marked in gold */
   selectedId?: string
+  /** ids of the items left out by a filter: dimmed, still clickable */
+  dimmed?: string[]
+  /** drag and drop: tiles to drag, cells where to drop */
+  movable?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -73,7 +78,8 @@ const tabs = computed(() =>
         :rows="g.rows"
         :hidden="g.hatched"
         :selected-id="selectedId"
-        movable
+        :dimmed="dimmed"
+        :movable="movable"
         :owner="stash.id"
         @select="emit('select', $event)"
         @drag="emit('drag', $event)"

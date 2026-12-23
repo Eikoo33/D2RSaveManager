@@ -47,7 +47,6 @@ type Allowed = Record<string, Record<string, string>>
 // reasons shared by several literals
 const SHADOW = 'black shadow'
 const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
-const CHEST = 'drawing of the chest: wood and lock'
 const BANNER = 'background and text of a full-width message'
 const HEADER = 'stone plate of the header and text of its tabs, values of the mockup'
 const HARDCORE = 'drawing of the hardcore banner'
@@ -85,13 +84,9 @@ const COLOURS: Allowed = {
     'rgba(0, 0, 0, 0.45)': SHADOW,
   },
   CharactersView: {
-    '#7a4e2a': CHEST,
-    '#5e3a1e': CHEST,
-    '#f0d77a': CHEST,
     '#a6e0a6': FREE_ROOM,
     '#2f7a3a': FREE_ROOM,
     'rgba(24, 92, 38, 0.35)': FREE_ROOM,
-    'rgba(0, 0, 0, 0.35)': SHADOW,
   },
   EquipmentDoll: {
     '#3f3933': WELL,
@@ -342,6 +337,7 @@ describe('elements that float', () => {
     ['MoveView', '.item-cards'],
     ['FavouritesView', '.item-cards'],
     ['CharacterDetail', '.item-cards'],
+    ['StashDetail', '.item-cards'],
   ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {
     expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)
     expect(rule(view, selector)).toContain('z-index: 5;')
@@ -353,6 +349,12 @@ describe('elements that float', () => {
     expect(rule('CharacterDetail', '.item-card')).toMatch(/position: absolute;[^}]*width: 300px;/)
     // the grids take the room of the right column
     expect(rule('CharacterDetail', '.body.whole')).toContain('grid-template-columns: minmax(0, 1fr);')
+  })
+
+  it('places the card of the grids of a shared stash like the one of a character', () => {
+    for (const selector of ['.item-cards', '.item-card', '.item-card:focus'])
+      expect(rule('StashDetail', selector)).toBe(rule('CharacterDetail', selector))
+    expect(rule('StashDetail', '.body')).toContain('position: relative;')
   })
 
   it('squares the composition of a skill placed in its column, which does not float', () => {

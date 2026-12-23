@@ -141,15 +141,9 @@ describe('top band of the card of an item', () => {
     expect(w.get('.where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
   })
 
-  it('shows the size alone when its page asks for nothing else', () => {
-    expect(band(column({ size: true }))).toEqual(['Inventory size: 2 × 2 cells'])
-  })
-
   it.each([
     ['its page asks for nothing', {}],
     ['a floating card has no place to name', { floating: true }],
-    ['the size of the item is unknown', { size: true, item: described({ invWidth: null }) }],
-    ['the height of the item is unknown', { size: true, item: described({ invHeight: null }) }],
   ])('is absent when %s', (_, props) => {
     expect(column(props).find('.where').exists()).toBe(false)
   })

@@ -5,14 +5,15 @@ import LegendRow from './LegendRow.vue'
 
 /**
  * Legend of the dolls and of the grids (`CharacterLayout`, `ItemGrid`): each mark that a tile can have, with its words.
- * On a backup copy (`readOnly`), the tiles have neither the favourites nor the buffer of the saves.
+ * On a backup copy (`readOnly`), the tiles have neither the favourites nor the buffer of the saves. In a shared stash
+ * (`noWearer`), no one wears the items: no requirement is unmet.
  */
-defineProps<{ readOnly?: boolean }>()
+defineProps<{ readOnly?: boolean; noWearer?: boolean }>()
 </script>
 
 <template>
   <LegendRow>
-    <span
+    <span v-if="!noWearer"
       ><span class="unusable" aria-hidden="true" /><span class="words">{{ t('layout.legend.unusable') }}</span></span
     >
     <span v-if="!readOnly"
