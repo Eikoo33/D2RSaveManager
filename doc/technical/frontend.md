@@ -1493,7 +1493,7 @@ The list has one row `.copy-row` per dated backup, in the order received (newest
 2. a folder button (`button.ghost.open-copy-folder`, icon `FolderIcon`). It opens the folder of that backup in the Windows Explorer (`api.openBackupCopyFolder(day)`). It does not open the backup. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
 3. a bin button (`button.ghost.delete-copy`, icon `BinIcon`). It deletes that backup without opening it (see [Delete a backup](#delete-a-backup)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer le backup du {date} ».
 
-`BinIcon` is the drawn bin of the buttons that delete something. `FavouritesView` uses it too, for a favourite list. Both icons take the colour of their button.
+`BinIcon` is the drawn bin of the buttons that delete something. `FavouriteLists` uses it too, for a favourite list. Both icons take the colour of their button.
 
 | Case | Display |
 |---|---|
@@ -2211,7 +2211,7 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 - The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters.
-- A request to open the favourites (`store.openFavourites`) switches to Transfer. No component makes this request.
+- A request to open the favourites (`store.openFavourites`) switches to Transfer. The callers are in [Navigation to the favourites](frontend-item-move.md#navigation-to-the-favourites).
 
 The badge of the novelties:
 
@@ -2617,7 +2617,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
-| `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
+| `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives |
 
 #### Card beside a list (`.card-beside`)
 
@@ -2776,8 +2776,9 @@ How `raisedPlace` chooses the `top`:
 | `CharacterDetail`, the Overview ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) | `ItemCardColumn` | an item |
 | `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail` | a found entry of the collection |
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
+| `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
 
-`FavouritesView` does not use it: it shows one card, without a pin nor ✕.
+What `FavouritesView` gives is under the next table.
 
 **What the page gives** (`CardsPage`):
 
@@ -2788,6 +2789,12 @@ How `raisedPlace` chooses the `top`:
 | `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the tile or the `.entry` whose `data-item-id` is the id, in the panel where it was hovered |
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout | the tile | the `.grid` around the tile, or the `.entry`. Without a tile, `.move-view` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` | the found tiles and the names of the last finds | `.tile, .entry` |
+
+In `FavouritesView`:
+
+- `origin` and `bar` are `.favourites-view`;
+- `opener` is the `.entry` or the `.result` whose `data-item-id` is the id, and `anchor` is this row. Without a row, `anchor` is `.favourites-view`;
+- `keep` is `.entry, .result`.
 
 **What it returns:**
 
@@ -3007,16 +3014,16 @@ The windows of each tab:
 | `ScansView` | one window, in a `.window-page` |
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
-| `FavouritesView` | the lists column and the items column. The card of the hovered item is not a window |
+| `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name) and the search (`FavouriteAddItems`, title `favourites.addItems`). The cards of the hovered items are not windows |
 
-Six of these windows are side windows:
+Seven of these windows are side windows:
 
 | View | Side windows | Element |
 |---|---|---|
 | `CharactersView` | `FolderSidebar` and the list | `aside.sidebar`, `main.main` |
 | `ItemsView` | the search | `aside.filters-window` |
 | `CollectionView` | the collections and the statistics | `aside.collections`, `aside.statistics` |
-| `FavouritesView` | the lists column | `aside.lists-column` |
+| `FavouritesView` | the lists and the search | `aside.lists-column`, `aside.add-items` |
 
 ### Shared classes
 
@@ -3260,8 +3267,8 @@ A function needed by several components lives in one module of `src/`, never cop
 |---|---|---|---|
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, the item filters of `CharacterDetail` and `StashDetail` |
 | `ownerLabel(owner)` | `ownerLabel.ts` | names an owner in the owner lists: its name, or `itemMove.archivedOwner` ("name (folder)") when it is archived | `ItemMoveDialog`, `OwnerPicker`, `OwnerTitle`, `MoveView`, `BufferPanel` |
-| `recordPlace(place)` | `ownerLabel.ts` (TASK-26) | says where an item is, see below | `ItemSearchPicker` (its results), `FavouritesView` (each copy of an entry) |
-| `recordOwner(place)` | `ownerLabel.ts` | the owner part of `recordPlace` alone | `recordPlace`, `FavouritesPanel` |
+| `recordPlace(place)` | `ownerLabel.ts` (TASK-26) | says where an item is, see below | `ItemSearchPicker` (its results), `notFoundText` |
+| `recordOwner(place)` | `ownerLabel.ts` | the owner part of `recordPlace` alone | `recordPlace`, `FavouritesPanel`, `FavouriteEntries` (each copy of an entry) |
 | `locationLabel(location, x)` | `ownerLabel.ts` | names a location key, see below | |
 | `notFoundText(entry)` | `ownerLabel.ts` | the mention of a favourite without a copy, see below | |
 | `startRecordDrag(event, record)` | `itemDrag.ts` | starts the drag of an `ItemRecord`: `startItemDrag` with its id, inventory size and equipment slots | `ItemGrid`, `EquipmentDoll`, which keep their own `drag` event |
@@ -3302,12 +3309,12 @@ The reactive `store`:
 | `revision` | incremented by `changed()` after each change, so that the views read again; `changed()` also refreshes the status |
 | `toasts` | the toasts shown. A toast has `closable` true when it stays until the user closes it |
 | `navigate` | the sheet to open, set by `openOwner(ownerType, ownerId, itemId?)` |
-| `openFavourites` | set by `openFavourites(itemId?)`, see [Favourite lists](#favourite-lists) |
+| `openFavourites` | the request to open the favourites, `{ item?, list? }`, set by `openFavourites(item?, list?)`. It is also the filter of the lists, until it is `null`. See [Navigation to the favourites](frontend-item-move.md#navigation-to-the-favourites) |
 
 | Function | What it does |
 |---|---|
 | `refreshStatus()` | reads the status and keeps its language in `localStorage` (`lang`) |
-| `toast(text, kind, ms)` | shows a toast. `kind` is `ok` (the default), `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it |
+| `toast(text, kind, ms, action?)` | shows a toast. `kind` is `ok` (the default), `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it. `action` is a `ToastAction` `{ label, run }`: the toast offers it as a button |
 | `closeToast(id)` | removes the toast `id`, if it is still shown |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
@@ -3319,6 +3326,7 @@ The reactive `store`:
 - Every toast has the same look, whatever its `kind`. A toast carries no class for its kind.
 - Each toast puts its text in `.text`. The text of an `error` toast also has the class `.error-text`. This is the only difference between the kinds.
 - A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`.
+- A toast with an `action` also has `button.action` (`small`), with the `label`. A click on it closes the toast, then calls `run`. The removal of a favourite uses it for "Undo".
 
 Three toasts stay until closed:
 
@@ -3390,7 +3398,7 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `createFavouriteList(name)` | |
 | `renameFavouriteList(name, newName)` | |
 | `deleteFavouriteList(name)` | |
-| `addFavourite(list, itemId)` | the `ItemRecord.id` |
+| `addFavourite(list, itemId, position?)` | the `ItemRecord.id`, then the index of the entry in the list. Without `position`, the item goes at the end |
 | `removeFavourite(list, id)` | the game identifier `FavouriteItem.id` |
 | `favouritesToBuffer(list)` | |
 
@@ -3512,6 +3520,8 @@ Four `One` keys do not agree with a number they show. Their text names one thing
 | `buffer.putOne` | "{name} put in the buffer": the toast names the item | always: `toggleBuffer` puts one item at a time | `moveBuffer.ts` |
 | `collection.stats.chartOne` | "On {date}: {found} / {total} found": the summary of the chart names one date | the progress holds one day | `CollectionProgressChart.vue` |
 
+`favourites.notFoundNamesOne` ("Not found: {names}.") shows no number either: it names the items. But `tCount` chooses it, by the number of names. Only the French text changes: "Introuvable" or "Introuvables".
+
 ### Shared count texts
 
 Six keys write one number with its noun. Each has its `One` key.
@@ -3535,6 +3545,8 @@ A view that shows several numbers calls `tCount` once per number. It joins the t
 | `StashDetail.vue` | the header of the stash sheet | `count.tabs`, `count.items` |
 | `CharacterCard.vue` | the item badge of a character card | `count.items` |
 | `BackupRestore.vue` | the row of a dated backup | `count.characters` |
+| `FavouriteLists.vue` | the row of a favourite list | `count.items`, `favourites.notFoundCount` |
+| `FavouriteEntries.vue` | the summary of the open list | `count.items`, `favourites.foundCount`, `favourites.notFoundCount` |
 
 ### Character status badges
 

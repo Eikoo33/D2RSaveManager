@@ -376,7 +376,7 @@ The fingerprint of an item is a 64-bit hash of its bytes, its socketed items inc
 
 A favourite list is a named list of precise items, kept by the application.
 
-- **User-visible rules**: [`EF-FAV-01`](functional-specification.md#ef-fav-01) to [`EF-FAV-06`](functional-specification.md#ef-fav-06), [`RG-FAV-01`](functional-specification.md#rg-fav-01) to [`RG-FAV-07`](functional-specification.md#rg-fav-07).
+- **User-visible rules**: [`EF-FAV-01`](functional-specification.md#ef-fav-01) to [`EF-FAV-08`](functional-specification.md#ef-fav-08), [`RG-FAV-01`](functional-specification.md#rg-fav-01) to [`RG-FAV-07`](functional-specification.md#rg-fav-07).
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#favourite-lists).
 
 ### An entry is a game identifier

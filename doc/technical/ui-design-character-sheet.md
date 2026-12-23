@@ -900,7 +900,7 @@ On the Character, Mercenary and Items tabs, the card column shows the card of th
 | Block | Content | Absent when |
 |---|---|---|
 | 1. description | a band with the size of the item (`ItemSize`), then the description of the item (`ItemTooltip`) | never. Without a known size, the band alone is absent |
-| 2. favourite lists *(favourite lists)* | a band with "★ Favourite lists" and the number of lists, then one chip per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
+| 2. favourite lists *(favourite lists)* | a band with "★ Favourite lists" and the number of lists, then one chip per list that holds the item (`ItemFavouriteLists`). The name in a chip is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
 The chips of the favourite lists take three lines at most.

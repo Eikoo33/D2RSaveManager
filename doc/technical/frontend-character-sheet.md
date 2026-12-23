@@ -1251,7 +1251,7 @@ The card is made of these components, in three blocks:
 |---|---|---|
 | 1 | `ItemSize` | the size of the item in the inventory, in the band at the top of the block |
 | 1 | `ItemTooltip` | the description of the item |
-| 2 | `ItemFavouriteLists` | the favourite lists that hold the item |
+| 2 | `ItemFavouriteLists` | the favourite lists that hold the item, each one a link to the Favourites sub-tab |
 | 3 | `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
 | 3 | `UniquePanel` | every copy of the unique item, and where they are (characters and stashes, active and archived) |
 | 3 | `RunewordPanel` | every copy of the runeword whose base is of the same family (weapon, body armour, helm, shield), and where they are |

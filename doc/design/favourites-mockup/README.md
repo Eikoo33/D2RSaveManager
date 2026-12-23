@@ -34,10 +34,21 @@ The rows are illustrative. The lists, their items, the owners and the messages a
 
 The decisions on this mockup are in the notes of Backlog task TASK-126. Backlog task TASK-129 applies them.
 
-No decision kept differs from the mockup. The mockup does not draw two things that were decided:
+The mockup does not draw two things that were decided:
 
 - The confirmation for removing an entry that is not found.
 - The creation of a list under the filter of an item.
+
+The application differs from the mockup on these points:
+
+| Point | In the application |
+|---|---|
+| Card of an item | It has a pin beside its ✕, like the cards of the Move sub-tab |
+| Item not found | Only its image is dimmed. Its name keeps its colour, and its row has the plain line of the other rows |
+| Numbers of a list | A "·" separates them |
+| Result of "Put in the buffer" | It stands between the items and the foot. It covers no item |
+
+The behaviour of the sub-tab is in the [functional specification](../../functional/functional-specification.md#ef-fav-02), its look in [ui-design.md](../../technical/ui-design.md#favourites-sub-tab).
 
 ## Wide screens
 
