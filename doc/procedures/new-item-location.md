@@ -500,18 +500,22 @@ First ask the user, and record the answers in `business-rules.md`:
    2. `StashDetail.vue`, `tabs`: today, the tabs of `STACK_TABS` show only when `stash.materialsTab` is true. If the new tab has its own field in `StashInfo`, give it its own condition there.
    3. `locales/en.ts` and `locales/fr.ts`: add `stash.<key>`, the name of the tab.
    4. `StashStacks.vue`, `stackOrder`: add the order of its stacks.
-   5. `StashStacks.vue`, `subgroupOf`: give the sub-group of its stacks. Without a change, their codes fall into `other`, and the title is "Other".
+   5. `StashStacks.vue`, `subgroupOf`: give the sub-group of its stacks. Without a change, their codes fall into `other`. Its title is "Other".
 
-      | Stacks wanted | Change |
+      | Stacks wanted | What `subgroupOf` returns for their codes |
       |---|---|
-      | without a title, like the runes | `subgroupOf` returns `null` for their codes |
-      | in a new sub-group | `subgroupOf` returns its key. Add this key to `SUBGROUP_ORDER`, and its title `stash.sub.<key>` to `locales/en.ts` and `locales/fr.ts` |
+      | without a title, like the runes | `null` |
+      | in a new sub-group | the key of the sub-group |
+
+      A new sub-group needs two more changes:
+      - `StashStacks.vue`, `SUBGROUP_ORDER`: add its key.
+      - `locales/en.ts` and `locales/fr.ts`: add its title, `stash.sub.<key>`.
 
    **A tab with a grid**:
    1. `StashDetail.vue`, `placeOrder`: give the place of its group in the Items tab. This function puts the groups `stash-tab-<n>` first, by number. The other groups come after them.
    2. `freeSpace.ts`, `stashSpace`: add the grid of the tab, with its key and its size. Today, this function only builds the keys `stash-tab-<n>`, from the number of normal tabs.
    3. `StashGrids.vue`, `tabs`: give the title of the grid. Today, every title is `stash.tabN` with the rank of the grid.
-   4. `StashGrids.vue`, style: if the grid does not have 10 columns, change what counts 10 columns:
+   4. `StashGrids.vue`, style: it is written for 10 columns. If the grid has another number of columns, change:
       - the width of `.grid-block`;
       - the size of a cell in the Overview, `--cell` of `.stash-grids.overview`;
       - the widths 524, 348 and 240 px of the container queries.

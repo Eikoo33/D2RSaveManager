@@ -1554,7 +1554,7 @@ Top → bottom, gap 10:
 
 It is the same as the Items tab of the character sheet. It holds the filter, its help sentence and the list by group. The docked card is at the right.
 
-- One group per tab of the stash. Each unknown place has its own group, after them.
+- Each tab of the stash has its own group. Each unknown place also has its own group, after those of the tabs.
 - No group is collapsed by default. The browser remembers the collapsed groups. A search expands every group.
 - The quantity `×N` follows the name.
 - The list and the card scroll apart. The header stays in view. In a very low window, the whole sheet scrolls, header included.
