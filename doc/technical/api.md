@@ -655,16 +655,16 @@ A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a
 
 #### One row by its key
 
-`GET /items?key=<key>` answers the row whose `ItemGroup.key` is `<key>`, with all its copies in their usual order.
+`GET /items?key=<key>` answers the row whose `ItemGroup.key` is `<key>`. The row holds all its copies, in their usual order.
 
-- The key is compared exactly: capitals, accents and spaces count.
+- The server compares the key exactly. Capitals, accents and spaces count.
 - The answer stays an `ItemPage`, with one row at most.
 - An unknown key gives an empty page, not an error.
 - The other filters still apply. With `q`, only the copies that match the text stay.
 - The facets count the copies of the row only.
-- A hidden item is not found by its key while the setting [`showMiscItems`](configuration.md#showmiscitems) is false ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
-- The key of a runeword holds its name in the item language. A key kept from another item language can find nothing.
-- The key is percent-encoded in the address, like any parameter: the `#` of `item:/Lydia#3be56f6e` is sent as `%23`.
+- While the setting [`showMiscItems`](configuration.md#showmiscitems) is false, the key of a hidden item finds nothing ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
+- The key of a runeword holds its name in the item language. A key kept from another item language may find nothing.
+- The client percent-encodes the key in the address, like any parameter. It sends the `#` of `item:/Lydia#3be56f6e` as `%23`.
 
 ### Copies of a runeword
 
