@@ -10,6 +10,8 @@ import {
 } from './api'
 import { openFavourites, store, toast } from './store'
 import { config } from './config'
+import { newScans, refreshScans, scanNow, scans } from './scans'
+import { scanPage, scanRun } from './scans.fixture'
 import { formatDate } from './i18n'
 import App from './App.vue'
 import source from './App.vue?raw'
@@ -134,6 +136,7 @@ beforeEach(() => {
     trophies: [],
     trophiesReadable: true,
   })
+  Object.assign(scans, newScans())
   config.loaded = false
   config.settings = null
   config.backup = null
@@ -504,6 +507,34 @@ describe('reload of the saves', () => {
     expect(w.get('.toast').text()).toBe('Scan done')
     await vi.advanceTimersByTimeAsync(2000)
     expect(w.find('.toast').exists()).toBe(false)
+  })
+
+  it('shows the first page of the history of the scans, like the button of the Scans tab', async () => {
+    vi.spyOn(api, 'rescan').mockResolvedValue(status())
+    const read = vi.spyOn(api, 'scans').mockResolvedValue(scanPage([scanRun(1)], 45))
+    const w = await open()
+    await refreshScans()
+    scans.runs.page = 2
+    await rescanButton(w).trigger('click')
+    await flushPromises()
+    expect(scans.runs.page).toBe(0)
+    expect(read.mock.calls.slice(2)).toEqual([
+      [0, 20],
+      [0, 1],
+    ])
+  })
+
+  it('disables its button while the Scans tab waits for a scan', async () => {
+    let done!: (s: Status) => void
+    vi.spyOn(api, 'rescan').mockReturnValue(new Promise((r) => (done = r)))
+    const w = await open()
+    const scan = scanNow()
+    await flushPromises()
+    expect(rescanButton(w).attributes('disabled')).toBeDefined()
+    done(status())
+    await scan
+    await flushPromises()
+    expect(rescanButton(w).attributes('disabled')).toBeUndefined()
   })
 
   it('shows the error and enables the button again when the reload fails', async () => {
