@@ -34,6 +34,8 @@ const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
 /** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
 const labels = reactive(new Map<string, string>())
+/** group whose banner was clicked last (group key): without a chosen item, the arrows go on from it */
+let toggled: string | null = null
 let requestId = 0
 let timer: number | undefined
 
@@ -54,6 +56,7 @@ async function search(reset = true) {
       openedByArrow.clear()
       if (selected.value && !res.entries.some((g) => g.items.some((r) => r.id === selected.value!.id))) {
         selected.value = null
+        toggled = null
       }
     }
   } catch (e) {
@@ -135,6 +138,8 @@ function clear(filters: Partial<ItemFilterValues>) {
  * nothing; closing removes the selection of a copy that leaves the list with it
  */
 function toggleGroup(g: ItemGroup) {
+  toggled = g.key
+  closed = null
   openedByArrow.delete(g.key)
   const next = new Set(expanded.value)
   if (!next.delete(g.key)) next.add(g.key)
@@ -185,6 +190,7 @@ function closeCard() {
     closed.row.focus()
   } else listEl.value!.focus()
   selected.value = null
+  toggled = null
 }
 
 /** new results removed the row that had the focus: the list takes it */
@@ -217,13 +223,26 @@ function goTo(next: ItemRecord) {
   void nextTick(keepArrows)
 }
 
+/**
+ * without a chosen item, the item that an arrow (`step`: 1 down, -1 up) goes on from: around the group whose banner was
+ * clicked last, otherwise the item whose card was closed. Down enters an open group by its first copy, and skips a
+ * closed one
+ */
+function startOf(step: 1 | -1) {
+  const items = entries.value.find((g) => g.key === toggled)?.items
+  if (!items) return resumeFrom()
+  if (step === -1) return items[0]
+  if (!expanded.value.has(toggled!)) return items.at(-1)!
+  return navigable.value[navigable.value.indexOf(items[0]) - 1] ?? null
+}
+
 /** keyboard arrows on the results; the drop-down lists of the tab keep their own */
 const onKey = useListKeys(
   () => navigable.value,
   computed({ get: () => selected.value, set: (r) => goTo(r!) }),
   listEl,
   '.row.sel',
-  resumeFrom,
+  startOf,
 )
 
 // buffer button and mark on each result

@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type CharacterInfo, type StashInfo, type Status } from './api'
+import { api, type CharacterInfo, type RunPage, type ScanRun, type StashInfo, type Status } from './api'
 import { newScans, readOwners, readScans, refreshScans, scanNow, scans, setHideUnchanged } from './scans'
 import { scanPage, scanRun } from './scans.fixture'
 import { store } from './store'
@@ -98,6 +98,17 @@ describe('filter that hides the unchanged scans', () => {
 })
 
 describe('last scan', () => {
+  /** the first line of the whole history arrives when the test decides: one entry per read, in the order asked */
+  function slowFirstLines() {
+    const answers: { answer: (page: RunPage<ScanRun>) => void; fail: (error: Error) => void }[] = []
+    vi.spyOn(api, 'scans').mockImplementation((page, size) =>
+      size === 1
+        ? new Promise((answer, fail) => answers.push({ answer, fail }))
+        : Promise.resolve(scanPage([], 0, page, size)),
+    )
+    return answers
+  }
+
   it('is unknown before the first read', () => {
     expect(scans.last).toBeNull()
   })
@@ -121,6 +132,28 @@ describe('last scan', () => {
   it('has its error thrown to the tab that opens', async () => {
     vi.spyOn(api, 'scans').mockRejectedValue(new Error('History unreadable'))
     await expect(readScans()).rejects.toThrow('History unreadable')
+  })
+
+  it('stays the one of the last read when an older answer arrives after it', async () => {
+    const answers = slowFirstLines()
+    const older = readScans()
+    const newer = readScans()
+    answers[1]!.answer(scanPage([scanRun(46)]))
+    await newer
+    answers[0]!.answer(scanPage([scanRun(45)]))
+    await older
+    expect(scans.last).toEqual(scanRun(46))
+  })
+
+  it('ignores the failure of an older read that arrives after the last answer', async () => {
+    const answers = slowFirstLines()
+    const older = readScans()
+    const newer = readScans()
+    answers[1]!.answer(scanPage([scanRun(46)]))
+    await newer
+    answers[0]!.fail(new Error('too late'))
+    await expect(older).resolves.toBeUndefined()
+    expect(scans.last).toEqual(scanRun(46))
   })
 })
 
@@ -147,6 +180,19 @@ describe('owners that the Characters tab can open', () => {
     read.mockRejectedValue(new Error('offline'))
     await readOwners()
     expect(Object.keys(scans.owners)).toEqual(['/Azula', 'Mules/Toto'])
+  })
+
+  it('stay the ones of the last read when older lists arrive after it', async () => {
+    const answers: ((list: CharacterInfo[]) => void)[] = []
+    vi.spyOn(api, 'characters').mockImplementation(() => new Promise((answer) => answers.push(answer)))
+    vi.spyOn(api, 'stashes').mockResolvedValue([])
+    const older = readOwners()
+    const newer = readOwners()
+    answers[1]!([{ id: '/Azula' }] as CharacterInfo[])
+    await newer
+    answers[0]!([{ id: '/Gone' }] as CharacterInfo[])
+    await older
+    expect(scans.owners).toEqual({ '/Azula': 'character' })
   })
 })
 

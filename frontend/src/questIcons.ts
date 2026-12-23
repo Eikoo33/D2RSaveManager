@@ -1,6 +1,6 @@
 /**
- * Icônes des quêtes (src/assets/quests/<id>.png, intégrées au build), nommées par l'identifiant de la quête de l'API
- * (`a1q1` … `a5q6`, ordre de la sauvegarde).
+ * Icons of the quests (src/assets/quests/<id>.png, bundled in the build), named by the identifier of the quest in the
+ * API (`a1q1` … `a5q6`, order of the save).
  */
 const QUEST_IMAGES = Object.fromEntries(
   Object.entries(import.meta.glob<string>('./assets/quests/*.png', { eager: true, import: 'default' })).map(
@@ -8,5 +8,5 @@ const QUEST_IMAGES = Object.fromEntries(
   ),
 )
 
-/** image de la quête (`a1q1`…), undefined si aucune */
+/** image of the quest (`a1q1`…), undefined if there is none */
 export const questIcon = (id: string): string | undefined => QUEST_IMAGES[id]

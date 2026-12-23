@@ -27,7 +27,7 @@ describe('usePolling', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('charge au montage, puis rafraîchit toutes les 5 secondes', async () => {
+  it('loads on mount, then refreshes every 5 seconds', async () => {
     const w = mount(Polled)
     await flushPromises()
     expect(load).toHaveBeenCalledTimes(1)
@@ -42,7 +42,7 @@ describe('usePolling', () => {
     w.unmount()
   })
 
-  it("ne rafraîchit pas tant que le premier chargement n'est pas terminé", async () => {
+  it('does not refresh as long as the first loading is not finished', async () => {
     let done = () => {}
     load = vi.fn(() => new Promise<void>((resolve) => (done = resolve)))
     const w = mount(Polled)
@@ -56,7 +56,7 @@ describe('usePolling', () => {
     w.unmount()
   })
 
-  it("s'arrête quand le composant disparaît", async () => {
+  it('stops when the component disappears', async () => {
     const w = mount(Polled)
     await flushPromises()
     vi.advanceTimersByTime(5000)
@@ -66,7 +66,7 @@ describe('usePolling', () => {
     expect(refresh).toHaveBeenCalledTimes(1)
   })
 
-  it("s'arrête quand le composant est mis en veille et rafraîchit aussitôt quand il revient", async () => {
+  it('stops when the component is deactivated and refreshes at once when it comes back', async () => {
     const host = mount(Host)
     await flushPromises()
     expect(load).toHaveBeenCalledTimes(1)
@@ -84,7 +84,7 @@ describe('usePolling', () => {
     expect(refresh).toHaveBeenCalledTimes(2)
   })
 
-  it("ne garde qu'une horloge quand le composant revient après une mise en veille pendant le chargement", async () => {
+  it('keeps a single timer when the component comes back after being deactivated during the loading', async () => {
     let done = () => {}
     load = vi.fn(() => new Promise<void>((resolve) => (done = resolve)))
     const host = mount(Host)

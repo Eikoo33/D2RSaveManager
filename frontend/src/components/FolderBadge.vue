@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Pastille qui nomme un dossier d'archive : le pictogramme de dossier, puis le texte (slot). Le `title` passe.
+// Badge that names an archive folder: the folder icon, then the text (slot). The `title` is passed on.
 import FolderIcon from './FolderIcon.vue'
 </script>
 

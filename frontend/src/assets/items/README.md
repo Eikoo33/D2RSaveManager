@@ -1,12 +1,12 @@
-Icônes des runes, gemmes et matériaux affichées dans les onglets Runes / Gems / Materials du coffre partagé.
+Icons of the runes, gems and materials shown in the Runes / Gems / Materials tabs of the shared stash.
 
-Chaque fichier porte le code de l'objet dans le jeu (`r01` = El … `r33` = Zod, `gcv` = améthyste ébréchée,
-`xa1` = éclat de Pierre-Monde occidental, `ua1` = Talic's Anguish…). Un objet sans icône s'affiche sans image.
+Each file is named after the code of the item in the game (`r01` = El … `r33` = Zod, `gcv` = Chipped Amethyst,
+`xa1` = Western Worldstone Shard, `ua1` = Talic's Anguish…). An item without an icon is shown without an image.
 
-Sources :
-- runes (`r01`–`r33`) : https://diablo2.judgehype.com/objets-magiques-runes1/, converties en PNG à fond transparent
-  (le fond noir relié aux bords est effacé, le liseré sombre est adouci)
-- gemmes, crânes, clés, organes, essences, jeton, éclats, statues et potions de rajeunissement (PNG) :
+Sources:
+- runes (`r01`–`r33`): https://diablo2.judgehype.com/objets-magiques-runes1/, converted to PNG with a transparent
+  background (the black background connected to the edges is erased, the dark fringe is softened)
+- gems, skulls, keys, organs, essences, token, shards, statues and rejuvenation potions (PNG):
   https://diablo2.io/misc/
 
-Ces images sont des visuels du jeu Diablo II: Resurrected © Blizzard Entertainment.
+These images are visuals of the game Diablo II: Resurrected © Blizzard Entertainment.

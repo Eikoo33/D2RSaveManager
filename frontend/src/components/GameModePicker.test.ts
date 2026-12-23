@@ -7,11 +7,11 @@ import GameModePicker from './GameModePicker.vue'
 
 const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
 
-/** statut lu : mode affiché `mode`, interface en anglais */
+/** status read: mode shown `mode`, interface in English */
 const status = (mode: GameMode = ROTW, language: 'en' | 'fr' = 'en') =>
   ({ language, gameMode: mode, gameModes: [mode] }) as Status
 
-/** sélecteurs montés sur le mode affiché `mode`, réglages lus (mode non verrouillé par défaut) */
+/** selectors mounted on the mode shown `mode`, settings read (mode not locked by default) */
 async function open(mode: GameMode = ROTW) {
   store.status = status(mode)
   const w = mount(GameModePicker)
@@ -28,7 +28,7 @@ const options = (w: Wrapper, selector: string) =>
 
 enableAutoUnmount(afterEach)
 
-/** réglages gardés : la langue reste celle des réglages enregistrés, rien n'est relu */
+/** settings kept: the language stays the one of the saved settings, nothing is read again */
 const SETTINGS = { language: 'en', gameModeLocked: false, settingsVersion: 2 } as Settings
 let settings: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
@@ -39,12 +39,12 @@ beforeEach(() => {
   settings = vi.spyOn(api, 'settings')
 })
 afterEach(() => {
-  // le sélecteur ne lit jamais les réglages au backend : il suit la configuration gardée
+  // the selector never reads the settings from the backend: it follows the kept configuration
   expect(settings).not.toHaveBeenCalled()
 })
 
-describe('sélecteurs du mode', () => {
-  it('proposent les deux types de partie gérés et softcore / hardcore, avec un libellé accessible', async () => {
+describe('selectors of the mode', () => {
+  it('offer the two supported kinds of game and softcore / hardcore, with an accessible label', async () => {
     const w = await open()
     expect(options(w, 'select.kind')).toEqual([
       ['expansion', 'Expansion'],
@@ -58,7 +58,7 @@ describe('sélecteurs du mode', () => {
     expect(hardcoreSelect(w).attributes('aria-label')).toBe('Softcore or hardcore')
   })
 
-  it('les affichent en français', async () => {
+  it('show them in French', async () => {
     const w = await open()
     store.status = status(ROTW, 'fr')
     await flushPromises()
@@ -69,7 +69,7 @@ describe('sélecteurs du mode', () => {
     expect(switchButton(w).text()).toBe('Basculer')
   })
 
-  it('partent du mode affiché, avec un bouton Basculer encadré désactivé tant que le choix ne change pas', async () => {
+  it('start from the mode shown, with a framed Switch button disabled until the choice changes', async () => {
     const w = await open({ gameKind: 'expansion', hardcore: true })
     expect((kindSelect(w).element as HTMLSelectElement).value).toBe('expansion')
     expect((hardcoreSelect(w).element as HTMLSelectElement).value).toBe('true')
@@ -80,7 +80,7 @@ describe('sélecteurs du mode', () => {
     expect(switchButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it("activent le bouton dès qu'un des deux choix diffère du mode affiché, sans rien enregistrer", async () => {
+  it('enable the button as soon as one of the choices differs from the mode shown, and save nothing', async () => {
     const save = vi.spyOn(api, 'saveSettings')
     const w = await open()
     await kindSelect(w).setValue('expansion')
@@ -95,8 +95,8 @@ describe('sélecteurs du mode', () => {
   })
 })
 
-describe('bascule', () => {
-  it('enregistre le mode choisi, seulement lui, puis recharge toute l’application', async () => {
+describe('switch', () => {
+  it('saves the chosen mode, and only it, then reloads the whole application', async () => {
     let done!: (s: Settings) => void
     const backup = vi.spyOn(api, 'backup')
     const save = vi.spyOn(api, 'saveSettings').mockReturnValue(new Promise((r) => (done = r)))
@@ -107,12 +107,12 @@ describe('bascule', () => {
     await hardcoreSelect(w).setValue('true')
     await switchButton(w).trigger('click')
     expect(save).toHaveBeenCalledWith({ gameKind: 'expansion', hardcore: true, settingsVersion: 2 })
-    // bascule en cours : le bouton reste désactivé
+    // switch in progress: the button stays disabled
     expect(switchButton(w).attributes('disabled')).toBeDefined()
     const saved = { ...SETTINGS, gameKind: 'expansion', hardcore: true } as Settings
     done(saved)
     await flushPromises()
-    // la réponse de l'enregistrement remplace la configuration gardée ; même langue : rien d'autre n'est relu
+    // the answer of the save replaces the kept configuration; same language: nothing else is read again
     expect(config.settings).toEqual(saved)
     expect(backup).not.toHaveBeenCalled()
     expect(store.status!.gameMode).toEqual(expansionHc)
@@ -123,7 +123,7 @@ describe('bascule', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it('envoie la valeur rotw pour Reign of the Warlock', async () => {
+  it('sends the value rotw for Reign of the Warlock', async () => {
     const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
     vi.spyOn(api, 'status').mockResolvedValue(status(ROTW))
     const w = await open({ gameKind: 'expansion', hardcore: false })
@@ -134,9 +134,9 @@ describe('bascule', () => {
     expect(save).toHaveBeenCalledWith({ gameKind: 'rotw', hardcore: false, settingsVersion: 2 })
   })
 
-  it('mode affiché après la bascule autre que celui demandé : le suit et dit lequel est affiché', async () => {
+  it('mode shown after the switch other than the one asked for: follows it and says which one is shown', async () => {
     vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
-    // le backend garde un autre mode que celui demandé (backend plus ancien, par exemple) : le statut fait foi
+    // the backend keeps another mode than the one asked for (e.g. an older backend): the status is authoritative
     vi.spyOn(api, 'status').mockResolvedValue(status(ROTW))
     const w = await open()
     await kindSelect(w).setValue('expansion')
@@ -152,7 +152,7 @@ describe('bascule', () => {
     expect(store.revision).toBe(1)
   })
 
-  it('le dit en français', async () => {
+  it('says it in French', async () => {
     vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
     vi.spyOn(api, 'status').mockResolvedValue(status(ROTW, 'fr'))
     const w = await open()
@@ -164,10 +164,10 @@ describe('bascule', () => {
     ])
   })
 
-  it('montre le mode demandé même sans sauvegarde, sans message', async () => {
+  it('shows the mode asked for even without a save, without a message', async () => {
     vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
     const rotwHc: GameMode = { gameKind: 'rotw', hardcore: true }
-    // le mode demandé n'a aucune sauvegarde : il est affiché quand même, absent des modes qui en ont
+    // the mode asked for has no save: it is shown all the same, absent from the modes that have some
     vi.spyOn(api, 'status').mockResolvedValue({ ...status(rotwHc), gameModes: [ROTW] })
     const w = await open()
     await hardcoreSelect(w).setValue('true')
@@ -178,7 +178,7 @@ describe('bascule', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it("garde le choix et le mode affiché si l'enregistrement échoue", async () => {
+  it('keeps the choice and the mode shown when the save fails', async () => {
     vi.spyOn(api, 'saveSettings').mockRejectedValue(new Error('Backend injoignable'))
     const refresh = vi.spyOn(api, 'status')
     const w = await open()
@@ -193,7 +193,7 @@ describe('bascule', () => {
     expect(switchButton(w).attributes('disabled')).toBeUndefined()
   })
 
-  it('réglages modifiés ailleurs : affiche le message, les sélecteurs repartent du mode affiché', async () => {
+  it('settings changed elsewhere: shows the message, the selectors start again from the mode shown', async () => {
     const message = 'Settings were changed elsewhere since this page read them: they were read again.'
     vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
     const w = await open()
@@ -209,11 +209,11 @@ describe('bascule', () => {
     expect(switchButton(w).attributes('disabled')).toBeDefined()
     expect(config.version).toBe(3)
     expect(store.revision).toBe(0)
-    // relus par la configuration gardée, à cause du refus : le seul cas où le sélecteur les fait relire
+    // read again by the kept configuration after the refusal: the only case where the selector causes it
     settings.mockClear()
   })
 
-  it('suit le mode affiché quand le statut change (relu par le minuteur)', async () => {
+  it('follows the mode shown when the status changes (read again by the timer)', async () => {
     const w = await open()
     store.status = status({ gameKind: 'expansion', hardcore: true })
     await flushPromises()
@@ -223,15 +223,15 @@ describe('bascule', () => {
   })
 })
 
-describe('mode verrouillé (réglage)', () => {
-  it("ne montre ni les sélecteurs ni le bouton tant que le mode est verrouillé", async () => {
+describe('locked mode (setting)', () => {
+  it('shows neither the selectors nor the button while the mode is locked', async () => {
     config.settings = { ...SETTINGS, gameModeLocked: true }
     const w = await open()
     expect(w.find('select').exists()).toBe(false)
     expect(w.find('button').exists()).toBe(false)
   })
 
-  it("ne les montre pas tant que la configuration n'est pas lue", async () => {
+  it('does not show them while the configuration is not read', async () => {
     config.settings = null
     const w = await open()
     expect(w.find('select').exists()).toBe(false)
@@ -240,7 +240,7 @@ describe('mode verrouillé (réglage)', () => {
     expect(w.find('select.kind').exists()).toBe(true)
   })
 
-  it('suit le verrou de la configuration gardée (réglages enregistrés), sans rien relire', async () => {
+  it('follows the lock of the kept configuration (saved settings), without reading anything again', async () => {
     config.settings = { ...SETTINGS, gameModeLocked: true }
     const w = await open()
     config.settings = SETTINGS

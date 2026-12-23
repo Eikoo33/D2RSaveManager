@@ -12,8 +12,8 @@ const groups = () =>
 
 beforeEach(() => localStorage.clear())
 
-describe('groupes repliés', () => {
-  it('remplace d’un coup les groupes repliés, lève les ouvertures forcées et s’en souvient', () => {
+describe('collapsed groups', () => {
+  it('replaces the collapsed groups at once and remembers them, and clears the forced openings', () => {
     const g = groups()
     g.toggle('a')
     g.forceOpen('b')

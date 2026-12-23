@@ -30,9 +30,21 @@ export function newScans() {
 
 export const scans = reactive(newScans())
 
-/** the first line of the whole history alone: the page shown may be another one, or may hide the unchanged scans */
+/** number of the last read of the last scan started */
+let lastRead = 0
+
+/**
+ * the first line of the whole history alone: the page shown may be another one, or may hide the unchanged scans. Only
+ * the last read started counts: the answer or the failure of an older one is dropped
+ */
 async function readLast() {
-  scans.last = (await api.scans(0, 1)).items[0] ?? null
+  const read = ++lastRead
+  try {
+    const { items } = await api.scans(0, 1)
+    if (read === lastRead) scans.last = items[0] ?? null
+  } catch (e) {
+    if (read === lastRead) throw e
+  }
 }
 
 /** reads the current page of the history and the last scan; rejects if one of them fails, what was known is kept */
@@ -57,10 +69,18 @@ export function setHideUnchanged(hide: boolean) {
   scans.runs.setPage(0)
 }
 
-/** reads the owners that the Characters tab can open; those known are kept, without a message, if it fails */
+/** number of the last read of the owners started */
+let lastOwnersRead = 0
+
+/**
+ * reads the owners that the Characters tab can open; those known are kept, without a message, if it fails. Only the
+ * last read started counts: the answer of an older one is dropped
+ */
 export async function readOwners() {
+  const read = ++lastOwnersRead
   try {
     const [characters, stashes] = await Promise.all([api.characters(), api.stashes()])
+    if (read !== lastOwnersRead) return
     scans.owners = Object.fromEntries([
       ...characters.map((c) => [c.id, 'character']),
       ...stashes.map((s) => [s.id, 'stash']),

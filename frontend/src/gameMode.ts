@@ -3,7 +3,7 @@ import type { GameMode } from './api'
 import { t } from './i18n'
 import { store } from './store'
 
-/** nom d'un mode dans la langue de l'interface : « Reign of the Warlock, Hardcore » */
+/** name of a mode in the language of the interface: "Reign of the Warlock, Hardcore" */
 export function modeName(mode: GameMode): string {
   return t('gameMode.name', {
     kind: t(`gameMode.kind.${mode.gameKind}`),
@@ -11,12 +11,12 @@ export function modeName(mode: GameMode): string {
   })
 }
 
-/** vrai si les deux modes sont le même */
+/** true if the two modes are the same */
 export const sameMode = (a: GameMode, b: GameMode) => a.gameKind === b.gameKind && a.hardcore === b.hardcore
 
 /**
- * Texte des listes vides quand le mode affiché n'a aucune sauvegarde (absent de `gameModes` : mode choisi par une
- * bascule, montré vide) ; null s'il en a, ou tant que le statut n'est pas lu.
+ * Text of the empty lists when the mode shown has no save (missing from `gameModes`: mode chosen with a toggle, shown
+ * empty); null if it has some, or as long as the status is not read.
  */
 export const noSaveInMode = computed(() => {
   const s = store.status
