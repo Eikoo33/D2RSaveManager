@@ -94,7 +94,9 @@ describe('FavouriteLists, management of the lists', () => {
   })
 
   it('deletes nothing without a confirmation, and shows a refusal', async () => {
-    const remove = vi.spyOn(api, 'deleteFavouriteList').mockRejectedValue(new Error('No favourite list is named Build.'))
+    const remove = vi
+      .spyOn(api, 'deleteFavouriteList')
+      .mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = lists()
     await rows(w)[0].get('button.delete').trigger('click')
     dialog.current!.resolve(null)
