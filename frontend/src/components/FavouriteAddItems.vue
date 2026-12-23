@@ -5,8 +5,9 @@ import { t } from '../i18n'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 
 /**
- * Window "Add items" of the Favourites sub-tab, which names the list given: a click on a result of its search adds it to
- * this list, a result already in it is marked ✓ and its click does nothing. The hovering of a result is signalled, to show its card.
+ * Window "Add items" of the Favourites sub-tab, which names the list given: a click on a result of its search adds it
+ * to this list, a result already in it is marked ✓ and its click does nothing. The hovering of a result is signalled,
+ * to show its card.
  */
 const props = defineProps<{
   /** none when no list is open: the field is disabled */

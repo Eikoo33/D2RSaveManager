@@ -460,7 +460,31 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('OwnerPicker'), '.stash-owner.on')).toContain('border-color: var(--gold-dim);')
   })
 
+  it('fills the height of the Favourites sub-tab with three windows, narrower on the sides in a narrow page', () => {
+    const view = rule(scoped('FavouritesView'), '.favourites-view')
+    expect(view).toContain('height: 100%;')
+    expect(view).toContain('container: favourites-view / inline-size;')
+    const layout = rule(scoped('FavouritesView'), '.layout')
+    expect(layout).toContain('height: 100%;')
+    expect(layout).toContain('grid-template-columns: 272px minmax(0, 1fr) 348px;')
+    expect(layout).toContain('grid-template-rows: minmax(0, 1fr);')
+    expect(scoped('FavouritesView')).toMatch(
+      /@container favourites-view \(width <= 1300px\) \{\s*\.layout \{[^}]*: 232px minmax\(0, 1fr\) 300px;/,
+    )
+    expect(scoped('FavouritesView')).not.toContain('overflow')
+  })
+
+  // over the items, it would hide their ✕; over the results of the search, it would close itself
+  it('shows the card of a favourite over the window of the lists, above its foot', () => {
+    const place = rule(scoped('FavouritesView'), '.item-card')
+    expect(place).toMatch(/position: absolute;[^}]*grid-area: 1 \/ 1;/)
+    expect(place).toContain('bottom: calc(var(--foot-height) + 12px);')
+    expect(place).toContain('pointer-events: none;')
+    expect(rule(scoped('FavouritesView'), '.item-card > .card-column')).toContain('pointer-events: auto;')
+  })
+
   it('gives the feet of the favourite lists and of the open list the same height', () => {
+    expect(rule(scoped('FavouritesView'), '.layout')).toContain('--foot-height: 74px;')
     for (const window of ['FavouriteLists', 'FavouriteEntries']) {
       expect(rule(scoped(window), '.window-foot')).toContain('height: var(--foot-height);')
     }

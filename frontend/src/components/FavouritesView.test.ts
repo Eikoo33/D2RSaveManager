@@ -29,6 +29,12 @@ const chosen = (w: Wrapper) => w.findAll('.lists li.on').map((li) => li.get('.li
 const entries = (w: Wrapper) => w.findAll('.entries li')
 
 describe('FavouritesView, lists and items', () => {
+  it('takes the whole width, without centring on the width of the pages', async () => {
+    const classes = (await view()).classes()
+    expect(classes).toContain('favourites-view')
+    expect(classes).not.toContain('centred-page')
+  })
+
   it('shows the lists in their order, with their number of items, the first one chosen', async () => {
     const w = await view()
     expect(favourites).toHaveBeenCalledTimes(1)

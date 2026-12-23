@@ -10,13 +10,14 @@ import FavouriteLists from './FavouriteLists.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
 
 /**
- * Favourites sub-tab of the Transfer tab, in three columns: the lists (`FavouriteLists`), the items of the chosen list
- * (`FavouriteEntries`) with the search "Add items" under them (`FavouriteAddItems`), and the card of the first copy of
- * the hovered item, or of the hovered result. Each window runs its own actions; this view keeps what they share: the
- * chosen list, the filter on an item, what is hovered.
+ * Favourites sub-tab of the Transfer tab, in three windows as high as the tab, each scrolling inside its frame: the
+ * lists (`FavouriteLists`), the items of the chosen list (`FavouriteEntries`) and the search "Add items"
+ * (`FavouriteAddItems`). They all stay without a list. The card of the first copy of the hovered item, or of the
+ * hovered result, is over the window of the lists. Each window runs its own actions; this view keeps what they share:
+ * the chosen list, the filter on an item, what is hovered.
  * The chosen list is kept as long as the tab stays mounted. The lists are those of the `favourites` module, read again
  * at each change of the saves (a failure to read them is only the toast of the module); a refusal of another action is
- * shown in the column of the action (the lists, or the items), until the next action.
+ * shown in the window of the action (the lists, or the items), until the next action.
  */
 followFavourites()
 
@@ -56,58 +57,86 @@ const hovered = computed(
 </script>
 
 <template>
-  <div class="favourites-view centred-page">
-    <FavouriteLists
-      :lists="shownLists"
-      :current="current"
-      :filtered="itemFilter !== null"
-      @choose="choose"
-      @follow="(name) => (chosenName = name)"
-      @show-all="itemFilter = null"
-    />
-    <FavouriteEntries
-      v-model:refusal="entryRefusal"
-      :list="current"
-      :asked-id="itemFilter"
-      @hover="(e) => (hoveredId = e.id)"
-    />
-    <FavouriteAddItems :list="current" @hover="(r) => (hoveredResult = r)" />
-    <aside class="item-card">
-      <ItemCardColumn
-        v-if="hovered"
-        :item="hovered.item"
-        :item-id="hovered.id"
-        :place="hovered"
-        :copies="false"
-        floating
+  <div class="favourites-view">
+    <div class="layout">
+      <FavouriteLists
+        :lists="shownLists"
+        :current="current"
+        :filtered="itemFilter !== null"
+        @choose="choose"
+        @follow="(name) => (chosenName = name)"
+        @show-all="itemFilter = null"
       />
-      <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
-    </aside>
+      <FavouriteEntries
+        v-model:refusal="entryRefusal"
+        :list="current"
+        :asked-id="itemFilter"
+        @hover="(e) => (hoveredId = e.id)"
+      />
+      <FavouriteAddItems :list="current" @hover="(r) => (hoveredResult = r)" />
+      <aside class="item-card">
+        <ItemCardColumn
+          v-if="hovered"
+          :item="hovered.item"
+          :item-id="hovered.id"
+          :place="hovered"
+          :copies="false"
+          floating
+        />
+        <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
+      </aside>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* the tab scrolls as a whole: the lists, the items of the chosen list, then the column of the card; content centred on
-   the width of the pages (.centred-page of style.css) */
+/* the tab fills the height of the window and never scrolls as a whole: the content of each window does */
 .favourites-view {
+  container: favourites-view / inline-size;
   height: 100%;
-  overflow: auto;
-  padding-top: 14px;
-  padding-bottom: 14px;
+}
+/* the lists, the open list, the search of items to add. --foot-height: the feet of the first two windows, whose top
+   lines are level */
+.layout {
+  --foot-height: 74px;
+  position: relative;
+  height: 100%;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) calc(360px + var(--panel-frame));
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: 272px minmax(0, 1fr) 348px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--window-gap);
+  padding: var(--window-gap) 12px 12px;
 }
 p {
   margin: 0;
 }
-/* the column of the card stops under its content and stays in view, at the top, while the tab scrolls */
+/* the card of the hovered item, over the window of the lists: there it hides neither the ✕ of the items nor the results
+   of the search, whose hovering it would end. At the bottom, above the foot; a card too high for this room keeps its
+   band in view. Only the card itself takes the pointer */
 .item-card {
-  align-self: start;
-  position: sticky;
-  top: 0;
+  position: absolute;
   /* a card moved over the windows is drawn above their frames */
   z-index: 5;
+  grid-area: 1 / 1;
+  top: 52px;
+  right: 8px;
+  bottom: calc(var(--foot-height) + 12px);
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
+  pointer-events: none;
+}
+.item-card > .card-column {
+  flex: none;
+  pointer-events: auto;
+}
+.hover-hint {
+  text-align: center;
+}
+@container favourites-view (width <= 1300px) {
+  .layout {
+    grid-template-columns: 232px minmax(0, 1fr) 300px;
+  }
 }
 </style>
