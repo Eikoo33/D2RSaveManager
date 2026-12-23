@@ -1,46 +1,47 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { DamageKind, DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
 import { formatNumber, formatRange, t } from '../i18n'
-import StatSources from './StatSources.vue'
+import SourcedValue from './SourcedValue.vue'
 
 /**
- * Statistiques d'un porteur (personnage ou mercenaire), dans l'ordre de l'écran du jeu : base (sauvegarde, sans
- * objets) et avec ses objets. Une valeur montée par les objets ressort en bleu, baissée en rouge, comme dans le jeu ;
- * une résistance à son maximum en or. Les résistances, dans leur propre tableau, montrent les trois difficultés côte à
- * côte : « avec objets (base) ». `only` choisit la partie montrée, une colonne du bloc des statistiques de la fiche
- * (personnage ou mercenaire). Les autres statistiques n'ont pas de colonne de base, toujours 0.
+ * Statistics of a wearer (character or mercenary), in the order of the screen of the game: base (save, without items)
+ * and with its items. A value raised by the items is blue, a lowered one red, as in the game; a resistance at its
+ * maximum is gold. The resistances, in their own table, show the three difficulties side by side: "with items (base)",
+ * words written over their labels.
+ * `only` chooses the part shown, one column of the statistics block of the sheet (character or mercenary). The other
+ * statistics have no base column, it is always 0.
  */
 const props = withDefaults(
   defineProps<{
     base: StatValues
     equipped: StatValues
-    /** points non dépensés, personnage seulement */
+    /** unspent points, character only */
     points?: { stat: number; skill: number }
-    /** partie montrée : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
+    /** part shown: main statistics, resistances or others (speeds, finds, reductions) */
     only: 'main' | 'resistances' | 'others'
-    /** détail par source des valeurs avec objets, montré au survol d'une valeur */
+    /** detail by source of the values with items, shown by each value (`SourcedValue`) */
     sources?: StatBreakdown
-    /** défense du mercenaire, dans un tableau sous les statistiques principales */
+    /** defence of the mercenary, in a table under the main statistics */
     defense?: MercenaryStats['defense']
-    /** dégâts du mercenaire, sous sa défense ; aucun pour un personnage */
+    /** damage of the mercenary, under its defence; none for a character */
     damage?: DamageLine[]
   }>(),
   { damage: () => [] },
 )
 
-/** valeur survolée, dont le détail est montré */
-const hovered = ref<string | null>(null)
+/** item of a source to show (its `ItemRecord.id`), clicked in the pinned detail of a value */
+const emit = defineEmits<{ pick: [itemId: string] }>()
 
-/** colonnes des résistances, dans l'ordre de leurs valeurs : normal, cauchemar, enfer */
+/** columns of the resistances, in the order of their values: normal, nightmare, hell */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 
-/** valeur sans et avec objets */
+/** value without and with items */
 type Values = { base: number; equipped: number }
-/** valeur d'une cellule de résistance, avec son détail */
+/** value of a resistance cell, with its detail */
 type Cell = Values & { sources: SourceLine[] }
-type Row = Values & { key: string; label: string; percent?: boolean; sources: SourceLine[] }
-/** résistance : son maximum, montré sous le libellé, et ses valeurs par difficulté (normal, cauchemar, enfer) */
+type Row = Values & { key: string; label: string; percent?: boolean; remaining?: boolean; sources: SourceLine[] }
+/** resistance: its maximum, shown under the label, and its values by difficulty (normal, nightmare, hell) */
 type Resistance = { key: string; label: string; max: number; cells: Cell[] }
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
 type Bonus =
@@ -56,7 +57,7 @@ type Bonus =
   | 'magicDamageReduced'
 type Element = 'fire' | 'cold' | 'lightning' | 'poison'
 
-/** ligne d'une statistique, absente quand elle n'a pas de valeur (mercenaire : ni vitalité, ni énergie…) */
+/** row of a statistic, left out when it has no value (mercenary: no vitality, no energy…) */
 const simple = (key: Simple): Row[] => {
   const base = props.base[key]
   const equipped = props.equipped[key]
@@ -64,12 +65,13 @@ const simple = (key: Simple): Row[] => {
     ? []
     : [{ key, label: t(`stats.${key}`), base, equipped, sources: props.sources?.[key] ?? [] }]
 }
-/** points non dépensés : les objets n'y changent rien */
+/** unspent points: the items do not change them, a single value is written */
 const points = (key: 'statPoints' | 'skillPoints', n: number): Row => ({
   key,
   label: t(`stats.${key}`),
   base: n,
   equipped: n,
+  remaining: true,
   sources: [],
 })
 const resistance = (key: Element): Resistance => ({
@@ -82,7 +84,7 @@ const resistance = (key: Element): Resistance => ({
     sources: props.sources?.resistances[key][i] ?? [],
   })),
 })
-/** vitesses, découvertes et réductions : une ligne nulle avec et sans objets est cachée */
+/** speeds, finds and reductions: a row that is 0 with and without items is hidden */
 const bonus = (key: Bonus, percent: boolean): Row[] =>
   props.base[key] || props.equipped[key]
     ? [
@@ -107,7 +109,7 @@ const head = computed(() => [
   ...simple('life'),
   ...simple('mana'),
 ])
-/** défense du mercenaire, comme une statistique principale */
+/** defence of the mercenary, like a main statistic */
 const defense = computed((): Row[] =>
   props.defense
     ? [
@@ -135,15 +137,15 @@ const bonuses = computed(() => [
   ...bonus('magicDamageReduced', false),
 ])
 
-/** dégâts de tous les types additionnés, le poison pour son total sur sa durée */
+/** damage of every type added up, the poison for its total over its duration */
 const damageTotal = computed(() =>
   props.damage.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
 )
 const damageRange = computed(() => formatRange(damageTotal.value.min, damageTotal.value.max))
-/** types élémentaires, dans l'ordre qui départage une égalité (ni les dégâts physiques, ni la magie) */
+/** elemental types, in the order that settles a tie (neither the physical damage nor the magic) */
 const ELEMENTS: DamageKind[] = ['fire', 'cold', 'lightning', 'poison']
-/** couleur de la ligne des dégâts, comme dans le jeu : celle de la part élémentaire de plus grande moyenne (le poison
- *  pour son total), aucune sans part élémentaire */
+/** colour of the damage row, as in the game: the one of the elemental share with the highest average (the poison for
+ *  its total), none without an elemental share */
 const damageColor = computed(() => {
   const parts = props.damage.filter((d) => ELEMENTS.includes(d.kind))
   parts.sort((a, b) => b.min + b.max - (a.min + a.max) || ELEMENTS.indexOf(a.kind) - ELEMENTS.indexOf(b.kind))
@@ -152,7 +154,7 @@ const damageColor = computed(() => {
 
 const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
-/** résistance à son maximum (les valeurs reçues sont déjà plafonnées) */
+/** resistance at its maximum (the values received are already capped) */
 const capped = (r: Resistance, n: number) => ({ capped: n >= r.max })
 const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: formatNumber(r.max) }) })
 </script>
@@ -168,68 +170,51 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     </thead>
     <tbody>
       <tr v-for="r in head" :key="r.key">
-        <th>{{ r.label }}</th>
-        <td class="base">{{ show(r, r.base) }}</td>
-        <td
+        <th :colspan="r.remaining ? 2 : undefined">{{ r.label }}</th>
+        <td v-if="!r.remaining" class="base">{{ show(r, r.base) }}</td>
+        <SourcedValue
           class="equipped"
-          :class="[change(r), { detailed: r.sources.length }]"
-          @mouseenter="hovered = r.key"
-          @mouseleave="hovered = null"
+          :class="[change(r), { remaining: r.remaining && r.equipped }]"
+          :lines="r.sources"
+          :total="r.equipped"
+          :percent="r.percent"
+          @pick="emit('pick', $event)"
+          >{{ show(r, r.equipped) }}</SourcedValue
         >
-          {{ show(r, r.equipped) }}
-          <StatSources
-            v-if="hovered === r.key && r.sources.length"
-            :lines="r.sources"
-            :total="r.equipped"
-            :percent="r.percent"
-          />
-        </td>
       </tr>
     </tbody>
   </table>
-  <!-- défense et dégâts du mercenaire : mêmes colonnes que les statistiques principales, sans en-tête -->
+  <!-- defence and damage of the mercenary: same columns as the main statistics, without a header -->
   <table v-if="defense.length" class="stats combat">
     <tbody>
       <tr v-for="r in defense" :key="r.key">
         <th>{{ r.label }}</th>
         <td class="base">{{ show(r, r.base) }}</td>
-        <td
+        <SourcedValue
           class="equipped"
-          :class="[change(r), { detailed: r.sources.length }]"
-          @mouseenter="hovered = r.key"
-          @mouseleave="hovered = null"
+          :class="change(r)"
+          :lines="r.sources"
+          :total="r.equipped"
+          enhanced="defense"
+          @pick="emit('pick', $event)"
+          >{{ show(r, r.equipped) }}</SourcedValue
         >
-          {{ show(r, r.equipped) }}
-          <StatSources
-            v-if="hovered === r.key && r.sources.length"
-            :lines="r.sources"
-            :total="r.equipped"
-            enhanced="defense"
-          />
-        </td>
       </tr>
-      <!-- dégâts : une seule ligne, sans base, la valeur (somme de tous les types) prend les deux colonnes ; son détail
-           montre chaque type dans sa couleur, comme dans le jeu -->
+      <!-- damage: a single row without a base, the value (sum of every type) takes the two columns; its detail shows
+           each type in its colour, as in the game -->
       <tr v-if="damage.length">
         <th>{{ t('stats.damage.total') }}</th>
-        <td
-          colspan="2"
-          class="detailed"
-          :class="damageColor"
-          @mouseenter="hovered = 'damage'"
-          @mouseleave="hovered = null"
-        >
-          {{ damageRange }}
-          <StatSources v-if="hovered === 'damage'" :damage="damage" :total="damageTotal" enhanced="damage" />
-        </td>
+        <SourcedValue colspan="2" :class="damageColor" :damage="damage" :total="damageTotal" enhanced="damage">{{
+          damageRange
+        }}</SourcedValue>
       </tr>
     </tbody>
   </table>
-  <!-- résistances : une colonne par difficulté, chaque cellule « avec objets (base) » -->
+  <!-- resistances: one column per difficulty, each cell "with items (base)" -->
   <table v-if="only === 'resistances'" class="resistances">
     <thead>
       <tr>
-        <th />
+        <th>{{ t('stats.withItemsBase') }}</th>
         <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
       </tr>
     </thead>
@@ -239,22 +224,23 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
           <span class="label">{{ r.label }}</span>
           <span class="max faint">{{ maxLabel(r) }}</span>
         </th>
-        <td
+        <SourcedValue
           v-for="(c, i) in r.cells"
           :key="i"
-          :class="{ detailed: c.sources.length }"
-          @mouseenter="hovered = `${r.key}.${i}`"
-          @mouseleave="hovered = null"
+          :lines="c.sources"
+          :total="c.equipped"
+          @pick="emit('pick', $event)"
         >
-          <span class="equipped" :class="[change(c), capped(r, c.equipped)]">{{ formatNumber(c.equipped) }}</span
-          >{{ ' ' }}<span class="base">({{ formatNumber(c.base) }})</span>
-          <StatSources v-if="hovered === `${r.key}.${i}` && c.sources.length" :lines="c.sources" :total="c.equipped" />
-        </td>
+          <span class="equipped" :class="[change(c), capped(r, c.equipped)]">{{ formatNumber(c.equipped) }}</span>
+          <template #after
+            >{{ ' ' }}<span class="base">({{ formatNumber(c.base) }})</span></template
+          >
+        </SourcedValue>
       </tr>
     </tbody>
   </table>
-  <!-- autres statistiques : leur base, toujours 0, n'est pas montrée et elles ont leur propre titre de colonne, ou un
-       tiret si aucune n'a de valeur -->
+  <!-- other statistics: their base, always 0, is not shown and they have their own column title, or a dash when none
+       has a value -->
   <table v-if="only === 'others' && bonuses.length" class="stats">
     <thead>
       <tr>
@@ -265,20 +251,15 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     <tbody>
       <tr v-for="r in bonuses" :key="r.key">
         <th>{{ r.label }}</th>
-        <td
+        <SourcedValue
           class="equipped"
-          :class="[change(r), { detailed: r.sources.length }]"
-          @mouseenter="hovered = r.key"
-          @mouseleave="hovered = null"
+          :class="change(r)"
+          :lines="r.sources"
+          :total="r.equipped"
+          :percent="r.percent"
+          @pick="emit('pick', $event)"
+          >{{ show(r, r.equipped) }}</SourcedValue
         >
-          {{ show(r, r.equipped) }}
-          <StatSources
-            v-if="hovered === r.key && r.sources.length"
-            :lines="r.sources"
-            :total="r.equipped"
-            :percent="r.percent"
-          />
-        </td>
       </tr>
     </tbody>
   </table>
@@ -292,12 +273,12 @@ table {
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
-/* largeurs fixes : les colonnes « Base » et « Avec objets » s'alignent d'un tableau de statistiques à l'autre */
+/* fixed widths: the columns "Base" and "With items" line up from one table of statistics to the other */
 .stats {
   table-layout: fixed;
 }
 .stats tr > :not(:first-child) {
-  width: 24%;
+  width: 27%;
 }
 .resistances {
   margin: 6px 0;
@@ -315,11 +296,14 @@ thead th {
   color: var(--muted);
   text-align: right;
 }
+thead th:first-child {
+  text-align: left;
+}
 td {
   text-align: right;
   white-space: nowrap;
 }
-/* colonne étroite (230 px au moins) : maximum sous le libellé, base entre parenthèses plus petite, marges de 2 px */
+/* narrow column (about 227 px in French): maximum under the label, smaller base in brackets, padding of 2 px */
 .resistances tbody th {
   line-height: 1.2;
 }
@@ -340,20 +324,16 @@ td {
 .base {
   color: var(--muted);
 }
-/* valeur montée par les objets : bleu, comme les statistiques augmentées de l'écran du jeu ; baissée : rouge */
+/* value raised by the items: blue, like the raised statistics on the screen of the game; lowered: red */
 .raised {
   color: var(--blue);
 }
 .lowered {
   color: var(--red);
 }
-/* valeur dont le détail par source s'ouvre au survol */
-.detailed {
-  position: relative;
-  cursor: help;
-}
-/* résistance à son maximum : or, prime sur le bleu */
-.capped {
+/* resistance at its maximum: gold, over the blue; points to spend: gold too */
+.capped,
+.remaining {
   color: var(--gold);
   font-weight: 600;
 }

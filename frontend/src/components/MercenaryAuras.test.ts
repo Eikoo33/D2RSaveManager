@@ -5,7 +5,7 @@ import { store } from '../store'
 import conviction from '../assets/skills/conviction.png'
 import MercenaryAuras from './MercenaryAuras.vue'
 
-/** ligne de composition d'une aura : un objet du mercenaire et le niveau qu'il donne */
+/** line of the composition of an aura: an item of the mercenary and the level it gives */
 const source = (name: string, itemId: string, value: number) => ({
   kind: 'item' as const,
   name,
@@ -14,7 +14,7 @@ const source = (name: string, itemId: string, value: number) => ({
   value,
 })
 
-/** Conviction 12 + 3 : deux objets donnent la même aura, leurs niveaux s'additionnent */
+/** Conviction 12 + 3: two items give the same aura, their levels add up */
 const CONVICTION: MercenaryAura = {
   skill: 'Conviction',
   name: 'Conviction',
@@ -22,7 +22,7 @@ const CONVICTION: MercenaryAura = {
   level: 15,
   sources: [source('Infinity', 'id-infinity', 12), source('Bouclier', 'id-shield', 3)],
 }
-/** aura sans image : son nom seul */
+/** aura without an image: its name alone */
 const UNKNOWN: MercenaryAura = {
   skill: 'Mystery',
   name: 'Aura mystère',
@@ -34,15 +34,15 @@ const UNKNOWN: MercenaryAura = {
 const panel = (auras: MercenaryAura[], selectedId: string | null = null) =>
   mount(MercenaryAuras, { props: { auras, selectedId } })
 type W = ReturnType<typeof panel>
-/** texte affiché, espaces regroupés */
+/** text shown, spaces collapsed */
 const text = (w: W, selector: string) => w.get(selector).text().replace(/\s+/g, ' ')
 
-describe('panneau des auras du mercenaire', () => {
+describe('panel of the auras of the mercenary', () => {
   beforeEach(() => {
     store.status = { language: 'en' } as Status
   })
 
-  it('montre un panneau titré, une ligne par aura : icône, nom et niveau, puis les objets qui la donnent', () => {
+  it('shows a titled panel, one line per aura: icon, name and level, then the items that give it', () => {
     const w = panel([CONVICTION])
     expect(w.get('.panel > .panel-title').text()).toBe('Auras')
     const lines = w.findAll('.aura')
@@ -54,13 +54,13 @@ describe('panneau des auras du mercenaire', () => {
     expect(lines[0].findAll('.aura-sources button.link').map((b) => b.text())).toEqual(['Infinity', 'Bouclier'])
   })
 
-  it('écrit seulement le nom de l’aura sans image', () => {
+  it('writes only the name of an aura without an image', () => {
     const w = panel([UNKNOWN])
     expect(w.find('img').exists()).toBe(false)
     expect(text(w, '.aura-head')).toBe('Aura mystère lvl 4')
   })
 
-  it('une ligne par aura, dans l’ordre reçu', () => {
+  it('one line per aura, in the order received', () => {
     const w = panel([CONVICTION, UNKNOWN])
     expect(w.findAll('.aura-head').map((h) => h.text().replace(/\s+/g, ' '))).toEqual([
       'Conviction lvl 15',
@@ -68,19 +68,19 @@ describe('panneau des auras du mercenaire', () => {
     ])
   })
 
-  it('rien sans aura', () => {
+  it('nothing without an aura', () => {
     const w = panel([])
     expect(w.find('.panel').exists()).toBe(false)
     expect(w.text()).toBe('')
   })
 
-  it('un clic sur un objet émet pick avec son identifiant', async () => {
+  it('a click on an item emits pick with its id', async () => {
     const w = panel([CONVICTION])
     await w.findAll('.aura-sources button.link')[1].trigger('click')
     expect(w.emitted('pick')).toEqual([['id-shield']])
   })
 
-  it('l’icône est un bouton qui émet select avec l’identifiant de l’aura', async () => {
+  it('the icon is a button that emits select with the id of the aura', async () => {
     const w = panel([CONVICTION, UNKNOWN])
     const picks = w.findAll('.aura-head button.pick')
     expect(picks.map((b) => [b.attributes('type'), b.attributes('aria-pressed')])).toEqual([
@@ -88,14 +88,14 @@ describe('panneau des auras du mercenaire', () => {
       ['button', 'false'],
     ])
     expect(picks[0].find('img.skill-icon').exists()).toBe(true)
-    // sans image, c’est son nom qui est le bouton
+    // without an image, its name is the button
     expect(picks[1].text()).toBe('Aura mystère')
     await picks[1].trigger('click')
     await picks[0].trigger('click')
     expect(w.emitted('select')).toEqual([['Mystery'], ['Conviction']])
   })
 
-  it('distingue l’aura choisie ; la choisir de nouveau émet select nul', async () => {
+  it('marks the chosen aura; choosing it again emits select with null', async () => {
     const w = panel([CONVICTION, UNKNOWN], 'Conviction')
     expect(w.findAll('.aura').map((a) => a.classes('selected'))).toEqual([true, false])
     expect(w.findAll('button.pick').map((b) => b.attributes('aria-pressed'))).toEqual(['true', 'false'])
@@ -103,7 +103,7 @@ describe('panneau des auras du mercenaire', () => {
     expect(w.emitted('select')).toEqual([[null]])
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr' } as Status
     const w = panel([CONVICTION])
     expect(w.get('.panel-title').text()).toBe('Auras')

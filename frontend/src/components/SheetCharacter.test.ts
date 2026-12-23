@@ -1,0 +1,97 @@
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  CHARACTER,
+  resetSheet,
+  layoutPart,
+  openTab,
+  tabPanel,
+  ITEMS,
+  SECOND_WEAPON,
+  weaponSetChoice,
+  chooseWeaponSet,
+  sheet,
+  answer,
+  wearer,
+  rows,
+  column,
+  strength,
+} from '../characterSheet.fixture'
+
+// the views that follow the favourites close after each test: the next one reads them again when it opens
+enableAutoUnmount(afterEach)
+beforeEach(resetSheet)
+
+describe('Character tab', () => {
+  it('Character: side by side, its doll, its statistics, then its resistances above the others', async () => {
+    const items = [...ITEMS, SECOND_WEAPON]
+    answer({ items })
+    const w = await sheet(CHARACTER, {}, 'Character')
+    expect(tabPanel(w).find('.group-title').exists()).toBe(false)
+    expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
+    const doll = layoutPart(w, 'equipment')
+    expect(wearer(w, 'character').element.firstElementChild).toBe(doll.element)
+    expect(doll.props()).toMatchObject({ name: 'Azula', items, weaponSet: 0 })
+    expect(layoutPart(w, 'mercenary')).toBeUndefined()
+    expect(rows(w)).toEqual([['doll'], ['Statistics'], ['Resistances', 'Other']])
+    expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
+    expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining5Skill')
+    expect(column(w, 'character', 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
+    expect(column(w, 'character', 'Other').get('.none').text()).toBe('—')
+    await chooseWeaponSet(w, 'II')
+    expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
+    expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
+  })
+
+  it('Character: shows the card of an item named in the detail of a value, from each block', async () => {
+    answer()
+    const w = await sheet(CHARACTER, {}, 'Character')
+    const blocks = w.findAllComponents({ name: 'StatsPanel' })
+    expect(blocks).toHaveLength(3)
+    for (const block of blocks) {
+      block.vm.$emit('pick', 'Shako')
+      await flushPromises()
+      expect(w.get('.item-cards').getComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
+      await w.get('.item-cards button.close').trigger('click')
+    }
+  })
+
+  it('Character: its level and its experience bar on the left of the bar under the tabs', async () => {
+    const experience = { experience: 150, levelExperience: 100, nextLevelExperience: 300 }
+    answer({ experience, items: [...ITEMS, SECOND_WEAPON] })
+    const w = await sheet(CHARACTER, {}, 'Character')
+    const xp = w.get('.sheet-bar > .character-xp')
+    expect(xp.element.nextElementSibling).toBe(weaponSetChoice(w).element)
+    expect(xp.findComponent({ name: 'ExperienceBar' }).props()).toEqual({ level: 80, ...experience })
+    expect(xp.get('.xp-level').text()).toBe('Level 80')
+    expect(xp.get('.xp-text').text()).toBe('Experience: 150 (25%)')
+    // also without a weapon set to choose, and on this tab only
+    answer({ experience })
+    const alone = await sheet(CHARACTER, {}, 'Character')
+    expect(alone.find('.sheet-bar .character-xp').exists()).toBe(true)
+    for (const label of ['Overview', 'Skills', 'Items']) {
+      await openTab(alone, label)
+      expect(alone.find('.character-xp').exists(), label).toBe(false)
+    }
+  })
+
+  it('Character: explains the colours of the values above its blocks', async () => {
+    answer()
+    const w = await sheet(CHARACTER, {}, 'Character')
+    const legend = w.getComponent({ name: 'LegendRow' })
+    expect(legend.element.nextElementSibling).toBe(wearer(w, 'character').element)
+    expect(legend.findAll('.sample').map((s) => [s.classes()[1], s.element.parentElement!.textContent])).toEqual([
+      ['raised', 'Raised by items'],
+      ['lowered', 'Lowered by items'],
+      ['capped', 'At its maximum'],
+    ])
+    expect(legend.get('.help').text()).toBe('Click an underlined value to see where it comes from.')
+  })
+
+  it('Character: neither level nor experience bar without a known experience', async () => {
+    answer()
+    const w = await sheet(CHARACTER, {}, 'Character')
+    expect(w.find('.sheet-bar').exists()).toBe(false)
+    expect(w.find('[role="progressbar"]').exists()).toBe(false)
+  })
+})

@@ -11,9 +11,9 @@ import { useSourceTone } from '../charmTones'
  * per type: its title (name, with the duration of the poison, then minimum and maximum in their columns, in the colour
  * of the type), the sources of the physical type only (class `sub`: indented label, muted), then the total of all. Its
  * labels are in the language of the interface, or in the one of the items with `itemTexts` (Skills tab). With
- * `pickable` (right column of the Skills tab), the name of an item is a link button that emits `pick` with its
- * identifier; a line without an item (base, complete set) stays text. The whole line of a charm takes its colour
- * (`useSourceTone`: charm, Hellfire Torch, Annihilus), from the items provided by the sheet.
+ * `pickable` (right column of the Skills tab, pinned detail of a value), the name of an item is a link button that
+ * emits `pick` with its identifier; a line without an item (base, complete set) stays text. The whole line of a charm
+ * takes its colour (`useSourceTone`: charm, Hellfire Torch, Annihilus), from the items provided by the sheet.
  */
 const props = withDefaults(
   defineProps<{
@@ -112,7 +112,7 @@ const tone = (l: SourceLine | DamageSourceLine) => sourceTone((l as SourceLine).
 
 <style scoped>
 /* block that floats under the value, aligned with its right edge; it does not catch the mouse, so as not to hide the
-   values next to it, and does not take the colour of the value (blue, red) */
+   values next to it (once pinned, it does: SourcedValue), and does not take the colour of the value (blue, red) */
 .sources {
   position: absolute;
   top: 100%;
@@ -144,6 +144,10 @@ th {
 }
 td {
   text-align: right;
+}
+/* clickable item name: underlined at rest, like an owner name (OwnerLink) */
+.link {
+  text-decoration-color: var(--gold-deep);
 }
 /* damage: header of the minimum and maximum columns, set apart from each other */
 thead th {

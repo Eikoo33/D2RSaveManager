@@ -32,6 +32,8 @@ const props = defineProps<{
   arriving?: string[]
   /** ids of the unusable items (requirements not met): red background, as in the game */
   unusable?: string[]
+  /** ids of the items left out by a filter: dimmed, still clickable */
+  dimmed?: string[]
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks, as on its rows */
   readOnly?: boolean
 }>()
@@ -128,7 +130,17 @@ const footprint = computed(() => {
       :key="r.id"
       type="button"
       class="tile"
-      :class="[tileTone(r), { sel: r.id === selectedId, picked: picked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
+      :class="[
+        tileTone(r),
+        {
+          sel: r.id === selectedId,
+          picked: picked(r.id),
+          eth: r.item.ethereal,
+          arriving: arriving?.includes(r.id),
+          unusable: unusable?.includes(r.id),
+          dimmed: dimmed?.includes(r.id),
+        },
+      ]"
       :style="placed(r)"
       :title="r.item.name"
       :data-item-id="r.id"
@@ -245,6 +257,10 @@ const footprint = computed(() => {
 }
 .tile.eth {
   opacity: 0.7;
+}
+/* item left out by the filter, ethereal or not */
+.tile.dimmed {
+  opacity: 0.22;
 }
 .tile img {
   max-width: 100%;

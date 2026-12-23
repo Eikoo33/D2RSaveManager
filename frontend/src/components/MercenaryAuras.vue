@@ -4,11 +4,12 @@ import { formatNumber, t } from '../i18n'
 import { skillIcon } from '../skillIcons'
 
 /**
- * "Auras" panel of the Mercenary tab, under its doll and its statistics: the auras given by the items it wears, one
- * line per aura (icon of the skill, or its name alone without an image, then its name and its level), and under it the
- * items that give it, each one a link that emits `pick` with its identifier. Nothing without an aura. The icon (the
- * name without an image) is a button that chooses the aura, detailed in the right column: `select` emits its identifier
- * (`skill`), or null for the aura already chosen (back to the usual column), like the skills of the Skills tab.
+ * "Auras" panel of the Mercenary tab, in its side window, beside the card of the mercenary: the auras given by the
+ * items it wears, one line per aura (icon of the skill, or its name alone without an image, then its name and its
+ * level), and under it the items that give it, each one a link that emits `pick` with its identifier. Nothing without
+ * an aura. The icon (the name without an image) is a button that chooses the aura, detailed under the panel: `select`
+ * emits its identifier (`skill`), or null for the aura already chosen (its detail closes), like the skills of the
+ * Skills tab.
  */
 const props = defineProps<{ auras: MercenaryAura[]; selectedId?: string | null }>()
 const emit = defineEmits<{ pick: [itemId: string]; select: [skill: string | null] }>()
@@ -73,7 +74,7 @@ const choose = (skill: string) => emit('select', skill === props.selectedId ? nu
   padding-left: 38px;
 }
 /* clickable icon (or name without an image): a button without frame nor background, like the icons of the Skills tab;
-   hovered, its frame turns dim gold; chosen (detailed on the right), gold frame and halo, name in gold */
+   hovered, its frame turns dim gold; chosen (detailed under the panel), gold frame and halo, name in gold */
 .pick {
   display: flex;
   padding: 0;

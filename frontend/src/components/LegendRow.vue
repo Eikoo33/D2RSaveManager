@@ -3,14 +3,16 @@ import { t } from '../i18n'
 
 /**
  * Legend row: the word Legend before the samples of the slot, so that the small squares and marks read as samples and
- * not as boxes to tick.
+ * not as boxes to tick. The slot `help` ends the row with a sentence that says what a click does.
  */
+defineSlots<{ default(): unknown; help?(): unknown }>()
 </script>
 
 <template>
   <div class="legend-row" role="note" :aria-label="t('legend.title')">
     <span class="legend-title">{{ t('legend.title') }}</span>
     <slot />
+    <span v-if="$slots.help" class="help"><slot name="help" /></span>
   </div>
 </template>
 
@@ -40,5 +42,9 @@ import { t } from '../i18n'
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+}
+/* at the right end of the row, or on the next line when it does not fit */
+.help {
+  margin-left: auto;
 }
 </style>

@@ -180,9 +180,90 @@ describe('fixes of the local styles', () => {
   })
 })
 
+describe('values and links that open something', () => {
+  it('underlines a value that has sources, whose colour stays the one of the value', () => {
+    expect(rule('SourcedValue', '.value')).toContain('text-decoration: underline dotted var(--muted);')
+    expect(rule('SourcedValue', '.value:hover:not(:disabled),\n.value:focus-visible')).toMatch(
+      /color: inherit;\s*text-decoration-color: var\(--gold\);/,
+    )
+  })
+
+  it('underlines the item names of a composition, like the owner names', () => {
+    expect(rule('StatSources', '.link')).toContain('text-decoration-color: var(--gold-deep);')
+  })
+})
+
+describe('Skills tab and its summary, 250 px wide', () => {
+  /** width of a rule in px: `property` of `selector` in a component */
+  const px = (component: string, selector: string, property: string) =>
+    Number(new RegExp(`(?:^|[\\s;])${property}: (\\d+)px`).exec(rule(component, selector))![1])
+
+  it('keeps the summary beside the trees only where their columns have 76 px, otherwise puts it under them', () => {
+    // three trees of three columns of 76 px, with their margins and their frame, the borders shared
+    const trees = 3 * (3 * 76 + 2 * px('SkillTreesPanel', '.tree', 'padding-inline') + 2) - 2
+    const summary = px('CharacterDetail', '.body', '--preview-width')
+    const gap = px('CharacterDetail', '.body.beside-trees', '--column-gap')
+    // the query counts the 10 px of the scroll bar
+    const [, threshold, narrow] = /@container \(width < (\d+)px\) \{\n  \.body\.beside-trees \{([\s\S]*?)\n\}/.exec(
+      source('CharacterDetail'),
+    )!
+    expect(Number(threshold)).toBe(trees + gap + summary + 10)
+    expect(narrow).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(narrow).toMatch(/\.beside-trees > \.preview-column \{\s*contain: none;/)
+    expect(narrow).toMatch(/\.beside-trees \.preview \{\s*position: static;\s*max-height: none;/)
+  })
+
+  it('holds the three trees on one line down to a window of 1100 px, then wraps them', () => {
+    // three columns of 60 px in each tree
+    const trees = 3 * 182 - 2
+    expect(source('SkillTreesPanel')).toContain(`@container skill-trees (width < ${trees}px)`)
+    expect(rule('SkillTreesPanel', '.tree + .tree')).toContain('margin-left: -1px;')
+    // narrower, they wrap, all three of the same width
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*\.tree \{\s*flex: 0 0 182px;/)
+    // width of the sheet at 1100 px, without its scroll bar
+    expect(552).toBeGreaterThanOrEqual(trees)
+  })
+
+  it('spreads the trees over the free width and height of the tab, never narrower nor lower than their cells', () => {
+    expect(rule('SkillTreesPanel', '.skill-trees')).toContain('flex: 1 0 auto;')
+    expect(rule('SkillTreesPanel', '.trees-block')).toContain('flex: 1 0 auto;')
+    expect(rule('SkillTreesPanel', '.trees')).toContain('flex: 1 0 auto;')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('flex: 1 1 0;')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('min-width: 182px;')
+    expect(rule('SkillTreesPanel', '.grid')).toContain(
+      'grid-template: repeat(6, minmax(84px, 1fr)) / repeat(3, minmax(0, 1fr));',
+    )
+  })
+
+  it('keeps the name of a skill in its column, apart from the next names', () => {
+    expect(rule('SkillTreesPanel', '.name')).toContain('max-width: calc(100% - 8px);')
+    // a word is never cut: the longest ones take their whole column
+    expect(rule('SkillTreesPanel', '.name')).toContain('min-width: min-content;')
+    expect(rule('SkillTreesPanel', '.name')).not.toContain('overflow-wrap')
+    // columns under 62 px (window of 1100 px): "Concentration" and "Immobilisation", side by side, would touch
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 562px\) \{[^@]*\.tree \.name \{\s*letter-spacing: -0\.2px;/)
+  })
+
+  it('lays the level on the corner of its icon, which stays clickable under it', () => {
+    expect(rule('SkillTreesPanel', '.level')).toMatch(/position: absolute;[^}]*pointer-events: none;/)
+  })
+
+  it('writes the source of a bonus under it, and lets the lines of a composition wrap', () => {
+    expect(rule('SkillsSummary', '.bonuses th,\n.bonuses td')).toContain('display: block;')
+    expect(rule('SkillDetails', '.composition :deep(table)')).toContain('white-space: normal;')
+  })
+})
+
 describe('elements that float', () => {
   it('rounds the corners of the composition of a value', () => {
     expect(rule('StatSources', '.sources')).toContain('border-radius: var(--radius-float);')
+  })
+
+  it('opens the composition of a value over its row: it catches the mouse once pinned, under a hovered one', () => {
+    expect(rule('SourcedValue', '.detailed')).toContain('position: relative;')
+    expect(rule('StatSources', '.sources')).toMatch(/z-index: 20;[^}]*pointer-events: none;/)
+    expect(rule('SourcedValue', '.pinned :deep(.sources)')).toContain('pointer-events: auto;')
+    expect(rule('SourcedValue', '.detailed:not(.pinned) :deep(.sources)')).toContain('z-index: 21;')
   })
 
   /** body of a rule of style.css; its selector is at the start of a line */

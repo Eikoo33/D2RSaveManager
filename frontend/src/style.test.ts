@@ -226,7 +226,6 @@ describe('fonts', () => {
   it.each([
     ['CharacterCard', 'character.name'],
     ['CharacterRow', 'character.name'],
-    ['CharacterDetail', 'r.item.name'],
     ['CollectionEntryDetail', 'entry.name'],
     ['ItemTooltip', 'item.name'],
     ['MercenaryAuras', 'aura.name'],
@@ -234,6 +233,7 @@ describe('fonts', () => {
     ['QuestsPanel', 'q.name'],
     ['QuestsPanel', 'wp.name'],
     ['SetPanel', 'm.name'],
+    ['SheetItems', 'r.item.name'],
     ['SkillTreesPanel', 's.name'],
     ['StashDetail', 'r.item.name'],
   ])('writes the name of %s (%s) in the body font', (component, name) => {
@@ -260,7 +260,7 @@ describe('fonts', () => {
     ['AboutDialog', 'h2', 'app-name'],
     ['CollectionWall', 'component', 'group-head'],
     ['QuestDetails', 'h5', 'sub-title'],
-    ['QuestsPanel', 'th colspan="4"', 'act-title'],
+    ['QuestsPanel', 'th class="act-title"', 'act-title'],
     ['SkillDetails', 'h5', 'sub-title'],
   ])('marks the title of %s (%s) for the shared rule', (component, tag, title) => {
     const tags = [...template(component).matchAll(new RegExp(`<${tag}[ >][^>]*`, 'g'))].map(([text]) => text)
@@ -476,6 +476,25 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
   })
 
+  it('gives the blocks of the Character tab their full size, on two rows at 1440 px', () => {
+    const tab = scoped('SheetCharacter')
+    const basis = (selector: string) => Number(/flex: [01] 1 (\d+)px;/.exec(rule(tab, selector)!)![1])
+    const gap = Number(/gap: 12px (\d+)px;/.exec(rule(tab, '.character')!)![1])
+    // eight columns of cells of 34 px, the largest of CharacterLayout
+    expect(basis('.wearer-doll')).toBe(8 * 34)
+    expect([basis('.stats-main,\n.stats-others'), basis('.stats-resistances')]).toEqual([340, 440])
+    // under the doll and the statistics, the resistances and the others are side by side; on the same line as them, one
+    // above the other. 844 px: window of a backup, narrower than the 848 px of the tab without its scroll bar
+    expect(rule(tab, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
+    expect(basis('.wearer-doll') + gap + 340).toBeLessThanOrEqual(844)
+    expect(basis('.stats-resistances') + gap + 340).toBeLessThanOrEqual(844 - 10)
+  })
+
+  it('puts the choice of the weapon set of the character sheet at the right end of the bar under the tabs', () => {
+    expect(rule(scoped('CharacterDetail'), '.sheet-bar')).toMatch(/display: flex;[^}]*align-items: flex-end;/)
+    expect(rule(scoped('CharacterDetail'), '.weapon-set')).toContain('margin-left: auto;')
+  })
+
   it('keeps the title of the Horadric Cube, whose grid is only three cells wide, on one line', () => {
     expect(template('CharacterLayout')).toContain('<div class="panel-title" :class="{ narrow: p.cols < 4 }">')
     expect(rule(scoped('CharacterLayout'), '.panel-title.narrow')).toContain('white-space: nowrap;')
@@ -495,9 +514,9 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('BufferPanel'), '.buffer-panel.drop-target::before')).toContain('content: none;')
   })
 
-  it('gives the two tables of the quests the thin border of the inner panels', () => {
-    expect(template('QuestsPanel').match(/<table class="panel /g)).toHaveLength(2)
-    expect(rule(scoped('QuestsPanel'), 'table')).not.toMatch(/border:|background|padding/)
+  it('gives the block of an act the thin border of the inner panels', () => {
+    expect(template('QuestsPanel')).toMatch(/class="act panel"/)
+    expect(rule(scoped('QuestsPanel'), '.act')).not.toMatch(/border|background/)
   })
 })
 
@@ -688,10 +707,22 @@ describe('sheet in a narrow window', () => {
     expect(threshold - SCROLL_BAR - card).toBeGreaterThanOrEqual(ITEM_ROW)
   })
 
-  it('leaves the quest table its base width beside the summary', () => {
-    const table = rule(scoped('QuestsPanel'), 'table')!
-    const base = Number(/flex: 1 1 calc\((\d+)px \+ var\(--panel-frame\)\);/.exec(table)![1])
-    expect(base + parseInt(root('--panel-frame')!)).toBeLessThanOrEqual(ITEM_ROW)
+  it('puts the blocks of the acts in one column where there is no room for two of 340 px, never cutting one', () => {
+    const quests = scoped('QuestsPanel')
+    expect(rule(quests, '.acts')).toContain('columns: calc(340px + var(--panel-frame)) 2;')
+    expect(rule(quests, '.act')).toContain('break-inside: avoid;')
+    // the frame and the padding are the ones of every panel
+    expect(rule(quests, '.act')).not.toContain('padding')
+  })
+
+  it('gives room to the rows of the quests: icons of 36 px, rows of 40 px, difficulties of 64 px', () => {
+    const quests = scoped('QuestsPanel')
+    expect(rule(quests, '.quests .name')).toMatch(/height: 40px;\s*padding-left: 46px;/)
+    expect(rule(quests, '.quest-icon')).toMatch(/left: 4px;\s*width: 36px;\s*height: 36px;/)
+    expect(rule(quests, 'th,\ntd')).toContain('padding: 2px 4px;')
+    // the same width everywhere: « Cauchemar » holds in it (55 px and its padding)
+    expect(quests.match(/width: 64px;/g)).toHaveLength(1)
+    expect(quests).not.toContain('@container')
   })
 
   it('stacks the layout, the list and the card of the shared stash', () => {
@@ -701,6 +732,51 @@ describe('sheet in a narrow window', () => {
     expect(rule(sheet, '.body > .list')).toContain('grid-row: 2;')
     expect(rule(narrow, '.body > .preview-column')).toMatch(/grid-column: 1;\s*grid-row: 3;/)
     expect(rule(narrow, '.body:not(.full)')).toContain('grid-template-rows: auto var(--list-min-height) auto;')
+  })
+})
+
+describe('Items tab of the character sheet', () => {
+  const list = scoped('SheetItems')
+  const pixels = (text: string, name: string) => Number(new RegExp(`${name}: (\\d+)px;`).exec(text)?.[1])
+  /** content of the container query of a list that has no room for whole rows */
+  const [, threshold, narrow] = /@container item-rows \(width < (\d+)px\) \{([\s\S]*?)\n\}/.exec(list)!
+
+  it('holds the list and the card in the height left by the header, each one scrolling apart', () => {
+    const body = rule(scoped('CharacterDetail'), '.body.own-scroll')
+    expect(body).toContain('flex: 1 1 0;')
+    // the row does not grow with the card, whatever its height
+    expect(body).toContain('grid-template-rows: minmax(0, 1fr);')
+    // a very low window: the filter (38 px), its gap (10 px) and the smallest list, then the whole sheet scrolls
+    expect(body).toContain('min-height: calc(var(--list-min-height) + 48px);')
+    expect(rule(list, '.filtered-list')).toMatch(/display: flex;\s*flex-direction: column;/)
+    expect(rule(list, '.list')).toMatch(/flex: 1 1 0;\s*min-height: 0;/)
+  })
+
+  it('keeps whole rows, status marks and place, beside the card in a window of 1440 px', () => {
+    // row without its place, as measured for the shared stash; gap and place; padding and scroll bar of the list
+    const column = 384 + 8 + pixels(rule(list, '.place')!, 'width')
+    expect(Number(threshold)).toBe(column - 12 - 10)
+    // sheet of 844 px (window of a backup copy, narrower than the 858 px of the tab), less its sides and the card
+    expect(844 - 2 * 18 - (306 + 2 * 8)).toBeGreaterThanOrEqual(column)
+  })
+
+  it('beside the card in a narrow window, hides the status marks and puts the place under the name', () => {
+    expect(rule(list, '.list')).toContain('container: item-rows / inline-size;')
+    expect(rule(narrow, '.item > .item-badges')).toContain('display: none;')
+    expect(rule(narrow, '.row .item')).toContain('flex-wrap: wrap;')
+    expect(rule(narrow, '.item > .place')).toMatch(/flex: 0 0 100%;[\s\S]*text-align: left;/)
+    // the buttons go under the item, otherwise they would leave about 40 px to its name
+    expect(rule(narrow, '.row')).toContain('flex-wrap: wrap;')
+    expect(rule(narrow, '.row .item')).toContain('flex: 1 1 calc(100% - 20px);')
+  })
+})
+
+describe('quests and waypoints of the sheet', () => {
+  it('dims what is done in the quests and the waypoints, and leaves what is left in the main text colour', () => {
+    const style = scoped('QuestsPanel')
+    expect(rule(style, '.state')).toContain('color: var(--text);')
+    expect(rule(style, '.state.done')).toContain('opacity:')
+    expect(rule(style, '.reward')).toContain('color: var(--warn);')
   })
 })
 
@@ -779,6 +855,15 @@ describe('recessed grids', () => {
   it('keeps the border of an item in the colour of its quality', () => {
     for (const component of ['ItemGrid', 'EquipmentDoll']) {
       expect(rule(scoped(component), '.tile')).toContain('border: 1px solid currentColor;')
+    }
+  })
+
+  it('dims a tile left out by a filter, more than an ethereal one', () => {
+    for (const component of ['ItemGrid', 'EquipmentDoll']) {
+      const style = scoped(component)
+      expect(rule(style, '.tile.dimmed')).toContain('opacity: 0.22;')
+      // same weight as the rule of the ethereal items: the last one wins
+      expect(style.indexOf('.tile.dimmed {')).toBeGreaterThan(style.indexOf('.tile.eth {'))
     }
   })
 
@@ -900,6 +985,7 @@ describe('marks of the item shown and of the item picked', () => {
     'ItemsView',
     'ItemResultRow',
     'CharacterDetail',
+    'SheetItems',
     'StashDetail',
   ]
 
@@ -960,7 +1046,7 @@ describe('marks of the item shown and of the item picked', () => {
   })
 
   it('ticks the picked rows in gold', () => {
-    for (const component of ['CharacterDetail', 'StashDetail']) {
+    for (const component of ['SheetItems', 'StashDetail']) {
       expect(rule(scoped(component), '.pick')).toContain('accent-color: var(--gold);')
     }
   })
@@ -976,6 +1062,7 @@ describe('square corners of the items', () => {
     'ItemTile',
     'ItemsView',
     'MoveSelectionBar',
+    'SheetItems',
     'StashDetail',
   ])('leaves no rounded corner in %s', (component) => {
     expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)

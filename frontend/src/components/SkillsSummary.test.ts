@@ -8,7 +8,7 @@ import SkillsSummary from './SkillsSummary.vue'
 
 type W = VueWrapper<InstanceType<typeof SkillsSummary>>
 
-/** compétence d'un arbre avec ses points investis */
+/** skill of a tree with its points invested */
 const cell = (id: number, base: number): SkillCell => ({
   id,
   name: `Skill ${id}`,
@@ -23,7 +23,7 @@ const cell = (id: number, base: number): SkillCell => ({
   element: null,
 })
 
-/** bonus de compétence ; `over` remplace les champs donnés */
+/** skill bonus; `over` replaces the given fields */
 const bonus = (over: Partial<SkillBonus>): SkillBonus => ({
   kind: 'allSkills',
   value: 1,
@@ -59,10 +59,10 @@ const SKILLS: SkillTrees = {
   bonuses: [SET_I, [bonus({ kind: 'allSkills', value: 1, name: 'Spirit' })]],
 }
 
-/** résumé d'une Sorcière (classe 1) */
+/** summary of a Sorceress (class 1) */
 const summary = (skills: SkillTrees = SKILLS, weaponSet = 0, classId = 1): W =>
   mount(SkillsSummary, { props: { skills, weaponSet, classId } })
-/** lignes d'un tableau : chaque cellule */
+/** rows of a table: each cell */
 const rows = (w: W, table: string) =>
   w.findAll(`table.${table} tr`).map((r) => r.findAll('th, td').map((c) => c.text()))
 
@@ -70,12 +70,8 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('résumé des compétences', () => {
-  it('invite à cliquer sur une compétence pour son détail', () => {
-    expect(summary().get('.hint').text()).toBe('Click a skill to see the detail of its level.')
-  })
-
-  it('points investis : une ligne par arbre, puis le total', () => {
+describe('summary of the skills', () => {
+  it('points invested: one line per tree, then the total', () => {
     const w = summary()
     expect(w.get('.points .panel-title').text()).toBe('Points invested')
     expect(rows(w, 'points')).toEqual([
@@ -87,7 +83,7 @@ describe('résumé des compétences', () => {
     expect(w.get('table.points tr:last-child').classes()).toContain('total')
   })
 
-  it('bonus des objets du jeu d’armes affiché : le bonus selon sa sorte, puis sa source', () => {
+  it('bonuses from the items of the weapon set shown: the bonus by its kind, then its source', () => {
     const w = summary()
     expect(w.get('.bonuses .panel-title').text()).toBe('Skill bonuses from items, weapon set I')
     expect(rows(w, 'bonuses')).toEqual([
@@ -97,7 +93,7 @@ describe('résumé des compétences', () => {
       ['+3 to Frozen Orb', 'Spectral Shard'],
       ['+1 to Teleport', 'Enigma'],
     ])
-    // bonus propre d'un objet de set en vert de set, bonus d'un set complet en or du jeu
+    // own bonus of a set item in set green, bonus of a complete set in the gold of the game
     const set = w.findAll('table.bonuses tr').map((r) => [r.classes('q-set'), r.classes('q-set-bonus')])
     expect(set).toEqual([
       [false, false],
@@ -110,7 +106,7 @@ describe('résumé des compétences', () => {
     expect(summary(SKILLS, 1).get('.bonuses .panel-title').text()).toBe('Skill bonuses from items, weapon set II')
   })
 
-  it('source d’un bonus : nom d’objet en bouton qui demande à montrer l’objet ; set complet en texte', async () => {
+  it('source of a bonus: item name as a button that asks to show the item; complete set as text', async () => {
     const bonuses: SkillBonus[] = [
       bonus({ name: 'Harlequin Crest', itemId: 'shako' }),
       bonus({ source: 'ownSetBonus', name: 'Tal Rasha’s Adjudication', itemId: 'amu' }),
@@ -132,7 +128,7 @@ describe('résumé des compétences', () => {
     expect(w.emitted('pick')).toEqual([['amu'], ['shako']])
   })
 
-  it("la ligne entière d'un bonus venu d'un charme prend sa couleur ; les autres sources gardent la leur", () => {
+  it('the whole line of a bonus from a charm takes its colour; the other sources keep theirs', () => {
     const bonuses: SkillBonus[] = [
       bonus({ name: 'Grand Charm', itemId: 'c' }),
       bonus({ name: 'Hellfire Torch', itemId: 't' }),
@@ -154,12 +150,12 @@ describe('résumé des compétences', () => {
     expect(tones).toEqual([['tone-charm'], ['tone-torch'], ['tone-annihilus'], [], []])
   })
 
-  it('sans nom de classe connu, des compétences de classe sans la nommer', () => {
+  it('without a known class name, class skills that do not name it', () => {
     const w = summary({ ...SKILLS, bonuses: [[bonus({ kind: 'classSkills', value: 1 })], []] }, 0, 99)
     expect(rows(w, 'bonuses')).toEqual([['+1 to class skills', 'Harlequin Crest']])
   })
 
-  it("compétences d'un élément : le texte du jeu après la valeur, source en lien ; en français aussi", async () => {
+  it('skills of an element: the text of the game after the value, source as a link; in French too', async () => {
     const fire = (target: string) =>
       summary({
         ...SKILLS,
@@ -173,7 +169,7 @@ describe('résumé des compétences', () => {
     expect(rows(fire('aux compétences de Feu'), 'bonuses')).toEqual([['+1 aux compétences de Feu', 'Magefist']])
   })
 
-  it("aura d'un objet : son niveau et son nom comme dans le jeu, dans la langue des objets", () => {
+  it('aura of an item: its level and its name as in the game, in the language of the items', () => {
     const aura = (target: string) =>
       summary({
         ...SKILLS,
@@ -185,16 +181,15 @@ describe('résumé des compétences', () => {
     expect(rows(aura('Fanatisme'), 'bonuses')).toEqual([['Aura Fanatisme de niveau 1 quand équipé', 'Faith']])
   })
 
-  it('sans bonus des objets, le dit en une ligne', () => {
+  it('without a bonus from the items, says so in one line', () => {
     const w = summary({ ...SKILLS, bonuses: [[], SET_I] })
     expect(w.find('table.bonuses').exists()).toBe(false)
     expect(w.get('.bonuses .none').text()).toBe('No skill bonus from items.')
   })
 
-  it('titres, total et ligne sans bonus dans la langue de l’interface ; bonus et sources dans celle des objets', () => {
+  it('titles, total and line without a bonus in the language of the interface, the rest in that of the items', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = summary()
-    expect(w.get('.hint').text()).toBe('Cliquez sur une compétence pour voir le détail de son niveau.')
     expect(w.get('.points .panel-title').text()).toBe('Points investis')
     expect(w.get('.bonuses .panel-title').text()).toBe("Bonus de compétences des objets, jeu d'armes I")
     expect(rows(w, 'bonuses')[1]).toEqual(['+1 to Sorceress Skills', 'Tal Rasha’s Adjudication (set bonus)'])
@@ -207,7 +202,7 @@ describe('résumé des compétences', () => {
     expect(summary({ ...SKILLS, bonuses: [[], []] }).get('.bonuses .none').text()).toBe('No skill bonus from items.')
   })
 
-  it('en français', () => {
+  it('in French', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = summary()
     expect(w.get('.points .panel-title').text()).toBe('Points investis')

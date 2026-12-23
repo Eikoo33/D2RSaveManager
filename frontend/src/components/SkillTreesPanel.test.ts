@@ -1,6 +1,8 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import type { ItemSkillLine, SkillCell, SkillTrees, SourceLine, Status } from '../api'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import fireBall from '../assets/skills/fireball.png'
 import SkillTreesPanel from './SkillTreesPanel.vue'
@@ -60,7 +62,8 @@ const SKILLS: SkillTrees = {
     { name: 'Lightning Spells', skills: [cell({ id: 38, name: 'Charged Bolt' })] },
     { name: 'Cold Spells', skills: [cell({ id: 39, name: 'Ice Bolt' })] },
   ],
-  itemSkills: [],  bonuses: [[], []],
+  itemSkills: [],
+  bonuses: [[], []],
 }
 
 const panel = (skills: SkillTrees = SKILLS, weaponSet = 0, selectedId: string | null = null): W =>
@@ -97,26 +100,119 @@ describe('skill trees', () => {
     expect(skill(w, 'Fire Bolt').get('.skill-icon.no-image').text()).toBe('Fire Bolt')
   })
 
-  it('gives the grid 6 rows of 84 px, enough for the arrow to the next row to show', () => {
-    const grid = panel().get('.tree .grid')
-    expect(grid.attributes('style')).toContain('height: 504px')
-    expect(grid.attributes('style')).toContain('--row: 84px')
-    expect(grid.get('svg.arrows').attributes('height')).toBe('504')
+  it('writes the name of each skill under its icon and its level', () => {
+    const w = panel()
+    expect(w.findAll('.tree')[0].findAll('.skill .name').map((n) => n.text())).toEqual([
+      'Fire Bolt',
+      'Warmth',
+      'Fire Ball',
+      'Meteor',
+    ])
+    expect([...skill(w, 'Fire Ball').element.children].map((c) => c.classList[0])).toEqual(['pick', 'level', 'name'])
   })
 
-  it('draws an arrow from the centre of the icon of each prerequisite to the edge of the icon of the skill', () => {
-    const w = panel()
-    const arrows = w.findAll('.tree')[0].findAll('line.arrow').map((l) => {
-      const a = l.attributes()
-      return [a.x1, a.y1, a.x2, a.y2].map(Number)
+  describe('arrows', () => {
+    const arrowsOf = (w: W, tree = 0) =>
+      w.findAll('.tree')[tree].findAll('.arrow').map((a) => a.attributes('points')!.split(/[ ,]/).map(Number))
+    /** gives the grid of the first tree and its names a place on the screen, then says that its size has changed */
+    function drawn(w: W, resized: (el: Element) => void, zoom = 1) {
+      const svg = w.get('.tree svg.arrows').element
+      const box = (left: number, top: number, width: number, height: number) =>
+        new DOMRect(left * zoom, top * zoom, width * zoom, height * zoom)
+      Object.defineProperty(svg, 'currentCSSZoom', { value: zoom, configurable: true })
+      // columns of 80 px, rows of 100 px; each name starts at 46 px in its cell, on one line, on two for Fire Ball
+      svg.getBoundingClientRect = () => box(500, 300, 240, 600)
+      w.findAll('.tree')[0].findAll('.skill .name').forEach((name, i) => {
+        const top = [0, 100, 200, 400][i] + 46
+        name.element.getBoundingClientRect = () => box(500, 300 + top, 60, i === 2 ? 24 : 12)
+      })
+      resized(svg)
+      return nextTick()
+    }
+    let observer: ReturnType<typeof stubResizeObserver>
+    beforeEach(() => {
+      observer = stubResizeObserver()
     })
-    // columns of 64 px (centre at 32 + 64 × (column - 1)), rows of 84 px, icon of 40 px at 4 px from the top: the
-    // centre of an icon is at 24 + 84 × (row - 1); the head stops where the line enters the icon
-    expect(arrows[0]).toEqual([96, 24, 96, 172])
-    expect(arrows[1].slice(0, 3)).toEqual([96, 192, 160 - (64 * 20) / 168])
-    expect(arrows[1][3]).toBe(340)
-    expect(arrows[2]).toEqual([160, 108, 160, 340])
-    expect(w.findAll('.tree')[1].findAll('line.arrow')).toHaveLength(0)
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('go from under the name of each prerequisite to the edge of the icon of the skill', async () => {
+      const w = panel()
+      await drawn(w, observer.resized)
+      const arrows = arrowsOf(w)
+      // the centre of an icon of 40 px is 24 px under the top of its row; the name of Fire Bolt ends at 58 px, the
+      // arrow starts 2 px lower
+      expect(arrows[0]).toEqual([120, 60, 120, 204])
+      // Meteor, one column further and two rows lower: from under the two lines of Fire Ball down to 10 px above the
+      // row of Meteor, then to the edge of its icon: clear of a skill between the two and of the one beside Meteor
+      expect(arrows[1]).toEqual([120, 272, 120, 390, 180, 415.5])
+      expect(arrows[2]).toEqual([200, 160, 200, 404])
+      expect(arrowsOf(w, 1)).toHaveLength(0)
+    })
+
+    it('go straight to a skill of the next row in another column', async () => {
+      const blaze = { ...WARMTH, requires: [36] }
+      const w = panel({ ...SKILLS, trees: [{ name: 'Fire Spells', skills: [FIRE_BOLT, blaze, FIRE_BALL, METEOR] }] })
+      await drawn(w, observer.resized)
+      const [x1, y1, x2, y2] = arrowsOf(w)[0]
+      expect([x1, y1]).toEqual([120, 60])
+      // aimed at the centre of the icon (200, 124), stopped 20 px before it
+      expect(x2).toBe(180)
+      expect(y2).toBe(108)
+    })
+
+    it('go from icon to icon between two skills of the same row', async () => {
+      const goatman = cell({ id: 60, name: 'Summon Goatman', row: 1, column: 1 })
+      const mastery = cell({ id: 61, name: 'Demonic Mastery', row: 1, column: 2, requires: [60] })
+      const w = panel({ ...SKILLS, trees: [{ name: 'Demon', skills: [goatman, mastery] }, ...SKILLS.trees.slice(1)] })
+      await drawn(w, observer.resized)
+      expect(arrowsOf(w)).toEqual([[40, 24, 100, 24]])
+    })
+
+    it('leave out a prerequisite missing from the tree, without a message; the rest shows', async () => {
+      // Demonic Mastery requires Summon Goatman (in the tree) and a skill 99 that is not in it
+      const goatman = cell({ id: 60, name: 'Summon Goatman', row: 1, column: 1 })
+      const mastery = cell({ id: 61, name: 'Demonic Mastery', row: 1, column: 2, requires: [60, 99] })
+      const w = panel({ ...SKILLS, trees: [{ name: 'Demon', skills: [goatman, mastery] }, ...SKILLS.trees.slice(1)] })
+      expect(w.findAll('.tree .panel-title').map((t) => t.text())).toEqual(['Demon', 'Lightning Spells', 'Cold Spells'])
+      expect(skill(w, 'Summon Goatman').exists()).toBe(true)
+      expect(skill(w, 'Demonic Mastery').exists()).toBe(true)
+      await drawn(w, observer.resized)
+      expect(arrowsOf(w)).toEqual([[40, 24, 100, 24]])
+    })
+
+    it('are placed as soon as the tab opens, before any change of size', async () => {
+      const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 240, 600))
+      const w = panel()
+      await nextTick()
+      expect(arrowsOf(w)[0][0]).toBe(120)
+      rect.mockRestore()
+    })
+
+    it('are the same on a zoomed page', async () => {
+      const w = panel()
+      await drawn(w, observer.resized, 1.45)
+      expect(arrowsOf(w)[0].map(Math.round)).toEqual([120, 60, 120, 204])
+    })
+
+    it('follow the names of another language', async () => {
+      const w = panel()
+      await drawn(w, observer.resized)
+      w.get('.tree .skill .name').element.getBoundingClientRect = () => new DOMRect(500, 346, 60, 36)
+      const trees = [{ ...SKILLS.trees[0], name: 'Sorts de feu' }, ...SKILLS.trees.slice(1)]
+      await w.setProps({ skills: { ...SKILLS, trees } })
+      await nextTick()
+      expect(arrowsOf(w)[0]).toEqual([120, 84, 120, 204])
+    })
+
+    it('stop following the size of the grid once the tab is closed', () => {
+      const w = panel()
+      const svg = w.get('.tree svg.arrows').element
+      expect(observer.isObserved(svg)).toBe(true)
+      w.unmount()
+      expect(observer.isObserved(svg)).toBe(false)
+    })
   })
 
   it('greys the arrow (line and head) to a skill without a point, even raised by the items', async () => {
@@ -124,7 +220,7 @@ describe('skill trees', () => {
     const meteor = cell({ ...METEOR, requires: [36], levels: [1, 1] })
     const trees = [{ name: 'Fire Spells', skills: [FIRE_BOLT, FIRE_BALL, meteor] }, ...SKILLS.trees.slice(1)]
     const w = panel({ ...SKILLS, trees })
-    const arrows = () => w.findAll('.tree')[0].findAll('line.arrow')
+    const arrows = () => w.findAll('.tree')[0].findAll('.arrow')
     for (const weaponSet of [0, 1]) {
       await w.setProps({ weaponSet })
       const [toFireBall, toMeteor] = arrows()
@@ -134,28 +230,6 @@ describe('skill trees', () => {
       expect(toMeteor.attributes('marker-end')).toBe('url(#skill-arrow-0-inactive)')
     }
     expect(w.find('marker#skill-arrow-0-inactive').exists()).toBe(true)
-  })
-
-  it('draws a horizontal arrow to a skill of the same row', () => {
-    const goatman = cell({ id: 60, name: 'Summon Goatman', row: 1, column: 1 })
-    const mastery = cell({ id: 61, name: 'Demonic Mastery', row: 1, column: 2, requires: [60] })
-    const w = panel({ ...SKILLS, trees: [{ name: 'Demon', skills: [goatman, mastery] }, ...SKILLS.trees.slice(1)] })
-    const a = w.get('.tree line.arrow').attributes()
-    expect([a.x1, a.y1, a.x2, a.y2].map(Number)).toEqual([32, 24, 76, 24])
-  })
-
-  it('leaves out the arrow of a prerequisite missing from the tree, without a message; the rest shows', () => {
-    // Demonic Mastery requires Summon Goatman (in the tree) and a skill 99 that is not in it
-    const goatman = cell({ id: 60, name: 'Summon Goatman', row: 1, column: 1 })
-    const mastery = cell({ id: 61, name: 'Demonic Mastery', row: 1, column: 2, requires: [60, 99] })
-    const w = panel({ ...SKILLS, trees: [{ name: 'Demon', skills: [goatman, mastery] }, ...SKILLS.trees.slice(1)] })
-    expect(w.findAll('.tree .panel-title').map((t) => t.text())).toEqual(['Demon', 'Lightning Spells', 'Cold Spells'])
-    expect(skill(w, 'Summon Goatman').exists()).toBe(true)
-    expect(skill(w, 'Demonic Mastery').exists()).toBe(true)
-    const arrows = w.findAll('.tree')[0].findAll('line.arrow')
-    expect(arrows).toHaveLength(1)
-    const a = arrows[0].attributes()
-    expect([a.x1, a.y1, a.x2, a.y2].map(Number)).toEqual([32, 24, 76, 24])
   })
 
   it('writes no level for a skill without a point nor a bonus, dimmed as in the game', () => {
@@ -196,69 +270,18 @@ describe('skill trees', () => {
     expect(skill(w, 'Fire Ball').get('.level').text()).toBe('21')
   })
 
-  it('shows the choice of the weapon set and sends it', async () => {
-    const w = panel()
-    expect(w.get('.swap .selector-label').text()).toBe('Weapon set')
-    const buttons = w.findAll('.swap button')
-    expect(buttons.map((b) => [b.text(), b.attributes('title'), b.classes().includes('on')])).toEqual([
-      ['I', 'Weapon set I', true],
-      ['II', 'Weapon set II', false],
-    ])
-    await buttons[1].trigger('click')
-    expect(w.emitted('update:weaponSet')).toEqual([[1]])
+  it('leaves the choice of the weapon set to the sheet', () => {
+    expect(panel().findComponent({ name: 'ViewSelector' }).exists()).toBe(false)
   })
 
-  it('puts the choice of the weapon set above the trees, in a block as wide as them', () => {
-    const block = panel().get('.trees-block')
-    expect([...block.element.children].map((c) => c.classList[0])).toEqual(['swap', 'trees'])
-  })
-
-  it('shows the composition of the level on hover, for the weapon set shown', async () => {
-    const w = panel(SKILLS, 1)
-    const level = skill(w, 'Fire Ball').get('.level')
-    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
-    await level.trigger('mouseenter')
-    expect(level.getComponent({ name: 'StatSources' }).props()).toMatchObject({
-      lines: FIRE_BALL.sources[1],
-      total: 21,
-    })
-    expect(level.text()).toContain('Harlequin Crest')
-    await level.trigger('mouseleave')
-    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
-  })
-
-  it('keeps the tooltip as text: no item name to click', async () => {
-    const shako: SourceLine = { ...item('Harlequin Crest', 2), itemId: 'shako' }
-    const ball = { ...FIRE_BALL, sources: [[base(20), shako], []] as [SourceLine[], SourceLine[]] }
-    const fire = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, ball, METEOR] }
-    const w = panel({ ...SKILLS, trees: [fire, ...SKILLS.trees.slice(1)] })
-    const level = skill(w, 'Fire Ball').get('.level')
-    await level.trigger('mouseenter')
-    expect(level.text()).toContain('Harlequin Crest')
-    expect(level.find('button').exists()).toBe(false)
-  })
-
-  it('anchors the composition to the inner edge of the tree in the outer columns, so that it is not cut', () => {
-    const at = (column: number) => cell({ id: 70 + column, name: `Column ${column}`, column, levels: [1, 1] })
-    const w = panel({ ...SKILLS, trees: [{ name: 'Edges', skills: [at(1), at(2), at(3)] }, ...SKILLS.trees.slice(1)] })
-    const anchors = [1, 2, 3].map((c) => skill(w, `Column ${c}`).get('.level').classes())
-    expect(anchors.map((c) => [c.includes('anchor-left'), c.includes('anchor-right')])).toEqual([
-      [true, false],
-      [false, false],
-      [false, true],
-    ])
-  })
-
-  it('also shows the composition on keyboard focus, one at a time', async () => {
-    const w = panel()
-    const bolt = skill(w, 'Fire Bolt').get('.level')
-    expect(bolt.attributes('tabindex')).toBe('0')
-    await bolt.trigger('focus')
-    expect(bolt.findComponent({ name: 'StatSources' }).props('total')).toBe(20)
-    await skill(w, 'Fire Ball').get('.level').trigger('focus')
-    expect(w.findAllComponents({ name: 'StatSources' })).toHaveLength(1)
-    await skill(w, 'Fire Ball').get('.level').trigger('blur')
-    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
+  it('leaves the composition of a level to the detail at the side: the level itself opens nothing', async () => {
+    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] })
+    for (const level of [skill(w, 'Fire Ball').get('.level'), w.get('.item-skill .level')]) {
+      expect(level.attributes('tabindex')).toBeUndefined()
+      await level.trigger('mouseenter')
+      await level.trigger('focus')
+      expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
+    }
   })
 })
 
@@ -303,7 +326,7 @@ describe('skills of the items', () => {
   it('shows them in a frame under the trees, in their block, titled like a tree', () => {
     const w = panel(WITH_ITEMS)
     const block = w.get('.trees-block')
-    expect([...block.element.children].map((c) => c.classList[0])).toEqual(['swap', 'trees', 'item-skills'])
+    expect([...block.element.children].map((c) => c.classList[0])).toEqual(['trees', 'item-skills'])
     expect(list(w).classes()).toContain('panel')
     expect(list(w).get('.panel-title').text()).toBe('Skills from items')
   })
@@ -337,19 +360,6 @@ describe('skills of the items', () => {
     expect(list(w).findAll('.item-skill .name').map((n) => n.text())).toEqual(['Teleport'])
   })
 
-  it('shows the composition of the level on hover and on keyboard focus', async () => {
-    const w = panel(WITH_ITEMS)
-    await list(w).get('.level').trigger('mouseenter')
-    expect(list(w).getComponent({ name: 'StatSources' }).props()).toMatchObject({
-      lines: TELEPORT.sources[0],
-      total: 1,
-    })
-    await list(w).get('.level').trigger('mouseleave')
-    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
-    await list(w).get('.level').trigger('focus')
-    expect(list(w).findComponent({ name: 'StatSources' }).exists()).toBe(true)
-  })
-
   it('in French', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     expect(list(panel(WITH_ITEMS)).get('.panel-title').text()).toBe('Compétences des objets')
@@ -377,35 +387,15 @@ describe('skills of the items', () => {
       expect(w.emitted('select')).toEqual([['item-54'], [null]])
     })
 
-    it('shows its composition on hover, apart from the one of the skill of the same id', async () => {
-      const w = panel(BOTH)
-      await cells(w)[1].get('.level').trigger('mouseenter')
-      expect(list(w).findAllComponents({ name: 'StatSources' })).toHaveLength(1)
-      expect(cells(w)[1].getComponent({ name: 'StatSources' }).props('lines')).toEqual(AURA.sources[0])
-    })
-
     it('writes the mention in the language of the interface', () => {
       store.status = { language: 'fr', itemLanguage: 'en' } as Status
       expect(cells(panel(BOTH))[1].get('.aura').text()).toBe('Aura')
     })
   })
 
-  it('follows the language of the items, except the choice of the weapon set', async () => {
+  it('titles the skills of the items in the language of the items', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
-    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
-    const ball = { ...FIRE_BALL, sources: [[base(20), tal], []] as [SourceLine[], SourceLine[]] }
-    const fire = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, ball, METEOR] }
-    const w = panel({
-      ...SKILLS,
-      trees: [fire, ...SKILLS.trees.slice(1)],
-      itemSkills: [{ ...TELEPORT, sources: [[tal], []] }],
-    })
+    const w = panel(WITH_ITEMS)
     expect(list(w).get('.panel-title').text()).toBe('Skills from items')
-    expect(w.get('.swap .selector-label').text()).toBe("Jeu d'armes")
-    expect(w.get('.swap button').attributes('title')).toBe("Jeu d'armes I")
-    await list(w).get('.level').trigger('mouseenter')
-    expect(list(w).text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
-    await skill(w, 'Fire Ball').get('.level').trigger('mouseenter')
-    expect(skill(w, 'Fire Ball').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
   })
 })

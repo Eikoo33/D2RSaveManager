@@ -244,5 +244,5 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     document.removeEventListener('click', onPageClick)
   })
 
-  return { cards, front, open, closeUnpinned, hold, refresh, follow, bind }
+  return { cards, front, open, close, closeUnpinned, hold, refresh, follow, bind }
 }

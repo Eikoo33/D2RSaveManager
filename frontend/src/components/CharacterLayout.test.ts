@@ -34,6 +34,8 @@ type Props = {
   movable?: boolean
   unusable?: string[][]
   mercenaryUnusable?: string[]
+  filter?: string
+  hideWeaponSets?: boolean
   readOnly?: boolean
 }
 const layout = (props: Props) => mount(CharacterLayout, { props: { name: 'Azula', ...props } })
@@ -164,6 +166,13 @@ describe('layout of the items of a character', () => {
     expect(w.emitted('update:weaponSet')).toEqual([[1]])
     const shown = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)], weaponSet: 1 })
     expect(shown.findAll('.swap button').map((b) => b.classes('on'))).toEqual([false, true])
+  })
+
+  it('leaves the choice of the weapon set to its parent on request, the set shown still followed', () => {
+    const items = [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)]
+    const w = layout({ items, weaponSet: 1, hideWeaponSets: true })
+    expect(w.find('.view-selector').exists()).toBe(false)
+    expect(w.findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet swap'])
   })
 
   it('also offers the weapon sets for a secondary shield, in French', () => {
@@ -364,6 +373,39 @@ describe('unusable items (requirements not met, red background of the game)', ()
   it('marks nothing without a list or with empty lists', () => {
     expect(marked(layout({ items, hasMercenary: true }))).toEqual([])
     expect(marked(layout({ items, hasMercenary: true, unusable: [[], []], mercenaryUnusable: [] }))).toEqual([])
+  })
+})
+
+describe('filter of the tiles', () => {
+  const named = (id: string, location: string, x: number, properties: string[] = []) => {
+    const r = rec(id, location, x)
+    return { ...r, item: { ...r.item, baseName: 'Base', properties } } as ItemRecord
+  }
+  const items = [
+    named('helm', 'equipped', 1),
+    named('spear', 'mercenary', 4, ['+1 to Prayer']),
+    named('charm', 'inventory', 0),
+    named('ring', 'stash', 0, ['+1 to Prayer']),
+  ]
+  const hiddenItems = [named('tome', 'inventory', 5)]
+  const dimmed = (filter?: string) =>
+    layout({ items, hiddenItems, filter })
+      .findAll('.tile.dimmed')
+      .map((b) => b.attributes('title'))
+
+  it('dims, on every doll and every grid, the items that do not match, hidden ones included', () => {
+    expect(dimmed('prayer')).toEqual(['Objet helm', 'Objet charm', 'Objet tome'])
+    expect(dimmed('nothing')).toHaveLength(5)
+  })
+
+  it('also filters a doll alone, which receives no hidden item', () => {
+    const w = layout({ items, part: 'mercenary', filter: 'helm' })
+    expect(w.findAll('.tile').map((b) => [b.attributes('title'), b.classes('dimmed')])).toEqual([['Objet spear', true]])
+  })
+
+  it('dims nothing without a text', () => {
+    expect(dimmed()).toEqual([])
+    expect(dimmed('  ')).toEqual([])
   })
 })
 

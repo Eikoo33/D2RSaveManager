@@ -1,77 +1,37 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
+import { computed } from 'vue'
+import type { ItemSkillLine, SkillCell, SkillTrees } from '../api'
 import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import { skillKey } from '../skillKeys'
-import { weaponSetOptions } from '../weaponSets'
-import StatSources from './StatSources.vue'
-import ViewSelector from './ViewSelector.vue'
+import SkillArrows from './SkillArrows.vue'
 
 /**
- * Skills tab of the sheet: the three trees of the class side by side (wrapping when the tab is narrow), each in its
- * grid of 6 rows × 3 columns as in the game, an arrow from each prerequisite to the skill, the choice of the weapon set
- * above their right edge; under each skill its level for the weapon set shown (nothing at 0, in blue when the items
- * raise it, in a dashed square when it comes from the items only), its composition on hover or focus (`StatSources`,
- * like the statistics). Under the trees, in a frame like theirs, the skills given by the items outside the class that
- * have a level for the weapon set shown (the frame disappears when none has one), each as in a tree with its name
- * below; an aura given by an item is there too, at its level, with the mention "Aura" under its name. The texts of the
- * tab follow the language of the items (`tItem`, compositions included), except the choice of the weapon set and the
- * mention "Aura", which follow the interface. The icon of a skill is a button: it chooses the skill, detailed in the
- * right column of the sheet (`SkillDetails`). The choice is a key (`skillKey`): a skill and the aura of the same id are
- * chosen separately.
+ * Skills tab of the sheet: the three trees of the class side by side (wrapping when the tab is too narrow), each in
+ * its grid of 6 rows × 3 columns as in the game, an arrow from each prerequisite to the skill; under each icon the
+ * name of the skill, on its corner its level for the weapon set shown (nothing at 0, in blue when the items raise it,
+ * in a dashed square when it comes from the items only). Under the trees, in a frame like theirs, the skills given by
+ * the items outside the class that have a level for the weapon set shown (the frame disappears when none has one),
+ * each as in a tree; an aura given by an item is there too, at its level, with the mention "Aura" under its name. The
+ * texts of the tab follow the language of the items (`tItem`), except the mention "Aura", which follows the interface.
+ * The icon of a skill is a button: it chooses the skill, detailed at the side with the composition of its level
+ * (`SkillDetails`). The choice is a key (`skillKey`): a skill and the aura of the same id are chosen separately.
  */
-const props = defineProps<{ skills: SkillTrees; selectedId?: string | null }>()
+const props = defineProps<{
+  skills: SkillTrees
+  /** weapon set shown (0 = I, 1 = II), chosen in the sheet */
+  weaponSet: number
+  selectedId?: string | null
+}>()
 /** key of the chosen skill; null when the one already chosen is chosen again */
 const emit = defineEmits<{ select: [key: string | null] }>()
 const choose = (key: string) => emit('select', key === props.selectedId ? null : key)
-/** weapon set shown (0 = I, 1 = II), shared with the other tabs of the sheet */
-const weaponSet = defineModel<number>('weaponSet', { required: true })
-
-/**
- * grid of a tree, in pixels: columns of 64, rows of 84, icon of 40 at 4 from the top of its cell. A cell takes 58 px
- * (icon, gap of 2, level square of 16): the 26 left let the arrow to the next row show (user feedback, 2026-12-15: 72
- * too tight, 96 too stretched)
- */
-const COLUMN = 64
-const ROW = 84
-const ICON = 40
-const ICON_TOP = 4
-const WIDTH = 3 * COLUMN
-const HEIGHT = 6 * ROW
-
-/** centre of an icon: the one of its column, at mid-height of the icon of its row */
-const centerX = (column: number) => (column - 0.5) * COLUMN
-const centerY = (row: number) => (row - 1) * ROW + ICON_TOP + ICON / 2
-
-/**
- * arrows of a tree: from the centre of the icon of each prerequisite (the line passes under the icons, it seems to come
- * out of them) to the edge of the icon of the skill, where the segment between the two centres enters its square: its
- * head stays visible. The segment is pulled back towards the centre of arrival by the ratio half-side / largest gap. An
- * arrow to a skill without a point spent is greyed (`inactive`, line and head), even if the items give it a level: its
- * colour does not depend on the weapon set shown. A prerequisite missing from the tree gives no arrow
- */
-const arrows = (tree: SkillTree) =>
-  tree.skills.flatMap((s) =>
-    s.requires.flatMap((id) => {
-      const from = tree.skills.find((p) => p.id === id)
-      if (!from) return []
-      const [x1, y1, x2, y2] = [centerX(from.column), centerY(from.row), centerX(s.column), centerY(s.row)]
-      const ratio = ICON / 2 / Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2))
-      const inactive = !s.base
-      return [{ key: `${id}-${s.id}`, x1, y1, x2: x2 + (x1 - x2) * ratio, y2: y2 + (y1 - y2) * ratio, inactive }]
-    }),
-  )
-
-/** level hovered or focused (key of its skill): its composition is shown */
-const shown = ref<string | null>(null)
-const hide = () => (shown.value = null)
 
 /**
  * level of the weapon set shown, true if the items raise it above the points spent, and true if it comes from the items
  * only (no point spent)
  */
-const level = (s: SkillCell | ItemSkillLine) => s.levels[weaponSet.value]
+const level = (s: SkillCell | ItemSkillLine) => s.levels[props.weaponSet]
 const raised = (s: SkillCell) => level(s) > s.base
 const fromItems = (s: SkillCell) => !s.base && raised(s)
 
@@ -85,52 +45,14 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 
 <template>
   <div class="skill-trees">
-    <!-- the choice of the weapon set and the trees in a block as wide as the trees: the choice stays above the right
-         edge of the trees of the first line, whatever the width of the tab -->
+    <!-- the skills of the items under the trees do not go past them -->
     <div class="trees-block">
-      <div class="swap">
-        <ViewSelector
-          v-model="weaponSet"
-          :label="t('layout.weaponSets')"
-          show-label
-          :options="weaponSetOptions()"
-        />
-      </div>
       <div class="trees">
         <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
           <h4 class="panel-title">{{ tree.name }}</h4>
-          <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px`, '--row': `${ROW}px` }">
+          <div class="grid">
             <!-- the arrows first: the cells of the skills, positioned, are painted over them -->
-            <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
-              <defs>
-                <!-- arrow heads, normal and greyed, one pair per tree (identifiers unique in the page) -->
-                <marker
-                  v-for="suffix in ['', '-inactive']"
-                  :id="`skill-arrow-${k}${suffix}`"
-                  :key="suffix"
-                  :class="{ inactive: suffix }"
-                  viewBox="0 0 8 8"
-                  refX="8"
-                  refY="4"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto"
-                >
-                  <path d="M0,0 L8,4 L0,8 z" />
-                </marker>
-              </defs>
-              <line
-                v-for="a in arrows(tree)"
-                :key="a.key"
-                class="arrow"
-                :class="{ inactive: a.inactive }"
-                :x1="a.x1"
-                :y1="a.y1"
-                :x2="a.x2"
-                :y2="a.y2"
-                :marker-end="`url(#skill-arrow-${k}${a.inactive ? '-inactive' : ''})`"
-              />
-            </svg>
+            <SkillArrows :tree="tree" :index="k" />
             <div
               v-for="s in tree.skills"
               :key="s.id"
@@ -154,31 +76,14 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
                 />
                 <span v-else class="skill-icon no-image">{{ s.name }}</span>
               </button>
-              <span
-                v-if="level(s)"
-                class="level"
-                :class="{ raised: raised(s), 'anchor-left': s.column === 1, 'anchor-right': s.column === 3 }"
-                tabindex="0"
-                @mouseenter="shown = `${k}-${s.id}`"
-                @focus="shown = `${k}-${s.id}`"
-                @mouseleave="hide"
-                @blur="hide"
-              >
-                {{ level(s) }}
-                <StatSources
-                  v-if="shown === `${k}-${s.id}`"
-                  :lines="s.sources[weaponSet]"
-                  :total="level(s)"
-                  item-texts
-                />
-              </span>
+              <span v-if="level(s)" class="level" :class="{ raised: raised(s) }">{{ level(s) }}</span>
+              <span class="name">{{ s.name }}</span>
             </div>
           </div>
         </section>
       </div>
-      <!-- skills given by the items outside the class, for the weapon set shown: a frame like a tree, each one as in
-           a tree (icon, level square), its name written below since no tree helps to recognise it; for an aura of an item, the
-           mention "Aura" under its name -->
+      <!-- skills given by the items outside the class, for the weapon set shown: a frame like a tree, each one as in a
+           tree; for an aura of an item, the mention "Aura" under its name -->
       <section v-if="itemSkills.length" class="item-skills panel">
         <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
         <div class="cells">
@@ -204,22 +109,7 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
               />
               <span v-else class="skill-icon no-image">{{ s.name }}</span>
             </button>
-            <span
-              class="level raised"
-              tabindex="0"
-              @mouseenter="shown = skillKey(s)"
-              @focus="shown = skillKey(s)"
-              @mouseleave="hide"
-              @blur="hide"
-            >
-              {{ level(s) }}
-              <StatSources
-                v-if="shown === skillKey(s)"
-                :lines="s.sources[weaponSet]"
-                :total="level(s)"
-                item-texts
-              />
-            </span>
+            <span class="level raised">{{ level(s) }}</span>
             <span class="name">{{ s.name }}</span>
             <span v-if="s.aura" class="aura faint">{{ t('skills.aura') }}</span>
           </div>
@@ -232,78 +122,78 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 <style scoped>
 .skill-trees {
   container: skill-trees / inline-size;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
-/* block of the choice of the weapon set and of the trees, as wide as the trees (user feedback, 2026-12-15: the choice,
-   at the right edge of the tab, was far from the trees). A block whose trees wrap would take the whole width of the
-   tab: its width is limited to the one of the trees that fit on a line (tree of 218 px: grid of 192, padding and frame
-   of the panel; gap of 16) */
+/* block of the trees and of the skills of the items: the whole free width and height of the tab. The trees stop growing
+   at columns and rows of about 110 px: further, the arrows would only get longer */
 .trees-block {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: fit-content;
+  max-width: 1030px;
 }
-@container skill-trees (width < 686px) {
-  .trees-block {
-    max-width: 452px;
-  }
-}
-@container skill-trees (width < 452px) {
-  .trees-block {
-    max-width: 218px;
-  }
-}
-/* choice of the weapon set, as on the doll of the Character tab, aligned on the right above the trees */
-.swap {
-  display: flex;
-  justify-content: flex-end;
-}
-/* three trees of fixed width (the grid of the game), side by side, wrapping when the tab is narrow */
+/* three trees of the same width side by side, wrapping when the tab is too narrow: 182 px at least for each one, three
+   columns of 60 px and its frame, which two neighbours share */
 .trees {
+  flex: 1 0 auto;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
+  max-height: 710px;
 }
-/* width of the grid (a longer title wraps): the one the limit of the block relies on */
 .tree {
-  flex: none;
-  width: min-content;
+  flex: 1 1 0;
+  min-width: 182px;
+  display: flex;
+  flex-direction: column;
+  padding-inline: 6px;
+}
+/* a single line between two trees */
+.tree + .tree {
+  margin-left: -1px;
+}
+/* no room for a margin inside the trees */
+@container skill-trees (width < 580px) {
+  .tree {
+    padding-inline: 0;
+  }
+}
+/* columns under 62 px: the letters of the names are a little closer, so that two long words side by side do not touch */
+@container skill-trees (width < 562px) {
+  .tree .name {
+    letter-spacing: -0.2px;
+  }
+}
+/* the trees wrap: they keep their smallest size, the block the width of those that hold on a line */
+@container skill-trees (width < 544px) {
+  .trees-block {
+    max-width: 363px;
+  }
+  .trees {
+    max-height: none;
+  }
+  .tree {
+    flex: 0 0 182px;
+  }
+}
+@container skill-trees (width < 363px) {
+  .trees-block {
+    max-width: 182px;
+  }
 }
 .tree .panel-title {
   text-align: center;
 }
-/* grid of 6 rows × 3 columns; the arrows under it, in an SVG of the size of the grid: each line starts from the centre
-   of the icon of the prerequisite, hidden by it (opaque), and stops at the edge of the icon of the skill */
+/* grid of 6 rows × 3 columns, over the whole tree; the arrows under it */
 .grid {
   position: relative;
+  flex: 1 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, 64px);
-  grid-template-rows: repeat(6, var(--row)); /* row height given by ROW */
+  grid-template: repeat(6, minmax(84px, 1fr)) / repeat(3, minmax(0, 1fr));
 }
-.arrows {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.arrow {
-  stroke: var(--gold-dim);
-  stroke-width: 2;
-}
-marker path {
-  fill: var(--gold-dim);
-}
-/* arrow to a skill without a level for the weapon set shown: greyed, its head (second marker) too */
-.arrow.inactive {
-  stroke: var(--faint);
-}
-marker.inactive path {
-  fill: var(--faint);
-}
-/* cell of a skill: its icon at 4 px from the top, its level below */
+/* cell of a skill: its icon at 4 px from the top, its name below */
 .skill {
   position: relative;
   display: flex;
@@ -357,114 +247,66 @@ marker.inactive path {
 .from-items .skill-icon {
   filter: grayscale(0.35) brightness(0.72);
 }
-/* level: text colour, blue when the items raise it (like the statistics); composition on hover */
+/* level: small opaque square on the bottom right corner of the icon, framed in dim gold; a click goes through it to the
+   icon */
 .level {
-  position: relative;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  cursor: help;
-}
-.raised {
-  color: var(--blue);
-}
-/* level in a tree (user decision, 2026-12-15): small square in the colours of the interface, opaque, framed in dim
-   gold, the number centred (blue when the items raise it); painted over the arrows, which pass behind it */
-.skill .level {
+  position: absolute;
+  top: 30px;
+  left: calc(50% + 9px);
+  z-index: 1;
   display: grid;
   place-items: center;
-  min-width: 16px;
+  min-width: 18px;
   height: 16px;
-  padding: 0;
+  padding: 0 2px;
   border: 1px solid var(--gold-dim);
   background: var(--panel-3);
+  color: var(--text);
   font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
+  pointer-events: none;
+}
+/* in blue when the items raise it, like the statistics */
+.raised {
+  color: var(--blue);
 }
 .from-items .level {
   border-style: dashed;
 }
-/* composition centred under the level; anchored on the left in the first column, on the right in the last one, to stay
-   in the tab (its column scrolls, it would cut what goes beyond it) */
-.level :deep(.sources) {
-  right: auto;
-  left: 50%;
-  transform: translateX(-50%);
+/* name: small, on several lines when needed, never against the names of the next columns; a word
+   is not cut: the longest ones take their whole column. Its background hides an arrow that passes behind it */
+.name {
+  position: relative;
+  min-width: min-content;
+  max-width: calc(100% - 8px);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
 }
-.level.anchor-left :deep(.sources) {
-  left: 0;
-  transform: none;
+.unlearned .name {
+  color: var(--faint);
 }
-.level.anchor-right :deep(.sources) {
-  left: auto;
-  right: 0;
-  transform: none;
+.selected .name {
+  color: var(--gold);
 }
-/* skills of the items outside the class: a frame like a tree, as wide as the block of the trees, its cells of the size
-   of those of a tree in rows of 10, 6 or 3 (the width of one, two or three rows of trees). The composition is anchored
-   on the left in the first cell of a row, on the right in the last one, as in a tree */
+/* skills of the items outside the class: a frame like a tree, as wide as the block of the trees */
+.item-skills {
+  padding-inline: 0;
+}
 .item-skills .panel-title {
   text-align: center;
 }
 .cells {
   display: grid;
-  grid-template-columns: repeat(10, 64px);
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
   row-gap: 8px;
 }
-@container skill-trees (width >= 686px) {
-  .item-skill:nth-child(10n + 1) .level :deep(.sources) {
-    left: 0;
-    transform: none;
-  }
-  .item-skill:nth-child(10n) .level :deep(.sources) {
-    left: auto;
-    right: 0;
-    transform: none;
-  }
-}
-@container skill-trees (452px <= width < 686px) {
-  .cells {
-    grid-template-columns: repeat(6, 64px);
-  }
-  .item-skill:nth-child(6n + 1) .level :deep(.sources) {
-    left: 0;
-    transform: none;
-  }
-  .item-skill:nth-child(6n) .level :deep(.sources) {
-    left: auto;
-    right: 0;
-    transform: none;
-  }
-}
-@container skill-trees (width < 452px) {
-  .cells {
-    grid-template-columns: repeat(3, 64px);
-  }
-  .item-skill:nth-child(3n + 1) .level :deep(.sources) {
-    left: 0;
-    transform: none;
-  }
-  .item-skill:nth-child(3n) .level :deep(.sources) {
-    left: auto;
-    right: 0;
-    transform: none;
-  }
-}
-/* name under the level square, small, as wide as the cell */
-.item-skill .name {
-  max-width: 64px;
-  font-size: 10px;
-  line-height: 1.15;
-  text-align: center;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-.item-skill.selected .name {
-  color: var(--gold);
-}
 /* mention "Aura" of an aura of an item, under its name: smaller, faded, in small capitals */
-.item-skill .aura {
+.aura {
   font-size: 9px;
   line-height: 1.1;
   font-variant: small-caps;
