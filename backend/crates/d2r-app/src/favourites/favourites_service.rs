@@ -110,11 +110,13 @@ impl FavouritesService<'_> {
         written(self.store.delete(self.mode, &list.name))
     }
 
-    /// Adds the entry made by `entry` at the end of the list `name`; an item already in it
-    /// changes nothing. The list is looked up first: `entry` is only made when it exists.
+    /// Adds the entry made by `entry` to the list `name`, at `position` (its index in the list
+    /// once added), or at the end without one; an item already in the list changes nothing. The
+    /// list is looked up first: `entry` is only made when it exists.
     pub fn add(
         &self,
         name: &str,
+        position: Option<usize>,
         entry: &dyn Fn() -> Result<StoredFavourite, FavouritesError>,
     ) -> Result<(), FavouritesError> {
         let _writing = self.writing();
@@ -123,7 +125,8 @@ impl FavouritesService<'_> {
         if list.entries.iter().any(|kept| kept.id == entry.id) {
             return Ok(());
         }
-        list.entries.push(entry);
+        let index = position.unwrap_or(list.entries.len());
+        list.entries.insert(index, entry);
         written(self.store.save(self.mode, &list))
     }
 
@@ -538,7 +541,7 @@ mod tests {
         };
         assert_eq!(service(&store).rename("Build", "Gear"), not_found());
         assert_eq!(service(&store).delete("Build"), not_found());
-        assert_eq!(service(&store).add("Build", &compact), not_found());
+        assert_eq!(service(&store).add("Build", None, &compact), not_found());
         assert_eq!(service(&store).remove("Build", "0000000a"), not_found());
         assert_eq!(store.writes(), 0);
     }
@@ -550,7 +553,7 @@ mod tests {
             list("Runes", vec![entry("0000000a", "Ber Rune")]),
         ]);
         assert_eq!(
-            service(&store).add("runes", &|| Ok(entry("0000000b", "Jah Rune"))),
+            service(&store).add("runes", None, &|| Ok(entry("0000000b", "Jah Rune"))),
             Ok(())
         );
         assert_eq!(
@@ -566,10 +569,35 @@ mod tests {
     }
 
     #[test]
+    fn an_item_is_added_at_the_position_asked_for_the_others_keeping_their_order() {
+        let ber = || entry("0000000a", "Ber Rune");
+        let jah = || entry("0000000b", "Jah Rune");
+        let ist = || entry("0000000c", "Ist Rune");
+        let cases = [
+            (0, [ist(), ber(), jah()]),
+            (1, [ber(), ist(), jah()]),
+            (2, [ber(), jah(), ist()]),
+        ];
+        for (position, expected) in cases {
+            let store =
+                FakeFavouritesStore::default().with_lists(vec![list("Runes", vec![ber(), jah()])]);
+            assert_eq!(
+                service(&store).add("runes", Some(position), &|| Ok(ist())),
+                Ok(())
+            );
+            assert_eq!(
+                store.lists(),
+                [list("Runes", expected.to_vec())],
+                "position {position}"
+            );
+        }
+    }
+
+    #[test]
     fn an_entry_refused_once_the_list_is_found_is_an_error_and_writes_nothing() {
         let store = store_with(&["Runes"]);
         assert_eq!(
-            service(&store).add("runes", &compact),
+            service(&store).add("runes", None, &compact),
             Err(FavouritesError::CompactItem)
         );
         assert_eq!(store.writes(), 0);
@@ -580,7 +608,7 @@ mod tests {
         let store = FakeFavouritesStore::default()
             .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])]);
         assert_eq!(
-            service(&store).add("Runes", &|| Ok(entry("0000000a", "Ber Rune renamed"))),
+            service(&store).add("Runes", None, &|| Ok(entry("0000000a", "Ber Rune renamed"))),
             Ok(())
         );
         assert_eq!(
@@ -597,7 +625,7 @@ mod tests {
             list("Trade", Vec::new()),
         ]);
         assert_eq!(
-            service(&store).add("Trade", &|| Ok(entry("0000000a", "Ber Rune"))),
+            service(&store).add("Trade", None, &|| Ok(entry("0000000a", "Ber Rune"))),
             Ok(())
         );
         assert_eq!(
@@ -747,7 +775,7 @@ mod tests {
             });
             refreshing.recv_timeout(WAIT).expect("refreshing");
             let adding =
-                scope.spawn(|| service().add("Runes", &|| Ok(entry("0000000b", "Jah Rune"))));
+                scope.spawn(|| service().add("Runes", None, &|| Ok(entry("0000000b", "Jah Rune"))));
             // the addition cannot read the list while the refresh may still write it
             thread::sleep(Duration::from_millis(200));
             assert!(!adding.is_finished());
@@ -775,7 +803,7 @@ mod tests {
         assert_eq!(service(&store).create("Build"), unwritable());
         assert_eq!(service(&store).rename("Runes", "Build"), unwritable());
         assert_eq!(
-            service(&store).add("Runes", &|| Ok(entry("0000000b", "Jah Rune"))),
+            service(&store).add("Runes", None, &|| Ok(entry("0000000b", "Jah Rune"))),
             unwritable()
         );
         assert_eq!(service(&store).remove("Runes", "0000000a"), unwritable());
@@ -803,14 +831,14 @@ mod tests {
         // the same name as a list of another mode
         assert_eq!(shown.create("Runes"), Ok(()));
         assert_eq!(
-            shown.add("Runes", &|| Ok(entry("0000000b", "Jah Rune"))),
+            shown.add("Runes", None, &|| Ok(entry("0000000b", "Jah Rune"))),
             Ok(())
         );
         assert_eq!(shown.create("Build"), Ok(()));
         assert_eq!(shown.rename("Build", "Gear"), Ok(()));
         assert_eq!(shown.remove("Runes", "0000000b"), Ok(()));
         assert_eq!(
-            shown.add("Gear", &|| Ok(entry("0000000c", "Ist Rune"))),
+            shown.add("Gear", None, &|| Ok(entry("0000000c", "Ist Rune"))),
             Ok(())
         );
         assert_eq!(shown.delete("Runes"), Ok(()));
