@@ -2336,7 +2336,7 @@ It is used by:
 
 (`App.vue`, [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02))
 
-The header carries four buttons (`.icons`). Each one is `ghost`. It holds its sign (`span.sign`, `aria-hidden`), then its word (`span.word`).
+The block `.icons` of the header carries three buttons (`button.ghost`) and one link (`a.ghost`, the "?"). They look the same. Each one holds its sign (`span.sign`, `aria-hidden`), then its word (`span.word`).
 
 | Sign | Word | What it opens or does |
 |---|---|---|

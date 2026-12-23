@@ -776,13 +776,14 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | 1300 px and less | in Transfer › Favourites, the side windows and the floating cards are narrower. The note of a duplicated identifier is only a tooltip (section 7.8) |
 | 1300 px and less | in the Collection tab, the window "Statistics" takes 244 px instead of 264 px (section 7.10) |
 | 1300 px and less | a card of the collection wall takes 272 px instead of 292 px (section 7.12) |
+| 1270 px and less | the header tightens again: its sides, its tabs and its four buttons (section 7.1) |
 | 1200 px and less | in the character sheet of a backup, the gap between a tab and its side window narrows from 32 to 14 px. It stays at 16 px on the Skills tab. In the Characters tab, the side window is already under the tab (section 7.3) |
 | 1200 px and less | the sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
 
 The threshold of the Items tab is measured on the room of the rows and the card, not on the window.
 
-The screens are checked at 1440 px and at 1100 px of width. Under that, the header and the bars wrap on several lines.
+The screens are checked at 1440 px and at 1100 px of width. Under that, the header and the bars wrap on several lines. While the game runs, the header can wrap a little earlier (section 7.1).
 
 ### Scrolling and empty lists
 
@@ -960,12 +961,12 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 - **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, "Put in the buffer" of the open favourite list, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button. The Scans tab has one main action per window. "Scan now" is the main action of the scans window. "Save" is the main action of the settings window.
 - **A dangerous action is `danger`, never `primary`.** Examples: the deletion of a folder, of a backup or of a dated collection, the import of the data.
-- **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
-- **`ghost` is reserved for icon-only buttons**:
+- **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. A text button never has the `ghost` class. There is one exception: the four buttons of the header. They carry a word under their sign, and they are `ghost`.
+- **`ghost` is reserved for icon-only buttons**, and for the four buttons of the header:
   - ✎ and 🗑 of the folders;
   - ✕ to close, to empty the search field, to remove an active filter;
   - the drawn chevron and the drawn pin of a floating item card;
-  - ⟳, ?, ⚙ and ⓘ of the header. They are the exception: a word stands under each sign. They stay without frame, like the tabs beside them;
+  - ⟳, ?, ⚙ and ⓘ of the header, each with a word under its sign. They stay without frame, like the tabs beside them;
   - ✎ and the drawn bin of a favourite list (`small`);
   - ✕ that removes an item from its favourite list;
   - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads);
@@ -986,8 +987,9 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
   It is used for:
   - "Download" of the new version banner;
-  - "Download" of the About window;
   - the export of the data.
+
+  "Download" of the About window is a link too, but it has the look of the main button (`a.button.primary`, above).
 
   Its look:
   - the same stone plate, hover, focus and `small` variant as `button`;
@@ -1298,7 +1300,7 @@ Its content:
 
 **Locked game mode.** While the mode is locked, the line of the selectors is absent. The mode shown is larger (15 px) and follows a small gold padlock (13 px). The padlock has a tip, which is also its accessible name: "The game mode is locked. Unlock it in the settings."
 
-**Widths at which the header changes.** The header must stay on one line in French, with the badge of the new finds and the "game running" badge.
+**Widths at which the header changes.** In a window of about 1180 px or more, the header stays on one line. This holds in French, with the badge of the new finds and the "game running" badge.
 
 | Window width | Header |
 |---|---|
@@ -1308,10 +1310,10 @@ Its content:
 | 1270 px and less | side padding 8. Tabs with 5 px on each side, without gap. Buttons 44 px wide, without gap, their word at 11 px |
 
 - With its name, the header needs up to 1651 px to stay on one line. At the first zoom step, a window of 1900 px gives a page of 1652 px.
-- At their normal size, the tabs need up to 1435 px. So they keep this size in a window of 1440 px.
+- With the tabs at their normal size, the header needs up to 1435 px to stay on one line. So the tabs keep this size in a window of 1440 px.
 - In a window of 1100 px, the French header stays on one line with the badge of the new finds. With the "game running" badge, it takes two lines.
 
-On a narrower window the header wraps (`flex-wrap`) instead of overflowing. The tabs themselves wrap if needed.
+When the room is short, the header wraps (`flex-wrap`) instead of overflowing. The tabs themselves wrap if needed.
 
 #### Banner
 
@@ -1877,13 +1879,13 @@ Top → bottom:
    - the application icon: the logo of the header, `/favicon.svg`, 64 px;
    - on its right, the name of the application in the display font (21 px, `--gold-pale`);
    - under the name, "Version x.y.z" (17 px, semi-bold);
-3. the state of the version, in a framed line. It holds a round mark (18 px), a text and a muted second line (12.5 px). Its look depends on the state:
+3. the state of the version, in a framed line. It is absent while the check is running. It holds a round mark (18 px) and a text. Two states have a second line (12.5 px). The look depends on the state:
 
-   | State | Look |
-   |---|---|
-   | the latest version | `--panel-2`, a `--border` frame, a tick in `--ok` |
-   | a newer version | the turquoise of the banner, a 3 px bar on the left, an arrow down, "Download" on the right |
-   | not checked | `--panel-2`, a `--border` frame, a dash and a text in `--muted` |
+   | State | Look | Second line |
+   |---|---|---|
+   | the latest version | `--panel-2`, a `--border` frame, a tick in `--ok` | none |
+   | a newer version | the turquoise of the banner, a 3 px bar on the left, an arrow down, "Download" on the right | `#8fe3dc`, the text colour of the banner |
+   | not checked | `--panel-2`, a `--border` frame, a dash and a text in `--muted` | `--muted` |
 
    - "Download" is a `primary` button. It is the main action of the window.
    - The state "not checked" stays muted, because nothing is wrong.

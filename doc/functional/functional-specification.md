@@ -1213,7 +1213,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   A banner is shown if the backend is unreachable or the saves folder is not found.
 
-  The header follows the width of the window, so that it stays on one line:
+  The header follows the width of the window. It takes less room in a narrow window:
 
   | Width of the window | Header |
   |---|---|
@@ -1222,9 +1222,11 @@ The interface is a web application, served on the user's machine by the backend,
   | 1439 px or less | the tabs are also closer together, and their text is smaller |
   | 1270 px or less | the tabs and the four buttons are closer still |
 
+  The header stays on one line in a window of about 1180 px or more. In a narrower window, it can take two lines. This happens at 1100 px in French while the game runs.
+
 - <a id="ef-etat-02"></a>**EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface. The French tooltip says so ("Guide utilisateur (PDF, en anglais)").
 
-- <a id="ef-etat-03"></a>**EF-ETAT-03** About: the ⓘ button of the header, next to ⚙, opens an "About" window with:
+- <a id="ef-etat-03"></a>**EF-ETAT-03** About: the ⓘ button of the header, next to ⚙, opens a window "About" / "À propos" with:
   - the logo and the name of the application;
   - its version;
   - the state of this version, one of the three below;
@@ -1232,15 +1234,15 @@ The interface is a web application, served on the user's machine by the backend,
 
   | State of the version | What the window says |
   |---|---|
-  | the running version is the latest | "This is the latest version." |
-  | a newer version is published | "Version {version} is available.", a link to what each version changes, and a "Download" button |
-  | the latest version is not known | "The latest version could not be checked.", with a link to the published versions |
+  | the running version is the latest | "This is the latest version." / "C'est la dernière version." |
+  | a newer version is published | "Version {version} is available." / "La version {version} est disponible.", a link to what each version changes, and a button "Download" / "Télécharger" |
+  | the latest version is not known | "The latest version could not be checked." / "La dernière version n'a pas pu être vérifiée.", with a link to the published versions |
 
   The latest version is not known in three cases:
 
   - the running version is a beta version;
   - there is no internet access;
-  - GitHub answers with an error.
+  - GitHub answers with an error, or with an answer that the application cannot read.
 
   The window shows no state while the check is running.
 
@@ -1248,22 +1250,22 @@ The interface is a web application, served on the user's machine by the backend,
 
   | Group | Link |
   |---|---|
-  | Help | the user guide (PDF) |
-  | Help | the page to report a problem or ask a question |
-  | Sources and licenses | the text of the licence (Apache-2.0) |
-  | Sources and licenses | the third-party components and their licences |
-  | Sources and licenses | the GitHub repository |
-  | Sources and licenses | the releases of the repository |
+  | "Help" / "Aide" | the user guide (PDF) |
+  | "Help" / "Aide" | the page to report a problem or ask a question |
+  | "Sources and licenses" / "Sources et licences" | the text of the licence (Apache-2.0) |
+  | "Sources and licenses" / "Sources et licences" | the third-party components and their licences |
+  | "Sources and licenses" / "Sources et licences" | the GitHub repository |
+  | "Sources and licenses" / "Sources et licences" | the releases of the repository |
 
   The user guide is downloaded. Every other link opens a page of the GitHub repository in a new tab.
 
-  The window closes with its "Close" button, Escape or a click outside.
+  The window closes with its button "Close" / "Fermer", Escape or a click outside.
 
 - <a id="ef-etat-04"></a>**EF-ETAT-04** New version.
   - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application. A prerelease never counts. The request is in [frontend.md](../technical/frontend.md#new-version).
-  - **Notice**: when that release is newer than the running version, a turquoise notice under the header says "Version {version} is available. You have version {version}." Its "Download" button opens the page of the release.
-  - **Ignoring**: "Ignore this version" closes the notice for that version. The browser remembers it. The notice comes back for the next version.
-  - **Dot**: a dot stays on the "About" button of the header while a newer version exists. It stays even when the user ignores the notice. So ignoring a version never hides that it exists.
+  - **Notice**: when that release is newer than the running version, a turquoise notice appears under the header. It says "Version {version} is available. You have version {version}." / "La version {version} est disponible. Vous avez la version {version}." Its button "Download" / "Télécharger" opens the page of the release.
+  - **Ignoring**: the button "Ignore this version" / "Ignorer cette version" closes the notice for that version. The browser remembers it. The notice comes back for the next version.
+  - **Dot**: a dot stays on the button "About" / "À propos" of the header while a newer version exists. It stays even when the user ignores the notice. So ignoring a version never hides that it exists.
   - **After an update**: the notice and the dot disappear as soon as the running version is the latest.
   - **Without internet access or on a GitHub error**: the page shows neither the notice nor the dot. The About window says that the latest version could not be checked ([EF-ETAT-03](#ef-etat-03)).
   - **Beta**: a beta version (`0.9.0-beta`) never checks.

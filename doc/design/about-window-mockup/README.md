@@ -48,7 +48,7 @@ The decisions on this mockup are in the notes of Backlog task TASK-125. Backlog 
 The application follows this mockup, except on these points:
 
 - The buttons have the stone plate of the application. The mockup is older than the textures.
-- The header buttons are 52 px wide, not 58 px. So the French header stays on one line at 1440 px.
+- The header buttons are 52 px wide, not 58 px. So the French header stays on one line at 1440 px. In a window of 1270 px or less, they are 44 px wide.
 - The header hides the name of the application at 1900 px or less. The mockup shows this name at 1440 px, but its header buttons have no words.
 - The French label of the guide already says that it is in English. So its French hint only says « télécharge le guide ».
 
