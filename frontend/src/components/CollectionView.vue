@@ -5,6 +5,7 @@ import { formatNumber, t } from '../i18n'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
 import CollectionSelector from './CollectionSelector.vue'
 import CollectionStats from './CollectionStats.vue'
+import CollectionSummary from './CollectionSummary.vue'
 import CollectionWall from './CollectionWall.vue'
 
 // Collection tab: the uniques, the set items, the runes and the runewords found and missing. The collection is read at
@@ -42,7 +43,8 @@ const restoring = ref(false)
             </ul>
           </template>
           <template v-else>
-            <CollectionStats :view="collection.view" />
+            <CollectionSummary class="summary" :view="collection.view" />
+            <CollectionStats class="stats" :view="collection.view" />
             <CollectionWall :view="collection.view" />
           </template>
         </div>
@@ -67,6 +69,8 @@ const restoring = ref(false)
 }
 .window-body > p,
 .selector,
+.summary,
+.stats,
 .to-find {
   margin: 14px 0 0;
 }

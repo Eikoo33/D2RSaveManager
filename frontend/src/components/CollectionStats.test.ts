@@ -1,18 +1,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { CollectionGroup, CollectionView, Status } from '../api'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import type { CollectionView, RecentFind, Status } from '../api'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import CollectionStats from './CollectionStats.vue'
-
-/** category of the wall, without a subgroup nor an entry */
-const category = (key: string, label: string, total: number, found = 0): CollectionGroup => ({
-  key,
-  label,
-  found,
-  total,
-  groups: [],
-  entries: [],
-})
 
 /** 7 December 2026, 3:04 PM, local time */
 const AT = new Date(2026, 11, 7, 15, 4).getTime()
@@ -27,17 +19,21 @@ function view(over: Partial<CollectionView> = {}): CollectionView {
     total: 688,
     novelties: 0,
     originLabels: { chronicle: 'Chronicle', scan: 'Scan', foundBefore: 'Found before' },
-    categories: [
-      category('uniques', 'Uniques', 421, 420),
-      category('setItems', 'Set items', 159, 159),
-      category('runes', 'Runes', 33, 33),
-      category('runewords', 'Runewords', 75, 75),
-    ],
+    categories: [],
     lastFinds: [],
     progress: [],
     ...over,
   }
 }
+
+/** a last find, except its number */
+const find = (n: number): RecentFind => ({
+  key: `unique:${n}`,
+  name: `Find ${n}`,
+  foundAt: AT,
+  origin: 'scan',
+  source: null,
+})
 
 const stats = (v: CollectionView) => mount(CollectionStats, { props: { view: v } })
 
@@ -45,64 +41,6 @@ enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
-})
-
-describe('summary of the collection', () => {
-  it('tells what is found out of the total, its percentage rounded down and its bar', () => {
-    const w = stats(view())
-    expect(w.get('.found').text()).toBe('687 / 688 found (99%)')
-    const bar = w.get('.summary > [role="progressbar"]')
-    expect(bar.attributes('aria-label')).toBe('Collection')
-    expect(bar.attributes('aria-valuenow')).toBe('99')
-    expect(bar.get('.fill').attributes('style')).toBe('width: 99%;')
-    expect(bar.classes()).not.toContain('complete')
-  })
-
-  it('has a bar per category: label, count, percentage', () => {
-    const w = stats(view())
-    const rows = w.findAll('.categories li')
-    expect(rows.map((r) => [r.get('.label').text(), r.get('.count').text(), r.get('.percent').text()])).toEqual([
-      ['Uniques', '420 / 421', '99%'],
-      ['Set items', '159 / 159', '100%'],
-      ['Runes', '33 / 33', '100%'],
-      ['Runewords', '75 / 75', '100%'],
-    ])
-    expect(rows[1].get('[role="progressbar"]').attributes('aria-label')).toBe('Set items')
-  })
-
-  it('shows 100%: the bar and the percentage are marked complete', () => {
-    const w = stats(view({ found: 688 }))
-    expect(w.get('.summary > [role="progressbar"]').classes()).toContain('complete')
-    const rows = w.findAll('.categories li')
-    expect(rows[0].classes()).not.toContain('complete')
-    expect(rows[1].classes()).toContain('complete')
-    expect(rows[1].get('[role="progressbar"]').classes()).toContain('complete')
-  })
-
-  it('gives 0%, never complete, when there is nothing to find', () => {
-    const w = stats(view({ found: 0, total: 0, categories: [category('runes', 'Runes', 0)] }))
-    expect(w.get('.found').text()).toBe('0 / 0 found (0%)')
-    expect(w.get('.categories .percent').text()).toBe('0%')
-    expect(w.find('.complete').exists()).toBe(false)
-  })
-
-  it('writes "< 1%", never 0%, for finds under 1%', () => {
-    const w = stats(view({ found: 3, total: 688, categories: [category('setItems', 'Set items', 135, 1)] }))
-    expect(w.get('.found').text()).toBe('3 / 688 found (< 1%)')
-    expect(w.get('.categories .percent').text()).toBe('< 1%')
-    store.status!.language = 'fr'
-    const fr = stats(view({ found: 3, total: 688, categories: [category('setItems', 'Set items', 135, 1)] }))
-    expect(fr.get('.found').text()).toBe('3 / 688 trouvés (< 1 %)')
-    expect(fr.get('.categories .percent').text()).toBe('< 1 %')
-  })
-
-  it('writes the numbers in the format of the language in French', () => {
-    store.status!.language = 'fr'
-    const w = stats(view({ found: 1000, total: 1000, categories: [category('uniques', 'Uniques', 1421, 1421)] }))
-    expect(w.get('.found').text()).toBe('1\u202f000 / 1\u202f000 trouvés (100 %)')
-    expect(w.get('.categories .count').text()).toBe('1\u202f421 / 1\u202f421')
-    expect(w.get('.categories .percent').text()).toBe('100 %')
-  })
 })
 
 describe('last finds of the collection', () => {
@@ -138,10 +76,10 @@ describe('last finds of the collection', () => {
       }),
     )
     expect(w.findAll('.last-finds .name').map((n) => n.classes())).toEqual([
-      ['name', 'q-unique'],
-      ['name', 'q-set'],
-      ['name', 'q-rune'],
-      ['name', 'q-runeword'],
+      ['name', 'link', 'q-unique'],
+      ['name', 'link', 'q-set'],
+      ['name', 'link', 'q-rune'],
+      ['name', 'link', 'q-runeword'],
     ])
   })
 
@@ -159,7 +97,105 @@ describe('last finds of the collection', () => {
   })
 })
 
+describe('click on a last find', () => {
+  it('emits the find', async () => {
+    const finds = [find(1), find(2)]
+    const w = stats(view({ lastFinds: finds }))
+    await w.findAll('.last-finds button')[1].trigger('click')
+    expect(w.emitted('find')).toEqual([[finds[1]]])
+  })
+
+  it('is explained under the list', () => {
+    expect(stats(view()).find('.help').exists()).toBe(false)
+    const v = view({ lastFinds: [find(1)] })
+    expect(stats(v).get('.help').text()).toBe('Click a find to show it on the wall.')
+    store.status!.language = 'fr'
+    expect(stats(v).get('.help').text()).toBe('Cliquez sur une trouvaille pour la voir dans le mur.')
+  })
+})
+
+describe('last finds in the height of their window', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** statistics of four finds, 40 px each, in a list with `height` px of room */
+  async function sized(height: number, v = view({ lastFinds: [find(1), find(2), find(3), find(4)] })) {
+    const observer = stubResizeObserver()
+    const w = stats(v)
+    await nextTick()
+    const list = w.get('.last-finds').element
+    const rows = { height: 40 }
+    const resize = (room: number) => {
+      vi.spyOn(list, 'clientHeight', 'get').mockReturnValue(room)
+      for (const [i, row] of [...list.children].entries()) {
+        vi.spyOn(row as HTMLElement, 'offsetTop', 'get').mockReturnValue(i * rows.height)
+        vi.spyOn(row as HTMLElement, 'offsetHeight', 'get').mockReturnValue(rows.height)
+      }
+    }
+    resize(height)
+    const hidden = () => w.findAll('.last-finds li').map((li) => li.classes().includes('cut'))
+    return { w, list, observer, rows, resize, hidden }
+  }
+
+  it('shows whole rows only: the row that would be cut and the next ones are hidden', async () => {
+    const { list, observer, hidden } = await sized(118)
+    observer.resized(list)
+    await nextTick()
+    expect(hidden()).toEqual([false, false, true, true])
+  })
+
+  it('shows more rows when the window grows, all of them when they fit', async () => {
+    const { list, observer, resize, hidden } = await sized(80)
+    observer.resized(list)
+    resize(120)
+    observer.resized(list)
+    await nextTick()
+    expect(hidden()).toEqual([false, false, false, true])
+    resize(500)
+    observer.resized(list)
+    await nextTick()
+    expect(hidden()).toEqual([false, false, false, false])
+  })
+
+  it('counts the rows again when one of them changes its height', async () => {
+    const { list, observer, rows, resize, hidden } = await sized(120)
+    observer.resized(list)
+    rows.height = 60
+    resize(120)
+    observer.resized(list.children[0])
+    await nextTick()
+    expect(hidden()).toEqual([false, false, true, true])
+  })
+
+  it('keeps a last row that only the rounding of the sizes makes 1 px too low', async () => {
+    const { list, observer, hidden } = await sized(159)
+    observer.resized(list)
+    await nextTick()
+    expect(hidden()).toEqual([false, false, false, false])
+  })
+
+  it('looks at the rows of the finds read later, the first ones included', async () => {
+    const { w, observer } = await sized(120)
+    await w.setProps({ view: view({ lastFinds: [find(5), find(1)] }) })
+    for (const row of w.findAll('.last-finds li')) expect(observer.isObserved(row.element)).toBe(true)
+    await w.setProps({ view: view() })
+    expect(w.find('.last-finds').exists()).toBe(false)
+    await w.setProps({ view: view({ lastFinds: [find(6)] }) })
+    expect(observer.isObserved(w.get('.last-finds').element)).toBe(true)
+  })
+
+  it('stops looking at the sizes once closed', async () => {
+    const { w, list, observer } = await sized(120)
+    expect(observer.isObserved(list)).toBe(true)
+    w.unmount()
+    expect(observer.isObserved(list)).toBe(false)
+  })
+})
+
 describe('progress of the collection', () => {
+  it('comes before the last finds', () => {
+    expect(stats(view()).findAll('h3').map((h) => h.text())).toEqual(['Progress', 'Last finds'])
+  })
+
   it('is drawn by the chart, on the total of the collection', () => {
     const w = stats(view({ progress: [{ date: '2026-12-01', found: 344 }] }))
     expect(w.get('.progress h3').text()).toBe('Progress')
