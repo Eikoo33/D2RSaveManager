@@ -816,8 +816,8 @@ paths:
         equipped and mercenary, an item whose slot neither it nor the destination names goes to the first free slot,
         in the order of the slot numbers, that takes it by every rule of the equipment (type, class, two-handed
         weapons, the items of the mercenary…); the slot found is in `x` of its preview. When there is none, the item is
-        refused with the refusal of the first slot that takes its type (a slot taken, the other hand…), or with the
-        refusal of every slot (an item no slot takes). Each item is answered with its preview or its refusal, with the
+        refused with the first refusal by a rule (the other hand, a class item of the mercenary, an item no slot
+        takes…). It is refused as a slot taken only when every slot that takes its type is taken. Each item is answered with its preview or its refusal, with the
         code and the message of the single preview.
         Refused as a whole while the game is running, with no way to force it, when the save of the destination
         owner is not found or cannot be read, and when it is a dead hardcore character (`DEAD_HARDCORE_CHARACTER`);

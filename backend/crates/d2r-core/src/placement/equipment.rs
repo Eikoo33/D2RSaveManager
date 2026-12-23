@@ -264,9 +264,9 @@ fn attribute_warnings(
 }
 
 /// The first slot, in the order of their numbers, where `wearer` of `character` can equip
-/// `item` by every rule of [`check_equip`], and its warnings. When none can, the refusal of
-/// the first slot that takes the type of the item (a slot taken, the other hand, a class…),
-/// or the refusal of the item by every slot (an item no slot takes, no mercenary…).
+/// `item` by every rule of [`check_equip`], and its warnings. When none can, the first refusal
+/// by a rule (the other hand, a class…, or an item every slot refuses), and
+/// [`EquipRefusal::SlotTaken`] when every slot that takes the type of the item is taken.
 pub fn first_free_slot(
     kind: GameKind,
     character: &Character,
@@ -280,7 +280,9 @@ pub fn first_free_slot(
             Ok(warnings) => return Ok((slot, warnings)),
             Err(EquipRefusal::WrongSlot { .. } | EquipRefusal::NotAMercenarySlot) => {}
             Err(other) => {
-                refusal.get_or_insert(other);
+                if matches!(refusal, None | Some(EquipRefusal::SlotTaken)) {
+                    refusal = Some(other);
+                }
             }
         }
     }
@@ -2260,7 +2262,7 @@ mod tests {
     }
 
     #[test]
-    fn without_a_free_slot_the_refusal_is_the_one_of_the_first_slot_that_takes_the_item() {
+    fn an_item_whose_slots_are_all_taken_finds_its_slot_taken() {
         let ringed = character(
             SORCERESS,
             &[("rin", Slot::RightRing), ("rin", Slot::LeftRing)],
@@ -2268,6 +2270,108 @@ mod tests {
         assert_eq!(
             first_free(&ringed, "rin", None, Wearer::Character),
             Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    /// What `class_id` answers to `code` without a slot, when it wears `items` and its second
+    /// weapon set is full.
+    fn first_free_in_the_first_set(
+        class_id: u8,
+        items: &[(&str, Slot)],
+        code: &str,
+    ) -> Result<(Slot, Vec<EquipWarning>), EquipRefusal> {
+        let second_set = [("hax", Slot::RightHandSwap), ("buc", Slot::LeftHandSwap)];
+        let worn = [items, &second_set].concat();
+        first_free(&character(class_id, &worn), code, None, Wearer::Character)
+    }
+
+    #[test]
+    fn a_shield_refused_by_the_free_hand_of_a_warlock_says_that_only_a_grimoire_goes_there() {
+        for taken in [Slot::RightHand, Slot::LeftHand] {
+            assert_eq!(
+                first_free_in_the_first_set(WARLOCK, &[("6cs", taken)], "buc"),
+                Err(EquipRefusal::OnlyAGrimoire),
+                "a staff on {taken:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_item_refused_by_a_free_hand_gives_the_rule_of_the_hands_for_every_class() {
+        for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
+            assert_eq!(
+                first_free_in_the_first_set(class_id, &[("6cs", Slot::RightHand)], "buc"),
+                Err(EquipRefusal::NeedsBothHands),
+                "class {class_id}"
+            );
+        }
+        assert_eq!(
+            first_free_in_the_first_set(SORCERESS, &[("hax", Slot::RightHand)], "ssd"),
+            Err(EquipRefusal::TwoWeaponsNotAllowed)
+        );
+        assert_eq!(
+            first_free_in_the_first_set(AMAZON, &[("lxb", Slot::RightHand)], "aqv"),
+            Err(EquipRefusal::QuiverMismatch)
+        );
+    }
+
+    #[test]
+    fn the_free_hand_of_the_second_set_gives_its_rule_when_the_first_set_is_full() {
+        let armed = character(
+            WARLOCK,
+            &[
+                ("6cs", Slot::RightHand),
+                ("wa6", Slot::LeftHand),
+                ("6cs", Slot::RightHandSwap),
+            ],
+        );
+        assert_eq!(
+            first_free(&armed, "buc", None, Wearer::Character),
+            Err(EquipRefusal::OnlyAGrimoire)
+        );
+    }
+
+    #[test]
+    fn of_two_free_hands_refused_by_a_rule_the_first_one_gives_the_refusal() {
+        // a staff goes next to neither the arrows (quiver rule) nor the bow (two-handed rule)
+        let armed = character(
+            AMAZON,
+            &[("aqv", Slot::RightHand), ("sbw", Slot::RightHandSwap)],
+        );
+        assert_eq!(
+            first_free(&armed, "6cs", None, Wearer::Character),
+            Err(EquipRefusal::QuiverMismatch)
+        );
+    }
+
+    #[test]
+    fn a_shield_finds_its_slot_taken_when_every_hand_is_taken() {
+        let held = [("6cs", Slot::RightHand), ("wa6", Slot::LeftHand)];
+        assert_eq!(
+            first_free_in_the_first_set(WARLOCK, &held, "buc"),
+            Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    #[test]
+    fn a_shield_refused_by_the_first_weapon_set_goes_to_the_second_one() {
+        for class_id in CLASSES {
+            let wielding = character(class_id, &[("6cs", Slot::RightHand)]);
+            assert_eq!(
+                first_free(&wielding, "buc", None, Wearer::Character),
+                Ok((Slot::RightHandSwap, vec![])),
+                "class {class_id}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_free_hand_of_a_barbarian_mercenary_gives_the_rule_of_the_hands() {
+        // 2hs (Two-Handed Sword) takes both hands of a mercenary
+        let wielding = mercenary(BARBARIAN_MERCENARY, &[("2hs", Slot::RightHand)]);
+        assert_eq!(
+            first_free(&wielding, "ssd", None, Wearer::Mercenary),
+            Err(EquipRefusal::NeedsBothHands)
         );
     }
 
