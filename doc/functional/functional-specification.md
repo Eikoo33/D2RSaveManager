@@ -3237,8 +3237,9 @@ The data of the application live in its data folder ([storage.md](../technical/s
 The histories of the Backups and Scans tabs:
 
 - are paginated: 20, 50 or 100 per page, size remembered;
-- can hide the unchanged scans, in the Scans tab only ([EF-SCAN-09](#ef-scan-09));
 - refresh every 5 s as long as the tab is displayed.
+
+The history of the Scans tab can also hide the unchanged scans ([EF-SCAN-09](#ef-scan-09)).
 
 API errors are rendered in the interface language.
 

@@ -50,7 +50,7 @@ export async function refreshScans() {
   }
 }
 
-/** turns the filter of the history on or off, remembers it, then shows the first page; a failure of the read is shown */
+/** turns the filter of the history on or off, remembers it, then shows the first page, or the error of its reading */
 export function setHideUnchanged(hide: boolean) {
   scans.hideUnchanged = hide
   localStorage.setItem(HIDE_UNCHANGED_KEY, String(hide))
