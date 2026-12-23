@@ -31,6 +31,8 @@ struct SettingsBody {
     game_kind: Option<String>,
     hardcore: Option<bool>,
     game_mode_locked: Option<bool>,
+    overlay_opacity: Option<i32>,
+    overlay_start_with_game: Option<bool>,
     settings_version: Option<u64>,
 }
 
@@ -81,6 +83,8 @@ pub(super) fn update_settings(
             .map_err(|error| app_error(&error, &settings))?,
         hardcore: body.hardcore,
         game_mode_locked: body.game_mode_locked,
+        overlay_opacity: body.overlay_opacity,
+        overlay_start_with_game: body.overlay_start_with_game,
         settings_version: body.settings_version,
     };
     let settings = state
@@ -178,18 +182,20 @@ mod tests {
         app.settings.log_level = LogLevel::Debug;
         app.settings.game_mode = GameMode::new(GameKind::Expansion, true);
         app.settings.game_mode_locked = true;
+        app.settings.overlay_opacity = 80;
+        app.settings.overlay_start_with_game = false;
         app.settings_version = 8;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"overlayOpacity":80,"overlayStartWithGame":false,"settingsVersion":8,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","savesDirImposed":false,"language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":10,"settingsVersion":8}"#
+            r#"{"savesDir":"C:/saves","savesDirImposed":false,"language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":10,"overlayOpacity":80,"overlayStartWithGame":false,"settingsVersion":8}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -206,6 +212,8 @@ mod tests {
                 game_kind: Some(GameKind::Expansion),
                 hardcore: Some(true),
                 game_mode_locked: Some(true),
+                overlay_opacity: Some(80),
+                overlay_start_with_game: Some(false),
                 settings_version: Some(8),
             })]
         );
@@ -427,6 +435,28 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn an_opacity_of_the_overlay_out_of_its_range_reaches_the_application_which_refuses_it() {
+        for opacity in [-5, 9, 101] {
+            let mut app = FakeApp::new();
+            app.settings_commands.refusal =
+                Some(SettingsError::OverlayOpacityOutOfRange { min: 10, max: 100 });
+            let app = Arc::new(app);
+            let answer = put_settings(&app, &format!(r#"{{"overlayOpacity":{opacity}}}"#)).await;
+            assert_eq!(answer.status, 400, "{opacity}");
+            let message = "Overlay opacity must be between 10 and 100%";
+            let expected = error_now("BAD_REQUEST", message).to_string();
+            assert_eq!(answer.body, expected, "{opacity}");
+            assert_eq!(
+                *app.settings_commands.received.lock().unwrap(),
+                [SettingsCommand::Update(SettingsUpdate {
+                    overlay_opacity: Some(opacity),
+                    ..SettingsUpdate::default()
+                })]
+            );
+        }
+    }
+
     #[test]
     fn a_change_made_on_another_version_is_refused_before_its_values_and_logged() {
         // golden `api/<language>/error-settings-changed.json`
@@ -644,6 +674,12 @@ mod tests {
                     "/api/settings",
                     json,
                     Some(r#"{"maxFloatingCards":3}"#),
+                ),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"overlayOpacity":80,"overlayStartWithGame":false}"#),
                 ),
                 (
                     "PUT",

@@ -75,6 +75,35 @@ fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
 }
 
 #[test]
+fn the_settings_of_the_overlay_do_not_scan_again() {
+    let facade = with_lydia("en").facade();
+    let before = facade.snapshot(&scan_settings(&facade));
+    let trigger = facade.last_scan_trigger();
+    let scans = || {
+        let size = HistoryPageSize::new(10).expect("a page size");
+        facade.scan_page(ScanFilter::All, 0, size).total
+    };
+    let scans_before = scans();
+    let version = facade.versioned_settings().version;
+
+    let changed = facade
+        .update_settings(&SettingsUpdate {
+            overlay_opacity: Some(80),
+            overlay_start_with_game: Some(false),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    assert_eq!(changed.version, version + 1);
+    assert_eq!(changed.settings.overlay_opacity, 80);
+    assert!(!changed.settings.overlay_start_with_game);
+    let after = facade.snapshot(&scan_settings(&facade));
+    assert_eq!(after.fingerprint, before.fingerprint);
+    assert_eq!(facade.last_scan_trigger(), trigger);
+    assert_eq!(scans(), scans_before);
+}
+
+#[test]
 fn choosing_another_mode_scans_again_and_shows_it_even_without_saves() {
     let facade = with_lydia("en").facade();
     let warlock = facade.snapshot(&scan_settings(&facade));

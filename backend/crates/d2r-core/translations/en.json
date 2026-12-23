@@ -228,6 +228,7 @@
   "error.settings.liveScanOutOfRange": "Continuous scan must be between 0 and {max} seconds",
   "error.settings.missingBackupDir": "Choose a backup folder",
   "error.settings.negativeKeptCopies": "The number of backups kept cannot be negative",
+  "error.settings.overlayOpacityOutOfRange": "Overlay opacity must be between {min} and {max}%",
   "error.settings.relativeBackupDir": "The backup folder must be an absolute path",
   "error.settings.scanIntervalOutOfRange": "Scan interval must be between 0 and {max} minutes",
   "error.settings.unknownGameKind": "Unknown game kind: {value} (accepted values: {values})",

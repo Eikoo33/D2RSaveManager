@@ -224,6 +224,8 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | [`hardcore`](configuration.md#hardcore) | boolean, `false` by default | whether the game mode chosen is hardcore |
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | [`maxFloatingCards`](configuration.md#maxfloatingcards) | integer from 1, `10` by default | the highest number of floating cards open at the same time on one screen ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Served only: a change request ignores it |
+| [`overlayOpacity`](configuration.md#overlayopacity) | 10–100, `50` by default | the opacity of the surfaces of the overlay, in percent |
+| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts and stops with the game |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 The setting [`datedCollections`](configuration.md#datedcollections):
@@ -250,6 +252,8 @@ Rules of `PUT /settings`:
   - unlocking and changing the mode in one request is accepted;
   - locking and changing it in one request is refused;
   - sending the values already set is accepted;
+- an [`overlayOpacity`](configuration.md#overlayopacity) outside its range is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Overlay opacity must be between 10 and 100%`;
+- a change of [`overlayOpacity`](configuration.md#overlayopacity) or [`overlayStartWithGame`](configuration.md#overlaystartwithgame) does not scan the saves;
 - a change of [`gameKind`](configuration.md#gamekind) or [`hardcore`](configuration.md#hardcore) scans the saves again before the answer;
 - [`logLevel`](configuration.md#loglevel) accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
 

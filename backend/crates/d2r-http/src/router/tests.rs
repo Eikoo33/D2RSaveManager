@@ -294,6 +294,8 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.dated_collections = false;
     app.settings.game_mode_locked = true;
     app.settings.max_floating_cards = 6;
+    app.settings.overlay_opacity = 80;
+    app.settings.overlay_start_with_game = false;
     app.settings_version = 3;
     app.saves_dir_imposed = true;
     let answer = get(&Arc::new(app), "/api/settings").await;
@@ -301,7 +303,7 @@ async fn the_settings_are_served_as_they_are() {
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"maxFloatingCards":6,"settingsVersion":3}"#
+        r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"maxFloatingCards":6,"overlayOpacity":80,"overlayStartWithGame":false,"settingsVersion":3}"#
     );
 }
 

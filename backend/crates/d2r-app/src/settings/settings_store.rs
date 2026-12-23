@@ -35,6 +35,10 @@ pub struct StoredSettings {
     pub game_mode_locked: Option<bool>,
     /// `maxFloatingCards`, a number brought to an `i32`.
     pub max_floating_cards: Option<i32>,
+    /// `overlayOpacity`, a number brought to an `i32`.
+    pub overlay_opacity: Option<i32>,
+    /// `overlayStartWithGame`.
+    pub overlay_start_with_game: Option<bool>,
     /// `backupEnabled`.
     pub backup_enabled: Option<bool>,
     /// `backupDir`.
