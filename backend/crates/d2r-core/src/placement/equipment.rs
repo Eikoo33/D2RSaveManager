@@ -486,7 +486,7 @@ fn check_hands(class: Option<&str>, item: &ItemBase, other: &ItemBase) -> Result
     }
     if [(item, other), (other, item)]
         .iter()
-        .any(|(base, beside)| in_both_hands(class, base) && !beside_a_grimoire(beside))
+        .any(|(base, beside)| in_both_hands(class, base) && !beside_a_grimoire(class, beside))
     {
         return Err(EquipRefusal::NeedsBothHands);
     }
@@ -510,15 +510,17 @@ fn in_both_hands(class: Option<&str>, base: &ItemBase) -> bool {
     base.two_handed && !(base.one_or_two_handed && class == Some(BARBARIAN))
 }
 
-/// A two-handed weapon goes next to `beside`: a grimoire.
-fn beside_a_grimoire(beside: &ItemBase) -> bool {
-    TYPES.grimoires.contains(&beside.type_code)
+/// `class` holds a two-handed weapon next to `beside`: a warlock, next to a grimoire.
+fn beside_a_grimoire(class: Option<&str>, beside: &ItemBase) -> bool {
+    class == Some(WARLOCK) && TYPES.grimoires.contains(&beside.type_code)
 }
 
 /// Code of the barbarian class, the only one that holds two weapons.
 const BARBARIAN: &str = "bar";
 /// Code of the assassin class, the only one that holds two claws.
 const ASSASSIN: &str = "ass";
+/// Code of the warlock class, the only one that holds a two-handed weapon with a grimoire.
+const WARLOCK: &str = "war";
 
 /// Code of the class `class_id` (`Character.class_id`), `None` if unknown.
 fn class_code(class_id: u8) -> Option<&'static str> {
@@ -996,6 +998,26 @@ mod tests {
                     check(&reading, weapon, free),
                     Ok(vec![]),
                     "{weapon} next to a grimoire on {taken:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_grimoire_does_not_free_a_two_handed_weapon_for_another_class() {
+        for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
+            for (taken, free) in HANDS {
+                let wielding = character(class_id, &[("6cs", taken)]);
+                assert_eq!(
+                    check(&wielding, "wa6", free),
+                    Err(EquipRefusal::NeedsBothHands),
+                    "class {class_id}, a grimoire on {free:?}"
+                );
+                let reading = character(class_id, &[("wa6", taken)]);
+                assert_eq!(
+                    check(&reading, "6cs", free),
+                    Err(EquipRefusal::NeedsBothHands),
+                    "class {class_id}, a staff on {free:?}"
                 );
             }
         }
