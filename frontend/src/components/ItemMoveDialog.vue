@@ -18,6 +18,7 @@ import { t } from '../i18n'
 import { ownerLabel, recordOwner } from '../ownerLabel'
 import { isOwnSpot } from '../itemDrag'
 import { unservedCells } from '../hiddenItems'
+import { withdrawUndo } from '../moveUndo'
 import { unpick } from '../selection'
 import { changed, isMule, toast } from '../store'
 import EquipmentDoll from './EquipmentDoll.vue'
@@ -366,6 +367,8 @@ async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRec
  */
 async function move() {
   running.value = true
+  // the drop made before is no longer the last move
+  withdrawUndo()
   const done: MovePreview[] = []
   const series = inPlacingOrder(movable.value)
   const steps = [

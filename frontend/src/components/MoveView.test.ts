@@ -1372,6 +1372,8 @@ describe('Transfer tab: hover of an item that has just been moved', () => {
     const later = <T,>(value: T) => () => new Promise<T>((resolve) => readings.push(() => resolve(value)))
     characterSheet.mockImplementation(later(sheet(after[0])))
     stashItems.mockImplementation(later(read(after[1])))
+    // the drop reads the stash that the item leaves, to know whether it is a hidden one
+    if (way.inStash) stashItems.mockResolvedValueOnce(read([HAT_STORED]))
     bufferRead.mockResolvedValue(bufferView())
     moveItem.mockResolvedValue(preview(arrival))
     const source = way.from(w)
@@ -1794,6 +1796,8 @@ describe('Transfer tab: undo of a drop', () => {
   // an identifier of the game follows the item; an id with "#" is a number in its save, given again after each write
   const HAT = { ...SHAKO, id: 'aabbccdd' }
   const RUNE = { ...rec(4, 'Ist Rune', 'inventory', 5, 0), compact: true }
+  const { id: itemId, contentHash, item } = HAT
+  const HAT_ENTRY: BufferedItem = { ...CHARM, itemId, contentHash, x: 0, y: 0, name: 'Shako', item }
   const AZULA = '/Azula'
   const STASH = '/Shared.d2i'
   /** items of each save, as the server holds them */
@@ -1841,6 +1845,7 @@ describe('Transfer tab: undo of a drop', () => {
     })
   })
 
+  const stashTile = (w: VueWrapper, name: string) => panels(w)[1].findAll(`.tile[title="${name}"]`)[0]
   const undoButton = () => store.toasts.at(-1)!.action
   /** the click on the button of the message, as the application handles it */
   async function clickUndo() {
@@ -1854,7 +1859,7 @@ describe('Transfer tab: undo of a drop', () => {
   it.each([
     ['en', 'Shako moved to Shared stash', 'Undo', 'Move undone: Shako'],
     ['fr', 'Objet déplacé vers Shared stash : Shako', 'Annuler', 'Déplacement annulé : Shako'],
-  ])('moves the item back to its cell, reads both panels again and says so (%s)', async (language, text, label, undone) => {
+  ])('moves the item back to its cell, reads both panels again and says so (%s)', async (language, text, label, end) => {
     const w = await open()
     store.status = { ...store.status!, language } as Status
     vi.spyOn(api, 'status').mockResolvedValue(store.status)
@@ -1873,7 +1878,7 @@ describe('Transfer tab: undo of a drop', () => {
     expect(tile(w, 'Shako').exists()).toBe(true)
     expect(panels(w)[1].findAll('.tile')).toHaveLength(0)
     expect(store.revision).toBe(2)
-    expect(said()).toEqual([undone])
+    expect(said()).toEqual([end])
     expect(undoButton()).toBeUndefined()
     expect(isPicked('aabbccdd')).toBe(false)
   })
@@ -1910,7 +1915,7 @@ describe('Transfer tab: undo of a drop', () => {
     expect(said()).toEqual(['Move undone: Helm'])
   })
 
-  it('finds an item without an identifier again by its place, among identical ones, even when its panel shows another owner', async () => {
+  it('finds an item without an identifier again by its place, even when its panel shows no owner', async () => {
     saves[AZULA] = [RUNE, { ...RUNE, x: 6 }, { ...RUNE, x: 7 }]
     const w = await open()
     await dragTo(panels(w)[0].findAll('.tile[title="Ist Rune"]')[0], azulaCell(w, 'Personal stash', 8, 8))
@@ -1937,9 +1942,7 @@ describe('Transfer tab: undo of a drop', () => {
   })
 
   it('puts an item of the buffer back to its place, not in the buffer', async () => {
-    bufferRead.mockResolvedValue(
-      bufferView({ entries: [{ ...CHARM, itemId: HAT.id, contentHash: HAT.contentHash, x: 0, y: 0, name: 'Shako', item: HAT.item }] }),
-    )
+    bufferRead.mockResolvedValue(bufferView({ entries: [HAT_ENTRY] }))
     const w = await open()
     bufferRead.mockResolvedValue(bufferView())
     await dragTo(bufferEntry(w, 'Shako'), stashCell(w, 1, 4, 2))
@@ -2014,9 +2017,7 @@ describe('Transfer tab: undo of a drop', () => {
 
   it('clears the message of a former refusal', async () => {
     const w = await open()
-    bufferRead.mockResolvedValue(
-      bufferView({ entries: [{ ...CHARM, itemId: HAT.id, contentHash: HAT.contentHash, x: 0, y: 0, name: 'Shako', item: HAT.item }] }),
-    )
+    bufferRead.mockResolvedValue(bufferView({ entries: [HAT_ENTRY] }))
     store.revision++
     await flushPromises()
     bufferRemove.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'))
@@ -2069,5 +2070,76 @@ describe('Transfer tab: undo of a drop', () => {
     shown.value = true
     await flushPromises()
     expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('is not offered for a hidden item taken out of a shared stash, from its panel or from the buffer', async () => {
+    const potion = { ...HAT, ownerId: STASH, location: 'stash-tab-1' }
+    saves = { [AZULA]: [RING], [STASH]: [potion] }
+    hidden = ['Shako']
+    const w = await open()
+    await dragTo(stashTile(w, 'Shako'), azulaCell(w, 'Inventory', 3, 3))
+    expect(store.toasts).toMatchObject([{ text: 'Shako moved to Azula', action: undefined }])
+
+    saves = { [AZULA]: [RING], [STASH]: [potion] }
+    store.toasts.splice(0)
+    bufferRead.mockResolvedValue(
+      bufferView({ entries: [{ ...CHARM, ...potion, itemId: HAT.id, name: 'Shako', reference: 'potion' }] }),
+    )
+    store.revision++
+    await flushPromises()
+    await panels(w)[1].get('select.owner').setValue(AZULA)
+    await flushPromises()
+    await dragTo(bufferEntry(w, 'Shako'), azulaCell(w, 'Inventory', 3, 3))
+    expect(store.toasts).toMatchObject([{ text: 'Shako moved to Azula', action: undefined }])
+  })
+
+  it('is offered for a hidden item of a character, and for an item that a shared stash lists', async () => {
+    saves[STASH] = [{ ...SHAKO, id: 'bbbbbbbb', ownerId: STASH, location: 'stash-tab-1', x: 9, y: 9 }]
+    hidden = ['Ring']
+    const w = await open()
+    await dragTo(tile(w, 'Ring'), azulaCell(w, 'Inventory', 9, 3))
+    expect(undoButton()?.label).toBe('Undo')
+    await clickUndo()
+    expect(whereIs('Ring')).toEqual([[AZULA, 'stash', 4, 4]])
+    await dragTo(stashTile(w, 'Shako'), azulaCell(w, 'Inventory', 9, 3))
+    await clickUndo()
+    expect(moveItem).toHaveBeenLastCalledWith('bbbbbbbb', 'hash-1', {
+      owner: STASH,
+      place: 'stash-tab-1',
+      cell: { x: 9, y: 9 },
+    })
+  })
+
+  it('undoes the last move only: the button of the former one does nothing', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    const former = undoButton()!
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 5, 5))
+    expect(said()).toEqual(['Ring moved to Shared stash'])
+    moveItem.mockClear()
+    former.run()
+    await flushPromises()
+    expect(moveItem).not.toHaveBeenCalled()
+    await clickUndo()
+    expect(whereIs('Ring')).toEqual([[AZULA, 'stash', 4, 4]])
+    expect(whereIs('Shako')).toEqual([[STASH, 'stash-tab-1', 4, 2]])
+  })
+
+  it('is no longer offered once another drop is sent, even a refused one; a drop on its own place keeps it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await dragTo(tile(w, 'Ring'), azulaCell(w, 'Personal stash', 4, 4))
+    expect(said()).toEqual(['Shako moved to Shared stash'])
+    previewMove.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room'))
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 5, 5))
+    expect(said()).toEqual([])
+  })
+
+  it('is no longer offered when the mode shown changes', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true } }
+    await flushPromises()
+    expect(said()).toEqual([])
   })
 })

@@ -18,7 +18,7 @@ import { justMoved, useHoverCards, type ItemSpot } from '../hoverCards'
 import { t } from '../i18n'
 import { isOwnSpot } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
-import { offerUndo } from '../moveUndo'
+import { offerUndo, withdrawUndo } from '../moveUndo'
 import { ownerLabel } from '../ownerLabel'
 import { rereadItem } from '../rereadItem'
 import { unpick } from '../selection'
@@ -40,8 +40,9 @@ import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
  * takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
  * removed from the buffer. The panel of the favourites puts a list in the buffer. The hovering of an item opens its
  * floating card (`hoverCards.ts`): an item of the buffer, of a grid, or the first copy of a favourite. The next
- * item replaces it, unless it is pinned. An item just moved opens none while the pointer stays on it. The owner
- * chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
+ * item replaces it, unless it is pinned. An item just moved opens none while the pointer stays on it. The message of
+ * a drop offers for a moment to undo it (`moveUndo.ts`): a second move puts the item back to its place of origin. The
+ * owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
  * application, and at each change of the mode shown.
  */
 const emit = defineEmits<{
@@ -205,7 +206,10 @@ watch(
   [modeKey, () => store.revision],
   ([mode], [formerMode]) => {
     // the owners of the former mode go at once: they are not read again in the new one
-    if (mode !== formerMode) owners.value = ['', '']
+    if (mode !== formerMode) {
+      owners.value = ['', '']
+      withdrawUndo()
+    }
     void loadOwners()
   },
 )
@@ -298,19 +302,27 @@ async function undo(r: Dragged, at: ItemSpot) {
   }
 }
 
-/** drop on the owner of the side `side` */
+/** the item is a hidden one of a shared stash: it can leave it, not go back. Its save says so: the buffer does not */
+async function isHiddenInStash(r: Dragged): Promise<boolean> {
+  if (!stashes.value.some(({ id }) => id === r.ownerId)) return false
+  const { hiddenItems } = await api.stash(r.ownerId)
+  return hiddenItems.some(({ id }) => id === r.id)
+}
+
+/** drop on the owner of the side `side`; once moved, the item can be put back for a moment */
 async function drop(side: number, dest: MoveDestination) {
   const r = take()
   // drop that does not come from an item dragged here (a file, a text), or on its own place: nothing at all, the
   // message of the previous drop stays
   if (!r || isHere(r, dest)) return
   clearResult()
+  withdrawUndo()
   const { place } = dest
   let moved = false
   // it can still be drawn under the pointer until the move ends: dropped on a cell next to its own
   justMoved([{ from: r }])
   try {
-    const preview = await api.previewItemMove(r.id, dest)
+    const [preview, oneWay] = await Promise.all([api.previewItemMove(r.id, dest), isHiddenInStash(r)])
     if (preview.warnings.length > 0) {
       const text = t('moveView.notMoved', { name: r.name })
       ownerRefusal.value = { side, place, text, warnings: preview.warnings.map((w) => w.message) }
@@ -324,7 +336,9 @@ async function drop(side: number, dest: MoveDestination) {
     } finally {
       // moved even when the removal from the buffer fails (its refusal is then shown)
       changed()
-      offerUndo(t('itemMove.doneOne', { name: r.name, owner: ownerName(dest.owner) }), () => void undo(r, arrival))
+      const done = t('itemMove.doneOne', { name: r.name, owner: ownerName(dest.owner) })
+      if (oneWay) toast(done)
+      else offerUndo(done, () => void undo(r, arrival))
     }
   } catch (e) {
     refused(e, r.name, (refusal) => {
