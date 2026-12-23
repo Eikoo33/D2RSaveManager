@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.7
+# D2R Save Manager — v1.8
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -134,6 +134,76 @@ Never run the development application on your real saves: use a copy of them.
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.8
+
+**New features**
+
+- **A new look, in the spirit of the game.** The whole interface is redrawn: dark stone, worn metal, gold frames and new fonts.
+  - Each tab is made of windows side by side. They fill the height of the page. Each one scrolls alone.
+  - On a large window, the whole interface is enlarged. Texts, pictures and grids keep their proportions.
+  - Each of the four buttons of the header has a word under its sign.
+  - A gold bar marks what is selected, such as a location or a favourite list.
+- **Floating item cards.** The card of an item opens over the page, beside the item. This works on the sheet of a character, in the Transfer tab and in its Favourites sub-tab.
+  - You move a card by its band. Its buttons fold it, pin it or close it.
+  - A folded card keeps the picture, the name and the type of the item.
+  - A pinned card stays open when you choose another item. Up to 10 cards stay open at once.
+  - Escape closes the card you used last.
+- **Characters tab.** The locations, the list and the sheet are three windows. Beside an open sheet, the list shows one line per character. The free space filter and the sort have a label. Escape closes the open sheet.
+- **Character sheet.** Every tab of the sheet has a new layout and a help sentence.
+  - The Quests and Waypoints tab shows one view at a time.
+  - The auras of the mercenary are in a window at the side.
+  - In the Items tab, lines separate the rows. A wide row writes the words of its status badges.
+- **Shared stash sheet.** The sheet of a shared stash has tabs, like a character sheet: Overview and Items. A stash of Reign of the Warlock also has Runes, Gems and Materials.
+  - The Overview shows the grids of its tabs together. Its filter dims the items that do not match.
+  - A click on the shared stash in the locations opens its sheet at once.
+- **Items tab.** The tab has two windows, Search and Items.
+  - The active filters stand on a line above the results. A click removes one of them.
+  - The count gives the items and the rows. **Show more** adds the next rows.
+  - The star of a row opens the menu of the favourite lists.
+  - An open group of copies shows the lines that differ between its copies.
+  - The up and down arrows open a group of copies and go through its copies. They close a group they opened when they leave it.
+  - The card of the chosen item is docked at the right of the rows.
+- **Collection tab.** The tab has three windows: the collections, the wall and the statistics.
+  - A search finds an entry of the wall by its name. A legend explains the looks of the pictures.
+  - The card of an entry opens beside its tile.
+  - A click on a last find or on a category of the summary leads to the wall.
+  - The statistics count your finds over a period, from 7 days to the beginning of the collection.
+- **Transfer tab.** The two owners and the buffer stand side by side, with the favourite lists under them.
+  - The application remembers the two owners of each game mode.
+  - A shared stash opens on an **Overview** that shows its grids together. You drop items on it as on a single grid.
+  - The reason of a refused drop is written at the top of the owner that refused.
+  - The tiles of the buffer and of the favourites are larger.
+- **Undo of a move.** After a drop in the Transfer tab, the message has an **Undo** button for 10 seconds, or until another message comes. It puts the item back where it was. When that place is taken, the application refuses and says why.
+- **Favourite lists.** The Favourites sub-tab has three windows: the lists, the open list and **Add items**.
+  - Each row has its buffer button. The name of an owner opens its sheet.
+  - The menu of a star has a button **Manage the lists**. It shows only the lists that hold the item.
+  - **Undo** puts a removed item back at its position in the list.
+  - After **Put in the buffer**, the button **Open Move** shows the Move sub-tab.
+- **Backups tab.** The tab is one screen of four windows: the state with **Back up now**, Restore, History and Settings.
+  - A dated backup lists its characters inside the Restore window. The read-only sheet of a character opens over the tab, with its **Restore** button.
+  - The history writes every cause of a failed backup.
+  - The application asks for a confirmation when you lower the number of backups kept.
+- **Scans tab.** The tab has two windows: the scans and their settings.
+  - A block gives the state of the scans, with **Scan now**.
+  - The history is grouped by day. The detail of a scan links to the sheets of its characters and stashes.
+  - **Hide the unchanged scans** keeps only the scans with a change. The browser remembers your choice.
+- **Settings window.** The general settings are in titled groups, on two columns.
+  - The bottom of the window names the settings changed and not saved. The window asks you before it drops them.
+  - The Log tab groups the events by day and counts them. **Show more events** adds older ones.
+  - The import window of the Data tab starts with its warning.
+  - When the saves folder is given at the start of the application, its field is greyed and a hint says why.
+- **About window and new version.** The About window tells whether your version is the latest one. The notice of a new version gives the version you have. A dot stays on the About button while a newer version exists.
+- **Wording.** Every text with a count agrees with its number, in English and in French. No text writes its plural with "(s)" any more.
+
+**Bug fixes**
+
+- A Warlock can now hold a grimoire next to a two-handed weapon, as in the game. A bow or a crossbow is the exception. The application refuses anything else in that hand. Its message says so.
+- The words of the status badges of an item follow the language of the items, not the language of the interface.
+- The Scans and Backups tabs no longer go back to an older page or an older state when an answer of the application comes late.
+- The hint under the git settings of the Backups tab now says that you install Git for Windows yourself.
+- In the window that restores a backup of the collection, the keyboard now reaches a long list, even when the window is low.
+- In the Items tab of a sheet, the arrows go on from the place whose title you clicked. They no longer start again at the top of the list.
+
 ### 1.7
 
 **New features**
@@ -192,25 +262,6 @@ The last three versions. The full history is in [version-history.md](doc/version
 - In the item list of a shared stash sheet, the up and down arrows move the selection again.
 - Settings saved from two windows no longer overwrite each other: the second window is told that the settings changed and shows the new ones.
 - A page size kept by the browser that the interface no longer offers is ignored instead of emptying a history.
-
-### 1.5
-
-**New features**
-
-- **Restore a character from a backup.** The Backups tab has a new **Restore** sub-tab: choose a dated backup, look at its characters and open their sheet (read-only), then restore the one you want. The character it replaces is never deleted: its files are set aside in the data folder of the application, and the message tells you where.
-- **Favourite lists.** Keep the items that matter to you in named lists: a set to complete, the gear of a future character, items to trade…
-  - **★** and **+** at the end of every item row show and choose the lists of an item. The new **Favourites** sub-tab of the Transfer tab manages the lists and searches for items to add.
-  - A list follows its items wherever you move them. An item that is no longer in your saves stays in the list, greyed, with the last place where it was seen.
-  - One click puts all the items of a list into the move buffer, ready to be dropped on a character.
-- **Auras of the mercenary.** The Mercenary tab shows the auras given by its items (Infinity's Conviction, Insight's Meditation…), with their level and the items they come from. The tab is now laid out like the Character tab.
-- **Duplicates are easier to spot.** An orange **⧉** marks an item found twice in your saves, and a character present in several folders. The application itself refuses to create a second copy of a character.
-- **Shared stash sheet.** On a wide screen, the card of the selected item is now beside the layout, from the top.
-- **English by default.** A new installation offers English first, for the interface and for the items; French is still one choice away, and an update keeps your languages.
-
-**Bug fixes**
-
-- In the Items tab, the up and down arrows now change the option of the drop-down list you are in, instead of the selected item.
-- When git stops answering during a backup, it is now stopped with every program it started.
 
 ## Sources and licences
 

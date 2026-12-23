@@ -105,7 +105,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - Removing an item that gave strength can make another one turn red.
 - **Item card:** on the Overview, Character and Mercenary tabs, a click on an item opens its card over the sheet, beside the grid or the equipment of the item.
   - Drag the card by its top band to move it.
-  - The buttons of the band fold it, pin it or close it. A folded card only keeps the name and the type of the item.
+  - The buttons of the band fold it, pin it or close it. A folded card only keeps the picture, the name and the type of the item.
   - The next item you click replaces the card, unless it is pinned. So several cards can stay open, 10 at most. When an eleventh card opens, the oldest one closes, even pinned.
   - A click outside the cards closes those that are not pinned. Escape closes the card you used last, even pinned.
 - **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.

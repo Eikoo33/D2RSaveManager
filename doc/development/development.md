@@ -414,7 +414,7 @@ The screenshot needs two things:
 
 1. **A server whose version has no `-beta`.** `latestRelease` sends its request only when the running version is made of numbers and dots. A beta version therefore asks nothing.
    - The server takes its version from `backend/Cargo.toml` when it is built.
-   - Build it in a copy of the repository where that version has no `-beta` (`1.8.0` instead of `1.8.0-beta`).
+   - Build it in a copy of the repository where that version has no `-beta` (`X.Y.0` instead of `X.Y.0-beta`).
    - Never change the version in the repository for this.
 2. **An answer in place of GitHub.** The application sends its request to `https://api.github.com/repos/Eikoo33/D2RSaveManager/releases/latest`. The page `zz-shot.html` answers it itself. Its answer names a newer release with two fields:
    - `tag_name`, the version, made of numbers and dots (`1.9`);

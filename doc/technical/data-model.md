@@ -654,7 +654,7 @@ LogEntry        { time, level, category, message, details }
 |---|---|---|
 | `Status` | `liveScan` | the continuous scan is active (game running) |
 | `Status` | `lastScanTrigger` | `STARTUP`, `SCHEDULED`, `MANUAL`, `CHANGE` or `LIVE` |
-| `Status` | `version` | the version of the application: the version of the Cargo workspace (`1.7.0`, or `1.8.0-beta` between two releases) |
+| `Status` | `version` | the version of the application: the version of the Cargo workspace (`1.7.0`, or a version that ends with `-beta` between two releases) |
 | `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
