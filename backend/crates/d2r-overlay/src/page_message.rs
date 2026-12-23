@@ -1,5 +1,7 @@
 //! The messages the page sends to the overlay: a closed list, read from their JSON text.
 
+use std::num::NonZeroU32;
+
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -18,21 +20,27 @@ pub enum PageMessage {
     OpenSettings,
     /// Shows the search in the panel.
     OpenSearch,
+    /// The height of the content of the window, in logical pixels.
+    ContentHeight(NonZeroU32),
 }
 
 impl PageMessage {
     /// The message written in `text`, refused when it is not exactly one of the list.
     pub fn parse(text: &str) -> Result<PageMessage, RefusedMessage> {
-        let WrittenMessage { kind, item_id } =
-            serde_json::from_str(text).map_err(RefusedMessage::Unknown)?;
-        match (kind, item_id) {
-            (Kind::Toggle, None) => Ok(PageMessage::Toggle),
-            (Kind::Fold, None) => Ok(PageMessage::Fold),
-            (Kind::OpenCard, Some(id)) if !id.is_empty() => Ok(PageMessage::OpenCard(id)),
-            (Kind::CloseCard, None) => Ok(PageMessage::CloseCard),
-            (Kind::OpenSettings, None) => Ok(PageMessage::OpenSettings),
-            (Kind::OpenSearch, None) => Ok(PageMessage::OpenSearch),
-            _ => Err(RefusedMessage::ItemId),
+        let WrittenMessage {
+            kind,
+            item_id,
+            height,
+        } = serde_json::from_str(text).map_err(RefusedMessage::Unknown)?;
+        match (kind, item_id, height) {
+            (Kind::Toggle, None, None) => Ok(PageMessage::Toggle),
+            (Kind::Fold, None, None) => Ok(PageMessage::Fold),
+            (Kind::OpenCard, Some(id), None) if !id.is_empty() => Ok(PageMessage::OpenCard(id)),
+            (Kind::CloseCard, None, None) => Ok(PageMessage::CloseCard),
+            (Kind::OpenSettings, None, None) => Ok(PageMessage::OpenSettings),
+            (Kind::OpenSearch, None, None) => Ok(PageMessage::OpenSearch),
+            (Kind::ContentHeight, None, Some(height)) => Ok(PageMessage::ContentHeight(height)),
+            _ => Err(RefusedMessage::Field),
         }
     }
 }
@@ -43,9 +51,9 @@ pub enum RefusedMessage {
     /// The text is not JSON, or not a message of the list.
     #[error("not a message of the page: {0}")]
     Unknown(#[source] serde_json::Error),
-    /// The card asked for has no item id, or another message has one.
-    #[error("item id missing, empty or unexpected")]
-    ItemId,
+    /// The message lacks its item id or its height, or has one that belongs to another message.
+    #[error("field missing, empty or unexpected")]
+    Field,
 }
 
 /// A message as the page writes it: `{"type":"openCard","itemId":"/Eikar#0"}`.
@@ -57,6 +65,8 @@ struct WrittenMessage {
     /// The item of the card to open.
     #[serde(rename = "itemId")]
     item_id: Option<String>,
+    /// The height of the content of the window.
+    height: Option<NonZeroU32>,
 }
 
 /// The kinds of message, the closed list.
@@ -69,10 +79,13 @@ enum Kind {
     CloseCard,
     OpenSettings,
     OpenSearch,
+    ContentHeight,
 }
 
 #[cfg(test)]
 mod tests {
+    use std::num::NonZeroU32;
+
     use super::PageMessage;
 
     /// The message read, or the text of its refusal.
@@ -92,6 +105,14 @@ mod tests {
             (r#"{"type":"closeCard"}"#, PageMessage::CloseCard),
             (r#"{"type":"openSettings"}"#, PageMessage::OpenSettings),
             (r#"{"type":"openSearch"}"#, PageMessage::OpenSearch),
+            (
+                r#"{"type":"contentHeight","height":1}"#,
+                PageMessage::ContentHeight(NonZeroU32::MIN),
+            ),
+            (
+                r#"{"type":"contentHeight","height":4294967295}"#,
+                PageMessage::ContentHeight(NonZeroU32::MAX),
+            ),
         ] {
             assert_eq!(parsed(text), Ok(message), "{text}");
         }
@@ -114,6 +135,11 @@ mod tests {
             r#"{"type":"fold","type":"toggle"}"#,
             r#"{"type":"fold","then":"toggle"}"#,
             r#"{"type":"openCard","itemId":51}"#,
+            r#"{"type":"contentHeight","height":0}"#,
+            r#"{"type":"contentHeight","height":-1}"#,
+            r#"{"type":"contentHeight","height":300.5}"#,
+            r#"{"type":"contentHeight","height":"300"}"#,
+            r#"{"type":"contentHeight","height":4294967296}"#,
         ] {
             let refusal = parsed(text).unwrap_err();
             assert!(
@@ -124,7 +150,7 @@ mod tests {
     }
 
     #[test]
-    fn only_the_opening_of_a_card_has_an_item_id_and_it_is_not_empty() {
+    fn a_message_with_a_field_missing_empty_or_of_another_message_is_refused() {
         for text in [
             r#"{"type":"openCard"}"#,
             r#"{"type":"openCard","itemId":""}"#,
@@ -133,10 +159,19 @@ mod tests {
             r#"{"type":"closeCard","itemId":"/Eikar#0"}"#,
             r#"{"type":"openSettings","itemId":"/Eikar#0"}"#,
             r#"{"type":"openSearch","itemId":"/Eikar#0"}"#,
+            r#"{"type":"contentHeight"}"#,
+            r#"{"type":"contentHeight","height":null}"#,
+            r#"{"type":"contentHeight","height":300,"itemId":"/Eikar#0"}"#,
+            r#"{"type":"toggle","height":300}"#,
+            r#"{"type":"fold","height":300}"#,
+            r#"{"type":"openCard","itemId":"/Eikar#0","height":300}"#,
+            r#"{"type":"closeCard","height":300}"#,
+            r#"{"type":"openSettings","height":300}"#,
+            r#"{"type":"openSearch","height":300}"#,
         ] {
             assert_eq!(
                 parsed(text),
-                Err("item id missing, empty or unexpected".to_owned()),
+                Err("field missing, empty or unexpected".to_owned()),
                 "{text}"
             );
         }

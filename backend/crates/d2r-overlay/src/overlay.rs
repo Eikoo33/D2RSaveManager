@@ -3,10 +3,11 @@
 //!
 //! Two rules hold on the keyboard. [`Command::ShowPanel`] is the only command that gives it to
 //! a window, and only a gesture of the player produces it: the shortcut, a click on the band
-//! or an order of the notification-area icon. Hiding the panel is what gives the keyboard back
+//! or the order "open the settings" of the notification-area icon. Hiding the panel is what gives the keyboard back
 //! to the game.
 
 use crate::page_message::PageMessage;
+use crate::placement::Places;
 use crate::view::View;
 
 /// What happens to the overlay.
@@ -43,7 +44,7 @@ pub enum TrayOrder {
 }
 
 /// What to do to the windows.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Command {
     /// Shows the panel, if it is hidden, and gives it the keyboard.
     ShowPanel,
@@ -56,6 +57,10 @@ pub enum Command {
     ShowCard(String),
     /// Hides the window of the card.
     CloseCard,
+    /// Gives the panel this height, in logical pixels. A hidden panel stays hidden.
+    ResizePanel(f64),
+    /// Gives the window of the card this height, in logical pixels. A hidden card stays hidden.
+    ResizeCard(f64),
     /// Closes every window and ends the process.
     Stop,
 }
@@ -80,17 +85,23 @@ pub struct Overlay {
     panel_view: View,
     /// Whether a card is shown, always false while the overlay is folded.
     card_shown: bool,
+    /// The largest height of the panel, in logical pixels.
+    panel_max_height: f64,
+    /// The largest height of the card, in logical pixels.
+    card_max_height: f64,
 }
 
 impl Overlay {
     /// The overlay of the backend whose interface is at `interface_url`
-    /// (`http://127.0.0.1:8080/`).
-    pub fn new(interface_url: &str) -> Overlay {
+    /// (`http://127.0.0.1:8080/`). Its windows start at `places`, and never grow higher.
+    pub fn new(interface_url: &str, places: &Places) -> Overlay {
         Overlay {
             interface_url: interface_url.to_owned(),
             state: State::Folded,
             panel_view: View::Search,
             card_shown: false,
+            panel_max_height: places.panel.height,
+            card_max_height: places.card.height,
         }
     }
 
@@ -131,6 +142,15 @@ impl Overlay {
             }
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenSearch)) => {
                 self.navigate(View::Search)
+            }
+            // from a hidden window too, which then opens at the right size
+            (_, Event::Page(Window::Panel, PageMessage::ContentHeight(height))) => {
+                let height = f64::from(height.get());
+                vec![Command::ResizePanel(height.min(self.panel_max_height))]
+            }
+            (_, Event::Page(Window::Card, PageMessage::ContentHeight(height))) => {
+                let height = f64::from(height.get());
+                vec![Command::ResizeCard(height.min(self.card_max_height))]
             }
             // sent for another window, or sent before the fold and received after it
             (_, Event::Page(..)) => vec![],
@@ -173,8 +193,11 @@ impl Overlay {
 
 #[cfg(test)]
 mod tests {
+    use std::num::NonZeroU32;
+
     use super::{Command, Event, Overlay, TrayOrder, Window};
     use crate::page_message::PageMessage;
+    use crate::placement::{Places, Screen};
 
     const SEARCH: &str = "http://127.0.0.1:8080/overlay.html#/panel";
     const SETTINGS: &str = "http://127.0.0.1:8080/overlay.html#/settings";
@@ -208,8 +231,23 @@ mod tests {
         Command::ShowCard(address.to_owned())
     }
 
+    fn content_height(from: Window, height: u32) -> Event {
+        let height = NonZeroU32::new(height).unwrap();
+        page(from, PageMessage::ContentHeight(height))
+    }
+
     fn started() -> Overlay {
-        Overlay::new("http://127.0.0.1:8080/")
+        started_on(1920, 1080)
+    }
+
+    /// An overlay just started on a screen of this size, without scaling.
+    fn started_on(width: u32, height: u32) -> Overlay {
+        let places = Places::on(Screen {
+            width,
+            height,
+            scale_factor: 1.0,
+        });
+        Overlay::new("http://127.0.0.1:8080/", &places)
     }
 
     /// The commands of the last of `events`, received by an overlay just started.
@@ -424,6 +462,69 @@ mod tests {
     }
 
     #[test]
+    fn the_panel_and_the_card_take_the_height_of_their_content_up_to_their_first_height() {
+        let mut overlay = started();
+        for (content, panel, card) in [
+            (1, 1.0, 1.0),
+            (543, 543.0, 543.0),
+            (544, 544.0, 544.0),
+            (545, 544.0, 545.0),
+            (728, 544.0, 728.0),
+            (729, 544.0, 728.0),
+            (u32::MAX, 544.0, 728.0),
+        ] {
+            assert_eq!(
+                overlay.handle(content_height(Window::Panel, content)),
+                [Command::ResizePanel(panel)]
+            );
+            assert_eq!(
+                overlay.handle(content_height(Window::Card, content)),
+                [Command::ResizeCard(card)]
+            );
+        }
+    }
+
+    #[test]
+    fn no_window_grows_higher_than_a_small_screen() {
+        let mut overlay = started_on(800, 400);
+        assert_eq!(
+            overlay.handle(content_height(Window::Panel, 500)),
+            [Command::ResizePanel(400.0)]
+        );
+        assert_eq!(
+            overlay.handle(content_height(Window::Card, 500)),
+            [Command::ResizeCard(400.0)]
+        );
+    }
+
+    /// The hidden panel loads its page before its first opening, and a card can be closed before
+    /// its page gives its height: both windows then open at the right size.
+    #[test]
+    fn a_hidden_window_takes_the_height_of_its_content_too() {
+        let card_closed = [SHORTCUT, open_card("/Eikar#1"), CLOSE_CARD];
+        let folded = [SHORTCUT, open_card("/Eikar#1"), FOLD];
+        for before in [&[][..], &card_closed, &folded] {
+            for (from, command) in [
+                (Window::Panel, Command::ResizePanel(300.0)),
+                (Window::Card, Command::ResizeCard(300.0)),
+            ] {
+                let mut events = before.to_vec();
+                events.push(content_height(from, 300));
+                assert_eq!(last_commands(&events), [command], "{events:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_band_keeps_its_height() {
+        assert_eq!(last_commands(&[content_height(Window::Band, 300)]), []);
+        assert_eq!(
+            last_commands(&[SHORTCUT, content_height(Window::Band, 300)]),
+            []
+        );
+    }
+
+    #[test]
     fn closing_a_card_when_none_is_shown_does_nothing() {
         assert_eq!(last_commands(&[SHORTCUT, CLOSE_CARD]), []);
     }
@@ -441,14 +542,21 @@ mod tests {
 
     #[test]
     fn a_stopped_overlay_does_nothing_more() {
-        for event in [SHORTCUT, TRAY_SETTINGS, TRAY_STOP, Event::BackendLost] {
+        for event in [
+            SHORTCUT,
+            TRAY_SETTINGS,
+            TRAY_STOP,
+            Event::BackendLost,
+            content_height(Window::Panel, 300),
+            content_height(Window::Card, 300),
+        ] {
             assert_eq!(last_commands(&[TRAY_STOP, event]), []);
         }
     }
 
     /// Every event, with two cards. The messages come from each window that may send them, and
     /// one comes from a window that may not.
-    fn every_event() -> [Event; 14] {
+    fn every_event() -> [Event; 16] {
         [
             SHORTCUT,
             TOGGLE,
@@ -461,6 +569,8 @@ mod tests {
             CLOSE_CARD_FROM_PANEL,
             OPEN_SETTINGS,
             OPEN_SEARCH,
+            content_height(Window::Panel, 300),
+            content_height(Window::Card, 300),
             TRAY_SETTINGS,
             TRAY_STOP,
             Event::BackendLost,
@@ -492,6 +602,8 @@ mod tests {
             | Command::NavigatePanel(_)
             | Command::ShowCard(_)
             | Command::CloseCard
+            | Command::ResizePanel(_)
+            | Command::ResizeCard(_)
             | Command::Stop => None,
         }
     }
@@ -502,6 +614,8 @@ mod tests {
         panel_shown: bool,
         panel_address: String,
         card: Option<String>,
+        panel_height: f64,
+        card_height: f64,
         /// The window that has the keyboard, the game when there is none.
         keyboard: Option<Window>,
         stopped: bool,
@@ -513,6 +627,8 @@ mod tests {
                 panel_shown: false,
                 panel_address: SEARCH.to_owned(),
                 card: None,
+                panel_height: 544.0,
+                card_height: 728.0,
                 keyboard: None,
                 stopped: false,
             }
@@ -529,6 +645,8 @@ mod tests {
                 Command::NavigatePanel(address) => self.panel_address.clone_from(address),
                 Command::ShowCard(address) => self.card = Some(address.clone()),
                 Command::CloseCard => self.card = None,
+                Command::ResizePanel(height) => self.panel_height = *height,
+                Command::ResizeCard(height) => self.card_height = *height,
                 Command::Stop => self.stopped = true,
             }
         }
@@ -600,13 +718,32 @@ mod tests {
     }
 
     #[test]
-    fn every_command_but_an_opening_changes_the_windows() {
+    fn only_the_height_of_a_content_resizes_a_window() {
+        let heights = [Window::Panel, Window::Card].map(|from| content_height(from, 300));
+        at_each_event(|event, before, _, after| {
+            if !heights.contains(event) {
+                let sizes = |windows: &Windows| (windows.panel_height, windows.card_height);
+                assert_eq!(sizes(before), sizes(after), "{event:?} from {before:?}");
+            }
+        });
+    }
+
+    #[test]
+    fn every_command_but_an_opening_or_a_resize_changes_the_windows() {
         at_each_event(|event, before, commands, _| {
             let mut windows = before.clone();
             for command in commands {
                 let previous = windows.clone();
                 windows.apply(command);
-                if !matches!(command, Command::ShowPanel | Command::ShowCard(_)) {
+                // an opening gives the keyboard again or replaces the card, and a page may
+                // give the same height twice
+                if !matches!(
+                    command,
+                    Command::ShowPanel
+                        | Command::ShowCard(_)
+                        | Command::ResizePanel(_)
+                        | Command::ResizeCard(_)
+                ) {
                     assert_ne!(windows, previous, "{event:?} from {before:?}");
                 }
             }
