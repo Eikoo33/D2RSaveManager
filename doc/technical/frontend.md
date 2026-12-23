@@ -353,24 +353,105 @@ On a narrow sheet (one column):
 
 ## Items tab
 
-([`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-06`](../functional/functional-specification.md#ef-rech-06), [`EF-OBJ-03`](../functional/functional-specification.md#ef-obj-03), [`EF-OBJ-04`](../functional/functional-specification.md#ef-obj-04))
+([`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-10`](../functional/functional-specification.md#ef-rech-10), [`EF-OBJ-03`](../functional/functional-specification.md#ef-obj-03), [`EF-OBJ-04`](../functional/functional-specification.md#ef-obj-04))
+
+### Parts of the tab
+
+`ItemsView` holds the query, the results and the item chosen. The other files:
+
+| File of `src/` | What it does |
+|---|---|
+| `components/ItemFilters.vue` | the "Search" window: the text, its help, its examples, the filters and the export |
+| `components/ItemResultRow.vue` | a result: its row, then the column of its buttons |
+| `components/itemRow.css` | the columns of a row. `ItemsView` (banner of a group) and `ItemResultRow` both load it in their scoped style |
+| `itemFilters.ts` | the empty filters, and the values that the filters can take |
+| `copyDifferences.ts` | the lines that differ between the copies of a group |
+
+The two windows:
+
+| Window | Title | Scrolls |
+|---|---|---|
+| `aside.filters-window.window.side` (`ItemFilters`) | `items.searchLabel`: "Search" / « Recherche » | `.filters`, between the search field and the export |
+| `main.results.window` | `tab.items`: "Items" / « Objets » | `.list`, between the active filters and the foot |
+
+In `main.results`, the list and the card of the chosen item stand side by side in `.card-beside` (see [Card beside a list](#card-beside-a-list-card-beside)).
+
+`ItemFilters` keeps no value:
+
+| Prop or event | Type | What it is |
+|---|---|---|
+| `filters` | `ItemFilterValues` | the values of the filters |
+| `facets` | the `qualities`, `categories`, `codes` and `owners` of the last results, or null | the values found. Null before the first results: the blocks Quality and Type are then absent |
+| event `change` | `Partial<ItemFilterValues>` | the filter that changes, alone, with its new value |
 
 ### Search and filters
 
-- Search with facets.
-- For the Charms type, Small / Large / Grand Charm sub-filters (`code` parameter, `SUB_TYPE_CATEGORIES` list).
-- The empty filters are the constant `NO_FILTER`: the initial state of the query, restored by "Reset filters". The sort stays.
+- `NO_FILTER` of `itemFilters.ts` is the empty value of every filter: the initial state of the query, restored by "Reset filters". The type `ItemFilterValues` comes from it. The sort is not a filter, so it stays.
+- The search runs 220 ms after the last keystroke, and at once after another change. Only the answer of the last request counts.
+- The search field takes the focus when the tab opens. Its ✕ (`items.clearSearch`) shows only with a text. It empties the field and gives it the focus. The style hides the ✕ of the browser.
+- The help (`items.help`) holds HTML: each sign in a `kbd`, each rule in a `span` that never breaks.
+- An example button (`searchExamples` of the item language) replaces the text.
+- The block All / Active / Archived is a [`ViewSelector`](#view-selector-viewselector) named `items.location`: "Saves" / « Sauvegardes ».
+- For the Charms type (`SUB_TYPE_CATEGORY`, category `char`), the block Type also offers the sizes: Small, Large, Grand Charm (`code` parameter).
+- A change of the type clears the size, in a single search.
 
-The Options block holds, under "Ethereal only", the checkbox "In the buffer only" / "Dans le tampon uniquement" (`items.bufferedOnly`):
+**Values without item.** The API does not serve a value that no item has. So the front end reads the whole list of the values itself.
+
+1. `useReferenceValues()` of `itemFilters.ts` sends two searches without text nor filter, of one item each. The second is inside the category of the charms, because the API gives the sizes only there.
+2. It sends them when the view opens, at each `store.revision` and when the item language changes. A failure keeps the values already read, without a message.
+3. `withReference(reference, served)` gives every value of the reference, in its order, with the number of the last results, or 0. A value that the reference does not know yet comes after.
+4. `sameValue(a, b)` compares two values. The key of a size joins the bases found, so `cm3` (grand charm) and `cm3,cs2` (with the Sunder Charm) are the same size.
+
+| Chip | Class | Clickable |
+|---|---|---|
+| with items | | yes |
+| at 0 | `zero` | no (`disabled`) |
+| chosen | `on` | yes, even at 0, so that a click removes it |
+
+The list of the owners only offers the owners of the results.
+
+**"In the buffer only"** / « Dans le tampon uniquement » (`items.bufferedOnly`), under "Ethereal only":
 
 - it is sent as `buffered=true`, only when checked, like `ethereal`;
 - the server keeps only the items of the move buffer. The text and the other filters, the sort, the paging and the counts apply as usual;
 - while it is checked, a change of the buffer runs the search again. A change is an item put in or taken out (the `itemId`s of `moveBuffer.entries`);
 - when it is not checked, a change of the buffer does nothing more.
 
+### Results bar and foot
+
+Above the list:
+
+| Element | Content |
+|---|---|
+| `.toolbar` | the count, "searching…" while a search runs, the sort |
+| `.filter-strip` | the active filters, then the help line `items.listHelp` |
+
+- The count joins `items.count` and `items.rows`: the `total` of the answer (items) and its `entryTotal` (rows). A group is one row, open or not. Before the first answer, it shows "…".
+- `activeFilters` lists the filters that have a value, in the order of the search window. Each one is a `li` of a `.chip-list`: the name of the filter when its value needs it, the value, a ✕ (`button.ghost.remove`, `items.removeFilter`).
+- The label of a chosen value comes from the results already read (`labels`). The last results may stop offering this value.
+- "Reset filters" (`items.reset`) follows them. Without any filter, `items.noFilter` stands there.
+- A ✕ or "Reset filters" leaves the page with its filter. So the list takes the focus, and the arrows keep working.
+
+Under the list, `.results-foot` stays visible:
+
+- `items.rowsShown` with the rows shown and `entryTotal`, once the first answer is there;
+- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list.
+
 ### Results
 
-- Each row has a type-icon column and status icons.
+`ItemResultRow` is a `div.result`: a `button.row`, then the column of the buttons `.row-buttons` beside it. A button cannot hold another one.
+
+| Prop or event | Type | What it is |
+|---|---|---|
+| `record` | `ItemRecord` | the item |
+| `selected` | `boolean`, optional | its card is shown: class `sel` |
+| `child` | `boolean`, optional | a copy of an open group: class `child` |
+| `differences` | `string[]`, optional | its lines that are not the same on every copy |
+| event `select` | | a click on the row |
+
+- The columns of a row are the image, the name, the status icons (`.col-props`), the owner.
+- `.row-buttons` has a fixed width and is always there: `BufferToggle`, then `ItemFavourites`. So the other columns line up on every row, the banner of a group included.
+- `.col-props` is the query container `badge-words`. It lets `ItemBadges` write the words of the icons (see [Words of the status icons](#words-of-the-status-icons)).
 - The image of an item comes from `itemTypeIcon(code, category, hints)`. `hints` is the item itself (`graphic`, `uniqueId`, `setItemId`): it picks the variant of a charm, ring, amulet or jewel, or the own image of a unique or set piece.
 
 Copies of the same unique, set item or runeword are grouped in an expandable banner. The copies of a runeword are grouped by family of their base (weapon, body armour, helm, shield): Spirit on a sword and Spirit on a shield are two banners. The key of a row (`ItemGroup.key`) is opaque to the front end, which never builds nor reads it.
@@ -379,7 +460,38 @@ The banner of a group:
 
 - its chevron is an inline SVG (`svg.chevron`, 14 px, stroked in `--faint`, turned −90° while closed);
 - it is not the "▾" character. Once turned, that character fell small on the baseline and read as a comma (TASK-26);
-- after the name come `BufferMark` and `FavouriteMark`, given the ids of the copies.
+- after the name come `BufferMark` and `FavouriteMark`, given the ids of the copies;
+- its column of buttons is empty.
+
+A click anywhere on the line of the banner calls `toggleGroup`:
+
+| Group | What happens |
+|---|---|
+| closed | it opens. Nothing is selected, and the card shown stays |
+| open | it closes. When the selected item is one of its copies, the selection goes, and the card with it |
+
+New results close every group.
+
+`copyDifferences(copies)` gives the lines of each copy that are not on every copy, by the id of the copy:
+
+- it compares the defense, then the properties, as the card of the item writes them;
+- it compares the texts and never parses them;
+- it leaves out the durability and the requirements.
+
+`ItemResultRow` writes these lines on one text, separated by "·", under the status icons.
+
+### Words of the status icons
+
+`ItemBadge.words` of `itemBadges.ts` is the meaning of an icon in short words (keys `badge.words.*`): "faster cast", "life", "sockets". `ItemBadges` writes it after the number, in `span.words`. The badge of a skill tree has no words: its text already says it.
+
+The words are hidden, unless a parent declares `container: badge-words / inline-size;`. They then follow the width of this parent:
+
+| Icons of the item | The words show from |
+|---|---|
+| one or two | 200 px |
+| three or more | 360 px |
+
+Only the results of the Items tab declare this container.
 
 ### Copies of a unique or a runeword
 
@@ -438,14 +550,24 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 - A click does not scroll the list.
 - Arrows pressed in a drop-down list of the tab (`<select>`: sockets, owner, sort) are left to it (TASK-68).
 
+The ✕ of the card clears the selection, so the card and its ✕ leave the page. `closeCard` gives the focus first:
+
+| Item of the card | The focus goes to |
+|---|---|
+| it has a row | this row. While the row keeps the focus, the arrows go on from it |
+| a copy of a closed group chosen with the arrows | the banner, in the same way |
+| it has no row any more | the list |
+
+New results can remove the row that has the focus. The list then takes it.
+
 ### Inventory export
 
 (`ExportMenu`, [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01))
 
-- A framed **Full export** button (`Export complet` in French, key `items.export`), at the end of the toolbar, after the sort, with the hint `items.exportHint`.
+- A framed **Full export** button (`Export complet` in French, key `items.export`), at the bottom of the "Search" window, as wide as it. `items.exportHint` is its tooltip. `ItemFilters` also writes this text under the button.
 - `white-space: nowrap`, so that the label stays on one line.
 - The button is always active. The export ignores the search and the filters.
-- It opens a menu under it (`role="menu"`), with the same pattern as the list of `SizeSelect`, without the arrow keys: the links are reached with Tab.
+- It opens a menu above it (`role="menu"`), with the same pattern as the list of `SizeSelect`, without the arrow keys: the links are reached with Tab.
 - The menu closes on a second click, Escape, a click elsewhere, or the choice of a format.
 - Each format of `EXPORT_FORMATS` (`api.ts`: `csv`, `json`, `xlsx`, type `ExportFormat`) is a download link `<a :href="api.exportUrl(format)" download>` to `/api/items/export?format=…`, without `fetch`: the backend names the file.
 - Keys `items.export`, `items.exportHint`, `items.exportFormat.*`.
@@ -1476,7 +1598,8 @@ Each scan expands, from `ScanRun.details`:
 `useListKeys` is used by `CharacterDetail`, `StashDetail` and `ItemsView`. Its handler:
 
 - selects the previous or the next item of `navigable()`;
-- stops at the first and at the last item, and takes the first when nothing is selected;
+- stops at the first and at the last item;
+- without a selection, goes on from the item of the optional argument `resume()`. Without it either, it takes the first item. Only `ItemsView` gives `resume`, for the row that keeps the focus after the ✕ of the card;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
@@ -1872,6 +1995,7 @@ The ✕ hides the banner and stores the version in `localStorage` (`d2r.dismisse
 ([`EF-NAV-01`](../functional/functional-specification.md#ef-nav-01), [`EF-NAV-02`](../functional/functional-specification.md#ef-nav-02))
 
 - Every owner name is an `OwnerLink`: a clickable character or shared stash name that opens its sheet.
+- The name has a permanent thin underline. The place that follows it (`detail`) is underlined only on hover and focus.
 - In the read-only sheet of a backup, it is plain text, with its `plain` prop (see the [backup mode](frontend-character-sheet.md#backup-mode) of the character sheet).
 - `openOwner(type, id, itemId?)` opens the sheet, selects the item and expands its group or tab.
 
@@ -1891,7 +2015,7 @@ It is used by:
 
 - the header of `CharacterDetail` ("Archived: …");
 - the hidden-folder badge of `CharactersView`;
-- the result rows of `ItemsView`;
+- the result rows of the Items tab (`ItemResultRow`);
 - the top band of an item card (`ItemCardColumn`), for an item of an archived owner;
 - the copies of `SetPanel`, `UniquePanel` and `RunewordPanel` (through `CopyList`);
 - the copies of a collection entry (`CollectionEntryDetail`).
@@ -1922,7 +2046,7 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 - The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters.
-- A request to open the favourites (`store.openFavourites`) switches to Transfer.
+- A request to open the favourites (`store.openFavourites`) switches to Transfer. No component makes this request.
 
 The badge of the novelties:
 
@@ -2214,7 +2338,7 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 
 | Where | Model | Options | Props |
 |---|---|---|---|
-| `ItemsView`, filters column | the location of the search (`query.scope`) | All, Active, Archived (`items.all`, `items.active`, `items.archived`), without counts | `wide`, `label` `items.location` |
+| `ItemFilters`, block "Saves" | the saves of the search (`scope` of the filters) | All, Active, Archived (`items.all`, `items.active`, `items.archived`), without counts | `wide`, `label` `items.location` |
 | `CollectionWall` | the filter of the wall | All, Missing, Found, No longer owned, each with its count | `show-label`, `label` `collection.wall.filterLabel` |
 | `CharacterLayout`, in the title of the equipment | the weapon set shown | `weaponSetOptions()` | `compact`, `label` `layout.weaponSets` |
 | `SkillTreesPanel` | the weapon set of the skills | `weaponSetOptions()` | `show-label`, `label` `layout.weaponSets` |
@@ -2263,7 +2387,7 @@ It emits no event.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls | never |
+| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except beside a list (see [Card beside a list](#card-beside-a-list-card-beside)) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
 
@@ -2318,12 +2442,33 @@ The page places the column and gives its width. A moved card keeps its place whe
 
 | Where | Props given |
 |---|---|
-| `ItemsView`, card of the selected item | `place` |
+| `ItemsView`, card of the selected item | `place`, `onClose` |
 | `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `floating`, `pinned`, `offset`, `onPin`, `onClose` |
 | `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
+
+#### Card beside a list (`.card-beside`)
+
+`.card-beside` of `style.css` puts a docked card at the right of a list. Its first child is the list, its second one the `ItemCardColumn`. Only `ItemsView` uses it.
+
+- It takes the height left in its window. The list and the card scroll apart.
+- Without a card, the list has the whole width.
+- It is the query container `card-beside`, measured on its width. So the threshold does not depend on the zoom of the page.
+
+| Width of `.card-beside` | In the Items tab | Card |
+|---|---|---|
+| more than 1002 px | a window of more than 1300 px | 336 px |
+| 1002 px or less | a window of 1300 px or less | 306 px |
+
+When the blocks are higher than the room, they shrink in this order:
+
+1. the third block (set or copies), down to 93 px: its band and two lines. Its list scrolls;
+2. the description, down to 160 px. It scrolls;
+3. then the whole column scrolls.
+
+The favourite lists keep their height.
 
 ### List of copies (`CopyList`)
 
@@ -2624,7 +2769,7 @@ The windows of each tab:
 | View | Windows, in the order of the page |
 |---|---|
 | `CharactersView` | `FolderSidebar` (title `sidebar.title`), the list `main`, and the sheet `aside.drawer` when one is open |
-| `ItemsView` | the filters, the results and the card of the item, without titles |
+| `ItemsView` | the search (`ItemFilters`, title `items.searchLabel`) and the results (title `tab.items`). The card of the item is a column inside the results, not a window |
 | `CollectionView`, `ScansView` | one window, in a `.window-page` |
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the buffer, the favourites panel and the two owner panels. The card of the hovered item is not a window |
@@ -2635,7 +2780,7 @@ Four of these windows are side windows:
 | View | Side windows | Element |
 |---|---|---|
 | `CharactersView` | `FolderSidebar` and the list | `aside.sidebar`, `main.main` |
-| `ItemsView` | the filters | `aside.filters-window` |
+| `ItemsView` | the search | `aside.filters-window` |
 | `FavouritesView` | the lists column | `aside.lists-column` |
 
 ### Shared classes
@@ -2647,7 +2792,8 @@ Four of these windows are side windows:
 | `.section-title` | the title of a part of a window, on a divider: a group of characters, a history |
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
 | `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
-| `.chip-list` | names shown as chips, in the title band of a block: the favourite lists of an item |
+| `.chip-list` | names shown as chips: the favourite lists of an item, the active filters of the Items tab |
+| `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
 | `.tile-grid` | a grid of item tiles: the buffer, the favourites panel |
@@ -2718,6 +2864,7 @@ The `:not(…)` list of the button rule:
 | `.primary` | the main button, which has its own rule |
 | `.danger` | the buttons of an action that cannot be undone |
 | `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPanel`, the button of `SizeSelect` |
+| `.star` | the star of the favourite lists (`FavouriteButtons`). It keeps the flat plate and the hairline of `style.css` |
 | `.copy`, `.fold`, `.group-title`, `.item`, `.layout-tab-title`, `.layout-title`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
 
@@ -2766,7 +2913,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The status icons change too, see below |
+| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, the banner of a closed group included, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
 - An unusable item (`.unusable`) keeps its red background under the gold frame.
