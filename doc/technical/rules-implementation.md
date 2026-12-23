@@ -696,9 +696,9 @@ Where the rules come from, in the repository:
 | Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
 | Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
 | Hands | `d2r-core` | `held_with_a_grimoire` | checks the exception of the Warlock: a two-handed weapon next to a grimoire. `check_hands` calls this function |
-| Hands | `d2r-core` | `takes_a_grimoire` | tells whether a class can hold a two-handed weapon with a grimoire. Only a Warlock can. `held_with_a_grimoire` and `check_hands` call this function |
-| Hands | `d2r-core` | `EquipRefusal::NeedsBothHands` | the general refusal: a two-handed weapon needs the other hand free |
-| Hands | `d2r-core` | `EquipRefusal::OnlyAGrimoire` | the refusal for a Warlock: only a grimoire goes next to a weapon that `takes_a_grimoire` accepts |
+| Hands | `d2r-core` | `takes_a_grimoire` | tells whether a class can hold a two-handed weapon with a grimoire. Only a Warlock can, and not with a bow nor a crossbow. `held_with_a_grimoire` and `check_hands` call this function |
+| Hands | `d2r-core` | `EquipRefusal::NeedsBothHands` | the general refusal: a two-handed weapon needs the other hand free. A Warlock gets it too with a bow or a crossbow, even next to a grimoire. A weapon that `takes_a_grimoire` accepts in either hand gives `OnlyAGrimoire` instead |
+| Hands | `d2r-core` | `EquipRefusal::OnlyAGrimoire` | the refusal for a Warlock: only a grimoire goes next to a weapon that `takes_a_grimoire` accepts. `check_hands` checks the quivers before it and the two weapons after it |
 | Hands | `d2r-app` | `equip_message` of `item_move::move_error_reports` | gives the text of each refusal. The API code is always [`EQUIP_REFUSED`](api.md#equip-refused) |
 | Hands | `d2r-core` | `EquipmentTypes.grimoires` | the type `grim` (grimoires) and its descendants in `itemtypes.txt` |
 | Hands | `d2r-core` | `EquipmentTypes::is_launcher` | whether a base is a bow or a crossbow. The exception of the Warlock does not cover these weapons |
@@ -707,7 +707,7 @@ Where the rules come from, in the repository:
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
 
-These tests of `placement/equipment.rs` check the hands of a Warlock:
+These tests of `placement/equipment.rs` check the two-handed weapons and the grimoires, for a Warlock and for the other classes:
 
 | Test | What it checks | Result |
 |---|---|---|

@@ -1554,7 +1554,7 @@ When no slot is both free and accepted, the item is refused:
 | Case | Rule |
 |---|---|
 | a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver or for the grimoire of a Warlock |
-| a two-handed weapon and a grimoire (`grim`) | only for a Warlock, and never with a bow or a crossbow. The other hand of the Warlock takes nothing else. A barbarian holds a `1or2handed` sword in one hand, so it can also hold a grimoire (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
+| a two-handed weapon and a grimoire (`grim`) | only for a Warlock, and never with a bow or a crossbow. A barbarian holds a `1or2handed` sword in one hand, so it can also hold a grimoire (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
 | a sword that is `1or2handed` | a barbarian holds it in one hand |
 | two weapons (both of the family `weap`) | only for a barbarian |
 | two claws (both of the family `h2h`) | only for an assassin |
@@ -1575,15 +1575,13 @@ A Warlock can hold a two-handed weapon with a grimoire. The two items are in the
 |---|---|---|---|
 | a two-handed weapon, except a bow, a crossbow or a `1or2handed` sword | a grimoire | accepted | refused |
 | a `1or2handed` sword | a grimoire | accepted | accepted for a barbarian, with the class warning of the grimoire. Refused for the others |
-| a two-handed weapon, except a bow or a crossbow | a shield, a weapon or any other item | refused, with its own message | the rules above |
+| a two-handed weapon, except a bow or a crossbow | a shield, a weapon or any other item, except arrows and bolts | refused | the rules above |
 | a two-handed weapon, except a bow or a crossbow | arrows or bolts | refused by the rule of the quivers | refused by the rule of the quivers |
 | a bow or a crossbow | a grimoire | refused | refused |
 | a one-handed weapon | a grimoire | accepted, like a shield | accepted, with the class warning |
 | nothing | a grimoire | accepted, like a shield | accepted, with the class warning |
 
-- This message says that a Warlock can only hold a grimoire in the other hand. It is the same whichever item is equipped first.
-- This message comes before the rule of the two weapons. So a Warlock also gets it for a two-handed weapon next to a one-handed weapon, a bow or a crossbow.
-- A bow or a crossbow keeps the general message of the two-handed weapons. This is the case next to a shield, a grimoire or a one-handed weapon.
+- [`RG-DEP-06`](functional-specification.md#rg-dep-06) gives the message of each refusal.
 - A grimoire is an item of the type `grim` or of a type that descends from it. `armor.txt` has 15 bases of this type, for example Old Book, Burnt Text and Forgotten Volume.
 - A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning.
 - The rule does not concern the mercenaries. A grimoire is a class item. No mercenary takes it.

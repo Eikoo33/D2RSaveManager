@@ -1588,14 +1588,24 @@ Moving items between saves, and inside one save.
   | the slot must accept the type of the item | "This slot does not take this item, which goes on: {slots}." / "Cet emplacement n'accepte pas cet objet, qui va sur : {slots}." |
   | the item must go on some slot | "This item cannot be equipped." / "Cet objet ne peut pas être équipé." |
   | the slot must be free | "This slot already holds an item." / "Cet emplacement contient déjà un objet." |
-  | a two-handed weapon needs the other hand of its weapon set free, except for its quiver. A barbarian holds a one-or-two-handed sword in one hand. A Warlock holds a two-handed weapon with a grimoire | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
-  | a Warlock holds only a grimoire next to a two-handed weapon. This rule leaves out bows and crossbows | "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." / "Avec une arme à deux mains, un démoniste ne peut tenir qu'un grimoire dans l'autre main." |
+  | a two-handed weapon needs the other hand of its weapon set free, except for its quiver. A barbarian holds a one-or-two-handed sword in one hand. A Warlock holds a two-handed weapon with a grimoire, except a bow or a crossbow. The next row gives the other message a Warlock can get | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
+  | a Warlock holds only a grimoire next to a two-handed weapon that is not a bow nor a crossbow. Arrows and bolts follow their own row | "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." / "Avec une arme à deux mains, un démoniste ne peut tenir qu'un grimoire dans l'autre main." |
   | two weapons only for a barbarian, two claws only for an assassin | "Only a barbarian holds two weapons, and only an assassin two claws." / "Seul un barbare tient deux armes, et seule une assassine deux griffes." |
   | arrows only with a bow, bolts only with a crossbow | "Arrows go with a bow, bolts with a crossbow." / "Les flèches vont avec un arc, les carreaux avec une arbalète." |
 
   - **Two-handed weapon of a Warlock**: the other hand can hold a grimoire, and nothing else.
-    - The refusal message says so. The order in which the two items are equipped does not matter.
-    - A bow or a crossbow takes only its quiver. Its refusal message is the general one: "A two-handed weapon needs the other hand free."
+    - A bow or a crossbow takes only its quiver.
+    - The message depends on the two items. It does not depend on the one that is already worn:
+
+      | Item in one hand | Item in the other hand | Message |
+      |---|---|---|
+      | a two-handed weapon, except a bow or a crossbow | a shield | "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." |
+      | a two-handed weapon, except a bow or a crossbow | any weapon, bows and crossbows included | the same. The rule of the two weapons comes after |
+      | a two-handed weapon, except a bow or a crossbow | arrows or bolts | "Arrows go with a bow, bolts with a crossbow." |
+      | a bow or a crossbow | a shield, a grimoire, a one-handed weapon, another bow or crossbow | "A two-handed weapon needs the other hand free." |
+
+    - This table applies when the slot aimed at is free. A taken slot gives "This slot already holds an item."
+    - "Move to…" can try several slots. It keeps the first refusal, as the next point says. Example: the right hand holds a staff, the left hand is free and the second weapon set takes no shield. A shield is refused with "This slot already holds an item.", because the right hand is tried first.
     - The other classes cannot hold a grimoire next to a two-handed weapon. One case differs: a barbarian holds a one-or-two-handed sword in one hand. Its other hand takes a grimoire, with the class warning.
   - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused with the refusal of the first slot that takes its type.
   - **Slot chosen by dragging**: it is checked as it is.
