@@ -21,8 +21,7 @@ import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
 import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
-import { useFloatingCards } from '../floatingCards'
-import { rereadItem } from '../rereadItem'
+import { useSheetCards } from '../sheetCards'
 import MercenaryAuras from './MercenaryAuras.vue'
 import MoveMenu from './MoveMenu.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
@@ -115,50 +114,10 @@ const weaponSet = computed({
 const bar = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 /**
- * floating cards of the Overview, Character and Mercenary tabs, beside the grid or the doll that holds their item,
- * otherwise beside the whole layout (an item that it does not draw: belt, weapon set not shown…), or beside the tab
- * when it has no layout (Character and Mercenary tabs of a mule)
+ * cards of the items: floating on the Overview, Character and Mercenary tabs, docked on the Items tab; `selected` is the
+ * chosen item, shared by every tab
  */
-const {
-  cards,
-  front,
-  open: openCard,
-  close: closeFloating,
-  hold: holdCards,
-  refresh: refreshCards,
-  bind: bindCard,
-} = useFloatingCards<ItemRecord>({
-  origin: () => body.value!,
-  bar: () => bar.value!,
-  opener: (id) => {
-    const tiles = body.value!.querySelectorAll<HTMLElement>('.layout-panels .tile')
-    return [...tiles].find((tile) => tile.dataset.itemId === id)
-  },
-  anchor: (tile) =>
-    tile?.closest('.grid') ??
-    body.value!.querySelector('.layout-panels') ??
-    body.value!.querySelector('[role="tabpanel"]')!,
-  // a tile or a link opens a card; a tab of the sheet keeps the chosen item, which every tab shares
-  keep: '.tile, .link, .subtabs',
-})
-/** the docked card was closed by its cross: the Items tab shows none, not even another pinned one, until a choice */
-const undocked = ref(false)
-/**
- * chosen item, shared by every tab: the one of the card focused last. Choosing an item opens its card, shown floating
- * on the Overview, Character and Mercenary tabs, docked on the Items tab
- */
-const selected = computed<ItemRecord | null, ItemRecord>({
-  get: () => (undocked.value ? null : front.value && front.value.item),
-  set: (item) => {
-    undocked.value = false
-    openCard(item)
-  },
-})
-/** cross of the docked card: closes the card of its item, pinned or not */
-function closeDocked() {
-  closeFloating(front.value!)
-  undocked.value = true
-}
+const { cards, selected, closeDocked, tabChanged, hold: holdCards, reread, bind: bindCard } = useSheetCards(body, bar)
 /** free spots hovered in the free space strip, shown in green in the layout of the Overview */
 const highlight = ref<Spot[]>([])
 /** text of the filter, shared by the Overview, which dims its tiles, and by the Items tab */
@@ -190,8 +149,7 @@ async function load() {
     quests.value = res.quests
     skills.value = res.skills
     const all = [...res.items, ...res.hiddenItems]
-    // the cards of another character all close: none of their items is its own
-    refreshCards((r) => rereadItem(r, all))
+    reread(all)
     if (!readOnly) prunePicks(props.character.id, all)
   } catch (e) {
     toastError(e)
@@ -268,7 +226,7 @@ watch(
  */
 const selectedAura = ref<string | null>(null)
 watch(shownTab, () => {
-  undocked.value = false
+  tabChanged()
   selectedQuest.value = null
   questView.value = 'quests'
   selectedSkill.value = null
