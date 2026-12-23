@@ -75,12 +75,18 @@ let toastId = 0
 
 /**
  * shows a notification, taken away after `ms` milliseconds; with `ms` null it stays until it is closed. The button of
- * its `action` takes it away too
+ * its `action` takes it away too. Returns its id
  */
-export function toast(text: string, kind: Toast['kind'] = 'ok', ms: number | null = 4500, action?: ToastAction) {
+export function toast(
+  text: string,
+  kind: Toast['kind'] = 'ok',
+  ms: number | null = 4500,
+  action?: ToastAction,
+): number {
   const id = ++toastId
   store.toasts.push({ id, kind, text, closable: ms === null, action })
   if (ms !== null) setTimeout(() => closeToast(id), ms)
+  return id
 }
 
 /** takes the notification `id` away, if it is still there */
