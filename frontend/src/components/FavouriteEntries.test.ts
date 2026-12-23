@@ -457,14 +457,17 @@ describe('FavouriteEntries, actions on the items', () => {
       expect(w.find('.outcome').exists()).toBe(false)
     })
 
-    it('is not written under another list opened before the answer', async () => {
+    it.each([
+      ['another list', [list('runes')]],
+      ['no list', []],
+    ])('is not written when %s is open at the time of the answer', async (_, after) => {
       let answer = (_: FavouritesBufferResult) => {}
       vi.spyOn(api, 'favouritesToBuffer').mockReturnValue(new Promise((resolve) => (answer = resolve)))
       const w = view()
       await sent(w)
-      favourites.lists = [list('runes')]
+      favourites.lists = after
       await flushPromises()
-      answer({ ...RESULT, favourites: { lists: [list('runes')] } })
+      answer({ ...RESULT, favourites: { lists: after } })
       await flushPromises()
       expect(w.find('.outcome').exists()).toBe(false)
     })
