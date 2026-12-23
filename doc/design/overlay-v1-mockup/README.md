@@ -2,11 +2,13 @@
 
 This folder holds the mockup of the first version of the overlay above the game. It belongs to the study of Backlog task TASK-148.
 
-What exists of the overlay:
+The state of each part of the overlay:
 
 | Part | State |
 |---|---|
-| the [page of the overlay](../../technical/frontend.md#page-of-the-overlay) | it has its views. The settings work. The search and the card are empty for now |
+| the [page of the overlay](../../technical/frontend.md#page-of-the-overlay) | its views exist |
+| the settings view | it works |
+| the search and the card | empty for now |
 | the [logic of the overlay](../../technical/architecture.md#d2r-overlay-modules) | written, in a crate of its own |
 | the windows above the game | none yet |
 

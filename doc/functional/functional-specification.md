@@ -3318,10 +3318,15 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   - The opacity applies to every surface of the overlay. The texts, the images and the gold lines stay opaque.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
-  - The checkbox is saved at the click. A line under it says "The overlay always stops when the game closes." / "L'overlay s'arrête toujours à la fermeture du jeu.".
+  - A click on the checkbox saves it at once.
+  - A line under the checkbox says "The overlay always stops when the game closes." / "L'overlay s'arrête toujours à la fermeture du jeu.".
   - When a save fails or is refused, the view shows the reason in red. The saved values show again.
 
-- <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay. The overlay opens on the last view shown: the search or the settings. The first time, it opens on the search. Folding the overlay closes the card of an item.
+- <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
+
+  - The overlay opens on the last view shown. This view is the search or the settings.
+  - The first time, the overlay opens on the search.
+  - Folding the overlay closes the card of an item.
 
 ## 5. Interface: screens
 

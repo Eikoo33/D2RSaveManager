@@ -821,7 +821,7 @@ The panel shows the search or the settings.
 | the head of the card | the ornament band |
 | the content of the card | very dark stone |
 
-**Opacity.** The game shows through every surface, except at 100 %. `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay.
+**Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
 - The opacity applies to the texture of a surface, with its gold strip.
 - The texts, the icons and the outlines stay opaque.
@@ -829,7 +829,7 @@ The panel shows the search or the settings.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 
-**Settings.** The settings view has one row per setting, with a `--border` line between two rows.
+**Settings.** The settings view has one row per setting. A `--border` line separates two rows.
 
 - The opacity is a slider. Its name is on the left and its value on the right.
 - The surfaces follow the slider at once. So the user judges the result above the game.

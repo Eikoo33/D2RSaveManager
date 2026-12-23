@@ -237,8 +237,8 @@ frontend/src/
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay,
-                    from a percentage
+  overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
+                    surfaces of the overlay
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
@@ -286,8 +286,8 @@ frontend/src/
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
-  statusPolling.ts  regular reading of the status (useStatusPolling), then of the settings when their version changed.
-                    It raises store.revision when the saves changed. Shared by App and OverlayApp
+  statusPolling.ts  regular reading of the status (useStatusPolling). It reads the settings again when their version
+                    changed. It raises store.revision when the saves changed. Shared by App and OverlayApp
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel(). readBackups() drops the late answer or failure of an outdated read
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
