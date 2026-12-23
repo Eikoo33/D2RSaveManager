@@ -1249,8 +1249,8 @@ It holds one button, `button.small.star` (`aria-haspopup="menu"`, `aria-expanded
 | in a list | `★`, class `on` | `favourite.in`, with the lists joined by ", " |
 | `disabled` | the star stays visible, disabled | `favourite.cannot` |
 
-- The menu uses `useDropdown` of `dropdown.ts`: a click outside closes it. So does Escape when the menu does not have the focus.
-- Escape closes it and gives the focus back to the star.
+- The menu uses `useDropdown` of `dropdown.ts`: a click outside closes it.
+- Escape closes it and gives the focus back to the star. When the menu does not have the focus, `useDropdown` closes it on Escape.
 - Each `toggle`, `create` or `manage` closes it.
 
 #### `FavouriteListMenu`
