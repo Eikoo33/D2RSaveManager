@@ -188,7 +188,9 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Case when the user presses Escape | Result |
     |---|---|
-    | a window, a menu or the list of the item sizes is open | it closes. The sheet stays |
+    | a window is open and has the focus | the window closes. The sheet stays |
+    | a window is open and has lost the focus | nothing closes: the window and the sheet stay |
+    | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
     | the pinned detail of a value has the focus | the detail closes. The sheet stays |
     | a floating card is shown ([`EF-PERS-12`](#ef-pers-12)) | the card closes. The sheet stays |
     | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
