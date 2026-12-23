@@ -1231,13 +1231,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (334, Vec::<String>::new()));
+        assert_eq!((count, gaps), (335, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[100].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[213].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[214].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[218].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 337);
+        assert!(requests[214].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[215].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[219].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 338);
         assert!(
             !requests
                 .iter()
@@ -1299,7 +1299,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (212 requests)\n".to_owned())
+            (0, "SAME RESPONSES (213 requests)\n".to_owned())
         );
     }
 
@@ -1320,7 +1320,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (427 requests)\n"
+                 SAME RESPONSES (429 requests)\n"
                     .to_owned()
             )
         );
@@ -1461,7 +1461,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (236 requests)\n";
+        expected += "SAME RESPONSES (237 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1518,9 +1518,9 @@ mod tests {
             "{text}"
         );
         // the last golden request is sent before the real sequence, among the 200 gaps shown
-        assert!(lines[212].starts_with("GET /api/rescan: "), "{text}");
-        assert!(lines[213].starts_with("POST /api/folders: "), "{text}");
-        assert_eq!(lines[219..], ["215 more gaps not shown", "415 gap(s)"]);
+        assert!(lines[213].starts_with("GET /api/rescan: "), "{text}");
+        assert!(lines[214].starts_with("POST /api/folders: "), "{text}");
+        assert_eq!(lines[219..], ["217 more gaps not shown", "417 gap(s)"]);
     }
 
     #[test]

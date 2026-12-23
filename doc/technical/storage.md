@@ -494,7 +494,7 @@ Each file is a JSON object `{"version":1,"name":…,"entries":[…]}`.
 
 - It is written compact through a temporary file `<list name>.json.tmp`, then renamed over the file, like the histories and the buffer.
 - `name` is the name of the list. The API answers this name, not the name of the file.
-- The entries are in the order they were added.
+- The order of `entries` is the order of the list. An entry is added at the end, or at the position asked for. No position is written.
 
 Each entry:
 

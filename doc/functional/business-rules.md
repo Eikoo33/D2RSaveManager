@@ -428,6 +428,22 @@ An entry keeps what the scan described of its item, so that an entry without cop
 
 Adding an identifier already in the list changes nothing.
 
+### Order of a list
+
+A list has an order of its own. No action sorts its entries.
+
+| Action | Place of the entries |
+|---|---|
+| an item is added without a position | it goes to the end |
+| an item is added at a position | it takes this position, and the entries from there on move down by one |
+| an item is added at a position beyond the end | it goes to the end |
+| an item already in the list is added again | it keeps its place, whatever the position asked for |
+| an entry is removed | the entries after it move up by one |
+
+So an item removed from a list can be added again at its former place. The last scan must still find it, as for any addition.
+
+This order is a choice of the application, not a rule of the game.
+
 ### Copies of an entry
 
 The copies of an entry are the listed items of the last scan that hold its identifier.

@@ -20,7 +20,7 @@ pub struct FavouritesView {
 pub struct FavouriteListView {
     /// Name of the list.
     pub name: String,
-    /// Its entries, in the order they were added.
+    /// Its entries, in the order of the list.
     pub entries: Vec<FavouriteItem>,
 }
 
