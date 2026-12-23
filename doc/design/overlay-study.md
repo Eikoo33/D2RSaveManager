@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-Nothing of the overlay is built. The [mockup of the first version](overlay-v1-mockup/README.md) shows what it looks like. The decisions and their dates are in the Backlog task TASK-148.
+No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -230,9 +230,19 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html` (proposed name), built by Vite with the first one | to build. `frontend/vite.config.ts` has one entry today |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per kind of window: `#/band`, `#/panel`, `#/card/<id>`, `#/hud` (proposed names) | to build |
+| Views | one address per view, see the table of the views below | to build |
 | Shell bridge | a module `overlayShell.ts` (proposed name) between the page and its window | to build |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
+
+**The views.** `View` of `d2r-overlay` writes the first four addresses.
+
+| Address | What the view shows |
+|---|---|
+| `#/band` | the band |
+| `#/panel` | the search, in the panel |
+| `#/settings` | the settings, in the panel |
+| `#/card/<id>` | the card of an item. The id is encoded |
+| `#/hud` (proposed name) | the goals |
 
 The page reuses these parts of the front end:
 
@@ -255,6 +265,19 @@ The page reuses these parts of the front end:
 | fake | in an ordinary browser | shows every surface in one page, like the mockup |
 
 The fake lets the front end of the overlay be written, tested and captured without any window.
+
+**The messages.** The page sends a JSON text. `PageMessage` of `d2r-overlay` reads it. It accepts only the messages of this table, which are those of the first wave. It refuses any other text.
+
+| Message | What the page asks |
+|---|---|
+| `{"type":"toggle"}` | open the panel, or fold it. The band sends it |
+| `{"type":"fold"}` | fold the panel |
+| `{"type":"openSearch"}` | show the search in the panel |
+| `{"type":"openSettings"}` | show the settings in the panel |
+| `{"type":"openCard","itemId":"<id>"}` | show the card of this item |
+| `{"type":"closeCard"}` | close the card |
+
+While the overlay is folded, only `toggle` has an effect. A late message therefore never opens a window above the game.
 
 ### One small window per surface
 
@@ -279,6 +302,19 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 | card | the card of an item. One card at a time in the first wave, then one window per card | when the player clicks in it | normal. Once the card is pinned, the mouse goes through it, according to a setting |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
+
+**Places in the first wave.** `Places` of `d2r-overlay` computes the size and the place of each window. The figures are in logical pixels. At a Windows scale of 150 %, one logical pixel is 1.5 physical pixels.
+
+| Window | Width × height | Place |
+|---|---|---|
+| band | 148 × 26 | top centre |
+| panel | 640 × 544 | top centre, over the band |
+| card | 304 × 728 | 16 to the right of the panel, 60 below the top of the screen |
+
+- The widths and the places come from the mockup.
+- The heights of the panel and of the card come from the state `card` of the mockup.
+- A window larger than the screen takes the size of the screen.
+- When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
 
 ### Window properties
 

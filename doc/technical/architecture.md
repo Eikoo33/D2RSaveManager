@@ -17,6 +17,8 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
+The crate `d2r-overlay` is outside these zones. It prepares another process, the overlay above the game. It depends on no other crate of the workspace. It holds only the logic. No window exists yet.
+
 **Inbound ports.** There is one trait per inbound adapter:
 
 | Inbound adapter | Inbound port it calls |
@@ -80,6 +82,7 @@ graph TD
   core --> save
   replay["d2r-replay"] --> http
   xtask["xtask"] --> replay
+  overlay["d2r-overlay"]
 ```
 
 ### Crates
@@ -92,6 +95,7 @@ graph TD
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
+| `d2r-overlay` | overlay above the game, a future separate process | logic of the overlay, without any window or executable yet: commands that each event gives, messages of the page, places of the windows, addresses of the views. Modules: [d2r-overlay modules](#d2r-overlay-modules) | — | `serde`, `serde_json`, `thiserror` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
@@ -219,6 +223,7 @@ backend/
     d2r-http/     inbound HTTP adapter (axum Router)                               → d2r-http modules
     d2r-server/   assembly and life cycle                                          → d2r-server modules
       icons/                  d2r-save-manager.ico, tray-32.rgba (written by installer/windows/make_icon.py)
+    d2r-overlay/  logic of the overlay above the game, without any window          → d2r-overlay modules
     d2r-replay/   test bench of the API golden files                               → d2r-replay and xtask
   xtask/          development tasks                                                → d2r-replay and xtask
 
@@ -2038,6 +2043,39 @@ Assembly and life cycle.
 - `dispatch` builds the subscriber. It writes each event to the console and to the rolled file, in the format of `d2r_app::logs::log_line`.
 - `dispatch` also gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`).
 - `masked` writes the folder of the user as `%USERPROFILE%` (`USER_PROFILE`) in every line. It does so only when the folder name ends there (`continues_a_name`).
+
+### d2r-overlay modules
+
+This crate holds the logic of the overlay above the game. It opens no window. It reads no file and nothing from the game. The [study of the overlay](../design/overlay-study.md) describes the windows to build.
+
+| Module | Main types | What it does |
+|---|---|---|
+| `overlay` | `Overlay`, `Event`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels |
+| `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
+
+**Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
+
+| State | Event | Commands, in their order |
+|---|---|---|
+| folded | the shortcut, or `toggle` from the band | show the panel |
+| open | the shortcut, `toggle` or `fold` | close the card if one is shown, hide the panel, then load the search again if the panel showed the settings |
+| open | `openCard` | show the card, which replaces any card already shown |
+| open | `closeCard` | close the card if one is shown |
+| open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
+| folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
+| folded or open | "stop" from the icon, or the backend no longer answers | stop |
+
+A stopped overlay gives no more commands.
+
+**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events.
+
+- `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
+- Only the shortcut, a click on the band and the icon produce this command.
+- Folding always hides the panel. Hiding it gives the keyboard back to the game.
+
+These rules cover the commands. They do not prove what Windows does with them.
 
 ### d2r-replay and xtask
 
