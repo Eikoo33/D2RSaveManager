@@ -35,4 +35,4 @@ The statistics of the character and its mercenary, base and with items, with the
 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
-| [frontend/src/components/MercenaryAuras.vue](../../../../../../frontend/src/components/MercenaryAuras.vue) | [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | Invokes supplied callbacks: pick, select | vue |
+| [frontend/src/components/MercenaryAuras.vue](../../../../../../frontend/src/components/MercenaryAuras.vue) | [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | Invokes supplied callback: pick | vue |

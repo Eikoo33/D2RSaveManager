@@ -39,4 +39,5 @@ The favourites module holds the lists for every view, reads them when the first 
 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
-| [frontend/src/components/FavouriteListMenu.vue](../../../../../../frontend/src/components/FavouriteListMenu.vue) | [frontend/src/components/MoveSelectionBar.vue](../../../../../../frontend/src/components/MoveSelectionBar.vue) | Invokes supplied callbacks: add, escape | vue |
+| [frontend/src/components/FavouriteListMenu.vue](../../../../../../frontend/src/components/FavouriteListMenu.vue) | [frontend/src/components/MoveSelectionBar.vue](../../../../../../frontend/src/components/MoveSelectionBar.vue) | Invokes supplied callback: add | vue |
+| [frontend/src/components/FavouriteListMenu.vue](../../../../../../frontend/src/components/FavouriteListMenu.vue) | [frontend/src/dropdown.ts](../../../../../../frontend/src/dropdown.ts) | Invokes supplied callback: escape | vue |
