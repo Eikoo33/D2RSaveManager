@@ -38,7 +38,7 @@ Two throw-away programs gave the results. They are not in the repository.
 
 | Program | What it does |
 |---|---|
-| the prototype | shows a band, a panel with a text field and pinned cards, with pages that are nearly empty |
+| the prototype | shows a band, a panel with a text field and pinned cards. Its pages are nearly empty |
 | the lab program | opens one window on a given page, and prints times. A script reads the memory of its processes |
 
 The names of files, views and modules marked "proposed" do not exist yet.
@@ -51,7 +51,7 @@ The overlay is a set of small windows above the game. The player searches an ite
 |---|---|
 | The overlay reads nothing from the game: no process, no memory, no window, no network | all its data come from the backend of the application |
 | The overlay only talks to our backend | its page loads nothing from the internet |
-| An item never moves while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the overlay prepares a move, and the player does it once the game is closed |
+| An item never moves while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the overlay prepares a move. The player does it once the game is closed |
 | Every surface is transparent | one opacity setting drives them all, 50 % by default |
 | The overlay follows the look of the application | it uses the [textures](../technical/ui-design.md#textures) and the components of the front end |
 
@@ -107,7 +107,7 @@ The crates of the options not kept:
 This option has two costs:
 
 - memory, detailed in [Memory](#memory);
-- a mouse setting per whole window, which decides the [cutting into windows](#one-small-window-per-surface).
+- a mouse setting per whole window. It decides the [cutting into windows](#one-small-window-per-surface).
 
 The choice does not close the desktop client of Backlog task TASK-41. Tauri is built on `tao` and `wry`.
 
@@ -122,7 +122,7 @@ The choice does not close the desktop client of Backlog task TASK-41. Tauri is b
 | | the texts of the interface, which are in the front end |
 | | the look, which is in CSS, and its alignment with the application at each change |
 
-Its gains are a lower memory, a mouse setting per pixel and no need for WebView2. This route suits a band, a card and a search. It costs too much for the 23 states, and it leaves two interfaces to maintain.
+Its gains are a lower memory, a mouse setting per pixel and no need for WebView2. This route suits a band, a card and a search. It costs too much for the 23 states. It also leaves two interfaces to maintain.
 
 **Mixed.** The parts that stay on the screen while fighting would be native. The panel and the open cards would be web pages. The pinned card would then exist twice, once in each technology. This route stays possible if the memory is a problem in game.
 
@@ -172,7 +172,7 @@ The overlay is a third executable, `d2r-overlay.exe`, in its own process.
 
 | Reason | Detail | Proof |
 |---|---|---|
-| the event loops | the icon runs on `winit`, which allows one loop per process. `tao` needs a loop too | a reasoned fear: the two were not tried together |
+| the event loops | the icon runs on `winit`. `winit` allows one loop per process. `tao` needs a loop too | a reasoned fear: the two were not tried together |
 | the failures | when WebView2 crashes or freezes, only the overlay falls. The scans and the backups go on | deduced |
 | the memory | the overlay takes memory only while it runs | measured for its cost |
 | the dependencies | the backend does not depend on `wry` | deduced |
@@ -203,7 +203,7 @@ Two processes of one machine can talk through a named pipe. This is a channel of
 
 - the overlay listens on it, and the icon connects to it;
 - it carries a message, from a closed list of orders;
-- its name comes from the data folder, like the first one, so that two installations do not mix.
+- its name comes from the data folder, like the first one. Two installations therefore do not mix.
 
 A pipe is better than an HTTP route here. Any web page could call an HTTP route.
 
@@ -255,7 +255,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 
 ### One small window per surface
 
-Windows lets the mouse go through a whole window, or not at all. `tao` sets it with `set_ignore_cursor_events`. This function gives the window the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED`. `wry` places WebView2 in an ordinary child window. It does not offer the other hosting mode of WebView2, which a setting per pixel would need.
+Windows lets the mouse go through a whole window, or not at all. `tao` sets it with `set_ignore_cursor_events`. This function gives the window the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED`. `wry` places WebView2 in an ordinary child window. A setting per pixel would need the other hosting mode of WebView2. `wry` does not offer it.
 
 | Option | For | Against |
 |---|---|---|
@@ -333,7 +333,7 @@ sequenceDiagram
 
 ### Freshness of the data
 
-1. While the game runs, the backend checks the saves every few seconds and reads those that changed ([`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05)). The setting [`liveScanSeconds`](../technical/configuration.md#livescanseconds) gives the interval.
+1. While the game runs, the backend checks the saves every few seconds. It reads those that changed ([`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05)). The setting [`liveScanSeconds`](../technical/configuration.md#livescanseconds) gives the interval.
 2. The page reads `GET /api/status` every few seconds.
 3. When the field `revision` changes, the page reads again what it shows.
 4. The field `scannedAt` gives the line "Saves read at 21:14".
@@ -353,9 +353,9 @@ The game writes its saves only from time to time. The overlay shows the last sav
 **The folder of WebView2.** WebView2 keeps a cache and the local storage of the pages in a folder.
 
 - By default, it creates this folder beside the executable (documented, and seen with the prototype).
-- It cannot write in `Program Files`, and then it does not start (documented).
+- It cannot write in `Program Files`. It then does not start (documented).
 - The overlay gives the folder with `WebContext::new` of `wry`.
-- The [export of the data](../technical/storage.md#export-of-the-data) leaves this folder out, because it only takes the files it knows.
+- The [export of the data](../technical/storage.md#export-of-the-data) leaves this folder out. The export only takes the files it knows.
 - The setup would copy it when the user moves the data ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)).
 
 ### Security of the page
@@ -385,7 +385,7 @@ The rule of 100 % holds with the pattern of the notification-area icon. The logi
 | real window | one integration test, alone in its process, like `notification_area.rs` of `d2r-server` |
 | front end | Vitest, with the fake bridge |
 
-It is not verified that WebView2 is present on the machine of the CI.
+The presence of WebView2 on the machine of the CI is not verified.
 
 ### Installer
 
@@ -427,7 +427,7 @@ The user tried the prototype above Diablo II: Resurrected for 10 minutes, in bor
 | Are the band and the pinned card visible above the game? | yes, and the game shows through them | tested in game |
 | Does the shortcut open and close the panel? | yes, 38 times | log of the prototype |
 | Does the panel take the keyboard, then release it? | yes | log of the prototype |
-| Does the band stay without the keyboard? | no: it took it at three moments | log of the prototype |
+| Does the band stay without the keyboard? | no: it took the keyboard at three moments | log of the prototype |
 | Do the keys go back to the game without a click? | yes, at once | tested in game |
 | Does a click through the pinned card reach the game? | yes | tested in game |
 | Does the frame rate hold? | it looks stable | tested in game, judged by eye |
@@ -442,7 +442,7 @@ The user tried the prototype above Diablo II: Resurrected for 10 minutes, in bor
 
 - the pages were nearly empty, without the textures of the application;
 - no counter measured the frame rate;
-- no answer covers a click on the band. The log suggests that some took place;
+- no answer covers a click on the band. The log suggests that some clicks took place;
 - nobody checked the reading above a bright scene;
 - nobody checked whether the band covers the life bar of an enemy.
 
@@ -457,7 +457,7 @@ WebView2 starts its own processes: a browser, a graphics process, helpers, and o
 | a band and a panel | 213 MB. The working set, shared memory included, is 370 MB |
 | the same and three cards | 267 MB, so 18 MB per card |
 
-**Lab program.** It opens one window of 640 × 540. The "application page" is the current front end, served by a test backend on a copy of the reference saves.
+**Lab program.** It opens one window of 640 × 540. The "application page" is the current front end, served by a test backend on a copy of the reference saves. The argument `--in-process-gpu` moves the graphics work into the browser process.
 
 | Case | Private memory | Graphics process | Page process |
 |---|---|---|---|
@@ -466,7 +466,7 @@ WebView2 starts its own processes: a browser, a graphics process, helpers, and o
 | application page, not transparent | 283 MB | 182 MB | 43 MB |
 | application page, another launch | 365 MB | 251 MB | 56 MB |
 | application page, with `--disable-gpu` | 117 MB | 14 MB | 44 MB |
-| application page, with `--in-process-gpu`, which moves the graphics work into the browser process | 241 MB | none. The browser process takes 174 MB | 41 MB |
+| application page, with `--in-process-gpu` | 241 MB | none. The browser process takes 174 MB | 41 MB |
 | application page, window hidden for 11 s | 367 MB | 249 MB | 56 MB |
 
 What these figures say:
@@ -502,7 +502,7 @@ No page of the overlay exists yet, so its own memory is not known.
 
 Microsoft asks to choose between the low level and the suspension, without mixing them.
 
-**Suspension.** WebView2 has a function for it, `TrySuspendAsync`. The setting `with_background_throttling` of `wry` looks like it, but its documentation says "Unsupported" for Windows. The function `TrySuspend` of the crate `webview2-com-sys` is `unsafe`. Calling it needs `unsafe` code, or a crate that wraps the call.
+**Suspension.** WebView2 has a function for it, `TrySuspendAsync`. The setting `with_background_throttling` of `wry` looks like it. Its documentation says "Unsupported" for Windows. The function `TrySuspend` of the crate `webview2-com-sys` is `unsafe`. Calling it needs `unsafe` code, or a crate that wraps the call.
 
 **Arguments of the engine.** `with_additional_browser_args` of `wry` passes `--disable-gpu`. It has two traps:
 
@@ -539,7 +539,7 @@ The remedy has two parts:
 
 `set_focus` of `tao` works in three steps (read in the sources):
 
-1. It asks Windows which window is in the foreground, only to know whether it is its own.
+1. It asks Windows which window is in the foreground. It only checks whether that window is its own.
 2. It asks Windows to put its window in the foreground.
 3. When Windows refuses, it simulates a press of the left Alt key, then asks again.
 
@@ -605,7 +605,7 @@ The front end reads the commands. Each one opens a view or calls an existing fun
 |---|---|---|
 | `runes` | the runes of a shared stash, the runes of each runeword | the runes counted over every owner, the runewords that can be made, those one rune short |
 | `cube` | the number of runes each upgrade takes, used by the collection ([`EF-COL-09`](../functional/functional-specification.md#ef-col-09)) | the gem of each recipe, the gems in stock, the list of the possible upgrades |
-| `room` | the seven sizes, the mules sorted by room, the number of items that still fit ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04)), the free spots in green ([`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03)) | the display. The application only searches the folder shown, so the folders to search are to choose |
+| `room` | the seven sizes, the mules sorted by room, the number of items that still fit ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04)), the free spots in green ([`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03)) | the display. The application only searches the folder shown. The folders to search are to choose |
 | `spare` | the copies of an item | the rule of a spare copy, the rule "better than what is worn" |
 | `buffer` | everything. The buffer works while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the display |
 
@@ -653,7 +653,7 @@ Three points need care:
 
 ## Waves
 
-The work is cut into eight waves. Each wave is one Backlog task, which holds its acceptance criteria.
+The work is cut into eight waves. Each wave is one Backlog task. The task holds its acceptance criteria.
 
 | Task | Content | Waits for |
 |---|---|---|
@@ -731,7 +731,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. Medium when the band has it | a mandatory test of the overlay |
 | a window of the overlay takes the keyboard without being asked | medium: the band did it at three moments | a mandatory test, and the search for their cause in TASK-177 |
 | the game receives an Alt key when the panel opens | not known: read in the sources of `tao`, never observed | to check in TASK-179 |
-| `set_focus` of `tao` asks which window is in the foreground, which can be the one of the game | to decide: the overlay must read no window of the game | ask the user whether this check of the library is acceptable |
+| `set_focus` of `tao` asks which window is in the foreground. That window can be the one of the game | to decide: the overlay must read no window of the game | ask the user whether this check of the library is acceptable |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |
 | the overlay costs frames | low with three small, nearly empty windows, judged by eye | small windows, then a counter with the real pages |
 | the memory during the game | medium | run only during the game, try `--disable-gpu`, measure the real pages |
