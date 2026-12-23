@@ -380,8 +380,10 @@ onUnmounted(() => clearTimeout(poll))
   flex: 1;
   overflow-wrap: anywhere;
 }
+/* level with the first line of the text */
 .toast .action {
   flex: none;
+  margin: -3px 0;
 }
 .toast .close {
   flex: none;
