@@ -1554,7 +1554,7 @@ When no slot is both free and accepted, the item is refused:
 | Case | Rule |
 |---|---|
 | a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver or for the grimoire of a Warlock |
-| a two-handed weapon and a grimoire (`grim`) | only for a Warlock, except a bow or a crossbow (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
+| a two-handed weapon and a grimoire (`grim`) | only for a Warlock, and never with a bow or a crossbow. A barbarian holds a `1or2handed` sword in one hand, so it can also hold a grimoire (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
 | a sword that is `1or2handed` | a barbarian holds it in one hand |
 | two weapons (both of the family `weap`) | only for a barbarian |
 | two claws (both of the family `h2h`) | only for an assassin |
@@ -1567,20 +1567,22 @@ When no slot is both free and accepted, the item is refused:
 
 #### Two-handed weapon of a Warlock
 
-(source: deduced from the game; no column of the game tables gives this rule)
+(source: deduced from the game)
 
-A Warlock holds a two-handed weapon in one hand and a grimoire in the other hand of the same weapon set. Either item can be equipped first.
+A Warlock can hold a two-handed weapon with a grimoire. The two items are in the two hands of the same weapon set. Either item can be equipped first. No column of the game tables gives this rule.
 
 | Item in one hand | Item in the other hand | Warlock | Other classes |
 |---|---|---|---|
-| a two-handed weapon, except a bow or a crossbow | a grimoire | accepted | refused |
+| a two-handed weapon, except a bow, a crossbow or a `1or2handed` sword | a grimoire | accepted | refused |
+| a `1or2handed` sword | a grimoire | accepted | accepted for a barbarian, with the class warning of the grimoire. Refused for the others |
 | a two-handed weapon, except a bow or a crossbow | a shield or any other item | refused | the rules above |
 | a bow or a crossbow | a grimoire | refused | refused |
 | a one-handed weapon | a grimoire | accepted, like a shield | accepted, with the class warning |
 | nothing | a grimoire | accepted, like a shield | accepted, with the class warning |
 
-- A grimoire is an item of the type `grim` or of a type that descends from it. Its three bases are Old Book, Burnt Text and Forgotten Volume.
-- The rule does not concern the mercenaries. A grimoire is a class item, and no mercenary takes it.
+- A grimoire is an item of the type `grim` or of a type that descends from it. `armor.txt` has 15 bases of this type, for example Old Book, Burnt Text and Forgotten Volume.
+- A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning.
+- The rule does not concern the mercenaries. A grimoire is a class item. No mercenary takes it.
 
 ### Class items
 
