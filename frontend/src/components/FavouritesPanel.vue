@@ -7,13 +7,14 @@ import { locationLabel, recordOwner } from '../ownerLabel'
 import ItemTile from './ItemTile.vue'
 
 /**
- * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered). Open,
- * its title holds the choice of a list (the last one chosen is remembered; the first one when it does not exist or no
- * longer does) and "Put in the buffer". The items of the list are on one row, which scrolls sideways, as tiles like
- * those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several copies, then the
- * owner and the place of its first copy, each on its line; without a copy, the tile is greyed and says "Not found",
- * followed by the owner where it was last seen, its place under it). The hovering of an item found is signalled, to show the card of its first copy. A refusal to put into
- * the buffer stays shown until another list is chosen or the next try.
+ * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered).
+ * Open, its title holds the choice of a list (the last one chosen is remembered; the first one when it does not
+ * exist or no longer does) and "Put in the buffer". The items of the list are on one row, which scrolls sideways,
+ * as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several
+ * copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is greyed and
+ * says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an item
+ * found is signalled, to show the card of its first copy. A refusal to put into the buffer stays shown until
+ * another list is chosen or the next try.
  */
 const emit = defineEmits<{
   /** found item hovered */

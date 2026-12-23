@@ -416,7 +416,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(css, '.title-strip > button')).toContain('white-space: nowrap;')
   })
 
-  it('fills the height of the Transfer tab: the owners and the buffer take what the favourites leave, and scroll', () => {
+  it('fills the height of the Transfer tab: the owners and the buffer take what is left', () => {
     expect(rule(scoped('MoveView'), '.move-view')).toMatch(/height: 100%;[^}]*flex-direction: column;/)
     expect(rule(scoped('MoveView'), '.move-view')).not.toContain('overflow')
     const transfer = rule(scoped('MoveView'), '.transfer')
@@ -585,7 +585,7 @@ describe('tabs of the header and sub-tabs', () => {
     expect(styleOf(path)).not.toMatch(/tabs button|role='tab'/)
   })
 
-  it('holds the sub-tabs of the Transfer tab, its help and its selection on one line, wrapped in a narrow window', () => {
+  it('holds the sub-tabs of the Transfer tab, its help and its selection on one line that wraps', () => {
     const strip = rule(styleOf('./components/TransferView.vue'), '.strip')
     expect(strip).toContain('display: flex;')
     expect(strip).toContain('flex-wrap: wrap;')

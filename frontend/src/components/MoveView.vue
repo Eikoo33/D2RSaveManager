@@ -304,8 +304,8 @@ p {
   left: calc(50% - 150px);
   width: 300px;
 }
-/* while an item is dragged, the tiles let the drop through to the cells and the slots under them, and the card leaves the
-   buffer free */
+/* while an item is dragged, the tiles let the drop through to the cells and the slots under them, and the card
+   leaves the buffer free */
 .move-view.dragging :deep(.tile) {
   pointer-events: none;
 }

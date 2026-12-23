@@ -884,7 +884,8 @@ describe('Transfer tab: card of the hovered items', () => {
 
   it('puts the buffer between the two owners, the favourites under them, without a column for the card', async () => {
     const w = await open()
-    expect(w.findAll('.transfer > *').map((e) => e.classes()[0])).toEqual(['owner-panel', 'buffer-panel', 'owner-panel'])
+    const windows = w.findAll('.transfer > *').map((e) => e.classes()[0])
+    expect(windows).toEqual(['owner-panel', 'buffer-panel', 'owner-panel'])
     expect(w.get('.transfer').element.nextElementSibling).toBe(w.get('.favourites-panel').element)
     expect(w.find('.item-card').exists()).toBe(false)
     expect(w.find('.hover-hint').exists()).toBe(false)

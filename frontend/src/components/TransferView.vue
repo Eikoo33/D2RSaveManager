@@ -7,10 +7,10 @@ import { t } from '../i18n'
 import { store } from '../store'
 
 /**
- * Transfer tab: two sub-tabs, Move (by default) and Favourites; the last one chosen is remembered. A request to open the
- * favourites from another view (`openFavourites`), even made before the tab was opened, switches to Favourites. A strip
- * under the header holds the sub-tabs, then what the sub-tab shown puts there: for Move, its help and the bar of the
- * selection, always in place.
+ * Transfer tab: two sub-tabs, Move (by default) and Favourites; the last one chosen is remembered. A request to
+ * open the favourites from another view (`openFavourites`), even made before the tab was opened, switches to
+ * Favourites. A strip under the header holds the sub-tabs, then what the sub-tab shown puts there: for Move, its
+ * help and the bar of the selection, always in place.
  */
 
 type SubTab = 'move' | 'favourites'
