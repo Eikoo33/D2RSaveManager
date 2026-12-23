@@ -105,7 +105,7 @@ The item statistics of a class:
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
 | Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (table above) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |
 | Mercenary types | `donnees/excel/reign-of-the-warlock/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
-| Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
+| Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterRow.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
 | Class name in the Skills summary | `frontend/src/components/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
 
@@ -251,7 +251,7 @@ Case: an unknown `Class` in `hireling.txt`.
 
 | Case | Code | Result |
 |---|---|---|
-| Portrait | `CharacterCard.vue`, `CharacterDetail.vue`: `CLASS_IMAGE[classId]` undefined | falls back to the first two letters of `className`: **"?"** for a class the backend does not know |
+| Portrait | `CharacterCard.vue`, `CharacterRow.vue`, `CharacterDetail.vue`: `CLASS_IMAGE[classId]` undefined | falls back to the first two letters of `className`: **"?"** for a class the backend does not know |
 | Colour | `classIcons.ts` `classColor` → `var(--gold)`. `CLASS_COLOR[classId]` (portrait border / abbreviation colour) → `undefined`, no inline colour | name in gold, "?" in the default text colour |
 | Class filter of the Characters list | `CharactersView.vue`, `classes`, built from `classId` / `className` of the characters | an entry "?" with its count; works |
 | Skills summary | `SkillsSummary.vue`, `CLASSES[classId]` undefined | "+N to class skills" (`skills.bonus.anyClassSkills`) instead of the class name |

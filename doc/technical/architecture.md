@@ -271,7 +271,15 @@ frontend/src/
                     When the window closes, the focus goes back to the element that had it. Called by PopWindow
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
                     and inside the part of the page that scrolls. The move takes the zoom of the page into account.
-                    Shared by ItemCardColumn and CollectionEntryDetail
+                    Shared by ItemCardColumn and CollectionEntryDetail. visibleRoom() and cssZoom(): the part of the
+                    page where a card can be seen, and its zoom. Shared with floatingPlace.ts
+  floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
+                    measureFloating(): the measures it needs, read in the page
+  floatingCards.ts  useFloatingCards(): the floating item cards of a page. Pin, limit (setting maxFloatingCards), front
+                    card, focus, closing by the cross, Escape or a click outside, cards kept after a new read.
+                    Used by CharacterDetail on its Overview
+  rereadItem.ts     rereadItem(): an item found again in a new read of its owner, by its game identifier, otherwise by
+                    its place and its content. Used by CharacterDetail after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
                     Shared by CharacterLayout and SkillTreesPanel
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
@@ -1992,11 +2000,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Area | Component | What it is |
 |---|---|---|
 | Characters tab | `CharactersView` | the tab |
-| Characters tab | `CharacterCard` | a character card |
-| Characters tab | `CharacterRow` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by BackupRestore for the characters of a backup |
+| Characters tab | `CharacterCard` | a character card, while no character sheet is open |
+| Characters tab | `CharacterRow` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
 | Characters tab | `FolderSidebar` | the folders: active characters and archive folders |
 | Characters tab | `MoveMenu` | "Move to…" list of the character moves |
-| Characters tab | `SizeSelect` | "Room for" selector of the room search on mules |
+| Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
 | Sheets | `CharacterDetail` | sheet of a character |
 | Sheets | `StashDetail` | sheet of a shared stash |
 | Sheets | `CharacterLayout` | layout of a character: grids, doll, mercenary |
@@ -2008,7 +2016,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `PickMark` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
 | Items | `ItemsView` | Items tab |
 | Items | `ExportMenu` | menu of the inventory export |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it |
+| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a pin and a ✕ |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |
