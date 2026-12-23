@@ -349,6 +349,9 @@ describe('cards of the entries, over the wall', () => {
     expect(keys(w)).toEqual(['unique:3'])
     expect(cards(w)[0].props('originLabels')).toEqual(view().originLabels)
     expect(cards(w)[0].attributes('floating')).toBeUndefined()
+    // the card of an entry has no fold
+    expect(cards(w)[0].attributes('folded')).toBeUndefined()
+    expect(cards(w)[0].findAll('button.ghost').map((b) => b.attributes('title'))).toEqual(['Pin this card', 'Close'])
     expect(tile(w, 'unique:3').classes()).toContain('shown')
     expect(document.activeElement).toBe(cards(w)[0].element)
   })

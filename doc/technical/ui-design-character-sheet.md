@@ -221,17 +221,17 @@ The tab bar goes across the whole sheet. It sits under the modification line and
 
 | Width of the sheet | Letters | Letter spacing | Padding on each side of a tab |
 |---|---|---|---|
-| 868 px or more | 13.5 px | 0.1em | 12 px |
-| from 800 to 868 px | 13.5 px | 0.1em | a twelfth of what the sheet has beyond 724 px: from about 6 to 12 px |
+| 893 px or more | 13.5 px | 0.1em | 12 px |
+| from 800 to 893 px | 13.5 px | 0.1em | a twelfth of what the sheet has beyond 749 px: from about 4 to 12 px |
 | under 800 px | 12 px | 0.04em | 7 px |
 
 A tab has 6 px of padding above its text and 8 px below.
 
-At the small size, the six tabs need about 540 px in English and 661 px in French. In a window of 1100 px the sheet has 552 px. There, the French tabs take two lines.
+At the small size, the six tabs need about 540 px in English and 680 px in French. In a window of 1100 px the sheet has 552 px. There, the French tabs take two lines.
 
 | Tab (en / fr) | Absent when | Content |
 |---|---|---|
-| Overview / Vue globale | — | free-space strip of a mule, then the layout |
+| Overview / Vue d'ensemble | — | free-space strip of a mule, then the layout |
 | Character / Personnage | — | level and experience, doll, statistics |
 | Mercenary / Mercenaire | no mercenary | identity card, doll, statistics, auras |
 | Skills / Compétences | a mule | skill trees (below) |

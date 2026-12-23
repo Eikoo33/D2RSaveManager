@@ -962,7 +962,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 - **`ghost` is reserved for icon-only buttons**:
   - ✎ and 🗑 of the folders;
   - ✕ to close, to empty the search field, to remove an active filter;
-  - the drawn pin of a floating item card;
+  - the drawn chevron and the drawn pin of a floating item card;
   - ⟳, ?, ⚙ and ⓘ of the header;
   - ✎ and the drawn bin of a favourite list (`small`);
   - ✕ that removes an item from its favourite list;
@@ -1196,6 +1196,7 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | the window of an owner of the Move sub-tab |
 | `OwnerPicker`, `OwnerTitle` | the choice of the owner and the title of this window |
 | `StashTabs` | the tabs of a shared stash in this window |
+| `StashGrids` | the grids of these tabs: all of them together (overview), or one alone |
 | `RefusedDrop`, `RefusedHere` | the message of a refused drop, the words "refused here" next to the title of a grid |
 | `FavouritesView` | the Favourites sub-tab: its three windows and its floating cards |
 | `FavouriteLists`, `ListRename` | the window of the lists, the renaming of a list |
@@ -1211,7 +1212,7 @@ All are files of `frontend/src/components/`.
 | `CollectionSelector` | the top of the left window of the Collection tab: the list of the collections, the buttons and the state of the dated collection |
 | `PopWindow` | the window that opens over a page: veil, frame, title strip, content, foot |
 | `ItemCardColumn` | the card of an item: a column of blocks |
-| `CardTools` | the pin and the ✕ in the corner of a card |
+| `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
 | `ItemTooltip` | the description of an item, the first block of its card |
 | `CopiesPanel`, `CopyList` | the block of the copies of a unique or of a runeword; the list of the copies, one line each |
 | `ViewSelector` | the choice among a few views |
@@ -2250,7 +2251,7 @@ In Move and in Favourites, hovering an item opens its **floating card** over the
 
 A card holds:
 
-1. the band. It gives the owner, the place and the size of the item. The pin and the ✕ are in its corner;
+1. the band. It gives the owner, the place and the size of the item. The fold button, the pin and the ✕ are in its corner;
 2. the description (`ItemTooltip`);
 3. *(favourite lists)* the favourite lists of the item (`ItemFavouriteLists`).
 
@@ -2385,7 +2386,7 @@ The two lists share the width. Each one keeps at least 165 px, the width of its 
 |---|---|
 | a character | two columns, 16 px apart (below) |
 | a mule | the same, without the equipment nor the cube. The mercenary stays when the mule has one |
-| a shared stash | one tab at a time (below) |
+| a shared stash | its tabs together, or one at a time (below) |
 
 The columns of a character:
 
@@ -2394,16 +2395,45 @@ The columns of a character:
 
 A shared stash, top → bottom:
 
-1. a sub-tab bar. The number of free cells follows the name of each tab, in `--faint`;
-2. the sentence of the free cells of the open tab;
-3. the title of the open tab, with its number of items: "Tab 1 (12)". "refused here" follows it when this tab refused the last drop;
-4. the grid of the open tab.
+1. the sub-tab bar;
+2. the sentence of the free cells;
+3. the grids.
+
+| Open tab | Free cells in the sentence | Grids shown |
+|---|---|---|
+| "Overview" | those of all the tabs | all of them |
+| a normal tab | its own | its own |
+
+The sub-tab bar:
+
+- "Overview" comes first, then the normal tabs.
+- A stash opens on Overview.
+- The number of free cells follows the name of each normal tab, in `--faint`.
+- The tabs have 8 px on each side (`--tab-side`). So the bar holds on one line at 1440 px in English. It wraps in French and in a narrower window.
+
+The title of a grid is above it. It holds, in this order:
+
+1. the name of the tab and its number of items: "Tab 1 (12)";
+2. in Overview only, its free cells, in `--faint`: "33 free";
+3. "refused here", when this tab refused the last drop.
+
+The grids of Overview:
+
+- **Three per row**, with cells from **16 to 34 px**. A narrow window has two per row, then one. A cell is never under 16 px.
+- The gap is 16 px between two grids of a row, 12 px between two rows.
+- The grids follow the order of the tabs. Each row starts on the left. The grids of a row are aligned at their bottom.
+- At 1440 px, a cell is 17 px. The five grids are in view in a window 900 px high, with the favourites panel collapsed. With this panel open, a short scroll reaches the end of the second row.
+- At 1100 px, there are two grids per row, with cells of about 18 px. The window scrolls to the third row.
+- What does not fit scrolls inside the window, never the page.
+- An image is always whole inside its tile.
+- In cells under 24 px, the tile has no padding. The marks of its corners are drawn at 60 %. Each mark stays in its corner.
 
 Size and place of the grids:
 
 - **Size of the cells**: from **24 to 34 px** (`--cell`). It follows the width of the window. So the 8 cells of the equipment and the 10 cells of the inventory stay side by side.
 - In a window too narrow for this, the columns wrap.
-- The grids are **centred horizontally**, wrapped rows included (`safe center`). The character sheet keeps its layout aligned to the left.
+- The Overview of a stash has its own sizes of cells (above).
+- The grids are **centred horizontally** (`safe center`). For a character, the wrapped rows are centred too. The character sheet keeps its layout aligned to the left.
 - The window scrolls sideways only when it is narrower than one grid. Then the grid starts at the left edge (`safe`), so the scroll reaches it.
 
 #### Favourites panel
@@ -2639,9 +2669,19 @@ The description is never cut and has no scroll bar of its own. The exception is 
 
 **The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. The band keeps room for them, so no text runs under them.
 
+- **The fold button**, at the left of the pin, on the same floating cards: a drawn chevron of 14 px. It points up on a whole card, and down on a folded card. Its tooltip is "Fold the card", or "Unfold the card" on a folded card.
 - **The pin**, on the floating cards of the character sheet and of the two sub-tabs of Transfer: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
 - **✕**, at the right of the pin.
-- The docked cards of the Items tab and of the Items tab of the character sheet have a ✕ and no pin.
+- The docked cards of the Items tab and of the Items tab of the character sheet have a ✕, no pin and no fold button.
+
+**The folded card.** It takes less room when several cards are open. It shows one block only, the description.
+
+- The band has no text. It keeps its grip and its buttons. It is at least 35 px high.
+- Under the band, `ItemTooltip` shows only its items 1 to 5 (below): the picture, the name, the runes of a runeword, the base name and the meta line. As on a whole card, the base name shows only when it differs from the name.
+- The card keeps its width.
+- When the user folds it, its top left corner does not move. So the button stays under the pointer.
+- When the user unfolds it near the bottom of the window, the card goes up to stay inside. The button can then leave the pointer.
+- Its height depends on the picture. It is about 160 px for an item one cell high, and 245 px for an item four cells high. A row of runes adds 32 px.
 
 #### `ItemTooltip`
 
@@ -2650,8 +2690,8 @@ The description of an item: the first block of its card. Its frame is the one of
 1. the picture: a real image at its inventory size (28 px per cell), or a pictogram in a 42 px square;
 2. the name: body font, 17 px, semi-bold, quality colour;
 3. the runes of a runeword (26 px images in a row);
-4. the base name (14.5 px);
-5. the meta line (12.5 px, muted);
+4. the base name (14.5 px), when it differs from the name;
+5. the meta line: the quality, the type, the tier and the item level (12.5 px, muted);
 6. the lines: defense, durability, quantity, the requirements. A requirement that the given wearer does not meet is in `--game-red`. "Unidentified" is in `--red`;
 7. the properties (magic blue, 6 px above);
 8. ethereal / socketed;
@@ -2943,7 +2983,7 @@ The card of a found entry floats over the wall, with the look of what floats (se
 - **Width**: 292 px, 272 px in a browser window of 1300 px or less.
 - **Place**: 10 px on the right of its tile, level with its top. When the right has no room, the card opens on the left. When it would pass the bottom, it opens higher. It then scrolls with its tile.
 - **Head**: the picture of the entry (40 px), then its name (body font, 17 px, semi-bold, colour of its quality). A runeword shows its runes. When they take too much width, the name goes under them. The head is the grip that moves the card.
-- **Corner**: the pin and the ✕ (`ghost`), as on the card of an item.
+- **Corner**: the pin and the ✕ (`ghost`), as on the card of an item. This card has no fold button.
 - **Content**, under the head, top → bottom:
   1. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
   2. the title of the copies: display font, 12.5 px, `--gold`, letter spacing 0.08em, under a 1 px `--border` hairline;
@@ -3359,6 +3399,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 |---|---|
 | click on another item | its card replaces the card without a pin. It opens beside its own grid or doll |
 | the pin of the band | the card stays open. The next item clicked opens another card |
+| the fold button of the band | folds the card. The folded card is described in section 7.9. The same button unfolds it |
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |
@@ -3372,7 +3413,7 @@ The floating card of an item can be moved, so that it never hides what the user 
   - beside the tab, when it has no layout (Character and Mercenary tabs of a mule).
 - At most 10 cards are open. The next one closes the oldest, even pinned. The number is changed [in the settings file only](configuration.md#number-of-floating-cards).
 - A card takes the keyboard focus when it opens. When it closes, it gives the focus back to the item in the layout.
-- After a scan, the cards of the items still there stay as they were.
+- After a scan, the cards of the items still there stay as they were. A folded card stays folded.
 - A card that the user has not moved goes up when its content grows past the bottom. It goes up just enough to show this content.
 - A card taller than its room starts at the top, never above the tab bar. It then passes the bottom.
 

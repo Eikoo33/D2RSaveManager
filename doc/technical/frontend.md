@@ -2450,11 +2450,11 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `GoldLine.vue` | the gold of a character or of a shared stash, on one line |
 | `PickMark.vue` | the tick of an item picked for a move, on its tile |
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
-| `CardTools.vue` | the pin and the ✕ in the corner of a card |
+| `CardTools.vue` | the fold button, the pin and the ✕ in the corner of a card |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
 | `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
-| `floatingCards.ts` | several floating cards on one page: opening, pin, limit, front card, closing |
+| `floatingCards.ts` | several floating cards on one page: opening, pin, fold, limit, front card, closing |
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
@@ -2701,16 +2701,19 @@ It emits no event.
 | `copies` | `boolean`, true by default | false hides the third block |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
 | `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
+| `folded` | `boolean`, optional | the card is folded: see [Folded card](#folded-card) |
 | `offset` | `Ref<Offset>`, optional | the move of the card, kept by a page that shows the card again later |
-| `onClose`, `onPin` | functions, optional | the listeners of the events `close` and `pin` |
+| `onClose`, `onPin`, `onFold` | functions, optional | the listeners of the events `close`, `pin` and `fold` |
 
 | Event | Sent by | The button shows |
 |---|---|---|
 | `close` | ✕ of the band (`button.ghost.close`) | when the page listens to `close` |
 | `pin` | the pin of the band (`button.ghost.pin`, `aria-pressed`), left of ✕ | when the card floats and the page listens to `pin` |
+| `fold` | the fold button of the band (`button.ghost.fold-card`, `aria-expanded`), left of the pin | when the card floats and the page listens to `fold` |
 
-- `onClose` and `onPin` are declared as props, so that the card knows whether its page listens.
+- `onClose`, `onPin` and `onFold` are declared as props, so that the card knows whether its page listens.
 - The title of the pin is `itemCard.pin` ("Pin this card" / « Épingler cette fiche »). On a pinned card, it is `itemCard.unpin` ("Unpin this card" / « Détacher cette fiche »).
+- The title of the fold button is `itemCard.fold` ("Fold the card" / « Replier la fiche »). On a folded card, it is `itemCard.unfold` ("Unfold the card" / « Déplier la fiche »).
 - A floating card has `role="dialog"` and the name `itemCard.label` ("Item card" / « Carte de l'objet »).
 - `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
 
@@ -2722,7 +2725,7 @@ The top band:
 | `size` given, and the item has an inventory size | the size alone |
 | otherwise | no band, even on a floating card |
 
-A floating card without a band has no grip, no pin and no ✕. So it cannot be moved. Every floating card of the application gets a `place`.
+A floating card without a band has no grip, no fold button, no pin and no ✕. So it cannot be moved. Every floating card of the application gets a `place`.
 
 With `place`, the band shows:
 
@@ -2743,11 +2746,29 @@ The page places the column and gives its width. A moved card keeps its place whe
 | Where | Props given |
 |---|---|
 | `ItemsView`, card of the selected item | `place`, `onClose` |
-| `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `offset`, `onPin`, `onClose` |
+| `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `folded`, `offset`, `onPin`, `onFold`, `onClose` |
 | `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives |
+
+#### Folded card
+
+With `folded`, the card keeps its band and the top of its description. `v-if` removes the rest from the page.
+
+| Part | Folded |
+|---|---|
+| the band | keeps `CardTools` and the grip, without its lines |
+| `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.runes`, `.base` and `.meta` stay |
+| `ItemFavouriteLists`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
+
+- `.runes` is there for a runeword only.
+- `.base` is there only when the base name differs from the name.
+- `.meta` is the meta line: the quality, the type, the tier and the item level.
+- The class `folded` gives the band a minimum height of 35 px (`min-height`).
+- An unfolded card draws the removed blocks again. So it reads the set or the copies again.
+- The card does not hold its own fold state. `useFloatingCards` holds `folded` with the other fields of the card (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+- A docked card has no fold button. Its page never gives `folded`.
 
 #### Card beside a list (`.card-beside`)
 
@@ -2778,11 +2799,13 @@ The favourite lists keep their height.
 
 | Prop | What it does |
 |---|---|
+| `foldable` | shows the fold button: `button.fold-card`, `aria-expanded` is false when `folded` |
+| `folded` | the chevron of the fold button points down. Its text is "Unfold the card" (`itemCard.unfold`) instead of "Fold the card" (`itemCard.fold`) |
 | `pinnable` | shows the pin: `button.pin`, `aria-pressed` follows `pinned` |
 | `pinned` | the pin is gold and filled. Its text is "Unpin this card" (`itemCard.unpin`) instead of "Pin this card" (`itemCard.pin`) |
 | `closable` | shows the ✕: `button.close` (`close`) |
 
-It emits `pin` and `close`. Without `pinnable` nor `closable`, it draws nothing.
+It emits `fold`, `pin` and `close`. Without `foldable`, `pinnable` nor `closable`, it draws nothing. `CollectionEntryDetail` never gives `foldable`.
 
 ### List of copies (`CopyList`)
 
@@ -2939,6 +2962,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 |---|---|
 | `item` | the item shown |
 | `pinned` | the card is pinned |
+| `folded` | the card is folded. False when it opens |
 | `rank` | the higher it is, the more recently the card had the focus |
 | `place` | the place of the card, as its style |
 | `offset` | its move by its band |
@@ -2965,13 +2989,17 @@ flowchart TD
 - The limit is [`maxFloatingCards`](configuration.md#maxfloatingcards) of `config.settings`. While the settings are not read, it is 10.
 - The place is computed when the card is drawn (`floatingPlace`, gap 10 px). A new item gets a new card, so the move of the replaced card is forgotten.
 
-**A card grows** (its copies arrive, a list is added): a `ResizeObserver` watches the size of each drawn card.
+**A card grows** (its copies arrive, a list is added, it is unfolded): a `ResizeObserver` watches the size of each drawn card.
 
 | Card | What happens |
 |---|---|
 | never moved, higher than its `height` by 1 px or more | `raisedPlace` gives its new place, and `height` takes the new value |
 | never moved, not higher | it keeps its place. This is also the case of a tab left then shown again |
 | moved by its band | `useDraggableCard` brings it back inside |
+
+**A card is folded or unfolded** (`onFold` of `bind`): `folded` changes, and `height` goes back to 0. So the next size of the card counts as a growth. The window may have become smaller while the card was folded. The unfolded card still stays inside.
+
+While the card is not folded, `bind` gives `folded` as `undefined`. The card of the collection wall has no `folded` prop. So it gets no `folded` attribute.
 
 **The page moves its items** (`follow`): each card that the user has not moved stays beside its anchor.
 
@@ -3020,7 +3048,7 @@ A card keeps its place in two cases:
 
 1. `load` of `CharacterDetail` calls `hold()`. The cards leave the page while the sheet is read.
 2. After the read, it calls `refresh((r) => rereadItem(r, all))`, with the items and the hidden items of the sheet.
-3. A card whose item is found shows the item as it is now. Its place, its move, its pin and its rank stay.
+3. A card whose item is found shows the item as it is now. Its place, its move, its pin, its fold and its rank stay.
 4. A card whose item is not found closes. All the cards close when another character is read.
 5. The card that had the focus gets it back, unless another element took it meanwhile.
 
