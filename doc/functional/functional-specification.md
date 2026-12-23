@@ -316,6 +316,20 @@ The interface is a web application, served on the user's machine by the backend,
   - **Modification date**: one short line under the header, "modified {date}" / "modifié le {date}". The names of the files of the character are in its tooltip: "Files: {files}" / "Fichiers : {files}".
 
 - <a id="ef-pers-06"></a>**EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the card follows. When the ✕ has closed the card, the arrows go on from the row of its item.
+  - **Arrows after a click on the title of a place**: when no item is chosen, the arrows go on from this place.
+
+    | State of the place | ↓ goes to | ↑ goes to |
+    |---|---|---|
+    | open | its first item | the row before the place |
+    | closed | the row after the place | the row before the place |
+
+    - An arrow never opens a closed place. It skips its items.
+    - When no row comes before the place, ↑ goes to the first row of the list.
+    - When no row comes after a closed place, ↓ goes to the last row of the list.
+    - The focus can be elsewhere in the tab. For example, it can be in the filter field. But when the row of an item has the focus, the arrows go on from this row.
+    - When the filter leaves no item of the place, the arrows start at the first row.
+    - When another item is chosen after this click, the arrows no longer go on from the place, even once the card is closed.
+    - The place that holds the chosen item can be closed. The card stays. When the ✕ then closes the card, the arrows go on from this place.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
   - **Characters**: each character takes one row. From left to right:
@@ -807,6 +821,7 @@ The interface is a web application, served on the user's machine by the backend,
   - ↑ / ↓ move through the items of the expanded groups, in the displayed order, from one group to the next;
   - the selection stops at the first and at the last item;
   - the list scrolls, and the item card follows;
+  - after a click on the title of a tab of the stash, with no item chosen, the arrows go on from this tab;
   - the stacks of the Runes, Gems and Materials tabs are not walked through: they cannot be selected;
   - the arrows also work from the filter field, where typing still works.
 
