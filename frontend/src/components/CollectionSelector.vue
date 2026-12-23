@@ -1,74 +1,64 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { CollectionChoice } from '../api'
-import { chooseCollection, collection, deleteDatedCollection, startDatedCollection } from '../collection'
+import {
+  chooseCollection,
+  collection,
+  collectionKey,
+  collectionOptions,
+  deleteDatedCollection,
+  startDatedCollection,
+} from '../collection'
 import { confirmDialog } from '../dialogs'
-import { formatDate, formatDays, formatNumber, t, tCount } from '../i18n'
+import { formatNumber, t, tCount } from '../i18n'
 import { modeName } from '../gameMode'
 import { store, toast } from '../store'
 
-// Haut de l'onglet Collection : la liste des collections à montrer (la globale, la collection datée, chaque trophée),
-// les boutons de début et de suppression de la collection datée, et la ligne de son état. Rien ne se montre tant que
-// la collection datée n'est pas lue, ni quand le réglage des collections datées est coupé.
-const dated = computed(() => (collection.dated?.enabled ? collection.dated : null))
+/**
+ * Collections of the mode shown: the list of those that can be shown (the global one, the dated one, each trophy), the
+ * start of a dated collection when there is none, and the state of the current one. Below, "Restore a backup…" (emits
+ * `restore`) and "Delete the dated collection" are always there: the one that does not apply is disabled, and a line
+ * tells why.
+ */
+const emit = defineEmits<{ restore: [] }>()
 
-/** une entrée de la liste : sa valeur dans le `select`, la collection qu'elle montre, son libellé */
-interface Option {
-  value: string
-  choice: CollectionChoice
-  label: string
+const options = computed(collectionOptions)
+const shownKey = computed(() => collectionKey(collection.choice))
+
+/** icon of each kind of collection: a grid, a calendar, a cup */
+const ICONS = {
+  global: 'M4 5h16v14H4z M4 10h16 M9 5v14',
+  dated: 'M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4',
+  trophy: 'M7 4h10v5a5 5 0 0 1-10 0z M7 6H4c0 3 1 5 3.5 5 M17 6h3c0 3-1 5-3.5 5 M12 14v4 M8 20h8',
 }
 
-/** valeur d'une collection dans le `select` */
-const valueOf = (c: CollectionChoice) => (c.which === 'trophy' ? `trophy:${c.started}` : c.which)
+/** the dated collection and the trophies, once they are read and turned on */
+const dated = computed(() => (collection.dated?.enabled ? collection.dated : null))
 
-/** la collection globale, la collection datée si elle se lit, puis chaque trophée */
-const options = computed<Option[]>(() => {
-  const d = dated.value!
-  const list: Option[] = [{ value: 'global', choice: { which: 'global' }, label: t('collection.choice.global') }]
-  const { state, startedAt } = d.dated
-  if (state === 'inProgress' || state === 'paused' || state === 'complete') {
-    const label = t('collection.choice.dated', { date: formatDate(startedAt!) })
-    list.push({
-      value: 'dated',
-      choice: { which: 'dated' },
-      label: state === 'inProgress' ? label : t(`collection.choice.${state}`, { label }),
-    })
-  }
-  for (const trophy of d.trophies) {
-    const choice: CollectionChoice = { which: 'trophy', started: trophy.startedAt }
-    const label = t('collection.choice.trophy', {
-      start: formatDate(trophy.startedAt),
-      end: formatDate(trophy.endedAt),
-      duration: formatDays(trophy.endedAt - trophy.startedAt),
-    })
-    list.push({ value: valueOf(choice), choice, label })
-  }
-  return list
-})
-
-const selected = computed({
-  get: () => valueOf(collection.choice),
-  set: (value: string) => void chooseCollection(options.value.find((o) => o.value === value)!.choice),
+/** why no backup can be restored now; empty when it can */
+const restoreHelp = computed(() => {
+  if (collection.choice.which !== 'global') return t('collection.restore.helpGlobal')
+  return collection.view && !collection.error ? '' : t('collection.restore.helpNotRead')
 })
 
 /**
- * la suppression se propose sur la collection datée montrée, en cours ou en pause ; illisible, elle ne se montre pas
- * dans la liste : la suppression se propose alors quelle que soit la collection montrée
+ * why the dated collection cannot be deleted now; empty when it can: in progress or paused, it is deleted while it is
+ * shown; unreadable, it is not in the list and is deleted whatever the collection shown
  */
-const deletable = computed(() => {
-  const state = dated.value!.dated.state
-  if (state === 'unreadable') return true
-  return collection.choice.which === 'dated' && (state === 'inProgress' || state === 'paused')
+const deleteHelp = computed(() => {
+  if (!collection.dated) return t('collection.dated.deleteHelp.notRead')
+  if (!dated.value) return t('collection.dated.deleteHelp.off')
+  const { state } = dated.value.dated
+  if (state === 'none' || state === 'complete') return t(`collection.dated.deleteHelp.${state}`)
+  return state === 'unreadable' || collection.choice.which === 'dated' ? '' : t('collection.dated.deleteHelp.notShown')
 })
 
-/** un début ou une suppression attend sa réponse */
+/** a start or a deletion waits for its answer */
 const busy = ref(false)
-/** refus du dernier début ou de la dernière suppression : le message du backend, effacé quand le mode change */
+/** refusal of the last start or deletion: the message of the backend, cleared when the mode changes */
 const error = ref('')
 watch([() => store.status?.gameMode.gameKind, () => store.status?.gameMode.hardcore], () => (error.value = ''))
 
-/** lance une action : les boutons attendent sa réponse, un refus montre son message */
+/** runs an action: the buttons wait for its answer, a refusal shows its message */
 async function run(action: () => Promise<void>) {
   busy.value = true
   error.value = ''
@@ -81,7 +71,7 @@ async function run(action: () => Promise<void>) {
   }
 }
 
-/** commence une collection datée, après une confirmation qui dit ce qu'elle est */
+/** starts a dated collection, after a confirmation that tells what it is */
 async function start() {
   const ok = await confirmDialog(
     t('collection.dated.startTitle'),
@@ -91,7 +81,7 @@ async function start() {
   if (ok) await run(startDatedCollection)
 }
 
-/** supprime la collection datée, après une confirmation de danger qui nomme le mode */
+/** deletes the dated collection, after a danger confirmation that names the mode */
 async function remove() {
   const unreadable = dated.value!.dated.state === 'unreadable'
   const ok = await confirmDialog(
@@ -107,65 +97,102 @@ async function remove() {
       found === null
         ? t('collection.dated.deleted')
         : tCount('collection.dated.deletedFound', found, { found: formatNumber(found) })
-    // il peut donner un chemin complet : il reste jusqu'à ce que l'utilisateur le ferme
+    // it can give a full path: it stays until the user closes it
     toast(setAside ? `${done} ${t('collection.dated.setAside', { path: setAside })}` : done, 'ok', null)
   })
 }
 </script>
 
 <template>
-  <div v-if="dated" class="collection-selector">
-    <div class="line">
-      <label v-if="options.length > 1">
-        <span>{{ t('collection.choice.label') }}</span>
-        <select v-model="selected">
-          <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-      </label>
-      <button v-if="dated.dated.state === 'none'" type="button" class="start small" :disabled="busy" @click="start">
-        {{ t('collection.dated.start') }}
-      </button>
-      <button v-if="deletable" type="button" class="delete danger small" :disabled="busy" @click="remove">
-        {{ t('collection.dated.delete') }}
-      </button>
-    </div>
-    <p v-if="dated.dated.state === 'complete'" class="state muted">{{ t('collection.dated.complete') }}</p>
-    <p v-else-if="dated.dated.state === 'paused'" class="state muted">{{ t('collection.dated.paused') }}</p>
-    <p v-else-if="dated.dated.state === 'unreadable'" class="error-text">{{ t('collection.dated.unreadable') }}</p>
-    <p v-if="!dated.trophiesReadable" class="error-text">{{ t('collection.dated.trophiesUnreadable') }}</p>
+  <div class="collection-selector">
+    <p class="choices-label field-label">{{ t('collection.choice.label') }}</p>
+    <!-- .lists: the open line has the veil of the open row of a side window (textures.css) -->
+    <ul class="choices lists" :aria-label="t('collection.choice.label')">
+      <li v-for="o in options" :key="o.key" :class="{ on: o.key === shownKey }">
+        <button
+          type="button"
+          class="choice row"
+          :aria-current="o.key === shownKey || undefined"
+          @click="o.key !== shownKey && chooseCollection(o.choice)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS[o.choice.which]" /></svg>
+          <span>{{ o.label }}</span>
+        </button>
+      </li>
+    </ul>
+    <button v-if="dated?.dated.state === 'none'" type="button" class="start small" :disabled="busy" @click="start">
+      {{ t('collection.dated.start') }}
+    </button>
+    <template v-if="dated">
+      <p v-if="dated.dated.state === 'complete'" class="state muted">{{ t('collection.dated.complete') }}</p>
+      <p v-else-if="dated.dated.state === 'paused'" class="state muted">{{ t('collection.dated.paused') }}</p>
+      <p v-else-if="dated.dated.state === 'unreadable'" class="error-text">{{ t('collection.dated.unreadable') }}</p>
+      <p v-if="!dated.trophiesReadable" class="error-text">{{ t('collection.dated.trophiesUnreadable') }}</p>
+    </template>
+    <button type="button" class="restore small" :disabled="!!restoreHelp" @click="emit('restore')">
+      {{ t('collection.restore.open') }}
+    </button>
+    <button type="button" class="delete danger small" :disabled="busy || !!deleteHelp" @click="remove">
+      {{ t('collection.dated.delete') }}
+    </button>
+    <p v-if="restoreHelp" class="help field-hint">{{ restoreHelp }}</p>
+    <p v-if="deleteHelp" class="help field-hint">{{ deleteHelp }}</p>
     <p v-if="error" class="error-text">{{ error }}</p>
   </div>
 </template>
 
 <style scoped>
 .collection-selector {
-  margin-top: 14px;
-}
-/* la liste et les boutons sur une ligne, alignés en bas : le libellé de la liste au-dessus d'elle */
-.line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px 14px;
-}
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-label > span {
-  color: var(--muted);
-  font-size: 12.5px;
-}
-/* même hauteur et même ligne de base que les boutons small voisins (comme GameModePicker) : mêmes marges, même
-   police ; alignés en bas, le libellé au-dessus ne compte pas */
-select {
-  min-width: 220px;
-  padding: 3px 8px;
-  font-size: 12.5px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
 p {
-  margin: 8px 0 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.state,
+.error-text {
   font-size: 13px;
+}
+.choices {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.choices li {
+  border-bottom: 1px solid var(--border);
+}
+/* the collection shown: gold, with a gold mark on its left */
+.choices li.on {
+  background: var(--panel-2);
+  box-shadow: inset 2px 0 0 var(--gold);
+  color: var(--gold-pale);
+}
+/* a line of the list, without the frame of a button; a long label wraps */
+.choice,
+.choice:hover:not(:disabled) {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 13.5px;
+  line-height: 1.3;
+  text-align: left;
+}
+.choices li:not(.on):hover {
+  background: var(--panel-3);
+}
+.choice svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
 }
 </style>
