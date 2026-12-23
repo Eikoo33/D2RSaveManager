@@ -570,14 +570,17 @@ A new search closes every group. "Show more" leaves them open.
 
 `ItemBadge.words` of `itemBadges.ts` is the meaning of an icon in short words (keys `badge.words.*`): "faster cast", "life", "sockets". `ItemBadges` writes it after the number, in `span.words`. The badge of a skill tree has no words: its text already says it.
 
-The words are hidden, unless a parent declares `container: badge-words / inline-size;`. They then follow the width of this parent:
+The words are hidden, unless a container declares `container: badge-words / inline-size;`. They then follow the width of this container:
 
 | Icons of the item | The words show from |
 |---|---|
 | one or two | 200 px |
 | three or more | 360 px |
 
-Only the results of the Items tab declare this container.
+Two lists declare this container:
+
+- the results of the Items tab, on `.col-props` (`itemRow.css`);
+- the list of a sheet, on the element of `ItemBadges` itself, when its rows are 632 px wide or more (`SheetItems`, see [List of items by location](frontend-character-sheet.md#list-of-items-by-location)).
 
 ### Copies of a unique or a runeword
 

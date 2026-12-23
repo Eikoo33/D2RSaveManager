@@ -2824,7 +2824,7 @@ The third block of the card of an item.
 - A statistic, the ethereal state and a skill tab bonus have a border in that colour, softened to 40 %.
 - The socket icon is in `--text`, with a `--border` line.
 - On the row of the item shown, every value and its words take `--text`.
-- In the results of the Items tab, short words follow the number: "faster cast", "life", "2 sockets". They show when the column is wide enough: 200 px for one or two icons, 360 px from three icons on. A skill tab icon has no words, since its text says it.
+- In the results of the Items tab and in the list of a sheet, short words follow the number: "faster cast", "life", "2 sockets". They show when the column is wide enough: 200 px for one or two icons, 360 px from three icons on. A skill tab icon has no words, since its text says it.
 
 **`BufferMark`**:
 

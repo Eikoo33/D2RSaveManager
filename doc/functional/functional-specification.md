@@ -878,6 +878,8 @@ The interface is a web application, served on the user's machine by the backend,
   - life and mana leech, life, mana;
   - gold found, magic find…
 
+  Each icon gives its number, then its meaning in short words. The words show in the results of the Items tab and in the Items tab of a sheet, when the row is wide enough. The meaning is always in the tooltip of the icon.
+
 - <a id="rg-obj-01"></a>**RG-OBJ-01** Miscellaneous items are hidden by default.
   - **Which items**: potions, tomes, scrolls, keys, arrows and bolts (magic quivers included), throwing potions, ears and the real quest items (Scroll of Inifuss, Key to the Cairn Stones, Potion of Life, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Malah's Potion, Scroll of Resistance).
   - **Not concerned**: the other quest items stay listed (Horadric Cube, keys of Terror, Hate and Destruction, organs, essences, Token of Absolution, Standard of Heroes, Worldstone shards, materials of the Ancients).

@@ -897,6 +897,24 @@ describe('Items tab of the character sheet', () => {
     expect(rule(narrow, '.row')).toContain('flex-wrap: wrap;')
     expect(rule(narrow, '.row .item')).toContain('flex: 1 1 calc(100% - 20px);')
   })
+
+  it('writes the words of the status marks as in the general Items tab, in a list that has the room', () => {
+    const [, from, wide] = /@container item-rows \(width >= (\d+)px\) \{([\s\S]*?)\n\}/.exec(list) ?? []
+    expect(rule(wide ?? '', '.item > .item-badges')).toContain('container: badge-words / inline-size;')
+    // widths from which ItemBadges writes the words: one or two marks, then more
+    const [few, many] = [...scoped('ItemBadges').matchAll(/@container badge-words \(width >= (\d+)px\)/g)].map(
+      ([, width]) => Number(width),
+    )
+    const name = pixels(rule(wide, '.item-text')!, 'min-width')
+    // rest of a row, as measured: checkbox, type icon, place, buttons, gaps and paddings
+    const rest = 252
+    // from the first width, the words of two marks show beside the smallest name
+    expect(Number(from)).toBe(name + few + rest)
+    // window of 1440 px without a card (list of 822 px, less its padding and its scroll bar): the words of every mark
+    expect(rule(wide, '.item > .item-badges')).toContain(`flex: 1 1 ${many}px;`)
+    expect(rule(wide, '.item-text')).toContain(`flex-basis: ${name}px;`)
+    expect(822 - 12 - 10).toBeGreaterThanOrEqual(name + many + rest)
+  })
 })
 
 describe('quests and waypoints of the sheet', () => {

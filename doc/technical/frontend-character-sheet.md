@@ -1016,6 +1016,8 @@ The row has the global class `item-line`. It draws the line under the row, as in
 | a grid: inventory, personal stash, cube, tab of a shared stash | `detail.place`: "column {x}, row {y}" / « colonne {x}, ligne {y} ». Both numbers start at 1 |
 | anywhere else | nothing |
 
+**In a wide list** (`@container item-rows (width >= 632px)`), `ItemBadges` takes a column of its own. This column is the query container `badge-words`, so the words of the icons show as in the Items tab of the application (see [Words of the status icons](frontend.md#words-of-the-status-icons)). In a list under 632 px, the icons have no words.
+
 **In a narrow list**, a container query on the list (`@container item-rows (width < 454px)`) changes the row. This happens in a narrow window, when the card is beside the list.
 
 - The status icons are hidden.
