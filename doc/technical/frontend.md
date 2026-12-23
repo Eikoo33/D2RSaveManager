@@ -2248,29 +2248,44 @@ How the groups are built:
 
 The ⓘ button of the header opens a window.
 
-- The button is `ghost`, right after ⚙. Its `title` and `aria-label` are `about`.
+- The button is `ghost`, right after ⚙ (see [Header](#header)).
 - The window is a `PopWindow`, 540 px wide (see [Window over the page](#window-over-the-page-popwindow)). It is a `role="dialog"` named by its title.
 
 From top to bottom:
 
 1. the title `about`, in the title strip of the window;
-2. a centred `header`:
+2. a `header`:
    - the application icon (`/favicon.svg`, as the logo of `App`, `aria-hidden`);
    - the name "D2R Save Manager" (`h2.name.app-name`), not translated, like the title of the header;
-   - "Version {version}" (`span.version.badge`, `about.version`, `Status.version`), absent as long as no status was read;
-3. the licence (`about.license`, "License: Apache-2.0" / "Licence : Apache-2.0");
-4. three links. Each looks like a framed compact button (`a.button small`, global rule of `style.css`), with a decorative external-link SVG `.external`. Each opens in a new tab (`target="_blank"`, `rel="noopener"`):
+   - "Version {version}" (`p.version`, `about.version`, `Status.version`), absent as long as no status was read;
+3. the state of the version (`.state`). It comes from `versionState` (see [New version](#new-version)). It is absent while the check is running:
 
-   | Link | Key | Target |
-   |---|---|---|
-   | the GitHub repository | `about.repository` | `https://github.com/Eikoo33/D2RSaveManager` |
-   | its releases | `about.releases` | `…/releases` |
-   | its issues: "Report a problem or ask a question" / "Signaler un problème ou poser une question" | `about.issues` | `…/issues` |
+   | `versionState` | Text | Second line, around a link to the releases | Button |
+   |---|---|---|---|
+   | `latest` | `about.latest` | none | none |
+   | `newer` | `update.available` | `about.newerHint` | "Download" (`update.download`), a link `a.button.primary` to the page of the release |
+   | `unchecked` | `about.unchecked` | `about.uncheckedHint` | none |
 
-5. one sentence saying the third-party components and their licences are listed in the repository (`about.thirdParty`). No notice is listed nor served;
-6. in the foot of the window, a framed "Close" button (`close`). It is marked `autofocus`, so it takes the focus on opening.
+   The text of the second line holds the mark `{releases}`. The link takes the place of this mark. Its label is `about.releases`;
+4. two groups of links (`GROUPS`). Each group has a title (`h4.section-title`) and a list (`ul.links`). The title names the list. A row holds the link, then its hint (`.where`):
 
-Escape and a press on the veil close it too.
+   | Group | Link | Hint | Target |
+   |---|---|---|---|
+   | `about.help` | `userGuide` | `about.guideHint` | `/user-guide.pdf`, downloaded (`USER_GUIDE` of `links.ts`) |
+   | | `about.issues` | `about.issuesHint` | `…/issues` |
+   | `about.sources` | `about.license` | `about.licenseHint` | `…/blob/main/LICENSE`, the text of the licence |
+   | | `about.thirdParty` | `about.thirdPartyHint` | `…#sources-and-licences`, the section of the README that lists the components and their licences |
+   | | `about.repository` | `about.repositoryHint` | the GitHub repository (`REPOSITORY` of `links.ts`) |
+   | | `about.releases` | `about.releasesHint` | `…/releases` |
+
+5. in the foot of the window, a framed "Close" button (`close`). It is marked `autofocus`, so it takes the focus on opening.
+
+- The link to the guide downloads a file. Every other link opens in a new tab (`target="_blank"`, `rel="noopener"`).
+- In the groups, a link that opens in a new tab ends with the arrow `ExternalIcon` (`aria-hidden`).
+- The backend serves no licence. That is why the links to the licences lead to GitHub.
+- The anchor `#sources-and-licences` comes from the title "Sources and licences" of the README. If this title changes, the address in `AboutDialog` must change too.
+
+Escape and a press on the veil close the window too.
 
 ## New version
 
@@ -2279,7 +2294,18 @@ Escape and a press on the veil close it too.
 ### When it checks
 
 - `UpdateBanner` is mounted in `App`, right after the red (`banner.offline`) and yellow (`banner.noSaves`) banners.
-- It checks once per page load, when the store status first gives `version`. A later status, even with another version, asks nothing.
+- It calls `checkForUpdate(version)` once per page load, when the store status first gives `version`. A later status, even with another version, asks nothing.
+
+### State of the check
+
+`updateCheck.ts` keeps the result in `updateCheck`. The banner, the About window and the header read it through two computed values:
+
+| Value | What it gives |
+|---|---|
+| `newerRelease` | the published release when it is newer than `Status.version`, even if the user ignored it. Otherwise `null` |
+| `versionState` | `latest`, `newer` or `unchecked`. `null` while the check is running |
+
+Both values follow the version of the status. The user can install the update while the page is open. `newerRelease` then becomes `null` without a new request.
 
 ### `latestRelease(version)`
 
@@ -2287,14 +2313,14 @@ Escape and a press on the veil close it too.
 
 1. asks `https://api.github.com/repos/Eikoo33/D2RSaveManager/releases/latest` (`fetch`, `Accept: application/vnd.github+json`);
 2. reads `tag_name` and `html_url`;
-3. returns the release only when `isNewer(tag, version)`.
-
-`isNewer` compares two versions made of numbers separated by dots (`/^\d+(\.\d+)*$/`). It compares them number by number. Missing numbers count as 0.
+3. returns the release.
 
 | Case | Result |
 |---|---|
-| the current version has a pre-release part (`0.9.0-beta`) | no request |
-| a network error, a non-2xx answer, a body that is not JSON or lacks the two strings | `null`, without any message nor console output |
+| the current version has a pre-release part (`0.9.0-beta`) | `null`, no request |
+| a network error, a non-2xx answer, a body that is not JSON or lacks the two strings, a tag that is not made of numbers | `null`, without any message nor console output |
+
+`isNewer` compares two versions made of numbers separated by dots (`/^\d+(\.\d+)*$/`). It compares them number by number. Missing numbers count as 0.
 
 ### The banner
 
@@ -2302,11 +2328,13 @@ Escape and a press on the veil close it too.
 
 It holds:
 
-1. `update.available`: "Version {version} is available." / "La version {version} est disponible.";
-2. a link `update.download` ("Download" / "Télécharger", `html_url`, `target="_blank"`, `rel="noopener"`, underlined);
-3. pushed to the right, an icon-only `ghost` ✕ (`title` and `aria-label` `update.dismiss`, "Ignore this version" / "Ignorer cette version", in the colour of the banner text).
+1. the text (`.said`), made of two sentences:
+   - `update.available`, in semi-bold: "Version {version} is available." / "La version {version} est disponible.";
+   - `update.current`: "You have version {version}." / "Vous avez la version {version}.";
+2. a framed link (`a.button.small`), `update.download` ("Download" / "Télécharger"). It opens `html_url` in a new tab;
+3. pushed to the right, a text button (`button.small.ignore`), `update.dismiss` ("Ignore this version" / "Ignorer cette version").
 
-The ✕ hides the banner and stores the version in `localStorage` (`d2r.dismissedVersion`, `dismissVersion` / `dismissedVersion`). The banner is not shown again for that version, only for a newer one.
+"Ignore this version" hides the banner and stores the version in `localStorage` (`d2r.dismissedVersion`, `dismissVersion` / `dismissedVersion`). The banner is not shown again for that version, only for a newer one. The dot of the header does not read this key. So it stays (see [Header](#header)).
 
 ## Navigation
 
@@ -2344,7 +2372,20 @@ It is used by:
 
 (`App.vue`, [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02))
 
-The header carries ⟳ ("Scan now", see [Immediate scan](#immediate-scan)), ⚙ (settings), ⓘ (about, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03)) and the "?" of the user guide.
+The block `.icons` of the header carries three buttons (`button.ghost`) and one link (`a.ghost`, the "?"). They look the same. Each one holds its sign (`span.sign`, `aria-hidden`), then its word (`span.word`).
+
+| Sign | Word | What it opens or does |
+|---|---|---|
+| ⟳ | `header.scan`, "Scan" / "Scanner" | "Scan now", the first line of its `title` (see [Immediate scan](#immediate-scan)) |
+| ? | `header.guide`, "Guide" | the user guide (below) |
+| ⚙ | `settings` | the settings |
+| ⓘ | `about` | the [About](#about) window |
+
+The ⓘ button carries a dot (`span.news`, `role="img"`) while `newerRelease` is not `null`:
+
+- the dot stays when the user ignores the version;
+- the `title` and `aria-label` of the dot are `update.available`;
+- the button itself has no `aria-label`, because it would hide the dot from a screen reader.
 
 ### Tabs of the header
 
@@ -2375,7 +2416,7 @@ The badge of the novelties:
 
 The "?" is a link, not a button:
 
-- `<a class="ghost" href="/user-guide.pdf" download="D2R-Save-Manager-user-guide.pdf">`;
+- `<a class="ghost" href="/user-guide.pdf" download="D2R-Save-Manager-user-guide.pdf">`. The attributes `href` and `download` come from `USER_GUIDE` of `links.ts`. The About window uses them too;
 - the browser downloads the PDF served with the front end (`frontend/public/user-guide.pdf`), without any script;
 - its `title` and `aria-label` are `userGuide`: "User guide (PDF)", "Guide utilisateur (PDF, en anglais)", since the guide exists only in English.
 
@@ -2498,6 +2539,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set, and whether there is a choice |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
+| `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
 
 ### Window over the page (`PopWindow`)
 
@@ -3370,6 +3412,7 @@ Seven of these windows are side windows:
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
 | `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the size of the image also covers the rows of `FavouriteEntries` |
+| `.item-frame` | the same tile outside a `.tile-grid`: the tiles of `ItemMoveDialog` |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
 | `.settings-page`, `.settings-grid` | the page of a tab with its settings in a column on the right, see below |
 | `.form-field` | a field of a form: its label above, its input, its hint under it. A text input takes the full width |
@@ -3416,7 +3459,7 @@ What the file holds:
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
 | `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title`, `.card-band` | the ornament band of the title strips and of the title band of a card block |
 | the button rule | the stone plate of `button` and `a.button`. Its `:not(…)` list names the buttons that keep no plate |
-| `#app button.primary` | the stone plate of the main button, in the gold frame of `style.css` |
+| `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |
 | `.card-column.floating > .card-block`, `.entry-detail.floats` | the very dark stone of a floating card |
 | `.section-title`, `.subtabs` | the gold strip of the dividers |
@@ -3488,13 +3531,16 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The status icons change too, see below |
+| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets, `.favourites-view li.shown` of the Favourites sub-tab (open list and results of "Add items") | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
-- In the Items tab, the banner of a closed group has the mark too, when the item shown is one of its copies.
+- In the Items tab, the banner of a closed group has the bar and the highlight too, when the item shown is one of its copies.
 - An unusable item (`.unusable`) keeps its red background under the gold frame.
-- A copy listed under its group (`.row.child.sel`) has its mark after the indent.
+- A copy listed under its group (`.row.child.sel`) has its bar after the indent.
+- The bar starts at the edge of the row, under its border (`background-origin: border-box`). So the gold border of a row of the open list does not make the bar wider.
 - No mark is a blue frame.
+
+Every vertical gold bar of a selection reads its width from the variable `--selection-bar` of `style.css`. The list of these bars is in [ui-design.md, Details of some marks](ui-design.md#details-of-some-marks).
 
 The status icons (`ItemBadges`) on the row of the item shown:
 

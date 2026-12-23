@@ -126,17 +126,17 @@
 }
 
 /* main button: the same stone in its gold frame, the two gradients of style.css */
-#app button.primary {
+#app :is(button, a).primary {
   --rim: linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d);
   background:
     linear-gradient(var(--plate-top), var(--plate-bottom)) padding-box,
     url('./assets/textures/stone-button.webp') 40px 60px / 256px 256px padding-box,
     var(--rim) border-box;
 }
-#app button.primary:hover:not(:disabled) {
+#app :is(button, a).primary:hover:not(:disabled) {
   --rim: linear-gradient(135deg, #fff0b4, #c08a36 28%, #ffe08a 50%, #94661f 74%, #f0cb6e);
 }
-#app button.primary:active:not(:disabled) {
+#app :is(button, a).primary:active:not(:disabled) {
   box-shadow:
     inset 0 0 0 1px var(--black),
     inset 0 3px 6px var(--black);

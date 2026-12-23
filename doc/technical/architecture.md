@@ -312,7 +312,11 @@ frontend/src/
                     hasSecondWeaponSet(): the second set holds an item. Shared by CharacterLayout and CharacterDetail
   statRow.ts        STAT_ROW: the second row of statistics of the Mercenary tab (resistances, others). Used by SheetMercenary
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
-                    error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
+                    error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
+                    checkForUpdate() keeps the result for the page. newerRelease and versionState read it. Shared by
+                    UpdateBanner, AboutDialog and App
+  links.ts          REPOSITORY: address of the GitHub repository. USER_GUIDE: link that downloads the user guide.
+                    Used by AboutDialog and App
   components/       the views, see "Front-end components" below. itemRow.css: the columns of a row of the results,
                     shared by ItemsView and ItemResultRow. wearer.css: the doll and the statistics columns of the
                     Mercenary tab, loaded by SheetMercenary
@@ -2095,6 +2099,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `BinIcon` | drawn bin of a button that deletes something. Used by FavouriteLists and BackupRestore |
+| Badges and marks | `ExternalIcon` | arrow after the text of a link that opens another site. Used by AboutDialog and UpdateBanner |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
@@ -2152,11 +2157,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs |
 | Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application (a download link) and the choice of a zip to import, inspected by the backend before anything is written |
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
-| Windows and banners | `AboutDialog` | About, on PopWindow |
+| Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
 | Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
-| Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |
+| Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |
 
 ## Scan cycle
 

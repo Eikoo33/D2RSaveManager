@@ -1,52 +1,73 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { store } from '../store'
 import { t } from '../i18n'
-import { dismissedVersion, dismissVersion, latestRelease, type Release } from '../updateCheck'
+import { checkForUpdate, dismissedVersion, dismissVersion, newerRelease } from '../updateCheck'
+import ExternalIcon from './ExternalIcon.vue'
 
-/** version publiée plus récente, à annoncer (EF-ETAT-04) */
-const release = ref<Release | null>(null)
+const dismissed = ref(dismissedVersion())
 
-// une seule demande par chargement de la page, dès que le premier statut donne la version courante
+/** newer release to announce, not ignored (EF-ETAT-04) */
+const release = computed(() => (newerRelease.value?.version === dismissed.value ? null : newerRelease.value))
+
+// a single check per page load, as soon as the first status gives the running version
 let asked = false
 watch(
   () => store.status?.version,
-  async (version) => {
+  (version) => {
     if (!version || asked) return
     asked = true
-    const found = await latestRelease(version)
-    if (found?.version !== dismissedVersion()) release.value = found
+    void checkForUpdate(version)
   },
   { immediate: true },
 )
 
-function dismiss() {
-  dismissVersion(release.value!.version)
-  release.value = null
+function dismiss(version: string) {
+  dismissVersion(version)
+  dismissed.value = version
 }
 </script>
 
 <template>
-  <!-- forme commune des bandeaux (.banner) : style de App.vue, qui s'applique à la racine de ce composant -->
+  <!-- common shape of the banners (.banner): style of App.vue, which applies to the root of this component -->
   <div v-if="release" class="banner update">
-    {{ t('update.available', { version: release.version }) }}
-    <a :href="release.url" target="_blank" rel="noopener">{{ t('update.download') }}</a>
-    <button class="ghost" :title="t('update.dismiss')" :aria-label="t('update.dismiss')" @click="dismiss">✕</button>
+    <span class="said">
+      <strong>{{ t('update.available', { version: release.version }) }}</strong>
+      {{ t('update.current', { version: store.status!.version }) }}
+    </span>
+    <a class="button small" :href="release.url" target="_blank" rel="noopener">
+      {{ t('update.download') }}
+      <ExternalIcon />
+    </a>
+    <button type="button" class="small ignore" @click="dismiss(release.version)">{{ t('update.dismiss') }}</button>
   </div>
 </template>
 
 <style scoped>
 .update {
+  border-bottom: 1px solid #1d5b61;
   background: #0f3236;
   color: #8fe3dc;
 }
-.update a {
-  color: #b5f0ea;
-  text-decoration: underline;
+.said strong {
+  font-weight: 600;
+  color: #d4f7f3;
 }
-.update button.ghost {
+/* narrow window: the sentence wraps, never a button */
+.update :is(.button, .ignore) {
+  flex: none;
+  white-space: nowrap;
+}
+.update .button {
+  border-color: #3d8f96;
+  color: #d4f7f3;
+}
+.update .ignore {
   margin-left: auto;
-  padding: 0 6px;
+  border-color: #1d5b61;
   color: inherit;
+}
+.update :is(.button, .ignore):hover {
+  border-color: var(--gold);
 }
 </style>

@@ -489,7 +489,7 @@ In the Items tab, under the filter. It scrolls on its own. Its 12 px right paddi
 | State | Look |
 |---|---|
 | hover | `--panel-3` background |
-| shown item | a gold highlight over the whole row (a gradient from `rgba(120, 92, 40, 0.42)` to `rgba(70, 54, 26, 0.3)`), and a 3 px `--gold` mark on its left edge |
+| shown item | a gold highlight over the whole row (a gradient from `rgba(120, 92, 40, 0.42)` to `rgba(70, 54, 26, 0.3)`), and a 2 px `--gold` bar on its left edge |
 | picked item | its ticked checkbox, and no other mark |
 
 - On the row of the shown item, the value of every status icon takes `--text`. The pictogram and the border of the icon keep their colour.

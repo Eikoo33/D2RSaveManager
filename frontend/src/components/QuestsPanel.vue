@@ -218,6 +218,6 @@ tbody tr.selected {
   background: var(--panel-3);
 }
 tbody tr.selected > :first-child {
-  box-shadow: inset 2px 0 0 var(--gold);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
 }
 </style>
