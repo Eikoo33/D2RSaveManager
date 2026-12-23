@@ -475,7 +475,7 @@ Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt
    - `mercenaries.rs` `tests`: parse of the new rows, `identity`, `level`, `attributes`;
    - `equipment.rs` `tests`: what it takes on each slot, `MercenaryCannotUse` otherwise;
    - `backend/crates/d2r-core/tests/mercenary_level_reference_saves.rs`, if a reference save has one.
-5. **Front**: `MercenaryCard.vue` shows `kind` as served. Its variant skill icon comes from `assets/skills/` (`skillIcon(variantSkill)`).
+5. **Front**: `MercenaryCard.vue` shows `kind` and the name of the variant as served. The icon of the variant skill comes from `assets/skills/` (`skillIcon(variantSkill)`).
 
 ### 10. Front end
 

@@ -198,8 +198,10 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `dollSlots.ts` | `SLOTS` | the character doll: 8 × 7 cells, slot numbers per weapon set |
 | `dollSlots.ts` | `MERC_SLOTS` | the mercenary doll: 6 × 5 |
 | `components/CharacterLayout.vue` | `grid(...)` calls | the character layout: equipment doll, mercenary doll, grids `inventory` 10 × 4, `cube` 3 × 4, `stash` 10 × 10 |
-| `components/CharacterLayout.vue` | `hasSwap` | whether slots 11 / 12 are shown |
-| `components/CharacterDetail.vue` | `ORDER` | the groups of the item list: `equipped`, `mercenary`, `inventory`, `belt`, `cube`, `stash`, `corpse`, `golem`, `cursor`, `other` |
+| `weaponSets.ts` | `hasSecondWeaponSet(items)` | whether slots 11 / 12 hold an item: the choice of the weapon set is then shown. Used by `CharacterLayout.vue` (`hasSwap`) and `CharacterDetail.vue` (`hasWeaponSets`) |
+| `ownerLabel.ts` | `slotName(slot)` | the name of an equipment slot, from `SLOTS` |
+| `itemPlace.ts` | `itemPlace(record)`, `GRID` | the place written on a row of the character sheet: the slot of a worn item, the column and the row in a location that `GRID` lists as a grid, nothing elsewhere |
+| `components/SheetItems.vue` | `ORDER` | the groups of the item list: `equipped`, `mercenary`, `inventory`, `belt`, `cube`, `stash`, `corpse`, `golem`, `cursor`, `other` |
 | `components/StashDetail.vue` | `SPECIAL_TABS`, `SPECIAL_KEYS` | the runes / gems / materials tabs and their i18n keys |
 | `components/StashDetail.vue` | `tabOrder`, `tabs` | the order of the tabs, and the tabs built from `normalTabs` and `materialsTab` |
 | `components/StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` | 10 × 10 |
@@ -273,7 +275,7 @@ Backend:
 
 Front end:
 
-- listed in the **Other** group of the character sheet (`CharacterDetail.vue` `ORDER`);
+- listed in the **Other** group of the character sheet (`SheetItems.vue` `ORDER`);
 - not drawn in the layout;
 - not pickable (`selection.ts` `PICKABLE`).
 
@@ -327,7 +329,7 @@ This happens after case B, D, E or F if the front end is not updated. The backen
 Front end:
 
 - `locationLabel` shows the raw i18n key `group.<key>` (`ownerLabel.ts`): `translate` falls back to the key (`i18n.ts`).
-- The character sheet **drops the item silently**: `groups` keeps only the keys of `ORDER` (`CharacterDetail.vue`).
+- The character sheet **drops the item silently**: `groups` keeps only the keys of `ORDER` (`SheetItems.vue`).
 - The stash sheet shows the item in a tab of its own (`tabs` of `StashDetail.vue`). This tab comes after the known tabs and has no layout grid. Its name is the label the backend sends.
 
 ### A new section inserted before a known one in a `.d2s`
@@ -581,8 +583,8 @@ First ask the user:
    | `dollSlots.ts` | an entry in `SLOTS`: `key`, `locations: [13]`, `x`, `y`, `w`, `h` on the 8 × 7 doll. Enlarge `DOLL_COLS` / `DOLL_ROWS` if there is no room. An entry in `MERC_SLOTS` too, if the mercenary uses it |
    | `locales/en.ts` / `fr.ts` | `layout.slot.<key>` |
    | `ownerLabel.ts` | nothing: it finds the name through `SLOTS` |
-   | `CharacterLayout.vue` `hasSwap` | its code tests slots 11 and 12 to show the weapon-set buttons I / II. A new slot of weapon set II: add its number there. Any other slot: nothing |
-   | `CharacterDetail.vue` (the label after "—") | nothing: it shows the end of `locationLabel`, which the backend builds with `slot_name` (step 3) |
+   | `weaponSets.ts` `hasSecondWeaponSet` | its code tests slots 11 and 12 to show the weapon-set buttons I / II. A new slot of weapon set II: add its number there. Any other slot: nothing |
+   | `itemPlace.ts` (the place on a row of the Items tab of the sheet) | nothing: it finds the name with `slotName` |
 
    Tests first:
    - `EquipmentDoll.test.ts`: the item drawn on its slot, and a drop on it that emits its number;
@@ -638,13 +640,14 @@ First ask the user:
    | File | Change |
    |---|---|
    | `CharacterLayout.vue` | `GridKey`, a `grid(...)` panel in `columns`. The sheet and the Transfer tab (`movable`) have their own columns |
-   | `CharacterDetail.vue` | `ORDER`: **mandatory**. A key outside `ORDER` is dropped from the list |
+   | `SheetItems.vue` | `ORDER`: **mandatory**. A key outside `ORDER` is dropped from the list |
+   | `itemPlace.ts` | `GRID`: add the key, otherwise the rows of the new grid show no column nor row |
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
    | `freeSpace.ts` | `GRIDS`, if it counts in the free room of a character ([`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01); ask the user) |
    | i18n | `group.<key>` (used by `locationLabel` and `groupLabel`) and `layout.<key>` |
 
-   Tests in `CharacterLayout.test.ts`, `CharacterDetail.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
+   Tests in `CharacterLayout.test.ts`, `SheetItems.test.ts`, `itemPlace.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
 6. **Documents**:
    - `business-rules.md` "Where an item lies" (pages), "Grids", the item move destinations;
    - `functional-specification.md` ([`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03), [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04), `EF-PERS-*`);
@@ -740,7 +743,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | **Names of the items** | Compact items are named by that number (`<owner>#<n>`). Favourites and buffer references use the game identifier or the byte range. |
 | **Page numbers in three places** | `character_location`, `position_fields`, `Save::place`. Missing one gives a move that writes page 4 but simulates page 0 in a series, or a scan that lists the moved item under **Other**. |
 | **Never rename an existing location key** | It is stored in `favourites/<list>.json` (`lastSeen.location`), and the front end matches keys literally (`ORDER`, `PICKABLE`, `SPECIAL_TABS`, `GRID_SIZES`, `locationLabel`). An old key would show as a raw i18n key. |
-| **Every key the backend can send must be known to the front end** | `StashDetail.vue` shows an unknown stash key in a tab of its own, placed last and without a grid. `CharacterDetail.vue` drops an unknown character key. Update the front end in the same feature as the backend. |
+| **Every key the backend can send must be known to the front end** | `StashDetail.vue` shows an unknown stash key in a tab of its own, placed last and without a grid. `SheetItems.vue` drops an unknown character key. Update the front end in the same feature as the backend. |
 | **Front-end grid sizes are duplicated** | Four places (see above). The API carries none. |
 | **Bit widths** | Column, row and slot: 4 bits (0 to 15). Page: 3 bits (page + 1, so 0 to 6). Tab size: 16 bits (`TabTooLarge` past 65 535 bytes). Past these, it is a save format change. |
 | **Hidden items** | A new grid must be in `is_grid` (`character_scan.rs`) or the `StashTab(_)` filter of `stash_scan.rs`. Otherwise its hidden potions take no cell in the layout, and a move may be previewed onto them. `check_hidden` refuses a hidden item to any `.d2i`, which covers a new stash tab. |
@@ -762,7 +765,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 - [ ] `d2r-app`: scan (`character_scan`, `stash_scan`, `is_grid`, hidden items, counters, `StashInfo`), `numbered_items` (same numbering, `Origin`, `listed`), `save_items` `movable`, `move_request` `place_kind`, `move_service` (`Target`, `check_target`, `grid_location`, `Save::place`, `lists_of`), `reference_key`, error messages
 - [ ] `d2r-infra`: buffer list value, if a new list
 - [ ] Contract (`ItemLocation`, `OccupiedCells`, `MoveDestination` ×2, `StashInfo`), both copies identical (`cmp`), golden files regenerated and reviewed
-- [ ] Front end: `api.ts`, `ownerLabel.ts`, `dollSlots.ts`, `CharacterLayout.vue`, `CharacterDetail.vue` `ORDER`, `StashDetail.vue` tabs, `StashTabs.vue`, `ItemMoveDialog.vue` (`places`, `GRID_SIZES`), `freeSpace.ts`, `selection.ts`, i18n en + fr, tests first
+- [ ] Front end: `api.ts`, `ownerLabel.ts`, `dollSlots.ts`, `CharacterLayout.vue`, `SheetItems.vue` `ORDER`, `itemPlace.ts` `GRID`, `StashDetail.vue` tabs, `StashTabs.vue`, `ItemMoveDialog.vue` (`places`, `GRID_SIZES`), `freeSpace.ts`, `selection.ts`, i18n en + fr, tests first
 - [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game (place, label, counts, a move in and out)
 - [ ] Documents updated (table above), user guide screenshots and PDF if the screen changed

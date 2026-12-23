@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 3361, in 136 files | 100% | empty |
+| Front end | 3463, in 144 files | 100% | empty |
 | Rust backend | 3349 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -408,6 +408,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/statValues.fixture.ts` serves every `CharacterDetail` fixture:
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
+- `src/characterSheet.fixture.ts` serves the tests of the character sheet: `CharacterDetail` and its tabs `SheetOverview`, `SheetCharacter`, `SheetMercenary` and `SheetItems`. These tests open the whole sheet, then the tab.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
@@ -424,15 +425,15 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the one-column body of the sheets in a narrow window, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Collection tab, its wall and the cards over it |
-| `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not. The rows of the Items tab in a narrow window |
+| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the three blocks of the Character tab, the Items tab and the blocks of the acts of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Collection tab, its wall and the cards over it |
+| `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not. The rows of the Items tab in a narrow window. The Skills and Quests tabs of the character sheet beside their side window of 250 px. The underline of the values and of the item names that open something |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
 | `src/textures.test.ts` | `textures.css`, `style.css`, `main.ts`, `App.vue` and every component, as text; the names of the files of `assets/textures/` | the texture layer: its tiles and their sizes, the elements with a texture, the surfaces without one, the buttons without a plate, the pressed button, its colours (below) |
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets that components share (`src/components/itemRow.css`). So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets that components share (`src/components/itemRow.css`, `src/components/wearer.css`). So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
 - The tests that read the components find them in their folder with `import.meta.glob`. They cover a new component without any declaration.
 - happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 
@@ -465,7 +466,15 @@ The lists of these tests are exact sets, like the ledgers:
 - The component writes the wide rules of `.body`, `.preview-column` and `.preview` before the container query. After it, only a media query may write rules for them. Otherwise a wide rule would win over the narrow one.
 - The test checks the threshold of the query against the widths it comes from. Subtract the 10 px scroll bar (`SCROLL_BAR`), the card (`--preview-width`) and the column gap from the threshold. At least `ITEM_ROW` (384 px) must remain for the left column.
 - Under the width `ITEM_ROW`, the name, the status values and the buttons of an item row overlap. This width was measured in Edge on the reference saves, in both languages.
-- The base width of a quest table, its frame included, stays within `ITEM_ROW`.
+- The narrowest column of the blocks of the acts (`columns` of `.acts` in `QuestsPanel`) stays within `ITEM_ROW`. The blocks make two columns at most, and none is cut.
+
+`style.test.ts` also guards the Items tab of the character sheet:
+
+| Test | What it checks |
+|---|---|
+| `holds the list and the card in the height left by the header, each one scrolling apart` | the body has the height left by the header. In a low window, it keeps the filter and the smallest list |
+| `keeps whole rows, status marks and place, beside the card in a window of 1440 px` | a list beside its card is wide enough for a whole row |
+| `beside the card in a narrow window, hides the status marks and puts the place under the name` | the container query of the rows |
 
 `style.test.ts` also guards the status icons (`ItemBadges`) on the row of the item shown. Two tests share the work:
 

@@ -42,9 +42,9 @@ The script keeps the Edge profile in the Windows temporary folder, outside the r
 ## What is invented
 
 - The whole Mercenary page is invented. No screenshot of this sub-tab exists.
-- The names of the waypoints come from the game, not from the application.
-- The arrows of the skill trees come from the game, not from the application.
 - The other values are illustrative. No page reads a save.
+
+The names of the waypoints and the arrows of the skill trees are not invented. The application reads both from the game data and shows them.
 
 ## Decisions
 
@@ -58,6 +58,23 @@ The mockup differs from the decisions on four points:
 | "Archive to…" | a fixed foot on the Items page | the action bar of the Overview sub-tab |
 | legend of Quests and Waypoints | one legend for both views | the legend changes with the view shown |
 | sheet of the shared stash | a column that chooses the shared stash | the column is removed, because a game mode has one shared stash |
+
+## What the application does differently
+
+The application follows the mockup, except on these points of the character sheet:
+
+| Subject | The mockup | The application |
+|---|---|---|
+| help sentences | one on several pages | none for now |
+| scroll of the Items page at 1100 px | the whole sheet | the list and the card, each apart |
+| place of the weapon set | three places | always at the right end of the bar under the tabs |
+| marks explained on the Overview | two | the four marks of a tile |
+| rows of the Items page | the tick box, the name, the place | also the status icons, the buffer button and the star |
+| auras of the mercenary | in the page, under its card | in a side window |
+| waypoints counted per difficulty | a box in the side window | no box. The choice of the view gives the total |
+| tabs in French at 1100 px | not drawn | on two lines |
+
+The visual design of the application is in [ui-design-character-sheet.md](../../technical/ui-design-character-sheet.md).
 
 ## Wide screens
 

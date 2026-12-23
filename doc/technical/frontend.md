@@ -328,8 +328,8 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 
 On a wide sheet (two columns):
 
-- The item preview is 360 px wide, as on the character sheet. The list takes the rest.
-- As on the character sheet, the list scrolls inside itself (300 px at least).
+- The item preview is 360 px wide. The list takes the rest.
+- The list scrolls inside itself (300 px at least).
 - The whole sheet scrolls when the layout and that minimum do not fit. The preview sticks at the top of the visible part (`.preview-column`).
 
 On a narrow sheet (one column):
@@ -1760,11 +1760,11 @@ Each scan expands, from `ScanRun.details`:
 - drops a late answer;
 - sends a failure to `toastError`.
 
-`useListKeys` is used by `CharacterDetail`, `StashDetail` and `ItemsView`. Its handler:
+`useListKeys` is used by `SheetItems`, `StashDetail` and `ItemsView`. Its handler:
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection, goes on from the item that the optional argument `resume()` gives. When there is no such item, it takes the first item. Only `ItemsView` gives `resume`. It serves the row that keeps the focus after the ✕ of the card;
+- without a selection, goes on from the item that the optional argument `resume()` gives. When there is no such item, it takes the first item. `ItemsView` and `SheetItems` give `resume`. It serves the row that keeps the focus after the ✕ of the card;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
@@ -2178,7 +2178,7 @@ A `title` passes through.
 
 It is used by:
 
-- the header of `CharacterDetail` ("Archived: …");
+- the header of `CharacterDetail` ("Archived in {folder}" / « Archivé dans {folder} »);
 - the hidden-folder badge of `CharactersView`;
 - the result rows of the Items tab (`ItemResultRow`);
 - the top band of an item card (`ItemCardColumn`), for an item of an archived owner;
@@ -2341,7 +2341,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
-| `weaponSets.ts` | the two views of the choice of the weapon set |
+| `weaponSets.ts` | the two views of the choice of the weapon set, and whether there is a choice |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
 
 ### Window over the page (`PopWindow`)
@@ -2494,13 +2494,13 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 |---|---|---|
 | `v-model` | a `string` or a `number`, required | the value of the open view |
 | `label` | `string` | the name of the choice, for a screen reader |
-| `options` | `{ value, label, count?, title? }[]` | the views, in the order of the buttons |
+| `options` | `{ value, label, count?, total?, title? }[]` | the views, in the order of the buttons |
 | `showLabel` | `boolean`, optional | writes `label` above the buttons too (`span.selector-label`, `aria-hidden`) |
 | `wide` | `boolean`, optional | the buttons share the full width of the column |
 | `compact` | `boolean`, optional | low buttons, which hold in the line of a title |
 | `stacked` | `boolean`, optional | the buttons one under the other, for long labels in a narrow place |
 
-- An option with a `count` shows it after its label, in `span.count`, through `formatNumber`.
+- An option with a `count` shows it after its label, in `span.count`, through `formatNumber`. With a `total` too, it shows "count / total".
 - The `title` of an option is the full name of a view whose label is short. It shows on hover.
 - A click on a button sets the model to its value.
 
@@ -2509,8 +2509,9 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 | `ItemFilters`, block "Saves" | the saves of the search (`scope` of the filters) | All, Active, Archived (`items.all`, `items.active`, `items.archived`), without counts | `wide`, `label` `items.location` |
 | `CollectionWall` | the filter of the wall | All, Missing, Found, No longer owned, each with its count | `show-label`, `label` `collection.wall.filterLabel` |
 | `CollectionProgressChart` | the period of the pace of the finds | 7 days, 30 days, 90 days, 1 year, Since the beginning, without counts | `stacked`, `label` `collection.pace.period` |
-| `CharacterLayout`, in the title of the equipment | the weapon set shown | `weaponSetOptions()` | `compact`, `label` `layout.weaponSets` |
-| `SkillTreesPanel` | the weapon set of the skills | `weaponSetOptions()` | `show-label`, `label` `layout.weaponSets` |
+| `CharacterLayout`, in the title of the equipment. The character sheet hides it (`hideWeaponSets`) | the weapon set shown | `weaponSetOptions()` | `compact`, `label` `layout.weaponSets` |
+| `CharacterDetail`, in the bar under the tabs | the weapon set of the sheet | `weaponSetOptions()` | `show-label`, `label` `layout.weaponSets` |
+| `QuestsPanel` | the view of the tab | Quests, Waypoints (`quests.quests`, `quests.waypoints`), each with its count and its total | `show-label`, `label` `quests.show` |
 
 ### Legend row (`LegendRow`)
 
@@ -2518,7 +2519,13 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 
 - It is a `div.legend-row` with `role="note"`, named by `legend.title`.
 - It has no prop and no event. The samples go in its default slot. Each sample and its text stay on one line.
-- `CollectionWall` mounts it, for the looks of its tiles.
+- Its samples:
+
+  | Component | What the samples explain |
+  |---|---|
+  | `CollectionWall` | the looks of its tiles |
+  | `LayoutLegend` | the marks of a tile, on the Overview of the character sheet |
+  | `SheetCharacter` | the colours of the values, on the Character tab of the sheet |
 
 ### Gold line (`GoldLine`)
 
@@ -2613,15 +2620,15 @@ The page places the column and gives its width. A moved card keeps its place whe
 | Where | Props given |
 |---|---|
 | `ItemsView`, card of the selected item | `place`, `onClose` |
-| `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `offset`, `onPin`, `onClose` |
-| `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
+| `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `offset`, `onPin`, `onClose` |
+| `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
 
 #### Card beside a list (`.card-beside`)
 
-`.card-beside` of `style.css` puts a docked card at the right of a list. Its first child is the list, its second one the `ItemCardColumn`. Only `ItemsView` uses it.
+`.card-beside` of `style.css` puts a docked card at the right of a list. Its first child is the list, its second one the `ItemCardColumn`. `ItemsView` uses it, and `SheetItems` for the Items tab of the character sheet.
 
 - It takes the height left in its window. The list and the card scroll apart.
 - Without a card, the list has the whole width.
@@ -2707,7 +2714,7 @@ The limits of the move:
 - The left and top edges win. A card taller than its room keeps its band in view.
 - A window made smaller brings a moved card back inside (`resize` of the window).
 - A card that grows brings a moved card back inside too. A `ResizeObserver` watches the size of the card, from its mount to its unmount. A card that still fits keeps its place.
-- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the Overview, of the Collection tab and of Transfer › Move, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the character sheet, of the Collection tab and of Transfer › Move, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
 The zoom of the page:
 
@@ -2773,7 +2780,7 @@ How `raisedPlace` chooses the `top`:
 
 | Page | Card | What it shows |
 |---|---|---|
-| `CharacterDetail`, the Overview ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) | `ItemCardColumn` | an item |
+| `CharacterDetail`, on the Overview, Character and Mercenary tabs ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) | `ItemCardColumn` | an item |
 | `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail` | a found entry of the collection |
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 
@@ -2786,8 +2793,8 @@ How `raisedPlace` chooses the `top`:
 | `origin` | the positioned element that places the cards | `.body` | `.body`, which also scrolls | `.move-view` |
 | `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none | `.move-view` |
 | `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the tile or the `.entry` whose `data-item-id` is the id, in the panel where it was hovered |
-| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout | the tile | the `.grid` around the tile, or the `.entry`. Without a tile, `.move-view` |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .subtabs` | the found tiles and the names of the last finds | `.tile, .entry` |
+| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout, or the panel of the tab when it has no layout | the tile | the `.grid` around the tile, or the `.entry`. Without a tile, `.move-view` |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `.tile, .entry` |
 
 **What it returns:**
 
@@ -2797,6 +2804,7 @@ How `raisedPlace` chooses the `top`:
 | `front` | the card that had the focus last. It is drawn above the others |
 | `open(item)` | opens the card of an item (diagram below) |
 | `closeUnpinned()` | closes the cards without a pin |
+| `close(card)` | closes this card, pinned or not. `CharacterDetail` calls it for the ✕ of the docked card of its Items tab |
 | `hold()`, `refresh(find)` | to call before and after a new read of the items |
 | `follow()` | to call when the page has moved what opens the cards. Only `CollectionWall` calls it, see below |
 | `bind(card)` | the props, the style and the listeners of the component that draws a card |
@@ -2864,7 +2872,7 @@ A card keeps its place in two cases:
 - Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
-- While the page draws no card, Escape and the clicks close none. This is the case on the other tabs of the sheet.
+- While the page draws no card, Escape and the clicks close none. This is the case on the Skills, Quests and Items tabs of the sheet.
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
 
@@ -2904,7 +2912,9 @@ A card keeps its place in two cases:
 
 These options have no `count`.
 
-`layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `SkillTreesPanel` use it.
+`layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `CharacterDetail` use it.
+
+`hasSecondWeaponSet(items)` tells whether the second weapon set holds an item: slot 11 or 12 of the equipment. Without one, there is no choice to show. The same two components use it.
 
 ## Global styles
 
@@ -3258,7 +3268,10 @@ A function needed by several components lives in one module of `src/`, never cop
 
 | Function | Module | What it does | Used by |
 |---|---|---|---|
-| `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, the item filters of `CharacterDetail` and `StashDetail` |
+| `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, `itemFilter`, the search by name of the collection wall (`collectionWall.ts`) |
+| `itemFilter(text)` | `itemMatch.ts` | gives a function that tells whether an item matches the text. Every word must be in its name, its base or its properties. An empty text keeps every item | `SheetItems`, `CharacterLayout` (the dimmed tiles), `StashDetail` |
+| `itemPlace(record)` | `itemPlace.ts` | gives the place of an item in its group: its slot when it is worn, its column and its row in a grid (`detail.place`), nothing elsewhere. `GRID` lists the locations that are grids | `SheetItems` |
+| `slotName(slot)` | `ownerLabel.ts` | names an equipment slot (1 to 12), followed by " (Weapon set 2)" for a secondary weapon | `itemPlace`, `locationLabel` |
 | `ownerLabel(owner)` | `ownerLabel.ts` | names an owner in the owner lists: its name, or `itemMove.archivedOwner` ("name (folder)") when it is archived | `ItemMoveDialog`, `OwnerPicker`, `OwnerTitle`, `MoveView`, `BufferPanel` |
 | `recordPlace(place)` | `ownerLabel.ts` (TASK-26) | says where an item is, see below | `ItemSearchPicker` (its results), `FavouritesView` (each copy of an entry) |
 | `recordOwner(place)` | `ownerLabel.ts` | the owner part of `recordPlace` alone | `recordPlace`, `FavouritesPanel` |

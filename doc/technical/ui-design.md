@@ -613,11 +613,11 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the open list of a selector: `SizeSelect` | `.floats` |
 | the menus: `ExportMenu`, `FavouriteListMenu` | `.floats` |
 | the periods of the pace of the finds (`CollectionProgressChart`) | `.floats` |
-| the blocks of a floating item card, on the Overview of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
+| the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and has no shadow |
 | the entries of a favourite list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
-| the composition of a value, shown on hover (`StatSources`) | rounded, `--border-strong`, the shadow `--shadow`. Placed in the column of the Skills tab, it is square and has no shadow |
+| the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
 A floating element being moved has a full `--gold` border (`.dragging`).
 
@@ -766,16 +766,16 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | Window width | What changes |
 |---|---|
 | 1600 px and less | the application name leaves the header, the logo stays (section 7.1) |
-| about 1382 px and less | the character sheet of the Characters tab has one column on every tab: the card column goes under the tab (section 7.3) |
+| about 1382 px and less | in the character sheet of the Characters tab, the side window goes under the tab, and the tabs take their small size (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
 | 1300 px and less | in the Items tab, the card takes 306 px instead of 336 px (section 7.5) |
 | 1300 px and less | in the Items tab, the columns of the rows are narrower. An open card hides the status icons of the rows (section 7.5) |
 | 1300 px and less | the rows of the characters beside an open sheet take 236 px instead of 264 px (section 7.2) |
-| 1300 px and less | a floating card of the Overview takes 268 px instead of 300 px (section 7.3) |
+| 1300 px and less | a floating card of the character sheet takes 268 px instead of 300 px (section 7.3) |
 | 1300 px and less | in the Collection tab, the window "Statistics" takes 244 px instead of 264 px (section 7.10) |
 | 1300 px and less | a card of the collection wall takes 272 px instead of 292 px (section 7.12) |
-| 1200 px and less | the card column of a character sheet in two columns narrows to 300 px (section 7.3) |
+| 1200 px and less | the gap between a tab of the character sheet and its side window narrows from 32 to 14 px (section 7.3) |
 | 1200 px and less | the sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
 
@@ -976,7 +976,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - the same stone plate, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
-- **A button presented as a link** (`button.link`, global rule of `style.css`). It is used for the item names of the right column of the Skills tab. It is an exception to "a button that carries text has the hairline".
+- **A button presented as a link** (`button.link`, global rule of `style.css`). It is used for the item names of the character sheet: the side windows of the Skills and Mercenary tabs, the pinned detail of a value. A value that has a detail is one too, underlined with dots (section 7.3). It is an exception to "a button that carries text has the hairline".
   - A real button: keyboard reachable, Enter and Space.
   - Neither frame nor background nor padding.
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
@@ -1035,7 +1035,7 @@ A bar changes the look of its tabs with variables only:
 
 **Sub-tabs of the character sheet.** Their bar runs across the whole sheet, above its body.
 
-- The side padding of each tab follows the width of the sheet, so that both languages hold on one line.
+- The side padding of each tab follows the width of the sheet. Both languages hold on one line in a sheet of 800 px or more. In a window of 1100 px, the French tabs take two lines.
 - The sizes are in ["Tabs" of ui-design-character-sheet.md](ui-design-character-sheet.md#tabs).
 
 ### Choice among views
@@ -1044,15 +1044,15 @@ A bar changes the look of its tabs with variables only:
 
 - Joined `small` buttons, 31 px high. Each one covers the edge of the previous one.
 - The open view: `--chosen-bg` background, `--gold` border, `--gold-pale` text. Its border shows on both sides, above its neighbours.
-- A view can show its count after its label: `--muted`, `--gold` on the open view.
+- A view can show its count after its label: `--muted`, `--gold` on the open view. A total can follow the count: "Quests 54 / 81".
 - The buttons are a group named by a label (`role="group"`). The open one is pressed (`aria-pressed`).
 
 | Variant | Look | Used by |
 |---|---|---|
-| label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall; the weapon set of the Skills tab |
+| label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall; on the character sheet, the weapon set in the bar under the tabs, and the quests or the waypoints |
 | wide | the buttons share the full width of their column | the Saves choice of the Items tab |
 | stacked | the buttons one under the other | the period of the pace of the finds |
-| compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set, at the right of the title of the equipment |
+| compact | 20 px high, 11 px, to hold in the line of a title | in the Transfer tab, the I / II choice of the weapon set, at the right of the title of the equipment |
 
 The I and II of the weapon set show their full name on hover: "Weapon set I". Their group is named "Weapon set".
 
@@ -1123,7 +1123,7 @@ Colours of a `trigger-badge`:
   It has the box of a badge: `--border` line, 13 px. A character sheet shows two of them, a stash sheet one.
 - Stash cards carry quality-coloured badges: Runes, Gems, Materials, Uniques, Sets, Runewords, Gold. Each one is shown only when non-zero.
 - Numbers go through `formatNumber` (`i18n.ts`), with the separators of the interface language.
-- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. The collection wall uses it for the looks of its tiles (section 7.12).
+- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. The collection wall uses it for the looks of its tiles (section 7.12). The character sheet uses it for the marks of a tile and for the colours of a value (section 7.3).
 
 ## 7. Screen layout
 
@@ -1139,21 +1139,24 @@ All are files of `frontend/src/components/`.
 | `CharactersView` | the Characters tab: left menu, cards or rows of the characters, sheet drawer |
 | `CharacterCard`, `CharacterRow` | a character of the list: a card over the full width, a row beside an open sheet |
 | `FolderSidebar` | the left menu of the Characters tab: folders and sub-entries |
-| `CharacterDetail` | the character sheet |
+| `CharacterDetail` | the character sheet: header, tabs, bar under the tabs, side window, floating cards |
+| `SheetOverview`, `SheetCharacter`, `SheetMercenary`, `SheetItems` | the Overview, Character, Mercenary and Items tabs of the character sheet |
+| `LayoutLegend` | the legend of the marks of a tile, on the Overview |
 | `CharacterLayout` | the item layout of a character: equipment, mercenary, inventory, cube, personal stash |
 | `EquipmentDoll` | an equipment doll (character or mercenary) |
 | `ItemGrid` | a grid of items: inventory, cube, stash |
 | `FreeSpacePanel` | the free-space strip of a character |
 | `CarryConflicts` | the carry-limit warnings of a character |
 | `StatsPanel` | the statistics tables of the Character and Mercenary tabs |
-| `StatSources` | the detail of a value by source (floating or laid in a column) |
+| `SourcedValue` | an underlined value that opens its detail by source |
+| `StatSources` | the detail of a value by source (floating or laid in the side window) |
 | `MercenaryCard` | the identity card of the mercenary |
 | `ExperienceBar` | a level and experience bar |
-| `MercenaryAuras` | the Auras panel of the Mercenary tab |
+| `MercenaryAuras` | the Auras panel, in the side window of the Mercenary tab |
 | `SkillTreesPanel` | the Skills tab: the three trees and the skills from items |
-| `SkillDetails`, `SkillsSummary` | the right column of the Skills tab: detail of a skill, summary |
-| `QuestsPanel` | the Quests and Waypoints tab: the two tables |
-| `QuestDetails` | the right column of the Quests tab: summary, detail, legend |
+| `SkillDetails`, `SkillsSummary` | the side window of the Skills tab: detail of a skill, summary. `SkillDetails` also serves an aura of the mercenary |
+| `QuestsPanel` | the Quests and Waypoints tab: the choice of the view, one block per act |
+| `QuestDetails` | the side window of the Quests tab: summary, detail, legend |
 | `StashDetail` | the shared stash sheet |
 | `ItemsView` | the Items tab |
 | `SettingsDialog`, `AboutDialog` | the Settings dialog, the About window |
@@ -1475,13 +1478,13 @@ Same layout as the character sheet (padding 16 × 18, gap 10), in the sheet wind
 
 #### Body of the stash sheet
 
-A grid, as on the character sheet. On a wide sheet, it has two columns, gap 14:
+A grid. On a wide sheet, it has two columns, gap 14:
 
 | List column | Card column |
 |---|---|
 | `minmax(0, 1fr)` | **360 px** |
 
-Its rows are "layout" (natural height), then "rest". The list scrolls and keeps 300 px at least (`--list-min-height`). Below that height, the whole sheet scrolls, as on the character sheet.
+Its rows are "layout" (natural height), then "rest". The list scrolls and keeps 300 px at least (`--list-min-height`). Below that height, the whole sheet scrolls.
 
 On a narrow sheet, the grid has one column (below).
 
@@ -1492,7 +1495,7 @@ What the body shows depends on the tab chosen:
 | **All tabs** or **one normal tab** | layout and list, placed by the width of the sheet (below) |
 | **Runes, Gems or Materials** | no layout and no card column. The list takes the whole width |
 
-The card column (`.preview-column`) holds the card. The card is an `ItemCardColumn` docked in the sheet, with the size of the item in its band (section 7.9). In two columns, the card is sticky and scrolls inside itself, as on the character sheet.
+The card column (`.preview-column`) holds the card. The card is an `ItemCardColumn` docked in the sheet, with the size of the item in its band (section 7.9). In two columns, the card is sticky and scrolls inside itself.
 
 #### Placement by the width of the sheet
 
@@ -1515,7 +1518,7 @@ The placement depends on the width of the sheet. Both views (all tabs, one tab) 
   - the 360 px card column;
   - the 10 px scroll bar of the sheet, which the query counts.
 - A row of the list needs 384 px. In a narrower row, the status values and the buttons cover the name. From 776 px, the left column has this width beside the card.
-- *(Backlog task TASK-51)* The card column starts level with the layout, just under the selection bar and the "modified" line. It runs beside the layout and the list down the whole sheet, as on the character sheet.
+- *(Backlog task TASK-51)* The card column starts level with the layout, just under the selection bar and the "modified" line. It runs beside the layout and the list down the whole sheet.
 
 **Narrow sheet.**
 
@@ -1542,7 +1545,7 @@ The placement depends on the width of the sheet. Both views (all tabs, one tab) 
 - Every group is expanded during a search.
 - The group of an item asked for by another screen is opened, without remembering it.
 
-**Rows** are as on the character sheet:
+**Rows** are as on the character sheet, without the place of the item:
 
 - the checkbox is always present: every item of a normal tab can be moved;
 - the quantity `×N` follows the name.
@@ -2473,7 +2476,7 @@ The card of an item, wherever the application shows one. It is a column of block
 | 2. favourite lists | `ItemFavouriteLists` (below) | when the item is in a list, never on a read-only sheet |
 | 3. copies | `SetPanel`, `UniquePanel` or `RunewordPanel` (below) | for a set item, a unique or a runeword; never in the Transfer tab |
 
-The description is never cut and has no scroll bar of its own, except in the Items tab (section 7.5).
+The description is never cut and has no scroll bar of its own, except beside a list: in the Items tab (section 7.5) and in the Items tab of the character sheet.
 
 **The band of the description** tells where the item is: `--panel` background, a `--border` line under it, 13.5 px, padding 9 × 14 × 8. Its lines:
 
@@ -2485,8 +2488,9 @@ The description is never cut and has no scroll bar of its own, except in the Ite
 | Where | Card | Band |
 |---|---|---|
 | Items tab | docked | owner, place, size |
-| character sheet, Overview | floating, several at the same time | owner, place, size |
-| character sheet, other tabs with a card; stash sheet | docked | size |
+| character sheet: Overview, Character, Mercenary | floating, several at the same time | owner, place, size |
+| character sheet: Items | docked | owner, place, size |
+| stash sheet | docked | size |
 | Transfer › Move | floating, several at the same time | owner, place, size |
 | Transfer › Favourites | floating | owner, place, size |
 
@@ -2505,9 +2509,9 @@ The description is never cut and has no scroll bar of its own, except in the Ite
 
 **The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. The band keeps room for them, so no text runs under them.
 
-- **The pin**, on the cards of the Overview and of Transfer › Move: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
+- **The pin**, on the floating cards of the character sheet and of Transfer › Move: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
 - **✕**, at the right of the pin.
-- The docked card of the Items tab has a ✕ and no pin.
+- The docked cards of the Items tab and of the Items tab of the character sheet have a ✕ and no pin.
 - The floating card of Transfer › Favourites has neither: it follows the item hovered.
 
 #### `ItemTooltip`
@@ -3203,7 +3207,7 @@ Every owner name is a link (`OwnerLink`). It has a permanent 1 px underline, in 
 
 The floating card of an item can be moved, so that it never hides what the user looks at. `useDraggableCard` of `draggableCard.ts` holds the behaviour. It applies to:
 
-- the cards of the Overview of the character sheet;
+- the cards of the Overview, Character and Mercenary tabs of the character sheet;
 - the cards of the collection wall;
 - the cards of Transfer › Move;
 - the card of Transfer › Favourites.
@@ -3223,26 +3227,27 @@ The floating card of an item can be moved, so that it never hides what the user 
 - It keeps its place for the next item hovered.
 - Moved over the windows of its sub-tab, it is drawn above their gold frames.
 
-**On the Overview of the character sheet**, a click on an item opens its card. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
+**On the character sheet** (Overview, Character and Mercenary tabs), a click on an item opens its card. So does a click on the name of an item, in the detail of a value or in the auras of the mercenary. `useFloatingCards` of `floatingCards.ts` holds the behaviour ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)).
 
 | Gesture | Effect |
 |---|---|
-| click on another item | its card replaces the card without a pin. It opens beside its own grid |
+| click on another item | its card replaces the card without a pin. It opens beside its own grid or doll |
 | the pin of the band | the card stays open. The next item clicked opens another card |
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |
 | Escape | closes the card focused last, even pinned |
-| click outside the cards | closes the cards without a pin |
+| click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
 - The move of a replaced card is forgotten.
+- On another tab of the sheet, each open card stands beside the grid or the doll of this tab, unless the user has moved it.
 - At most 10 cards are open. The next one closes the oldest, even pinned. The number is changed [in the settings file only](configuration.md#number-of-floating-cards).
 - A card takes the keyboard focus when it opens. When it closes, it gives the focus back to the item in the layout.
 - After a scan, the cards of the items still there stay as they were.
 - A card that the user has not moved goes up when its content grows past the bottom. It goes up just enough to show this content.
 - A card taller than its room starts at the top, never above the tab bar. It then passes the bottom.
 
-**In Transfer › Move**, the hover of an item opens its card ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)). The gestures are those of the Overview. The differences are:
+**In Transfer › Move**, the hover of an item opens its card ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)). The gestures are those of the character sheet. The differences are:
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
@@ -3252,13 +3257,13 @@ The floating card of an item can be moved, so that it never hides what the user 
 - the start of a drag closes the card without a pin. It does not come back;
 - the cards of the sub-tab are counted apart.
 
-**On the collection wall**, a click on a found tile opens the card of the entry ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)). The gestures are those of the Overview. The differences are:
+**On the collection wall**, a click on a found tile opens the card of the entry ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)). The gestures are those of the character sheet. The differences are:
 
 - the card opens beside its tile, not beside a grid;
 - it scrolls with its tile;
 - a resize, a fold, the filter or the search can move the tiles. The card then stays beside its tile, unless the user has moved the card;
 - a click on a last find opens a card too;
-- the cards of the wall and those of the Overview are counted apart.
+- the cards of the wall and those of the character sheet are counted apart.
 
 ### Favourite lists
 

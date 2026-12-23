@@ -266,7 +266,7 @@ frontend/src/
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
-  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from an item given by the view. Shared by the two sheets and the Items view
+  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from an item given by the view. Shared by SheetItems, StashDetail and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
@@ -290,21 +290,26 @@ frontend/src/
                     maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
                     card. The cards stay after a new read. A card that grows goes up. A card follows an item that
                     its page moves.
-                    Used by CharacterDetail on its Overview, by CollectionWall and by MoveView
+                    Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by MoveView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
                     the item, otherwise for its place and its content. Used by CharacterDetail and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
-                    Shared by CharacterLayout and SkillTreesPanel
+                    hasSecondWeaponSet(): the second set holds an item. Shared by CharacterLayout and CharacterDetail
+  statRow.ts        STAT_ROW: the second row of statistics of the Mercenary tab (resistances, others). Used by SheetMercenary
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
   components/       the views, see "Front-end components" below. itemRow.css: the columns of a row of the results,
-                    shared by ItemsView and ItemResultRow
+                    shared by ItemsView and ItemResultRow. wearer.css: the doll and the statistics columns of the
+                    Mercenary tab, loaded by SheetMercenary
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
-  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail, collectionWall.ts and classIcons.ts
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, itemMatch.ts and collectionWall.ts
+  itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems, CharacterLayout and StashDetail
+  itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
+                    slotName(): name of an equipment slot, shared by itemPlace.ts and locationLabel()
                     recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel and recordPlace()
                     recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker and FavouritesView
   bufferPlace.ts    bufferPlace(): owner and place of an item of the buffer, from the characters and the shared stashes read
@@ -2026,7 +2031,12 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Characters tab | `FolderSidebar` | the folders: active characters and archive folders |
 | Characters tab | `MoveMenu` | "Move to…" list of the character moves |
 | Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
-| Sheets | `CharacterDetail` | sheet of a character |
+| Sheets | `CharacterDetail` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
+| Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
+| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, main statistics, resistances and others |
+| Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, statistics |
+| Sheets | `SheetItems` | Items tab: filter, list of the items by location, docked card of the chosen item |
+| Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview mounts it |
 | Sheets | `StashDetail` | sheet of a shared stash |
 | Sheets | `CharacterLayout` | layout of a character: grids, doll, mercenary |
 | Sheets | `EquipmentDoll` | equipment doll, weapon sets I / II |
@@ -2067,13 +2077,15 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
 | Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items, one part of the statistics block per use |
+| Statistics and skills of the wearer tabs | `SourcedValue` | value underlined when it has a detail: shows StatSources under the pointer, pins it on a click. Shared by StatsPanel and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | detail by source |
-| Statistics and skills of the wearer tabs | `SkillsSummary` | right column of the Skills tab when no skill is chosen: points invested per tree and skill bonuses of the items |
-| Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel of the Mercenary tab: the auras given by its items, with the items that give them |
-| Skills and Quests tabs | `SkillTreesPanel` and `SkillDetails` | Skills tab |
-| Skills and Quests tabs | `QuestDetails` | detail of a quest, Quests tab |
-| Skills and Quests tabs | `QuestsPanel` | quests and waypoints grids of the Quests tab |
-| Skills and Quests tabs | `ExperienceBar` | level and experience bar, shared by MercenaryCard and the Character tab |
+| Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen: points invested per tree and skill bonuses of the items |
+| Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab: the auras given by its items, with the items that give them |
+| Skills and Quests tabs | `SkillTreesPanel` | Skills tab: the three trees with the name of each skill, the skills from items |
+| Skills and Quests tabs | `SkillDetails` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
+| Skills and Quests tabs | `QuestDetails` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
+| Skills and Quests tabs | `QuestsPanel` | Quests tab: the quests or the waypoints, one block per act |
+| Skills and Quests tabs | `ExperienceBar` | level and experience bar, shared by MercenaryCard and the bar of CharacterDetail on its Character tab |
 | Item move | `MoveSelectionBar` | bar of the picked items |
 | Item move | `ItemMoveDialog` | "Move to…" window, on PopWindow |
 | Item move | `MoveView` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops, the floating cards |
@@ -2111,8 +2123,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
-| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds and the weapon set |
-| Shared controls | `LegendRow` | row of samples that starts with the word "Legend". CollectionWall mounts it |
+| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
+| Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |
 
 ## Scan cycle
