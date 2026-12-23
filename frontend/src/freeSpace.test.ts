@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { DescribedItem, ItemRecord, OccupiedCells } from './api'
-import { freeSpace, ITEM_SIZES } from './freeSpace'
+import { freeSpace, gridSpace, ITEM_SIZES } from './freeSpace'
 
-/** objet minimal posé dans une grille ; seule la taille compte ici */
+/** minimal item put in a grid; only its size counts here */
 function record(location: string, x: number, y: number, w?: number, h?: number): ItemRecord {
   return { location, x, y, item: { invWidth: w, invHeight: h } as DescribedItem } as ItemRecord
 }
@@ -12,7 +12,7 @@ function fit(space: ReturnType<typeof freeSpace>, w: number, h: number) {
 }
 
 describe('freeSpace', () => {
-  it('compte toute la place quand le personnage est vide', () => {
+  it('counts all the room when the character is empty', () => {
     const s = freeSpace([])
     expect(s.grids.map((g) => [g.key, g.free, g.total])).toEqual([
       ['inventory', 40, 40],
@@ -21,29 +21,29 @@ describe('freeSpace', () => {
     expect(s.free).toBe(140)
     expect(s.total).toBe(140)
     expect(s.fits.map((f) => [f.w, f.h])).toEqual(ITEM_SIZES)
-    // 2×4 : 5 dans l'inventaire (une rangée de 4 lignes), 5 × 2 dans le coffre
+    // 2×4: 5 in the inventory (one row of 4 lines), 5 × 2 in the stash
     expect(fit(s, 2, 4).n).toBe(15)
     expect(fit(s, 1, 1).n).toBe(140)
   })
 
-  it("tient compte de la taille réelle des objets, 1×1 par défaut, et des cases cachées (potions)", () => {
+  it('counts the real size of the items, 1×1 by default, and the hidden cells (potions)', () => {
     const items = [record('inventory', 0, 0, 2, 3), record('inventory', 9, 3), record('stash', 0, 0, 10, 10)]
     const hidden: OccupiedCells[] = [{ location: 'inventory', x: 5, y: 0, width: 1, height: 1 }]
     const s = freeSpace(items, hidden)
     expect(s.grids[0].free).toBe(40 - 6 - 1 - 1)
     expect(s.grids[1].free).toBe(0)
-    // les objets équipés ou ailleurs n'occupent aucune grille
+    // the items equipped or elsewhere take no grid
     expect(freeSpace([record('equipped', 0, 0, 2, 4)]).free).toBe(140)
   })
 
-  it('ignore la partie d’un objet qui dépasse de la grille', () => {
+  it('ignores the part of an item that goes out of the grid', () => {
     const s = freeSpace([record('inventory', 9, 3, 2, 2), record('inventory', -1, -1, 2, 2)])
     expect(s.grids[0].free).toBe(38)
   })
 
-  it('pose les objets en glouton depuis le coin en haut à gauche, sans chevauchement', () => {
+  it('puts the items greedily from the top left corner, without overlap', () => {
     const full = Array.from({ length: 40 }, (_, i) => record('inventory', i % 10, Math.floor(i / 10)))
-    // inventaire plein sauf la case (3, 2)
+    // inventory full except the cell (3, 2)
     const s = freeSpace(full.filter((r) => !(r.x === 3 && r.y === 2)).concat(record('stash', 0, 0, 10, 10)))
     expect(fit(s, 1, 1).spots).toEqual([{ location: 'inventory', x: 3, y: 2, w: 1, h: 1 }])
     expect(fit(s, 1, 2).n).toBe(0)
@@ -52,5 +52,18 @@ describe('freeSpace', () => {
       { location: 'inventory', x: 0, y: 0, w: 2, h: 2 },
       { location: 'inventory', x: 2, y: 0, w: 2, h: 2 },
     ])
+  })
+})
+
+describe('gridSpace', () => {
+  const TAB = { key: 'stash-tab-2', cols: 10, rows: 10 }
+
+  it('counts the free cells of one tab of a shared stash: its items and its hidden cells only', () => {
+    const items = [record('stash-tab-2', 0, 0, 2, 4), record('stash-tab-2', 9, 9), record('stash-tab-1', 0, 0, 10, 10)]
+    const hidden: OccupiedCells[] = [
+      { location: 'stash-tab-2', x: 4, y: 0, width: 1, height: 2 },
+      { location: 'stash-tab-1', x: 6, y: 0, width: 1, height: 2 },
+    ]
+    expect(gridSpace(TAB, items, hidden)).toEqual({ ...TAB, free: 100 - 8 - 1 - 2, total: 100 })
   })
 })
