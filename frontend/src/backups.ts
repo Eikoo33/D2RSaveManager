@@ -39,7 +39,8 @@ export function keepOverview(o: BackupOverview) {
 
 /**
  * reads the state and the current page of the history; rejects if one of them fails, the last known state is kept. The
- * answer or the failure of an outdated read is dropped
+ * state of an outdated read is dropped, and its failure is not passed on. The page of the history follows its own rule:
+ * only its last request started counts (`usePagedHistory`)
  */
 export async function readBackups() {
   const read = ++lastEvent
