@@ -245,17 +245,19 @@ export const columns = (w: W, who: 'character' | 'mercenary') =>
   wearer(w, who)
     .findAll('.stats-column')
     .map((c) => c.findAll('.panel-title').map((h) => h.text()))
-/** rows of the tab of a wearer (those of the `.merc-body` block for the mercenary), each one the list of its
- * cells: the doll ("doll"), the subtitles of a statistics column, or the panel of the auras ("auras") */
+/** blocks of the Character tab, side by side, or rows of the Mercenary tab (those of its `.merc-body`), each one the
+ * list of its cells: the doll ("doll"), the subtitles of a statistics column, or the panel of the auras ("auras") */
 export const rows = (w: W, who: 'character' | 'mercenary' = 'character') =>
   [...(who === 'character' ? wearer(w, who) : wearer(w, who).get('.merc-body')).element.children].map((row) =>
     row.classList.contains('merc-auras-row')
       ? ['auras']
-      : [...row.querySelectorAll('.wearer-doll, .stats-column')].map((c) =>
-          c.classList.contains('wearer-doll')
-            ? 'doll'
-            : [...c.querySelectorAll('.panel-title')].map((h) => h.textContent).join(' + '),
-        ),
+      : [row, ...row.querySelectorAll('*')]
+          .filter((c) => c.matches('.wearer-doll, .stats-column'))
+          .map((c) =>
+            c.classList.contains('wearer-doll')
+              ? 'doll'
+              : [...c.querySelectorAll('.panel-title')].map((h) => h.textContent).join(' + '),
+          ),
   )
 /** part of the statistics under a subtitle: the subtitle and its table */
 export const column = (w: W, who: 'character' | 'mercenary', title: string) =>

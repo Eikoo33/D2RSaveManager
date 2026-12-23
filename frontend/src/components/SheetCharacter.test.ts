@@ -4,9 +4,11 @@ import {
   CHARACTER,
   resetSheet,
   layoutPart,
+  openTab,
   tabPanel,
   ITEMS,
   SECOND_WEAPON,
+  weaponSetChoice,
   chooseWeaponSet,
   sheet,
   answer,
@@ -21,23 +23,19 @@ enableAutoUnmount(afterEach)
 beforeEach(resetSheet)
 
 describe('Character tab', () => {
-  it('Character: its doll and its statistics, then below its resistances and the others side by side', async () => {
+  it('Character: side by side, its doll, its statistics, then its resistances above the others', async () => {
     const items = [...ITEMS, SECOND_WEAPON]
     answer({ items })
     const w = await sheet(CHARACTER, {}, 'Character')
     expect(tabPanel(w).find('.group-title').exists()).toBe(false)
     expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
-    const own = wearer(w, 'character')
     const doll = layoutPart(w, 'equipment')
-    expect(own.get('.wearer-body').element.firstElementChild).toBe(doll.element)
+    expect(wearer(w, 'character').element.firstElementChild).toBe(doll.element)
     expect(doll.props()).toMatchObject({ name: 'Azula', items, weaponSet: 0 })
     expect(layoutPart(w, 'mercenary')).toBeUndefined()
-    expect(rows(w)).toEqual([
-      ['doll', 'Statistics'],
-      ['Resistances', 'Other'],
-    ])
+    expect(rows(w)).toEqual([['doll'], ['Statistics'], ['Resistances', 'Other']])
     expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
-    expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining55')
+    expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining5Skill')
     expect(column(w, 'character', 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
     expect(column(w, 'character', 'Other').get('.none').text()).toBe('—')
     await chooseWeaponSet(w, 'II')
@@ -45,25 +43,41 @@ describe('Character tab', () => {
     expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
   })
 
-  it('Character: its level and its experience bar at the top, above its doll and its statistics', async () => {
-    answer({ experience: { experience: 150, levelExperience: 100, nextLevelExperience: 300 } })
+  it('Character: its level and its experience bar on the left of the bar under the tabs', async () => {
+    const experience = { experience: 150, levelExperience: 100, nextLevelExperience: 300 }
+    answer({ experience, items: [...ITEMS, SECOND_WEAPON] })
     const w = await sheet(CHARACTER, {}, 'Character')
-    const xp = tabPanel(w).get('.character-xp')
-    expect(tabPanel(w).element.firstElementChild).toBe(xp.element)
-    expect(xp.findComponent({ name: 'ExperienceBar' }).props()).toEqual({
-      level: 80,
-      experience: 150,
-      levelExperience: 100,
-      nextLevelExperience: 300,
-    })
+    const xp = w.get('.sheet-bar > .character-xp')
+    expect(xp.element.nextElementSibling).toBe(weaponSetChoice(w).element)
+    expect(xp.findComponent({ name: 'ExperienceBar' }).props()).toEqual({ level: 80, ...experience })
     expect(xp.get('.xp-level').text()).toBe('Level 80')
     expect(xp.get('.xp-text').text()).toBe('Experience: 150 (25%)')
+    // also without a weapon set to choose, and on this tab only
+    answer({ experience })
+    const alone = await sheet(CHARACTER, {}, 'Character')
+    expect(alone.find('.sheet-bar .character-xp').exists()).toBe(true)
+    for (const label of ['Overview', 'Skills', 'Items']) {
+      await openTab(alone, label)
+      expect(alone.find('.character-xp').exists(), label).toBe(false)
+    }
+  })
+
+  it('Character: explains the colours of the values above its blocks', async () => {
+    answer()
+    const w = await sheet(CHARACTER, {}, 'Character')
+    const legend = w.getComponent({ name: 'LegendRow' })
+    expect(legend.element.nextElementSibling).toBe(wearer(w, 'character').element)
+    expect(legend.findAll('.sample').map((s) => [s.classes()[1], s.element.parentElement!.textContent])).toEqual([
+      ['raised', 'Raised by items'],
+      ['lowered', 'Lowered by items'],
+      ['capped', 'At its maximum'],
+    ])
   })
 
   it('Character: neither level nor experience bar without a known experience', async () => {
     answer()
     const w = await sheet(CHARACTER, {}, 'Character')
-    expect(tabPanel(w).find('.character-xp').exists()).toBe(false)
-    expect(tabPanel(w).find('[role="progressbar"]').exists()).toBe(false)
+    expect(w.find('.sheet-bar').exists()).toBe(false)
+    expect(w.find('[role="progressbar"]').exists()).toBe(false)
   })
 })

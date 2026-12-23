@@ -362,9 +362,9 @@ describe('sheet of the character', () => {
         expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
       })
 
-      it('the other tabs still invite to click an item', async () => {
+      it('the Items tab still invites to click an item', async () => {
         const w = await withSkills()
-        await openTab(w, 'Character')
+        await openTab(w, 'Items')
         expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
       })
 
@@ -1245,7 +1245,13 @@ describe('sheet of the character', () => {
       store.status = { language: 'fr' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Personnage')
-      expect(rows(w)).toEqual([['doll', 'Statistiques'], ['Résistances', 'Autres']])
+      expect(rows(w)).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Autres']])
+      expect(w.get('table.resistances thead th').text()).toBe('avec objets (base)')
+      expect(w.findAll('.legend-row .sample').map((s) => s.element.parentElement!.textContent)).toEqual([
+        'Augmenté par les objets',
+        'Diminué par les objets',
+        'À son maximum',
+      ])
       await openTab(w, 'Mercenaire')
       expect(rows(w, 'mercenary')).toEqual([
         ['doll', 'Statistiques'],
@@ -1349,7 +1355,7 @@ describe('sheet of the character', () => {
   })
 })
 
-describe('item card of the Overview and of the Mercenary tab, floating beside the grids', () => {
+describe('item card of the Overview, Character and Mercenary tabs, floating beside the grids', () => {
   const CARD_STUBS = STUBS.filter((s) => s !== 'CharacterLayout')
   const at = (r: ItemRecord, x: number, y = 0) => ({ ...r, x, y })
   const HELM = at(full('Shako', 'equipped', {}, 'Equipment — Head'), 1)
@@ -1428,11 +1434,11 @@ describe('item card of the Overview and of the Mercenary tab, floating beside th
     await band.trigger('pointerup')
   }
 
-  it('leaves the whole width to the grids: no right column in the Overview, unlike the other tabs', async () => {
+  it('leaves the whole width to the grids: no right column in the Overview, unlike the Items tab', async () => {
     const w = await overview()
     expect(w.find('.preview-column').exists()).toBe(false)
     expect(w.get('.body').classes()).toContain('whole')
-    await openTab(w, 'Character')
+    await openTab(w, 'Items')
     expect(w.find('.preview-column').exists()).toBe(true)
     expect(w.get('.body').classes()).not.toContain('whole')
   })
@@ -1593,14 +1599,49 @@ describe('item card of the Overview and of the Mercenary tab, floating beside th
     expect(card(w).exists()).toBe(false)
   })
 
-  it('leaves the card of the other tabs docked, without a cross, open after a click outside or Escape', async () => {
+  it('leaves the card of the Items tab docked, without a cross, open after a click outside or Escape', async () => {
     const w = await overview()
-    await click(tabButton(w, 'Character').element)
-    await open(w, 'Shako')
+    await click(tabButton(w, 'Items').element)
+    await click(w.get('.list .item').element)
     await click(w.get('.files').element)
     await press(document.body, 'Escape')
     expect(w.get('.preview .card-column').classes()).not.toContain('floating')
     expect(w.find('.preview button.close').exists()).toBe(false)
+  })
+
+  describe('on the Character tab', () => {
+    const source = (name: string) => ({ kind: 'item' as const, name, pieces: null, itemId: name, value: 15 })
+
+    /** Character tab whose strength comes from the helm, from a charm and from a hidden quiver */
+    async function character() {
+      const lines = [source('Shako'), source('Épée'), source('Arrows')]
+      vi.mocked(api.character).mockResolvedValue({
+        ...EMPTY_SHEET,
+        items: PLACED,
+        hiddenItems: [at(full('Arrows', 'equipped'), 5)],
+        stats: { ...WEARER_STATS, equippedSources: [breakdown({ strength: lines }), breakdown()] },
+      } as never)
+      const w = await overview()
+      await click(tabButton(w, 'Character').element)
+      return w
+    }
+
+    it('floats beside the doll, the tab taking the whole width', async () => {
+      const w = await character()
+      await open(w, 'Shako')
+      expect(card(w).element.parentElement).toBe(w.get('.body.whole > .item-cards').element)
+      expect(place(w)).toMatchObject({ left: '110px', top: '-40px' })
+    })
+
+    it('opens on the spot for an item named in the pinned detail of a value, hidden items included', async () => {
+      const w = await character()
+      for (const [i, name] of ['Shako', 'Épée', 'Arrows'].entries()) {
+        await click(w.get('.stats-main button.value').element)
+        await click(w.findAll('.stats-main .sources .link')[i].element)
+        expect(currentTab(w)).toBe('Character')
+        expect(shown(w)).toBe(name)
+      }
+    })
   })
 
   describe('on the Mercenary tab', () => {
@@ -1730,7 +1771,7 @@ describe('item card of the Overview and of the Mercenary tab, floating beside th
       await drag(w)
       const before = places(w)
       expect(before[0]).toEqual(['330px', '120px', 'translate(20px, 15px)'])
-      await click(tabButton(w, 'Character').element)
+      await click(tabButton(w, 'Items').element)
       expect(cards(w)).toHaveLength(0)
       await press(document.body, 'Escape')
       await click(tabButton(w, 'Overview').element)
@@ -1852,7 +1893,7 @@ describe('item card of the Overview and of the Mercenary tab, floating beside th
       expect(names(await two({ backupDay: '20261216-ROTW' }))).toEqual(['Épée', 'Anneau'])
     })
 
-    it('has no pin on the docked card of the other tabs', async () => {
+    it('has no pin on the docked card of the Items tab', async () => {
       const w = await two()
       await openTab(w, 'Items')
       expect(w.get('.preview .card-column').find('button.pin').exists()).toBe(false)

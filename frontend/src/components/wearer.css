@@ -1,5 +1,4 @@
-/* doll and statistics of a wearer, laid out the same way in the Character tab (SheetCharacter) and in the Mercenary tab
-   (SheetMercenary), which both load this file in their scope */
+/* doll and statistics of the Mercenary tab (SheetMercenary), which loads this file in its scope */
 /* doll then statistics, side by side when the block allows it; the doll at its ideal width (cells of 34 px), reduced
    down to cells of 18 px before the statistics go below */
 .wearer-body {
@@ -23,7 +22,7 @@
 .wearer-doll :deep(.column) {
   width: var(--screen-width);
 }
-/* Character and Mercenary tabs: columns of statistics of fixed width, aligned on the left and not stretched, so that
+/* columns of statistics of fixed width, aligned on the left and not stretched, so that
    the "Base" / "With items" values stay close to their labels in a wide window; they wrap one under the other, and only
    shrink if the tab is narrower than they are (alone on their line) */
 .stats-columns {
@@ -41,7 +40,7 @@
 .stats-resistances {
   flex: 0 1 440px;
 }
-/* second row of the Character and Mercenary tabs (resistances and others), over their full width: separated from the
+/* second row (resistances and others), over their full width: separated from the
    first one like two wrapped columns (vertical gap of .stats-columns) */
 .stats-row {
   margin-top: 12px;

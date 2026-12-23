@@ -39,6 +39,7 @@ import SheetItems from './SheetItems.vue'
 import SheetMercenary from './SheetMercenary.vue'
 import SheetOverview from './SheetOverview.vue'
 import ViewSelector from './ViewSelector.vue'
+import ExperienceBar from './ExperienceBar.vue'
 import FolderBadge from './FolderBadge.vue'
 import HardcoreBanner from './HardcoreBanner.vue'
 import HomonymBadge from './HomonymBadge.vue'
@@ -89,7 +90,7 @@ const stats = ref<CharacterStats | null>(null)
 const mercenaryStats = ref<MercenaryStats | null>(null)
 /** identity of the mercenary (name, type, experience): the card at the top of its block */
 const mercenary = ref<MercenaryInfo | null>(null)
-/** experience of the character: its level and its bar at the top of the Character tab */
+/** experience of the character: its level and its bar above the Character tab */
 const experience = ref<CharacterExperience | null>(null)
 /** quests and waypoints, by act: the Quests and waypoints tab */
 const quests = ref<QuestAct[]>([])
@@ -113,9 +114,9 @@ const weaponSet = computed({
 const bar = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 /**
- * floating cards of the Overview and of the Mercenary tab, beside the grid or the doll that holds their item, otherwise
- * beside the whole layout (an item that it does not draw: belt, weapon set not shown…), or beside the tab when it has
- * no layout (mercenary of a mule)
+ * floating cards of the Overview, Character and Mercenary tabs, beside the grid or the doll that holds their item,
+ * otherwise beside the whole layout (an item that it does not draw: belt, weapon set not shown…), or beside the tab
+ * when it has no layout (Character and Mercenary tabs of a mule)
  */
 const {
   cards,
@@ -140,7 +141,7 @@ const {
 })
 /**
  * chosen item, shared by every tab: the one of the card focused last. Choosing an item opens its card, shown floating
- * on the Overview and on the Mercenary tab, docked elsewhere
+ * on the Overview, Character and Mercenary tabs, docked on the Items tab
  */
 const selected = computed<ItemRecord | null, ItemRecord>({
   get: () => front.value && front.value.item,
@@ -217,6 +218,8 @@ const tabs = computed<Tab[]>(() => [
 ])
 /** tab shown: the overview in place of a tab no longer offered (mercenary gone, character turned into a mule) */
 const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'overview'))
+/** experience written in the bar of the Character tab */
+const shownExperience = computed(() => (shownTab.value === 'character' ? experience.value : null))
 const offersWeaponSets = computed(() => hasWeaponSets.value && WEAPON_SET_TABS.includes(shownTab.value))
 /**
  * quest chosen in the Quests and waypoints tab, detailed in the right column (the summary if none); forgotten when
@@ -258,8 +261,9 @@ const chosenSkill = computed(() => {
 /** chosen aura looked up in the sheet read (a new read follows it); none if it or the mercenary is no longer there */
 const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill === selectedAura.value))
 
-/** tabs whose item cards float: they have no column for them */
-const floats = computed(() => shownTab.value === 'overview' || shownTab.value === 'mercenary')
+/** tabs that draw the items: their cards float */
+const FLOATING_TABS: Tab[] = ['overview', 'character', 'mercenary']
+const floats = computed(() => FLOATING_TABS.includes(shownTab.value))
 /** right column: the side window (skills, quests, chosen aura), or the docked card of the chosen item */
 const hasSide = computed(() => !floats.value || !!chosenAura.value)
 
@@ -322,8 +326,9 @@ function wearerOf(r: ItemRecord): Wearer | undefined {
   }
 }
 
-/** item of the mercenary clicked in the panel of its auras or in the detail of an aura: chosen on its doll */
-const selectItem = (itemId: string) => (selected.value = items.value.find((r) => r.id === itemId)!)
+/** item named as the source of a value or of an aura (a quiver is a hidden item): its card, on the tab shown */
+const selectItem = (itemId: string) =>
+  (selected.value = [...items.value, ...hiddenItems.value].find((r) => r.id === itemId)!)
 
 const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 
@@ -409,7 +414,7 @@ async function restore() {
     </div>
 
     <!-- what acts on the tab, above its columns: at the same place on each tab, whatever their width -->
-    <div v-if="shownTab === 'overview' || offersWeaponSets" class="sheet-bar">
+    <div v-if="shownTab === 'overview' || shownExperience || offersWeaponSets" class="sheet-bar">
       <template v-if="shownTab === 'overview'">
         <MoveMenu
           v-if="!readOnly"
@@ -420,6 +425,14 @@ async function restore() {
         />
         <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
       </template>
+      <div v-if="shownExperience" class="character-xp">
+        <ExperienceBar
+          :level="character.level"
+          :experience="shownExperience.experience"
+          :level-experience="shownExperience.levelExperience"
+          :next-level-experience="shownExperience.nextLevelExperience"
+        />
+      </div>
       <ViewSelector
         v-if="offersWeaponSets"
         v-model="weaponSet"
@@ -478,13 +491,13 @@ async function restore() {
           :weapon-set="weaponSet"
           :character="character"
           :mule="mule"
-          :experience="experience"
           :stats="stats"
           :items="items"
           :hidden-items="hiddenItems"
           :selected-id="selected?.id"
           :read-only="readOnly"
           @select="selected = $event"
+          @pick="selectItem"
         />
         <!-- Skills: the three trees of the class and the skills of the items, for the weapon set shown -->
         <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
@@ -537,7 +550,7 @@ async function restore() {
       </div>
       <div v-if="hasSide" class="preview-column">
         <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary;
-             on the mercenary tab, the chosen aura; elsewhere, the card of the chosen item -->
+             on the mercenary tab, the chosen aura; on the items tab, the card of the chosen item -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -673,7 +686,7 @@ h2 {
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
 }
-/* Overview, Mercenary without a chosen aura: no right column, the tab takes its room */
+/* Overview, Character, Mercenary without a chosen aura: no right column, the tab takes its room */
 .body.whole {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -711,8 +724,8 @@ h2 {
 .subtabs {
   --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
 }
-/* bar under the tabs: on the Overview, the move of the character then the filter; the choice of the weapon set at its
-   right end, on each tab */
+/* bar under the tabs: on the Overview, the move of the character then the filter; on the Character tab, its experience;
+   the choice of the weapon set at its right end, on each tab */
 .sheet-bar {
   display: flex;
   flex-wrap: wrap;
@@ -722,6 +735,14 @@ h2 {
 .filter {
   flex: 0 1 220px;
   min-width: 160px;
+}
+/* level and experience bar of the character: at the width and in the font of the card of the mercenary */
+.character-xp {
+  flex: 0 1 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
 }
 .weapon-set {
   margin-left: auto;

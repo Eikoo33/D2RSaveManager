@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import type { CharacterExperience, CharacterInfo, CharacterStats, ItemRecord } from '../api'
+import type { CharacterInfo, CharacterStats, ItemRecord } from '../api'
 import { t } from '../i18n'
-import { STAT_ROW } from '../statRow'
 import CharacterLayout from './CharacterLayout.vue'
-import ExperienceBar from './ExperienceBar.vue'
+import LegendRow from './LegendRow.vue'
 import StatsPanel from './StatsPanel.vue'
 
 /**
- * Character tab of the sheet: the level and the experience bar, then the doll (none for a mule) and the main
- * statistics, then below the resistances and the others side by side.
+ * Character tab of the sheet, in three blocks side by side: the doll (none for a mule), the main statistics, then the
+ * resistances above the others. A legend explains the colours of the values.
  */
 defineProps<{
   character: CharacterInfo
   /** character whose name matches the mule pattern */
   mule: boolean
-  experience: CharacterExperience | null
   /** weapon set of the doll and of the statistics (0 = I, 1 = II), chosen in the sheet */
   weaponSet: number
   /** none when the sheet could not be read */
@@ -26,21 +24,28 @@ defineProps<{
   /** sheet of a backup copy */
   readOnly?: boolean
 }>()
-const emit = defineEmits<{ select: [item: ItemRecord] }>()
+const emit = defineEmits<{
+  /** item clicked on the doll */
+  select: [item: ItemRecord]
+  /** id of the item clicked in the detail of a value */
+  pick: [itemId: string]
+}>()
+
+/** colours of the values, in the order of the legend */
+const COLOURS = ['raised', 'lowered', 'capped'] as const
+/** blocks of the third column */
+const SIDE = ['resistances', 'others'] as const
 </script>
 
 <template>
   <div class="tab-panel" role="tabpanel">
-    <div v-if="experience" class="character-xp">
-      <ExperienceBar
-        :level="character.level"
-        :experience="experience.experience"
-        :level-experience="experience.levelExperience"
-        :next-level-experience="experience.nextLevelExperience"
-      />
-    </div>
-    <section v-if="stats" class="wearer character">
-      <div class="wearer-body">
+    <template v-if="stats">
+      <LegendRow>
+        <span v-for="c in COLOURS" :key="c"
+          ><span :class="['sample', c]" aria-hidden="true" />{{ t(`stats.legend.${c}`) }}</span
+        >
+      </LegendRow>
+      <section class="wearer character">
         <CharacterLayout
           v-if="!mule"
           class="wearer-doll"
@@ -55,45 +60,72 @@ const emit = defineEmits<{ select: [item: ItemRecord] }>()
           :read-only="readOnly"
           @select="emit('select', $event)"
         />
-        <div class="stats-columns">
-          <div class="stats-column panel stats-main">
-            <h4 class="panel-title">{{ t('stats.main') }}</h4>
-            <StatsPanel
-              only="main"
-              :base="stats.base"
-              :equipped="stats.equipped[weaponSet]"
-              :sources="stats.equippedSources[weaponSet]"
-              :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="stats-columns stats-row">
-        <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
-          <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
+        <div class="stats-column panel stats-main">
+          <h4 class="panel-title">{{ t('stats.main') }}</h4>
           <StatsPanel
-            :only="part"
+            only="main"
             :base="stats.base"
             :equipped="stats.equipped[weaponSet]"
             :sources="stats.equippedSources[weaponSet]"
             :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+            @pick="emit('pick', $event)"
           />
         </div>
-      </div>
-    </section>
+        <div class="stats-side">
+          <div v-for="part in SIDE" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
+            <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
+            <StatsPanel
+              :only="part"
+              :base="stats.base"
+              :equipped="stats.equipped[weaponSet]"
+              :sources="stats.equippedSources[weaponSet]"
+              @pick="emit('pick', $event)"
+            />
+          </div>
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 
-<style scoped src="./wearer.css"></style>
 <style scoped>
-/* level and experience bar of the character, at the top of its tab: at the width and in the font of the card of the
-   mercenary */
-.character-xp {
+/* the three blocks on one line in a window of 1440 px (848 px for the sheet), where each one takes its share of what is
+   left; the third one goes below in a narrow window, as wide as it can be */
+.character {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+/* from cells of 24.5 px to cells of 34 px, the largest of CharacterLayout */
+.wearer-doll {
+  flex: 1 1 196px;
+  max-width: 272px;
+  margin-bottom: 0;
+}
+.stats-main {
+  flex: 1 1 268px;
+  max-width: 340px;
+}
+.stats-side {
+  flex: 1 1 324px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  max-width: 460px;
-  margin-bottom: 10px;
-  font-size: 13px;
+  gap: 12px;
+  max-width: 440px;
+}
+/* sample of a colour of the values, before its words */
+.sample {
+  width: 11px;
+  height: 11px;
+}
+.raised {
+  background: var(--blue);
+}
+.lowered {
+  background: var(--red);
+}
+.capped {
+  background: var(--gold);
 }
 </style>

@@ -7,7 +7,8 @@ import SourcedValue from './SourcedValue.vue'
 /**
  * Statistics of a wearer (character or mercenary), in the order of the screen of the game: base (save, without items)
  * and with its items. A value raised by the items is blue, a lowered one red, as in the game; a resistance at its
- * maximum is gold. The resistances, in their own table, show the three difficulties side by side: "with items (base)".
+ * maximum is gold. The resistances, in their own table, show the three difficulties side by side: "with items (base)",
+ * words written over their labels.
  * `only` chooses the part shown, one column of the statistics block of the sheet (character or mercenary). The other
  * statistics have no base column, it is always 0.
  */
@@ -39,7 +40,7 @@ const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 type Values = { base: number; equipped: number }
 /** value of a resistance cell, with its detail */
 type Cell = Values & { sources: SourceLine[] }
-type Row = Values & { key: string; label: string; percent?: boolean; sources: SourceLine[] }
+type Row = Values & { key: string; label: string; percent?: boolean; remaining?: boolean; sources: SourceLine[] }
 /** resistance: its maximum, shown under the label, and its values by difficulty (normal, nightmare, hell) */
 type Resistance = { key: string; label: string; max: number; cells: Cell[] }
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
@@ -64,12 +65,13 @@ const simple = (key: Simple): Row[] => {
     ? []
     : [{ key, label: t(`stats.${key}`), base, equipped, sources: props.sources?.[key] ?? [] }]
 }
-/** unspent points: the items do not change them */
+/** unspent points: the items do not change them, a single value is written */
 const points = (key: 'statPoints' | 'skillPoints', n: number): Row => ({
   key,
   label: t(`stats.${key}`),
   base: n,
   equipped: n,
+  remaining: true,
   sources: [],
 })
 const resistance = (key: Element): Resistance => ({
@@ -168,11 +170,11 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     </thead>
     <tbody>
       <tr v-for="r in head" :key="r.key">
-        <th>{{ r.label }}</th>
-        <td class="base">{{ show(r, r.base) }}</td>
+        <th :colspan="r.remaining ? 2 : undefined">{{ r.label }}</th>
+        <td v-if="!r.remaining" class="base">{{ show(r, r.base) }}</td>
         <SourcedValue
           class="equipped"
-          :class="change(r)"
+          :class="[change(r), { remaining: r.remaining && r.equipped }]"
           :lines="r.sources"
           :total="r.equipped"
           :percent="r.percent"
@@ -212,7 +214,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
   <table v-if="only === 'resistances'" class="resistances">
     <thead>
       <tr>
-        <th />
+        <th>{{ t('stats.withItemsBase') }}</th>
         <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
       </tr>
     </thead>
@@ -276,7 +278,7 @@ table {
   table-layout: fixed;
 }
 .stats tr > :not(:first-child) {
-  width: 24%;
+  width: 27%;
 }
 .resistances {
   margin: 6px 0;
@@ -293,6 +295,9 @@ thead th {
   font-size: 11px;
   color: var(--muted);
   text-align: right;
+}
+thead th:first-child {
+  text-align: left;
 }
 td {
   text-align: right;
@@ -326,8 +331,9 @@ td {
 .lowered {
   color: var(--red);
 }
-/* resistance at its maximum: gold, over the blue */
-.capped {
+/* resistance at its maximum: gold, over the blue; points to spend: gold too */
+.capped,
+.remaining {
   color: var(--gold);
   font-weight: 600;
 }

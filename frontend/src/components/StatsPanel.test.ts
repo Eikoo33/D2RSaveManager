@@ -49,12 +49,23 @@ describe('statistics of a wearer', () => {
       ['Dexterity', '20', '15'],
       ['Vitality', '25', '25'],
       ['Energy', '10', '10'],
-      ['Stat points remaining', '5', '5'],
-      ['Skill points remaining', '2', '2'],
+      ['Stat points remaining', '5'],
+      ['Skill points remaining', '2'],
       ['Stamina', '84', '84'],
       ['Life', '55', '1,234'],
       ['Mana', '10', '10'],
     ])
+  })
+
+  it('writes the remaining points once, in gold when there are some', () => {
+    const w = mount(StatsPanel, {
+      props: { base: BASE, equipped: EQUIPPED, points: { stat: 5, skill: 0 }, only: 'main' },
+    })
+    const points = (label: string) => row(w, label).findAll('td').map((c) => [c.text(), c.classes('remaining')])
+    expect(points('Stat points')).toEqual([['5', true]])
+    expect(points('Skill points')).toEqual([['0', false]])
+    // under the values with items
+    expect(row(w, 'Stat points').get('th').attributes('colspan')).toBe('2')
   })
 
   it('tells a value raised or lowered by the items', () => {
@@ -69,7 +80,12 @@ describe('statistics of a wearer', () => {
     const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'resistances' } })
     expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['resistances'])
     expect(w.find('button').exists()).toBe(false)
-    expect(w.findAll('table.resistances thead th').map((c) => c.text())).toEqual(['', 'Normal', 'Nightmare', 'Hell'])
+    expect(w.findAll('table.resistances thead th').map((c) => c.text())).toEqual([
+      'with items (base)',
+      'Normal',
+      'Nightmare',
+      'Hell',
+    ])
     expect(resistances(w)).toEqual([
       ['Fire resistance', 'max 80%', '75 (0)', '75 (-40)', '15 (-100)'],
       ['Cold resistance', 'max 75%', '30 (0)', '-10 (-40)', '-70 (-100)'],
@@ -125,7 +141,12 @@ describe('statistics of a wearer', () => {
     const main = part('main')
     expect(main.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'Avec objets'])
     const res = part('resistances')
-    expect(res.findAll('table.resistances thead th').map((c) => c.text())).toEqual(['', 'Normal', 'Cauchemar', 'Enfer'])
+    expect(res.findAll('table.resistances thead th').map((c) => c.text())).toEqual([
+      'avec objets (base)',
+      'Normal',
+      'Cauchemar',
+      'Enfer',
+    ])
     expect(resistances(res)).toEqual([
       ['Résistance au feu', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
       ['Résistance au froid', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
@@ -137,8 +158,8 @@ describe('statistics of a wearer', () => {
       ['Dextérité', '20', '20'],
       ['Vitalité', '25', '25'],
       ['Énergie', '10', '10'],
-      ['Points de stat. restants', '0', '0'],
-      ['Points de compétence restants', '0', '0'],
+      ['Points de stat. restants', '0'],
+      ['Points de compétence restants', '0'],
       ['Endurance', '84', '84'],
       ['Vie', '55', '55'],
       ['Mana', '10', '10'],

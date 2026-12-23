@@ -476,6 +476,14 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
   })
 
+  it('holds the three blocks of the Character tab on one line at 1440 px', () => {
+    const basis = (selector: string) =>
+      Number(/flex: 1 1 (\d+)px;/.exec(rule(scoped('SheetCharacter'), selector)!)![1])
+    const gap = Number(/gap: 12px (\d+)px;/.exec(rule(scoped('SheetCharacter'), '.character')!)![1])
+    // 848 px without the scroll bar of the sheet, 844 px in the window of a backup
+    expect(basis('.wearer-doll') + basis('.stats-main') + basis('.stats-side') + 2 * gap).toBeLessThanOrEqual(844)
+  })
+
   it('puts the choice of the weapon set of the character sheet at the right end of the bar under the tabs', () => {
     expect(rule(scoped('CharacterDetail'), '.sheet-bar')).toMatch(/display: flex;[^}]*align-items: flex-end;/)
     expect(rule(scoped('CharacterDetail'), '.weapon-set')).toContain('margin-left: auto;')
