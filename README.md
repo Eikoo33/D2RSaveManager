@@ -35,12 +35,17 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/character-layout.png"><img src="doc/functional/images/user-guide/character-layout.png" alt="The layout of a character"></a><br><sub>The layout of a character</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/skills-summary.png"><img src="doc/functional/images/user-guide/skills-summary.png" alt="The skills of a character"></a><br><sub>The skills of a character</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/skills.png"><img src="doc/functional/images/user-guide/skills.png" alt="The detail of a skill"></a><br><sub>The detail of a skill</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/skill-level-bubble.png"><img src="doc/functional/images/user-guide/skill-level-bubble.png" alt="The bubble of a skill level"></a><br><sub>The bubble of a skill level</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/skills.png"><img src="doc/functional/images/user-guide/skills.png" alt="The detail of a skill"></a><br><sub>The detail of a skill</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/quests.png"><img src="doc/functional/images/user-guide/quests.png" alt="The quests of a character"></a><br><sub>The quests of a character</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/sheet-items.png"><img src="doc/functional/images/user-guide/sheet-items.png" alt="The Items tab of a character sheet"></a><br><sub>The Items tab of a character sheet</sub></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/mule-space.png"><img src="doc/functional/images/user-guide/mule-space.png" alt="The sheet of a mule"></a><br><sub>The sheet of a mule</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/stash-sheet.png"><img src="doc/functional/images/user-guide/stash-sheet.png" alt="The sheet of a shared stash"></a><br><sub>The sheet of a shared stash</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/stash-runes.png"><img src="doc/functional/images/user-guide/stash-runes.png" alt="The Runes tab of a shared stash"></a><br><sub>The Runes tab of a shared stash</sub></td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/items.png"><img src="doc/functional/images/user-guide/items.png" alt="The Items tab"></a><br><sub>The Items tab</sub></td>
@@ -50,36 +55,39 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/move-to.png"><img src="doc/functional/images/user-guide/move-to.png" alt="The Move to window"></a><br><sub>The Move to window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/transfer.png"><img src="doc/functional/images/user-guide/transfer.png" alt="The Transfer tab"></a><br><sub>The Transfer tab</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/favourites.png"><img src="doc/functional/images/user-guide/favourites.png" alt="The favourite lists"></a><br><sub>The favourite lists</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/transfer-undo.png"><img src="doc/functional/images/user-guide/transfer-undo.png" alt="The Undo button after a move"></a><br><sub>The Undo button after a move</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/favourites.png"><img src="doc/functional/images/user-guide/favourites.png" alt="The Favourites sub-tab"></a><br><sub>The Favourites sub-tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/archive.png"><img src="doc/functional/images/user-guide/archive.png" alt="An archive folder"></a><br><sub>An archive folder</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/backups.png"><img src="doc/functional/images/user-guide/backups.png" alt="The Backups tab"></a><br><sub>The Backups tab</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/scans.png"><img src="doc/functional/images/user-guide/scans.png" alt="The Scans tab"></a><br><sub>The Scans tab</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/scans.png"><img src="doc/functional/images/user-guide/scans.png" alt="The Scans tab"></a><br><sub>The Scans tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/settings.png"><img src="doc/functional/images/user-guide/settings.png" alt="The Settings window"></a><br><sub>The Settings window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-backup.png"><img src="doc/functional/images/user-guide/restore-backup.png" alt="The characters of a backup"></a><br><sub>The characters of a backup</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-character.png"><img src="doc/functional/images/user-guide/restore-character.png" alt="A character restored from a backup"></a><br><sub>A character restored from a backup</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-character.png"><img src="doc/functional/images/user-guide/restore-character.png" alt="A character restored from a backup"></a><br><sub>A character restored from a backup</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/new-version.png"><img src="doc/functional/images/user-guide/new-version.png" alt="The new version banner"></a><br><sub>The new version banner</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/log.png"><img src="doc/functional/images/user-guide/log.png" alt="The Log tab of the Settings window"></a><br><sub>The Log tab of the Settings window</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-copies.png"><img src="doc/functional/images/user-guide/restore-copies.png" alt="The dated backups of the Restore sub-tab"></a><br><sub>The dated backups of the Restore sub-tab</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-copies.png"><img src="doc/functional/images/user-guide/restore-copies.png" alt="The dated backups of the Restore window"></a><br><sub>The dated backups of the Restore window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection.png"><img src="doc/functional/images/user-guide/collection.png" alt="The Collection tab"></a><br><sub>The Collection tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-entry.png"><img src="doc/functional/images/user-guide/collection-entry.png" alt="The detail of a found entry"></a><br><sub>The detail of a found entry</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-dated.png"><img src="doc/functional/images/user-guide/collection-dated.png" alt="A dated collection"></a><br><sub>A dated collection</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-dated.png"><img src="doc/functional/images/user-guide/collection-dated.png" alt="A dated collection"></a><br><sub>A dated collection</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-trophy.png"><img src="doc/functional/images/user-guide/collection-trophy.png" alt="A trophy"></a><br><sub>A trophy</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-delete.png"><img src="doc/functional/images/user-guide/collection-delete.png" alt="The deletion of a dated collection"></a><br><sub>The deletion of a dated collection</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-restore.png"><img src="doc/functional/images/user-guide/collection-restore.png" alt="The backups of a collection"></a><br><sub>The backups of a collection</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-restore.png"><img src="doc/functional/images/user-guide/collection-restore.png" alt="The backups of a collection"></a><br><sub>The backups of a collection</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-restore-choice.png"><img src="doc/functional/images/user-guide/collection-restore-choice.png" alt="The choice between two dated collections"></a><br><sub>The choice between two dated collections</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-tab.png"><img src="doc/functional/images/user-guide/data-tab.png" alt="The Data tab of the Settings window"></a><br><sub>The Data tab of the Settings window</sub></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-import.png"><img src="doc/functional/images/user-guide/data-import.png" alt="The window of an import"></a><br><sub>The window of an import</sub></td>
   </tr>
 </table>

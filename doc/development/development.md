@@ -365,7 +365,7 @@ The tests do not depend on this setting.
 
 ## Screenshots of the user guide
 
-The screenshots of the [user guide](../functional/user-guide.md) are in `doc/functional/images/user-guide/`: PNG, 1440 px wide.
+The screenshots of the [user guide](../functional/user-guide.md) are in `doc/functional/images/user-guide/`. They are palette PNG files (256 colours at most), 1440 px wide.
 
 - They are taken on the reference saves, in English.
 - Never on the real saves: their names and items become public in the repository.
@@ -393,11 +393,32 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Check and clean up**:
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 37 screenshots weigh 46.7 MB as Edge writes them, and 10.2 MB as palette PNG.
+   - Convert each file with the Node library `sharp`:
+     ```js
+     await sharp(file).png({ palette: true, quality: 50, effort: 10 }).toFile(output)
+     ```
+   - `sharp` is not a dependency of the project. Install it in a temporary folder outside the repository.
+   - Look at the converted screenshot: the colours must stay those of the interface.
+6. **Check and clean up**:
    - look at every screenshot before copying it into `doc/functional/images/user-guide/`;
    - the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it;
    - stop the server with `--quit` and the same `--d2r.settings-file` as its launch. `--quit` finds the instance by its data folder, not by its port: without it, the command stops the user's own instance on the default data folder;
    - delete the copies, the `C:\Users\Public` folders included.
+
+### The new-version banner
+
+The banner of `new-version.png` shows only when GitHub publishes a release newer than the running version. The server gives the running version in its status. The front end asks GitHub for the latest release itself, with the function `latestRelease` of `frontend/src/updateCheck.ts`.
+
+The screenshot needs two things:
+
+1. **A server whose version has no `-beta`.** `latestRelease` sends its request only when the running version is made of numbers and dots. A beta version therefore asks nothing.
+   - The server takes its version from `backend/Cargo.toml` when it is built.
+   - Build it in a copy of the repository where that version has no `-beta` (`1.8.0` instead of `1.8.0-beta`).
+   - Never change the version in the repository for this.
+2. **An answer in place of GitHub.** The application sends its request to `https://api.github.com/repos/Eikoo33/D2RSaveManager/releases/latest`. The page `zz-shot.html` answers it itself. Its answer names a newer release with two fields:
+   - `tag_name`, the version, made of numbers and dots (`1.9`);
+   - `html_url`, the page of the release on GitHub.
 
 ## User guide as a PDF
 
@@ -423,7 +444,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 50 pages, 5.5 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 60 pages, 14 MB.
 
 ## Updating the game data after a D2R patch
 
