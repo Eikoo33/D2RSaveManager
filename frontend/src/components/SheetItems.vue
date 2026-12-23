@@ -219,8 +219,8 @@ const refs = computed(() => [{ folder: props.character.folder, name: props.chara
   flex: none;
   max-width: 45%;
 }
-/* the whole row (checkbox, item, buffer button) is lit: hover, item shown (gold mark of style.css). A picked item is told
-   by its ticked checkbox */
+/* the whole row (checkbox, item, buffer button) is lit: hover, item shown (gold mark of style.css). A picked item is
+   told by its ticked checkbox */
 .row {
   display: flex;
   align-items: center;

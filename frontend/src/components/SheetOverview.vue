@@ -27,9 +27,9 @@ defineProps<{
 }>()
 const emit = defineEmits<{ select: [item: ItemRecord] }>()
 const weaponSet = defineModel<number>('weaponSet', { required: true })
-
 /** free spots hovered in the free space strip, shown in green in the layout */
-const highlight = ref<Spot[]>([])
+const highlight = defineModel<Spot[]>('highlight', { required: true })
+
 /** what the floating cards of the sheet are placed beside */
 const layout = ref<InstanceType<typeof CharacterLayout> | null>(null)
 defineExpose({ layout })

@@ -515,7 +515,8 @@ describe('choice of the items to move, on the character sheet', () => {
     })
 
     it('puts the item in the buffer, confirms it and marks it next to its name, the item shown unchanged', async () => {
-      const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
+      const view = bufferView({ entries: [buffered('/Azula#4', 'Épée')] })
+      const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(view)
       const w = await sheet()
       expect(mark(w, 'Épée')?.exists()).toBe(false)
 

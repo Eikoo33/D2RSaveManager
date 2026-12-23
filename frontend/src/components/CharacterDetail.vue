@@ -20,6 +20,7 @@ import { moveCharacters } from '../dialogs'
 import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
 import GoldLine from './GoldLine.vue'
+import type { Spot } from '../freeSpace'
 import { useFloatingCards } from '../floatingCards'
 import { rereadItem } from '../rereadItem'
 import MoveSelectionBar from './MoveSelectionBar.vue'
@@ -131,6 +132,8 @@ const selected = computed<ItemRecord | null>({
   get: () => front.value && front.value.item,
   set: (r) => (r ? openCard(r) : closeUnpinned()),
 })
+/** free spots hovered in the free space strip, shown in green in the layout of the Overview */
+const highlight = ref<Spot[]>([])
 const filter = ref('')
 
 // buffer button and mark, star of the favourite lists on each row; none on a backup copy
@@ -417,6 +420,7 @@ async function restore() {
           v-else-if="shownTab === 'overview'"
           ref="overview"
           v-model:weapon-set="weaponSet"
+          v-model:highlight="highlight"
           :character="character"
           :mule="mule"
           :items="items"
@@ -651,8 +655,8 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
-/* tabs at the sizes of the mockup. The letters of the six French tabs take 709 px: their twelve sides share what is left
-   of the sheet, from 6 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar, hence
+/* tabs at the sizes of the mockup. The letters of the six French tabs take 709 px: their twelve sides share what is
+   left of the sheet, from 6 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar, hence
    724 px). Narrower than 800 px, the small size of the mockup (below): 661 px in French, then the bar wraps */
 .subtabs {
   --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
