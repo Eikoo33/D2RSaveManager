@@ -1571,9 +1571,12 @@ export const api = {
   renameFavouriteList: (name: string, newName: string) =>
     request<FavouritesView>('PATCH', `/api/favourites/${enc(name)}`, { newName }),
   deleteFavouriteList: (name: string) => request<FavouritesView>('DELETE', `/api/favourites/${enc(name)}`),
-  /** ajoute un objet (`ItemRecord.id`) à une liste ; un objet déjà dans la liste n'y change rien */
-  addFavourite: (list: string, itemId: string) =>
-    request<FavouritesView>('POST', `/api/favourites/${enc(list)}/items`, { itemId }),
+  /**
+   * adds an item (`ItemRecord.id`) to a list, at this index of its entries, otherwise at the end; an item already in the
+   * list keeps its place
+   */
+  addFavourite: (list: string, itemId: string, position?: number) =>
+    request<FavouritesView>('POST', `/api/favourites/${enc(list)}/items`, { itemId, position }),
   /** retire un objet d'une liste par son identifiant du jeu (`FavouriteItem.id`) */
   removeFavourite: (list: string, id: string) =>
     request<FavouritesView>('DELETE', `/api/favourites/${enc(list)}/items/${enc(id)}`),

@@ -23,6 +23,7 @@ import {
   listNames,
   listsOf,
   outcomeParts,
+  putBackInList,
   removeFromList,
   renameList,
   toggleFavourite,
@@ -249,6 +250,7 @@ describe('changes of the lists that throw their refusal (Favourites sub-tab)', (
       [() => renameList('Build', 'Gear'), rename, ['Build', 'Gear']],
       [() => deleteList('Build'), remove, ['Build']],
       [() => addToList('Gear', '/Mule.d2s#1a2b3c4d'), add, ['Gear', '/Mule.d2s#1a2b3c4d']],
+      [() => putBackInList('Gear', '/Mule.d2s#1a2b3c4d', 0), add, ['Gear', '/Mule.d2s#1a2b3c4d', 0]],
       [() => removeFromList('Gear', '1a2b3c4d'), take, ['Gear', '1a2b3c4d']],
     ] as const) {
       favourites.lists = VIEW.lists

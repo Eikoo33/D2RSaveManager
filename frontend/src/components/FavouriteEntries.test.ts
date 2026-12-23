@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { h, ref } from 'vue'
+import { h, KeepAlive, ref } from 'vue'
 import {
   api,
   type BufferedItem,
@@ -322,6 +322,112 @@ describe('FavouriteEntries, actions on the items', () => {
     dialog.current!.resolve('')
     await flushPromises()
     expect(remove).toHaveBeenCalledWith('Build', 'deadbeef')
+  })
+
+  describe('undo of a removal', () => {
+    const after = { lists: [list('Build', [GRIP, RING]), list('runes')] }
+    /** removes the Harlequin Crest, second of its list, and gives the notification that offers to undo it */
+    async function removed(w: Wrapper) {
+      vi.spyOn(api, 'removeFavourite').mockResolvedValue(after)
+      await entries(w)[1].get('button.remove').trigger('click')
+      await flushPromises()
+      return store.toasts.at(-1)!
+    }
+    const names = (w: Wrapper) => entries(w).map((e) => e.get('.name').text())
+
+    it.each([
+      ['en', 'Harlequin Crest removed from Build', 'Undo'],
+      ['fr', 'Harlequin Crest retiré de Build', 'Annuler'],
+    ])('is offered for as long as any message (%s)', async (language, text, label) => {
+      vi.useFakeTimers()
+      store.status = { language, itemLanguage: 'en' } as Status
+      const message = await removed(view())
+      expect([message.kind, message.text, message.action!.label, message.closable]).toEqual(['ok', text, label, false])
+      vi.advanceTimersByTime(4499)
+      expect(store.toasts).toHaveLength(1)
+      vi.advanceTimersByTime(1)
+      expect(store.toasts).toEqual([])
+      vi.useRealTimers()
+    })
+
+    it('puts the item back at its place, by its first copy; the numbers and the marks follow', async () => {
+      moveBuffer.entries = [{ reference: 'r', name: SHAKO.name, itemId: '/Eikar#0badc0de' } as BufferedItem]
+      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
+      const w = view()
+      const { action } = await removed(w)
+      expect(names(w)).toEqual(['Venom Grip', 'Bul-Kathos Wedding Band'])
+      expect(w.get('.summary').text()).toContain('2 items · 1 found')
+      expect(w.find('.in-buffer').exists()).toBe(false)
+      action!.run()
+      await flushPromises()
+      // the id of a copy, not the identifier of the favourite: two items share this one
+      expect(add).toHaveBeenCalledExactlyOnceWith('Build', '/Eikar#0badc0de', 1)
+      expect(names(w)).toEqual(['Venom Grip', 'Harlequin Crest', 'Bul-Kathos Wedding Band'])
+      expect(w.get('.summary').text()).toContain('3 items · 2 found')
+      expect(w.findAll('.in-buffer')).toHaveLength(1)
+    })
+
+    it('is not offered for a refused removal, nor for an item not found', async () => {
+      const remove = vi.spyOn(api, 'removeFavourite').mockRejectedValueOnce(new Error('Not in the list.'))
+      const w = view()
+      await entries(w)[0].get('button.remove').trigger('click')
+      await flushPromises()
+      expect(store.toasts).toEqual([])
+      remove.mockResolvedValue({ lists: [list('Build', [GRIP, SHAKO])] })
+      await entries(w)[2].get('button.remove').trigger('click')
+      dialog.current!.resolve('')
+      await flushPromises()
+      expect(names(w)).toHaveLength(2)
+      expect(store.toasts).toEqual([])
+    })
+
+    it('writes its refusal above the items of the list', async () => {
+      vi.spyOn(api, 'addFavourite').mockRejectedValue(new Error('This item is hidden.'))
+      const w = view()
+      const { action } = await removed(w)
+      action!.run()
+      await flushPromises()
+      expect(w.get('.refused.error-text').text()).toBe('This item is hidden.')
+      expect(store.toasts.filter((m) => m.kind === 'error')).toEqual([])
+    })
+
+    it('puts the item back in its own list when another one is open, whose items do not change', async () => {
+      const w = view()
+      const { action } = await removed(w)
+      const add = vi.spyOn(api, 'addFavourite')
+      favourites.lists = [list('runes', [GRIP]), after.lists[0]]
+      await flushPromises()
+      add.mockResolvedValueOnce({ lists: [list('runes', [GRIP]), VIEW.lists[0]] })
+      action!.run()
+      await flushPromises()
+      expect(add).toHaveBeenCalledWith('Build', '/Eikar#0badc0de', 1)
+      expect(w.get('.window-title').text()).toBe('runes')
+      expect(names(w)).toEqual(['Venom Grip'])
+      expect(favourites.lists[1].entries).toHaveLength(3)
+      // a refusal does not belong to the list that is open
+      add.mockRejectedValueOnce(new Error('No favourite list is named Build.'))
+      action!.run()
+      await flushPromises()
+      expect(w.find('.refused').exists()).toBe(false)
+      expect(store.toasts.at(-1)).toMatchObject({ kind: 'error', text: 'No favourite list is named Build.' })
+    })
+
+    it('tells its refusal in a message when the sub-tab is no longer shown', async () => {
+      vi.spyOn(api, 'addFavourite').mockRejectedValue(new Error('This item is hidden.'))
+      const shown = ref(true)
+      const w = mount(() =>
+        h(KeepAlive, () => (shown.value ? h(FavouriteEntries, { list: favourites.lists[0] }) : h('p'))),
+      )
+      const { action } = await removed(w)
+      shown.value = false
+      await flushPromises()
+      action!.run()
+      await flushPromises()
+      expect(store.toasts.at(-1)).toMatchObject({ kind: 'error', text: 'This item is hidden.' })
+      shown.value = true
+      await flushPromises()
+      expect(w.find('.refused').exists()).toBe(false)
+    })
   })
 
   it('shows the refusal of the removal above the items', async () => {

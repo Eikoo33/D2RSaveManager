@@ -367,6 +367,8 @@ const messages = {
   'favourites.remove': 'Remove from the list',
   'favourites.removeLostTitle': 'Remove this item from the list?',
   'favourites.removeLostText': 'It is not found in the saves: this cannot be undone.',
+  'favourites.removed': '{item} removed from {list}',
+  'favourites.undo': 'Undo',
   'favourites.order': 'In the order they were added.',
   'favourites.toBufferHelp': 'Puts the {n} items found in the buffer of the Move sub-tab. The list is unchanged.',
   'favourites.toBufferHelpOne': 'Puts {n} item found in the buffer of the Move sub-tab. The list is unchanged.',

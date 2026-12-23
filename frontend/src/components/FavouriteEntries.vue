@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onActivated, onDeactivated, ref, watch } from 'vue'
 import type { FavouriteItem, FavouriteList } from '../api'
 import { confirmDialog } from '../dialogs'
-import { type BufferOutcome, favouritesToBuffer, outcomeParts, removeFromList } from '../favourites'
+import { type BufferOutcome, favouritesToBuffer, outcomeParts, putBackInList, removeFromList } from '../favourites'
 import { t, tCount } from '../i18n'
 import { bufferEntryOf } from '../moveBuffer'
 import { locationLabel, notFoundText, recordOwner } from '../ownerLabel'
 import { keepRefusal } from '../refusal'
-import { qualityClass } from '../store'
+import { qualityClass, toast, toastError } from '../store'
 import BufferToggle from './BufferToggle.vue'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -47,9 +47,13 @@ const holds = (e: FavouriteItem, id?: string) => e.copies.some((c) => c.id === i
 const found = computed(() => props.list!.entries.filter((e) => e.copies.length > 0).length)
 const missing = computed(() => props.list!.entries.length - found.value)
 
-/** asks first for an item not found: nothing could put it back in the list */
+/**
+ * removes an item from the list, then offers for a moment to undo it. Nothing could put an item not found back in the
+ * list: its removal is asked first, and not undone
+ */
 async function removeEntry(e: FavouriteItem) {
-  const { name } = props.list!
+  const { name, entries } = props.list!
+  const position = entries.indexOf(e)
   if (e.copies.length === 0) {
     const sure = await confirmDialog(
       t('favourites.removeLostTitle'),
@@ -59,7 +63,26 @@ async function removeEntry(e: FavouriteItem) {
     )
     if (!sure) return
   }
-  await keepRefusal(refusal, () => removeFromList(name, e.id))
+  const removed = await keepRefusal(refusal, () => removeFromList(name, e.id))
+  if (!removed || e.copies.length === 0) return
+  toast(t('favourites.removed', { item: e.name, list: name }), 'ok', 4500, {
+    label: t('favourites.undo'),
+    run: () => void putBack(name, e.copies[0].id, position),
+  })
+}
+
+/** the sub-tab is shown, not another one */
+const active = ref(true)
+onActivated(() => (active.value = true))
+onDeactivated(() => (active.value = false))
+/** a refusal is written above the items of the list, or is an error toast when this list is no longer on the screen */
+async function putBack(name: string, itemId: string, position: number) {
+  try {
+    await putBackInList(name, itemId, position)
+  } catch (error) {
+    if (active.value && props.list?.name === name) refusal.value = (error as Error).message
+    else toastError(error)
+  }
 }
 
 /**

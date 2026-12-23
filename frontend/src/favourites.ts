@@ -13,8 +13,8 @@ import { store, toast, toastError } from './store'
  *   item, the lists that hold it;
  * - `toggleFavourite(list, item, ticked)`, `createFavouriteList(name, item?)`: what the rows change; each failure is an
  *   error toast that gives the message of the backend;
- * - `createList`, `renameList`, `deleteList`, `addToList`, `removeFromList`, `favouritesToBuffer`: what the views of
- *   the favourites change; each refusal is thrown, for the view to show it in its place;
+ * - `createList`, `renameList`, `deleteList`, `addToList`, `putBackInList`, `removeFromList`, `favouritesToBuffer`:
+ *   what the views of the favourites change; each refusal is thrown, for the view to show it in its place;
  *   `favouritesToBuffer` gives what became of the items, for the view to write it (`outcomeParts`);
  * - `addToFavouriteList(list, items, create?)`: what the selection bar changes; each refusal is an error toast.
  * Each route of the favourites returns the whole view: it replaces the lists.
@@ -39,6 +39,9 @@ export const renameList = (name: string, newName: string) => apply(api.renameFav
 export const deleteList = (name: string) => apply(api.deleteFavouriteList(name))
 /** adds the item read `itemId` to the list */
 export const addToList = (list: string, itemId: string) => apply(api.addFavourite(list, itemId))
+/** adds the item read `itemId` to the list, at this index of its entries: the one it had before its removal */
+export const putBackInList = (list: string, itemId: string, position: number) =>
+  apply(api.addFavourite(list, itemId, position))
 /** removes from the list the item that has the game identifier `id` (`FavouriteItem.id`) */
 export const removeFromList = (list: string, id: string) => apply(api.removeFavourite(list, id))
 

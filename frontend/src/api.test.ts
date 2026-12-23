@@ -278,6 +278,13 @@ describe('routes', () => {
       { itemId: 'Eikar.d2s#1a2b3c4d' },
     ],
     [
+      'addFavourite at a position',
+      () => api.addFavourite('Build #1', 'Eikar.d2s#1a2b3c4d', 0),
+      'POST',
+      '/api/favourites/Build%20%231/items',
+      { itemId: 'Eikar.d2s#1a2b3c4d', position: 0 },
+    ],
+    [
       'removeFavourite',
       () => api.removeFavourite('Build #1', '1a2b3c4d'),
       'DELETE',
