@@ -1,0 +1,212 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import type { FavouriteList } from '../api'
+import { confirmDialog } from '../dialogs'
+import { createList, deleteList, renameList } from '../favourites'
+import { t } from '../i18n'
+import { keepRefusal } from '../refusal'
+import BinIcon from './BinIcon.vue'
+
+/**
+ * Window of the lists of the Favourites sub-tab: the lists given, with their number of items, the chosen one marked;
+ * a click chooses one, ✎ renames it in place, the bin deletes it after a confirmation, and the field at the bottom
+ * creates one. A refusal of one of these actions is shown under the lists, until the next one.
+ */
+const props = defineProps<{
+  /** lists shown, in the order of the API */
+  lists: FavouriteList[]
+  current: FavouriteList | undefined
+  /** only the lists of an item are shown: ✕ asks for all of them */
+  filtered: boolean
+}>()
+const emit = defineEmits<{
+  /** name of the list clicked */
+  choose: [name: string]
+  /** name to follow without a click: the list just created, or the new name of the chosen one */
+  follow: [name: string]
+  showAll: []
+}>()
+
+/** refusal of the last action (create, rename, delete) */
+const refusal = ref<string | null>(null)
+
+/** name of the new list being typed */
+const draft = ref('')
+async function create() {
+  const name = draft.value.trim()
+  if (!name) return
+  if (await keepRefusal(refusal, () => createList(name))) {
+    emit('follow', name)
+    draft.value = ''
+  }
+}
+
+/** list being renamed, and the name typed */
+const editing = ref<string | null>(null)
+const renameText = ref('')
+function startRename(l: FavouriteList) {
+  editing.value = l.name
+  renameText.value = l.name
+}
+/** an empty or unchanged name gives up the renaming; a refusal keeps the field open */
+async function submitRename(l: FavouriteList) {
+  const name = renameText.value.trim()
+  const wasCurrent = l === props.current
+  if (name && name !== l.name && !(await keepRefusal(refusal, () => renameList(l.name, name)))) return
+  editing.value = null
+  if (wasCurrent && name) emit('follow', name)
+}
+
+async function remove(l: FavouriteList) {
+  const ok = await confirmDialog(
+    t('favourites.deleteTitle'),
+    t('favourites.deleteText', { name: l.name }),
+    t('favourites.delete'),
+    true,
+  )
+  if (ok) await keepRefusal(refusal, () => deleteList(l.name))
+}
+</script>
+
+<template>
+  <aside class="lists-column window side">
+    <h2 class="window-title">{{ t('favourites.title') }}</h2>
+    <div v-if="filtered" class="item-filter">
+      {{ t('favourites.itemFilter') }}
+      <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="emit('showAll')">
+        ✕
+      </button>
+    </div>
+    <ul v-if="lists.length > 0" class="lists">
+      <li v-for="l in lists" :key="l.name" :class="{ on: l === current }" @click="emit('choose', l.name)">
+        <input
+          v-if="editing === l.name"
+          v-model="renameText"
+          type="text"
+          class="rename-input"
+          @click.stop
+          @keydown.enter="submitRename(l)"
+          @keydown.esc="editing = null"
+        />
+        <template v-else>
+          <span class="list-name">{{ l.name }}</span>
+          <span class="count">{{ l.entries.length }}</span>
+          <span class="tools" @click.stop>
+            <button type="button" class="ghost small rename" :title="t('favourites.rename')" @click="startRename(l)">
+              ✎
+            </button>
+            <button type="button" class="ghost small delete" :title="t('favourites.deleteHint')" @click="remove(l)">
+              <BinIcon class="bin" />
+            </button>
+          </span>
+        </template>
+      </li>
+    </ul>
+    <p v-else-if="filtered" class="no-list muted">{{ t('favourites.itemInNoList') }}</p>
+    <p v-else class="empty muted">{{ t('favourites.empty') }}</p>
+    <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
+    <form class="new-list" @submit.prevent="create">
+      <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
+      <button type="submit" class="small" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
+    </form>
+  </aside>
+</template>
+
+<style scoped>
+.lists-column {
+  --window-pad: 12px;
+}
+.lists-column .window-title {
+  margin-bottom: 12px;
+}
+p {
+  margin: 0;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lists li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.lists li:hover {
+  background: var(--panel-3);
+}
+.lists li.on {
+  color: var(--gold);
+  border-color: var(--border-strong);
+  background: var(--panel-3);
+}
+.list-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.count {
+  color: var(--faint);
+  font-size: 12px;
+}
+.rename-input {
+  flex: 1;
+  min-width: 0;
+}
+.tools {
+  display: flex;
+  gap: 2px;
+}
+/* ✎ and the bin at the same size, readable in the colour of the icon buttons */
+.tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  padding: 3px 6px;
+}
+.bin {
+  width: 14px;
+  height: 14px;
+}
+/* new list: the field, then its button, at the height of the field */
+.new-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 10px;
+}
+.new-list button {
+  white-space: nowrap;
+}
+.new-list input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+/* filter of the lists of the asked item: a small box, closed by ✕ */
+.item-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--gold);
+  font-size: 12px;
+}
+.lists-column .refused {
+  margin-top: 8px;
+}
+</style>

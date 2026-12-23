@@ -466,8 +466,8 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 
   it('puts the button of a new favourite list under its name when the row is too narrow for both', () => {
-    expect(rule(scoped('FavouritesView'), '.new-list')).toContain('flex-wrap: wrap;')
-    expect(rule(scoped('FavouritesView'), '.new-list input')).toContain('flex: 1 1 140px;')
+    expect(rule(scoped('FavouriteLists'), '.new-list')).toContain('flex-wrap: wrap;')
+    expect(rule(scoped('FavouriteLists'), '.new-list input')).toContain('flex: 1 1 140px;')
   })
 
   it('keeps the title of the equipment clear of the choice of the weapon set', () => {

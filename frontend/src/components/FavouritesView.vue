@@ -1,22 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { FavouriteItem, FavouriteList, ItemRecord } from '../api'
-import { confirmDialog } from '../dialogs'
 import {
-  createList,
-  deleteList,
   favourites,
   favouritesToBuffer,
   followFavourites,
   removeFromList,
-  renameList,
   toggleFavourite,
 } from '../favourites'
 import { t } from '../i18n'
 import { notFoundText, recordPlace } from '../ownerLabel'
+import { keepRefusal } from '../refusal'
 import { qualityClass, store } from '../store'
-import BinIcon from './BinIcon.vue'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteLists from './FavouriteLists.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -52,66 +49,16 @@ const shownLists = computed(() =>
 /** name of the chosen list; the first one shown when it is not (or no longer) shown */
 const chosenName = ref<string | null>(null)
 const current = computed(() => shownLists.value.find((l) => l.name === chosenName.value) ?? shownLists.value[0])
-function choose(l: FavouriteList) {
-  chosenName.value = l.name
+function choose(name: string) {
+  chosenName.value = name
   entryRefusal.value = null
 }
 
-/** refusal of the last action on the lists (create, rename, delete), then on the items of the chosen list */
-const listRefusal = ref<string | null>(null)
+/** refusal of the last action on the items of the chosen list */
 const entryRefusal = ref<string | null>(null)
 
-/** runs an action of the module; true if it succeeded, otherwise its refusal is kept */
-async function run(refusal: typeof listRefusal, action: () => Promise<void>): Promise<boolean> {
-  refusal.value = null
-  try {
-    await action()
-    return true
-  } catch (e) {
-    refusal.value = (e as Error).message
-    return false
-  }
-}
-
-/** name of the new list being typed */
-const draft = ref('')
-async function create() {
-  const name = draft.value.trim()
-  if (!name) return
-  if (await run(listRefusal, () => createList(name))) {
-    chosenName.value = name
-    draft.value = ''
-  }
-}
-
-/** list being renamed, and the name typed */
-const editing = ref<string | null>(null)
-const renameText = ref('')
-function startRename(l: FavouriteList) {
-  editing.value = l.name
-  renameText.value = l.name
-}
-/** an empty or unchanged name gives up the renaming; a refusal keeps the field open */
-async function submitRename(l: FavouriteList) {
-  const name = renameText.value.trim()
-  const wasCurrent = l === current.value
-  if (name && name !== l.name && !(await run(listRefusal, () => renameList(l.name, name)))) return
-  editing.value = null
-  if (wasCurrent && name) chosenName.value = name
-}
-
-async function remove(l: FavouriteList) {
-  const ok = await confirmDialog(
-    t('favourites.deleteTitle'),
-    t('favourites.deleteText', { name: l.name }),
-    t('favourites.delete'),
-    true,
-  )
-  if (ok) await run(listRefusal, () => deleteList(l.name))
-}
-
 function removeEntry(l: FavouriteList, e: FavouriteItem) {
-  void run(entryRefusal, () => removeFromList(l.name, e.id))
+  void keepRefusal(entryRefusal, () => removeFromList(l.name, e.id))
 }
 
 /**
@@ -130,7 +77,7 @@ function addResult(l: FavouriteList, r: ItemRecord) {
  * in the favourites panel); a refusal is shown above its items
  */
 function toBuffer(l: FavouriteList) {
-  void run(entryRefusal, () => favouritesToBuffer(l.name))
+  void keepRefusal(entryRefusal, () => favouritesToBuffer(l.name))
 }
 
 /** game identifier of the hovered item, whose card (first copy) is shown */
@@ -147,47 +94,14 @@ function hover(e: FavouriteItem) {
 
 <template>
   <div class="favourites-view centred-page">
-    <aside class="lists-column window side">
-      <h2 class="window-title">{{ t('favourites.title') }}</h2>
-      <div v-if="itemFilter !== null" class="item-filter">
-        {{ t('favourites.itemFilter') }}
-        <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="itemFilter = null">
-          ✕
-        </button>
-      </div>
-      <ul v-if="shownLists.length > 0" class="lists">
-        <li v-for="l in shownLists" :key="l.name" :class="{ on: l === current }" @click="choose(l)">
-          <input
-            v-if="editing === l.name"
-            v-model="renameText"
-            type="text"
-            class="rename-input"
-            @click.stop
-            @keydown.enter="submitRename(l)"
-            @keydown.esc="editing = null"
-          />
-          <template v-else>
-            <span class="list-name">{{ l.name }}</span>
-            <span class="count">{{ l.entries.length }}</span>
-            <span class="tools" @click.stop>
-              <button type="button" class="ghost small rename" :title="t('favourites.rename')" @click="startRename(l)">
-                ✎
-              </button>
-              <button type="button" class="ghost small delete" :title="t('favourites.deleteHint')" @click="remove(l)">
-                <BinIcon class="bin" />
-              </button>
-            </span>
-          </template>
-        </li>
-      </ul>
-      <p v-else-if="itemFilter !== null" class="no-list muted">{{ t('favourites.itemInNoList') }}</p>
-      <p v-else class="empty muted">{{ t('favourites.empty') }}</p>
-      <p v-if="listRefusal" class="refused error-text">{{ listRefusal }}</p>
-      <form class="new-list" @submit.prevent="create">
-        <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
-        <button type="submit" class="small" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
-      </form>
-    </aside>
+    <FavouriteLists
+      :lists="shownLists"
+      :current="current"
+      :filtered="itemFilter !== null"
+      @choose="choose"
+      @follow="(name) => (chosenName = name)"
+      @show-all="itemFilter = null"
+    />
     <section v-if="current" class="entries-column window">
       <div class="entries-head title-strip">
         <h3>{{ current.name }}</h3>
@@ -267,12 +181,8 @@ function hover(e: FavouriteItem) {
 h4 {
   margin: 0;
 }
-.lists-column,
 .entries-column {
   --window-pad: 12px;
-}
-.lists-column .window-title {
-  margin-bottom: 12px;
 }
 /* search of items to add, under the items of the chosen list */
 .add-items {
@@ -292,88 +202,9 @@ ul {
   flex-direction: column;
   gap: 4px;
 }
-.lists li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.lists li:hover {
-  background: var(--panel-3);
-}
-.lists li.on {
-  color: var(--gold);
-  border-color: var(--border-strong);
-  background: var(--panel-3);
-}
-.list-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.count {
-  color: var(--faint);
-  font-size: 12px;
-}
-.rename-input {
-  flex: 1;
-  min-width: 0;
-}
-.tools {
-  display: flex;
-  gap: 2px;
-}
-/* ✎ and the bin at the same size, readable in the colour of the icon buttons */
-.tools button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  line-height: 1;
-  padding: 3px 6px;
-}
-.bin {
-  width: 14px;
-  height: 14px;
-}
-/* new list: the field, then its button, at the height of the field */
-.new-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 6px;
-  margin-top: 10px;
-}
-.new-list button {
-  white-space: nowrap;
-}
-.new-list input {
-  flex: 1 1 140px;
-  min-width: 0;
-}
-/* filter of the lists of the asked item: a small box, closed by ✕ */
-.item-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 8px;
-  padding: 2px 4px 2px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  color: var(--gold);
-  font-size: 12px;
-}
 /* asked item: its row is outlined in gold */
 .entry.target {
   border-color: var(--gold);
-}
-.lists-column .refused {
-  margin-top: 8px;
 }
 .entries-column {
   gap: 10px;

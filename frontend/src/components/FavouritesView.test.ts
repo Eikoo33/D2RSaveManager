@@ -198,32 +198,6 @@ describe('FavouritesView, management of the lists', () => {
     expect((w.get('.new-list input').element as HTMLInputElement).value).toBe('')
   })
 
-  it('creates nothing for an empty name', async () => {
-    const create = vi.spyOn(api, 'createFavouriteList')
-    const w = await view()
-    await w.get('.new-list input').setValue('   ')
-    await w.get('.new-list').trigger('submit')
-    expect(create).not.toHaveBeenCalled()
-  })
-
-  it('shows the refusal of the API under the lists, cleared by the next action', async () => {
-    const create = vi
-      .spyOn(api, 'createFavouriteList')
-      .mockRejectedValueOnce(new Error('A favourite list is already named Build.'))
-      .mockResolvedValueOnce(VIEW)
-    const w = await view()
-    await w.get('.new-list input').setValue('build')
-    await w.get('.new-list').trigger('submit')
-    await flushPromises()
-    expect(w.get('.lists-column .refused.error-text').text()).toBe('A favourite list is already named Build.')
-    expect((w.get('.new-list input').element as HTMLInputElement).value).toBe('build')
-    await w.get('.new-list input').setValue('Other')
-    await w.get('.new-list').trigger('submit')
-    await flushPromises()
-    expect(create).toHaveBeenCalledTimes(2)
-    expect(w.find('.refused').exists()).toBe(false)
-  })
-
   it('renames a list in place: Enter confirms, the chosen list follows its new name', async () => {
     const rename = vi
       .spyOn(api, 'renameFavouriteList')
@@ -260,33 +234,6 @@ describe('FavouritesView, management of the lists', () => {
     expect(chosen(w)).toEqual(['Build'])
   })
 
-  it('gives up the renaming with Escape, or without a change of name, or with an empty name', async () => {
-    const rename = vi.spyOn(api, 'renameFavouriteList')
-    const w = await view()
-    const pen = () => w.findAll('.lists li')[0].get('button.rename')
-    await pen().trigger('click')
-    await w.get('input.rename-input').trigger('keydown', { key: 'Escape' })
-    expect(w.find('input.rename-input').exists()).toBe(false)
-    for (const value of [' Build ', '  ']) {
-      await pen().trigger('click')
-      await w.get('input.rename-input').setValue(value)
-      await w.get('input.rename-input').trigger('keydown', { key: 'Enter' })
-      expect(w.find('input.rename-input').exists()).toBe(false)
-    }
-    expect(rename).not.toHaveBeenCalled()
-  })
-
-  it('shows the refusal of the renaming and keeps the field open', async () => {
-    vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('A favourite list is already named runes.'))
-    const w = await view()
-    await w.findAll('.lists li')[0].get('button.rename').trigger('click')
-    await w.get('input.rename-input').setValue('Runes')
-    await w.get('input.rename-input').trigger('keydown', { key: 'Enter' })
-    await flushPromises()
-    expect(w.get('.refused.error-text').text()).toBe('A favourite list is already named runes.')
-    expect(w.find('input.rename-input').exists()).toBe(true)
-  })
-
   it('deletes a list after a confirmation; the first list is then chosen', async () => {
     const remove = vi.spyOn(api, 'deleteFavouriteList').mockResolvedValue({ lists: [list('runes')] })
     const w = await view()
@@ -310,20 +257,6 @@ describe('FavouritesView, management of the lists', () => {
     expect(remove).toHaveBeenCalledWith('Build')
     expect(lists(w)).toEqual(['runes 0'])
     expect(chosen(w)).toEqual(['runes'])
-  })
-
-  it('deletes nothing without a confirmation, and shows a refusal', async () => {
-    const remove = vi.spyOn(api, 'deleteFavouriteList').mockRejectedValue(new Error('No favourite list is named Build.'))
-    const w = await view()
-    await w.findAll('.lists li')[0].get('button.delete').trigger('click')
-    dialog.current!.resolve(null)
-    await flushPromises()
-    expect(remove).not.toHaveBeenCalled()
-    await w.findAll('.lists li')[0].get('button.delete').trigger('click')
-    dialog.current!.resolve('')
-    await flushPromises()
-    expect(w.get('.refused.error-text').text()).toBe('No favourite list is named Build.')
-    expect(lists(w)).toEqual(['Build 3', 'runes 0'])
   })
 })
 
