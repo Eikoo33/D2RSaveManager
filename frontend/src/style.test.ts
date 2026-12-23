@@ -235,7 +235,7 @@ describe('fonts', () => {
     ['SetPanel', 'm.name'],
     ['SheetItems', 'r.item.name'],
     ['SkillTreesPanel', 's.name'],
-    ['StashDetail', 'r.item.name'],
+    ['StashStacks', 'r.item.name'],
   ])('writes the name of %s (%s) in the body font', (component, name) => {
     const found = writers(component, name)
     expect(found).not.toHaveLength(0)
@@ -687,6 +687,7 @@ describe('tabs of the header and sub-tabs', () => {
       './App.vue',
       './components/CharacterDetail.vue',
       './components/SettingsDialog.vue',
+      './components/StashDetail.vue',
       './components/StashTabs.vue',
       './components/TransferView.vue',
     ])
@@ -763,7 +764,6 @@ describe('sheet in a narrow window', () => {
     Number(new RegExp(`${name}: (\\d+)px;`).exec(rule(source, selector)!)?.[1])
   const sheets = [
     { component: 'CharacterDetail', query: '(width < 800px)', body: '.body', gap: '--column-gap' },
-    { component: 'StashDetail', query: 'stash-sheet (width < 776px)', body: '.body:not(.full)', gap: 'column-gap' },
   ]
   /** width under which the name, the status values and the buttons of an item row overlap, measured in Edge on the
    *  reference saves in both languages */
@@ -819,13 +819,26 @@ describe('sheet in a narrow window', () => {
     expect(quests).not.toContain('@container')
   })
 
-  it('stacks the layout, the list and the card of the shared stash', () => {
+})
+
+describe('sheet of the shared stash', () => {
+  it('fills the height of its window; a tab with a list takes what the header leaves, and scrolls apart', () => {
     const sheet = scoped('StashDetail')
-    const narrow = narrower('StashDetail', 'stash-sheet (width < 776px)')
-    expect(rule(sheet, '.body > .layout')).toContain('grid-row: 1;')
-    expect(rule(sheet, '.body > .list')).toContain('grid-row: 2;')
-    expect(rule(narrow, '.body > .preview-column')).toMatch(/grid-column: 1;\s*grid-row: 3;/)
-    expect(rule(narrow, '.body:not(.full)')).toContain('grid-template-rows: auto var(--list-min-height) auto;')
+    expect(rule(sheet, '.detail')).toMatch(/height: 100%;\s*min-height: 0;/)
+    // the grids are higher than the window: the whole sheet scrolls
+    expect(rule(sheet, '.body')).toContain('flex: 1 0 auto;')
+    // a very low window: the filter (38 px), its gap (10 px) and the smallest list, then the whole sheet scrolls
+    expect(rule(sheet, '.body.own-scroll')).toMatch(
+      /flex: 1 1 0;\s*min-height: calc\(var\(--list-min-height\) \+ 48px\);/,
+    )
+    const stacks = scoped('StashStacks')
+    expect(rule(stacks, '.filtered-list')).toMatch(/flex: 1;\s*flex-direction: column;\s*gap: 10px;\s*min-height: 0;/)
+    expect(rule(stacks, '.list')).toMatch(/flex: 1 1 0;\s*min-height: 0;/)
+  })
+
+  it('gives the grids of the Overview the width that sizes their cells, and puts them on the left', () => {
+    expect(rule(scoped('StashOverview'), '.overview-panel')).toContain('container-type: inline-size;')
+    expect(rule(scoped('StashOverview'), '.overview-panel > .stash-grids')).toContain('justify-content: start;')
   })
 })
 
@@ -1209,9 +1222,7 @@ describe('marks of the item shown and of the item picked', () => {
   })
 
   it('ticks the picked rows in gold', () => {
-    for (const component of ['SheetItems', 'StashDetail']) {
-      expect(rule(scoped(component), '.pick')).toContain('accent-color: var(--gold);')
-    }
+    expect(rule(scoped('SheetItems'), '.pick')).toContain('accent-color: var(--gold);')
   })
 })
 
@@ -1227,6 +1238,7 @@ describe('square corners of the items', () => {
     'MoveSelectionBar',
     'SheetItems',
     'StashDetail',
+    'StashStacks',
   ])('leaves no rounded corner in %s', (component) => {
     expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
   })

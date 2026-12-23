@@ -1,45 +1,73 @@
 <script setup lang="ts">
-import { itemIcon } from '../itemIcons'
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api'
-import { qualityClass, toastError } from '../store'
-import { formatDate, formatNumber, t, tCount } from '../i18n'
-import { itemFilter } from '../itemMatch'
-import ItemCardColumn from './ItemCardColumn.vue'
-import GoldLine from './GoldLine.vue'
-import ItemTypeIcon from './ItemTypeIcon.vue'
-import ItemBadges from './ItemBadges.vue'
-import ItemGrid from './ItemGrid.vue'
-import { unservedCells } from '../hiddenItems'
 import { useCollapsedGroups } from '../collapsedGroups'
-import { useListKeys } from '../listKeys'
-import MoveSelectionBar from './MoveSelectionBar.vue'
-import { isPicked, prunePicks, togglePick } from '../selection'
-import { followBuffer } from '../moveBuffer'
-import BufferMark from './BufferMark.vue'
-import BufferToggle from './BufferToggle.vue'
-import ItemFavourites from './ItemFavourites.vue'
 import { followFavourites } from '../favourites'
-import DuplicateMark from './DuplicateMark.vue'
-import FavouriteMark from './FavouriteMark.vue'
+import { formatDate, formatNumber, t, tCount } from '../i18n'
+import { followBuffer } from '../moveBuffer'
+import { rereadItem } from '../rereadItem'
+import { prunePicks } from '../selection'
+import { toastError } from '../store'
+import GoldLine from './GoldLine.vue'
+import MoveSelectionBar from './MoveSelectionBar.vue'
+import SheetItems from './SheetItems.vue'
+import StashOverview from './StashOverview.vue'
+import StashStacks from './StashStacks.vue'
 
+/**
+ * Sheet of a shared stash, in tabs like the one of a character: the grids together, the list of the items, then the
+ * stacks of the runes, of the gems and of the materials (Reign of the Warlock).
+ */
 const props = defineProps<{
   stash: StashInfo
-  /** item to select (navigation from another screen): its tab is opened */
+  /** item to show (navigation from another screen): its tab is opened */
   focus?: { itemId: string; seq: number } | null
 }>()
-const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
-/** hidden items of the normal tabs: in the layout only, never in the list nor the counts */
+/** hidden items of the normal tabs: in the grids only, never in the list nor the counts */
 const hiddenItems = ref<ItemRecord[]>([])
 /** cells of the normal tabs taken by the hidden items */
 const hiddenCells = ref<OccupiedCells[]>([])
 const loading = ref(false)
+/** a reading has succeeded: the items and the free cells can be counted */
+const read = ref(false)
 const selected = ref<ItemRecord | null>(null)
+/** text of the filter, shared by every tab */
 const filter = ref('')
-/** '' = all the tabs, otherwise the location key ("stash-tab-1"…) */
-const tab = ref('')
+
+type Tab = 'overview' | 'items' | StackTab
+/** tabs of the stacks, each with the location of its items: the three parts of the tab of the materials */
+const STACK_TABS = { runes: 'stash-runes', gems: 'stash-gems', materials: 'stash-materials' } as const
+type StackTab = keyof typeof STACK_TABS
+const STACK_KEYS = Object.keys(STACK_TABS) as StackTab[]
+/** tab of the stacks of this location, undefined for an item that has a row and a place in a grid */
+const stackTab = (location: string) => STACK_KEYS.find((k) => STACK_TABS[k] === location)
+
+/** chosen tab: the overview when the sheet opens and on each change of stash (not remembered) */
+const tab = ref<Tab>('overview')
+/** items that are not in a stack, an unknown place included: the ones of the Items tab */
+const listedItems = computed(() => items.value.filter((r) => !stackTab(r.location)))
+const stacksOf = (key: StackTab) => items.value.filter((r) => r.location === STACK_TABS[key])
+const tabs = computed(() => [
+  { key: 'overview' as const, label: t('stash.overview'), count: listedItems.value.length },
+  { key: 'items' as const, label: t('detail.tab.items'), count: listedItems.value.length },
+  ...(props.stash.materialsTab ? STACK_KEYS : []).map((key) => ({
+    key,
+    label: t(`stash.${key}`),
+    count: stacksOf(key).length,
+  })),
+])
+
+const NORMAL_TAB = /^stash-tab-(\d+)$/
+/** order of the places: the normal tabs by number, then the unknown ones */
+const placeOrder = (location: string) => Number(NORMAL_TAB.exec(location)?.[1] ?? Number.MAX_SAFE_INTEGER)
+/** tabs of the stash that hold items, with the name sent by the API: the groups of the list */
+const places = computed(() =>
+  [...new Map(listedItems.value.map((r) => [r.location, r.locationLabel]))]
+    .map(([key, label]) => ({ key, label }))
+    .sort((a, b) => placeOrder(a.key) - placeOrder(b.key)),
+)
 
 // folded groups of the list, remembered separately from those of the character sheet; none by default
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -48,17 +76,9 @@ const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapse
   () => !!filter.value.trim(),
 )
 
-// buffer button and mark on each row
+// buffer button and mark, star of the favourite lists on each row
 followBuffer()
-// star of the favourite lists on each row
 followFavourites()
-
-/** changes the tab (click of the user): the selected item is deselected */
-function selectTab(key: string) {
-  if (tab.value === key) return
-  tab.value = key
-  selected.value = null
-}
 
 async function load() {
   loading.value = true
@@ -67,9 +87,10 @@ async function load() {
     items.value = res.items
     hiddenItems.value = res.hiddenItems
     hiddenCells.value = res.hiddenCells
+    read.value = true
     const all = [...res.items, ...res.hiddenItems]
     prunePicks(props.stash.id, all)
-    if (selected.value && !all.some((r) => r.id === selected.value!.id)) selected.value = null
+    if (selected.value) selected.value = rereadItem(selected.value, all) ?? null
   } catch (e) {
     toastError(e)
   } finally {
@@ -82,13 +103,13 @@ watch(() => props.stash, load, { immediate: true })
 watch(
   () => props.stash.id,
   () => {
-    tab.value = ''
-    selected.value = null
+    tab.value = 'overview'
     clearForced()
   },
 )
 
-/** opens the tab of the requested item, selects it and scrolls it into view */
+const body = ref<HTMLElement | null>(null)
+/** shows the item asked by another screen, once per request, once the items are read: its stack, or its row */
 let appliedFocus = 0
 function applyFocus() {
   const f = props.focus
@@ -97,321 +118,74 @@ function applyFocus() {
   if (!r) return
   appliedFocus = f.seq
   filter.value = ''
-  tab.value = r.location
+  const stack = stackTab(r.location)
+  tab.value = stack ?? 'items'
+  if (stack) return
   forceOpen(r.location)
-  // the stacks of the Runes / Gems / Materials tabs cannot be selected
-  if (!isSpecial(r.location)) selected.value = r
-  void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
+  selected.value = r
+  void nextTick(() => body.value!.querySelector('.item.sel')!.scrollIntoView({ block: 'nearest' }))
 }
 watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
-
-/** true if an item of this stash is chosen: all the checkboxes of the list then stay visible */
-const checking = computed(() => items.value.some((r) => isPicked(r.id)))
-
-/** Ctrl+click on an item of the list (all movable): chooses it or removes it without showing it; otherwise shows it */
-function clickItem(e: MouseEvent, r: ItemRecord) {
-  if (e.ctrlKey) togglePick(r)
-  else selected.value = r
-}
-
-// special tabs of the materials tab (Reign of the Warlock), after the classic tabs
-const SPECIAL_TABS = ['stash-runes', 'stash-gems', 'stash-materials']
-const SPECIAL_KEYS = ['stash.runes', 'stash.gems', 'stash.materials'] as const
-const isSpecial = (location: string) => SPECIAL_TABS.includes(location)
-const NORMAL_TAB = /^stash-tab-(\d+)$/
-const isNormal = (location: string) => NORMAL_TAB.test(location)
-/** order of the tabs: normal ones by number, then Runes / Gems / Materials, then the unknown locations */
-const tabOrder = (location: string) => {
-  if (isSpecial(location)) return 1000 + SPECIAL_TABS.indexOf(location)
-  const normal = NORMAL_TAB.exec(location)
-  return normal ? Number(normal[1]) : 2000
-}
-
-const stackIcon = itemIcon
-
-/** Runes / Gems / Materials tab alone: no preview, the list takes the full width */
-const specialOnly = computed(() => isSpecial(tab.value))
-
-/**
- * layout of the normal tabs (grids of 10 × 10): the chosen tab, or all; nothing for Runes / Gems / Materials nor for an
- * unknown location
- */
-const STASH_COLS = 10
-const STASH_ROWS = 10
-const layoutOpen = ref(localStorage.getItem('stashLayout') !== 'closed')
-function toggleLayout() {
-  layoutOpen.value = !layoutOpen.value
-  localStorage.setItem('stashLayout', layoutOpen.value ? 'open' : 'closed')
-}
-const layoutTabs = computed(() =>
-  tabs.value
-    .filter((g) => isNormal(g.key) && (!tab.value || g.key === tab.value))
-    .map((g) => {
-      const inTab = (r: { location: string }) => r.location === g.key
-      return {
-        ...g,
-        items: items.value.filter(inTab),
-        hiddenItems: hiddenItems.value.filter(inTab),
-        hidden: unservedCells(hiddenCells.value, hiddenItems.value).filter(inTab),
-      }
-    }),
-)
-
-// order of the game: runes r01 (El) → r33 (Zod); gems by type then quality (chipped → perfect)
-const GEM_TYPES = ['v', 'y', 'b', 'g', 'r', 'w']
-const GEM_GRADES = ['c', 'f', 's', 'l', 'p']
-const SKULLS = ['skc', 'skf', 'sku', 'skl', 'skz']
-// materials, in display order, by sub-category
-const MATERIALS: Record<string, string[]> = {
-  keys: ['pk1', 'pk2', 'pk3'],
-  organs: ['mbr', 'dhn', 'bey'],
-  essences: ['tes', 'ceh', 'bet', 'fed', 'toa'],
-  shards: ['xa1', 'xa2', 'xa3', 'xa4', 'xa5'],
-  statues: ['ua1', 'ua2', 'ua3', 'ua4', 'ua5'],
-}
-const MATERIAL_ORDER = Object.values(MATERIALS).flat()
-const GEM_TYPE_KEYS: Record<string, string> = {
-  v: 'amethyst',
-  y: 'topaz',
-  b: 'sapphire',
-  g: 'emerald',
-  r: 'ruby',
-  w: 'diamond',
-}
-/** order of the sub-categories: gems by type, then families of materials */
-const SUBGROUP_ORDER = [...Object.values(GEM_TYPE_KEYS), 'skull', ...Object.keys(MATERIALS), 'other']
-
-function stackOrder(code: string): number {
-  if (/^r\d\d$/.test(code)) return Number(code.slice(1))
-  if (SKULLS.includes(code)) return 700 + SKULLS.indexOf(code)
-  if (code === 'gzv') return 100 + 3 // flawless amethyst
-  if (/^g[cfslp][vybgrw]$/.test(code)) return 100 * (GEM_TYPES.indexOf(code[2]) + 1) + GEM_GRADES.indexOf(code[1])
-  const m = MATERIAL_ORDER.indexOf(code)
-  return m >= 0 ? 1000 + m : 10000
-}
-
-/** sub-category of a stack (null for the runes, shown without a sub-category) */
-function subgroupOf(code: string): string | null {
-  if (/^r\d\d$/.test(code)) return null
-  if (SKULLS.includes(code)) return 'skull'
-  if (code === 'gzv') return 'amethyst'
-  const gem = /^g[cfslp]([vybgrw])$/.exec(code)
-  if (gem) return GEM_TYPE_KEYS[gem[1]]
-  return Object.keys(MATERIALS).find((k) => MATERIALS[k].includes(code)) ?? 'other'
-}
-
-type Stack = ItemRecord
-interface Subgroup {
-  key: string
-  label: string
-  total: number
-  items: Stack[]
-}
-
-function subgroups(list: Stack[]): Subgroup[] {
-  const map = new Map<string, Stack[]>()
-  for (const r of list) {
-    const key = subgroupOf(r.item.code) ?? ''
-    map.set(key, [...(map.get(key) ?? []), r])
-  }
-  return [...map.entries()]
-    .sort(([a], [b]) => SUBGROUP_ORDER.indexOf(a) - SUBGROUP_ORDER.indexOf(b))
-    .map(([key, items]) => ({
-      key,
-      label: key ? t(`stash.sub.${key}` as Parameters<typeof t>[0]) : '',
-      total: items.reduce((sum, r) => sum + r.item.quantity!, 0),
-      items,
-    }))
-}
-
-/**
- * tabs in order, with their number of items; the empty normal tabs are kept to follow the numbering of the game; an
- * item of an unexpected location (tab beyond normalTabs, unknown location) has its own tab
- */
-const tabs = computed(() => {
-  const map = new Map<string, { key: string; label: string; count: number }>()
-  for (let n = 1; n <= props.stash.normalTabs; n++) {
-    map.set(`stash-tab-${n}`, { key: `stash-tab-${n}`, label: t('stash.tabN', { n }), count: 0 })
-  }
-  if (props.stash.materialsTab) {
-    SPECIAL_TABS.forEach((key, i) => map.set(key, { key, label: t(SPECIAL_KEYS[i]), count: 0 }))
-  }
-  for (const r of items.value) {
-    const e = map.get(r.location) ?? { key: r.location, label: '', count: 0 }
-    map.set(r.location, e)
-    e.label = r.locationLabel
-    e.count++
-  }
-  return [...map.values()].sort((a, b) => tabOrder(a.key) - tabOrder(b.key))
-})
-
-const groups = computed(() => {
-  const found = items.value.filter(itemFilter(filter.value))
-  return tabs.value
-    .filter((g) => !tab.value || g.key === tab.value)
-    .map((g) => {
-      const list = found.filter((r) => r.location === g.key)
-      const special = isSpecial(g.key)
-      if (special) {
-        list.sort((a, b) => stackOrder(a.item.code) - stackOrder(b.item.code) || a.item.name.localeCompare(b.item.name))
-      }
-      const total = list.reduce((sum, r) => sum + (r.item.quantity ?? 1), 0)
-      return { ...g, special, total, items: list, subgroups: special ? subgroups(list) : [] }
-    })
-    .filter((g) => g.items.length > 0)
-})
-
-/** summary of a tab of stacks (runes, gems, materials): number of types and total quantity */
-const stackSummary = (types: number, total: number) =>
-  tCount('stash.stackSummary', types, { types, total: formatNumber(total) })
-
-/** selectable items of the unfolded groups, in the order shown (the stacks of the special tabs are not selectable) */
-const navigable = () => groups.value.flatMap((g) => (g.special || isCollapsed(g.key) ? [] : g.items))
-const listEl = ref<HTMLElement | null>(null)
-/** up / down arrows, listened to on the whole sheet, filter included */
-const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
 </script>
 
 <template>
-  <section class="detail scroll" @keydown="onKey">
+  <section class="detail scroll">
     <header>
-      <div class="title">
-        <h2 class="sheet-name">{{ stash.name }}</h2>
-        <div class="sub muted">
-          {{ tCount('count.tabs', stash.tabCount, { n: stash.tabCount }) }} ·
-          {{ tCount('count.items', stash.itemCount, { n: stash.itemCount }) }}
-        </div>
-        <div class="badges">
-          <span class="badge">{{ stash.file }}</span>
-          <GoldLine place="stash" :amount="stash.gold" />
-        </div>
+      <h2 class="sheet-name">{{ stash.name }}</h2>
+      <div class="sub muted">
+        {{ tCount('count.tabs', stash.tabCount, { n: stash.tabCount }) }} ·
+        {{ tCount('count.items', stash.itemCount, { n: stash.itemCount }) }}
       </div>
-      <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
+      <GoldLine class="gold" place="stash" :amount="stash.gold" />
     </header>
-
-    <div class="actions">
-      <div class="chips">
-        <button class="chip" :class="{ on: tab === '' }" @click="selectTab('')">
-          {{ t('stash.allTabs') }} <span class="n">{{ items.length }}</span>
-        </button>
-        <button v-for="g in tabs" :key="g.key" class="chip" :class="{ on: tab === g.key, empty: g.count === 0 }" @click="selectTab(g.key)">
-          {{ g.label }} <span class="n">{{ g.count }}</span>
-        </button>
-      </div>
-      <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
-    </div>
-
-    <MoveSelectionBar />
 
     <p v-if="stash.error" class="partial error-text">{{ t('detail.partial', { error: stash.error }) }}</p>
 
-    <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
+    <!-- one short line: the file of the stash is in its tooltip -->
+    <div class="files faint" :title="stash.file">
+      {{ t('detail.modified', { date: formatDate(stash.lastModified) }) }}
+    </div>
 
-    <!-- sheet wide enough: two columns from top to bottom, on the left the layout then the list, on the right the card
-         of the item; otherwise one column: the layout, the list, then the card of the item -->
-    <div class="body" :class="{ full: specialOnly }">
-      <div v-if="layoutTabs.length" class="layout">
-        <button type="button" class="layout-title" :class="{ folded: !layoutOpen }" :aria-expanded="layoutOpen" @click="toggleLayout">
-          <span class="chevron">▾</span>
-          {{ t('layout.title') }}
-        </button>
-        <div v-if="layoutOpen" class="layout-grids" :class="{ single: layoutTabs.length === 1 }">
-          <section v-for="g in layoutTabs" :key="g.key" class="layout-tab">
-            <button type="button" class="layout-tab-title" :title="g.label" @click="selectTab(g.key)">
-              {{ g.label }} <span class="faint">({{ g.items.length }})</span>
-            </button>
-            <ItemGrid
-              :items="[...g.items, ...g.hiddenItems]"
-              :cols="STASH_COLS"
-              :rows="STASH_ROWS"
-              :hidden="g.hidden"
-              :selected-id="selected?.id"
-              @select="selected = $event"
-            />
-          </section>
-        </div>
-      </div>
-      <div ref="listEl" class="list scroll" :class="{ checking }">
-        <div v-if="loading && !items.length" class="empty">{{ t('loading') }}</div>
-        <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
-        <div v-for="g in groups" :key="g.key" class="group">
-          <button
-            type="button"
-            class="group-title"
-            :class="{ folded: isCollapsed(g.key) }"
-            :aria-expanded="!isCollapsed(g.key)"
-            @click="toggleGroup(g.key)"
-          >
-            <span class="chevron">▾</span>
-            {{ g.label }}
-            <span class="faint">
-              ({{ g.special ? stackSummary(g.items.length, g.total) : g.items.length }})
-            </span>
-          </button>
-          <template v-if="g.special && !isCollapsed(g.key)">
-            <div v-for="sg in g.subgroups" :key="sg.key" class="subgroup">
-              <div v-if="sg.label" class="subgroup-title">
-                {{ sg.label }} <span class="faint">({{ formatNumber(sg.total) }})</span>
-              </div>
-              <div class="stacks">
-                <div v-for="r in sg.items" :key="r.id" class="stack" :title="r.item.name">
-                  <img v-if="stackIcon(r.item.code)" class="stack-icon" :src="stackIcon(r.item.code)" alt="" />
-                  <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="stack-name">{{ r.item.name }}</span>
-                  <span class="qty">×{{ formatNumber(r.item.quantity!) }}</span>
-                </div>
-              </div>
-            </div>
-          </template>
-          <div
-            v-for="r in g.special || isCollapsed(g.key) ? [] : g.items"
-            :key="r.id"
-            class="row hover-check-host"
-          >
-            <!-- all the items of the normal tabs can be moved -->
-            <input
-              type="checkbox"
-              class="pick hover-check"
-              :checked="isPicked(r.id)"
-              :aria-label="t('pick.toggle')"
-              :title="t('pick.toggle')"
-              @click="togglePick(r)"
-            />
-            <button class="item" :class="{ sel: selected?.id === r.id }" @click="clickItem($event, r)">
-              <ItemTypeIcon :item="r.item" small />
-              <span class="item-text">
-                <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)">
-                  {{ r.item.name }}
-                  <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
-                  <BufferMark :item-id="r.id" />
-                  <FavouriteMark :item-id="r.id" />
-                  <DuplicateMark v-if="r.duplicateId" />
-                </span>
-                <span class="faint small">
-                  {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-                </span>
-              </span>
-              <ItemBadges class="item-badges" :item="r.item" />
-            </button>
-            <BufferToggle :item="r" />
-            <ItemFavourites :item="r" />
-          </div>
-        </div>
-      </div>
-      <div v-if="!specialOnly" class="preview-column">
-        <div class="preview">
-          <ItemCardColumn v-if="selected" :item="selected.item" :item-id="selected.id" size />
-          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
-        </div>
-      </div>
+    <div class="subtabs" role="tablist">
+      <button v-for="g in tabs" :key="g.key" type="button" role="tab" :aria-selected="tab === g.key" @click="tab = g.key">
+        {{ g.label }}{{ ' ' }}<span v-if="read" class="count">{{ formatNumber(g.count) }}</span>
+      </button>
+    </div>
+
+    <div ref="body" class="body" :class="{ 'own-scroll': tab !== 'overview' }">
+      <!-- bar of the selection of items to move: above the tab, whatever it is -->
+      <MoveSelectionBar />
+      <StashOverview
+        v-if="tab === 'overview'"
+        :stash="stash"
+        :items="items"
+        :hidden-items="hiddenItems"
+        :hidden="hiddenCells"
+        :read="read"
+        :selected-id="selected?.id"
+        @select="selected = $event"
+      />
+      <SheetItems
+        v-else-if="tab === 'items'"
+        v-model:filter="filter"
+        :items="listedItems"
+        :places="places"
+        quantities
+        :loading="!read && loading"
+        :is-collapsed="isCollapsed"
+        :selected="selected"
+        @select="selected = $event"
+        @close="selected = null"
+        @toggle-group="toggleGroup"
+      />
+      <StashStacks v-else v-model:filter="filter" :items="stacksOf(tab)" :loading="!read && loading" />
     </div>
   </section>
 </template>
 
 <style scoped>
-/* the whole sheet scrolls when it is taller than the window; query container: the card of the item, stuck at the top,
-   never exceeds the visible part (cqh), and the width of its content, the one of .body, chooses the arrangement of the
-   layout (@container stash-sheet) */
+/* the whole sheet scrolls when it is taller than the window, except in the tabs that hold a list */
 .detail {
   display: flex;
   flex-direction: column;
@@ -419,15 +193,6 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
   height: 100%;
   min-height: 0;
   padding: 16px 18px;
-  container: stash-sheet / size;
-}
-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.title {
-  flex: 1;
 }
 h2 {
   font-size: 22px;
@@ -436,300 +201,36 @@ h2 {
 .sub {
   margin-top: 2px;
 }
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.gold {
   margin-top: 8px;
-}
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.chip {
-  padding: 3px 9px;
-  font-size: 12.5px;
-  background: var(--panel-2);
-  border-color: var(--border);
-}
-.chip.on {
-  border-color: var(--gold);
-  background: var(--chosen-bg);
-  color: var(--gold);
-}
-.chip.empty:not(.on) {
-  opacity: 0.55;
-}
-.chip .n {
-  color: var(--faint);
-  font-size: 11px;
-  margin-left: 2px;
-}
-.filter {
-  flex: 1;
-  min-width: 160px;
-}
-.files {
-  font-size: 12px;
 }
 .partial {
   margin: 0;
 }
-.layout {
-  flex: none;
-}
-.layout-title {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: none;
-  border: 0;
-  padding: 2px 0;
-  margin: 0 0 6px;
-  cursor: pointer;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-.layout-title .chevron {
-  display: inline-block;
-  transition: transform 0.15s;
-}
-.layout-title.folded .chevron {
-  transform: rotate(-90deg);
-}
-/* tabs side by side, cells of the same size; a single tab: limited width */
-.layout-grids {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.layout-grids.single {
-  grid-template-columns: minmax(0, 340px);
-}
-/* two columns: on the left the layout then the list, on the right the card of the item, over the full height, from the
-   top */
-.body > .layout {
-  grid-column: 1;
-  grid-row: 1;
-}
-.body > .list {
-  grid-column: 1;
-  grid-row: 2;
-}
-.body > .preview-column {
-  grid-column: 2;
-  grid-row: 1 / -1;
-}
-.layout-tab-title {
-  display: block;
-  background: none;
-  border: 0;
-  padding: 0;
-  margin-bottom: 4px;
-  cursor: pointer;
-  font-size: 12.5px;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-}
-.layout-tab-title:hover {
-  color: var(--gold-pale);
-}
-.layout-tab-title .faint {
-  font-family: var(--body);
-  letter-spacing: normal;
-}
-.body {
-  --preview-width: 360px;
-  /* all the free height of the sheet, never less than its content (the list counting for --list-min-height): in a
-     window that is too low, the whole sheet scrolls */
-  flex: 1 0 auto;
-  display: grid;
-  /* the list takes the room, the card of the item has the width of the one of the character sheet */
-  grid-template-columns: minmax(0, 1fr) var(--preview-width);
-  grid-template-rows: auto minmax(var(--list-min-height), 1fr);
-  column-gap: 14px;
-}
-.body.full {
-  grid-template-columns: minmax(0, 1fr);
-}
-/* 12 px on the right: the scrollbar does not touch the buffer button; its height is the one of its row, never the one
-   of its content (contain: size), otherwise the sheet would grow by the whole list */
-.list {
-  contain: size;
-  min-height: 0;
-  padding-right: 12px;
-}
-.group {
-  margin-bottom: 12px;
-}
-.group-title {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-  background: none;
-  border: 0;
-  padding: 2px 0;
-  cursor: pointer;
-  text-align: left;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin: 4px 0 4px;
-}
-.group-title:hover:not(:disabled) {
-  background: none;
-  border-color: transparent;
-  color: var(--text);
-}
-.group-title .chevron {
-  display: inline-block;
-  width: 10px;
-  font-size: 10px;
-  transition: transform 0.15s;
-}
-.group-title.folded .chevron {
-  transform: rotate(-90deg);
-}
-.item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  text-align: left;
-  padding: 5px 8px;
-}
-.item-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex: 1;
-  min-width: 0;
-}
-.item-badges {
-  flex: none;
-  max-width: 45%;
-}
-/* the whole row (checkbox, item, buffer button) is lit: hover, item shown (gold mark of style.css). A picked item is told
-   by its ticked checkbox */
-.row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 4px;
-  border: 1px solid transparent;
-}
-.row .item,
-.row .item:hover:not(:disabled) {
-  min-width: 0;
-  border: 0;
-  background: transparent;
-}
-/* selection checkbox, or its empty place to keep the rows aligned */
-.pick {
-  flex: none;
-  width: 16px;
-  margin: 0;
-  accent-color: var(--gold);
-}
-.row:hover {
-  background: var(--panel-3);
-}
-.small {
+.files {
   font-size: 12px;
 }
-.subgroup {
-  margin-bottom: 10px;
+/* number of items of a tab, after its name */
+.count {
+  margin-left: 4px;
+  font-family: var(--body);
+  font-size: 12px;
+  letter-spacing: normal;
+  color: var(--muted);
 }
-.subgroup-title {
-  font-size: 13.5px;
-  color: var(--gold);
-  margin: 2px 0 5px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid var(--border);
-}
-.stacks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 4px;
-}
-.stack {
+/* all the free height of the sheet, never less than its content */
+.body {
+  flex: 1 0 auto;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 5px 8px;
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  text-align: left;
+  flex-direction: column;
+  gap: 10px;
 }
-.stack-icon {
-  width: 28px;
-  height: 28px;
-  flex: none;
-  object-fit: contain;
-  image-rendering: auto;
-}
-.stack-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.qty {
-  flex: none;
-  font-weight: 700;
-  color: var(--gold);
-  font-variant-numeric: tabular-nums;
-}
-/* the column of the item card takes the height of its rows without enlarging them (contain: size); the card sticks to
-   the top of the visible part when the whole sheet scrolls, and scrolls in itself if it is longer */
-.preview-column {
-  contain: size;
-  min-height: 0;
-}
-.preview {
-  position: sticky;
-  top: 0;
-  max-height: min(100%, 100cqh);
-  overflow: auto;
-}
-/* sheet too narrow for two grids of tabs on the left of the card of the item: 2 × 190 px + 12 px of gap (.layout-grids)
-   + 14 px (column-gap of .body) + 360 px (--preview-width) + 10 px of scroll bar, which the query counts, = 776 px. One
-   column, over the full width: the layout, the list, then the card. A row of the list needs 384 px: under this
-   threshold, it would not have them beside the card. Same threshold with a single tab, so that the arrangement does not
-   change when going from one tab to all. A tab of stacks alone (.full) has no card, its list keeps the rest of the
-   height */
-@container stash-sheet (width < 776px) {
-  .body:not(.full) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto var(--list-min-height) auto;
-    align-content: start;
-  }
-  .body > .preview-column {
-    grid-column: 1;
-    grid-row: 3;
-    margin-top: 14px;
-  }
-  .preview-column {
-    contain: none;
-  }
-  .preview {
-    position: static;
-    max-height: none;
-  }
+/* tabs that hold a list: exactly the height left by the header, which stays in view; the list and the card of the item
+   scroll apart in it. In a very low window, it keeps the filter, its gap (48 px) and the smallest list, and the whole
+   sheet scrolls */
+.body.own-scroll {
+  flex: 1 1 0;
+  min-height: calc(var(--list-min-height) + 48px);
 }
 @media (max-width: 1200px) {
   .detail {
