@@ -1,9 +1,10 @@
 ---
 id: TASK-178
 title: 'Overlay study: can a run be recognised from the save writes'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:26Z'
+updated_date: '2026-12-23T22:14:14Z'
 labels:
   - backend
 milestone: m-13
@@ -35,3 +36,12 @@ The user wants the run counter of a session guessed from the saves, since nothin
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | read-only study: fields of a .d2s that change between two writes and between two games (d2r-save parser, reference saves), what the scan already knows of a write; findings and recommendation written into the notes of the task, no feature code | none (notes only) | not needed | in progress |
+| 2 | 2 | orchestrator | conclusion put to the user by the question dialog | | | to do |
+<!-- SECTION:PLAN:END -->

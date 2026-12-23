@@ -1,9 +1,10 @@
 ---
 id: TASK-177
 title: 'Overlay: study document and remaining measurements'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:21Z'
+updated_date: '2026-12-23T22:14:13Z'
 labels:
   - docs
   - backend
@@ -39,3 +40,14 @@ The study of TASK-148 lives in a French working note outside git. Its results, i
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | English study document in doc/design/overlay-study.md, from the French working note; indexed in llm.md and doc/index.md; doc_links check | | not needed (documents only) | in progress |
+| 1 | 2 | doc-reviewer | wording of the document | | | to do |
+| 2 | 3 | orchestrator, with the user's go-ahead | remaining measurements with the throw-away lab program: low memory level, suspended page, destroy and recreate, BroadcastChannel, keyboard anomalies | | | waits for the go-ahead |
+| 2 | 4 | rust-developer | measurements written into the document | | | to do |
+<!-- SECTION:PLAN:END -->
