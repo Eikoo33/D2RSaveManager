@@ -109,6 +109,13 @@ describe('routes', () => {
     ['saveSettings', () => api.saveSettings({ muleRegex: '^M' }), 'PUT', '/api/settings', { muleRegex: '^M' }],
     ['scans', () => api.scans(), 'GET', '/api/scans?page=0&size=20', undefined],
     ['scans (page)', () => api.scans(3, 50), 'GET', '/api/scans?page=3&size=50', undefined],
+    [
+      'scans (without the unchanged ones)',
+      () => api.scans(3, 50, true),
+      'GET',
+      '/api/scans?page=3&size=50&hideUnchanged=true',
+      undefined,
+    ],
     ['backup', () => api.backup(), 'GET', '/api/backup', undefined],
     ['saveBackup', () => api.saveBackup({ enabled: true }), 'PUT', '/api/backup', { enabled: true }],
     ['runBackup', () => api.runBackup(), 'POST', '/api/backup/run', undefined],
