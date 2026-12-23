@@ -689,7 +689,8 @@ The free-space strip is `FreeSpacePanel`, computed by `freeSpace.ts`. The sheet 
 
 - Each item size is drawn cell by cell.
 - `mule.fits` ("Room left for:" / « Place pour : ») starts the line of the sizes.
-- A help line is always visible under the sizes (`p.fits-help`, key `mule.fitsHelp`). It says what the numbers mean and how to see the spots.
+- On the sheet, a help line is always visible under the sizes (`p.fits-help`, key `mule.fitsHelp`). It says what the numbers mean and how to see the spots. The Transfer tab shows it on one side only (`help` prop).
+- On the sheet, the strip has a frame. The Transfer tab removes it (`plain` prop).
 - Hovering or focusing a size sends its spots (`fits[].spots`) to `CharacterLayout` through the `highlight` event.
 - `CharacterLayout` draws them in `ItemGrid` (`highlight` prop): a 2 px dashed green border (`--spot-line`) on a very light green fill (`--spot-bg`). This green is distinct from the green of sets.
 
