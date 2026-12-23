@@ -70,6 +70,51 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
 
+### Escape and the character sheet
+
+([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
+
+Escape sets `opened` to null, like the event `close` of the sheet. `onEscape` of `CharactersView` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So `onEscape` hears the key last, whatever the order in which the components are mounted.
+
+`onEscape` leaves the sheet open in these cases:
+
+| Case | How `onEscape` knows it |
+|---|---|
+| the key has just closed something else | the code that used the key marks the event (next table) |
+| a window is open, but the focus is out of it | `openWindows()` of `escape.ts` finds an element `[aria-modal]` in the page |
+| the focus is in a search field that holds a text | the target is an `input type="search"` with a value |
+
+The code that uses the key can mark the event in two ways:
+
+- it stops the event, so `onEscape` does not hear the key;
+- it prevents the default action, so `onEscape` reads `defaultPrevented` as true.
+
+| What has just closed | Code that used the key | Mark |
+|---|---|---|
+| a floating card | `useFloatingCards` | stops the event |
+| a menu of the favourite lists that has the focus | `FavouriteListMenu` | stops the event |
+| a menu of the favourite lists that does not have the focus | `useDropdown` | stops the event |
+| the detail of a value | `SourcedValue` | stops the event |
+| a window | `PopWindow` | prevents the default action |
+| a window inside another window (`nested`) | `PopWindow` | prevents the default action and stops the event |
+| the list of the item sizes that has the focus | `SizeSelect` | prevents the default action |
+| the list of the item sizes that does not have the focus | `useDropdown` | stops the event |
+
+`escape.ts` holds two functions about Escape. Several parts of the code share them:
+
+| Function | What it gives | Used by |
+|---|---|---|
+| `openWindows()` | the windows open in the page (`[aria-modal]`), with or without the focus | `CharactersView`, `useDropdown`, `useFloatingCards` |
+| `floatingAround(target)` | the window or the floating element (`.floats`) that holds the target of the key | `useDropdown`, `useFloatingCards` |
+
+Nothing under an open window closes. `floatingAround` ignores a toast. A toast has the class `.floats` too, but it has no use for Escape.
+
+- `onEscape` does nothing on the sheet of the shared stash. `StashDetail` depends on `folder`, not on `opened`. On this sheet too, Escape closes a card, a menu or a window.
+- A new component that closes something with Escape in this tab must stop the event or prevent its default action.
+- `useFloatingCards` stops the event and does not prevent its default action. So the browser can still empty a search field.
+- The tab is kept alive behind the others (`KeepAlive`). It listens to the key only while it is shown.
+- The focus does not move, as with ✕. The cards and the rows of the characters cannot take the focus.
+
 ### Toolbar of the list
 
 | Control | State | Label |
@@ -211,7 +256,19 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
 - Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
 - Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
-- Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. It listens to the `mousedown` of the page only while the list is open.
+- `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar` and `CollectionProgressChart` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
+- Escape closes the list even when the list does not have the focus. `useDropdown` listens to the key on `document`, in the capture phase. So it hears the key before everything else. It then stops the event. It leaves the key alone in these cases:
+
+  | Case | What closes |
+  |---|---|
+  | the focus is in the list itself | the list, by its own component |
+  | a window above the list is open and has the focus | the window |
+  | a window above the list is open and has lost the focus | nothing |
+  | the focus is in another floating element: another menu, a card of the collection wall | this element, by its own code |
+
+- A window that holds the list is not above it. Escape closes the list first.
+- A toast does not listen to Escape. With the focus in a toast, Escape closes the list.
+- When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
@@ -2641,6 +2698,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 |---|---|
 | `PopWindow.vue` | the window that opens over the page |
 | `focusTrap.ts` | the keyboard focus kept in the window on top |
+| `escape.ts` | what Escape may have to close first: an open window, a floating element that has the focus |
 | `DialogHost.vue` | the window of a question: confirmation, warning, question with a field |
 | `ViewSelector.vue` | the choice among a few views, with their counts |
 | `LegendRow.vue` | a row of samples that starts with the word "Legend" |
@@ -2713,6 +2771,7 @@ It renders, from the outside in:
 |---|---|
 | `close` | Escape, a press on the veil, or a click on the ✕. A press inside the window does not close it |
 
+- `PopWindow` prevents the default action of Escape. So the character sheet under the window stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - The attributes and the other listeners that the caller gives go to the window, not to the veil. This is how `DialogHost` gives its `aria-label` and its `@submit`.
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
 - The size of the window is counted with `--screen-width` and `--screen-height` (see [Zoom of the page](#zoom-of-the-page)).
@@ -3240,7 +3299,7 @@ A card keeps its place in two cases:
 | Cause | Cards closed | Focus |
 |---|---|---|
 | ✕ (`close`) | this card | back to the tile of its item |
-| Escape, listened to on the document | `front` | back to the tile of its item |
+| Escape, listened to on the document, while no window is open | `front` | back to the tile of its item |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
 - A card is known by its drawn element, whatever its component.
@@ -3252,9 +3311,14 @@ A card keeps its place in two cases:
   | `FavouritesView` | when a window scrolls |
   | `useHoverCards` | at the hover of a source without an item: an entry not found of `FavouritesView` |
 
-- Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
+- Escape closes no card while the page has a window (`[aria-modal]`), wherever the focus is. So Escape closes the window that holds the sheet of a backup, not a card. When this window has lost the focus, nothing closes.
+- Escape closes no card either when its target is in a window or in a menu (`floatingAround` of `escape.ts`). These close first.
+- The key may have just closed a window. This window is then gone from the page, but it is still a parent of the target. So the code looks for a window among the parents of the target too.
+- A toast has the class `.floats` too, but it is not a menu. So Escape pressed in a toast closes the front card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
+- When Escape closes a card, the event stops at the document. So the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
+- Escape does nothing while the page is out of the document, behind another tab of the application.
 - While the page draws no card, Escape and the clicks close none. This is the case on the Skills, Quests and Waypoints, and Items tabs of the sheet.
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.

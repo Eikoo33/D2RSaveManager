@@ -235,6 +235,46 @@ describe('floating cards: closing', () => {
     expect(ids()).toEqual([])
   })
 
+  it('keeps Escape from what listens after the page while it closes a card, without preventing its default', async () => {
+    const heard = vi.fn()
+    window.addEventListener('keydown', heard)
+    await page(['i1'])
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    card('i1').dispatchEvent(key)
+    await flushPromises()
+    expect([ids(), heard.mock.calls.length, key.defaultPrevented]).toEqual([[], 0, false])
+    await escape()
+    window.removeEventListener('keydown', heard)
+    expect(heard).toHaveBeenCalledOnce()
+  })
+
+  it('keeps its cards when Escape has just closed a window, already gone from the page', async () => {
+    await page(['i1'])
+    const dialog = document.body.appendChild(document.createElement('div'))
+    dialog.setAttribute('aria-modal', 'true')
+    dialog.tabIndex = -1
+    dialog.addEventListener('keydown', () => dialog.remove())
+    dialog.focus()
+    await escape()
+    expect([dialog.isConnected, ids()]).toEqual([false, ['i1']])
+    await escape()
+    expect(ids()).toEqual([])
+  })
+
+  it('leaves Escape alone while its page is out of the document, behind another tab', async () => {
+    const w = await page(['i1'])
+    const heard = vi.fn()
+    window.addEventListener('keydown', heard)
+    const el = w.element
+    origin = el
+    el.remove()
+    await escape()
+    window.removeEventListener('keydown', heard)
+    expect(heard).toHaveBeenCalledOnce()
+    document.body.append(el)
+    expect(ids()).toEqual(['i1'])
+  })
+
   it('closes with its cross one card alone, even pinned, and gives the focus back to what opened it', async () => {
     await page(['i1', 'i2'], ['i1'])
     await cross('i1')
@@ -281,6 +321,17 @@ describe('floating cards: card with a look of its own', () => {
     await escape()
     expect(ids()).toEqual(['i1'])
     card('i1').focus()
+    await escape()
+    expect(ids()).toEqual([])
+  })
+})
+
+describe('floating cards: toast', () => {
+  it('closes the front card with Escape pressed in a toast, which has no use for the key', async () => {
+    await page(['i1'])
+    const toast = document.body.appendChild(document.createElement('div'))
+    toast.className = 'toast floats'
+    toast.appendChild(document.createElement('button')).focus()
     await escape()
     expect(ids()).toEqual([])
   })

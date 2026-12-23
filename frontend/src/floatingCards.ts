@@ -11,6 +11,7 @@ import {
 } from 'vue'
 import { config } from './config'
 import type { Offset } from './draggableCard'
+import { floatingAround, openWindows } from './escape'
 import { floatingPlace, measureFloating, raisedPlace, type Place } from './floatingPlace'
 
 /** card open on a page: its item, whatever the page shows, told apart by its id */
@@ -218,12 +219,19 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   /** the drawn cards, whatever component draws them */
   const elements = () => [...drawn.values()]
 
-  /** Escape closes the front card, unless it closes a window or a menu above the page */
+  /**
+   * Escape closes the front card, unless a window is open, even without the focus, a menu above the page has the focus,
+   * or the page is out of the document (another tab). What listens after the page does not hear the key that closes a
+   * card; a search field still empties with it.
+   */
   function onEscape(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !drawn.size) return
-    // a card can have the look of what floats: it is not above the page like a menu
-    const above = (e.target as Element).closest<HTMLElement>('[aria-modal], .floats')
+    if (e.key !== 'Escape' || !drawn.size || !page.origin().isConnected) return
+    if (openWindows().length) return
+    // the window that the key has just closed may be gone from the page, not from the parents of the target; a card can
+    // have the look of what floats: it is not above the page like a menu
+    const above = floatingAround(e.target)
     if (above && !elements().includes(above)) return
+    e.stopPropagation()
     close(front.value!)
   }
 
