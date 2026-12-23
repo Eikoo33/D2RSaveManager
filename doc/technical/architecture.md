@@ -292,7 +292,12 @@ frontend/src/
                     maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
                     card. The cards stay after a new read. A card that grows goes up. A card follows an item that
                     its page moves.
-                    Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by MoveView
+                    Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by
+                    hoverCards.ts
+  hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
+                    hover() alone decides whether a card opens. After a new read, refresh() shows
+                    each item as the page gives it, and closes the card of an item that is gone.
+                    Used by MoveView and FavouritesView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
@@ -604,7 +609,7 @@ The free space, the equipment and the attributes of the item move.
 
 **Equipment.**
 
-- `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts. Otherwise it gives the refusal of the first slot that takes the type of the item.
+- `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts. Otherwise it gives the first refusal by a rule. It gives `EquipRefusal::SlotTaken` only when every slot that takes the type of the item is taken.
 - `required_class_id` gives the class a type is restricted to. It is read by `check_equip` and by the describer (`DescribedItem.requiredClass`).
 - `check_equip` checks that a `Slot` accepts the item for a `Wearer`.
   - It reads:

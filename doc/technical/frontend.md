@@ -2455,6 +2455,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `draggableCard.ts` | a floating card moved by its top band |
 | `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
 | `floatingCards.ts` | several floating cards on one page: opening, pin, limit, front card, closing |
+| `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
@@ -2900,7 +2901,7 @@ How `raisedPlace` chooses the `top`:
 
 ### Several floating cards (`useFloatingCards`)
 
-`useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count.
+`useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count. `MoveView` and `FavouritesView` do not call it themselves. They call [`useHoverCards`](#cards-of-the-hovered-items-usehovercards), which calls `useFloatingCards`.
 
 | Page | Card | What it shows |
 |---|---|---|
@@ -2909,24 +2910,17 @@ How `raisedPlace` chooses the `top`:
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 | `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
 
-The next table does not cover `FavouritesView`. Its values are in the table after it.
-
 **What the page gives** (`CardsPage`):
 
-| Field | What it gives | In `CharacterDetail` | In `CollectionWall` | In `MoveView` |
+| Field | What it gives | In `CharacterDetail` | In `CollectionWall` | In `useHoverCards` |
 |---|---|---|---|---|
-| `origin` | the positioned element that places the cards | `.body` | `.body`, which also scrolls | `.move-view` |
-| `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none | `.move-view` |
-| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the tile or the `.entry` whose `data-item-id` is the id, in the panel where it was hovered |
-| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the `.grid` around the tile, or the `.entry`. Without a tile, `.move-view` |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `.tile, .entry` |
+| `origin` | the positioned element that places the cards | `.body` | `.body`, which also scrolls | `root` of the view |
+| `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none | `root` of the view |
+| `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the element of `openers` whose `data-item-id` is the id |
+| `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the closest element that matches `anchor`. Without any, `root` |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `keep` of the view |
 
-| Field | In `FavouritesView` |
-|---|---|
-| `origin`, `bar` | `.favourites-view` |
-| `opener` | the `.entry` or the `.result` whose `data-item-id` is the id |
-| `anchor` | the row that `opener` gives. Without a row, `.favourites-view` |
-| `keep` | `.entry, .result` |
+The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
 
 **What it returns:**
 
@@ -3000,12 +2994,13 @@ A card keeps its place in two cases:
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
 - A card is known by its drawn element, whatever its component.
-- Two views also call `closeUnpinned`:
+- These callers also use `closeUnpinned`:
 
-  | View | When |
+  | Caller | When |
   |---|---|
   | `MoveView` | at the start of a drag |
-  | `FavouritesView` | when a window scrolls, and at the hover of an item not found |
+  | `FavouritesView` | when a window scrolls |
+  | `useHoverCards` | at the hover of a source without an item: an entry not found of `FavouritesView` |
 
 - Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
@@ -3016,13 +3011,10 @@ A card keeps its place in two cases:
 
 **After a new read in `MoveView` or `FavouritesView`**, the view calls `refresh` alone: its cards stay drawn.
 
-| View | What is read | Key of a card |
-|---|---|---|
-| `MoveView` | the owners, the buffer or the favourite lists | `Described.key` |
-| `FavouritesView` | the favourite lists | `Shown.key` |
-
-- The key of a card is a number of its own, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card then fails.
-- At the hover of an item, both views bring its open card to the front with `onMousedown` of `bind(card)`. `open` would also give it the focus.
+| View | What is read |
+|---|---|
+| `MoveView` | the items of the owners shown, the buffer, the favourite lists, or the lists of characters and of shared stashes. These two lists give the place of a buffer item |
+| `FavouritesView` | the favourite lists |
 
 **After a new read of the owner**, in `CharacterDetail` (a scan, for example):
 
@@ -3031,6 +3023,62 @@ A card keeps its place in two cases:
 3. A card whose item is found shows the item as it is now. Its place, its move, its pin and its rank stay.
 4. A card whose item is not found closes. All the cards close when another character is read.
 5. The card that had the focus gets it back, unless another element took it meanwhile.
+
+### Cards of the hovered items (`useHoverCards`)
+
+`useHoverCards(page)` of `hoverCards.ts` holds the floating cards that open at the hover of an item. `MoveView` and `FavouritesView` use it. It is built on [`useFloatingCards`](#several-floating-cards-usefloatingcards).
+
+A **source** tells where an item was hovered. It names a window, and what finds the item in that window. Each view has its own type `Source`.
+
+**What the page gives** (`HoverPage`):
+
+| Field | What it gives | In `MoveView` | In `FavouritesView` |
+|---|---|---|---|
+| `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` |
+| `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` |
+| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results |
+| `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
+
+The item that `describe` gives:
+
+| View | Source | Item |
+|---|---|---|
+| `MoveView` | a tile of an owner | the item as the last read gives it (`rereadItem`) |
+| `MoveView` | an entry of the buffer | the entry as it is now |
+| `MoveView`, `FavouritesView` | an entry of a favourite list | its first copy as it is now |
+| `FavouritesView` | a search result | the record received at the hover, always the same |
+
+The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item. The card opens beside the first of these elements that exists:
+
+1. the element that opens the card, when it matches `anchor`;
+2. the closest element around it that matches `anchor`;
+3. `root`.
+
+**What it returns:** it passes on `cards`, `front`, `closeUnpinned`, `follow` and `bind` of `useFloatingCards`. It adds two functions:
+
+| Function | What it does |
+|---|---|
+| `hover(source)` | decides whether a card opens (diagram below). No other function decides it |
+| `refresh()` | to call after a new read of the items. It calls `describe` again for each card. The card shows the item given, or closes without one. The card of a search result never changes nor closes here, since `describe` gives the same record |
+
+**An item is hovered:**
+
+```mermaid
+flowchart TD
+  hover["hover(source)"] --> drag{"an item is being dragged?"}
+  drag -- yes --> nothing["nothing changes"]
+  drag -- no --> item{"does describe give an item?"}
+  item -- no --> close["the cards without a pin close"]
+  item -- yes --> already{"card of this item already open?"}
+  already -- yes --> front["it comes to the front, without the focus"]
+  already -- no --> open["open(item) of useFloatingCards"]
+```
+
+- The dragged item is `itemDrag.item`.
+- `onMousedown` of `bind(card)` brings an open card to the front. `open` would also give it the focus.
+
+**Key of a card.** The page draws the cards with the key `card.item.key`. This key is a number of the card, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card would then fail.
 
 ### Item found again after a read (`rereadItem.ts`)
 

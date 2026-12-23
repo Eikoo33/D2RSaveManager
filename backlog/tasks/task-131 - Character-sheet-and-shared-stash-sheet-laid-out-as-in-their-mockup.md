@@ -4,7 +4,7 @@ title: Character sheet and shared stash sheet laid out as in their mockup
 status: Done
 assignee: []
 created_date: '2026-12-21T17:48:03Z'
-updated_date: '2026-12-23T12:01:16Z'
+updated_date: '2026-12-23T13:23:35Z'
 labels:
   - frontend
   - docs
@@ -145,6 +145,8 @@ Checks
 | groma | scan and lint after the merge: 29 findings, 29 accepted, 0 new, 0 stale |
 
 Documents modified: functional-specification.md, frontend.md, frontend-character-sheet.md, frontend-item-move.md, ui-design.md, ui-design-character-sheet.md, architecture.md, testing.md, README of the character sheet mockup, CLAUDE.md.
+
+2026-12-23, user (dialog): the Character tab stays without the sentence 'Blue: raised by items. Gold: at its maximum.'; the help sentence of Skills stays above the trees.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

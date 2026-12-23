@@ -2,7 +2,7 @@
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import type { FavouriteItem, ItemRecord } from '../api'
 import { favourites, followFavourites } from '../favourites'
-import { useFloatingCards } from '../floatingCards'
+import { useHoverCards } from '../hoverCards'
 import { followBuffer } from '../moveBuffer'
 import { store } from '../store'
 import FavouriteAddItems from './FavouriteAddItems.vue'
@@ -76,58 +76,38 @@ interface Shown {
   id: string
   record: ItemRecord
   source: Source
-  /** number of its card: another reading can change the id of its item */
-  key: number
 }
 /** the item of this source, as it is now; undefined when it has no copy any more */
-function describe(source: Source, key: number): Shown | undefined {
+function describe(source: Source): Shown | undefined {
   const record =
     'result' in source
       ? source.result
       : favourites.lists.flatMap((l) => l.entries).find((e) => e.id === source.favourite)?.copies[0]
-  return record && { id: record.id, record, source, key }
+  return record && { id: record.id, record, source }
 }
 
 const root = ref<HTMLElement | null>(null)
-/** row that has opened the card of this item; none when its list is no longer open, or its search over */
-function rowOf(id: string): HTMLElement | undefined {
-  const { source } = cards.value.find((c) => c.item.id === id)!.item
-  const rows = root.value!.querySelectorAll<HTMLElement>(`.${'result' in source ? 'result' : 'entry'}`)
-  return [...rows].find((row) => row.dataset.itemId === id)
-}
-/** floating cards of the hovered items, beside their row */
+/** rows of the open list, or of the results: none has the item when its list is no longer open, or its search over */
+const rowsOf = (source: Source) =>
+  root.value!.querySelectorAll<HTMLElement>('result' in source ? '.result' : '.entry')
+/** floating cards of the hovered items, beside their row; the hovering of an item not found has none */
 const {
   cards,
   front,
-  open: openCard,
+  hover,
   closeUnpinned,
   refresh: refreshCards,
   follow: followRows,
   bind: bindCard,
-} = useFloatingCards<Shown>({
-  origin: () => root.value!,
-  bar: () => root.value!,
-  opener: rowOf,
-  anchor: (row) => row ?? root.value!,
+} = useHoverCards<Source, Shown>({
+  root: () => root.value!,
+  describe,
+  openers: rowsOf,
+  anchor: '.entry, .result',
   keep: '.entry, .result',
 })
-let lastKey = 0
-/**
- * hovering of a row: opens its card, or brings it to the front, without the focus. An item not found has no card: the
- * one of another item closes, unless it is pinned
- */
-function hover(source: Source) {
-  const item = describe(source, ++lastKey)
-  if (!item) return closeUnpinned()
-  const already = cards.value.find((c) => c.item.id === item.id)
-  if (already) bindCard(already).onMousedown()
-  else openCard(item)
-}
 // the lists have been read again: each card shows its item as it is now, and closes when it has no copy any more
-watch(
-  () => favourites.lists,
-  () => refreshCards(({ source, key }) => describe(source, key)),
-)
+watch(() => favourites.lists, refreshCards)
 // the rows move with the size of the windows, with the items of the list, and with a refusal above them
 const windows = ref<HTMLElement | null>(null)
 const resizes = new ResizeObserver(followRows)

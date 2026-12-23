@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T08:58:05Z'
+updated_date: '2026-12-23T13:25:41Z'
 labels:
   - frontend
 milestone: m-11
@@ -29,6 +30,7 @@ Second half of TASK-131, split on the user's decision of 2026-12-23. The sheet o
 - [ ] #4 The windows fill the height of the browser window and each list scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
 - [ ] #5 In the Items sub-tab the card of the item is a column docked at the right of the list, like the Items tab
 - [ ] #6 The help line of the layouts is a legend row that starts with the word Legend, between two rules
+- [ ] #7 The stash sheet has the Overview of the five tabs made by TASK-159, with the same component
 <!-- AC:END -->
 
 ## Definition of Done
@@ -39,3 +41,9 @@ Second half of TASK-131, split on the user's decision of 2026-12-23. The sheet o
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-23, user (dialog): the shared stash sheet gets the same Overview of the five tabs as the Transfer tab (TASK-159).
+<!-- SECTION:NOTES:END -->

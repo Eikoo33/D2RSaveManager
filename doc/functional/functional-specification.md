@@ -1588,12 +1588,54 @@ Moving items between saves, and inside one save.
   | the slot must accept the type of the item | "This slot does not take this item, which goes on: {slots}." / "Cet emplacement n'accepte pas cet objet, qui va sur : {slots}." |
   | the item must go on some slot | "This item cannot be equipped." / "Cet objet ne peut pas être équipé." |
   | the slot must be free | "This slot already holds an item." / "Cet emplacement contient déjà un objet." |
-  | a two-handed weapon needs the other hand of its weapon set free, except for its quiver. A barbarian holds a one-or-two-handed sword in one hand. A Warlock holds a two-handed weapon with a grimoire | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
+  | a two-handed weapon needs the other hand of its weapon set free. The exceptions are below the table | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
+  | a Warlock holds only a grimoire next to a two-handed weapon other than a bow or a crossbow | "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." / "Avec une arme à deux mains, un démoniste ne peut tenir qu'un grimoire dans l'autre main." |
   | two weapons only for a barbarian, two claws only for an assassin | "Only a barbarian holds two weapons, and only an assassin two claws." / "Seul un barbare tient deux armes, et seule une assassine deux griffes." |
   | arrows only with a bow, bolts only with a crossbow | "Arrows go with a bow, bolts with a crossbow." / "Les flèches vont avec un arc, les carreaux avec une arbalète." |
 
-  - **Two-handed weapon of a Warlock**: the other hand can hold a grimoire, and nothing else. A bow or a crossbow still takes only its quiver. The other classes are refused. One case differs: a barbarian holds a one-or-two-handed sword in one hand, so its other hand takes a grimoire, with the class warning.
-  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused with the refusal of the first slot that takes its type.
+  - **Exceptions for a two-handed weapon**:
+    - A bow or a crossbow takes its quiver in the other hand.
+    - A barbarian holds a one-or-two-handed sword in one hand.
+    - A Warlock can hold a grimoire next to a two-handed weapon other than a bow or a crossbow.
+  - **Two-handed weapon of a Warlock**: the other hand can hold a grimoire, and nothing else.
+    - A bow or a crossbow takes only its quiver.
+    - The message depends on the two items. It is the same whichever item is already worn:
+
+      | Item in one hand | Item in the other hand | Message |
+      |---|---|---|
+      | a two-handed weapon, except a bow or a crossbow | a shield | "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." |
+      | a two-handed weapon, except a bow or a crossbow | any weapon, bows and crossbows included | the same |
+      | a two-handed weapon, except a bow or a crossbow | arrows or bolts | "Arrows go with a bow, bolts with a crossbow." |
+      | a bow | bolts | "Arrows go with a bow, bolts with a crossbow." |
+      | a crossbow | arrows | the same |
+      | a bow or a crossbow | a shield, a grimoire, a one-handed weapon, another bow or crossbow | "A two-handed weapon needs the other hand free." |
+
+    - The rule of the two-handed weapon comes before the rule of the two weapons.
+    - This table applies when the item goes to a free hand. An item dragged onto a taken slot gives "This slot already holds an item.", if the slot accepts the type of the item. If not, the first two rows of the table of the rules give the message.
+    - The other classes cannot hold a grimoire next to a two-handed weapon. Only a barbarian with a one-or-two-handed sword can. Its other hand takes the grimoire, with the class warning.
+  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused. The table gives the message, for every class and for the mercenary:
+
+    | Slots that take the type of the item | Message |
+    |---|---|
+    | a rule refuses the item on at least one of them | the message of the first slot refused by a rule |
+    | all are taken, and no rule refuses the item | "This slot already holds an item." |
+    | there is none: the item goes on no slot | "This item cannot be equipped." |
+    | there is none: the mercenary takes this type nowhere | "The mercenary cannot use this item." |
+
+    Two more cases concern the mercenary only. They come before the others:
+
+    | Case | Message |
+    |---|---|
+    | the character has no mercenary | "The character has no mercenary." |
+    | the application does not know the type of the mercenary | "The mercenary of this character is unknown." |
+
+    Example: a character holds a staff in its right hand. Its left hand is free. The two hands of its second weapon set are taken. The server refuses a shield:
+
+    | Class | Message |
+    |---|---|
+    | Warlock | "With a two-handed weapon, a Warlock can only hold a grimoire in the other hand." |
+    | another class | "A two-handed weapon needs the other hand free." |
+
   - **Slot chosen by dragging**: it is checked as it is.
 
 - <a id="rg-dep-07"></a>**RG-DEP-07** Equipping the mercenary: blocking. Sources: Maxroll, Amazon Basin and DiabloBytes.

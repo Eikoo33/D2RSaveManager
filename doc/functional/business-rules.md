@@ -1558,10 +1558,30 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
    - the quivers;
    - the slots and item types of the mercenary, and the class items it refuses.
 
-When no slot is both free and accepted, the item is refused:
+When no slot is both free and accepted, the item is refused. The refusal depends on the case:
 
-- with the refusal of the first slot that takes its type: a slot taken, the other hand, a class item of the mercenary…;
-- or else with the refusal every slot gives: an item that goes on no slot, a mercenary that uses none of this type, no mercenary.
+| Case | Refusal |
+|---|---|
+| a rule refuses the item on at least one slot that takes its type | the refusal of that rule |
+| every slot that takes its type is taken, and no rule refuses the item | the slot is taken |
+| no slot takes the item | the reason of the situation, in the list below |
+
+The first case concerns these rules:
+
+| Rule | Slots on which it counts |
+|---|---|
+| the other hand of a two-handed weapon, two weapons, a quiver | a free slot only. A taken slot is refused as taken, before these rules |
+| a class item that the mercenary refuses | a free slot or a taken one |
+
+When rules refuse the item on several slots, the refusal of the first of these slots counts.
+
+No slot takes the item in these situations:
+
+- the base of the item is unknown;
+- the item goes on no slot;
+- the mercenary uses none of this type. Only the slots a mercenary has count here;
+- the character has no mercenary;
+- the type of the mercenary is unknown.
 
 ### Hands
 
@@ -1591,11 +1611,13 @@ A Warlock can hold a two-handed weapon with a grimoire. The two items are in the
 |---|---|---|---|
 | a two-handed weapon, except a bow, a crossbow or a `1or2handed` sword | a grimoire | accepted | refused |
 | a `1or2handed` sword | a grimoire | accepted | accepted for a barbarian, with the class warning of the grimoire. Refused for the others |
-| a two-handed weapon, except a bow or a crossbow | a shield or any other item | refused | the rules above |
+| a two-handed weapon, except a bow or a crossbow | a shield, a weapon or any other item, except arrows and bolts | refused | the rules above |
+| a two-handed weapon, except a bow or a crossbow | arrows or bolts | refused by the rule of the quivers | refused by the rule of the quivers |
 | a bow or a crossbow | a grimoire | refused | refused |
 | a one-handed weapon | a grimoire | accepted, like a shield | accepted, with the class warning |
 | nothing | a grimoire | accepted, like a shield | accepted, with the class warning |
 
+- [`RG-DEP-06`](functional-specification.md#rg-dep-06) gives the message of each refusal.
 - A grimoire is an item of the type `grim` or of a type that descends from it. `armor.txt` has 15 bases of this type, for example Old Book, Burnt Text and Forgotten Volume.
 - A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning.
 - The rule does not concern the mercenaries. A grimoire is a class item. No mercenary takes it.
