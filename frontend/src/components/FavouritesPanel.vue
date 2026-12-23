@@ -163,7 +163,7 @@ async function toBuffer() {
   grid-template-columns: none;
   grid-template-rows: var(--tile-height);
   grid-auto-flow: column;
-  grid-auto-columns: minmax(200px, 250px);
+  grid-auto-columns: minmax(212px, 262px);
   justify-content: start;
   overflow-x: auto;
 }
