@@ -179,7 +179,11 @@ Under the title, the window always shows one tile per picked item. The tiles sho
 - The tiles are `ul.series` / `li.member`. They form a CSS grid of `auto-fill` columns of 220 px at least (`--tile-width`), as in the buffer.
 - `ul.series` is not a `.tile-grid`. The rows of a `.tile-grid` have a fixed height. A reason under a tile would not fit in them.
 - Each tile is a `label.item-frame`. It wraps a checkbox and an `ItemTile`.
-- The class `.item-frame` of `style.css` gives the tile the frame, the background and the image size of a tile of the buffer. The component only sets the minimum height of the tile (`--tile-height`) and the border of its state.
+- The class `.item-frame` of `style.css` gives the tile the frame, the background and the image size of a tile of the buffer. The component adds:
+  - the minimum height of the tile (`--tile-height`) and the pointer cursor;
+  - the border: `--gold-dim` for an included tile, dashed for an excluded one;
+  - the opacity of an excluded tile (0.45);
+  - the greyed content of a refused or warned tile.
 - The `ItemTile` shows the reduced image, the name in its quality colour, the owner as in the owner list (`Bob (Mules)` for an archived one) and the container (`locationLabel`).
 - Every item is **included** at opening.
 - A click anywhere on the tile (or Space on its checkbox) excludes it (`li.excluded`), or includes it again.

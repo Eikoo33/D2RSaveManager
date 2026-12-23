@@ -614,7 +614,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
-| the tiles of the window "Move to…" | rounded only, by the same rule. They carry the class `.item-frame`. Their border tells their state (section 4) |
+| the tiles of the window "Move to…" | rounded only, by the same rule. They carry the class `.item-frame`. Section 4 gives the look of each state |
 | the items of the open list, in the Favourites sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
@@ -817,7 +817,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | State | Mark | Where |
 |---|---|---|
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background, lighter on hover. A rune keeps the white border of a normal item | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
-| Item shown (selected, its card displayed) | **gold** frame and gold background of its tile; **gold** highlight of its row, with a gold mark on its left (details below) | sheets, layouts, Items tab, collection wall |
+| Item shown (selected, its card displayed) | **gold** frame and gold background of its tile; **gold** highlight of its row, with a gold bar on its left (details below) | sheets, layouts, Items tab, collection wall, Favourites sub-tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Item that does not match the filter | tile at 22 % opacity, still clickable | Overview of the character sheet |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
@@ -841,7 +841,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 - It is 2 px wide everywhere. The variable `--selection-bar` of `style.css` gives this width. A guard test refuses any other width.
 - It takes no room: the text of the line does not move.
-- On a line with a border, the left border draws the first pixel of the bar. The rest is inside the line.
+- On a line with a border, the bar starts at the outer edge of the border. It covers the 1 px of the border and 1 px inside the line. A gold border does not make it wider.
 
 | Line | Component |
 |---|---|
@@ -873,8 +873,13 @@ These two vertical lines are not this bar:
   - the vertical `--gold` bar described above, on its left, 2 px wide;
   - a gold highlight over the whole line, buttons included: `rgba(120, 92, 40, 0.42)` on the left to `rgba(70, 54, 26, 0.3)` on the right.
   - On this row, the value of every status icon is written in `--text`. The pictogram and the border of the icon keep their colour.
-  - The mark and the highlight apply to a row of a sheet, a row of the Items tab, and a closed group banner that holds the item shown.
-  - In the Items tab, a copy listed under its group is indented. Its mark and its highlight start after the 20 px indent, on the line of the group.
+  - The bar and the highlight apply to these rows:
+    - a row of a sheet;
+    - a row of the Items tab;
+    - a closed group banner that holds the item shown;
+    - a row of the open list, in the Favourites sub-tab. It also has a gold border;
+    - a result of "Add items", in the same sub-tab.
+  - In the Items tab, a copy listed under its group is indented. Its bar and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
 
 **Hidden item.** A hidden item is a miscellaneous item ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01): potion, tome, scroll, key, quiver…), neither listed nor counted.
@@ -2575,7 +2580,7 @@ Each state of a line has its own look:
 | State | Look |
 |---|---|
 | hovered | `--panel-3` background |
-| item shown in the front card | gold border, gold mark on the left, gold highlight over the background |
+| item shown in the front card | gold border, gold bar on the left (2 px, border included), gold highlight over the background |
 | item of the filter | gold border only |
 | not found | image dimmed, same background |
 
@@ -2601,7 +2606,7 @@ Each state of a line has its own look:
 A result row:
 
 - *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "+ Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
-- The button stays transparent. So the background and the gold mark of the line show through.
+- The button stays transparent. So the background and the gold bar of the line show through.
 - The row shows the 26 px image. With a real image, its frame is 39 px high for an item of three rows, 52 px for four. With a pictogram, the frame stays 26 px high. The row grows with the frame. So the frame never leaves the row.
 - After the image comes the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
 - The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.

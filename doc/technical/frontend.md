@@ -3443,12 +3443,13 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
+| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets, `.favourites-view li.shown` of the Favourites sub-tab (open list and results of "Add items") | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
-- In the Items tab, the banner of a closed group has the mark too, when the item shown is one of its copies.
+- In the Items tab, the banner of a closed group has the bar and the highlight too, when the item shown is one of its copies.
 - An unusable item (`.unusable`) keeps its red background under the gold frame.
-- A copy listed under its group (`.row.child.sel`) has its mark after the indent.
+- A copy listed under its group (`.row.child.sel`) has its bar after the indent.
+- The bar starts at the edge of the row, under its border (`background-origin: border-box`). So the gold border of a row of the open list does not make it wider.
 - No mark is a blue frame.
 
 Every vertical gold bar of a selection reads its width from the variable `--selection-bar` of `style.css`. The list of these bars is in [ui-design.md, Details of some marks](ui-design.md#details-of-some-marks).
