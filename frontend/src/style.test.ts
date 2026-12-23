@@ -1190,9 +1190,11 @@ describe('vertical gold bar of a selection', () => {
       const strip = /^\s*linear-gradient\(var\(--gold\), var\(--gold\)\)/.test(value('background-image') ?? '')
       // a rule that only moves the strip of another one gives its size again
       const size = /^\s*(\S+) 100%,/.exec(value('background-size') ?? '')?.[1]
+      // by default, a background starts inside the border: a gold border, given by another rule, would add its width
+      const besideBorder = strip && value('background-origin') !== 'border-box'
       // the width of a border whose colour alone changes is in another rule
       const recoloured = value('border-left-color') === 'var(--gold)'
-      const drawn = border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? size)
+      const drawn = border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? (size && besideBorder ? `border + ${size}` : size))
       const width = drawn ?? (strip || recoloured ? 'not given' : undefined)
       return width ? [[selector.trim().replace(/\s+/g, ' '), width]] : []
     })
@@ -1230,6 +1232,11 @@ describe('vertical gold bar of a selection', () => {
       '1px',
     ],
     ['a strip of the background', 'background-size: 3px 100%, 100% 100%;', '3px'],
+    [
+      'a strip that starts after the border of its line',
+      `background-image: linear-gradient(var(--gold), var(--gold)); background-size: ${WIDTH} 100%, 100% 100%;`,
+      `border + ${WIDTH}`,
+    ],
     ['a strip without a size', 'background-image: linear-gradient(var(--gold), var(--gold));', 'not given'],
     ['the colour of a border', 'border-left-color: var(--gold);', 'not given'],
   ])('finds another width written as %s', (_, body, width) => {

@@ -1028,8 +1028,9 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--gold);
   background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35)), var(--panel-2);
 }
-/* row of the item shown: gold highlight, a gold mark on its left, and the values of its status marks (ItemBadges) in the
-   main text colour, readable on the highlight */
+/* row of the item shown: gold highlight, a gold bar on its left, and the values of its status marks (ItemBadges) in the
+   main text colour, readable on the highlight. The bar starts at the edge of the row, under its border: a gold border
+   (open list of Transfer › Favourites) draws its first pixel and adds nothing to it */
 #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
@@ -1041,6 +1042,7 @@ kbd {
   background-size:
     var(--selection-bar) 100%,
     100% 100%;
+  background-origin: border-box;
   background-repeat: no-repeat;
 }
 /* a copy listed under its group: the mark and the highlight start after the indent, on the line of the group */
