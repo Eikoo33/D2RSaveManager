@@ -37,7 +37,6 @@ const started = computed(() => (!collection.error && collection.view?.state === 
       <aside class="collections window side">
         <h2 class="window-title">{{ t('collection.window.collections') }}</h2>
         <div class="window-body">
-          <header class="card-head" />
           <CollectionSelector @restore="restoring = true" />
           <CollectionSummary
             v-if="started"
@@ -96,11 +95,6 @@ const started = computed(() => (!collection.error && collection.view?.state === 
 }
 .collections > .window-body {
   padding-inline: 10px;
-}
-.intro {
-  margin: 0;
-  max-width: 720px;
-  font-size: 13px;
 }
 /* a line between the actions and the summary */
 .summary {

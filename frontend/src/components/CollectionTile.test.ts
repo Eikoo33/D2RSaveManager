@@ -103,14 +103,14 @@ describe('tile of the collection wall', () => {
     expect(rune.findAll('svg.pic-svg')).toHaveLength(1)
   })
 
-  it('emits the opening with its button, and tells that it is shown', async () => {
+  it('emits the opening, and tells that it is shown', async () => {
     const w = mount(CollectionTile, { props: { entry: entry(), shown: true } })
     expect(w.get('button').classes()).toContain('shown')
     expect(w.get('button').attributes('aria-current')).toBe('true')
     const closed = mount(CollectionTile, { props: { entry: entry() } })
     expect(closed.get('button').attributes('aria-current')).toBeUndefined()
     await w.get('button').trigger('click')
-    expect(w.emitted('open')).toEqual([[w.get('button').element]])
+    expect(w.emitted('open')).toEqual([[]])
   })
 
   it('writes smaller a name with a word that would leave the tile, and keeps the size of the others', () => {

@@ -10,13 +10,13 @@ import NotOwnedMark from './NotOwnedMark.vue'
  * Tile of an entry of the collection wall: its picture (CollectionPicture), its name below, in the colour of its
  * quality, a little smaller when one of its words would leave the tile.
  * - missing: greyed, a plain image (nothing to open);
- * - found: a button that emits `open` with itself (the wall gives the focus back to it); no longer owned, a discreet
+ * - found: a button that emits `open`; no longer owned, a discreet
  *   mark;
  * - new find (`find.novelty`): gold border and "New".
  * `shown`: its detail is open (gold mark of the item shown, style.css).
  */
 const props = defineProps<{ entry: CollectionEntry; shown?: boolean }>()
-const emit = defineEmits<{ open: [tile: HTMLElement] }>()
+const emit = defineEmits<{ open: [] }>()
 
 const found = computed(() => props.entry.state !== 'missing')
 const novelty = computed(() => props.entry.find?.novelty === true)
@@ -42,7 +42,7 @@ const fit = computed(() => (runeword.value ? '' : nameFit(props.entry.name)))
     :title="label"
     :aria-label="label"
     :aria-current="shown || undefined"
-    @click="found && emit('open', $event.currentTarget as HTMLElement)"
+    @click="found && emit('open')"
   >
     <CollectionPicture :entry="entry" />
     <span class="name" :class="[entryTone(entry.key), fit]">{{ entry.name }}</span>

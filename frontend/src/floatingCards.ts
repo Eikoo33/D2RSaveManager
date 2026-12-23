@@ -186,7 +186,6 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     const toFront = () => bringToFront(card)
     const zIndex = cards.value.filter((c) => c.rank <= card.rank).length
     return {
-      floating: true,
       tabindex: -1,
       style: { ...card.place, zIndex } as StyleValue,
       offset: card.offset,

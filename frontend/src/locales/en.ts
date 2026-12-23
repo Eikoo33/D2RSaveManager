@@ -196,7 +196,6 @@ const messages = {
   'tab.collection': 'Collection',
   'collection.window.collections': 'Collections',
   'collection.window.statistics': 'Statistics',
-  'collection.intro': 'The collection shows the uniques, set items, runes and runewords found and missing.',
   'collection.novelties': '{n} new finds',
   'collection.noveltiesOne': '{n} new find',
   'collection.notStarted':

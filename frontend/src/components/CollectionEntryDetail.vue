@@ -13,15 +13,13 @@ import OwnerLink from './OwnerLink.vue'
  * Detail of a found entry of the collection wall: its picture and its name, its find (date, origin, source), then where
  * its copies are according to the last scan, one short line each, those socketed in the same item on one line followed
  * by "×n" (`groupCopies`). A place too long for its line is shortened: the tip of the line gives it whole. Each line
- * opens the sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel
- * takes the focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is a
- * rounded dialog that moves by its head, with a pin when the page listens to `pin` (several cards at once:
- * `floatingCards.ts`).
+ * opens the sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. It is a
+ * floating dialog that moves by its head and takes the focus (`tabindex="-1"`); ✕ emits `close`. It has a pin when the
+ * page listens to `pin` (several cards at once: `floatingCards.ts`).
  */
 const props = defineProps<{
   entry: CollectionEntry
   originLabels: Record<FindOrigin, string>
-  floating?: boolean
   /** pinned card, which stays when another entry is chosen */
   pinned?: boolean
   /** listener of `pin`, declared as a prop to know whether the page can pin the card */
@@ -33,7 +31,7 @@ const emit = defineEmits<{ close: []; pin: [] }>()
 
 const titleId = useId()
 const card = ref<HTMLElement | null>(null)
-const { dragging, style, startDrag } = useDraggableCard(card, () => props.floating, props.offset)
+const { dragging, style, startDrag } = useDraggableCard(card, () => true, props.offset)
 const find = computed(() => props.entry.find!)
 const lines = computed(() => groupCopies(props.entry.copies))
 
@@ -45,20 +43,20 @@ const place = (c: CollectionCopy) =>
 <template>
   <section
     ref="card"
-    class="entry-detail"
-    :class="{ floats: floating, dragging }"
+    class="entry-detail floats"
+    :class="{ dragging }"
     :style="style"
     tabindex="-1"
-    :role="floating ? 'dialog' : undefined"
+    role="dialog"
     :aria-labelledby="titleId"
   >
-    <header class="head" :class="{ grip: floating }" @pointerdown="startDrag">
+    <header class="head grip" @pointerdown="startDrag">
       <div class="heading">
         <CollectionPicture class="picture" :entry="entry" />
         <h3 :id="titleId" :class="entryTone(entry.key)">{{ entry.name }}</h3>
       </div>
       <CardTools
-        :pinnable="floating && !!onPin"
+        :pinnable="!!onPin"
         :pinned="pinned"
         closable
         @pin="emit('pin')"
@@ -109,11 +107,6 @@ const place = (c: CollectionCopy) =>
 .entry-detail {
   padding: 12px 16px 14px;
   font-size: 13.5px;
-}
-/* docked in its page: the square frame of the panels; floating, the look of .floats (style.css) */
-.entry-detail:not(.floats) {
-  border: 1px solid var(--gold-deep);
-  background: var(--well);
 }
 .entry-detail:focus-visible {
   outline: 2px solid var(--gold);

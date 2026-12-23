@@ -187,25 +187,20 @@ describe('detail of a found entry of the collection', () => {
     expect(w.getComponent(OwnerLink).text()).toBe('Azula · Inventory · serti dans Esprit')
   })
 
-  it('is docked in its page unless told otherwise: square, and its head moves nothing', async () => {
+  it('has the look of what floats, and moves by its head', async () => {
     const w = mountDetail(entry())
-    expect(w.get('.entry-detail').classes()).toEqual(['entry-detail'])
-    expect(await dragged(w)).toBe('')
-  })
-
-  it('has the look of what floats, and moves by its head, when its page makes it float', async () => {
-    const w = mount(CollectionEntryDetail, { props: { entry: entry(), originLabels, floating: true } })
     expect(w.get('.entry-detail').classes()).toEqual(['entry-detail', 'floats'])
     expect(w.get('.head').classes()).toContain('grip')
     expect(await dragged(w)).toBe('translate(20px, 15px)')
     expect(w.get('.entry-detail').classes()).toContain('dragging')
   })
 
-  it('is a dialog when it floats, with a pin when its page can pin it, and keeps the move its page gives', async () => {
+  it('is a dialog, with a pin when its page can pin it, and keeps the move its page gives', async () => {
     const onPin = vi.fn()
-    const props = { entry: entry(), originLabels, floating: true, onPin, offset: ref({ x: 5, y: 6 }) }
+    const props = { entry: entry(), originLabels, onPin, offset: ref({ x: 5, y: 6 }) }
     const w = mount(CollectionEntryDetail, { props })
     expect(w.get('.entry-detail').attributes('role')).toBe('dialog')
+    expect(mountDetail(entry()).find('button.pin').exists()).toBe(false)
     expect(w.get<HTMLElement>('.entry-detail').element.style.transform).toBe('translate(5px, 6px)')
     const pin = w.get('button.pin')
     expect(pin.attributes('aria-label')).toBe('Pin this card')
@@ -213,11 +208,5 @@ describe('detail of a found entry of the collection', () => {
     expect(onPin).toHaveBeenCalledOnce()
     await w.setProps({ pinned: true })
     expect(pin.attributes('aria-pressed')).toBe('true')
-  })
-
-  it('has no pin and is no dialog when it is docked', () => {
-    const w = mount(CollectionEntryDetail, { props: { entry: entry(), originLabels, onPin: () => {} } })
-    expect(w.find('button.pin').exists()).toBe(false)
-    expect(w.get('.entry-detail').attributes('role')).toBeUndefined()
   })
 })

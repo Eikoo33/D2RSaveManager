@@ -1055,7 +1055,7 @@ In the `started` state, `CollectionView` shows `CollectionWall` in the window of
 | Component | Props | Events | What it shows |
 |---|---|---|---|
 | `CollectionWall` | `view: CollectionView` | none. It exposes `showEntry(key)` and `showCategory(key)`, see [Ways to the wall](#ways-to-the-wall) | the bar, the legend, the tree of `view.categories`, and the cards of the found entries opened |
-| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open(tile: HTMLElement)`: a found entry was clicked, with its button | one entry: its picture and its name |
+| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open`: a found entry was clicked | one entry: its picture and its name |
 | `CollectionEntryDetail` | see [Detail of a found entry](#detail-of-a-found-entry) | `close`, `pin` | the find of the entry and where its copies are |
 | `CollectionPicture` | `entry: CollectionEntry` | none | the picture of an entry, on its tile and in its card |
 | `NotOwnedMark` | none | none | the crossed circle of an entry no longer owned, on its tile and in the legend |
@@ -1135,7 +1135,7 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 | missing | `collection.wall.legend.missing` |
 | new find | `collection.wall.legend.novelty` |
 
-**The cards.** A click on a found tile opens its card, a `CollectionEntryDetail` with `floating`, over the tiles. The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
+**The cards.** A click on a found tile opens its card, a `CollectionEntryDetail`, over the tiles. The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
 
 - The card is in `.body`, so it scrolls with its tile. The edge of `.body` cuts it.
 - The tiles move when `.body` changes its size, and when a fold, the filter or the search changes the rows. The wall then calls `follow`, so each card stays beside its tile. A `ResizeObserver` watches `.body`.
@@ -1221,9 +1221,8 @@ How `nameFit` chooses the size:
 |---|---|
 | `entry` | a found entry (`CollectionEntry`) |
 | `originLabels` | the labels of the origins, those of the view |
-| `floating` | optional: the card floats, see below |
 | `pinned` | optional: the card is pinned |
-| `onPin` | optional: the listener of `pin`. The pin is drawn only when the card floats and its page gives this listener |
+| `onPin` | optional: the listener of `pin`. The pin is drawn only when its page gives this listener |
 | `offset` | optional: the move of the card, kept by its page (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)) |
 
 | Element | Content | Key |
@@ -1239,12 +1238,10 @@ How `nameFit` chooses the size:
 | `.help` | "Click a line to open the sheet of its owner on the item." | `collection.detail.help` |
 | `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
 
-The detail has two looks, chosen by its prop `floating`:
+The detail always floats:
 
-| `floating` | Look | Can it be moved |
-|---|---|---|
-| absent | docked in its page, with a square frame. No view uses it | no |
-| true (the wall) | the class `floats` of `style.css`, and `role="dialog"` | yes. Its head is the grip of `useDraggableCard` (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)) |
+- It has the class `floats` of `style.css`, and `role="dialog"`.
+- Its head is the grip of `useDraggableCard`, which moves it (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)).
 
 A line of `.copies` holds:
 
@@ -2616,7 +2613,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 | Where | Props given |
 |---|---|
 | `ItemsView`, card of the selected item | `place`, `onClose` |
-| `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `floating`, `pinned`, `offset`, `onPin`, `onClose` |
+| `CharacterDetail`, cards of the Overview | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `offset`, `onPin`, `onClose` |
 | `CharacterDetail`, card of the selected item on the other tabs | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
 | `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
@@ -2722,7 +2719,7 @@ The move is for the pointer only: there is no keyboard way.
 | Component | The card | The grip |
 |---|---|---|
 | `ItemCardColumn` with `floating` | the column | the top band `.where` |
-| `CollectionEntryDetail` with `floating` | the detail | its head |
+| `CollectionEntryDetail` | the detail | its head |
 
 The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
 

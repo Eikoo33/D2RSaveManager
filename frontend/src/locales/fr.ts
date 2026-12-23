@@ -195,7 +195,6 @@ const messages: Record<Key, string> = {
   'tab.collection': 'Collection',
   'collection.window.collections': 'Collections',
   'collection.window.statistics': 'Statistiques',
-  'collection.intro': 'La collection montre les uniques, les objets de set, les runes et les mots runiques trouvés et manquants.',
   'collection.novelties': '{n} nouvelles trouvailles',
   'collection.noveltiesOne': '{n} nouvelle trouvaille',
   'collection.notStarted':

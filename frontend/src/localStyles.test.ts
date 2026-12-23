@@ -251,11 +251,6 @@ describe('elements that float', () => {
     expect(rule('CharacterDetail', '.body.whole')).toContain('grid-template-columns: minmax(0, 1fr);')
   })
 
-  it('squares the frame of a collection entry docked in its page', () => {
-    expect(rule('CollectionEntryDetail', '.entry-detail:not(.floats)')).toContain('border: 1px solid var(--gold-deep);')
-    expect(source('CollectionEntryDetail')).not.toContain('radius')
-  })
-
   it('squares the composition of a skill placed in its column, which does not float', () => {
     expect(rule('SkillDetails', '.composition :deep(.sources)')).toContain('border-radius: var(--radius);')
   })
