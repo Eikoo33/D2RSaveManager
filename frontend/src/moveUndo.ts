@@ -16,7 +16,8 @@ export function withdrawUndo(): void {
 
 /**
  * Says that an item has moved, with the button that undoes this move: `undo` runs once. Only the last move can be
- * undone, and only until the next message. The button checks it too: it can still be clicked while its message fades.
+ * undone, until its message ends or until the next message. The button checks it too: it can still be clicked while
+ * its message fades.
  */
 export function offerUndo(text: string, undo: () => void): void {
   const id = toast(text, 'ok', OFFER_MS, {
@@ -28,6 +29,9 @@ export function offerUndo(text: string, undo: () => void): void {
     },
   })
   offered = id
+  setTimeout(() => {
+    if (offered === id) withdrawUndo()
+  }, OFFER_MS)
 }
 
 // any newer message replaces the offer

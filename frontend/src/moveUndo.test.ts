@@ -38,6 +38,26 @@ describe('undo of a move, offered in its message', () => {
     expect(undo).toHaveBeenCalledOnce()
   })
 
+  it('ends with its message: after ten seconds, a click while the message fades away does nothing', () => {
+    const undo = vi.fn()
+    offerUndo('Shako moved', undo)
+    const { action } = store.toasts[0]
+    vi.advanceTimersByTime(10_000)
+    action!.run()
+    expect(undo).not.toHaveBeenCalled()
+  })
+
+  it('is not ended by the ten seconds of the former offer', () => {
+    const undo = vi.fn()
+    offerUndo('Shako moved', vi.fn())
+    vi.advanceTimersByTime(6000)
+    offerUndo('Ring moved', undo)
+    vi.advanceTimersByTime(4000)
+    expect(texts()).toEqual(['Ring moved'])
+    store.toasts[0].action!.run()
+    expect(undo).toHaveBeenCalledOnce()
+  })
+
   it('is replaced by the offer of the next move: the old button does nothing', () => {
     const [first, second] = [vi.fn(), vi.fn()]
     offerUndo('Shako moved', first)
