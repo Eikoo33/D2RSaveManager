@@ -3417,6 +3417,7 @@ A toast is the message of the last action.
 - A click does not scroll the list.
 - Arrows typed in a native list are left to it.
 - In the Items tab, ✕ of the card gives the focus back to the row of the item. The arrows go on from it.
+- In the Items tab, after a click on the banner of a group with no item chosen, the arrows go on from this group.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
 - **Escape closes one thing at a time**, the one on top first:
   1. one of these:

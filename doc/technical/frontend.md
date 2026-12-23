@@ -674,6 +674,19 @@ The ✕ of the card clears the selection, so the card and its ✕ leave the page
 
 While this row or this banner keeps the focus, the arrows go on from it.
 
+A click on a banner can leave no item chosen. `toggled` keeps the key of the group of the last banner clicked. `startOf(step)` then gives the item that the arrow goes on from:
+
+| Arrow | Group | Item given | Item reached |
+|---|---|---|---|
+| ↑ | open or closed | its first copy | the item before the group |
+| ↓ | open | the item before the group, or none | its first copy |
+| ↓ | closed | its last copy | the item after the group |
+
+- `toggled` does not depend on the focus.
+- `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` answers like `resumeFrom`.
+- `toggleGroup` sets `toggled` and forgets the card closed by the ✕.
+- `closeCard` empties `toggled`. So does a new search that removes the chosen item.
+
 New results can remove the row that has the focus. The list then takes it.
 
 ### Inventory export
@@ -2021,7 +2034,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection, goes on from the item that the argument `resume()` gives. If it gives none, takes the first item;
+- without a selection, goes on from the item that the argument `resume(step)` gives (`step`: 1 for ↓, -1 for ↑). If it gives none, takes the first item;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
@@ -2031,7 +2044,7 @@ The two components give their own `resume`:
 
 | Component | Function | Item it gives |
 |---|---|---|
-| `ItemsView` | `resumeFrom` | the item whose card the ✕ has just closed, while its row keeps the focus |
+| `ItemsView` | `startOf` | the item around the group whose banner was clicked last ([Keyboard](#keyboard)). Otherwise the one of `resumeFrom`: the item whose card the ✕ has just closed, while its row keeps the focus |
 | `SheetItems` | `focusedItem` | the item of the row that has the focus, even when no card was closed |
 
 `usePagedHistory`:

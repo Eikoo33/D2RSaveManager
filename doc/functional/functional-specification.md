@@ -996,7 +996,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
   - **Open and close**: a click anywhere on the banner opens the group. Its copies are then listed under the banner. A second click closes it. The arrows of the keyboard open and close a group too ([EF-RECH-06](#ef-rech-06)).
-  - **Opening by a click** chooses no copy. The card shown stays.
+  - **Opening by a click** chooses no copy. The card shown stays. Without a chosen item, the arrows go on from the group ([EF-RECH-06](#ef-rech-06)).
   - **Closing by a click** removes the choice when the group holds the chosen copy. The card then closes.
   - **Differences**: in an open group, some lines of the description are not the same on every copy. Each copy shows these lines under it. The defense and the properties are compared. The durability and the requirements are not.
   - **New search**: it closes the groups.
@@ -1016,6 +1016,19 @@ The interface is a web application, served on the user's machine by the backend,
     | a new search has closed the group of the chosen copy | they go on from this copy |
 
     In the last case, the group opens again if the next item is one of its copies.
+
+  - **Arrows after a click on a banner**: without a chosen item, the arrows go on from this group.
+
+    | State of the group | ↓ goes to | ↑ goes to |
+    |---|---|---|
+    | open | its first copy | the row before the group |
+    | closed | the row after the group | the row before the group |
+
+    - No row before the group: ↑ goes to its first copy.
+    - No row after a closed group: ↓ goes to its last copy, and the group opens.
+    - The focus can be elsewhere in the tab, in the search field for example.
+    - A new search closes the group. The arrows still go on from it while the results hold it. Otherwise they start at the first row.
+    - A card closed by its ✕ after this click makes the arrows forget the group.
 
   - **Click after the arrows**: a click on another row does not close a group that an arrow opened. This group closes the next time an arrow leaves it. A click on its banner closes it at once.
   - **Look**: the row of the chosen item has a gold highlight. The banner of a closed group that holds the chosen copy has it too.
