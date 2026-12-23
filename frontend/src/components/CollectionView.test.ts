@@ -230,6 +230,57 @@ describe('wall in the Collection tab', () => {
   })
 })
 
+describe('ways from the side windows to the wall', () => {
+  /** real click of the pointer: the press, then the click, seen by the page */
+  async function click(el: Element) {
+    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    ;(el as HTMLElement).focus()
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+  }
+  const rune = {
+    key: 'rune:r01',
+    name: 'El Rune',
+    code: 'r01',
+    category: 'rune',
+    uniqueId: null,
+    setItemId: null,
+    runes: [],
+    state: 'owned' as const,
+    find: { foundAt: 1, origin: 'scan' as const, source: null, novelty: false },
+    copies: [],
+  }
+  const withRune = view({
+    state: 'started',
+    found: 1,
+    categories: [{ ...category('runes', 'Runes', 33, 1), entries: [rune] }],
+    lastFinds: [{ key: 'rune:r01', name: 'El Rune', foundAt: 1, origin: 'scan', source: null }],
+  })
+
+  async function openAttached() {
+    vi.spyOn(api, 'collection').mockResolvedValue(withRune)
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const w = mount(CollectionView, { attachTo: document.body })
+    await flushPromises()
+    return w
+  }
+
+  it('opens on the wall the card of a last find that is clicked, and leaves it open', async () => {
+    const w = await openAttached()
+    await click(w.get('.last-finds .name').element)
+    expect(w.get('.wall-window .entry-detail h3').text()).toBe('El Rune')
+    // a second click keeps it
+    await click(w.get('.last-finds .name').element)
+    expect(w.findAll('.entry-detail')).toHaveLength(1)
+  })
+
+  it('goes to the section of a category that is clicked', async () => {
+    const w = await openAttached()
+    await click(w.get('.categories .link').element)
+    expect(document.activeElement).toBe(w.get('.wall-window .group-head button').element)
+  })
+})
+
 describe('dated collection and trophies in the Collection tab', () => {
   const STARTED = Date.UTC(2026, 11, 1)
   const TROPHY = { startedAt: Date.UTC(2026, 0, 1), endedAt: Date.UTC(2026, 0, 9), found: 688 }

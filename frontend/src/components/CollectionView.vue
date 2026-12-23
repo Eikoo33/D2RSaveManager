@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { collection, followCollection, shownCollectionLabel } from '../collection'
 import { formatNumber, t } from '../i18n'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
@@ -24,6 +24,9 @@ followCollection()
 /** the window of the copies of the collection is open */
 const restoring = ref(false)
 
+/** the wall: the side windows lead to its entries and to its categories */
+const wall = useTemplateRef<InstanceType<typeof CollectionWall>>('wall')
+
 /** the collection to show; none after a failed reading: the one read earlier may be of another mode */
 const started = computed(() => (!collection.error && collection.view?.state === 'started' ? collection.view : null))
 </script>
@@ -36,12 +39,17 @@ const started = computed(() => (!collection.error && collection.view?.state === 
         <div class="window-body">
           <header class="card-head" />
           <CollectionSelector @restore="restoring = true" />
-          <CollectionSummary v-if="started" class="summary" :view="started" />
+          <CollectionSummary
+            v-if="started"
+            class="summary"
+            :view="started"
+            @category="wall!.showCategory($event.key)"
+          />
         </div>
       </aside>
       <main class="wall-window window">
         <h2 class="window-title">{{ shownCollectionLabel() }}</h2>
-        <CollectionWall v-if="started" :view="started" />
+        <CollectionWall v-if="started" ref="wall" :view="started" />
         <div v-else class="window-body">
           <p v-if="collection.error" class="error-text">{{ collection.error }}</p>
           <p v-else-if="!collection.view" class="loading muted">{{ t('loading') }}</p>
@@ -60,7 +68,7 @@ const started = computed(() => (!collection.error && collection.view?.state === 
       <aside class="statistics window side">
         <h2 class="window-title">{{ t('collection.window.statistics') }}</h2>
         <div class="window-body">
-          <CollectionStats v-if="started" :view="started" />
+          <CollectionStats v-if="started" :view="started" @find="wall!.showEntry($event.key)" />
         </div>
       </aside>
     </div>

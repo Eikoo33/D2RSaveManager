@@ -418,3 +418,72 @@ describe('cards of the entries, over the wall', () => {
     expect(place()).toEqual(['198px', '200px'])
   })
 })
+
+describe('ways to the wall from the other windows', () => {
+  /** elements brought into view, each with the place asked for */
+  const scrolled = () =>
+    vi.mocked(Element.prototype.scrollIntoView).mock.contexts.map((el, i) => [
+      (el as HTMLElement).dataset.key ?? (el as HTMLElement).dataset.path,
+      (vi.mocked(Element.prototype.scrollIntoView).mock.calls[i][0] as ScrollIntoViewOptions).block,
+    ])
+  const openKeys = (w: ReturnType<typeof mountWall>) =>
+    w.findAllComponents(CollectionEntryDetail).map((c) => c.props('entry').key)
+
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+  })
+
+  it('shows an entry: unfolds its groups alone, brings its tile into view and opens its card', async () => {
+    const w = mountWall()
+    await w.get('.fold-all button:last-child').trigger('click')
+    await w.vm.showEntry('unique:3')
+    await flushPromises()
+    expect(heads(w).map((h) => h.split(' ')[1])).toEqual(['Uniques', 'Weapons', 'Defensive', 'Helms', 'Runes'])
+    expect(scrolled()).toEqual([['unique:3', 'center']])
+    expect(openKeys(w)).toEqual(['unique:3'])
+    expect(document.activeElement).toBe(w.getComponent(CollectionEntryDetail).element)
+    // the choice of the user stays: the groups are folded again at the next display
+    expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.collection')!)).toContain('uniques')
+  })
+
+  it('shows an entry hidden by the filter or by the search: back to every entry, without a search', async () => {
+    const w = mountWall()
+    await filterButton(w, 'Missing').trigger('click')
+    await w.vm.showEntry('unique:3')
+    expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('true')
+    await w.get('.search input').setValue('unique:3')
+    await w.vm.showEntry('unique:2')
+    await flushPromises()
+    expect(w.get<HTMLInputElement>('.search input').element.value).toBe('')
+    expect(openKeys(w)).toEqual(['unique:2'])
+  })
+
+  it('keeps the filter and the search that show the entry', async () => {
+    const w = mountWall()
+    await filterButton(w, 'Found').trigger('click')
+    await w.get('.search input').setValue('unique')
+    await w.vm.showEntry('unique:3')
+    expect(filterButton(w, 'Found').attributes('aria-pressed')).toBe('true')
+    expect(w.get<HTMLInputElement>('.search input').element.value).toBe('unique')
+  })
+
+  it('shows a category: brings its title to the top and gives it the focus, folded or not', async () => {
+    const w = mountWall()
+    await w.get('.fold-all button:last-child').trigger('click')
+    await w.vm.showCategory('runes')
+    expect(scrolled()).toEqual([['runes', 'start']])
+    expect(document.activeElement!.textContent).toContain('Runes')
+    expect(document.activeElement!.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('shows a category hidden by the filter: back to every entry', async () => {
+    const w = mountWall()
+    await filterButton(w, 'Found').trigger('click')
+    await w.vm.showCategory('runes')
+    expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('true')
+    expect(scrolled()).toEqual([['runes', 'start']])
+    await filterButton(w, 'Missing').trigger('click')
+    await w.vm.showCategory('uniques')
+    expect(filterButton(w, 'Missing').attributes('aria-pressed')).toBe('true')
+  })
+})

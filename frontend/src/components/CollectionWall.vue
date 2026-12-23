@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { collectionPercentText } from '../collection'
-import { filterByName, filterGroups, findFound, groupCount, type WallFilter } from '../collectionWall'
+import { filterByName, filterGroups, findFound, groupCount, parentPaths, type WallFilter } from '../collectionWall'
 import { useFloatingCards } from '../floatingCards'
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
@@ -42,7 +42,7 @@ const LEGEND = ['owned', 'notOwned', 'missing', 'novelty'] as const
 const search = ref('')
 const searching = () => search.value.trim() !== ''
 
-const { isCollapsed, toggle, setCollapsed } = useCollapsedGroups(
+const { isCollapsed, toggle, setCollapsed, forceOpen } = useCollapsedGroups(
   () => 'd2r.collapsedGroups.collection',
   () => [],
   searching,
@@ -92,6 +92,9 @@ interface Row {
   count: { text: string; title: string; complete: boolean }
 }
 
+/** the tree reduced to what the filter and the search keep */
+const kept = computed(() => filterByName(filterGroups(props.view.categories, filter.value), search.value))
+
 /**
  * groups kept by the filter and the search, flat in the order of the tree; the descendants of a folded group are not in
  * it
@@ -106,7 +109,7 @@ const rows = computed(() => {
       if (!collapsed) walk(group.groups, depth + 1, path)
     }
   }
-  walk(filterByName(filterGroups(props.view.categories, filter.value), search.value), 0, '')
+  walk(kept.value, 0, '')
   return out
 })
 
@@ -126,7 +129,8 @@ const { cards, front, open, refresh, bind } = useFloatingCards<Shown>({
   opener: tileOf,
   // a card is always opened by its tile
   anchor: (tile) => tile!,
-  keep: 'button.tile',
+  // a last find opens a card too, from its own window (`showEntry`)
+  keep: 'button.tile, .last-finds .name',
 })
 const openCard = (entry: CollectionEntry) => open({ id: entry.key, entry })
 // each card shows its entry as the view read again gives it, or closes when it is no longer found there
@@ -138,6 +142,41 @@ watch(
       return entry ? { id, entry } : undefined
     }),
 )
+
+/** every entry again: no filter nor search */
+function showAll() {
+  filter.value = 'all'
+  search.value = ''
+}
+
+/**
+ * Shows a found entry: unfolds its groups (not remembered), brings its tile into view and opens its card. The filter
+ * and the search go away when they hide it.
+ */
+async function showEntry(key: string) {
+  if (!findFound(kept.value, key)) showAll()
+  for (const path of parentPaths(props.view.categories, key)) forceOpen(path)
+  await nextTick()
+  const tile = tileOf(key)!
+  tile.scrollIntoView({ block: 'center' })
+  // the card takes the focus from its tile
+  tile.focus({ preventScroll: true })
+  openCard(findFound(props.view.categories, key)!)
+}
+
+/**
+ * Shows a category: brings its title to the top of the wall and gives it the focus, without unfolding it. The filter
+ * and the search go away when they hide it.
+ */
+async function showCategory(key: string) {
+  if (!kept.value.some((g) => g.key === key)) showAll()
+  await nextTick()
+  const section = [...body.value!.querySelectorAll<HTMLElement>('.group')].find((el) => el.dataset.path === key)!
+  section.scrollIntoView({ block: 'start' })
+  section.querySelector<HTMLElement>('.fold')!.focus({ preventScroll: true })
+}
+
+defineExpose({ showEntry, showCategory })
 </script>
 
 <template>
@@ -181,7 +220,13 @@ watch(
     </LegendRow>
     <div ref="body" class="body">
       <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
-      <section v-for="r in rows" :key="r.path" class="group" :class="`depth-${Math.min(r.depth, 3)}`">
+      <section
+        v-for="r in rows"
+        :key="r.path"
+        class="group"
+        :class="`depth-${Math.min(r.depth, 3)}`"
+        :data-path="r.path"
+      >
         <component :is="`h${Math.min(r.depth + 3, 6)}`" class="group-head">
           <button
             type="button"
