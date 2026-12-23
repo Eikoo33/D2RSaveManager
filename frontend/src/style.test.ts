@@ -1079,7 +1079,7 @@ describe('page of the scans', () => {
     expect(rule(scoped('ScanHistory'), '.window-body')).not.toMatch(/flex|height/)
   })
 
-  it('makes the last scan smaller in a narrow page, where its date and its trigger share the line with the button', () => {
+  it('writes the last scan smaller in a narrow page, where it shares its line with the button', () => {
     expect(rule(scoped('ScanState'), '.last')).toContain('font-size: 18px;')
     expect(rule(narrow('ScanState'), '.last')).toContain('font-size: 16px;')
   })

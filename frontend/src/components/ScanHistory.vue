@@ -60,6 +60,7 @@ function statusLabel(status: string): string {
 
 <template>
   <h3 class="section-title list-title">{{ t('scans.history') }}</h3>
+  <p v-if="rows.length" class="counts-hint field-hint">{{ t('scans.countsHint') }}</p>
   <!-- above the list, which scrolls: the headers stay visible -->
   <div v-if="rows.length" class="columns-line">
     <div class="columns row">
@@ -139,6 +140,10 @@ function statusLabel(status: string): string {
 .list-title {
   flex: none;
   margin: 14px 16px 0;
+}
+.counts-hint {
+  flex: none;
+  margin: 6px 18px 0;
 }
 /* the headers and the list leave the same room for the scroll bar of the list: the columns stay aligned */
 .columns-line {

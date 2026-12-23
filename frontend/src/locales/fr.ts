@@ -492,10 +492,12 @@ const messages: Record<Key, string> = {
   'scans.trigger.CHANGE': 'Changement',
   'scans.trigger.LIVE': 'En continu',
   'scans.history': 'Historique des scans',
+  'scans.countsHint':
+    'Le contenu lu est celui du mode de jeu affiché pendant le scan. Les sauvegardes modifiées et retirées sont celles de tous les modes.',
   'scans.column.time': 'Heure',
   'scans.column.trigger': 'Déclencheur',
   'scans.column.result': 'Résultat',
-  'scans.column.content': 'Contenu lu',
+  'scans.column.content': 'Contenu lu (mode affiché)',
   'scans.column.duration': 'Durée',
   'pager.range': '{from}–{to} sur {total}',
   'pager.page': 'page {page} / {pages}',

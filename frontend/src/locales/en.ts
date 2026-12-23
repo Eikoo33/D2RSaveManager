@@ -490,10 +490,12 @@ const messages = {
   'scans.trigger.CHANGE': 'Change',
   'scans.trigger.LIVE': 'Continuous',
   'scans.history': 'Scan history',
+  'scans.countsHint':
+    'The content read is that of the game mode shown during the scan. Changed and removed saves count every mode.',
   'scans.column.time': 'Time',
   'scans.column.trigger': 'Trigger',
   'scans.column.result': 'Result',
-  'scans.column.content': 'Content read',
+  'scans.column.content': 'Content read (mode shown)',
   'scans.column.duration': 'Duration',
   'pager.range': '{from}–{to} of {total}',
   'pager.page': 'page {page} / {pages}',

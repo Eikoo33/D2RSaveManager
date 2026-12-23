@@ -51,7 +51,10 @@ describe('history of the scans', () => {
     const w = await view()
     expect(w.get('.list-title').text()).toBe('Scan history')
     expect(w.find('.list-empty').exists()).toBe(false)
-    expect(headers(w)).toEqual(['Time', 'Trigger', 'Result', 'Content read', 'Duration'])
+    expect(headers(w)).toEqual(['Time', 'Trigger', 'Result', 'Content read (mode shown)', 'Duration'])
+    expect(w.get('.list-title + .field-hint').text()).toBe(
+      'The content read is that of the game mode shown during the scan. Changed and removed saves count every mode.',
+    )
     expect(rows(w)).toEqual([
       [
         '05:20:09 PM',
@@ -158,7 +161,11 @@ describe('history of the scans', () => {
     store.status = scanStatus({ language: 'fr' })
     const w = await view()
     expect(w.get('.list-title').text()).toBe('Historique des scans')
-    expect(headers(w)).toEqual(['Heure', 'Déclencheur', 'Résultat', 'Contenu lu', 'Durée'])
+    expect(headers(w)).toEqual(['Heure', 'Déclencheur', 'Résultat', 'Contenu lu (mode affiché)', 'Durée'])
+    expect(w.get('.list-title + .field-hint').text()).toBe(
+      'Le contenu lu est celui du mode de jeu affiché pendant le scan. '
+        + 'Les sauvegardes modifiées et retirées sont celles de tous les modes.',
+    )
     expect(rows(w)[1]).toEqual([
       '15:04:00',
       'Manuel',
@@ -237,11 +244,12 @@ describe('history of the scans', () => {
     expect(rows(w).map((r) => r[3].replace(/\s+/g, ' '))).toEqual(contents)
   })
 
-  it('tells an empty history, without headers nor pager', async () => {
+  it('tells an empty history, without hint, headers nor pager', async () => {
     read.mockResolvedValue(scanPage([]))
     const w = await view()
     expect(w.get('.list-empty').text()).toBe('No scan recorded.')
     expect(w.find('ol.runs').exists()).toBe(false)
+    expect(w.find('.field-hint').exists()).toBe(false)
     expect(headers(w)).toEqual([])
     expect(w.find('.pager').exists()).toBe(false)
   })
