@@ -21,9 +21,7 @@ import { moveCharacters } from '../dialogs'
 import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
 import CharacterLayout from './CharacterLayout.vue'
-import FreeSpacePanel from './FreeSpacePanel.vue'
 import GoldLine from './GoldLine.vue'
-import type { Spot } from '../freeSpace'
 import { useFloatingCards } from '../floatingCards'
 import { rereadItem } from '../rereadItem'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -47,6 +45,7 @@ import QuestsPanel from './QuestsPanel.vue'
 import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import SkillsSummary from './SkillsSummary.vue'
+import SheetOverview from './SheetOverview.vue'
 import FolderBadge from './FolderBadge.vue'
 import HardcoreBanner from './HardcoreBanner.vue'
 import HomonymBadge from './HomonymBadge.vue'
@@ -109,10 +108,10 @@ const weaponSet = ref(0)
 const loading = ref(false)
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
-/** what the floating cards of the Overview are measured from: the tab bar, the body that places them, the layout */
+/** what the floating cards of the Overview are measured from: the tab bar, the body that places them, the Overview */
 const bar = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
-const layout = ref<InstanceType<typeof CharacterLayout> | null>(null)
+const overview = ref<InstanceType<typeof SheetOverview> | null>(null)
 /**
  * floating cards of the Overview, beside the grid or the doll that holds their item, otherwise beside the whole layout
  * (an item that it does not draw: belt, weapon set not shown…)
@@ -129,10 +128,10 @@ const {
   origin: () => body.value!,
   bar: () => bar.value!,
   opener: (id) => {
-    const tiles = (layout.value!.$el as HTMLElement).querySelectorAll<HTMLElement>('.tile')
+    const tiles = (overview.value!.layout!.$el as HTMLElement).querySelectorAll<HTMLElement>('.tile')
     return [...tiles].find((tile) => tile.dataset.itemId === id)
   },
-  anchor: (tile) => tile?.closest('.grid') ?? layout.value!.$el,
+  anchor: (tile) => tile?.closest('.grid') ?? overview.value!.layout!.$el,
   // a tab of the sheet keeps the chosen item, which every tab shares
   keep: '.tile, .subtabs',
 })
@@ -144,8 +143,6 @@ const selected = computed<ItemRecord | null>({
   get: () => front.value && front.value.item,
   set: (r) => (r ? openCard(r) : closeUnpinned()),
 })
-/** free spots hovered in the free space strip, shown in green in the layout */
-const highlight = ref<Spot[]>([])
 const filter = ref('')
 
 // buffer button and mark, star of the favourite lists on each row; none on a backup copy
@@ -518,27 +515,21 @@ async function restore() {
         <div v-else-if="loading" class="tab-panel" role="tabpanel">
           <div class="empty">{{ t('loading') }}</div>
         </div>
-        <!-- Overview, in three columns like the Transfer tab: the dolls (the one of the mercenary under the one of the
-             character, none for a mule), the inventory and the cube, the personal stash; the free space of a mule
-             above -->
-        <div v-else-if="shownTab === 'overview'" class="tab-panel" role="tabpanel">
-          <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
-          <CharacterLayout
-            ref="layout"
-            :name="character.name"
-            :items="items"
-            :hidden="hiddenCells"
-            :hidden-items="hiddenItems"
-            :has-mercenary="character.hasMercenary"
-            :highlight="highlight"
-            v-model:weapon-set="weaponSet"
-            :selected-id="selected?.id"
-            :unusable="stats?.unusableItems"
-            :read-only="readOnly"
-            :mercenary-unusable="mercenaryStats?.unusableItems"
-            @select="selected = $event"
-          />
-        </div>
+        <SheetOverview
+          v-else-if="shownTab === 'overview'"
+          ref="overview"
+          v-model:weapon-set="weaponSet"
+          :character="character"
+          :mule="mule"
+          :items="items"
+          :hidden-cells="hiddenCells"
+          :hidden-items="hiddenItems"
+          :stats="stats"
+          :mercenary-stats="mercenaryStats"
+          :selected-id="selected?.id"
+          :read-only="readOnly"
+          @select="selected = $event"
+        />
         <!-- Character: its level and its experience bar, then its doll (none for a mule) and its statistics, then below
              its resistances and the others side by side -->
         <div v-else-if="shownTab === 'character'" class="tab-panel" role="tabpanel">
