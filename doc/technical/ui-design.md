@@ -824,8 +824,19 @@ The panel shows the search or the settings.
 **Opacity.** Every surface is transparent. `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default.
 
 - The opacity applies to the texture of a surface, with its gold strip.
+- It also applies to the stone plate of a text button, and to the dark background of the field and of the quick filters.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
+
+**Search.** From top to bottom:
+
+1. The field is in the head, in place of the title. It has a magnifier, a `--gold-dim` outline and a ✕ when it holds text. With the keyboard, its outline is `--gold`.
+2. The quick filters are flat buttons in one row. The chosen one has a `--gold` outline, a light gold veil and a `--gold-pale` text.
+3. A row is about 48 px high. It holds the image, the name in the colour of its quality, the owner in the middle and the number of copies on the right. The second line is smaller, in `--muted`.
+4. The foot says when the saves were read. The number of rows shown is on its right.
+
+- The row under the pointer has a veil of 12 % gold. The chosen row has a veil of 28 % gold and the gold bar on its left. The game shows through both.
+- Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 
@@ -891,6 +902,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the collection shown | `CollectionSelector` |
 | the chosen quest | `QuestsPanel` |
 | the level row of the shown weapon set, in the detail of a skill | `SkillDetails` |
+| the chosen result of the overlay | `OverlayResult` |
 
 These two vertical lines are not this bar:
 

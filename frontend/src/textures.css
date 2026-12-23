@@ -183,6 +183,8 @@
 /* overlay above the game: a surface has no background of its own. Its texture is on a layer under its texts
    (OverlayTexture), which alone takes the opacity chosen by the user */
 #app .overlay-surface {
+  /* dark background of a field or of a choice: it takes the opacity too */
+  --overlay-veil: color-mix(in srgb, var(--well) calc(var(--overlay-opacity) * 70%), transparent);
   background: none;
 }
 #app .overlay-surface.window {
@@ -192,6 +194,30 @@
   box-shadow:
     0 0 0 1px var(--black),
     0 6px 14px rgba(0, 0, 0, 0.7);
+}
+/* its buttons: the plate of the application, on a layer under the text that takes the opacity too. The flat buttons are
+   the ones of the button rule above: the two lists are the same */
+#app .overlay-surface :not(.views) > :is(button, a.button):not(
+    [role='tab'], .buffer-toggle, .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .link, .overlay-band,
+    .pick, .primary, .row, .star, .stash-owner, .tile, .trigger
+  ) {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+#app .overlay-surface :not(.views) > :is(button, a.button):not(
+    [role='tab'], .buffer-toggle, .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .link, .overlay-band,
+    .pick, .primary, .row, .star, .stash-owner, .tile, .trigger
+  )::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--overlay-opacity);
+  background:
+    linear-gradient(var(--plate-top), var(--plate-bottom)),
+    var(--panel-3) url('./assets/textures/stone-button.webp') 0 0 / 256px 256px;
+  pointer-events: none;
 }
 /* its texts stay readable over a bright scene */
 .overlay-surface,

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { noSaveInMode } from '../gameMode'
-import { t, tCount } from '../i18n'
-import { overlaySearch as search, searchOverlay } from '../overlaySearch'
+import { formatDate, formatDayOf, formatHour, t, tCount, tItem } from '../i18n'
+import { useListKeys } from '../listKeys'
+import { overlaySearch as search, QUICK_FILTERS, type QuickFilter, searchOverlay } from '../overlaySearch'
 import { sendToShell } from '../overlayShell'
 import { store } from '../store'
 import OverlayButton from './OverlayButton.vue'
@@ -27,23 +28,69 @@ watch(
     timer = window.setTimeout(searchOverlay, 220)
   },
 )
+watch([() => search.filter, () => store.revision], () => void searchOverlay())
 watch(
   () => store.offline,
   (offline) => {
     if (!offline) void searchOverlay()
   },
 )
+// the saves may have changed while the panel was closed
+onMounted(searchOverlay)
 
 function clearText() {
   search.q = ''
   takeKeyboard()
 }
 
+const filters = (Object.keys(QUICK_FILTERS) as QuickFilter[]).map((id) => ({
+  id,
+  // a quality is written in the language of the items, like on the rows
+  label: () => (id === 'all' ? t('items.all') : tItem(`overlay.filter.${id}`)),
+}))
+function filterBy(id: QuickFilter) {
+  search.filter = id
+  takeKeyboard()
+}
+
+const rows = computed(() => search.results?.entries ?? [])
+const list = ref<HTMLElement | null>(null)
+const selectedRow = computed(() => rows.value.findIndex((g) => g.key === search.selected))
+/** arrows on the rows, each one held by its first copy; without a chosen row, they take the first one */
+const moveChoice = useListKeys(
+  () => rows.value.map((g) => g.items[0]),
+  computed({
+    get: () => rows.value[selectedRow.value]?.items[0] ?? null,
+    set: (record) => (search.selected = rows.value.find((g) => g.items[0].id === record!.id)!.key),
+  }),
+  list,
+  '[aria-selected="true"]',
+  () => -1,
+)
+
+function choose(key: string) {
+  search.selected = key
+  sendToShell({ type: 'openCard', itemId: key })
+}
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Enter' && selectedRow.value !== -1) choose(rows.value[selectedRow.value].key)
+  else moveChoice(e)
+}
+
+/** when the data were read: the time alone when it was today */
+const readAt = computed(() => {
+  const at = store.status?.scannedAt
+  if (!at) return ''
+  return formatDayOf(at) === formatDayOf(Date.now())
+    ? t('overlay.readAt', { time: formatHour(at) })
+    : t('overlay.readOn', { date: formatDate(at) })
+})
+
 const failure = computed(() => (store.offline ? t('offline') : search.error))
 /** text in place of the rows, empty while the first answer is awaited */
 const message = computed(() => {
   if (!search.q.trim()) return t('favourites.searchHelp')
-  return search.results?.entries.length === 0 ? (noSaveInMode.value ?? t('items.none')) : ''
+  return search.results && !rows.value.length ? (noSaveInMode.value ?? t('items.none')) : ''
 })
 </script>
 
@@ -64,6 +111,12 @@ const message = computed(() => {
           spellcheck="false"
           :placeholder="t('items.search')"
           :aria-label="t('items.searchLabel')"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="overlay-results"
+          :aria-expanded="rows.length > 0"
+          :aria-activedescendant="selectedRow === -1 ? undefined : `overlay-result-${selectedRow}`"
+          @keydown="onKey"
         />
         <button
           v-if="search.q"
@@ -82,16 +135,45 @@ const message = computed(() => {
       <OverlayButton icon="fold" :label="t('overlay.fold')" @click="sendToShell({ type: 'fold' })" />
     </template>
 
+    <div class="filters" role="group" :aria-label="t('items.quality')">
+      <button
+        v-for="{ id, label } in filters"
+        :key="id"
+        type="button"
+        class="chip"
+        :aria-pressed="search.filter === id"
+        @click="filterBy(id)"
+      >
+        {{ label() }}
+      </button>
+    </div>
     <p v-if="failure" class="failure error-text" role="alert">{{ failure }}</p>
     <p v-else-if="message" class="empty">{{ message }}</p>
-    <ul v-if="search.results?.entries.length" class="results" role="listbox" :aria-label="t('tab.items')">
-      <OverlayResult v-for="g in search.results.entries" :key="g.key" :group="g" />
+    <!-- the press of the mouse on a row does not take the keyboard from the field -->
+    <ul
+      v-show="rows.length"
+      id="overlay-results"
+      ref="list"
+      class="results"
+      role="listbox"
+      :aria-label="t('tab.items')"
+      @mousedown.prevent
+    >
+      <OverlayResult
+        v-for="(g, i) in rows"
+        :id="`overlay-result-${i}`"
+        :key="g.key"
+        :group="g"
+        :selected="i === selectedRow"
+        @click="choose(g.key)"
+      />
     </ul>
-    <footer v-if="search.results && search.results.entryTotal > search.results.entries.length" class="foot">
-      <span class="rows-shown">
+    <footer class="foot">
+      <span v-if="readAt" class="read-at">{{ readAt }}</span>
+      <span v-if="search.results && search.results.entryTotal > rows.length" class="rows-shown">
         {{
           tCount('items.rowsShown', search.results.entryTotal, {
-            shown: search.results.entries.length,
+            shown: rows.length,
             total: search.results.entryTotal,
           })
         }}
@@ -133,6 +215,25 @@ const message = computed(() => {
   background: none;
   font-size: 16px;
 }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.chip,
+.chip:hover:not(:disabled) {
+  height: 30px;
+  padding: 0 12px;
+  background: var(--overlay-veil);
+  font-size: 13.5px;
+}
+.chip[aria-pressed='true'],
+.chip[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  color: var(--gold-pale);
+}
 .failure {
   margin: 0;
   padding: 10px 8px;
@@ -143,6 +244,10 @@ const message = computed(() => {
   padding: 0;
   overflow-y: auto;
   list-style: none;
+}
+/* room for the message above the rows, in the height of the window */
+.failure ~ .results {
+  max-height: 330px;
 }
 .foot {
   display: flex;

@@ -69,13 +69,21 @@ const type = async (w: VueWrapper, text: string) => {
   await vi.advanceTimersByTimeAsync(220)
 }
 const rows = (w: VueWrapper) => w.findAll('[role="option"]')
+const press = (w: VueWrapper, key: string) => field(w).trigger('keydown', { key })
+const chosen = (w: VueWrapper) => w.findAll('[aria-selected="true"]').map((r) => r.get('.item-name').text())
+/** the panel runs in its window: returns the messages it posts */
+function nativeShell() {
+  const posted: unknown[] = []
+  vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
+  return posted
+}
 const names = (w: VueWrapper) => w.findAll('.item-name').map((n) => n.text())
 
 beforeEach(() => {
   vi.useFakeTimers()
   store.status = { language: 'en', itemLanguage: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   store.offline = false
-  Object.assign(overlaySearch, { q: '', results: null, error: '' })
+  Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
 })
 
@@ -231,5 +239,165 @@ describe('messages in place of the results', () => {
     await flushPromises()
     expect(w.find('.error-text').exists()).toBe(false)
     expect(names(w)).toEqual(['Ornate Shako'])
+  })
+})
+
+describe('quick filters', () => {
+  const chips = (w: VueWrapper) => w.findAll('.filters button')
+  const pressed = (w: VueWrapper) => chips(w).filter((c) => c.attributes('aria-pressed') === 'true').map((c) => c.text())
+  const qualities = () => vi.mocked(api.items).mock.calls.map(([query]) => query.quality)
+
+  it('offers them in order, All first and chosen', async () => {
+    const w = await open()
+    expect(chips(w).map((c) => c.text())).toEqual(['All', 'Unique', 'Set', 'Runeword', 'Magic and rare'])
+    expect(pressed(w)).toEqual(['All'])
+  })
+
+  // like the qualities of the Items tab, and the one written on each row
+  it('writes the qualities in the language of the items', async () => {
+    store.status = { ...store.status!, itemLanguage: 'fr' }
+    const w = await open()
+    expect(chips(w).map((c) => c.text())).toEqual(['All', 'Unique', 'Ensemble', 'Mot runique', 'Magique et rare'])
+  })
+
+  it.each([
+    [1, 'unique'],
+    [2, 'set'],
+    [3, 'runeword'],
+  ])('filter %i asks the quality "%s" at once and gives the keyboard back to the field', async (i, quality) => {
+    const w = await open()
+    await type(w, 'shako')
+    ;(chips(w)[i].element as HTMLElement).focus()
+    await chips(w)[i].trigger('click')
+    expect(qualities()).toEqual(['', quality])
+    expect(pressed(w)).toEqual([chips(w)[i].text()])
+    expect(document.activeElement).toBe(field(w).element)
+    await chips(w)[0].trigger('click')
+    expect(qualities()).toEqual(['', quality, ''])
+  })
+
+  it('"Magic and rare" searches the two qualities: the rare items, then the magic ones', async () => {
+    const RARE: ItemGroup = { key: 'item:r', items: [rec('Ilda', {}, { name: 'Doom Casque', quality: 'rare' })] }
+    vi.mocked(api.items).mockImplementation(async ({ quality }) =>
+      quality === 'rare' ? page([RARE], 60) : page([LORE], 30),
+    )
+    const w = await open()
+    await chips(w)[4].trigger('click')
+    expect(api.items).not.toHaveBeenCalled()
+    await type(w, 'shako')
+    expect(qualities()).toEqual(['rare', 'magic'])
+    expect(names(w)).toEqual(['Doom Casque', 'Ornate Shako'])
+    expect(w.get('.rows-shown').text()).toBe('2 of 90 rows shown')
+  })
+})
+
+describe('choice of a result', () => {
+  it('moves with the arrows, from the first row to the last one, and scrolls to the row', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const w = await open()
+    await type(w, 'shako')
+    expect(chosen(w)).toEqual([])
+    expect(field(w).attributes('aria-activedescendant')).toBeUndefined()
+    await press(w, 'ArrowDown')
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[0].attributes('id'))
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowDown')
+    expect(chosen(w)).toEqual(['Ber Rune ×4'])
+    expect((scroll.mock.contexts.at(-1) as Element).textContent).toContain('Ber Rune')
+    await press(w, 'ArrowUp')
+    expect(chosen(w)).toEqual(['Ornate Shako'])
+  })
+
+  it('opens the card of the chosen row on Enter, by the key of its group', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, 'shako')
+    await press(w, 'Enter')
+    expect(posted).toEqual([])
+    await press(w, 'ArrowDown')
+    expect(posted).toEqual([])
+    await press(w, 'Enter')
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248' }])
+  })
+
+  it('opens the card of the row clicked, which becomes the chosen one, and the field keeps the keyboard', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, 'shako')
+    const down = new MouseEvent('mousedown', { cancelable: true, bubbles: true })
+    rows(w)[1].element.dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(true)
+    await rows(w)[1].trigger('click')
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'item:/Azula#3' }])
+    expect(chosen(w)).toEqual(['Ornate Shako'])
+  })
+
+  it('leaves the row that the new results no longer hold', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, 'shako')
+    await press(w, 'ArrowDown')
+    vi.mocked(api.items).mockResolvedValue(page([LORE]))
+    await type(w, 'ornate')
+    expect(chosen(w)).toEqual([])
+    await press(w, 'Enter')
+    expect(posted).toEqual([])
+  })
+})
+
+describe('data that changes, panel that closes', () => {
+  it('searches again when the saves change, and keeps the text, the filter and the choice', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    await w.findAll('.filters button')[1].trigger('click')
+    await press(w, 'ArrowDown')
+    const newCrest: ItemGroup = { key: CREST.key, items: [rec('Aaron'), ...CREST.items] }
+    vi.mocked(api.items).mockResolvedValue(page([BER, newCrest]))
+    store.revision++
+    await flushPromises()
+    expect(vi.mocked(api.items).mock.lastCall).toEqual([{ q: 'shako', quality: 'unique', page: 0, size: 50 }])
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
+    expect(rows(w)[1].get('.copies').text()).toBe('×6 copies')
+    expect(field(w).element.value).toBe('shako')
+  })
+
+  it('shows its text, its filter and its results again when it reopens, read again', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    await w.findAll('.filters button')[2].trigger('click')
+    await flushPromises()
+    w.unmount()
+    vi.mocked(api.items).mockReturnValue(new Promise(() => {}))
+    const again = await open()
+    expect(field(again).element.value).toBe('shako')
+    expect(again.get('.filters [aria-pressed="true"]').text()).toBe('Set')
+    expect(names(again)).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
+    expect(api.items).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('time of the data', () => {
+  const read = (scannedAt: number) => (store.status = { ...store.status!, scannedAt })
+  const time = (w: VueWrapper) => w.find('.read-at')
+
+  it('says at what time the saves were read, with the day when it is not today', async () => {
+    vi.setSystemTime(new Date(2026, 11, 24, 22, 0))
+    const w = await open()
+    expect(time(w).exists()).toBe(false)
+    read(new Date(2026, 11, 24, 21, 14).getTime())
+    await flushPromises()
+    expect(time(w).text()).toBe('Saves read at 09:14 PM')
+    read(new Date(2026, 11, 23, 21, 14).getTime())
+    await flushPromises()
+    expect(time(w).text()).toBe('Saves read on 12/23/2026, 09:14 PM')
+  })
+
+  it('says it in the language of the interface', async () => {
+    vi.setSystemTime(new Date(2026, 11, 24, 22, 0))
+    store.status = { ...store.status!, language: 'fr' }
+    read(new Date(2026, 11, 24, 21, 14).getTime())
+    expect(time(await open()).text()).toBe('Sauvegardes lues à 21:14')
   })
 })

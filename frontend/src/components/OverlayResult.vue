@@ -8,7 +8,7 @@ import { qualityClass } from '../store'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /** Row of a result in the panel of the overlay: an item, or the copies of one, with its owners in short. */
-const props = defineProps<{ group: ItemGroup }>()
+const props = defineProps<{ group: ItemGroup; selected: boolean }>()
 
 const first = computed(() => props.group.items[0])
 const item = computed(() => first.value.item)
@@ -22,7 +22,7 @@ const owners = computed(() => {
 </script>
 
 <template>
-  <li class="result" role="option">
+  <li class="result" role="option" :aria-selected="selected">
     <ItemTypeIcon :item="item" small />
     <span class="cell">
       <span class="item-name line" :class="qualityClass(item.quality, item.runeword, item.category)">
@@ -49,6 +49,14 @@ const owners = computed(() => {
   padding: 4px 8px;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
+}
+.result:hover {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+}
+/* the same gold bar as every selection, over a light gold veil: the game shows through */
+.result[aria-selected='true'] {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
 }
 .cell {
   display: grid;

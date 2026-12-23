@@ -3304,6 +3304,49 @@ The data of the application live in its data folder ([storage.md](../technical/s
     When the setting "Dated collections" is off, the message gives neither the dated collections nor the number of trophies, unless the user made a choice. The message stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
+### 4.22 Overlay above the game
+
+The overlay is a small window above Diablo II: Resurrected. The program that opens it does not exist yet. Its page already runs in a browser.
+
+- <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
+  - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
+  - **Search**: it is the search of the Items tab, with the same syntax ([EF-RECH-02](#ef-rech-02)) and the same hidden items ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing.
+  - **Quick filters**, one at a time:
+
+    | Filter | Items shown |
+    |---|---|
+    | "All" / "Tous" | every item |
+    | "Unique" / "Unique" | the uniques |
+    | "Set" / "Ensemble" | the set pieces |
+    | "Runeword" / "Mot runique" | the runewords |
+    | "Magic and rare" / "Magique et rare" | the rare items, then the magic items |
+
+    "All" is in the interface language. The four others are in the item language, like the quality of each row.
+  - **Row**: the image, the name in the colour of its quality, the base and the quality.
+    - One item: its owner, with its archive folder, then its location.
+    - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other ones, as in "Eikar, Ilda, Lydia +2".
+  - **Number of rows**: the first 50 rows of the search are shown. "Magic and rare" shows up to 50 rare items and 50 magic items. When the search finds more, the foot says "50 of 247 rows shown" / "50 lignes affichées sur 247".
+  - **Choice**:
+
+    | Action | What happens |
+    |---|---|
+    | ↑ / ↓ | the choice moves from row to row. The first press chooses the first row |
+    | Enter | the card of the chosen row opens. Without a chosen row, nothing happens |
+    | a click on a row | the row is chosen and its card opens |
+
+  - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
+  - **New data**: when the saves change, the results are read again. The text, the filter and the chosen row stay.
+  - **Reopening**: the text and the filter are still there.
+  - **Messages** in place of the rows:
+
+    | Case | Message |
+    |---|---|
+    | the field is blank | "Type a name or a property." / "Saisissez un nom ou une propriété." |
+    | nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
+    | the game mode has no save | the message of the Items tab, which names the mode |
+    | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red. The search starts again by itself when the backend answers |
+    | the backend refuses the search | its message, in red |
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |

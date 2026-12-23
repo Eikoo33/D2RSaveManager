@@ -423,6 +423,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/components/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell opens and closes the surfaces.
+- `src/components/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch` before each test, because this module outlives the panel.
 - `src/overlayHtml.test.ts` guards the build of the overlay page. This build stays apart from the build of the application.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
@@ -518,7 +519,8 @@ A third test, `leaves the colour of a status mark to the mark itself, not to its
 | the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
 | the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider |
 | the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field |
-| the surfaces of the overlay | a surface has no background of its own. Only `OverlayTexture` reads `--overlay-opacity` |
+| the surfaces of the overlay | a surface has no background of its own. Only `OverlayTexture`, the plate of the buttons and the veil read `--overlay-opacity` |
+| the text buttons of the overlay | their plate is on their `::before` layer. Their list of flat buttons is the one of the application |
 | the states | the pressed button, the height of a title strip and of a divider, the gold line of an open sub-tab, the open row of a side window |
 | the colours | the layer writes no text colour. Its other colours are the variables, black veils, white lights and the gold frame of the main button, the same as in `style.css` |
 

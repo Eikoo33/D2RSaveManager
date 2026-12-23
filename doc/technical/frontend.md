@@ -2055,7 +2055,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 - drops a late answer;
 - sends a failure to `toastError`.
 
-`useListKeys` is used by `SheetItems` and `ItemsView`. Its handler:
+`useListKeys` is used by `SheetItems`, `ItemsView` and `OverlayPanel`. Its handler:
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
@@ -2072,7 +2072,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 `ItemsView` passes a computed as `selected`. Its setter is `goTo`. Only the arrows go through it. A click on a row sets the selection directly, so it opens and closes no group.
 
-The two components give their own `resume`:
+`OverlayPanel` always passes -1. The two other components give their own `resume`:
 
 | Component | Function | First position it looks for | Otherwise |
 |---|---|---|---|
@@ -4178,11 +4178,12 @@ Every key must exist in every language.
 | `searchExamples` | the clickable search examples of the Items tab |
 | `byteUnits` | the size units of `formatBytes` (`B`… / `o`, `Ko`…) |
 
-Two functions write an instant in local time. The rows of the scans use both.
+Three functions write an instant in local time. The rows of the scans use `formatTime` and `formatDayOf`. The overlay uses `formatHour` and `formatDayOf`.
 
 | Function | What it writes |
 |---|---|
 | `formatTime` | the time with its seconds: "15:04:09" in French, "03:04:09 PM" in English |
+| `formatHour` | the time without its seconds: "15:04" in French, "03:04 PM" in English |
 | `formatDayOf` | the day |
 
 The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `formatDays` writes a long duration, such as the duration of a trophy. It counts whole days and hours, rounded down:
@@ -4338,11 +4339,44 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 - `encodeURIComponent` encodes the item id in the address. An empty or badly encoded id is not the address of a card.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
-- The search, the settings and the card are empty for now. They show their frame and their title.
+- The settings and the card are empty for now. They show their frame and their title.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons.
+`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` puts something else in place of the written title: the search puts its field there.
+
+### Search of the overlay
+
+(`OverlayPanel`, `OverlayResult`, `overlaySearch.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03))
+
+`overlaySearch` holds the text, the filter, the chosen row, the results and the refusal of the backend. It is in a module, not in the component. So the search is still there when the panel closes, then opens again.
+
+**The request.** `searchOverlay()` calls `api.items`, like the Items tab, for the first page of 50 rows.
+
+- A blank text sends no request.
+- `QUICK_FILTERS` gives the qualities of each filter. The API takes one quality per request. "Magic and rare" therefore sends two requests, `rare` then `magic`. Their rows follow each other in this order.
+- The filter "Bases" of the mockup does not exist. The quality `normal` also holds the runes and the gems, and the API cannot leave them out.
+- A late answer is dropped (`requestId`).
+
+| When `OverlayPanel` searches | Why |
+|---|---|
+| 220 ms after the last key | the text changed |
+| at the click on a filter | the filter changed |
+| when `store.revision` changes | the saves changed |
+| when `store.offline` becomes false | the backend answers again |
+| when the panel shows | the saves may have changed while it was closed |
+
+The rows stay on screen until the answer comes. A failure removes them.
+
+**The keyboard.** The field always keeps it.
+
+- The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
+- A click on a filter or on the ✕ gives the focus back to the field. A press on a row never takes it.
+- The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen row.
+- `useListKeys` moves the choice. The first copy of a group stands for its row.
+- The field has the type `text`. The browser empties a field of type `search` on Escape, the key that folds the overlay.
+
+**The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, which opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses it too.
 
 ### Bridge to the window
 
@@ -4356,7 +4390,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the panel |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
-| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | nothing yet |
+| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | the choice of a result. `itemId` is the key of its group (`ItemGroup.key`) |
 | `{"type":"closeCard"}` | close the card | the ✕ of the card |
 
 A view never changes by itself after a message. The shell answers with a new address or with an order.
@@ -4387,12 +4421,22 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 
 `applyOverlayOpacity(value)` of `overlayOpacity.ts` writes the CSS variable `--overlay-opacity` on the root of the page. The value goes from 0.1 to 1. It is 0.5 by default. No setting changes it yet.
 
-Only `OverlayTexture` reads this variable. This component is the background of a surface, on a layer under its texts. The texts, the icons and the gold lines stay opaque.
+Three places read this variable:
+
+| Where | What takes the opacity |
+|---|---|
+| `OverlayTexture` | the texture of a surface, on a layer under its texts |
+| the button rule of the overlay, in `textures.css` | the stone plate of a text button, on its `::before` layer |
+| `--overlay-veil`, in `textures.css` | the dark background of a field or of a quick filter |
+
+The texts, the icons and the gold lines stay opaque.
 
 A new surface of the overlay follows two rules:
 
 1. It has no background of its own. It holds an `OverlayTexture`. It is positioned and isolated (`isolation: isolate`).
 2. The tile of the texture is written in `textures.css`.
+
+A new field or a new flat button of the overlay takes `background: var(--overlay-veil)`. A new flat button also goes into the `:not(…)` lists of `textures.css`. The button rule of the application and the one of the overlay hold the same list.
 
 ### Build of the overlay page
 

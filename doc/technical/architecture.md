@@ -237,6 +237,8 @@ frontend/src/
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
+  overlaySearch.ts  search of the overlay: text, filter, chosen row, results, kept as long as the page.
+                    searchOverlay() searches. QUICK_FILTERS: the qualities of each filter
   overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
@@ -257,8 +259,8 @@ frontend/src/
                     Transfer › Favourites on the lists of an item, and on the list named. ItemFavourites gives the item,
                     ItemFavouriteLists gives the item and the list), muleRegex()/isMule()
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), tItemCount(),
-                    formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf and
-                    formatTime (local day and time of an instant)…
+                    formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf,
+                    formatTime and formatHour (local day and time of an instant)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
                     examples, size units
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
@@ -271,6 +273,8 @@ frontend/src/
                     0 included. Shared by ItemsView and ItemFilters
   copyDifferences.ts  copyDifferences(): compares the lines (defense, properties) of the copies of a group. It gives,
                     for each copy, the lines that are not the same on every copy. Used by ItemsView
+  itemGroups.ts     groupBase(): base shared by the copies of a group. groupOwners(): its first three owners and the
+                    number of the other ones. Shared by ItemsView and OverlayResult
   classIcons.ts     images and tints of the classes, by class identifier
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card
@@ -282,7 +286,7 @@ frontend/src/
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
-  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
+  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems, ItemsView and OverlayPanel
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel(). readBackups() drops the late answer or failure of an outdated read
@@ -2221,7 +2225,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
 | Overlay | `OverlayStage` | every surface of the overlay in one page, in an ordinary browser |
 | Overlay | `OverlayBand` | the folded band |
-| Overlay | `OverlayPanel` | the search of the overlay, empty for now |
+| Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, messages, time of the data |
+| Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlaySettings` | the settings of the overlay, empty for now |
 | Overlay | `OverlayCard` | the card of an item in the overlay, empty for now. `CardTools` draws its ✕ |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
