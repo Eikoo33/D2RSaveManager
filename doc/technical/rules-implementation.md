@@ -695,10 +695,24 @@ Where the rules come from, in the repository:
 | Equipment slots | `d2r-core` | `placement::equipment` | the slots that take a type; served as `DescribedItem.equipSlots` |
 | Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
 | Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
+| Hands | `d2r-core` | `held_with_a_grimoire` | the exception of the Warlock: a two-handed weapon next to a grimoire. `check_hands` calls it |
+| Hands | `d2r-core` | `EquipmentTypes.grimoires` | the type `grim` (grimoires) and its descendants in `itemtypes.txt` |
+| Hands | `d2r-core` | `EquipmentTypes::is_launcher` | whether a base is a bow or a crossbow. The exception of the Warlock leaves them out |
 | Requirements | `d2r-core` | `check_equip` | checks an item against its wearer. It computes the requirements of the item with `describe::required_attributes`, the single place of the rule |
 | Requirements | `d2r-core` | `placement::attributes` | the effective strength and dexterity of a wearer, read by `check_equip` |
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
+
+Tests of the hands of a Warlock, in `placement/equipment.rs`:
+
+| Test | What it checks |
+|---|---|
+| `a_warlock_holds_a_two_handed_weapon_with_a_grimoire` | a staff, an axe and a two-handed sword, each with a grimoire: accepted |
+| `a_grimoire_does_not_free_a_two_handed_weapon_for_another_class` | the seven other classes: refused |
+| `a_warlock_holds_no_bow_nor_crossbow_with_a_grimoire` | a bow, an Amazon bow and a crossbow: refused |
+| `a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon` | a shield, a class shield and a one-handed weapon: refused |
+| `a_grimoire_goes_in_a_free_hand_like_a_shield` | a grimoire alone, or with a one-handed weapon: accepted |
+| `the_reference_warlock_can_equip_again_its_staff_and_its_grimoire` | the same rule on the reference save `Eikar.d2s` |
 
 ### Tables of each kind of game
 

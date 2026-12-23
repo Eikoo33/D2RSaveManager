@@ -1425,6 +1425,7 @@ The armour types, in the order of `armor.txt`. The column `Class` of the type (s
 | `xbow` | crossbows |
 | `bowq` | arrows |
 | `xboq` | bolts |
+| `grim` | grimoires |
 | `misl` | arrows and bolts |
 | `char` | charms |
 | `scro` / `book` | scrolls and tomes |
@@ -1552,7 +1553,8 @@ When no slot is both free and accepted, the item is refused:
 
 | Case | Rule |
 |---|---|
-| a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver |
+| a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver or for the grimoire of a Warlock |
+| a two-handed weapon and a grimoire (`grim`) | only for a Warlock, except a bow or a crossbow (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
 | a sword that is `1or2handed` | a barbarian holds it in one hand |
 | two weapons (both of the family `weap`) | only for a barbarian |
 | two claws (both of the family `h2h`) | only for an assassin |
@@ -1562,6 +1564,23 @@ When no slot is both free and accepted, the item is refused:
 
 - The two pairs quiver / weapon are written in the code. They are the same pairs as the columns `Shoots` / `Quiver` of `itemtypes.txt`, which are not read.
 - An item of the other hand whose base is unknown does not block (a choice of the application).
+
+#### Two-handed weapon of a Warlock
+
+(source: deduced from the game; no column of the game tables gives this rule)
+
+A Warlock holds a two-handed weapon in one hand and a grimoire in the other hand of the same weapon set. Either item can be equipped first.
+
+| Item in one hand | Item in the other hand | Warlock | Other classes |
+|---|---|---|---|
+| a two-handed weapon, except a bow or a crossbow | a grimoire | accepted | refused |
+| a two-handed weapon, except a bow or a crossbow | a shield or any other item | refused | the rules above |
+| a bow or a crossbow | a grimoire | refused | refused |
+| a one-handed weapon | a grimoire | accepted, like a shield | accepted, with the class warning |
+| nothing | a grimoire | accepted, like a shield | accepted, with the class warning |
+
+- A grimoire is an item of the type `grim` or of a type that descends from it. Its three bases are Old Book, Burnt Text and Forgotten Volume.
+- The rule does not concern the mercenaries. A grimoire is a class item, and no mercenary takes it.
 
 ### Class items
 
