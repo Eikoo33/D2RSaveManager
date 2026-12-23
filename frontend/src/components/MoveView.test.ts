@@ -228,7 +228,10 @@ describe('Transfer tab: owners', () => {
   it('shows each chosen owner in its panel', async () => {
     const w = await open()
     expect(panels(w)[0].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Shako', 'Ring'])
-    expect(panels(w)[1].findAll('.panel-title').map((t) => t.text())).toEqual(['Tab 1 (0)', 'Tab 2 (0)'])
+    expect(panels(w)[1].findAll('.panel-title').map((t) => t.text())).toEqual([
+      'Tab 1 (0) 100 free',
+      'Tab 2 (0) 100 free',
+    ])
   })
 
   it('says why the owners cannot be read, then reads them again when the saves change', async () => {
@@ -450,6 +453,27 @@ describe('Transfer tab: drag and drop', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
+  it('moves to any tab of a stash from its overview, from the other panel or from another tab', async () => {
+    stashes.mockResolvedValue([{ ...STASHES[0], normalTabs: 5 }])
+    const amulet = { ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1', ownerId: '/Shared.d2i' }
+    stashItems.mockResolvedValue({ items: [amulet], hiddenCells: [], hiddenItems: [] })
+    const w = await open()
+    const grids = panels(w)[1].findAll('section.grid-block')
+    expect(grids.map((g) => g.attributes('style'))).toEqual(Array(5).fill(undefined))
+    await dragTo(tile(w, 'Shako'), stashCell(w, 3, 4, 2))
+    expect(moveItem).toHaveBeenLastCalledWith('/Azula#1', 'hash-1', {
+      owner: '/Shared.d2i',
+      place: 'stash-tab-3',
+      cell: { x: 4, y: 2 },
+    })
+    await dragTo(panels(w)[1].find('.tile'), stashCell(w, 5, 9, 0))
+    expect(moveItem).toHaveBeenLastCalledWith('/Shared.d2i#1', amulet.contentHash, {
+      owner: '/Shared.d2i',
+      place: 'stash-tab-5',
+      cell: { x: 9, y: 0 },
+    })
+  })
+
   it('also moves inside a panel, to a slot of the equipment', async () => {
     const w = await open()
     await dragTo(tile(w, 'Ring'), panels(w)[0].findAll('.slot')[1])
@@ -532,7 +556,10 @@ describe('Transfer tab: drag and drop', () => {
     await dragTo(tile(w, 'Shako'), stashCell(w, 2, 9, 9))
     expect(w.findAll('.drop-result')).toHaveLength(1)
     expect(panels(w)[1].get('.window-body').element.firstElementChild!.classList).toContain('drop-result')
-    expect(panels(w)[1].findAll('.panel-title').map((p) => p.text())).toEqual(['Tab 1 (0)', 'Tab 2 (0) refused here'])
+    expect(panels(w)[1].findAll('.panel-title').map((p) => p.text())).toEqual([
+      'Tab 1 (0) 100 free',
+      'Tab 2 (0) 100 free refused here',
+    ])
     expect(panels(w)[0].find('.refused-here').exists()).toBe(false)
   })
 
@@ -1321,10 +1348,10 @@ describe('Transfer tab: several floating cards', () => {
       await hoverTile(w, 'Amulet')
       const stashTabs = panels(w)[1].findAll('[role="tab"]')
       down = -100
-      await stashTabs[1]!.trigger('click')
+      await stashTabs[2]!.trigger('click')
       await flushPromises()
       expect(places(w)).toEqual([['690px', '600px']])
-      await stashTabs[0]!.trigger('click')
+      await stashTabs[1]!.trigger('click')
       await flushPromises()
       expect(places(w)).toEqual([['690px', '500px']])
     })

@@ -441,7 +441,49 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(body).toContain('container-type: inline-size;')
     expect(body).toContain('--cell: clamp(24px, calc((100cqi - 28px) / 18), 34px);')
     expect(rule(scoped('CharacterLayout'), '.layout-panels')).toContain('gap: 12px 16px;')
-    expect(rule(scoped('StashTabs'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
+    expect(rule(scoped('StashGrids'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
+  })
+
+  // out of the width: the gaps of 16 px, the 10 px of the scroll bar, which 100cqi counts, and 2 px for the rounding.
+  // Three grids of 10 cells of 16 px need 524 px, two of them 348 px
+  it('shows the tabs of a stash together three on a row, in cells from 16 to 34 px, on fewer columns when narrow', () => {
+    const style = scoped('StashGrids')
+    const grids = rule(style, '.stash-grids.overview')
+    expect(grids).toContain('--columns: 3;')
+    expect(grids).toContain(
+      '--cell: clamp(16px, calc((100cqi - 12px - (var(--columns) - 1) * 16px) / (10 * var(--columns))), 34px);',
+    )
+    expect(grids).toContain('grid-template-columns: repeat(var(--columns), auto);')
+    expect(grids).toContain('gap: 12px 16px;')
+    const narrower = (width: number, columns: number) =>
+      new RegExp(`@container \\(width < ${width}px\\) \\{\\s*\\.stash-grids\\.overview \\{\\s*--columns: ${columns};`)
+    expect(style).toMatch(narrower(524, 2))
+    expect(style).toMatch(narrower(348, 1))
+    expect(style.indexOf('width < 524px')).toBeLessThan(style.indexOf('width < 348px'))
+  })
+
+  it('leaves the scroll of the tabs of a stash to the window of its owner, and centres the grids in it', () => {
+    for (const component of ['StashTabs', 'StashGrids']) expect(scoped(component)).not.toContain('overflow')
+    expect(rule(scoped('StashGrids'), '.stash-grids')).toContain('justify-content: safe center;')
+    expect(rule(scoped('StashGrids'), '.free-line')).toContain('grid-column: 1 / -1;')
+  })
+
+  it('keeps the image of an item in view in small cells: smaller marks, no space around the image', () => {
+    const style = scoped('StashGrids')
+    expect(rule(style, '.grid-block')).toContain('container: stash-grid / inline-size;')
+    // the only cell of the tile has its size: without it, a tall image keeps its own height and is cut
+    expect(rule(style, '.overview .grid-block :deep(.tile)')).toContain('grid-template: 100% / 100%;')
+    const small = style.split('@container stash-grid (width < 240px) {')[1]
+    expect(small).toMatch(/\.grid-block :deep\(\.tile\) \{\s*padding: 0;/)
+    expect(small).toMatch(/\.grid-block :deep\(\.corner\) \{\s*scale: 0\.6;\s*transform-origin: right top;/)
+    // each mark shrinks towards its own corner
+    expect(small).toMatch(/:deep\(\.corner-left\) \{\s*transform-origin: left top;/)
+    expect(small).toMatch(/:deep\(\.corner-bottom\) \{\s*transform-origin: right bottom;/)
+    expect(small).toMatch(/:deep\(\.corner-left\.corner-bottom\) \{\s*transform-origin: left bottom;/)
+  })
+
+  it('tightens the tabs of a stash, so that they stay on one line at 1440 px', () => {
+    expect(rule(scoped('StashTabs'), '.subtabs')).toContain('--tab-side: 8px;')
   })
 
   it('writes the free room of an owner without a frame, on compact lines', () => {
