@@ -44,6 +44,18 @@ The mockup does not draw two things that the user asked for:
 
 The counts of the log are not buttons.
 
+## Differences of the application
+
+| Point | Mockup | Application |
+|---|---|---|
+| closing with changes not saved | not drawn | a question names the changes that will be lost |
+| events of the log | 200 | "Show more events" under the oldest one adds 200 of them, up to 1000 |
+| settings read again while the window is open | not drawn | a line above the buttons says which fields were replaced |
+| cross in the title | drawn | none, as in the other dialogs: the foot, Escape and the veil close the window |
+| thousandths of a second in the log | dimmed | in the colour of the time |
+| import window | as high as the page | as high as its content, up to the page |
+| frame and buttons | those of the mockup | the textures of the application |
+
 ## Wide screens
 
 The style layer `src/screen.css` makes each page grow with the window. It enlarges the whole page by one factor, step by step.

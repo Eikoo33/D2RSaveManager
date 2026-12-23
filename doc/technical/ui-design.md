@@ -956,7 +956,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 ### Rules
 
-- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, "Put in the buffer" of the open favourite list, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button. The Scans tab has one main action per window. "Scan now" is the main action of the scans window. "Save" is the main action of the settings window.
+- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, "Put in the buffer" of the open favourite list, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button. The Scans tab has one main action per window. "Scan now" is the main action of the scans window. "Save" is the main action of the settings window. In the Data tab of the Settings dialog, it is "Export the data…".
 - **A dangerous action is `danger`, never `primary`.** Examples: the deletion of a folder, of a backup or of a dated collection, the import of the data.
 - **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
 - **`ghost` is reserved for icon-only buttons**:
@@ -1179,7 +1179,7 @@ All are files of `frontend/src/components/`.
 | `StashDetail` | the shared stash sheet |
 | `ItemsView` | the Items tab |
 | `SettingsDialog`, `AboutDialog` | the Settings dialog, the About window |
-| `DataPanel`, `DataImportDialog` | the Data tab of the Settings dialog, the window "Import data" |
+| `DataPanel`, `DataImportDialog`, `ImportRule` | the Data tab of the Settings dialog, the window "Import data", the framed rule of the import that both show |
 | `DialogHost` | the confirmation, alert and prompt dialogs |
 | `ItemMoveDialog` | the "Move to…" window |
 | `UpdateBanner` | the new version banner |
@@ -1699,7 +1699,7 @@ Every dialog opens in the shared window `PopWindow`. No other component draws a 
 | Part | Look |
 |---|---|
 | veil | fixed over the whole window, `--veil` (60 % black) |
-| window | the gold double frame of the windows of a page (section 3), square, with a deep shadow. Its background is the plain `--panel`, without texture. Centred, except the Settings window |
+| window | the gold double frame of the windows of a page (section 3), square, with a deep shadow. Its background is the plain `--panel`, without texture. Centred |
 | width | its own width in px, or the window width minus 32 px when that is less |
 | height | the window height minus 32 px at most |
 | title strip | the centred title, as on a window of a page: the ornament band, closed by the gold strip. A question has none |
@@ -1716,7 +1716,7 @@ Escape or a press on the veil closes the window.
 
 | Dialog | `z-index` | Width | Position |
 |---|---|---|---|
-| Settings (`SettingsDialog`) | 90 | 1000 px, the same on its three tabs | centred horizontally, 112 px from the top (below) |
+| Settings (`SettingsDialog`) | 90 | 1000 px, the same on its three tabs | centred, at the full height of the page (below) |
 | Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 90, inside the Settings window, above it | 640 px | centred |
 | About (`AboutDialog`) | 90 | 540 px | centred |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | 500 px | centred |
@@ -1724,124 +1724,134 @@ Escape or a press on the veil closes the window.
 | Restore of a backup of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | 520 px | centred |
 | Sheet of a backup character (`BackupSheet`, section 7.7) | 90 | 900 px, and 730 px high | centred |
 
-Position of the Settings window:
+Size of the Settings window:
 
-- It is centred horizontally, at 112 px from the top. It is not centred vertically.
-- It keeps the same position on its three tabs: it does not move when the height of its content changes.
-- It is at most as high as the window minus 224 px: the same 112 px are kept under it.
-- When the content of the tab is taller, it scrolls inside the frame. The buttons stay visible in the foot.
+- It fills the height of the page, less 36 px above and 36 px below.
+- It keeps the same place and the same size on its three tabs.
+- When the content of the tab is taller, it scrolls inside the frame. Each tab has one scroll only.
+- The foot stays at the bottom of the window, even under a short content.
 
 #### Settings
 
 Top → bottom:
 
 1. the title;
-2. the three tabs, Settings, Log and Data: a sub-tab bar (`.subtabs`, section 5), in the head of the window;
-3. the content of the tab.
+2. the three tabs, General, Log and Data: a sub-tab bar (`.subtabs`, section 5), in the head of the window;
+3. the content of the tab;
+4. the foot, the same on the three tabs.
 
 The window keeps the same width on every tab, so that it does not move when the tab changes. The width is the one the table of the Log tab needs.
 
-**Settings tab**, top → bottom:
+**Foot.** It names what is not saved, so that no change is lost without the user knowing:
 
-1. the saves folder: label, field, and a hint with the Windows and WSL paths in `code`;
-2. the interface language;
-3. the item language and its hint;
-4. the note that the scan settings are in the Scans tab and the backup settings in the Backups tab;
-5. the mule pattern: the field is red-bordered when invalid, then the error or the hint;
-6. the miscellaneous items checkbox and its hint;
-7. the lock of the game mode checkbox and its hint;
-8. the dated collections checkbox and its hint;
-9. the log level and its hint;
-10. Cancel / Save (`primary`), in the foot.
+| State | Left | Buttons |
+|---|---|---|
+| no change | "No change to save", `--muted` | "Close" |
+| changes | a gold dot, "2 changes not saved:" in `--gold-pale`, then the names of the settings in the colour of the text, semi-bold | "Cancel", then "Save" (`primary`) |
+| settings read again while the window is open | one more line above, in the colour of the text: only the fields not changed were replaced | as above |
+
+- A changed setting has a small framed "changed" beside its label, in `--gold-pale` on a `--gold-deep` line.
+- The General tab has a gold dot after its name while there is a change. The dot shows from the other tabs too.
+- Closing with changes asks first. The confirm button is "Close without saving" (`primary`).
+
+**General tab.** Two columns, gap 32. Each one stacks titled groups. A group title is in small gold capitals, 13 px, over a `--border` line. Every setting is in view in a page of 1440 × 900.
+
+| Column | Groups, top → bottom |
+|---|---|
+| left | Saves: the folder and the Windows path in `code`. Languages: the two lists side by side, their hint under them. Characters and items: the mule pattern, the miscellaneous items checkbox |
+| right | Game mode: its lock. Collection: the dated collections checkbox. Log: the log level. Then a boxed note |
+
+- The label is above its field. The hint is under it, in `--muted` (`.field-hint`): it is readable at rest.
+- The field of an invalid mule pattern is red-bordered, and the error takes the place of the hint.
+- A text field takes the whole column: a Windows path is long. The list of the log level takes 220 px at least, aligned left.
+- The note says that the scan settings are in the Scans tab and the backup settings in the Backups tab. Both names are links, underlined at rest in `--gold-deep`: they are inside a sentence.
 
 When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.
 
-- A text field (saves folder, mule pattern) takes the whole width: a Windows path is long.
-- A drop-down list (languages, log level) takes the width of its content, 220 px at least, aligned left. Its choices are short: a list stretched over the whole window would be an empty bar.
-
 **Log tab**, top → bottom:
 
-1. one line: the filter by lowest level, the filter by category, then the text buttons "Refresh" and "Open the logs folder";
-2. two faint lines: the hierarchy of the levels, then the level written at present;
-3. the table of the events, in a zone at most 60 % of the window height, boxed by a `--border` line. The zone scrolls under a sticky header;
-4. Close, a text button, in the foot.
+1. one line: the filter by lowest level, the filter by category, then the text button "Refresh". "Open the logs folder" is at the right end;
+2. one line in `--muted`, 13 px: the number of events shown, the numbers of errors and warnings in bold, then the level written at present with a link to the General tab. The two numbers are not buttons;
+3. the table of the events, in a zone boxed by a `--border` line. It takes the height left. It is the only part that scrolls, under a sticky header;
+4. after the oldest event, "Show more events", centred, while the log may hold others.
 
 The filter by level of the Log tab is a minimum, and says so:
 
+- it opens on the level written at present;
 - each entry names what it shows ("Warning and more serious", "Error only"). It never names a single level, which would read as an exact filter;
 - an entry below the level written is marked "(not written at present)". It stays selectable: nothing new is written at that level, but the file may hold older lines.
 
 | Element of the table | Look | Why |
 |---|---|---|
-| level Error | error text (`.error-text`) | a failure |
-| level Warning | warning yellow `--warn` | a warning (warnings stay yellow) |
+| day | one row on `--panel-2`, in `--muted`, above its events. The rows of the events give the time alone | the date does not repeat on every row |
+| row of an Error | a 3 px red edge on the left (`--game-red`), a light red tint, the level and the message in error text (`.error-text`) | a failure is found at a glance while scrolling |
+| row of a Warning | a 3 px yellow edge on the left, the level in `--warn` | a warning (warnings stay yellow) |
 | levels Information and Debug | the colour of the text | nothing to notice |
-| continuation lines | folded. A `small` text button "Details (n)" unfolds them under the event, in a muted `pre` over the four columns | the error text of git is long and rarely needed |
+| continuation lines | folded. A `small` text button "Details (n)" unfolds them under the event, in a muted `pre` under its message | the error text of git is long and rarely needed |
 | order | the most recent event on top | like the histories of the Scans and Backups tabs |
 
-**Data tab**, top → bottom:
+**Data tab**: three boxed blocks (`--border` line, padding 14 × 16, gap 14). Export and Import are side by side, "Where the files are" is under them:
 
-1. one sentence on what the export holds and does not hold:
-   - it holds the settings, the collections, the favourite lists, the histories;
-   - it does not hold the move buffer, the versions set aside, the logs;
-2. one line, gap 8, with two text buttons:
-   - "Export the data…": a link `a.button`. The browser downloads the zip named by the backend;
-   - "Import data…": opens the file picker, zip only;
-3. while the file chosen is read, "Reading the file…", `--muted`. Both buttons are inactive meanwhile: the link is dimmed to 0.5 and its click cancelled;
-4. the message of a refused file, `.error-text`. No window opens;
-5. Close, a text button, in the foot.
+1. **Export**:
+   - two lists side by side: what the export holds, each line with a green ✓ (`--ok`), and what it does not hold, in `--muted` with a ✕;
+   - "Export the data…", the main button of the tab (`primary`). The browser downloads the zip named by the backend. A hint beside it says so;
+2. **Import**:
+   - how the import works, then the rule on what is replaced, framed (below);
+   - "Import data…", a text button: it opens the file picker, zip only;
+   - while the file chosen is read, "Reading the file…", `--muted`, beside the button. Both main buttons of the tab are disabled meanwhile;
+   - the message of a refused file, `.error-text`. No window opens;
+3. **Where the files are**: what the data folder holds, and "Open the logs folder".
+
+**Rule of the import** (`ImportRule`). A frame in light red with a 3 px red edge on the left (`--game-red`) and a light red tint. "without a copy of what they replace" is semi-bold. It is the same in the Data tab and at the top of the import window.
 
 The import of the data never starts from the tab: the file chosen first opens the window "Import data".
 
 **Window "Import data"** (`DataImportDialog`). It shares the common frame of the dialogs. It has two parts:
 
 - the content, items 1 to 6 below. It scrolls on a short screen;
-- the foot, items 7 to 9. It stays at the bottom, under a `--border` line. The buttons are always in view. Items 7 and 8 are its message line.
+- the foot, items 7 to 9. It stays at the bottom, under a `--border` line. The buttons are always in view.
 
-The window always opens at its top: the title, the origin and the rules are in view. Top → bottom:
+The window always opens at its top: the title, the file, the rule and the question are in view. Top → bottom:
 
 1. the title;
-2. the origin, `--muted`: the date of the export and the version of the application that made it;
-3. the two rules, in the colour of the text:
-   - what is listed replaces the files of the application, **without a copy** of what is replaced;
-   - what the file does not hold is kept;
-4. the settings: either replaced, the paths of another computer imported as they are, or not in the file and kept;
-5. "Collections", "Favourite lists", "Histories", each shown only when the file holds one. Each is a `--muted` heading over a boxed list: a square `--border` line, `--panel` background, rows separated by a `--border` line, padding 8 × 14.
+2. the name of the file, then the date of the export and the version of the application that made it, `--muted`, 13.5 px;
+3. the rule of the import, framed (above);
+4. the choice between the dated collections, whatever the setting (see below). It shows in two cases:
+   - the file brings a dated collection for a game mode, and the import must choose between it and the one in progress there. This is the case "your choice above" of the table below. The list "Dated collections" shows it only while the setting is on;
+   - the application asks for the choice at the import;
+5. "Settings": one row, like the rest. Either "replace the current settings", with "the paths of another computer are imported as they are" under it, or "not in the file: the current settings are kept";
+6. "Collections", "Favourite lists", "Histories", each shown only when the file holds one. Each is a `--muted` heading over a boxed list: a square `--border` line, rows separated by a `--border` line, padding 5 × 12. In every row, the element is on the left, and what becomes of it is on the right. This text is in the warning yellow `--warn` when something is replaced, otherwise in `--muted`. The details are under the element, in `--muted`, 13 px.
 
    | List | Row |
    |---|---|
-   | Collections | the game mode, then the imported collection (start, finds), then the current one of that mode in `--muted` (start and finds, "not started" or "cannot be read") |
-   | Favourite lists | the game mode in `--muted`, the name, then on the right in `--muted` "replaces the existing list" or "new" |
-   | Histories | the history, then on the right in `--muted` "replaces the current history" or "new" |
-   | Dated collections | the game mode, then the start of the dated collection of the file, then what becomes of it in `--muted` |
-   | Trophies | the game mode, the number of trophies in the file ("3 trophies in the file"), then on the right in `--muted` the number of new ones ("2 new"), or "already there" when none is new |
+   | Collections | the game mode, "replaces the current one" on the right when the current collection differs by its start or by its finds, or cannot be read, then the imported collection (start, finds), then the current one of that mode in `--muted` (start and finds, "not started" or "cannot be read") |
+   | Favourite lists | the game mode, the name, then on the right "replaces the existing list" or "new" |
+   | Histories | the history, then on the right "replaces the current history" or "new" |
+   | Dated collections | the game mode, what becomes of its dated collection on the right, then the start of the dated collection of the file, then the one in progress when the user must choose |
+   | Trophies | the game mode, the number of trophies in the file ("3 trophies in the file"), then on the right the number of new ones ("2 new"), or "already there" when none is new |
 
    "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". A file that brings only trophies for a mode shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
 
    | Case | Text |
    |---|---|
    | a trophy has its start date | "not put back: a trophy has its start date" |
-   | another one in progress, unreadable | "another one is in progress and cannot be read: your choice below" |
-   | another one in progress | "another one is in progress, started on …: your choice below" |
+   | another one in progress | "your choice above". The row then says "another one is in progress, started on …" or "another one is in progress and cannot be read" |
    | the one in progress has the same start date | "replaces the one in progress, which has the same start date" |
    | otherwise | "put back" |
 
    "Trophies" comes after "Dated collections", only while the setting "Dated collections" is on. It has one row per game mode that has trophies in the file. A mode with no trophy in the file has no row. A mode can have a row here without a row in "Dated collections". A count of 1 takes the singular: "1 trophy in the file", "1 new".
 
-6. the choice between the dated collections, whatever the setting (see below). It shows in two cases:
-   - the file brings a dated collection for a game mode, and the import must choose between it and the one in progress there. These are the two cases "your choice below" of the table above. The list "Dated collections" shows them only while the setting is on;
-   - the application asks for the choice at the import;
 7. while the import runs, "Importing the data…", `--muted`, `role="status"`;
 8. the message of a refused import, `.error-text`. It wraps anywhere, so a long path stays in the window. The window stays open;
-9. Cancel (text button) then "Import" (`danger`), on the right. Cancel has the focus at opening. This focus does not scroll the content.
+9. on the left, a gold dot and "Choose which dated collections you keep." while "Import" waits for this choice. Then Cancel (text button) and "Import" (`danger`), on the right. Cancel has the focus at opening. This focus does not scroll the content.
 
 - **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `--warn`, with a 3 px yellow left border, like the carry-limit warnings.
 - **Warning of a dated collection that ends**: a trophy of the file has the start date of the dated collection in progress. The row gets one more line, in the same warning look. This line says that the dated collection in progress ends and is set aside.
-- **Choice between the dated collections**: a boxed block (a square `--border-strong` line, `--panel` background, padding 12 × 14, gap 8) at the end of the content. It holds the question, then two radio buttons, one per line:
+- **Choice between the dated collections**: a boxed block (a square `--gold` line, `--chosen-bg` background, padding 10 × 12, gap 6), right under the rule. It holds the question, then two radio buttons, one per line:
   - "Keep those in progress";
   - "Take those of the zip. Those in progress are set aside."
 
-  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is. When the block shows at opening, Cancel keeps the focus it takes at opening. The block also appears when the application asks for the choice at the import. Its first radio button then takes the focus. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
+  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is, and the foot says why. When the block shows at opening, Cancel keeps the focus it takes at opening. The block also appears when the application asks for the choice at the import. Its first radio button then takes the focus. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
 - **"Import" is `danger`**: nothing is set aside, unlike the restore of a character or of a collection. What is replaced is lost.
 - **Escape** closes the import window only, never the Settings window under it.
 - **Success**:
