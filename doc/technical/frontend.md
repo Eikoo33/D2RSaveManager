@@ -674,6 +674,21 @@ The ✕ of the card clears the selection, so the card and its ✕ leave the page
 
 While this row or this banner keeps the focus, the arrows go on from it.
 
+A click on a banner can leave no item chosen. The arrows then go on from the group of this banner. `toggled` keeps the key of the group whose banner was clicked last. `startOf(step)` gives the item that the arrow goes on from:
+
+| Arrow | Group | Item given | Item reached |
+|---|---|---|---|
+| ↑ | open or closed | its first copy | the item before the group |
+| ↓ | open | the item before the group, or none | its first copy |
+| ↓ | closed | its last copy | the item after the group |
+
+At an end of the loaded rows, the arrow stays on the group: ↑ reaches its first copy when the group is first, ↓ reaches its last copy when a closed group is last. A closed group then opens.
+
+- `toggled` does not depend on the focus.
+- `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` answers like `resumeFrom`.
+- `toggleGroup` sets `toggled` and forgets the card closed by the ✕.
+- `closeCard` empties `toggled`. A new search that removes the chosen item empties it too.
+
 New results can remove the row that has the focus. The list then takes it.
 
 ### Inventory export
@@ -2025,7 +2040,8 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection, goes on from the item that the argument `resume()` gives. If it gives none, takes the first item;
+- without a selection, goes on from the item that `resume(step)` gives. `step` is 1 for ↓ and -1 for ↑;
+- without a selection nor an item from `resume`, takes the first item;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
@@ -2035,8 +2051,10 @@ The two components give their own `resume`:
 
 | Component | Function | Item it gives |
 |---|---|---|
-| `ItemsView` | `resumeFrom` | the item whose card the ✕ has just closed, while its row keeps the focus |
+| `ItemsView` | `startOf` | the item around the group whose banner was clicked last, otherwise the item of `resumeFrom` |
 | `SheetItems` | `focusedItem` | the item of the row that has the focus, even when no card was closed |
+
+`resumeFrom` gives the item whose card the ✕ has just closed, while its row keeps the focus. The section [Keyboard](#keyboard) gives the cases of `startOf`.
 
 `usePagedHistory`:
 
