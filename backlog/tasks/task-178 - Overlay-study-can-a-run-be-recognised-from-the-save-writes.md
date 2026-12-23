@@ -4,7 +4,7 @@ title: 'Overlay study: can a run be recognised from the save writes'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:26Z'
-updated_date: '2026-12-23T22:20:11Z'
+updated_date: '2026-12-23T22:24:05Z'
 labels:
   - backend
 milestone: m-13
@@ -95,4 +95,16 @@ Missing evidence: a capture during play with an offline character: three games i
 Recommendation of the developer: a proposed count the user corrects (+1 / -1), if the capture validates rule (e) or (b'); the manual count is delivered in every case; no automatic count for now. Confidence before the capture: low to medium.
 
 Work seen for TASK-184: session in memory with manual count; routes and contract; parser fields if rule (a); watched files if rule (e); observer on `after_each_scan` with mules excluded; a last check when the game closes; events to log (session started, run proposed with its reason, count corrected).
+
+Decisions of the user, 2026-12-23
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | The user accepts a capture during play, with a throw-away script that only reads the saves folder and copies what changed | user |
+| 2026-12-23 | If detection works: a proposed count the user corrects (+1 / -1); the manual button always exists | user |
+| 2026-12-23 | A visit to a mule does not count as a run | user |
+| 2026-12-23 | One counter per character | user |
+| 2026-12-23 | The capture is put on hold: the user first wants a first wave with the overlay, the search and the card | user |
+
+State: the capture script exists outside the repository (C:\Users\Public\overlay-study\capture\capture.ps1) and is not validated yet: its test on a fake folder stopped on an error of the test harness (console key reading with a redirected input) before any change was detected.
 <!-- SECTION:NOTES:END -->
