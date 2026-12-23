@@ -644,6 +644,10 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
 | bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
 | title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
+| band and head of the panel of the overlay | `.overlay-texture.metal` | `metal-worn.webp`, closed by `gold-trim.webp` | 512 × 512 px, 128 × 3 px |
+| content of the panel of the overlay | `.overlay-texture.stone` | `stone-window.webp` | 768 × 768 px |
+| head of a card of the overlay | `.overlay-texture.ornament` | `band-ornament.webp` | the height of the head |
+| content of a card of the overlay | `.overlay-texture.dark-stone` | `stone-page.webp`, under a dark veil | 512 × 512 px |
 | button | `button` and `a.button`, except the buttons without a plate (below) | `stone-button.webp`, a lighter stone | 256 × 256 px |
 | main button | `button.primary`, `a.button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
 | grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |

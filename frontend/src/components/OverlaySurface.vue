@@ -46,6 +46,11 @@ defineProps<{ kind: 'panel' | 'card'; title: string }>()
   min-height: 48px;
   padding: 6px 10px 6px 16px;
 }
+/* no plate on hover: it would be an opaque surface over the game */
+.overlay-head :deep(button.ghost:hover:not(:disabled)) {
+  border-color: transparent;
+  background: none;
+}
 .window-title {
   flex: 1;
   font-size: 15px;

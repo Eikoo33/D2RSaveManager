@@ -23,11 +23,7 @@ defineProps<{ icon: keyof typeof PATHS; label: string }>()
   height: 36px;
   padding: 0;
 }
-/* no plate on hover either: it would be an opaque surface over the game */
-.overlay-button,
-.overlay-button:hover:not(:disabled) {
-  border-color: transparent;
-  background: none;
+.overlay-button {
   color: var(--gold);
 }
 .overlay-button:hover:not(:disabled) {

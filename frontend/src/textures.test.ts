@@ -204,6 +204,12 @@ describe('surfaces of the overlay', () => {
     expect(rule('#app .overlay-surface')).toContain('background: none;')
   })
 
+  it('leaves every icon button of a head without a plate, hovered too, the cross of a card included', () => {
+    expect(files['./components/OverlaySurface.vue']).toMatch(
+      /\n\.overlay-head :deep\(button\.ghost:hover:not\(:disabled\)\) \{\s*border-color: transparent;\s*background: none;/,
+    )
+  })
+
   it('reads one opacity, written once, on the layer of the texture', () => {
     const uses = Object.entries(files).filter(([, text]) => /^\s*opacity: var\(--overlay-opacity\);/m.test(text))
     expect(uses.map(([path]) => path)).toEqual(['./components/OverlayTexture.vue'])

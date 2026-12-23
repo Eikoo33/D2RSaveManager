@@ -6,7 +6,8 @@ describe('view of an overlay window, read in the hash of its address', () => {
     ['#/band', { name: 'band' }],
     ['#/panel', { name: 'panel' }],
     ['#/settings', { name: 'settings' }],
-    ['#/card/char%3AEikar%2F12', { name: 'card', itemId: 'char:Eikar/12' }],
+    ['#/card/%2FEikar%230', { name: 'card', itemId: '/Eikar#0' }],
+    ['#/card/%C3%89t%C3%A9%20100%25%2FA-b_c.d~e%231', { name: 'card', itemId: 'Été 100%/A-b_c.d~e#1' }],
   ])('reads %s', (hash, view) => {
     expect(viewOf(hash)).toEqual(view)
   })
