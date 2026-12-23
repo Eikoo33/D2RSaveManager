@@ -43,6 +43,15 @@ The decisions on this mockup are in the notes of Backlog task TASK-125. Backlog 
 
 `header-detail` shows two proposals for the header buttons. The user kept the four buttons, each with a word under it. The single "Help" button with a menu is not kept.
 
+## Differences in the application
+
+The application follows this mockup, except on these points:
+
+- The buttons have the stone plate of the application. The mockup is older than the textures.
+- The header buttons are 52 px wide, not 58 px. So the French header stays on one line at 1440 px.
+- The name of the application leaves the header up to 1900 px. The mockup shows it at 1440 px, with the buttons without words.
+- The French label of the guide already says that it is in English. So its French hint only says « télécharge le guide ».
+
 ## Wide screens
 
 The style layer `src/screen.css` makes each page grow with the window. It enlarges the whole page by one factor, step by step.

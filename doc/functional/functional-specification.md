@@ -1208,7 +1208,8 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-etat-01"></a>**EF-ETAT-01** Header:
   - a "Game running" indicator;
-  - the ⟳ button, with the date of the last and next scan on hover.
+  - the ⟳ button, with the date of the last and next scan on hover;
+  - a word under each of the four buttons: "Scan" / "Scanner", "Guide", "Settings" / "Réglages", "About" / "À propos".
 
   A banner is shown if the backend is unreachable or the saves folder is not found.
 
@@ -1216,26 +1217,43 @@ The interface is a web application, served on the user's machine by the backend,
 
   | Width of the window | Header |
   |---|---|
-  | more than 1600 px | the logo, then the name "D2R Save Manager" |
-  | 1600 px or less | the logo alone. A screen reader still reads the name |
-  | 1345 px or less | the tabs are also closer together, and their text is smaller |
+  | more than 1900 px | the logo, then the name "D2R Save Manager" |
+  | 1900 px or less | the logo alone. A screen reader still reads the name |
+  | 1439 px or less | the tabs are also closer together, and their text is smaller |
+  | 1260 px or less | the tabs and the four buttons are closer still |
 
 - <a id="ef-etat-02"></a>**EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface. The French tooltip says so ("Guide utilisateur (PDF, en anglais)").
 
 - <a id="ef-etat-03"></a>**EF-ETAT-03** About: the ⓘ button of the header, next to ⚙, opens an "About" window with:
-  - the name of the application;
-  - its version (that of the status);
-  - its licence (Apache-2.0);
-  - links to the GitHub repository, to its releases and to its issues, to report a problem or ask a question (opened in a new tab);
-  - a sentence saying that the third-party components and their licences are listed in the repository.
+  - the logo and the name of the application;
+  - its version;
+  - the state of this version, one of the three below;
+  - two groups of links, one link per line with a short hint.
 
-  It closes with its "Close" button, Escape or a click outside.
+  | State of the version | What the window says |
+  |---|---|
+  | the running version is the latest | "This is the latest version." |
+  | a newer version is published | "Version {version} is available.", a link to what each version changes, and a "Download" button |
+  | the latest version is not known | "The latest version could not be checked.", with a link to the published versions |
+
+  The state "not known" covers a beta version, a missing internet access and an error of GitHub. The window shows no state while the check is running.
+
+  | Group | Links, in this order |
+  |---|---|
+  | Help | the user guide (PDF), then the page to report a problem or ask a question |
+  | Sources and licenses | the text of the licence (Apache-2.0), the third-party components and their licences, the GitHub repository, its releases |
+
+  The user guide is downloaded. Every other link opens a page of the GitHub repository in a new tab.
+
+  The window closes with its "Close" button, Escape or a click outside.
 
 - <a id="ef-etat-04"></a>**EF-ETAT-04** New version.
   - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application, never a prerelease (the request: [frontend.md](../technical/frontend.md#new-version)).
-  - **Banner**: when that release is strictly greater than the version of the status, a turquoise banner under the header says "Version {version} is available." with a "Download" link to its release page.
-  - **Closing**: a ✕ closes it for that version (remembered in the browser). It comes back for the next one.
-  - **Nothing shown** without internet access or on a GitHub error.
+  - **Notice**: when that release is newer than the running version, a turquoise notice under the header says "Version {version} is available. You have version {version}." It has a "Download" button that opens the page of the release.
+  - **Ignoring**: "Ignore this version" closes the notice for that version. The browser remembers it. The notice comes back for the next version.
+  - **Dot**: a dot stays on the "About" button of the header while a newer version exists. It stays after the notice was ignored. So ignoring a version never hides that it exists.
+  - **After an update**: the notice and the dot leave as soon as the running version is the latest.
+  - **Without internet access or on a GitHub error**: neither notice nor dot. The About window says that the latest version could not be checked ([EF-ETAT-03](#ef-etat-03)).
   - **Beta**: a beta version (`0.9.0-beta`) never checks.
 
 - <a id="ef-etat-05"></a>**EF-ETAT-05** Size of the page. The page grows with the window. On a large window, the whole interface is enlarged. Texts, pictures, grids and windows keep their proportions.
@@ -3034,7 +3052,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
 | ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, miscellaneous items, lock of the game mode, log level; Log tab: the last lines of the log; Data tab: export and import of the data | 4.10, 4.11, 4.17, 4.21 |
-| ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
+| ⓘ About (dialogue) | name, version, state of the version, links to the user guide, the issues, the licences, the repository and its releases | 4.10 |
 
 The histories of the Backups and Scans tabs:
 
