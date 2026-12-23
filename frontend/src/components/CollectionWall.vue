@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { collectionPercentText } from '../collection'
@@ -124,7 +124,7 @@ interface Shown {
   id: string
   entry: CollectionEntry
 }
-const { cards, front, open, refresh, bind } = useFloatingCards<Shown>({
+const { cards, front, open, refresh, follow, bind } = useFloatingCards<Shown>({
   origin: () => body.value!,
   opener: tileOf,
   // a card is always opened by its tile
@@ -142,6 +142,12 @@ watch(
       return entry ? { id, entry } : undefined
     }),
 )
+
+// the tiles move when the wall changes its width, or shows other rows
+const resizes = new ResizeObserver(follow)
+onMounted(() => resizes.observe(body.value!))
+onBeforeUnmount(() => resizes.disconnect())
+watch(rows, follow, { flush: 'post' })
 
 /** every entry again: no filter nor search */
 function showAll() {

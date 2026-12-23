@@ -1138,6 +1138,7 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 **The cards.** A click on a found tile opens its card, a `CollectionEntryDetail` with `floating`, over the tiles. The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
 
 - The card is in `.body`, so it scrolls with its tile. The edge of `.body` cuts it.
+- The tiles move when `.body` changes its size, and when a fold, the filter or the search changes the rows. The wall then calls `follow`, so each card stays beside its tile. A `ResizeObserver` watches `.body`.
 - Each card keeps the key of its entry. At each new view, the wall looks the entry up again (`findFound` of `collectionWall.ts`). The card shows the entry read again. It closes when the entry is no longer found.
 - The tile of the front card gets `shown`.
 - A card stays open when the filter, the search or a fold hides its tile.
@@ -2794,6 +2795,7 @@ The floating cards of the Transfer tab do not use it: each sub-tab shows one, wi
 | `open(item)` | opens the card of an item (diagram below) |
 | `closeUnpinned()` | closes the cards without a pin |
 | `hold()`, `refresh(find)` | to call before and after a new read of the items |
+| `follow()` | to call when the page has moved what opens the cards. Only `CollectionWall` calls it, see below |
 | `bind(card)` | the props, the style and the listeners of the component that draws a card |
 
 | Field of a card | What it is |
@@ -2805,6 +2807,7 @@ The floating cards of the Transfer tab do not use it: each sub-tab shows one, wi
 | `offset` | its move by its band |
 | `height` | the height for which its place was chosen |
 | `held` | the card was drawn when its page was read again |
+| `anchorTop` | the top of its anchor for the place chosen |
 
 **A card opens:**
 
@@ -2832,6 +2835,15 @@ flowchart TD
 | never moved, higher than its `height` by 1 px or more | `raisedPlace` gives its new place, and `height` takes the new value |
 | never moved, not higher | it keeps its place. This is also the case of a tab left then shown again |
 | moved by its band | `useDraggableCard` brings it back inside |
+
+**The page moves its items** (`follow`): each card that the user has not moved stays beside its anchor.
+
+| Direction | Place |
+|---|---|
+| across | the side of the anchor that has room, as at the opening |
+| down | the card moves as much as its anchor, even out of view. It never passes the top of the page |
+
+A card keeps its place when the page does not draw its opener, and while the page is out of the document (another tab).
 
 **A card closes:**
 

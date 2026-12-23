@@ -2292,6 +2292,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - **Place**: on the right of the tile, level with its top. It opens on the left when the right has no room. It stays inside the window of the wall.
   - **Scroll**: the card scrolls with its tile. The edge of the wall can hide it.
+  - **Tiles that move**: the tiles move when the window changes its size, when a group is folded or when the filter changes. The card stays beside its tile. A card moved by the user keeps its place.
   - **Long list**: beyond about ten copies, the list of the copies scrolls inside the card.
   - **Pin, other tile clicked, limit, move by the head**: as the floating cards of the character sheet ([EF-PERS-12](#ef-pers-12)). The cards of the wall follow the same limit.
   - **Highlight**: the wall highlights the tile of the card focused last.

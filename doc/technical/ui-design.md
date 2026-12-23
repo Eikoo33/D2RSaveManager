@@ -3160,6 +3160,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - the card opens beside its tile, not beside a grid;
 - it scrolls with its tile;
+- it stays beside its tile when a resize, a fold, the filter or the search moves the tiles, unless the user has moved the card;
 - a click on a last find opens a card too;
 - the cards of the wall and those of the Overview are counted apart.
 

@@ -285,7 +285,8 @@ frontend/src/
                     measures that these two functions need
   floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the limit (setting
                     maxFloatingCards), the front card and the focus. The cross, Escape or a click outside closes a
-                    card. The cards stay after a new read. A card that grows goes up.
+                    card. The cards stay after a new read. A card that grows goes up. A card follows an item that
+                    its page moves.
                     Used by CharacterDetail on its Overview and by CollectionWall
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds

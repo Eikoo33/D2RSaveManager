@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CollectionEntry, CollectionGroup, CollectionView, EntryState, Status } from '../api'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionWall from './CollectionWall.vue'
@@ -416,6 +417,37 @@ describe('cards of the entries, over the wall', () => {
     left = 500
     await openCard(w, 'unique:3')
     expect(place()).toEqual(['198px', '200px'])
+  })
+
+  it('keeps the card beside its tile when the window or a folded group moves the tiles', async () => {
+    const { resized, isObserved } = stubResizeObserver()
+    let [left, top] = [500, 100]
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.matches('.entry-detail')) return new DOMRect(0, 0, 292, 200)
+      if (this.matches('.tile')) return new DOMRect(left, top, 86, 86)
+      return new DOMRect(0, 0, 700, 400)
+    })
+    const w = mountWall()
+    const body = w.get<HTMLElement>('.body').element
+    body.style.overflow = 'auto'
+    const place = () => {
+      const { style } = cards(w)[0].element as HTMLElement
+      return [style.left, style.top]
+    }
+    await openCard(w, 'unique:3')
+    expect(place()).toEqual(['198px', '100px'])
+    left = 100
+    top = 196
+    resized(body)
+    await flushPromises()
+    expect(place()).toEqual(['196px', '196px'])
+    top = 20
+    await w.get('.fold[title^="1 / 2 found"]').trigger('click')
+    await flushPromises()
+    expect(place()).toEqual(['196px', '20px'])
+    w.unmount()
+    expect(isObserved(body)).toBe(false)
+    vi.unstubAllGlobals()
   })
 })
 
