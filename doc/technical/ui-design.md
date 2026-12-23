@@ -3036,7 +3036,9 @@ The look of the list of the backups:
 
 - a boxed block: a square `--border` line, `--panel` background;
 - one row per backup;
-- rows separated by a `--border` line.
+- rows separated by a `--border` line;
+- its whole height, never cut. The content of the window scrolls when the list is too tall. The title and "Close" stay visible;
+- reached with Tab, with a 2 px `--gold` outline. The arrows then scroll the content, even when no backup can be chosen.
 
 | Row | Look |
 |---|---|
