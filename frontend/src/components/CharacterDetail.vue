@@ -14,27 +14,18 @@ import {
   type QuestAct,
   type SkillTrees,
 } from '../api'
-import { isMule, qualityClass, toastError } from '../store'
+import { isMule, toastError } from '../store'
 import { formatDate, t } from '../i18n'
-import { itemFilter } from '../itemMatch'
 import { moveCharacters } from '../dialogs'
 import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
 import GoldLine from './GoldLine.vue'
 import { useFloatingCards } from '../floatingCards'
 import { rereadItem } from '../rereadItem'
-import ItemTypeIcon from './ItemTypeIcon.vue'
-import ItemBadges from './ItemBadges.vue'
-import MoveMenu from './MoveMenu.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
-import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
+import { prunePicks } from '../selection'
 import { followBuffer } from '../moveBuffer'
-import BufferMark from './BufferMark.vue'
-import BufferToggle from './BufferToggle.vue'
-import ItemFavourites from './ItemFavourites.vue'
 import { followFavourites } from '../favourites'
-import DuplicateMark from './DuplicateMark.vue'
-import FavouriteMark from './FavouriteMark.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
@@ -42,6 +33,7 @@ import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import SkillsSummary from './SkillsSummary.vue'
 import SheetCharacter from './SheetCharacter.vue'
+import SheetItems from './SheetItems.vue'
 import SheetMercenary from './SheetMercenary.vue'
 import SheetOverview from './SheetOverview.vue'
 import FolderBadge from './FolderBadge.vue'
@@ -49,7 +41,6 @@ import HardcoreBanner from './HardcoreBanner.vue'
 import HomonymBadge from './HomonymBadge.vue'
 import { CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
-import { useListKeys } from '../listKeys'
 import { provideSourceTones } from '../charmTones'
 import { skillKey } from '../skillKeys'
 
@@ -181,9 +172,6 @@ async function load() {
 // the parent replaces the character object on each reload (or closes the panel if it was moved)
 watch(() => props.character, load, { immediate: true })
 
-const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
-const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
-
 /** block of the mercenary: the character has one (identity, statistics, doll) or has mercenary items */
 const showMercenary = computed(
   () =>
@@ -285,23 +273,6 @@ function applyFocus() {
 watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
 
-const groups = computed(() => {
-  const map = new Map<string, ItemRecord[]>()
-  for (const r of items.value.filter(itemFilter(filter.value))) {
-    const list = map.get(r.location) ?? []
-    list.push(r)
-    map.set(r.location, list)
-  }
-  return ORDER.filter((k) => map.has(k)).map((k) => ({ key: k, label: groupLabel(k), items: map.get(k)! }))
-})
-
-/** items of the unfolded groups, in the order shown, for the keyboard navigation */
-const navigable = computed(() => groups.value.flatMap((g) => (isCollapsed(g.key) ? [] : g.items)))
-const listEl = ref<HTMLElement | null>(null)
-
-/** up / down arrows, listened to on the Items tab only, filter included; "Move to…" keeps its own */
-const onKey = useListKeys(() => navigable.value, selected, listEl, '.item.sel')
-
 /**
  * wearer of an item: the mercenary for its items (without a class; none without its statistics), otherwise the
  * character with the weapon set shown
@@ -335,15 +306,6 @@ function selectMercenaryItem(r: ItemRecord) {
 
 /** item of the mercenary clicked in the panel of its auras or in the detail of an aura: chosen on its doll */
 const selectItem = (itemId: string) => selectMercenaryItem(items.value.find((r) => r.id === itemId)!)
-
-/** true if an item of this list is chosen: all its checkboxes then stay visible */
-const checking = computed(() => !readOnly && items.value.some((r) => isPicked(r.id)))
-
-/** Ctrl+click on an item that can be moved: chooses it or removes it, without showing it; otherwise, shows it */
-function clickItem(e: MouseEvent, r: ItemRecord) {
-  if (!readOnly && e.ctrlKey && isPickable(r)) togglePick(r)
-  else selected.value = r
-}
 
 const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 
@@ -434,75 +396,20 @@ async function restore() {
       <div class="tabs-column">
         <!-- bar of the selection of items to move: above the tab, whatever it is -->
         <MoveSelectionBar v-if="!readOnly" />
-        <!-- Items: action bar (move, filter) then the list by group -->
-        <div v-if="shownTab === 'items'" class="tab-panel items" role="tabpanel" @keydown="onKey">
-          <div class="actions">
-            <template v-if="!readOnly">
-              <MoveMenu
-                :refs="refs"
-                :folders="folders"
-                :label="character.archived ? t('move.to') : t('move.archiveTo')"
-                @moved="emit('close')"
-              />
-            </template>
-            <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
-          </div>
-          <div ref="listEl" class="list scroll" :class="{ checking }">
-            <div v-if="loading" class="empty">{{ t('loading') }}</div>
-            <div v-if="!loading && groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
-            <div v-for="g in groups" :key="g.key" class="group">
-              <button
-                type="button"
-                class="group-title"
-                :class="{ folded: isCollapsed(g.key) }"
-                :aria-expanded="!isCollapsed(g.key)"
-                @click="toggleGroup(g.key)"
-              >
-                <span class="chevron">▾</span>
-                {{ g.label }} <span class="faint">({{ g.items.length }})</span>
-              </button>
-              <div
-                v-for="r in isCollapsed(g.key) ? [] : g.items"
-                :key="r.id"
-                class="row hover-check-host"
-              >
-                <template v-if="!readOnly">
-                  <input
-                    v-if="isPickable(r)"
-                    type="checkbox"
-                    class="pick hover-check"
-                    :checked="isPicked(r.id)"
-                    :aria-label="t('pick.toggle')"
-                    :title="t('pick.toggle')"
-                    @click="togglePick(r)"
-                  />
-                  <span v-else class="pick" />
-                </template>
-                <button class="item" :class="{ sel: selected?.id === r.id }" @click="clickItem($event, r)">
-                  <ItemTypeIcon :item="r.item" small />
-                  <span class="item-text">
-                    <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)"
-                      >{{ r.item.name }}<template v-if="!readOnly"
-                        >{{ ' ' }}<BufferMark :item-id="r.id" />{{ ' ' }}<FavouriteMark :item-id="r.id" /></template
-                      ><template v-if="r.duplicateId">{{ ' ' }}<DuplicateMark /></template
-                    ></span>
-                    <span class="faint small">
-                      {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-                      <template v-if="r.location === 'equipped'">
-                        · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template
-                      >
-                    </span>
-                  </span>
-                  <ItemBadges class="item-badges" :item="r.item" />
-                </button>
-                <template v-if="!readOnly">
-                  <BufferToggle :item="r" />
-                  <ItemFavourites :item="r" />
-                </template>
-              </div>
-            </div>
-          </div>
-        </div>
+        <SheetItems
+          v-if="shownTab === 'items'"
+          v-model:filter="filter"
+          :character="character"
+          :folders="folders"
+          :items="items"
+          :loading="loading"
+          :is-collapsed="isCollapsed"
+          :selected="selected"
+          :read-only="readOnly"
+          @select="selected = $event"
+          @toggle-group="toggleGroup"
+          @moved="emit('close')"
+        />
         <div v-else-if="loading" class="tab-panel" role="tabpanel">
           <div class="empty">{{ t('loading') }}</div>
         </div>
@@ -694,16 +601,6 @@ h2 {
 .badges + .badges.gold {
   margin-top: 6px;
 }
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.filter {
-  flex: 1;
-  min-width: 160px;
-}
 .files {
   font-size: 12px;
 }
@@ -766,95 +663,6 @@ h2 {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-}
-/* 12 px on the right: the scrollbar does not touch the buffer button; its height is the rest of the tab
-   (--list-min-height at least), never the one of its content (contain: size), otherwise the sheet would grow by the
-   whole list */
-.list {
-  flex: 1 0 var(--list-min-height);
-  contain: size;
-  min-height: 0;
-  padding-right: 12px;
-}
-.group {
-  margin-bottom: 12px;
-}
-.group-title {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-  background: none;
-  border: 0;
-  padding: 2px 0;
-  cursor: pointer;
-  text-align: left;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin: 4px 0 4px;
-}
-.group-title:hover:not(:disabled) {
-  background: none;
-  border-color: transparent;
-  color: var(--text);
-}
-.chevron {
-  display: inline-block;
-  width: 10px;
-  font-size: 10px;
-  transition: transform 0.15s;
-}
-.group-title.folded .chevron {
-  transform: rotate(-90deg);
-}
-.item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  text-align: left;
-  padding: 5px 8px;
-}
-.item-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex: 1;
-  min-width: 0;
-}
-.item-badges {
-  flex: none;
-  max-width: 45%;
-}
-/* the whole row (checkbox, item, buffer button) is lit: hover, item shown (gold mark of style.css). A picked item is told
-   by its ticked checkbox */
-.row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 4px;
-  border: 1px solid transparent;
-}
-.row .item,
-.row .item:hover:not(:disabled) {
-  min-width: 0;
-  border: 0;
-  background: transparent;
-}
-/* selection checkbox, or its empty place to keep the rows aligned */
-.pick {
-  flex: none;
-  width: 16px;
-  margin: 0;
-  accent-color: var(--gold);
-}
-.row:hover {
-  background: var(--panel-3);
-}
-.small {
-  font-size: 12px;
 }
 /* the column of the item card takes the height of its rows without enlarging them (contain: size); the card sticks to
    the top of the visible part when the whole sheet scrolls, and scrolls in itself if it is longer */

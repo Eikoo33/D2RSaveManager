@@ -215,7 +215,6 @@ describe('fonts', () => {
   it.each([
     ['CharacterCard', 'character.name'],
     ['CharacterRow', 'character.name'],
-    ['CharacterDetail', 'r.item.name'],
     ['CollectionEntryDetail', 'entry.name'],
     ['ItemTooltip', 'item.name'],
     ['MercenaryAuras', 'aura.name'],
@@ -223,6 +222,7 @@ describe('fonts', () => {
     ['QuestsPanel', 'q.name'],
     ['QuestsPanel', 'wp.name'],
     ['SetPanel', 'm.name'],
+    ['SheetItems', 'r.item.name'],
     ['SkillTreesPanel', 's.name'],
     ['StashDetail', 'r.item.name'],
   ])('writes the name of %s (%s) in the body font', (component, name) => {
@@ -779,6 +779,7 @@ describe('marks of the item shown and of the item picked', () => {
     'ItemsView',
     'ItemResultRow',
     'CharacterDetail',
+    'SheetItems',
     'StashDetail',
   ]
 
@@ -832,7 +833,7 @@ describe('marks of the item shown and of the item picked', () => {
   })
 
   it('ticks the picked rows in gold', () => {
-    for (const component of ['CharacterDetail', 'StashDetail']) {
+    for (const component of ['SheetItems', 'StashDetail']) {
       expect(rule(scoped(component), '.pick')).toContain('accent-color: var(--gold);')
     }
   })
@@ -848,6 +849,7 @@ describe('square corners of the items', () => {
     'ItemTile',
     'ItemsView',
     'MoveSelectionBar',
+    'SheetItems',
     'StashDetail',
   ])('leaves no rounded corner in %s', (component) => {
     expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
