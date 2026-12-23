@@ -1259,7 +1259,7 @@ The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left
 | `shownLists` | every list, or only the lists that hold the item asked |
 | `chosenName` | the name of the chosen list. It lasts while the sub-tab stays mounted. It is not in `localStorage` |
 | `current` | the open list: the chosen one, or the first one shown |
-| `entryRefusal` | the refusal of the last action on the items. The choice of a list clears it |
+| `entryRefusal` | the refusal of the last action on the items. The choice of a list clears it. A `watch` on the name of `current` also clears it: another list opens, or the open list is renamed. A new reading of the lists keeps it |
 
 It calls `followFavourites()` and `followBuffer()`, because the rows need the lists and the buffer.
 
@@ -1311,7 +1311,7 @@ From top to bottom:
 | Case | What happens |
 |---|---|
 | `rename` with a new name | the list is renamed and the field closes |
-| `rename` with an empty or unchanged name | the field closes and the list keeps its name |
+| `rename` with an empty or unchanged name | same as `cancel`. The list keeps its name |
 | `rename` refused | the refusal shows and the field stays open |
 | `cancel` | the field closes and the refusal is cleared |
 

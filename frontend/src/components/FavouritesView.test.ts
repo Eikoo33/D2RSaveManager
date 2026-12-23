@@ -220,6 +220,71 @@ describe('FavouritesView, items of the list', () => {
     expect(w.get('button.to-buffer').attributes('disabled')).toBeDefined()
     expect(w.find('.entries-column .refused').exists()).toBe(false)
   })
+
+  /** the refusal shown above the items of the open list */
+  const refusal = (w: Wrapper) => w.find('.entries-column .refused').exists()
+  /** the sub-tab, with a refusal shown above the items of the first list */
+  async function refused() {
+    vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
+    const w = await view()
+    await w.get('button.to-buffer').trigger('click')
+    await flushPromises()
+    expect(refusal(w)).toBe(true)
+    return w
+  }
+
+  it('takes the refusal away when the deletion of its list opens another one', async () => {
+    vi.spyOn(api, 'deleteFavouriteList').mockResolvedValue({ lists: [list('runes')] })
+    const w = await refused()
+    await w.findAll('.lists li')[0].get('button.delete').trigger('click')
+    dialog.current!.resolve('')
+    await flushPromises()
+    expect(chosen(w)).toEqual(['runes'])
+    expect(refusal(w)).toBe(false)
+  })
+
+  it('takes the refusal away when the list just created opens', async () => {
+    vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [...VIEW.lists, list('Sets')] })
+    const w = await refused()
+    await w.get('.new-list input').setValue('Sets')
+    await w.get('.new-list').trigger('submit')
+    await flushPromises()
+    expect(chosen(w)).toEqual(['Sets'])
+    expect(refusal(w)).toBe(false)
+  })
+
+  it('takes the refusal away when a renamed list becomes the first one, and opens', async () => {
+    vi.spyOn(api, 'renameFavouriteList').mockResolvedValue({ lists: [list('Alpha'), VIEW.lists[0]] })
+    const w = await refused()
+    await w.findAll('.lists li')[1].get('button.rename').trigger('click')
+    await w.get('input.rename-input').setValue('Alpha')
+    await w.get('button.confirm').trigger('click')
+    await flushPromises()
+    expect(chosen(w)).toEqual(['Alpha'])
+    expect(refusal(w)).toBe(false)
+  })
+
+  it('takes the refusal away when the open list takes a new name', async () => {
+    vi.spyOn(api, 'renameFavouriteList').mockResolvedValue({ lists: [list('Gear', [GRIP]), list('runes')] })
+    const w = await refused()
+    await w.findAll('.lists li')[0].get('button.rename').trigger('click')
+    await w.get('input.rename-input').setValue('Gear')
+    await w.get('button.confirm').trigger('click')
+    await flushPromises()
+    expect(chosen(w)).toEqual(['Gear'])
+    expect(refusal(w)).toBe(false)
+  })
+
+  it('keeps the refusal when the lists are read again, until a click on the open list', async () => {
+    const w = await refused()
+    favourites.mockResolvedValue({ lists: [list('Build', [GRIP]), list('runes')] })
+    store.revision++
+    await flushPromises()
+    expect(lists(w)).toEqual(['Build 1', 'runes 0'])
+    expect(refusal(w)).toBe(true)
+    await w.findAll('.lists li')[0].trigger('click')
+    expect(refusal(w)).toBe(false)
+  })
 })
 
 describe('FavouritesView, lists of an item (openFavourites)', () => {

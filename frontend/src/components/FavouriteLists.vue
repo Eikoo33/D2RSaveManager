@@ -47,13 +47,14 @@ async function create() {
 
 /** list being renamed */
 const editing = ref<string | null>(null)
-/** an empty or unchanged name gives up the renaming; a refusal keeps the field open */
+/** an empty or unchanged name gives up the renaming, like ✕; a refusal keeps the field open */
 async function submitRename(l: FavouriteList, text: string) {
   const name = text.trim()
+  if (!name || name === l.name) return cancelRename()
   const wasCurrent = l === props.current
-  if (name && name !== l.name && !(await keepRefusal(refusal, () => renameList(l.name, name)))) return
+  if (!(await keepRefusal(refusal, () => renameList(l.name, name)))) return
   editing.value = null
-  if (wasCurrent && name) emit('follow', name)
+  if (wasCurrent) emit('follow', name)
 }
 /** gives up the renaming; its refusal goes with it */
 function cancelRename() {

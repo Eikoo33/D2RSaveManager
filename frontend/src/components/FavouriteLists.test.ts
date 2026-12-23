@@ -152,6 +152,26 @@ describe('FavouriteLists, management of the lists', () => {
     expect(w.find('input.rename-input').exists()).toBe(true)
   })
 
+  it.each([
+    ['an unchanged', ' Build '],
+    ['an empty', '  '],
+  ])('takes the refusal of the renaming away when %s name gives it up', async (_, value) => {
+    const rename = vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('Name already taken.'))
+    const w = lists()
+    const enter = async (name: string) => {
+      await w.get('input.rename-input').setValue(name)
+      await w.get('input.rename-input').trigger('keydown', { key: 'Enter' })
+      await flushPromises()
+    }
+    await rows(w)[0].get('button.rename').trigger('click')
+    await enter('Runes')
+    expect(w.get('.refused').text()).toBe('Name already taken.')
+    await enter(value)
+    expect(w.find('input.rename-input').exists()).toBe(false)
+    expect(w.find('.refused').exists()).toBe(false)
+    expect(rename).toHaveBeenCalledTimes(1)
+  })
+
   it('says how to rename, and does it with its button too', async () => {
     const rename = vi.spyOn(api, 'renameFavouriteList').mockResolvedValue(VIEW)
     const w = lists()

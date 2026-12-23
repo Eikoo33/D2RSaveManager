@@ -1945,8 +1945,10 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
     | Window | The message also goes |
     |---|---|
-    | the lists | when Escape, ✕ or a click elsewhere ends a rename |
+    | the lists | when the user gives up a rename: Escape, ✕, a click elsewhere, or an empty or unchanged name |
     | the open list | when the user clicks a list, or the name of a list under an item card |
+    | the open list | when another list opens, for instance after a creation or a deletion |
+    | the open list | when the open list takes a new name |
 
     A refused addition from "Add items" shows an error toast instead.
   - **Window of the lists**. The lists are sorted by name regardless of case.

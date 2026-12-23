@@ -19,7 +19,8 @@ import ItemCardColumn from './ItemCardColumn.vue'
  * actions; this view keeps what they share: the chosen list, the filter on an item, the cards.
  * The chosen list is kept as long as the tab stays mounted. The lists are those of the `favourites` module, read again
  * at each change of the saves (a failure to read them is only the toast of the module); a refusal of another action is
- * shown in the window of the action (the lists, or the items), until the next action.
+ * shown in the window of the action (the lists, or the items), until the next action; the one of the items also goes
+ * with the list it is about.
  */
 const emit = defineEmits<{
   /** the Move sub-tab is asked */
@@ -40,7 +41,7 @@ const shownLists = computed(() =>
   askedId.value === undefined ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
 )
 
-/** refusal of the last action on the items of the chosen list, cleared by the choice of a list */
+/** refusal of the last action on the items of the open list, cleared by a click on a list and when another one opens */
 const entryRefusal = ref<string | null>(null)
 /** name of the chosen list; the first one shown when it is not (or no longer) shown */
 const chosenName = ref<string | null>(null)
@@ -49,6 +50,11 @@ function choose(name: string) {
   chosenName.value = name
   entryRefusal.value = null
 }
+// by the name: a new reading of the lists replaces their objects, and the refusal stays
+watch(
+  () => current.value?.name,
+  () => (entryRefusal.value = null),
+)
 // the list asked with the lists of the item
 watch(
   () => store.openFavourites,
