@@ -8,9 +8,9 @@ The mockup is a set of static pages. It is not part of the application, and noth
 
 | File | What it shows |
 |---|---|
-| `t126.html`, `t126.png` | the list "Magic find" open at 1440 × 900: one entry not found, one duplicated identifier, the card of a hovered item, and the result of "Put in the buffer". The entry of the card has a gold highlight. The card ends with the band of the favourite lists of the item. The feet of the panels have one height, and the result floats above its foot |
+| `t126.html`, `t126.png` | the list "Magic find" open at 1440 × 900: one item not found, one duplicated identifier, the card of a hovered item, and the result of "Put in the buffer". The row of this item has a gold highlight. The card ends with the band of the favourite lists of the item. The feet of the panels have one height, and the result floats above its foot |
 | `t126-star.html`, `t126-star.png` | the sub-tab opened by the star of an item: the lists of that item, a rename in progress, a search for items to add, and a removal that can be undone |
-| `t126-detail.png` | a close-up at scale 2 of the open list |
+| `t126-detail.png` | a close-up at scale 2 of the open list. It shows another look than the page: its rows have straight corners, and the row of the hovered item is blue |
 | `narrow/t126-1100.png`, `narrow/t126-star-1100.png` | the two pages at 1100 px of width |
 | `src/` | the sources of the pages: the style sheet `t126.css` for this sub-tab, the script `build.py` that builds the pages, and the script `crop.py` that cuts a rectangle out of a PNG |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
@@ -36,7 +36,7 @@ The decisions on this mockup are in the notes of Backlog task TASK-126. Backlog 
 
 The mockup does not draw two things that were decided:
 
-- The confirmation for removing an entry that is not found.
+- The confirmation for removing an item that is not found.
 - The creation of a list under the filter of an item.
 
 The application differs from the mockup on these points:
@@ -45,7 +45,10 @@ The application differs from the mockup on these points:
 |---|---|
 | Card of an item | It has a pin beside its ✕, like the cards of the Move sub-tab |
 | Name of an item not found | It keeps its colour: only the image is dimmed |
-| Row of an item not found | It has the plain line of the other rows |
+| Row of an item not found | It has the plain border of the other rows, not a dashed one |
+| Corners of an item row | They have a radius of 12 px, not 9 px |
+| Image of an item, in the open list | Its frame is 32 px wide and high, not 40 px. The frame has straight corners |
+| Image of a result, in "Add items" | Its frame is 26 px wide, not 30 px. It is taller for an item of three rows or more |
 | Numbers of a list | A "·" separates them |
 | Result of "Put in the buffer" | It stands between the items and the foot, and covers no item |
 

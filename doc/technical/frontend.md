@@ -2938,7 +2938,7 @@ The next table does not cover `FavouritesView`. Its values are in the table afte
 | `closeUnpinned()` | closes the cards without a pin |
 | `close(card)` | closes this card, pinned or not. `CharacterDetail` calls it for the ✕ of the docked card of its Items tab |
 | `hold()`, `refresh(find)` | to call before and after a new read of the items |
-| `follow()` | to call when the page has moved what opens the cards. Only `CollectionWall` calls it, see below |
+| `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView` and `FavouritesView` call it, see below |
 | `bind(card)` | the props, the style and the listeners of the component that draws a card |
 
 | Field of a card | What it is |
@@ -3000,7 +3000,13 @@ A card keeps its place in two cases:
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
 - A card is known by its drawn element, whatever its component.
-- `MoveView` also calls `closeUnpinned` at the start of a drag.
+- Two views also call `closeUnpinned`:
+
+  | View | When |
+  |---|---|
+  | `MoveView` | at the start of a drag |
+  | `FavouritesView` | when a window scrolls, and at the hover of an item not found |
+
 - Escape does nothing when its target is in a window (`[aria-modal]`) or in a menu (`.floats`). These close first. So Escape closes the window that holds the sheet of a backup, not a card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
@@ -3008,10 +3014,15 @@ A card keeps its place in two cases:
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
 
-**After a new read in `MoveView`** (the owners, the buffer or the favourite lists), it calls `refresh` alone: its cards stay drawn.
+**After a new read in `MoveView` or `FavouritesView`**, the view calls `refresh` alone: its cards stay drawn.
 
-- It keys its cards by a number of their own (`Described.key`), not by the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card then fails.
-- It brings an open card to the front with `onMousedown` of `bind(card)`. `open` would also give it the focus.
+| View | What is read | Key of a card |
+|---|---|---|
+| `MoveView` | the owners, the buffer or the favourite lists | `Described.key` |
+| `FavouritesView` | the favourite lists | `Shown.key` |
+
+- The key of a card is a number of its own, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card then fails.
+- At the hover of an item, both views bring its open card to the front with `onMousedown` of `bind(card)`. `open` would also give it the focus.
 
 **After a new read of the owner**, in `CharacterDetail` (a scan, for example):
 
@@ -3148,7 +3159,7 @@ The windows of each tab:
 | `ScansView` | the scans (title `scans.title`) and the settings (`ScanSettings`, title `backup.tab.settings`), in a `.settings-page` |
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
-| `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name) and the search (`FavouriteAddItems`, title `favourites.addItems`). The cards of the hovered items are not windows |
+| `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name, or `favourites.panelList` without a list) and the search (`FavouriteAddItems`, title `favourites.addItems`, then "·" and `favourites.addItemsTo` when a list is open). The cards of the hovered items are not windows |
 
 Seven of these windows are side windows:
 
@@ -3460,7 +3471,7 @@ The reactive `store`:
 | `revision` | incremented by `changed()` after each change, so that the views read again; `changed()` also refreshes the status |
 | `toasts` | the toasts shown. A toast has `closable` true when it stays until the user closes it |
 | `navigate` | the sheet to open, set by `openOwner(ownerType, ownerId, itemId?)` |
-| `openFavourites` | the request to open the favourites: `{ item?, list? }`. `openFavourites(item?, list?)` sets it. The request also filters the lists, until it is `null`. See [Navigation to the favourites](frontend-item-move.md#navigation-to-the-favourites) |
+| `openFavourites` | the request to open the favourites: `{ item?, list? }`. `openFavourites(item?, list?)` sets it. A request with an `item` also filters the lists, until the request is `null`. See [Navigation to the favourites](frontend-item-move.md#navigation-to-the-favourites) |
 
 | Function | What it does |
 |---|---|
@@ -3663,7 +3674,7 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
 - The type `CountKey` holds the keys that have a `One` twin. `vue-tsc` refuses `tCount` with any other key.
 - A sentence with two counts has one key per count, so that each count takes its own form. The scan history writes "16 changed, 0 removed" with `scans.written` and `scans.removed`.
 - The sockets tooltip (`badge.sockets`, "{total} ({used})") follows the same rule. It assembles the number of sockets (`badge.socketCount`) and the number of filled sockets (`badge.socketsFilled`). `tCount` chooses each of them.
-- Every text that agrees with a number goes through `tCount`. `t()` has no plural rule.
+- Every text that agrees with a number goes through `tCount`. `t()` has no plural rule. One text is an exception: the toast of the favourites panel ([below](#one-keys-chosen-by-the-caller)).
 - A `One` text never writes its number as a digit. The number is a parameter, because French also puts 0 in the singular.
 - No visible text is written directly in a component, badges and `title` included: everything goes through `t()`.
 
@@ -3681,7 +3692,7 @@ Four `One` keys do not agree with a number they show. Their text names one thing
 `favourites.notFoundNamesOne` ("Not found: {names}.") shows no number either. It names the items. Two components write such a sentence:
 
 - `FavouriteEntries.vue` calls `tCount` with the number of names. Only the French text changes: "Introuvable" or "Introuvables";
-- `FavouritesPanel.vue` always reads the plural key, with `t()`.
+- `FavouritesPanel.vue` always reads the plural key, with `t()`. This is the exception to the rule of `tCount`: its toast is a brief message. In French, it says "Introuvables : {names}." even for one name.
 
 ### Shared count texts
 

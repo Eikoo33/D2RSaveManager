@@ -384,7 +384,7 @@ Other backgrounds a text sits on:
 |---|---|---|---|
 | status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`) | the pictogram and the value of a status icon on a row of a list | one colour per statistic: the colour tells the statistics apart |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
-| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the chosen line of the favourite lists, the star of a row with its menu open, the chosen tab chip of a stash sheet | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
+| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the line of the open list among the favourite lists, the star of a row with its menu open, the chosen tab chip of a stash sheet | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
 | `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
 | `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock, the cause of a failed backup in the history | a colour of the game, kept as the game writes it |
 | `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items | the red of the game for these two lines |
@@ -430,7 +430,7 @@ States that dim a text are not text levels. They lower any ratio by design:
 |---|---|
 | a disabled button or control | 45 % |
 | a tile of the favourites panel not found in the saves | 50 % |
-| the image of an entry not found, in the Favourites sub-tab | 35 % |
+| the image of an item not found, in the Favourites sub-tab | 35 % |
 | an excluded tile of "Move to…" | 45 % |
 | an empty tab chip of a stash sheet | 55 % |
 | a size without free room, in the free-space strip of a mule | 45 % |
@@ -497,7 +497,7 @@ Other text styles:
 | *(favourite lists, TASK-26)* item names in a list (`.item-name`) | body font, weight 600 |
 | keys (`kbd`) | monospace 11.5 px, framed in `--border-strong`, bottom border 2 px, `--panel-2` background |
 
-- **Item names in a list** are semi-bold so that the colour of the quality reads: a unique is almost white, in a thin stroke. They are used in the rows of the Items tab, the entries of the Favourites sub-tab, and the results of the item search.
+- **Item names in a list** are semi-bold so that the colour of the quality reads: a unique is almost white, in a thin stroke. They are used in the rows of the Items tab, the items of the open list in the Favourites sub-tab, and the results of the item search.
 - **Panel titles** are a global rule of `style.css`. In a title strip (`.title-strip`), another global rule removes their bottom margin and gives them the look of the strip. One component adds its layout: `CharacterLayout` (the item layout of an owner) keeps room on the right of the title of the equipment, for the choice of the weapon set.
 
   A count follows in parentheses: "Inventory (12)".
@@ -543,7 +543,7 @@ The windows of each tab:
 | Items | the search, the items | "Search", "Items" |
 | Collection | the collections, the wall, the statistics | "Collections"; the name of the collection shown; "Statistics" |
 | Transfer › Move | each of the two owners, the buffer, the favourites panel | the name of the owner, under its choice; "Buffer (N)"; "Favourites" |
-| Transfer › Favourites | the lists, the open list, the search of items to add | "Favourite lists"; the name of the list; "Add items · to {list}" |
+| Transfer › Favourites | the lists, the open list, the search of items to add | "Favourite lists"; the name of the list, or "Favourite list" without a list; "Add items · to {list}", or "Add items" without a list |
 | Backups | the state, the restore, the history, the settings | "Backup of the saves", "Restore", "History", "Settings" |
 | Scans | the scans, the settings | "Scans of the saves", "Settings" |
 
@@ -614,7 +614,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and has no shadow |
-| the entries of a favourite list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
+| the items of the open list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
 A floating element being moved has a full `--gold` border (`.dragging`).
@@ -670,7 +670,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 
 | Element | Veil | What shows through |
 |---|---|---|
-| the current entry of the left menu, the chosen favourite list, the collection shown in its list | 42 % black | the metal of their side window |
+| the current entry of the left menu, the open favourite list, the collection shown in its list | 42 % black | the metal of their side window |
 | the gold line (`GoldLine`, section 6), wherever it stands | 45 % black | the stone of the sheet that holds it |
 
 An entry of the left menu that receives a drop keeps its gold background.
@@ -965,7 +965,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - the drawn pin of a floating item card;
   - ⟳, ?, ⚙ and ⓘ of the header;
   - ✎ and the drawn bin of a favourite list (`small`);
-  - ✕ that removes an entry from its list;
+  - ✕ that removes an item from its favourite list;
   - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads);
   - the drawn folder and the drawn bin of a dated backup, in the Restore window of the Backups tab.
 - **The I / II choice of the weapon set** is a view selector (below), not a pair of `ghost` buttons.
@@ -2424,7 +2424,14 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 | "Add items", a side window | 348 px | 300 px |
 
 - The 1300 px are measured on the width of the sub-tab.
-- Without any list, the three windows stay. A muted sentence takes the place of their content.
+- Without any list, the three windows stay, each with a muted sentence:
+
+  | Window | What it shows |
+  |---|---|
+  | the lists | the sentence takes the place of the lists. The field "New list" stays in the foot |
+  | the open list | the sentence takes the place of the items. The foot is empty |
+  | "Add items" | the search field stays, disabled. The sentence is under it |
+
 - The feet of the first two windows have the same height, 74 px. So their top lines are level. The feet do not scroll.
 - A refusal of the server is an error text that does not scroll. In the window of the lists, it is above the foot. In the window of the open list, it is above the items.
 
@@ -2449,7 +2456,7 @@ The two tool buttons:
 - `.tools button`: inline-flex, centred, 14 px, line height 1, padding 3 × 6, so both have the same size;
 - the bin is an SVG `svg.bin`, 14 px, stroked in `currentColor`. So it takes the muted colour of the icon buttons. A 🗑 emoji would keep its own colours.
 
-**Window of the open list**, in stone, padding 10 × 14 × 12. Its title is the name of the list. Top → bottom:
+**Window of the open list**, in stone, padding 10 × 14 × 12. Its title is the name of the list, or "Favourite list" without a list. Top → bottom:
 
 1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then a muted sentence that gives the order;
 2. one line per item (below);
@@ -2482,13 +2489,20 @@ The line of the filtered item has a gold border.
 **Window "Add items"**, in worn metal, padding 10 × 10 × 12. Top → bottom:
 
 1. a search field across the width, under its label;
-2. a muted line of 12.5 px: "Type a name or a property.", or the number of results;
+2. one line that depends on the search (below);
 3. one row per result (bottom rule).
+
+| Search | Line under the field |
+|---|---|
+| the field is blank, with a list open | "Type a name or a property." (muted, 12.5 px) |
+| it has results | the number of results (muted, 12.5 px) |
+| it has no result | the text that says so (`--faint`) |
+| it fails | the message of the error (`.error-text`) |
 
 A result row:
 
 - *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hover `--panel-3` background, focus the gold outline of the buttons.
-- The row shows the 26 px image, then the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
+- The row shows the 26 px image, taller for an item of three rows or more, then the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
 - The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
 - A click adds the item to the open list, without a menu (TASK-26).
 
@@ -2502,7 +2516,7 @@ States of a result row:
 
 The mark of an item already in the open list:
 
-- "✓ Already in the list" stands at the end of its row, in gold, 11.5 px, without wrapping. It is also the tooltip of the row;
+- "✓ Already in the list" stands at the end of its row, in gold, 11.5 px, without wrapping. The tooltip of the row says the same without the ✓;
 - the row is not greyed. It keeps its card on hover;
 - it has no hover background and a default cursor.
 
@@ -2613,7 +2627,7 @@ The description of an item: the first block of its card. Its frame is the one of
 - under the band, the names of the lists as chips, in the order of the lists. A chip is a small box: `--gold-deep` line, body font, 13 px, 26 px high. It is rounded on a floating card. A long name is shortened, and its tooltip gives it whole;
 - the chips take three lines at most (88 px), then they scroll.
 
-The name of a list is a link (`button.link`): a click opens the Favourites sub-tab on this list. The block changes no list.
+The name of a list is a link (`button.link`): a click opens the Favourites sub-tab on this list. The sub-tab then shows only the lists of the item. The block changes no list.
 
 #### `SetPanel` / `UniquePanel` / `RunewordPanel`
 
@@ -2701,8 +2715,8 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 3 px gold mark on its left;
 - under "Add to a list…", a line has no checkbox;
 - hovered or focused, a line has the `--chosen-bg` background;
-- last, the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;
-- under the star of a row, a link "Manage the lists" ends the menu;
+- then the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;
+- under the star of a row only, last, a link "Manage the lists";
 - the keyboard focus goes to its first field or button at opening.
 
 <a id="710-collection-tab-collection-not-started-yet"></a>
@@ -3194,7 +3208,7 @@ A toast is the message of the last action.
   | success of an import of the data (section 7.6) | until the user closes it |
   | success of the deletion of a dated collection (section 7.14) | until the user closes it |
 
-- *(favourite lists)* A toast can offer an action. It is a small framed button after its text. "Undo" follows the removal of a favourite. The button disappears with the toast, after 4.5 s.
+- *(favourite lists)* A toast can offer an action. It is a small framed button after its text. In the Favourites sub-tab, the ✕ of an item found gives a toast with "Undo". Unticking a list in the menu of a star gives no toast. The button disappears with the toast, after 4.5 s.
 - A toast that stays until closed can be long, with full paths. The user needs time to read it.
 - Its close button is an icon-only ✕ (`ghost`), at the top right of the toast. Its accessible name is "Close the message". It is a real button, reached with Tab.
 - A long path wraps inside the toast.
@@ -3354,7 +3368,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 | a line of this menu | adds the item to the list, or removes it. The menu closes |
 | the field of this menu | creates a list and adds the item to it. The menu closes |
 | "Manage the lists" of this menu | opens the Favourites sub-tab on the lists of the item. The menu closes |
-| the name of a list, under an item card | opens the Favourites sub-tab on this list |
+| the name of a list, under an item card | opens the Favourites sub-tab on this list, among the lists of the item |
 | ✕ of an item found | removes it from the list at once. "Undo" of the toast puts it back at its place |
 | "Remove from the list" of an item not found | asks for a confirmation, since nothing can put the item back |
 | "Add to a list…" | adds the picked items to one list |
@@ -3362,7 +3376,9 @@ The floating card of an item can be moved, so that it never hides what the user 
 | Failure | Shown as |
 |---|---|
 | a refusal of a row or of the pick bar | an error toast |
-| a refusal in the Favourites sub-tab or panel | a lasting error line in its window, until the next action |
+| a refused addition from "Add items" | an error toast |
+| a refused "Undo", when its list is not on the screen | an error toast |
+| another refusal in the Favourites sub-tab, or in the panel | a lasting error line in its window ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02), [`EF-FAV-04`](../functional/functional-specification.md#ef-fav-04)) |
 | a failure to read the lists | an error toast only |
 
 ### Picking

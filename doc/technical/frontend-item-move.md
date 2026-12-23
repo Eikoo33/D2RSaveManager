@@ -1236,7 +1236,7 @@ Then:
 2. `TransferView` opens its Favourites sub-tab;
 3. `FavouritesView` filters its lists on the item, and chooses the list asked.
 
-All three watch it with `immediate`, so a request made before a view was mounted still applies.
+`TransferView` and `FavouritesView` watch the request with `immediate`. So a request made before they were mounted still applies. `App` watches it without `immediate`.
 
 The request is also the filter. It stays until it is set back to `null`. This happens in two cases:
 
@@ -1275,7 +1275,7 @@ It calls `followFavourites()` and `followBuffer()`, because the rows need the li
 | `current` | the open list |
 | `filteredFrom?` | the number of all the lists, when they are filtered on an item |
 | event `choose(name)` | a list was clicked |
-| event `follow(name)` | the list was created or renamed: it must be the open one |
+| event `follow(name)` | the list was created, or the open list was renamed: it must be the open one. The rename of another list emits nothing |
 
 From top to bottom:
 
@@ -1283,10 +1283,12 @@ From top to bottom:
 2. with a filter, `.holding` (`favourites.holding`): how many lists hold the item;
 3. `ul.lists`, one `li` per list. The open one has the class `on`. Each `li` holds:
    - its name;
-   - its number of entries (`count.items`), then `favourites.notFoundCount` when an entry has no copy;
+   - its number of items (`count.items`), then `favourites.notFoundCount` when an item is not found;
    - ✎ (`ghost small rename`), which mounts `ListRename` in the row;
    - the bin (`ghost small delete`, `BinIcon`). It asks a `confirmDialog` (`favourites.deleteTitle`, `favourites.deleteText`, `danger`);
-4. without any list to show, `favourites.itemInNoList` with a filter, `favourites.empty` otherwise;
+4. without any list to show, one sentence:
+   - `favourites.itemInNoList` when a filter is on and lists exist;
+   - `favourites.empty` when no list exists, even with a filter;
 5. the refusal of the last action (`.refused.error-text`), out of the part that scrolls;
 6. the foot (`.window-foot`), with the form `.new-list`:
    - the field `favourites.newList`;
@@ -1330,16 +1332,17 @@ From top to bottom:
 
 1. the title: the name of the list, or `favourites.panelList` without a list;
 2. the refusal (`.refused.error-text`);
-3. `.summary`: the numbers of items, of items found and of items not found, then `favourites.order`. An empty list shows `favourites.listEmpty` instead;
+3. `.summary`: the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
 4. `ul.entries`, one `li.entry` per entry, in the order of the API;
 5. `.outcome` (`role="status"`), the outcome of "Put in the buffer": the lines of `outcomeParts`, then "Open Move" (`favourites.openMove`) and ✕;
 6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer` (`buffer.put`).
 
-The outcome disappears in three cases:
+The outcome disappears in four cases:
 
 - a click on ✕;
 - the next "Put in the buffer";
-- the opening of another list.
+- the opening of another list;
+- the rename of the open list, since the component watches the name of the list.
 
 The foot depends on the entries:
 
@@ -1411,12 +1414,19 @@ flowchart TD
 
 What `FavouritesView` adds:
 
-- The card opens beside its row. Each row carries the id of its item (`data-item-id`), and `rowOf` finds it.
+- The card opens beside its row, which `rowOf` finds by its `data-item-id`. The row of a result carries the id of the result. The row of an entry carries the id of its first copy. An entry without a copy has no `data-item-id`.
 - Hovering an item whose card is open brings this card to the front.
 - A scroll in a window closes the card without a pin. The listener is on `.layout`, in the capture phase, since a scroll does not bubble.
 - A press on a row closes no card: `keep` is `.entry, .result`.
-- A new read of the lists refreshes each card. A favourite that has no copy left closes its card.
-- The cards follow their rows when a window changes its size, when another list opens and when a refusal shows.
+- A new read of the lists refreshes the cards (`describe`):
+
+  | Card of | After the read |
+  |---|---|
+  | an entry that still has a copy | it shows its first copy as it is now |
+  | an entry without a copy, or in no list any more | it closes |
+  | a search result | it keeps the same record |
+
+- The cards follow their rows (`followRows`) when `.layout` changes its size, when the open list changes, and when the refusal above the items shows or goes. A `ResizeObserver` watches `.layout` only, not each window.
 - The cards go when another sub-tab is shown, and come back with this one.
 
 ### Search of items to add
@@ -1436,7 +1446,7 @@ What `FavouritesView` adds:
 - A `type="search"` field, under its label `items.searchLabel`. Its placeholder is `items.search`.
 - The search runs 220 ms after the last keystroke, with `api.items({ q, page: 0, size: 20 })`.
 - Only the last request counts.
-- A blank field searches nothing. `favourites.searchHelp` stands under it.
+- A blank field searches nothing. `favourites.searchHelp` stands under it, unless the field is disabled.
 - `.result-count` gives the number of items found on every page (`favourites.resultCount`).
 - The items of every group of the page are flattened: one copy per row `li.result`.
 - `items.none` after a search without result. In a mode shown without any save, `noSaveInMode` of `gameMode.ts` shows instead.

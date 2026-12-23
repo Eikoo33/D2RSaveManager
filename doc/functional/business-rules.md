@@ -440,7 +440,7 @@ A list has an order of its own. No action sorts its entries.
 | an item already in the list is added again | it keeps its position, whatever the position asked for |
 | an entry is removed | the entries after it move up by one |
 
-So an item removed from a list can be added again at its former position. The last scan must still find it, as for any addition.
+So an item removed from a list can be added again at its former position. The last scan must still find it. It must not be one of the [items that cannot be favourites](#items-that-cannot-be-favourites).
 
 This order is a choice of the application, not a rule of the game.
 

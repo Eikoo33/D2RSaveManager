@@ -1941,7 +1941,14 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     | the open list | "No list is open." / "Aucune liste n'est ouverte." |
     | "Add items" | the search field, disabled, and "Open a list to add items to it." / "Ouvrez une liste pour y ajouter des objets." |
 
-  - **Refusal of the server**: the window of the action shows its message until the next action. This window is the one of the lists or the one of the open list. A refused addition from "Add items" shows an error toast instead.
+  - **Refusal of the server**: the window of the action shows its message until the next action.
+
+    | Window | The message also goes |
+    |---|---|
+    | the lists | when Escape, ✕ or a click elsewhere ends a rename |
+    | the open list | when the user clicks a list, or the name of a list under an item card |
+
+    A refused addition from "Add items" shows an error toast instead.
   - **Window of the lists**. The lists are sorted by name regardless of case.
     - Each list gives its number of items. When some are not found, it also gives their number: "3 items · 1 not found" / "3 objets · 1 introuvable".
     - A click opens a list. The first one is open when none is chosen.
@@ -1949,16 +1956,16 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
       | Action | Result |
       |---|---|
-      | Enter, or the button "Rename" | the list takes the new name |
+      | Enter, or the button "Rename", on a new name | the list takes the new name |
       | Escape, ✕, or a click elsewhere | the name stays as it was |
-      | Enter on an empty or unchanged name | the name stays as it was |
+      | Enter, or the button "Rename", on an empty or unchanged name | the name stays as it was |
       | a name the server refuses ([RG-FAV-04](#rg-fav-04)) | the field stays open, with the message under the lists |
 
     - The bin ("Delete the list" / "Supprimer la liste") asks for a confirmation:
       - title: "Delete the list?" / "Supprimer la liste ?";
       - text: "The list {name} is deleted; its items stay in their saves." / "La liste {name} est supprimée ; ses objets restent dans leurs sauvegardes.".
     - The foot of the window has the field "New list" / "Nouvelle liste" and the button "Create" / "Créer". The button is disabled while the field is blank. The new list opens. The foot does not scroll.
-  - **Window of the open list**. Its title is the name of the list.
+  - **Window of the open list**. Its title is the name of the list. Without an open list, the title is "Favourite list" / "Liste de favoris".
     - The first line sums up the list: "3 items · 2 found · 1 not found · In the order they were added." / "3 objets · 2 trouvés · 1 introuvable · Dans l'ordre de leur ajout.". The part "not found" shows only when an item is not found.
     - An empty list shows "This list is empty." / "Cette liste est vide." instead.
     - The items are in the order of the list. A new item goes at the end. An item put back by "Undo" takes its place again ([EF-FAV-07](#ef-fav-07)).
@@ -1980,11 +1987,13 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - "Not found" / "Introuvable" alone, when no scan ever found it;
     - "Traded, destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves." / "Échangé, détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.";
     - the button "Remove from the list" / "Retirer de la liste".
-  - **Window "Add items"**. Its title names the open list: "Add items · to {list}" / "Ajouter des objets · à {list}". Its search field uses the engine of the Items tab, with the syntax of [EF-RECH-02](#ef-rech-02).
+  - **Window "Add items"**. Its title names the open list: "Add items · to {list}" / "Ajouter des objets · à {list}". Without an open list, the title is "Add items" / "Ajouter des objets" alone. Its search field uses the engine of the Items tab, with the syntax of [EF-RECH-02](#ef-rech-02).
     - A blank field searches nothing. The window then says "Type a name or a property." / "Saisissez un nom ou une propriété." under the field.
-    - A search gives the number of items found ("41 results" / "41 résultats"), then the first 20 results. Each copy has its row: image, name, owner and place. An archived owner is followed by its archive folder, as in "Bob (Mules) · Inventory".
+    - A search gives the number of items found: "41 results" / "41 résultats". This number counts every copy.
+    - Under it, the window shows the first 20 groups of copies ([EF-RECH-05](#ef-rech-05)). An item without another copy is a group of one. Each copy has its row, so the window can hold more than 20 rows.
+    - A row shows the image, the name, the owner and the place of the copy. An archived owner is followed by its archive folder, as in "Bob (Mules) · Inventory".
     - A click on the row adds the item to the open list. Its button "+ Add" / "+ Ajouter" does the same. Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
-    - A result already in the open list has no "+ Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". This text is also the tooltip of the row. The row is not greyed, and its click does nothing.
+    - A result already in the open list has no "+ Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". The tooltip of the row says "Already in the list" / "Déjà dans la liste". The row is not greyed, and its click does nothing.
     - An item may be in any number of lists. A result that is only in other lists is an ordinary result.
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
@@ -1992,7 +2001,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - It stays when the mouse leaves the row. The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.
     - Hovering an item not found also closes the card that has no pin.
-    - The row of the card in front has a gold outline.
+    - The row of the card in front has the gold background of the item shown. A row of the open list also has a gold border.
 
 - <a id="ef-fav-03"></a>**EF-FAV-03** Favourites on the item rows, marks and card box.
   - **Star**: a button at the end of each item row, after the buffer button. It is on the rows of the character and stash sheets, and on the results of the Items tab. The read-only sheet of a backup has no star. A click on the star opens the menu of the lists under it.
@@ -2042,7 +2051,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Hover**: hovering a found item opens the floating card of its first copy ([EF-DEP-04](#ef-dep-04)).
   - **Refusal** of "Put in the buffer": it stays shown in the panel until another list is chosen or the next put.
 
-- <a id="ef-fav-05"></a>**EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its found items to the buffer and shows it ([RG-FAV-06](#rg-fav-06)). A message sums up the outcome. Each part shows only when it names items:
+- <a id="ef-fav-05"></a>**EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its found items to the buffer ([RG-FAV-06](#rg-fav-06)). The buffer is in the Move sub-tab, above the panel. The Favourites sub-tab does not show it. A message sums up the outcome. Each part shows only when it names items:
 
   | Part | Message (en / fr) |
   |---|---|
@@ -2056,8 +2065,8 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **From the Favourites sub-tab**: in a block above the foot of the open list, with one line per part.
     - For one item not found, the French message is "Introuvable : {names}.".
     - The button "Open Move" / "Ouvrir Déplacer" shows the Move sub-tab.
-    - The block stays until ✕, the next "Put in the buffer", or another list.
-  - **From the Favourites panel**: in a toast.
+    - The block stays until ✕ or the next "Put in the buffer". It also goes when another list opens, and when the open list is renamed.
+  - **From the Favourites panel**: in a toast. Its French message is "Introuvables : {names}." even for one item.
 
 - <a id="ef-fav-06"></a>**EF-FAV-06** "Add to a list…" / "Ajouter à une liste…" in the pick bar ("Add the selected items to a favourite list" / "Ajouter les objets sélectionnés à une liste de favoris").
   - **Menu**, under the button: it is the menu of the star ([EF-FAV-03](#ef-fav-03)). Each list has a button instead of a checkbox. The menu closes with Escape, a second click on the button, a click elsewhere and after each choice. The picks stay.
@@ -2086,7 +2095,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 - <a id="ef-fav-08"></a>**EF-FAV-08** Lists of one item. The menu of the star and the box under the card open the Favourites sub-tab on the lists of an item ([EF-FAV-03](#ef-fav-03)).
   - **Strip**: "Lists of {item}" / "Listes de {item}", then the button "Show every list" / "Montrer toutes les listes". This button ends the view.
   - **Window of the lists**: it shows only the lists that hold the item. "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet." is written above them.
-  - **Item in no list**: "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open.
+  - **Item in no list**: "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open. When no list exists at all, the window says "No favourite list yet." / "Aucune liste de favoris pour le moment." instead.
   - **Open list**: the first of these that applies:
     1. the list clicked in the box under the card;
     2. the list already open, when it holds the item;

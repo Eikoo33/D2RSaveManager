@@ -240,8 +240,9 @@ frontend/src/
                     stone-page.webp, stone-window.webp, stone-button.webp, metal-worn.webp, gold-trim.webp,
                     band-ornament.webp and cell-slot.png
   api.ts            TypeScript types of the DTOs + REST client
-  store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (opens Transfer › Favourites
-                    on the lists of an item, called by ItemFavourites and ItemFavouriteLists), muleRegex()/isMule()
+  store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites(item?, list?) (opens
+                    Transfer › Favourites on the lists of an item, and on the list named. ItemFavourites gives the item,
+                    ItemFavouriteLists gives the item and the list), muleRegex()/isMule()
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), formatNumber, formatDate,
                     formatDay (a calendar day YYYY-MM-DD), formatDayOf and formatTime (local day and time of an instant)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
@@ -313,6 +314,7 @@ frontend/src/
                     slotName(): name of an equipment slot, shared by itemPlace.ts and locationLabel()
                     recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel, FavouriteEntries, ItemMoveDialog and recordPlace()
                     recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker and notFoundText()
+                    notFoundText(): "Not found", with the last place where a scan found the favourite. Used by FavouriteEntries
   bufferPlace.ts    bufferPlace(): owner and place of an item of the buffer, from the characters and the shared stashes read
                     by the page; type ItemPlace, where an item is as its card shows it. Shared by BufferPanel, MoveView
                     and ItemCardColumn
@@ -321,7 +323,8 @@ frontend/src/
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
                     actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
-                    thrown), favouritesToBuffer() (gives what became of each item), outcomeParts() (the outcomes to write)
+                    thrown), favouritesToBuffer() (puts the found items of a list in the buffer, shows the new buffer, and
+                    gives what became of each item), outcomeParts() (the outcomes to write)
   refusal.ts        keepRefusal(): runs an action and keeps the message of its refusal, which its window shows.
                     Shared by FavouriteLists and FavouriteEntries
   collection.ts     collection of the game mode shown, for the Collection tab (TASK-25, TASK-86).
@@ -359,7 +362,7 @@ frontend/src/
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
-  favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab (entries, lists, their view, a page of results), not part of the application
+  favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
@@ -2105,18 +2108,18 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `BufferMark` | mark of an item in the buffer |
 | Item move | `ItemTile` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
 | Transfer tab | `TransferView` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
-| Favourite lists (TASK-26) | `FavouritesView` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
+| Favourite lists | `FavouritesView` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | window of the lists: choose, create, rename, delete |
 | Favourite lists | `ListRename` | renaming of a list, in its row |
-| Favourite lists | `FavouriteEntries` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item, with "Undo" |
+| Favourite lists | `FavouriteEntries` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
 | Favourite lists | `FavouriteAddItems` | window "Add items". It searches items and adds them to the open list |
-| Favourite lists (TASK-26) | `FavouritesPanel` | collapsible favourites panel at the bottom of Transfer › Move |
-| Favourite lists (TASK-26) | `FavouriteButtons` | star of an item row, pure. It opens the menu of the lists |
-| Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
-| Favourite lists (TASK-26) | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
-| Favourite lists (TASK-26) | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
-| Favourite lists (TASK-26) | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab |
-| Favourite lists (TASK-26) | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
+| Favourite lists | `FavouritesPanel` | collapsible favourites panel at the bottom of Transfer › Move |
+| Favourite lists | `FavouriteButtons` | star of an item row, pure. It opens the menu of the lists |
+| Favourite lists | `FavouriteListMenu` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
+| Favourite lists | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
+| Favourite lists | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
+| Favourite lists | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
+| Favourite lists | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
 | Backups and Scans tabs | `BackupView` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
 | Backups and Scans tabs | `BackupState` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
 | Backups and Scans tabs | `BackupRestore` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |

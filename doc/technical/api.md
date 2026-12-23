@@ -1147,8 +1147,8 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
     | `position` | What happens |
     |---|---|
     | absent or `null` | the entry goes at the end |
-    | from 0 to the number of entries | the entry goes at this index, before the entry that held it |
-    | greater than the number of entries | the entry goes at the end |
+    | from 0 to the number of entries less one | the entry goes at this index, before the entry that held it |
+    | the number of entries, or more | the entry goes at the end |
     | negative, decimal or a text | the body is refused ([`MALFORMED_BODY`](#malformed-body), 400) |
 
   - The game identifier of the item may already be in the list. The request then changes nothing, whatever `position` is, and answers 200. The entry keeps its place.
