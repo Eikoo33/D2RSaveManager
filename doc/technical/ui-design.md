@@ -613,7 +613,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the periods of the pace of the finds (`CollectionProgressChart`) | `.floats` |
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
-| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background, and has no shadow |
+| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
 | the items of the open list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
@@ -2297,13 +2297,20 @@ In a narrow window, the buttons go under the text.
 
 - padding 5 × 8, gap 8;
 - a `--border` line, corners of 12 px as what floats;
-- a flat `--panel-2` background, which sets it off from the stone of the window. It is `--panel-3` on hover;
+- a flat `--panel-2` background, `--panel-3` on hover. It sets the tile off from the stone of the window;
 - a drag cursor.
 
 **The image of a tile:**
 
-- Its frame is 40 px wide. It is 40 px high for an item of one or two rows, 48 px for three rows and 60 px for four rows.
-- 60 px is the limit (`max-height`). The frame therefore stays inside the tile.
+- Its frame is 40 px wide. Its height follows the rows of the item:
+
+  | Rows of the item | Height of the frame |
+  |---|---|
+  | one or two | 40 px |
+  | three | 48 px |
+  | four | 60 px, the limit (`max-height`) |
+
+- This limit keeps the frame inside the tile.
 - The image shrinks to fit in its frame. It keeps its proportions.
 
 **A tile**, left → right:
@@ -2322,7 +2329,9 @@ Shared pieces:
 | Piece | Shared with |
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
-| grid, frame, background and size of the image: the global `.tile-grid` of `style.css` | the favourites panel. Sizes `--tile-width` / `--tile-height` / `--tile-gap` on `:root` |
+| grid, frame, background and size of the image: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
+
+The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root`.
 
 #### Owner window
 
@@ -2410,7 +2419,7 @@ Size and place of the grids:
 1. the refusal line (error text);
 2. the entries, as tiles like those of the buffer.
 
-The tiles have the same frame, the same background, the same height of 72 px and the same `ItemTile` content as in the buffer. They are on **one row**. Each one is from 212 to 262 px wide. A long list scrolls sideways.
+The tiles have the same frame, background, height (72 px) and `ItemTile` content as in the buffer. They are on **one row**. Each one is from 212 to 262 px wide. A long list scrolls sideways.
 
 Differences with the buffer tiles:
 

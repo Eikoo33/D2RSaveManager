@@ -961,8 +961,8 @@ The image and three lines are the component `ItemTile`, shared with the item til
 | `duplicateId` (optional) | shows the `DuplicateMark` |
 | `times` (optional) | the ×N after the name |
 
-- The grid, the frame and the background of the tiles are the global `.tile-grid` of `style.css`, with the sizes `--tile-width`, `--tile-height`, `--tile-gap` on `:root` (TASK-26).
-- `.tile-grid .type-icon` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item, so the image stays inside its tile.
+- The global `.tile-grid` of `style.css` gives the grid, the frame and the background of the tiles. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26).
+- `.tile-grid .type-icon` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
 - The drag and the ✕ stay in `BufferPanel`.
 - The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then opens its card.
 - A click on a tile chooses nothing.
