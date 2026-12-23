@@ -690,7 +690,8 @@ At an end of the loaded rows, the arrow stays on the group:
 A closed group then opens.
 
 - `toggled` does not depend on the focus.
-- `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` gives the position of the item of `resumeFrom`. When `resumeFrom` gives no item, `startOf` gives -1. The arrow then takes the first item.
+- `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` gives the position of the item of `resumeFrom`.
+- When `resumeFrom` gives no item, `startOf` gives -1. The arrow then takes the first item.
 - `toggleGroup` sets `toggled` and forgets the card closed by the ✕.
 - `closeCard` empties `toggled`. A new search that removes the chosen item empties it too.
 
@@ -2045,7 +2046,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection in `navigable()`, goes on from the position that `resume(step)` gives in this list (cases below);
+- when `navigable()` holds no selected item, goes on from the position that `resume(step)` gives in this list (cases below);
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
@@ -2065,7 +2066,7 @@ The two components give their own `resume`:
 | `ItemsView` | `startOf` | around the group whose banner was clicked last | the item of `resumeFrom` |
 | `SheetItems` | `startOf` | the row that has the focus, even when no card was closed | around the group whose title was clicked last |
 
-- In `ItemsView`, `resumeFrom` gives the item whose card the ✕ has just closed, while its row keeps the focus. When it gives no item, `startOf` gives -1, so the arrow takes the first item. The section [Keyboard](#keyboard) gives the cases of `startOf`.
+- In `ItemsView`, `resumeFrom` gives the item whose card the ✕ has just closed, while its row keeps the focus. When it gives no item, `startOf` gives -1. The arrow then takes the first item. The section [Keyboard](#keyboard) gives the cases of `startOf`.
 - In `SheetItems`, a chosen item in a folded group is not in `navigable()`. `startOf` then gives the position around this group. The cases of `startOf` are in [List of items by location](frontend-character-sheet.md#list-of-items-by-location).
 
 `usePagedHistory`:

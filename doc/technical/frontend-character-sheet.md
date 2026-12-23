@@ -1052,7 +1052,7 @@ The row has the global class `item-line`. This class draws the line under the ro
 - the up / down arrows walk through the items of the expanded groups, in the displayed order (`navigable`);
 - `onKey`, given by `useListKeys`, listens to them on the panel of the tab, including from the filter;
 - the walk is bounded to the first and the last item;
-- when the chosen item has no row, or without a chosen item, `startOf` gives the position in `navigable` that the walk goes on from (cases below);
+- when no item is chosen, or when the chosen item has no row, `startOf` gives the position in `navigable` that the walk goes on from (cases below);
 - after `nextTick`, `scrollIntoView({ block: 'nearest' })` brings the `.item.sel` row of the `listEl` list into view;
 - the docked card follows the chosen item.
 
@@ -1060,10 +1060,10 @@ The row has the global class `item-line`. This class draws the line under the ro
 
 | Case | Position given | Item reached |
 |---|---|---|
-| an item is chosen, in a folded group | around this group | the item after or before the group |
+| an item is chosen, in a folded group | around this group | the item after the group with ↓, before it with ↑ |
 | an item is chosen, but the filter hides it | -1 | the first item |
 | a row has the focus (`focusedRow`) | this row | the next or the previous item |
-| `groups` holds `toggled` | around this group | see below |
+| `groups` holds `toggled` | around this group | given by the next table |
 | any other case | -1 | the first item |
 
 Around a group, the position depends on the arrow:

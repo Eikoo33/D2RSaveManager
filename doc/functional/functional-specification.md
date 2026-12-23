@@ -330,14 +330,16 @@ The interface is a web application, served on the user's machine by the backend,
     - When the row of an item has the focus, the arrows go on from this row instead.
     - When the filter leaves no item of the place, the arrows start at the first row.
     - When an item is chosen after this click, the arrows no longer go on from the place, even once the card is closed.
-  - **Click on a title while an item is chosen**: the item stays chosen, and its card stays open. The row of the item can stay visible, or its place can be closed.
+  - **Click on a title while an item is chosen**: the item stays chosen, and its card stays open. The arrows depend on the row of the item:
 
     | Row of the chosen item | The arrows go on from | After the ✕ closes the card |
     |---|---|---|
-    | visible | this row | this row. The place whose title was clicked is forgotten |
-    | in a closed place | this closed place, as in the table above | the place whose title was clicked last |
+    | visible | this row | this row |
+    | in a closed place | this closed place | the place whose title was clicked last |
 
-    When the filter hides the chosen item, the arrows start at the first row.
+    - Around a closed place, the arrows go to the rows that the first table gives for a closed place.
+    - When the ✕ closes the card of an item whose row is visible, the place whose title was clicked is forgotten.
+    - When the filter hides the chosen item, the arrows start at the first row.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
   - **Characters**: each character takes one row. From left to right:
