@@ -2551,6 +2551,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a deletion of a dated collection refused ([EF-COL-15](#ef-col-15)) | information |
   | a deletion of a dated collection that fails ([EF-COL-15](#ef-col-15)) | error |
   | the dated collections turned off or on ([EF-COL-16](#ef-col-16)) | information |
+  | the opacity of the overlay changed, the start of the overlay with the game turned off or on | information |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
