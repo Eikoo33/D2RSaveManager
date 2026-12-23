@@ -6,8 +6,8 @@ import LegendRow from './LegendRow.vue'
 import StatsPanel from './StatsPanel.vue'
 
 /**
- * Character tab of the sheet, in three blocks side by side: the doll (none for a mule), the main statistics, then the
- * resistances above the others. A legend explains the colours of the values.
+ * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics, then the resistances and
+ * the others, under the first two or, in a wide window, beside them. A legend explains the colours of the values.
  */
 defineProps<{
   character: CharacterInfo
@@ -89,30 +89,33 @@ const SIDE = ['resistances', 'others'] as const
 </template>
 
 <style scoped>
-/* the three blocks on one line in a window of 1440 px (848 px for the sheet), where each one takes its share of what is
-   left; the third one goes below in a narrow window, as wide as it can be */
+/* the doll and the statistics on a row, the resistances and the others on the next one; in a wide sheet, a single row,
+   the resistances above the others. A narrow window puts each block under the previous one */
 .character {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px 16px;
 }
-/* from cells of 24.5 px to cells of 34 px, the largest of CharacterLayout */
+/* cells of 34 px, the largest of CharacterLayout */
 .wearer-doll {
-  flex: 1 1 196px;
-  max-width: 272px;
+  flex: 0 1 272px;
   margin-bottom: 0;
 }
-.stats-main {
-  flex: 1 1 268px;
-  max-width: 340px;
+/* fixed widths, so that the values stay close to their labels; they only shrink when they are alone on their row */
+.stats-main,
+.stats-others {
+  flex: 0 1 340px;
 }
 .stats-side {
-  flex: 1 1 324px;
+  flex: 1 1 440px;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 440px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.stats-resistances {
+  flex: 0 1 440px;
 }
 /* sample of a colour of the values, before its words */
 .sample {
