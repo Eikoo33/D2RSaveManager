@@ -1,0 +1,17 @@
+[package]
+name = "d2r-overlay"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The messages of the page, read from their JSON text.
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+# `Display` and `Error` of the refusals (English text for the logs)
+thiserror = "2.0.21"
