@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:42:53Z'
+updated_date: '2026-12-23T16:44:23Z'
 labels:
   - backend
   - frontend
@@ -224,4 +224,10 @@ Point to check on the user's machine: how the texts read above a bright scene of
 Choice of the mockup that follows, to be validated by the user: 30% by default in place of 50%, a setting from 10% to 100%, a stronger dark shadow under the texts.
 
 Test window, throw-away and out of Git: .run/overlay-test/ (lancer-essai.cmd). A WPF window, transparent and always on top, with a picture of the overlay at five opacities, the shortcut Ctrl + Space and a real text field. Checked without the game only: it shows, stays on top and gets its shortcut. The check above the game is still to be done by the user.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Back to 50% by default for the opacity of the overlay ("revenir a 50"), in place of the 30% tried above | user |
+
+Kept from the 30% trial, to be validated by the user: the setting from 10% to 100% and the stronger dark shadow under the texts. The mockup and the test window start at 50%.
 <!-- SECTION:NOTES:END -->
