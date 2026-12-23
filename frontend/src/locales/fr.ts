@@ -535,7 +535,7 @@ const messages: Record<Key, string> = {
   'backup.gitSshKeyHint':
     "Chemin de la clé privée (sans phrase de passe) utilisée pour le push. Vide : configuration SSH du compte qui fait tourner l'application.",
   'backup.gitHint':
-    "Seul le dossier des sauvegardes est commité (git add / commit limités à lui), avec la commande git de la machine où tourne l'application (fournie par le setup Windows) et la clé SSH réglée ci-dessus. Push seulement si la branche suit une branche distante ; un push qui a échoué est retenté au backup suivant.",
+    "Vous devez installer Git for Windows sur la machine où tourne l'application : le setup ne l'inclut pas. Seul le dossier des sauvegardes est commité (git add / commit limités à lui). Le push utilise la clé SSH réglée ci-dessus. Push seulement si la branche suit une branche distante ; un push qui a échoué est retenté au backup suivant.",
   'backup.gitRepo': 'Dépôt git : {repo}, branche {branch}',
   'backup.gitUpstream': 'push vers {upstream}',
   'backup.gitNoUpstream': 'pas de branche distante : commit seulement',
