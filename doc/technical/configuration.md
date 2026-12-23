@@ -101,8 +101,10 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 Three keys have no field in the interface:
 
-- [`maxFloatingCards`](#maxfloatingcards). The user changes it in the file only.
-- [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame), the settings of the overlay above the game. The API changes them ([`PUT /api/settings`](api.md#settings)). They have no effect yet: the application has no overlay.
+- [`maxFloatingCards`](#maxfloatingcards): the user changes it in the file only;
+- [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame): the API changes them ([`PUT /api/settings`](api.md#settings)).
+
+[`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. The application has no overlay yet. So these two keys have no effect.
 
 Each key has one anchor in this table. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -131,7 +133,7 @@ Each key has one anchor in this table. Every other mention of a key links to it,
 | **Backups** tab | "Dated backups kept per game mode" | <a id="backupkeptcopies"></a>`backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating cards open at the same time, on the sheet of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)), on the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) and in the Move ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) and Favourites ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) sub-tabs of the Transfer tab, each counted apart; `10` by default, at least `1`, no property |
 | none | none | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
-| none | none | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts when the game starts and stops when it closes; `true` by default, no property |
+| none | none | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts and stops with the game; `true` by default, no property |
 
 Details of some keys:
 
@@ -146,7 +148,9 @@ Details of some keys:
 | [`backupDailyTime`](#backupdailytime) | a valid time of the file is normalized to `HH:mm`; an invalid one is ignored |
 | [`backupKeptCopies`](#backupkeptcopies) | the folders without a mode form a group of their own; a negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
 | [`maxFloatingCards`](#maxfloatingcards) | see [Number of floating cards](#number-of-floating-cards) |
-| [`overlayOpacity`](#overlayopacity) | a value of the file below `10` is read as `10`. A value above `100` is read as `100`. The API refuses such a value (see [api.md](api.md#settings)). A change is logged at `INFO` |
+| [`overlayOpacity`](#overlayopacity) | in the file, a value below `10` is read as `10`, and a value above `100` as `100` |
+| [`overlayOpacity`](#overlayopacity) | the API refuses a value below `10` or above `100` (see [api.md](api.md#settings)) |
+| [`overlayOpacity`](#overlayopacity) | a change is logged at `INFO` |
 | [`overlayStartWithGame`](#overlaystartwithgame) | turning the key off or on is logged at `INFO` |
 | [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame) | not inputs of the scan: a change does not scan the saves again |
 

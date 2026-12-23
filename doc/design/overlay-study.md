@@ -216,7 +216,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 
 | Event | What happens |
 |---|---|
-| the game starts | the overlay starts, when its setting asks for it ([`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame)) |
+| the game starts | the overlay starts when its setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) asks for it |
 | the game closes | the overlay stops |
 | the player uses the menu of the icon | the overlay starts or stops by hand |
 | the backend no longer answers | the overlay stops by itself |
@@ -291,7 +291,7 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `drag_window` | the window follows the mouse |
 
-The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity setting, [`overlayOpacity`](../technical/configuration.md#overlayopacity), is therefore a matter of CSS. Each surface of the page draws itself at the chosen opacity.
+The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity is therefore a matter of CSS. The setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) gives its value. Each surface of the page draws itself at the chosen opacity.
 
 ### Keyboard and mouse
 
@@ -363,7 +363,7 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
 | files of WebView2 | a folder of the data folder |
 
-The setup does not set the keys of the overlay, so its list `IsSetupKey` does not change.
+The setup does not set the keys of the overlay. Its list `IsSetupKey` therefore does not change.
 
 The player edits these settings in a view of the overlay.
 
