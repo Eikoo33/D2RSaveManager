@@ -429,7 +429,7 @@ States that dim a text are not text levels. They lower any ratio by design:
 
 | State | Opacity |
 |---|---|
-| a disabled button or control | 45 % |
+| a disabled button or control, except the saves folder set at the start (section 7.6) | 45 % |
 | a tile of the favourites panel not found in the saves | 50 % |
 | the image of an item not found, in the Favourites sub-tab | 35 % |
 | an excluded tile of "Move to…" | 45 % |
@@ -1767,6 +1767,10 @@ A boxed note closes the right column. It says that the scan settings are in the 
 - The label is above its field. The hint is under the field, in `--muted` (`.field-hint`). It is readable at rest.
 - The field of an invalid mule pattern is red-bordered. The error takes the place of the hint.
 - A text field takes the whole column, because a Windows path is long.
+- The saves folder can be set when the application starts. Its field is then disabled:
+  - its text is in `--muted`, on a `--panel-3` background, with the "not allowed" cursor;
+  - it is not dimmed to 45 %, unlike the other disabled controls. The path is still to be read. Its contrast ratio is 7.39;
+  - its hint takes the place of the example of a Windows path. This example only helps to type a path.
 - The list of the log level takes 220 px at least, aligned left.
 
 When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.

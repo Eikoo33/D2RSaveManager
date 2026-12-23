@@ -49,6 +49,7 @@ The counts of the log are not buttons.
 | Point | Mockup | Application |
 |---|---|---|
 | closing with changes not saved | not drawn | a question names the changes that will be lost |
+| saves folder set when the application starts | not drawn | the field is greyed. A hint says that it cannot be changed here |
 | events of the log | 200 | 200, then 200 more with each "Show more events", up to 1000. The button is under the oldest event |
 | settings read again while the window is open | not drawn | a line above the buttons says that only the fields not changed were replaced. It names no field |
 | thousandths of a second in the log | dimmed | in the colour of the time |
