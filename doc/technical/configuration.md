@@ -99,7 +99,7 @@ A value equal to the default of another language is read as the default of the i
 
 These settings are stored in `settings.json` of the data folder. The labels are those of the English interface (`frontend/src/locales/en.ts`). "…" stands for the field typed in.
 
-One key, [`maxFloatingCards`](#maxfloatingcards), has no field in the interface. It is changed in the file only.
+One key, [`maxFloatingCards`](#maxfloatingcards), has no field in the interface. The user changes it in the file only.
 
 Each key has one anchor in this table. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -148,19 +148,20 @@ Details of some keys:
 
 | Value in the file | Value used |
 |---|---|
-| a number from 1 | that number |
+| a whole number from 1 | that number |
+| a decimal number from 1 | its whole part (`4.7` gives `4`) |
 | `0` or a negative number | `1` |
 | no key, or a value of another type, at the start | `10` |
 | no key, or a value of another type, at a save | the value in memory |
 
-When a change of the file is taken into account:
+The application takes a change of the file into account in this order:
 
 1. The application reads the key at its start.
 2. It reads the key again before each save of the settings or of the backup settings. So a save keeps a value typed while the application runs.
 3. When the value changed, the version of the settings goes up by 1.
 4. The interface gets the new value with the settings (`GET /api/settings`).
 
-When the file cannot be read before a save, the save keeps the value in memory. A warning goes to the log ([What the logs record](#what-the-logs-record)).
+If the application cannot read the file before a save, the save keeps the value in memory. The application writes a warning to the log ([What the logs record](#what-the-logs-record)).
 
 `PUT /api/settings` accepts the field and ignores it (see [api.md](api.md#settings)).
 

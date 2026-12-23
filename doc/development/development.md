@@ -306,7 +306,7 @@ The crate `d2r-server` builds **two executables**. Both run the same code, `star
 
 ## Front-end tests from WSL
 
-The folder `/mnt/c` is the Windows disk, which is slow from WSL. Several runs of Vitest at the same time on this disk overload the machine:
+The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. Several runs of Vitest at the same time on this disk overload the machine:
 
 - a run stops with `Failed to start forks worker`;
 - the other runs become very slow.
@@ -318,12 +318,13 @@ So run the tests on a copy of the commit, on the Linux disk:
    ```bash
    COPY=$(mktemp -d)
    ```
-3. From the root of the repository, copy the front end of the commit `<sha>`, and the contract that `api.test.ts` reads:
+3. Go to the root of the repository. Copy the front end and the contract `openapi.yaml` from the commit `<sha>`. The test `api.test.ts` reads this contract:
    ```bash
    git archive <sha> frontend doc/technical/openapi.yaml | tar -x -C "$COPY"
    ```
-4. Install the dependencies in the copy:
+4. Put Node.js on the PATH, then install the dependencies in the copy:
    ```bash
+   export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"
    cd "$COPY/frontend" && npm ci
    ```
 5. Run the tests with their coverage, then the type check and the build:
@@ -331,7 +332,10 @@ So run the tests on a copy of the commit, on the Linux disk:
    npm run test:coverage
    npm run build
    ```
-6. Delete the folder.
+6. Leave the folder, then delete it:
+   ```bash
+   cd - && rm -rf "$COPY"
+   ```
 
 Never start several runs at the same time, even on copies. Wait for the end of one run before the next one.
 

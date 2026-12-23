@@ -41,7 +41,9 @@ The sheet is a column of the drawer height (padding 16 × 18, gap 10). In a wind
 2. The partial-read error line (`.error-text`), when the save was read partially. Then the **carry-limit warnings** (below).
 3. **Modification line** (12 px, faint): "modified {date}" / « modifié le {date} ». The names of the files are in its tooltip.
 4. **Tab bar**, across the whole sheet (see "Tabs" below).
-5. **Body** (below). On the Overview, the layout takes the whole width, and the cards of the items float over it. On the other tabs, the tab shown is on the left and the card column on the right. On a narrow sheet, the card column is under the tab.
+5. **Body** (below):
+   - on the Overview, the layout takes the whole width. The cards of the items float over it;
+   - on the other tabs, the tab shown is on the left and the card column on the right. On a narrow sheet, the card column is under the tab.
 
 The free-space strip is in the **Overview** tab. The action bar is in the **Items** tab.
 
@@ -137,7 +139,9 @@ Mules only. In the **Overview** tab, above the grids.
 
 ### Body of the character sheet
 
-A grid under the tab bar. It takes the remaining height, never less than its content (`flex: 1 0 auto`). **On the Overview**, the body has one column at every width. No room is kept for a card at the right of the grids. An open card covers the grids beside its own.
+A grid under the tab bar. It takes the remaining height, never less than its content (`flex: 1 0 auto`).
+
+**On the Overview**, the body has one column at every width. No room is kept for a card at the right of the grids. An open card covers the grids beside its own.
 
 **On the other tabs**, the width of the sheet chooses the columns:
 
@@ -147,7 +151,7 @@ A grid under the tab bar. It takes the remaining height, never less than its con
 | under 800 px | one column, over the full width: the tab shown, then the card column, 14 px under it |
 
 - The width of the sheet is measured inside its padding, as for the tabs.
-- In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1382 px. This width is computed from the widths of the columns.
+- In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1382 px. The 1382 px are computed from the widths of the columns.
 - The sheet of a backup is as wide as its window over the Backups tab, 900 px at most. It is in two columns at that width.
 - The other sections call the second column the "card column" or the "right column", whatever its place.
 
@@ -338,10 +342,11 @@ Which panels appear:
 
 | State of the tile | Look |
 |---|---|
-| the item shown (its card is open; with several cards, the one focused last) | a `--gold` border doubled by a 1 px gold line inside, on a gold background (a gradient from `rgba(120, 92, 40, 0.55)` to `rgba(70, 54, 26, 0.35)`) |
+| the item shown (its card is open) | a `--gold` border doubled by a 1 px gold line inside, on a gold background (a gradient from `rgba(120, 92, 40, 0.55)` to `rgba(70, 54, 26, 0.35)`) |
 | an item picked for a move | the same gold frame and background, and a tick in its bottom left corner (`PickMark`) |
 | an unusable item, shown or picked | the gold frame, on its red background (`--unusable-bg`) |
 
+- With several cards open, the item shown is the one of the card focused last.
 - The tick is a dark ✓ on an 11 px `--gold-pale` plate.
 - The sheet of a backup shows no tick.
 
@@ -870,11 +875,21 @@ On the Overview, the card of an item floats over the layout. It is the shared ca
 
 - **Width**: 300 px. In a window of 1300 px or less, 268 px.
 - **Blocks**: the description, the favourite lists, then the set or the copies. They are rounded and 6 px apart. An item in no list has no block of favourite lists.
-- **Description**: never cut, and without a scroll bar of its own.
-- **Band**: the owner, the place and the size of the item. At its right end, the pin then ✕, both `ghost`.
-- **Place**: 10 px from the grid of the item or from its doll. On its right when the card fits there, otherwise on its left. Its top is level with the top of the grid, or higher when the card would pass the bottom of the sheet. The card never opens above the tab bar.
-- **Several cards**: a card that would open exactly on another one is shifted by 24 px, down and to the right. So the band of the other card stays visible. The card focused last is above the others.
+- **Description**: it is never cut. It has no scroll bar of its own.
+- **Band**: it shows the owner, the place and the size of the item. The pin then ✕, both `ghost`, are at its right end.
 - **Highlight**: only the tile of the card focused last is highlighted.
+
+**Place of a card when it opens.** The card opens beside the grid or the doll that holds its item, 10 px from it.
+
+| Case | Place of the card |
+|---|---|
+| the card fits on the right of the grid | on the right |
+| it does not fit there | on the left |
+| it fits above the bottom of the sheet | its top is level with the top of the grid |
+| it would pass the bottom of the sheet | higher |
+| it would open exactly on another card | shifted by 24 px, down and to the right |
+
+The card never opens above the tab bar. The shift keeps the band of the other card visible. The card focused last is above the others.
 
 How the user moves, pins and closes a card is in [ui-design.md, section 10](ui-design.md#floating-card-moved-by-its-band).
 
@@ -885,10 +900,12 @@ On the Character, Mercenary and Items tabs, the card column shows the card of th
 | Block | Content | Absent when |
 |---|---|---|
 | 1. description | a band with the size of the item (`ItemSize`), then the description of the item (`ItemTooltip`) | never. Without a known size, the band alone is absent |
-| 2. favourite lists *(favourite lists)* | a band: "★ Favourite lists" and the number of lists. Under it, one chip per list that holds the item, on three lines at most (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
+| 2. favourite lists *(favourite lists)* | a band with "★ Favourite lists" and the number of lists, then one chip per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
-**Frame of a block** (`.card-block`). In the card column, the card is docked in its page, so its blocks are square:
+The chips of the favourite lists take three lines at most.
+
+**Frame of a block** (`.card-block`). In the card column, the card is docked in its page. So its blocks are square:
 
 - a 1 px `--gold-deep` border, with a 1 px black line around it;
 - a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.

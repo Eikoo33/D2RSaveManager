@@ -86,10 +86,14 @@ The character sheet of the web application: its components, their props and even
 
 ### Structure of the sheet
 
-`CharacterDetail` renders one `section.detail`. The tab bar is a child of the sheet, above the body. The body has two columns. It has one column in two cases:
+`CharacterDetail` renders one `section.detail`. The tab bar is a child of the sheet, above the body. The number of columns of the body depends on the tab and on the width of the sheet:
 
-- on the Overview, at every width: the cards of the items float over it;
-- on the other tabs, when the sheet is narrower than 800 px.
+| Tab | Sheet of 800 px or more | Sheet narrower than 800 px |
+|---|---|---|
+| Overview | one column | one column |
+| the other tabs | two columns | one column |
+
+On the Overview, the cards of the items float over the body.
 
 ```mermaid
 flowchart TD
@@ -163,9 +167,12 @@ Under the header come, in order:
 
 1. the partial-read line;
 2. `CarryConflicts`: a warning. It has one line per "one per inventory" group of the game that the inventory holds several times. Each line names the items of the group. Without a conflict, nothing shows (see [Carry-limit warnings](frontend.md#carry-limit-warnings));
-3. the modification line (`div.files`): `detail.modified` ("modified {date}" / « modifié le {date} »). Its `title` is `detail.fileList` ("Files: {files}" / « Fichiers : {files} »), with the files of the character;
+3. the modification line (`div.files`). Its text is `detail.modified` ("modified {date}" / « modifié le {date} »). Its `title` is `detail.fileList` ("Files: {files}" / « Fichiers : {files} »). It lists the files of the character;
 4. the tab bar (`div.subtabs`), across the whole sheet;
-5. the body (`.body`): on the Overview, one column (class `whole`) and the [floating cards](#floating-cards-of-the-overview). On the other tabs, a grid of two columns. The tab shown is on the left (`.tabs-column`). The item preview is on the right (`.preview-column`) and stays visible when scrolling. On a sheet narrower than 800 px, the body has one column. The preview is then under the tab (see [Selection and width of the columns](#selection-and-width-of-the-columns)).
+5. the body (`.body`):
+   - on the Overview, it has one column (class `whole`). The [floating cards](#floating-cards-of-the-overview) are over it;
+   - on the other tabs, it is a grid of two columns. The tab shown is on the left (`.tabs-column`). The item preview is on the right (`.preview-column`) and stays visible when scrolling;
+   - on the other tabs of a sheet narrower than 800 px, it has one column. The preview is then under the tab (see [Selection and width of the columns](#selection-and-width-of-the-columns)).
 
 This document calls `.preview-column` the right column, whatever its place.
 
@@ -238,10 +245,10 @@ The layout has three columns, as the owner layout of the Transfer tab:
 - The cube is shown only when the character owns one.
 - A mule has no doll at all: only the inventory and personal stash columns.
 - The columns stand on one row (no empty band between dolls and grids).
-- They take the whole width of the sheet: no column is reserved for a card. An open card covers the grids beside its own.
+- They take the whole width of the sheet. No column is reserved for a card. An open card covers the grids beside its own.
 - Cells measure from 18 to 34 px, the same size in every column.
 
-A click on an item opens its card over the layout: see [Floating cards of the Overview](#floating-cards-of-the-overview).
+A click on an item opens its card over the layout (see [Floating cards of the Overview](#floating-cards-of-the-overview)).
 
 #### Character
 
@@ -564,16 +571,20 @@ The up / down arrows are listened to on this panel only (`@keydown="onKey"`). `o
 #### Shared state of the tabs
 
 - The selected item (`selected`) is shared by every tab.
-- Selecting an item in a doll, the grids or the list shows its card: floating on the Overview, in the right column on the other tabs.
-- `selected` is a computed value over the floating cards. It reads the item of `front`, the card that had the focus last. Writing an item opens its card. Writing `null` closes the cards without a pin.
-- So the item chosen on any tab has its card on the Overview, and the pinned cards are kept from one tab to the next.
+- Selecting an item in a doll, the grids or the list shows its card. The card floats on the Overview. It is in the right column on the other tabs.
+- `selected` is a computed value over the floating cards:
+  - reading it gives the item of `front`, the card that had the focus last;
+  - writing an item opens the card of this item;
+  - writing `null` closes the cards without a pin.
+- So the item chosen on any tab has its card on the Overview.
+- The pinned cards are kept from one tab to the next.
 - The selection survives a tab change.
 - An item asked for by another screen (`focus`) switches to the Items tab.
 - The weapon set (`weaponSet`) is shared by the two dolls of the character (Overview and Character) and by the Skills tab.
 
 #### Scrolling
 
-The tables below are about the tabs with a right column. The Overview has none: the whole sheet scrolls, and its floating cards scroll with it.
+The tables below are about the tabs with a right column. The Overview has no right column. Its whole sheet scrolls, and the floating cards scroll with it.
 
 What each element does:
 
@@ -1176,13 +1187,20 @@ Style of the sections:
 
 ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12))
 
-On the Overview, `CharacterDetail` draws one floating [`ItemCardColumn`](#itemcardcolumn) per open card. `useFloatingCards` of `floatingCards.ts` holds the cards: how they open, are pinned and close is in [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards).
+On the Overview, `CharacterDetail` draws one floating [`ItemCardColumn`](#itemcardcolumn) per open card. `useFloatingCards` of `floatingCards.ts` holds the cards. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes how they open, are pinned and close.
+
+The elements:
 
 | Element | What it is |
 |---|---|
 | `.body` | the positioned element from which the places count |
-| `.item-cards` | an empty box in the top left corner of `.body`. It holds the cards, above the grids and below the menus and the windows (`z-index` 5). It is not drawn while the sheet is read |
+| `.item-cards` | an empty box in the top left corner of `.body`, which holds the cards |
 | `.item-card` | the class of a card on this page: 300 px wide, 268 px in a window of 1300 px or less |
+
+- `.item-cards` is above the grids and below the menus and the windows (`z-index` 5).
+- It is not drawn while the sheet is read.
+
+The props of each card:
 
 | Prop | Value |
 |---|---|
@@ -1192,11 +1210,20 @@ On the Overview, `CharacterDetail` draws one floating [`ItemCardColumn`](#itemca
 | `read-only` | `readOnly` |
 | the others | given by `bind` |
 
-- A card opens beside the `.grid` that holds its item: a grid of items or a doll.
-- An item without a tile has its card beside the whole layout. Examples: an item of the belt, or of the weapon set not shown.
+Where a card opens:
+
+| Item | Its card opens beside |
+|---|---|
+| an item with a tile | the `.grid` that holds it: a grid of items or a doll |
+| an item without a tile, for example an item of the belt or of the weapon set not shown | the whole layout |
+
+What happens next:
+
 - The layout highlights the tile of `selected` only.
-- `load` keeps the cards of the items still there, with `hold`, `refresh` and `rereadItem`.
-- A card that grows stays inside the visible part of the sheet. `useFloatingCards` raises a card never moved, never above `.subtabs`. `useDraggableCard` brings back a moved one.
+- `load` reads the sheet. It keeps the cards of the items still there, with `hold`, `refresh` and `rereadItem`.
+- A card that grows stays inside the visible part of the sheet:
+  - `useFloatingCards` raises a card that was never moved. It never raises it above `.subtabs`;
+  - `useDraggableCard` brings back a card that was moved.
 
 ### Preview
 
@@ -1243,7 +1270,7 @@ Without a selected item, `.preview` shows the invitation `detail.pick`.
 | no `wearer` | nothing is red |
 | a wearer without class (`classId` null or absent: the mercenary) | the class requirement is never red |
 
-Only the cards of the character sheet have a wearer, floating or in the preview. The function `wearerOf(item)` of `CharacterDetail` gives it, for the item of each card. `ItemCardColumn` hands it to `ItemTooltip`:
+Only the cards of the character sheet have a wearer, floating or in the preview. The function `wearerOf(item)` of `CharacterDetail` gives the wearer of the item of a card. `ItemCardColumn` hands it to `ItemTooltip`:
 
 | Item | Wearer |
 |---|---|
