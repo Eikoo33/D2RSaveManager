@@ -427,15 +427,16 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 
 #### Clock of the tests
 
-`src/vitest.setup.ts` runs before each test file (`setupFiles` of `vitest.config.ts`). It replaces `Date.now` with a clock that never goes back: `monotonic(now)` of `src/monotonicClock.fixture.ts`. Without it, a test loses a click when the clock of WSL goes back ([development.md](development.md#clock-that-goes-back)).
+`src/vitest.setup.ts` runs before each test file (`setupFiles` of `vitest.config.ts`). It replaces `Date.now` with a clock that never goes back. The function `monotonic(now)` of `src/monotonicClock.fixture.ts` makes this clock. Without it, a test loses a click when the clock of WSL goes back ([development.md](development.md#clock-that-goes-back)).
 
-- When the machine goes back, this clock moves one millisecond forward. Then it follows the machine again.
-- It does not stay still until the machine catches up. Vue also ignores an event as old as its listener. A native click (`element.click()`) would then not reach the listener of a parent.
-- `vi.useFakeTimers()` and `vi.setSystemTime()` replace the whole `Date`. So a test still chooses any time, even an earlier one. `vi.useRealTimers()` brings the guarded clock back.
+- When the clock of the machine goes back, the guarded clock moves one millisecond forward. Then it follows the machine again.
+- The guarded clock never waits for the machine to catch up. If it stood still, an event could be as old as its listener. Vue ignores such an event too. A native click (`element.click()`) would then not reach the listener of a parent.
+- `vi.useFakeTimers()` and `vi.setSystemTime()` replace the whole `Date`. So a test still chooses any time, even an earlier one.
+- `vi.useRealTimers()` brings the guarded clock back.
 - `vi.useFakeTimers({ toFake: [...] })` without `'Date'` keeps the guarded clock.
-- `vitest.setup.ts` is not in the coverage report. A test of `src/monotonicClock.test.ts` checks that it is installed.
+- `vitest.setup.ts` is not in the coverage report. A test of `src/monotonicClock.test.ts` checks that the guarded clock is installed.
 - Only `Date.now()` is guarded. `new Date()` reads the clock of the machine.
-- `src/monotonicClock.test.ts` sets a clock back between a mount and a click. It shows the lost click without the guard, and no lost click with it.
+- `src/monotonicClock.test.ts` sets a clock back between a mount and a click. Without the guard, the click is lost. With the guard, no click is lost.
 
 #### Guard tests of the styles
 

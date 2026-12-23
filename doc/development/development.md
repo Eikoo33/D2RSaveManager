@@ -345,7 +345,7 @@ The clock of WSL sometimes goes back by several hundred milliseconds. Without a 
 
 1. A test mounts a component. Vue dates each listener with `Date.now()`.
 2. The clock goes back.
-3. The test clicks. The event is dated with `Date.now()` too, so it looks older than the listener.
+3. The test clicks. The event is dated with `Date.now()` too. It looks older than the listener.
 4. Vue ignores an event that is not newer than its listener. The click is lost and the test fails.
 
 The remedy is in the set-up of the tests. `frontend/src/vitest.setup.ts` installs a clock that never goes back ([testing.md](testing.md#clock-of-the-tests)). There is nothing to change on the machine.
