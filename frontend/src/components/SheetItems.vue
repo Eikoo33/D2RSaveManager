@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { ItemRecord } from '../api'
 import { formatNumber, t } from '../i18n'
 import { itemFilter } from '../itemMatch'
@@ -61,14 +61,41 @@ const groups = computed(() => {
     .map((place) => ({ ...place, items: map.get(place.key)! }))
 })
 
+/** items of a group that have a row: none when it is folded */
+const shownItems = (g: { key: string; items: ItemRecord[] }) => (props.isCollapsed(g.key) ? [] : g.items)
 /** items of the unfolded groups, in the order shown, for the keyboard navigation */
-const navigable = computed(() => groups.value.flatMap((g) => (props.isCollapsed(g.key) ? [] : g.items)))
+const navigable = computed(() => groups.value.flatMap(shownItems))
 const listEl = ref<HTMLElement | null>(null)
 
-/** item of the row that has the focus: without a chosen item, the arrows go on from it */
-const focusedItem = () => {
-  const rows = [...listEl.value!.querySelectorAll('.item')]
-  return navigable.value[rows.indexOf(document.activeElement!)] ?? null
+/** group whose title was clicked last (its location): without a chosen item, the arrows go on from it */
+let toggled: string | null = null
+function toggle(group: string) {
+  toggled = group
+  emit('toggleGroup', group)
+}
+watch(
+  () => props.selected?.id,
+  (id) => {
+    if (id) toggled = null
+  },
+)
+
+/** position in `navigable` of the row that has the focus, or -1 */
+const focusedRow = () => [...listEl.value!.querySelectorAll('.item')].indexOf(document.activeElement!)
+
+/**
+ * position in `navigable` that an arrow (`step`: 1 down, -1 up) goes on from when the chosen item has no row: around
+ * the folded group that holds it. Without a chosen item: the row that has the focus, otherwise around the group whose
+ * title was clicked last. -1 without such a group. Around a group, down goes to the first item shown from it on, up to
+ * the last one shown before it
+ */
+function startOf(step: 1 | -1) {
+  const chosen = props.selected
+  const row = chosen ? -1 : focusedRow()
+  const place = groups.value.findIndex((g) => (chosen ? g.items.some((r) => r.id === chosen.id) : g.key === toggled))
+  if (row !== -1 || place === -1) return row
+  const before = groups.value.slice(0, place).flatMap(shownItems).length
+  return step === 1 ? before - 1 : before
 }
 /** up / down arrows, filter included */
 const onKey = useListKeys(
@@ -76,13 +103,17 @@ const onKey = useListKeys(
   computed({ get: () => props.selected, set: (r) => emit('select', r!) }),
   listEl,
   '.item.sel',
-  focusedItem,
+  startOf,
 )
 
-/** the cross leaves with the card: the row of the item takes the focus, or the list when it does not show the item */
+/**
+ * the cross leaves with the card: the row of the item takes the focus, and the group clicked before is forgotten;
+ * without a row (folded group, filter), the list takes the focus
+ */
 function closeCard() {
-  const row = listEl.value!.querySelector<HTMLElement>('.item.sel') ?? listEl.value!
-  row.focus()
+  const row = listEl.value!.querySelector<HTMLElement>('.item.sel')
+  if (row) toggled = null
+  ;(row ?? listEl.value!).focus()
   emit('close')
 }
 
@@ -114,13 +145,13 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
             class="group-title"
             :class="{ folded: isCollapsed(g.key) }"
             :aria-expanded="!isCollapsed(g.key)"
-            @click="emit('toggleGroup', g.key)"
+            @click="toggle(g.key)"
           >
             <span class="chevron">▾</span>
             {{ g.label }} <span class="faint">({{ g.items.length }})</span>
           </button>
           <div
-            v-for="r in isCollapsed(g.key) ? [] : g.items"
+            v-for="r in shownItems(g)"
             :key="r.id"
             class="row item-line hover-check-host"
           >

@@ -223,17 +223,19 @@ function goTo(next: ItemRecord) {
   void nextTick(keepArrows)
 }
 
+const positionOf = (record: ItemRecord | null) => navigable.value.findIndex((r) => r.id === record?.id)
+
 /**
- * without a chosen item, the item that an arrow (`step`: 1 down, -1 up) goes on from: around the group whose banner was
- * clicked last, otherwise the item whose card was closed. Down enters an open group by its first copy, and skips a
- * closed one
+ * without a chosen item, the position in `navigable` that an arrow (`step`: 1 down, -1 up) goes on from: around the
+ * group whose banner was clicked last, otherwise the item whose card was closed (-1 without it). Down enters an open
+ * group by its first copy, and skips a closed one
  */
 function startOf(step: 1 | -1) {
   const items = entries.value.find((g) => g.key === toggled)?.items
-  if (!items) return resumeFrom()
-  if (step === -1) return items[0]
-  if (!expanded.value.has(toggled!)) return items.at(-1)!
-  return navigable.value[navigable.value.indexOf(items[0]) - 1] ?? null
+  if (!items) return positionOf(resumeFrom())
+  const first = positionOf(items[0])
+  if (step === -1) return first
+  return expanded.value.has(toggled!) ? first - 1 : first + items.length - 1
 }
 
 /** keyboard arrows on the results; the drop-down lists of the tab keep their own */
