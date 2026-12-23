@@ -132,7 +132,9 @@ describe('history of the scans', () => {
     ])
     expect(rows(w)[0][3]).toBe('2 fichiers réécrits, 1 retiré · 1 fichier illisible')
     expect(rows(w)[0][4]).toBe('1,5 s')
-    expect(w.get('li.run .files-title').text().replace(/\s+/g, ' ')).toContain(' · Toutes les sauvegardes ont été réécrites · ')
+    expect(w.get('li.run .files-title').text().replace(/\s+/g, ' ')).toContain(
+      ' · Toutes les sauvegardes ont été réécrites · ',
+    )
   })
 
   it.each([

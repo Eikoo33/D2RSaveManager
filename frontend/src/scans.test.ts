@@ -16,6 +16,21 @@ describe('history of the scans', () => {
     expect(scans.runs.history).toBeNull()
   })
 
+  it('takes the page size remembered by the browser, or 20 when it cannot be read', async () => {
+    const read = vi.spyOn(api, 'scans').mockResolvedValue(scanPage([]))
+    /** the interface loaded again with this size in the browser */
+    const reload = (size: string) => {
+      localStorage.setItem('d2r.scanPageSize', size)
+      Object.assign(scans, newScans())
+    }
+    reload('50')
+    await refreshScans()
+    expect(read).toHaveBeenLastCalledWith(0, 50)
+    reload('abc')
+    await refreshScans()
+    expect(read).toHaveBeenLastCalledWith(0, 20)
+  })
+
   it('reads its current page again', async () => {
     const page = scanPage([scanRun(1)], 45, 2)
     const read = vi.spyOn(api, 'scans').mockResolvedValue(page)
