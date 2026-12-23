@@ -3520,7 +3520,7 @@ Four `One` keys do not agree with a number they show. Their text names one thing
 | `buffer.putOne` | "{name} put in the buffer": the toast names the item | always: `toggleBuffer` puts one item at a time | `moveBuffer.ts` |
 | `collection.stats.chartOne` | "On {date}: {found} / {total} found": the summary of the chart names one date | the progress holds one day | `CollectionProgressChart.vue` |
 
-`favourites.notFoundNamesOne` ("Not found: {names}.") shows no number either: it names the items. But `tCount` chooses it, by the number of names. Only the French text changes: "Introuvable" or "Introuvables".
+`favourites.notFoundNamesOne` ("Not found: {names}.") shows no number either: it names the items. But `tCount` chooses it, by the number of names, in `FavouriteEntries.vue`. Only the French text changes: "Introuvable" or "Introuvables". `FavouritesPanel.vue` reads the plural key with `t()`, whatever the number.
 
 ### Shared count texts
 

@@ -729,7 +729,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--page-width` | 1180 px | width of the centred pages, `.window-page` and `.centred-page` (section 7.8) |
+| `--page-width` | 1180 px | width of the centred pages, `.window-page` and `.centred-page` (section 3) |
 | `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 64 / 6 px | the item tiles of `.tile-grid` |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
@@ -2437,7 +2437,7 @@ The mark of an item already in the open list:
 
 Without a list, the field is disabled: 45 % opacity.
 
-**Floating cards.** Hovering an item found or a result opens its card beside its row ([Floating cards of the Transfer tab](#floating-cards-of-the-transfer-tab)). Section 10 gives the gestures.
+**Floating cards.** Hovering an item found, or hovering or focusing a result, opens its card beside its row ([Floating cards of the Transfer tab](#floating-cards-of-the-transfer-tab)). Section 10 gives the gestures.
 
 ### 7.9 Recurring blocks
 

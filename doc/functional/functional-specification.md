@@ -1843,11 +1843,11 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Window "Add items"**. Its title names the open list: "Add items · to {list}" / "Ajouter des objets · à {list}". It holds a search field on the engine of the Items tab (syntax of [EF-RECH-02](#ef-rech-02)).
     - A blank field searches nothing. "Type a name or a property." / "Saisissez un nom ou une propriété." is written under it.
     - A search gives the number of items found ("41 results" / "41 résultats"), then the first 20 results. Each copy has its row: image, name, owner and place. An archived owner is followed by its archive folder, as in "Bob (Mules) · Inventory".
-    - A click on the row adds the item to the open list, and so does its button "+ Add" / "+ Ajouter". Both work with the keyboard.
-    - A result already in the open list has no "+ Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". It is not greyed, and its click does nothing.
+    - A click on the row adds the item to the open list, and so does its button "+ Add" / "+ Ajouter". Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
+    - A result already in the open list has no "+ Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". This text is also the tooltip of the row. The row is not greyed, and its click does nothing.
     - An item may be in any number of lists. A result that is only in other lists is an ordinary result.
     - A compact item cannot be added: its row and its button are disabled, with the tooltip "Cannot be a favourite" / "Ne peut pas être un favori" ([RG-FAV-02](#rg-fav-02)).
-  - **Card of an item**: hovering an item found or a result opens its floating card beside its row. An item with several copies opens the card of the first one.
+  - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
     - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it and close it.
     - It stays when the mouse leaves the row. The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.
@@ -1908,7 +1908,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   |---|---|
   | added | "Put in the buffer: {names}." / "Mis dans le tampon : {names}." |
   | already there | "Already in the buffer: {names}." / "Déjà dans le tampon : {names}." |
-  | not found | "Not found: {names}." / "Introuvables : {names}." ("Introuvable : {name}." for one item) |
+  | not found | "Not found: {names}." / "Introuvables : {names}." (in the Favourites sub-tab, "Introuvable : {names}." for one item) |
   | duplicated | "First copy only (duplicated identifier): {names}." / "Premier exemplaire seulement (identifiant en double) : {names}." |
 
   Where the message shows:
@@ -1946,7 +1946,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Strip**: "Lists of {item}" / "Listes de {item}", then the button "Show every list" / "Montrer toutes les listes", which ends this view.
   - **Window of the lists**: it shows only the lists that hold the item. "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet." is written above them.
   - **Item in no list**: "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open.
-  - **Open list**: the list clicked in the box under the card, otherwise the first one. The row of the item has a gold outline.
+  - **Open list**: the list clicked in the box under the card, otherwise the list already open when it holds the item, otherwise the first one. The row of the item has a gold outline.
   - **New list**: a list created in this view does not hold the item. Every list comes back, and the new one opens.
 
 - <a id="rg-fav-01"></a>**RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.

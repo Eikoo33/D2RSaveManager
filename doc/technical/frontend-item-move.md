@@ -889,7 +889,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 
 ### Reading the buffer
 
-- `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView` and `BufferPanel`. It reads the buffer when a view opens and counts the open views.
+- `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView`, `BufferPanel` and `FavouritesView`. It reads the buffer when a view opens and counts the open views.
 - A single module-level `watch` of `store.revision` reads it again while at least one view is open.
 
 ### Place of a buffer entry (`bufferPlace.ts`)
@@ -1093,12 +1093,12 @@ A refusal of the backend is an error toast and stops the series (no summary). Th
 |---|---|
 | `added` | `favourites.added` |
 | `alreadyInBuffer` | `favourites.alreadyInBuffer` |
-| `notFound` | `favourites.notFoundNames`, read with `tCount` |
+| `notFound` | `favourites.notFoundNames` |
 | `firstCopyOnly` | `favourites.firstCopyOnly` |
 
 Each view writes them its own way. The names are joined by ", ":
 
-- `FavouriteEntries` writes one line per part, in its window;
+- `FavouriteEntries` writes one line per part, in its window. It reads `favourites.notFoundNames` with `tCount`, by the number of names;
 - `FavouritesPanel` joins them by a space in a toast. The toast is a success when `added` is not empty, an information otherwise.
 
 #### Lists box under a card
@@ -1325,7 +1325,7 @@ The removal of an entry (`removeEntry`):
 
 ```mermaid
 flowchart TD
-  click["✕, or the button of an item not found"] --> read[index of the entry read]
+  press["✕, or the button of an item not found"] --> read[index of the entry read]
   read --> copy{a copy in the saves?}
   copy -- no --> ask{confirmDialog accepted?}
   ask -- no --> keep[nothing changes]
@@ -1362,7 +1362,7 @@ flowchart TD
 |---|---|
 | an entry with a copy | its first copy |
 | an entry without a copy | none. The card without a pin closes |
-| a search result | the result |
+| a search result, hovered or focused | the result |
 
 What `FavouritesView` adds:
 
