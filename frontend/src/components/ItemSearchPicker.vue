@@ -8,12 +8,12 @@ import { noSaveInMode } from '../gameMode'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Recherche d'objets à ajouter à une liste de favoris : le moteur de l'onglet Objets (première page), chaque
- * exemplaire d'un groupe sur sa ligne. La ligne entière est un bouton : un clic (ou Entrée, Espace) émet `pick` avec
- * l'exemplaire. `exclude` donne la raison de refuser un objet (ligne désactivée, la raison en bulle) ; par défaut, un
- * objet compact est refusé. `marked` donne la raison de marquer un objet (✓ suivi de la raison, en fin de ligne et en
- * bulle) : la ligne n'est pas grisée, mais son clic n'émet rien. `hover` émet l'exemplaire survolé ou pris par le
- * clavier, puis `null` quand il est quitté ou qu'une recherche part. Rien n'est conservé.
+ * Search of items to add to a favourite list: the engine of the Items tab (first page), each copy of a group on its
+ * row, which carries the id of the copy (`data-item-id`). The whole row is a button: a click (or Enter, Space) emits
+ * `pick` with the copy. `exclude` gives the reason to refuse an item (row disabled, the reason as its hint); by
+ * default, a compact item is refused. `marked` gives the reason to mark an item (✓ followed by the reason, at the end
+ * of the row and as its hint): the row is not greyed, but its click emits nothing. `hover` emits the copy hovered or
+ * taken by the keyboard, then `null` when it is left or when a search starts. Nothing is remembered.
  */
 const props = withDefaults(
   defineProps<{
@@ -33,7 +33,7 @@ const PAGE_SIZE = 20
 
 const q = ref('')
 const results = ref<ItemRecord[]>([])
-/** une recherche a répondu pour le texte saisi (« aucun résultat » n'a de sens qu'après) */
+/** a search has answered for the text typed ("no result" only makes sense afterwards) */
 const searched = ref(false)
 const error = ref('')
 let requestId = 0
@@ -64,7 +64,7 @@ watch(q, () => {
 
 const pickLabel = (r: ItemRecord) => props.exclude(r) ?? props.marked(r) ?? t('favourite.add')
 
-/** une ligne marquée ne s'ajoute pas */
+/** a marked row is not added */
 function pick(r: ItemRecord) {
   if (!props.marked(r)) emit('pick', r)
 }
@@ -85,6 +85,7 @@ function pick(r: ItemRecord) {
         v-for="r in results"
         :key="r.id"
         class="result"
+        :data-item-id="r.id"
         @mouseenter="emit('hover', r)"
         @mouseleave="emit('hover', null)"
         @focusin="emit('hover', r)"
@@ -128,7 +129,7 @@ input {
 .result {
   border-bottom: 1px solid var(--border);
 }
-/* la ligne entière est le bouton, sans cadre ni fond propres (comme le bouton d'objet des lignes des fiches) */
+/* the whole row is the button, without a frame nor a background of its own (like the item button of the sheet rows) */
 .pick {
   display: flex;
   align-items: center;
@@ -143,7 +144,7 @@ input {
 .pick:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--panel-3);
 }
-/* objet déjà dans la liste : la ligne reste lisible, ✓ et la raison en fin de ligne, sans effet au clic */
+/* item already in the list: the row stays readable, ✓ and the reason at its end, a click does nothing */
 .pick[aria-disabled='true'] {
   cursor: default;
 }
