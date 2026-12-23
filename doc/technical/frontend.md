@@ -1725,13 +1725,13 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the h
 | Field | What it holds |
 |---|---|
 | `runs` | the paged history (`usePagedHistory`, see [Shared composables](#shared-composables)) |
-| `last` | the last scan recorded, whatever the page shown. `null` before the first reading, or without a scan |
-| `owners` | the type, `character` or `stash`, of each owner that the Characters tab can open, by its identifier. They are the owners of the game mode shown |
+| `last` | the last scan recorded, whatever the page shown. It is `null` before the first reading, or without a scan |
+| `owners` | the owners that the Characters tab can open: those of the game mode shown. The key is the identifier of the owner, the value its type (`character` or `stash`) |
 
 | Function | What it does |
 |---|---|
-| `readScans()` | reads the current page of the history and its first line, `api.scans(0, 1)`, together. It rejects when one of them fails |
-| `refreshScans()` | does the same without a message on a failure. What was known stays |
+| `readScans()` | reads the current page of the history and, at the same time, the first line of the whole history (`api.scans(0, 1)`). It rejects when one of the two readings fails |
+| `refreshScans()` | does the same. On a failure, what was known stays, without a message |
 | `readOwners()` | reads `api.characters()` and `api.stashes()`. On a failure, the known owners stay, without a message |
 | `scanNow()` | calls `api.rescan()`, has the views reload (`changed()` of `store.ts`), goes back to the first page, then calls `refreshScans()`. It rejects only when the scan fails |
 | `triggerLabel(trigger)` | the text of a trigger. An unknown trigger is written as it is |
@@ -1742,7 +1742,7 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the h
 | Reading | When |
 |---|---|
 | `readScans()` | when the tab is mounted. A failure shows an error toast |
-| `refreshScans()` | every 5 s while the tab is shown (`usePolling`) |
+| `refreshScans()` | every 5 s while the tab is shown, and at once when the user comes back to the tab (`usePolling`). `scanNow()` calls it too |
 | `readOwners()` | when the tab is mounted, then at each new `store.revision`: the saves or the game mode changed. It reads two whole lists, so it does not run every 5 s |
 
 ### State of the scans
@@ -1756,15 +1756,20 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the h
 - The date and the trigger come from `scans.last`. They come from the status of the application (`store.status`) until the history is read.
 - The block has the class `error` when the last scan has unreadable files.
 - **Scan now** (`button.scan-now.primary`, `scans.runNow`) calls `scanNow()`. It is disabled until the answer. Then a toast says "Scan done" (`rescan.done`). The hint under it is `scans.runNowHint`.
-- The ⟳ button of the header has the same name, `scans.runNow`, in its `title`.
+- The ⟳ button of the header has the same name. Its `title` has three lines: `scans.runNow`, the last scan, the next one. It has only the first line while the status is not known.
 
 ### Rows of the scans
 
-Above the list, a hint (`scans.countsHint`) says what the counts cover: the content read is that of the game mode shown during the scan, and the changed and removed saves count every mode. The headers of the columns follow (`scans.column.*`). Both are hidden while the history is empty. The list then says "No scan recorded." (`scans.historyEmpty`).
+Above the list, a hint (`scans.countsHint`) says what the counts cover:
+
+- the content read is that of the game mode shown during the scan;
+- the changed and removed saves count every mode.
+
+The headers of the columns follow the hint (`scans.column.*`). While the history is empty, the hint and the headers are hidden. The list then says "No scan recorded." (`scans.historyEmpty`).
 
 `li.day` gives the day of the scans under it (`formatDayOf`). It stands above the first scan of each day in the page.
 
-A scan is a `li.history-row`. It holds a `details`, whose `summary.row` has five columns:
+A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `details` has five columns:
 
 | Column | Content |
 |---|---|
@@ -1805,24 +1810,29 @@ A scan is a `li.history-row`. It holds a `details`, whose `summary.row` has five
 
 - Each setting is a `.form-field`: its label, its number input with its unit, its hint.
 - The form is filled from the configuration kept, not from a request of its own ([Configuration kept by the front end](#configuration-kept-by-the-front-end)).
-- **Save** sends the two settings with `saveSettings` of `config.ts` (`PUT /api/settings`, partial fields). It stands in the foot of the window, outside the `form`, which it names with its `form` attribute.
-- The form is modified when what it would send differs from what it was filled with. The mark `span.unsaved` then shows (`backup.unsaved`). **Save** is disabled while the form is not modified, and while a save runs.
+- **Save** sends the two settings with `saveSettings` of `config.ts` (`PUT /api/settings`, partial fields).
+- **Save** stands in the foot of the window, outside the `form`. Its `form` attribute names the form.
+- The form is modified when the settings it would send differ from those it was filled with. The mark `span.unsaved` then shows (`backup.unsaved`).
+- **Save** is disabled while the form is not modified, and while a save runs.
 
 ## History of the Backups and Scans tabs
 
 ### Paging
 
 - In these two tabs, the history is paginated on the server side (`HistoryPager`: "21–40 of 57", "« ‹ page 2 / 3 › »").
-- The root of `HistoryPager` carries the shared class `.window-foot` (see [Shared classes](#shared-classes)). It is the foot of the History window in the Backups tab, and of the main window in the Scans tab.
+- The root of `HistoryPager` carries the shared class `.window-foot` (see [Shared classes](#shared-classes)). In the Backups tab, it is the foot of the History window. In the Scans tab, it is the foot of the main window.
 - 20 / 50 / 100 rows per page (`PAGE_SIZES` of `pagedHistory.ts`, shared with `HistoryPager`). The size is kept in `localStorage`: `d2r.backupPageSize`, `d2r.scanPageSize`.
 - A size read from `localStorage` is used only if it is one of `PAGE_SIZES`. Otherwise the size is 20. The API refuses a size outside 1 to 100 ([api.md](api.md#page-and-size-out-of-range)), so a stale or hand-edited value must not reach it.
-- **Back up now** or a manual scan returns to the first page.
+- **Back up now** returns to the first page. So does **Scan now** of the Scans tab.
+- The ⟳ button of the header keeps the page shown. The history shows the new scan at its next refresh.
 - A history row stacks on several lines in a page of 1300 px or less (container query `settings-page`):
 
   | Tab | Lines |
   |---|---|
-  | Scans | time, trigger, result and duration; then the content read, under the result. The header of the content read is hidden |
+  | Scans | time, trigger, result and duration; then the content read, under the result |
   | Backups | date, trigger and duration; dated folders and result; then one line per cause of a failure |
+
+  In the Scans tab, the header of the content read is then hidden.
 
 ### Refresh
 
@@ -3125,7 +3135,7 @@ Six of these windows are side windows:
 | `.field-label` | the label of a field, in `--muted` |
 | `.field-hint` | the hint under a field or under a row of a form, in `--muted`. A `strong` inside it is the part that must be read: semi-bold, in the colour of the text |
 | `.state-facts` | the facts of a state, a `dl`: one line per fact, its label (`dt`, `--muted`) then its value (`dd`, semi-bold). A badge can follow the value |
-| `.unsaved` | the mark of the changes not saved, in the foot of a settings window: a gold dot, then its text. It takes the room left of **Save** |
+| `.unsaved` | the mark of the changes not saved, in the foot of a settings window: a gold dot, then its text. It takes the room on the left of **Save** |
 | `.history-row` | a row of a history. With `.error`, a run that failed: a red tint and a red bar on its left (`--game-red`) |
 | `.history-cause` | why a run failed: a line of its own in the grid of the row, from the third column, in `--game-red` |
 | `.trigger-badge` | the badge of what started a backup or a scan, see below |
@@ -3531,7 +3541,12 @@ Every key must exist in every language.
 | `searchExamples` | the clickable search examples of the Items tab |
 | `byteUnits` | the size units of `formatBytes` (`B`… / `o`, `Ko`…) |
 
-`formatTime` writes the local time of an instant, with its seconds: "15:04:09" in French, "03:04:09 PM" in English. `formatDayOf` writes the local day of an instant. The rows of the scans use both.
+Two functions write an instant in local time. The rows of the scans use both.
+
+| Function | What it writes |
+|---|---|
+| `formatTime` | the time with its seconds: "15:04:09" in French, "03:04:09 PM" in English |
+| `formatDayOf` | the day |
 
 The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `formatDays` writes a long duration, such as the duration of a trophy. It counts whole days and hours, rounded down:
 

@@ -947,7 +947,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 ### Rules
 
-- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button. In the Scans tab, each window has its main action: "Scan now", and "Save" of the settings.
+- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button. The Scans tab has one main action per window. "Scan now" is the main action of the scans window. "Save" is the main action of the settings window.
 - **A dangerous action is `danger`, never `primary`.** Examples: the deletion of a folder, of a backup or of a dated collection, the import of the data.
 - **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
 - **`ghost` is reserved for icon-only buttons**:
@@ -1102,7 +1102,15 @@ Colours of a `trigger-badge`:
 | manual | the user | `--gold-pale`, `--gold-deep` |
 | daily; automatic scan | the application alone | `--automatic`, `--automatic-border` |
 | game launched, during the game, game closed; continuous scan | the game | `--warn`, `--warn-border` |
-| start-up; change (an archiving, or the change of a setting) | | the plain badge |
+| start-up; change | | the plain badge |
+
+The trigger "change" / « Changement » is that of a scan that follows an action of the application:
+
+- a character moved to a folder, or a folder created, renamed or deleted;
+- items moved;
+- a character restored from a backup;
+- data imported;
+- a change of the saves folder, of a language, of the miscellaneous items, of the game mode, or of the setting of the dated collections.
 
 ### Other badges and rows
 
@@ -1245,7 +1253,7 @@ Its content:
 
    | Button | Action |
    |---|---|
-   | ⟳ | "Scan now"; its `title` gives this name, then the last and next scans |
+   | ⟳ | "Scan now". Its `title` gives this name, then the last and next scans |
    | ? | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons: it leads to a file rather than acting in the page |
    | ⚙ | settings |
    | ⓘ | about |
@@ -2059,7 +2067,7 @@ Each cause then takes the full width of the row.
 
 #### Page of the Scans tab
 
-The tab is one screen. It shows two windows side by side, at the full height of the tab, each with its title strip:
+The tab is one screen. It shows two windows side by side. Each one has the full height of the tab and its own title strip:
 
 | Window | Title (en / fr) | Place |
 |---|---|---|
@@ -2089,15 +2097,21 @@ On the right, **Scan now** (`primary`), then its hint, centred under it.
 
 #### History of the Scans tab
 
-Top → bottom: the section title "Scan history" (`.section-title`), a hint that says what the counts cover, the headers of the columns (12 px, muted), the list, the pager.
+Top → bottom:
 
-**Day.** The scans of a day follow a line that names it: 12.5 px, `--muted`, `--panel` background.
+1. the section title "Scan history" (`.section-title`);
+2. a hint: what the counts cover;
+3. the headers of the columns (12 px, muted);
+4. the list;
+5. the pager.
+
+**Day.** A line names the day, above the scans of that day. It is 12.5 px, `--muted`, on a `--panel` background.
 
 **Row of a scan**: 13 px, padding 7 × 12, gap 12, on a grid **116 · 110 · minmax(250px, 1.2fr) · minmax(210px, 1fr) · 60**:
 
 1. the time with its seconds, with ▸ / ▾;
 2. the trigger badge;
-3. the result: the saves changed and removed in semi-bold, or "unchanged" (faint). Then the unreadable files in `.error-text`;
+3. the result: the saves changed and removed in semi-bold, or "unchanged" (faint), then the unreadable files in `.error-text`;
 4. the content read, muted;
 5. the duration, faint, right-aligned.
 
@@ -2117,7 +2131,8 @@ The detail opens under its row. It starts under the trigger badge (140 px from t
 
 1. The unreadable files, one per line, each with its reason in `.error-text`.
 2. The other files, in columns (`columns: 3 220px`).
-3. A faint line (12.5 px): the saves read from disk and from the cache, "Every save was counted again" when it applies, then the saves folder.
+3. "No save added, modified or removed.", faint, when both lists are empty.
+4. A faint line (12.5 px): the saves read from disk and from the cache, "Every save was counted again" when it applies, then the saves folder.
 
 Each file has its status before its name (12 px, 92 px wide at least):
 
@@ -2134,8 +2149,8 @@ A name that opens a sheet is in `--gold-pale`. The other names have the colour o
 
 The window has the stone texture of a main window, like the settings of the Backups tab.
 
-- **Fields.** Two fields, 14 px apart. Each has its label, a number input (80 px) with its unit, then its hint.
-- **Foot.** The mark "Changes not saved" on the left, **Save** (`primary`) on the right, as in the Backups tab. **Save** is disabled while nothing is changed.
+- **Fields.** The window has two fields, 14 px apart. Each has its label, a number input (80 px) with its unit, then its hint.
+- **Foot.** The foot is the same as in the Backups tab. The mark "Changes not saved" is on the left, **Save** (`primary`) on the right. **Save** is disabled while nothing is changed.
 
 #### Pager (`HistoryPager`)
 

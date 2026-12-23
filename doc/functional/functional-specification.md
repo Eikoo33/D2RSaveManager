@@ -99,24 +99,25 @@ The interface is a web application, served on the user's machine by the backend,
   - the saves changed and the saves removed since the previous scan. A changed save is new, modified or counted again;
   - the errors;
   - its duration;
-  - the detail per save, with one status:
+  - the detail per save, with its status. An unreadable save can have two lines: "unreadable", then "added", "modified" or "counted again".
 
     | Status (en / fr) | Meaning |
     |---|---|
     | "added" / « ajoutée » | the previous scan did not see this save |
-    | "modified" / « modifiée » | its date or its size changed |
+    | "modified" / « modifiée » | its date or its size changed. For a character, a companion file added or removed counts too |
     | "counted again" / « recomptée » | the scan counts every save as changed ([RG-LANG-01](#rg-lang-01)) |
     | "removed" / « retirée » | the save is no longer there |
-    | "unreadable" / « illisible » | the save cannot be read. The reason follows |
+    | "unreadable" / « illisible » | the save cannot be read, or only in part. The reason follows |
 
   The counts of a scan do not cover the same saves:
 
   | Count | What it covers |
   |---|---|
-  | characters, stashes, items | the game mode shown during the scan |
+  | characters, stashes, items | the game mode shown during the scan. The characters whose game mode cannot be read are counted too |
+  | unreadable files | the same saves |
   | saves changed, saves removed | every game mode |
 
-  So a scan can report more changed saves than characters and stashes read. The history says it above its rows.
+  So a scan can report more changed saves than characters and stashes read. A note above the rows of the history says so.
 
 - <a id="ef-scan-09"></a>**EF-SCAN-09** The Scans tab is one screen. It shows two windows together:
 
@@ -127,11 +128,21 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **State.** It stays visible while the history scrolls. It shows:
     - the last scan: its date, its trigger, the unreadable files if any, the content read;
-    - the next scan: its date, or that the continuous scan is running, or that the automatic scan is disabled;
+    - the next scan, as one of these:
+      - its date;
+      - the continuous scan is running;
+      - the automatic scan is disabled;
     - "Scan now".
-  - **History.** The most recent scan comes first. The scans are grouped by day. Each row gives the time with its seconds, the trigger, the result, the content read and the duration. The result is the saves changed and removed, or "unchanged", then the unreadable files.
-  - **Detail of a scan.** A click on a row opens it. The unreadable saves come first, each with its reason. The other saves follow. A scan without any says "No save added, modified or removed."
-  - **Links.** The name of a character or of a shared stash opens its sheet in the Characters tab. A name stays a plain text when the game mode shown does not hold this save, or no longer holds it.
+  - **History.** The most recent scan comes first. The scans are grouped by day. Each row gives:
+    - the time, with its seconds;
+    - the trigger;
+    - the result: the saves changed and removed, or "unchanged". The unreadable files follow, if any;
+    - the content read;
+    - the duration.
+  - **Detail of a scan.** A click on a row opens it. The unreadable saves come first, each with its reason. The other saves follow.
+    - When the scan has neither, the detail says "No save added, modified or removed." / « Aucune sauvegarde ajoutée, modifiée ou retirée. »
+    - The last line gives the number of saves read from disk, the number taken from the cache, and the saves folder. It also says "Every save was counted again" / « Toutes les sauvegardes ont été recomptées » when it is the case ([RG-LANG-01](#rg-lang-01)).
+  - **Links.** The name of a character or of a shared stash opens its sheet in the Characters tab. The name stays plain text when the game mode shown does not hold the save, or no longer holds it.
   - **Settings.** "Save" is disabled while nothing is changed. The mark "Changes not saved" / « Modifications non enregistrées » shows while a change is not saved.
 
 ### 4.2 Characters
@@ -1143,7 +1154,7 @@ The interface is a web application, served on the user's machine by the backend,
   - the **interface language** (English by default): texts, locations, tabs, classes, errors;
   - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet and searched text.
 
-- <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again. That scan counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
+- <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access. That scan describes the items again. It also counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
 
 - <a id="rg-lang-02"></a>**RG-LANG-02** Only languages written in the Latin alphabet will be offered, Germanic ones included: French, Spanish, Italian, English, German, Dutch… No Cyrillic, Greek, Arabic, Hebrew, Chinese, Japanese or Korean. The search, by start of word and regardless of accents, is designed for them.
 
@@ -2753,7 +2764,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Collection | three windows. The first holds the list of the collections, their actions and the summary. The second holds the wall, its filter, its search and its legend. The third holds the statistics. The cards of the entries float over the wall | 4.20 |
 | Transfer *(item move)* | two sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, their items, the search to add items and the card column | 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
-| Scans | two windows on one screen: the state of the scans with "Scan now" and their history, the scan settings | 4.1 |
+| Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
 | ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, miscellaneous items, lock of the game mode, log level; Log tab: the last lines of the log; Data tab: export and import of the data | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 

@@ -2201,8 +2201,16 @@ flowchart LR
    | `STARTUP` | at start |
    | `SCHEDULED` | every `scanIntervalMinutes` (10 by default, 0 = disabled); the next run one interval after the end of the previous one |
    | `MANUAL` | `POST /api/rescan`, icon menu |
-   | `CHANGE` | archiving, change of folder, of language or of [`showMiscItems`](configuration.md#showmiscitems): the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
+   | `CHANGE` | see "Scan after a change" below |
    | `LIVE` | game running: every [`liveScanSeconds`](configuration.md#livescanseconds) s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
+
+   - **Scan after a change** (`CHANGE`):
+
+     | Cause | When the scan runs |
+     |---|---|
+     | the saves folder, a language, [`showMiscItems`](configuration.md#showmiscitems) or the game mode changed: the snapshot no longer matches its `ScanSettings` | at the next access |
+     | an archiving, a change of the archive folders, an item move or a restore called `invalidate` | at the next access |
+     | the setting of the dated collections changed, or data were imported | at once |
 
    - **Quick fingerprint** (`scan::snapshot::quick_fingerprint`): the fingerprint a scan would give the saves folder, computed without opening any save.
      - It lists the root and its archive folders, as the walk of step 1 does.
