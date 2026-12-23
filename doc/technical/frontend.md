@@ -1963,7 +1963,8 @@ The window is a `PopWindow` with `tall`, 1000 px wide on every tab (see [Window 
 - Its tab bar is in the slot `head` of the `PopWindow`: it stays above the content, which scrolls.
 - Its buttons are in the slot `foot`: they stay visible under the content.
 - With `tall`, the window fills the height of the page. It does not move when the height of a tab changes.
-- It emits `close`, and `openTab` with `scans` or `backup` when the user follows a link of the note `settings.scanMoved`. `App.vue` then opens this tab.
+- It emits `close` when it closes.
+- It also emits `openTab`, with `scans` or `backup`, when the user follows a link of the note `settings.scanMoved`. `App.vue` then opens this tab.
 
 ### Tabs of the Settings window
 
@@ -1981,13 +1982,13 @@ The window has three tabs:
 | Data / Données | `settings.tab.data` | `DataPanel` (below) |
 
 - The tab chosen is not remembered: the window always opens on General.
-- The form stays mounted under the other tabs (`v-show`). What was typed and not saved is kept, and **Save** of the foot submits the form from every tab.
-- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`): the log is read again each time the tab opens.
-- On the Log tab, the panel has the class `fills`: it takes the height of the content, so that only the table scrolls. Under 240 px, the tab scrolls too.
+- The form stays mounted under the other tabs (`v-show`). So it keeps what was typed and not saved. **Save**, in the foot, submits the form from every tab.
+- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`). So the panel reads the log again each time the Log tab opens.
+- On the Log tab, the `role="tabpanel"` has the class `fills`. It takes the height of the content, so only the table scrolls. Under 240 px, the tab scrolls too.
 
 ### Fields
 
-The form is a grid of two columns (`.columns`). Each column holds `section.group` blocks, titled by a `h4.group-title`:
+The form is a grid of two columns (`.columns`). Each column holds groups. A group is a `section.group` with its title in a `h4.group-title`:
 
 | Column | Groups |
 |---|---|
@@ -1996,7 +1997,7 @@ The form is a grid of two columns (`.columns`). Each column holds `section.group
 
 - A field uses the shared classes `.form-field`, `.field-label` and `.field-hint`.
 - The hint of the saves folder gives the Windows path only.
-- The note is a `SlottedText`: its two tab names are `button.link` (see [Text with elements inside it](#text-with-elements-inside-it-slottedtext)).
+- The note is a `SlottedText`. Its two tab names are `button.link` (see [Text with elements inside it](#text-with-elements-inside-it-slottedtext)).
 
 | Field | What it does |
 |---|---|
@@ -2025,21 +2026,31 @@ For the miscellaneous items, the backend filters the item lists through the scan
 | `form` | what the fields show |
 | `received` | the values of the configuration when they were last read |
 
-`changes` lists the fields that differ, in the order of the screen. The spaces around the mule pattern do not count. The names come from `settings.<field>`.
+`changes` lists the fields that differ between the two, in the order of the screen. The spaces around the mule pattern do not count. The text `settings.<field>` gives the name of a field.
 
 | Place | Display | Keys |
 |---|---|---|
-| foot, left | `.unsaved`: the number of changes, then the names in bold. Without a change: `.no-change` | `settings.unsaved`, `settings.unsavedOne`, `settings.noChange` |
+| foot, left, with changes | `.unsaved`: the number of changes, then the names of the fields in bold | `settings.unsaved`, `settings.unsavedOne` |
+| foot, left, without a change | `.no-change` | `settings.noChange` |
 | beside the label of a changed field | `.badge.changed` | `settings.changed` |
 | General tab | `.tab-mark`: a gold dot, `role="img"` with a name | `backup.unsaved` |
 
-**Closing.** Cancel, Close, Escape, a press on the veil and the links of the note all call `requestClose()`. With changes, it asks a confirmation first (`confirmDialog`, keys `settings.closeTitle`, `settings.closeText`, `settings.closeConfirm`). Cancelled, the window stays open.
+**Closing.** `requestClose()` closes the window. These actions call it:
+
+- Cancel and Close;
+- Escape;
+- a press on the veil;
+- the links of the note.
+
+With changes, it asks a confirmation first (`confirmDialog`). Keys `settings.closeTitle`, `settings.closeText`, `settings.closeConfirm`. When the user cancels, the window stays open.
 
 **Configuration read again.** The window watches `config.settings`. When it is replaced:
 
 1. each field that the user changed keeps its value;
 2. every other field takes the new value;
-3. when a field of the form has another value than before, `.reread` (`role="status"`, key `settings.reread`) appears above the buttons. It is hidden while a save runs: the answer of a save is not a change made elsewhere.
+3. `.reread` (`role="status"`, key `settings.reread`) appears above the buttons when a field of the form has another value in the new configuration than in the previous one.
+
+`.reread` is hidden while a save runs. The answer of a save is not a change made elsewhere.
 
 ```mermaid
 flowchart TD
@@ -2061,9 +2072,9 @@ flowchart TD
 
   Cancelled, nothing is saved and the window stays open. Turning them on, or leaving them as they are, saves without a confirmation.
 - After a save, `changed()` moves the revision: the Collection tab consults again. The backend scans at once when `datedCollections` changes.
-- Cancel, Escape and a press on the veil close without saving, after a question when there are changes.
+- Cancel, Escape and a press on the veil close without saving. With changes, a question comes first (see [Changes not saved](#changes-not-saved)).
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
-- The foot of the window is the same on the three tabs. It follows the changes:
+- The foot of the window is the same on the three tabs. Its buttons depend on the changes:
 
   | Changes | Buttons of the foot |
   |---|---|
@@ -2079,32 +2090,52 @@ flowchart TD
 
 | Part | What it does |
 |---|---|
-| filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels. It opens on the level written, or on Debug while the settings are not read; see below |
-| `.summary` | one line under the filters, three parts: the next three rows |
-| number of events (`log.shown`, `log.shownOne`) | "The last 200 events, the most recent on top.". Nothing for an empty answer |
+| filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, see below |
+| `.summary` | one line under the filters. The next three rows are its three parts |
+| number of events (`log.shown`, `log.shownOne`) | "The last 200 events, the most recent on top." Nothing for an empty answer |
 | counts (`log.errors`, `log.warnings` and their `One` keys) | the errors and the warnings of the events shown, in bold |
-| level written (`log.writtenLevel`, a `SlottedText`) | "Level written at present: Information (General tab)": the [`logLevel`](configuration.md#loglevel) setting, shown only once the settings are read. "General" is a `button.link` that emits `openGeneral`. `SettingsDialog` opens the General tab and focuses the field of the log level |
+| level written (`log.writtenLevel`, a `SlottedText`) | "Level written at present: Information (General tab)", see below |
 | filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
 | "Refresh" (`log.refresh`) | reads the log again |
 | "Open the logs folder" (`log.openFolder`) | `api.openLogFolder()` (`POST /api/logs/open-folder`); a failure is shown as an error toast, a success shows nothing |
-| table | one block per day, the most recent on top: a row `tr.day` with the date, then one row per event with its time, level, category and message. The API answers the oldest first, and the panel reverses the list |
+| table | one block per day, the most recent on top, see below |
 | rows `tr.entry.error` and `tr.entry.warn` | a red or yellow edge. The level and the message of an error are in `.error-text` |
-| "Show more events" (`log.showMore`, `button.more`) | after the oldest event, when the answer is full: asks for 200 more events, up to `MAX_LOG_LINES` of `api.ts` (1000, the limit of the route) |
+| "Show more events" (`log.showMore`, `button.more`) | asks for 200 more events, see below |
 | "Details (n)" (`log.details`) | on an event that has continuation lines: a `small` framed button with `aria-expanded` that unfolds them in a row under the event |
 
 The "Minimum level" filter:
 
+- opens on the level written, or on Debug while the settings are not read;
 - is always sent to the API (`level=debug`);
 - names each entry as a minimum (`log.minLevel.<level>`): "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only";
 - wraps an entry below the level written in `log.notWritten` ("… (not written at present)"). That entry stays selectable.
 
+The level written:
+
+- is the [`logLevel`](configuration.md#loglevel) setting;
+- is shown only once the settings are read;
+- names the General tab in a `button.link`, which emits `openGeneral`. `SettingsDialog` then opens the General tab and focuses the field of the log level.
+
+A block of the table holds:
+
+- a row `tr.day` with the date;
+- one row per event, with its time, level, category and message.
+
+The API answers the oldest event first. The panel reverses the list.
+
+The "Show more events" button:
+
+- stands after the oldest event;
+- is shown only when the answer is full;
+- disappears at `MAX_LOG_LINES` events. This constant of `api.ts` is 1000, the limit of the route.
+
 How the panel works:
 
-- **Loading.** The panel calls `api.logs(filter)` (`GET /api/logs`) when it is mounted, when a filter changes, when more events are asked for, and on Refresh.
+- **Loading.** The panel calls `api.logs(filter)` (`GET /api/logs`) when it is mounted, when a filter changes, on "Show more events" and on Refresh.
   - The level written is the [`logLevel`](configuration.md#loglevel) of the configuration kept (`config.settings`).
   - While the settings are not read, the lines still show, without the level written and without marks on the entries. No error message is added.
   - Each reading folds the details again.
-  - The parameter `lines` is always sent: 200 at first. It keeps its value when a filter changes and on Refresh.
+  - The panel always sends the parameter `lines`. It is 200 at first. It keeps its value when a filter changes and on Refresh.
 - **Level.** The level of a line is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
 - **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious. An entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
 - **States.**
@@ -2125,13 +2156,15 @@ The export and the import of the data of the application: the settings, the coll
 
 | Element | Content | Key |
 |---|---|---|
-| `.export` | block "Export": what the export holds (`.held`) and what it does not hold (`.left-out`), the saves of the game included | `data.group.export`, `data.holds`, `data.holds.*`, `data.leavesOut`, `data.leavesOut.*` |
-| `.export button.primary` | "Export the data…": clicks the hidden link `<a :href="api.dataExportUrl()" download>` to `GET /api/data/export`, without `fetch`: the backend names the file (`Content-Disposition`) | `data.export`, `data.exportHint` |
-| `.import` | block "Import": how the import works, then the rule (`ImportRule`), shown before a file is chosen | `data.group.import`, `data.importText`, `data.import.rules`, `data.import.noCopy` |
+| `.export` | block "Export": what the export holds (`.held`), then what it does not hold (`.left-out`). The saves of the game are in the second list | `data.group.export`, `data.holds`, `data.holds.*`, `data.leavesOut`, `data.leavesOut.*` |
+| `.export button.primary` | "Export the data…": clicks the hidden link of the export, see below | `data.export`, `data.exportHint` |
+| `.import` | block "Import": how the import works, then the rule (`ImportRule`). The rule is shown before a file is chosen | `data.group.import`, `data.importText`, `data.import.rules`, `data.import.noCopy` |
 | `.import button` | "Import data…": clicks the hidden `input[type=file]` (`accept=".zip,application/zip"`) | `data.import` |
-| `.files` | block "Where the files are": what the data folder holds, then "Open the logs folder" (`api.openLogFolder()`, a failure shown as an error toast) | `data.group.files`, `data.filesText`, `log.openFolder` |
+| `.files` | block "Where the files are": what the data folder holds, then "Open the logs folder" (`api.openLogFolder()`). A failure is shown as an error toast | `data.group.files`, `data.filesText`, `log.openFolder` |
 | `.progress` (`role="status"`) | "Reading the file…", while the zip is inspected | `data.inspecting` |
 | `.inspect-error.error-text` | the message of a refused inspection; no window is opened | none: the message of `ApiError` |
+
+The hidden link is `<a :href="api.dataExportUrl()" download>`. It points to `GET /api/data/export` and uses no `fetch`. The backend names the file (`Content-Disposition`).
 
 While an inspection runs, the buttons of the export and of the import are disabled.
 
@@ -2159,7 +2192,7 @@ flowchart TD
   run -->|other refusal| importError
 ```
 
-**Window `DataImportDialog`.** Its props are `file` (the zip, a `File`: the window shows its name) and `inspection`. It emits `close`. It is mounted inside the Settings window.
+**Window `DataImportDialog`.** Its props are `file` and `inspection`. `file` is the zip, a `File`. The window shows its name. The window emits `close`. It is mounted inside the Settings window.
 
 The window is a `PopWindow` with `nested`, 640 px wide (see [Window over the page](#window-over-the-page-popwindow)):
 
@@ -2181,11 +2214,11 @@ The window has three parts:
 | title of the window | "Import data" | `data.import.title` |
 | `.file-name` | the name of the zip | none |
 | `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
-| `ImportRule` (`.replaces`) | the two rules, in a frame with a red edge: the files listed replace those of the application without a copy of what they replace; what the file does not hold is kept | `data.import.rules`, `data.import.noCopy` |
+| `ImportRule` (`.replaces`) | the two rules of the import, in a frame with a red edge, see below | `data.import.rules`, `data.import.noCopy` |
 | `.dated-choice` (only while a choice is asked, see below) | the choice between two dated collections, detailed under this table. Every `button.copy` is disabled meanwhile | `collection.restore.choiceQuestion`, `collection.restore.choiceKeep`, `collection.restore.choiceReplace`, `cancel`, `restore.restore` |
-| `.settings` | one row, like the rest: "replace the current settings", with the note on the paths of another computer; or "not in the file: the current settings are kept" | `data.import.settings`, `data.import.settings.true`, `data.import.settings.false`, `data.import.settingsPaths` |
+| `.settings` | one row, detailed under this table | `data.import.settings`, `data.import.settings.true`, `data.import.settings.false`, `data.import.settingsPaths` |
 | `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (`collectionSummary` of `collection.ts`: start and finds of the file), `.current` (`currentCollectionSummary` of `collection.ts`: start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.summaryOne`, `collection.restore.notStarted`, `collection.restore.unreadable` |
-| `.fate` in a collection row | "replaces the current one", when the current collection cannot be read, or has another start or another number of finds. Nothing when it is not started or the same | `data.import.replacesCollection` |
+| `.fate` in a collection row | "replaces the current one", or nothing, see below | `data.import.replacesCollection` |
 | `.fewer` in a collection row | when the current collection is started and the imported one holds fewer finds: a warning with both numbers | `data.import.fewer` |
 | `.dated` (only when the file holds a dated collection or trophies that end one, and the setting "Dated collections" is on) | one row per game mode, in the order of `datedCollections`, detailed under this table | `data.import.dated`, `data.import.datedImported`, `data.import.datedFate.*`, `data.import.datedWon` |
 | `.trophies` (only when the setting "Dated collections" is on and a mode of `trophies` holds at least one trophy) | one row per game mode, in the order of `trophies`, detailed under this table | `data.import.trophies`, `data.import.trophiesInFile`, `data.import.trophiesInFileOne`, `data.import.trophiesNew`, `data.import.trophiesNewOne`, `data.import.trophiesNoneNew` |
@@ -2200,7 +2233,31 @@ The window has three parts:
 
 Escape and a press on the veil close the window too, without writing.
 
-Every row has the same grid: the element on the left, `.fate` on the right, the details (`.sub`) under the element. `.fate.replaced`, in `--warn`, marks what replaces something.
+The two rules of `ImportRule`:
+
+- the files listed replace those of the application, without a copy of what they replace;
+- what the file does not hold is kept.
+
+Every row has the same grid:
+
+- the element is on the left;
+- `.fate` is on the right. `.fate.replaced`, in `--warn`, marks what replaces something;
+- the details (`.sub`) are under the element.
+
+The row of `.settings`:
+
+| The file | `.fate` | Details |
+|---|---|---|
+| holds the settings | "replace the current settings" | the note on the paths of another computer |
+| does not hold them | "not in the file: the current settings are kept" | none |
+
+`.fate` of a collection row:
+
+| Current collection | Text |
+|---|---|
+| cannot be read | "replaces the current one" |
+| has another start or another number of finds | "replaces the current one" |
+| not started, or the same | none |
 
 A row of `.dated` holds:
 
@@ -2254,7 +2311,7 @@ How the groups are built:
 
 **What is read again after an import that wrote** (`importData` of `dataImport.ts`), without reloading the page, in this order:
 
-1. the settings and the backup settings: `reloadConfig()` of `config.ts`. The forms that follow `config` fill themselves again. In the General tab of the Settings, a field changed and not saved keeps its value;
+1. the settings and the backup settings: `reloadConfig()` of `config.ts`. The forms that follow `config` fill themselves again. In the General tab of the Settings window, a field changed and not saved keeps its value;
 2. the status: `refreshStatus()` of `store.ts`. Its language becomes the interface language, as after a save of the settings, so the toast is already in that language;
 3. every view that follows `store.revision`: `changed()`:
 
@@ -2523,11 +2580,11 @@ Several screens draw the same elements. Each of these elements exists once, as o
 
 ### Text with elements inside it (`SlottedText`)
 
-`SlottedText` writes a text of the dictionaries that holds elements: a link, a word in bold.
+`SlottedText` writes a text of the dictionaries with elements inside it, such as a link or a word in bold.
 
 - Its prop `text` is the text, read with `t()`.
-- Each `{name}` left in the text gives its place to the slot `name`.
-- The sentence stays whole in each dictionary, so each language orders it as it needs.
+- The slot `name` takes the place of each `{name}` left in the text.
+- The sentence stays whole in each dictionary. So each language orders it as it needs.
 
 ```vue
 <SlottedText :text="t('settings.scanMoved')">
@@ -3406,7 +3463,7 @@ Seven of these windows are side windows:
 | `.field-label` | the label of a field, in `--muted` |
 | `.field-hint` | the hint under a field or under a row of a form, in `--muted`. A `strong` inside it is the part that must be read: semi-bold, in the colour of the text |
 | `.state-facts` | the facts of a state, a `dl`: one line per fact, its label (`dt`, `--muted`) then its value (`dd`, semi-bold). A badge can follow the value |
-| `.unsaved` | the mark of the changes not saved, in the foot of a settings window: a gold dot, then its text. It takes the room on the left of **Save**. The import window uses it for the choice it waits for |
+| `.unsaved` | the mark of the changes not saved, in the foot of a settings window: a gold dot, then its text. It takes the room on the left of **Save**. The import window uses it to ask for the missing choice |
 | `.history-row` | a row of a history. With `.error`, a run that failed: a red tint and a red bar on its left (`--game-red`) |
 | `.history-cause` | why a run failed: a line of its own in the grid of the row, from the third column, in `--game-red` |
 | `.trigger-badge` | the badge of what started a backup or a scan, see below |

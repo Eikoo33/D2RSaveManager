@@ -49,7 +49,7 @@ The counts of the log are not buttons.
 | Point | Mockup | Application |
 |---|---|---|
 | closing with changes not saved | not drawn | a question names the changes that will be lost |
-| events of the log | 200 | "Show more events" under the oldest one adds 200 of them, up to 1000 |
+| events of the log | 200 | 200, then 200 more with each "Show more events", up to 1000. The button is under the oldest event |
 | settings read again while the window is open | not drawn | a line above the buttons says which fields were replaced |
 | cross in the title | drawn | none, as in the other dialogs: the foot, Escape and the veil close the window |
 | thousandths of a second in the log | dimmed | in the colour of the time |

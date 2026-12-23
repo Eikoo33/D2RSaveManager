@@ -2142,9 +2142,9 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `ScanSettings` | Settings window: the scan interval and the live scan, "Save" in the foot |
 | Backups and Scans tabs | `HistoryPager` | pagination of a history, in the foot of its window |
 | Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
-| Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved and names them in its foot |
+| Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved. Its foot names them |
 | Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs, by day, with their filters and their counts |
-| Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, inspected by the backend before anything is written, and the place of the files |
+| Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, and the place of the files. The backend inspects the zip before anything is written |
 | Windows and banners | `ImportRule` | the framed rule of an import: what it replaces and what it keeps. DataPanel and DataImportDialog show it |
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow |
