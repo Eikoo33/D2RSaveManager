@@ -1,0 +1,60 @@
+import { receiveMessage } from './overlayFakeShell'
+import type { OverlayView } from './overlayViews'
+
+/**
+ * Bridge between a page of the overlay and its window (the native shell, `d2r-overlay.exe`). It is the only module that
+ * talks to the shell. In an ordinary browser, there is no shell: overlayFakeShell.ts stands in for it.
+ */
+
+/** what the page asks its window: a closed list, posted as JSON text */
+export type PageMessage =
+  /** opens the panel, or folds it when it is open */
+  | { type: 'toggle' }
+  | { type: 'fold' }
+  | { type: 'openSearch' }
+  | { type: 'openSettings' }
+  | { type: 'openCard'; itemId: string }
+  | { type: 'closeCard' }
+
+/** what the window asks its page */
+export type ShellOrder = { type: 'showSearch' } | { type: 'showSettings' } | { type: 'showCard'; itemId: string }
+
+declare global {
+  interface Window {
+    /** given by `wry` to the pages of its windows, missing in an ordinary browser */
+    ipc?: { postMessage(message: string): void }
+    /** entry point of the shell, which runs `window.overlayShell.receive({ "type": "showSettings" })` in the page */
+    overlayShell?: { receive(order: ShellOrder): void }
+  }
+}
+
+/** true in a window of the overlay, false in an ordinary browser */
+export const hasNativeShell = () => window.ipc !== undefined
+
+export function sendToShell(message: PageMessage) {
+  if (window.ipc) window.ipc.postMessage(JSON.stringify(message))
+  else receiveMessage(message)
+}
+
+/** view that an order asks for, undefined when the order is not in the list */
+function orderedView(order: ShellOrder): OverlayView | undefined {
+  switch (order.type) {
+    case 'showSearch':
+      return { name: 'panel' }
+    case 'showSettings':
+      return { name: 'settings' }
+    case 'showCard':
+      return { name: 'card', itemId: order.itemId }
+  }
+}
+
+/** opens the entry point of the shell: each order gives `show` its view. Returns the function that closes it */
+export function followShell(show: (view: OverlayView) => void): () => void {
+  window.overlayShell = {
+    receive(order) {
+      const view = orderedView(order)
+      if (view) show(view)
+    },
+  }
+  return () => delete window.overlayShell
+}
