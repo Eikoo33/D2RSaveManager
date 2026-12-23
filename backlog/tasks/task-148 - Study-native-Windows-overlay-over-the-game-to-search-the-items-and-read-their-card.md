@@ -6,11 +6,12 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:52:26Z'
+updated_date: '2026-12-23T22:11:12Z'
 labels:
   - backend
   - frontend
   - installer
+milestone: m-13
 dependencies: []
 references:
   - doc/technical/architecture.md
@@ -245,4 +246,45 @@ State of the look to build: one opacity setting for every surface of the overlay
 | 2026-12-23 | The mockup of the first version is kept in the repository: doc/design/overlay-v1-mockup/ (clickable page, one screenshot per state, README) | user |
 
 It copies the board Main of the online canvas. The boards of the former reduced version are not copied.
+
+Study carried out on 2026-12-23. The French working note of the study is outside git (`.run/overlay-study/etude-overlay.md`, with the throw-away prototype). Its English version goes into `doc/design/` with the first task of the overlay milestone.
+
+Results of the study
+
+| Topic | Result | Evidence |
+|---|---|---|
+| Feasibility | feasible without touching the game | prototype above Diablo II: Resurrected |
+| Technology | Rust, `tao` 0.38 (windows), `wry` 0.58 (WebView2), `global-hotkey` 0.11, showing a dedicated page of the Vue front end | licences and bans pass `deny.toml` unchanged (12 duplicate `windows*` crates as warnings); Tauri v2 needs MPL-2.0, egui four licences, hand-drawn Rust one (BSD-2-Clause) |
+| Unsafe code | none needed, `#![forbid(unsafe_code)]` holds | prototype compiles |
+| Display above the game | visible and see-through in borderless, windowed and full-screen modes of D2R | user test, 2026-12-23 |
+| Keyboard | hiding the panel window gives the keyboard back to the game at once, nothing read from the game window | user test and prototype log |
+| Mouse | a click goes through a pinned window to the game; click-through is per whole window, never per pixel, so one small window per surface | user test, `tao` sources |
+| Frame rate | stable, judged by eye, with three small windows on empty pages | user test |
+| Memory | 190 MB private for an empty window; 277 to 365 MB with the real application page, two thirds in the WebView2 GPU process; 117 MB with `--disable-gpu`; +18 to 56 MB per extra window | measured once per case |
+| Start-up | page shown 0.5 to 1 s after the process starts | measured |
+| Hidden window | frees nothing by itself after 11 s | measured |
+| Pitfall | `wry` gives the keyboard to the page at creation by default: every window must be built with `with_focused(false)` on the webview too | found during the measurements |
+| WebView2 data folder | created next to the executable by default, refused in `Program Files`: it must be given in the data folder | Microsoft documentation, seen with the prototype |
+| Game tables | cube recipes (`cubemain.txt`) and speed breakpoints are not embedded | search in `backend/crates/*/donnees` |
+
+Not measured yet: memory with the low memory level, with the suspended hidden page, after destroying and recreating the panel; dialogue between two windows (`BroadcastChannel`); transparency with `--disable-gpu`; frame rate with a counter and the real page. Two keyboard anomalies of the prototype log are unexplained: the band took the keyboard once at start-up, and the open panel sometimes loses then takes the keyboard again.
+
+Decisions
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | All-web interface: Rust, `tao`, `wry` (WebView2), a dedicated page of the Vue front end | user |
+| 2026-12-23 | A third executable `d2r-overlay.exe`, in its own process | user |
+| 2026-12-23 | One notification-area icon only, the existing one: its menu starts the overlay, stops it and opens its settings; the two processes talk through a named pipe of the data folder, like `--quit` and `--open` | user need, design by the orchestrator |
+| 2026-12-23 | The overlay starts when the game runs and stops when it closes; this is a setting, and the menu of the icon starts or stops it by hand | user |
+| 2026-12-23 | `--disable-gpu` is tried in the first wave and becomes the default if transparency and smoothness hold in game | user |
+| 2026-12-23 | The window first: skeleton, then search and card, then the new rules wave by wave | user |
+| 2026-12-23 | The new backend rules are shown in the overlay and in the ordinary application | user |
+| 2026-12-23 | Runs of a session are guessed from the save writes; a short study comes first, since nothing is read from the game | user |
+| 2026-12-23 | When WebView2 is missing, the setup offers to install it | user |
+| 2026-12-23 | The whole overlay ships at once in version 2.0, nothing before | user |
+| 2026-12-23 | A long-lived branch `feature/overlay`: each wave is merged into it, `main` is merged into it regularly, and `main` only gets the overlay for 2.0 | user |
+| 2026-12-23 | One Backlog task per wave, in the milestone 2.0 | user |
+
+Points kept for the start of their wave: number of open cards, opacity range, keyboard shortcut, screen, lifetime of a session, score of a roll, source of the speed breakpoints, putting an item in the buffer from the overlay.
 <!-- SECTION:NOTES:END -->
