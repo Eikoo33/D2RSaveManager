@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Card of a character: portrait, name in the colour of the class, class and level, state badges, date of the save.
- * It can be selected (checkbox on hover) and dragged in the Characters tab; without these options, it is read-only
- * (characters of a backup). The parent decides what the click, the checkbox and the drag do.
+ * It can be selected (checkbox on hover) and dragged to a folder. The parent decides what the click, the checkbox and
+ * the drag do.
  */
 import type { CharacterInfo } from '../api'
 import { isMule } from '../store'
@@ -13,10 +13,6 @@ import HardcoreBanner from './HardcoreBanner.vue'
 
 defineProps<{
   character: CharacterInfo
-  /** selection checkbox */
-  selectable?: boolean
-  /** the card can be dragged (to a folder) */
-  draggable?: boolean
   selected?: boolean
 }>()
 
@@ -30,15 +26,15 @@ defineEmits<{
 
 <template>
   <article
-    class="card"
-    :class="{ 'hover-check-host': selectable, selected, hardcore: character.hardcore }"
-    :draggable="draggable"
+    class="card hover-check-host"
+    :class="{ selected, hardcore: character.hardcore }"
+    draggable="true"
     @dragstart="$emit('dragstart', $event)"
     @click="$emit('click', $event)"
   >
     <!-- hardcore: the red banner of the game, hanging from the top right corner (it replaces the "HC" badge) -->
     <HardcoreBanner v-if="character.hardcore" />
-    <label v-if="selectable" class="check hover-check" @click.stop>
+    <label class="check hover-check" @click.stop>
       <input type="checkbox" :checked="selected" @click="$emit('toggle', $event)" />
     </label>
     <img

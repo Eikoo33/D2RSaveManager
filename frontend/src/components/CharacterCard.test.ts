@@ -116,13 +116,13 @@ describe('character card', () => {
   })
 
   it('reflects the selection', () => {
-    const w = mount(CharacterCard, { props: { character: character(), selectable: true, selected: true } })
+    const w = mount(CharacterCard, { props: { character: character(), selected: true } })
     expect(w.classes()).toEqual(expect.arrayContaining(['card', 'selected']))
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
   })
 
-  it('selectable and draggable: checkbox on hover; click, tick and drag emitted to the parent', async () => {
-    const w = mount(CharacterCard, { props: { character: character(), selectable: true, draggable: true } })
+  it('has a checkbox on hover and can be dragged; emits the click, the tick and the drag', async () => {
+    const w = mount(CharacterCard, { props: { character: character() } })
     expect(w.classes()).toContain('hover-check-host')
     expect(w.classes()).not.toContain('selected')
     expect(w.attributes('draggable')).toBe('true')
@@ -140,14 +140,5 @@ describe('character card', () => {
 
     await w.trigger('dragstart')
     expect(w.emitted('dragstart')![0][0]).toBeInstanceOf(Event)
-  })
-
-  it('read-only (backup): neither checkbox nor drag, the click is still emitted', async () => {
-    const w = mount(CharacterCard, { props: { character: character() } })
-    expect(w.find('input[type="checkbox"]').exists()).toBe(false)
-    expect(w.classes()).not.toContain('hover-check-host')
-    expect(w.attributes('draggable')).toBe('false')
-    await w.trigger('click')
-    expect(w.emitted('click')).toHaveLength(1)
   })
 })
