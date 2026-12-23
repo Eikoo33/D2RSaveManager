@@ -4,7 +4,7 @@ import ScanSettings from './ScanSettings.vue'
 import ScanState from './ScanState.vue'
 import { usePolling } from '../polling'
 import { toastError } from '../store'
-import { refreshScans, scans } from '../scans'
+import { readScans, refreshScans } from '../scans'
 import { t } from '../i18n'
 
 // Scans tab: one page of two windows. The state of the scan and its history on the left, the settings on the right. The
@@ -12,7 +12,7 @@ import { t } from '../i18n'
 
 async function load() {
   try {
-    await scans.runs.load()
+    await readScans()
   } catch (e) {
     toastError(e)
   }

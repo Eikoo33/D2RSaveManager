@@ -10,15 +10,27 @@ export function newScans() {
   return {
     /** history of the scans, 20 lines a page by default */
     runs: usePagedHistory<ScanRun>('d2r.scanPageSize', (page, size) => api.scans(page, size)),
+    /** last scan recorded, whatever the page shown; null before the first read or without a scan */
+    last: null as ScanRun | null,
   }
 }
 
 export const scans = reactive(newScans())
 
-/** reads the current page of the history again; the last page read is kept if it fails */
+/** the first line of the history alone: the page shown may be another one */
+async function readLast() {
+  scans.last = (await api.scans(0, 1)).items[0] ?? null
+}
+
+/** reads the current page of the history and the last scan; rejects if one of them fails, what was known is kept */
+export async function readScans() {
+  await Promise.all([scans.runs.load(), readLast()])
+}
+
+/** reads the history and the last scan again; what was known is kept if it fails */
 export async function refreshScans() {
   try {
-    await scans.runs.load()
+    await readScans()
   } catch {
     // backend stopped: the banner of the header already says so
   }

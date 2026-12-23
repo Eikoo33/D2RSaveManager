@@ -39,6 +39,8 @@ async function view() {
 type W = Awaited<ReturnType<typeof view>>
 
 const numbers = (w: W) => w.findAll('input.num').map((i) => (i.element as HTMLInputElement).value)
+/** pages of the history read, without the reading of the last scan alone */
+const pages = () => read.mock.calls.filter(([, size]) => size !== 1)
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
 /** one period of the periodic reading */
@@ -50,7 +52,7 @@ async function fiveSeconds() {
 describe('page of the Scans tab', () => {
   it('shows the state of the scan above its history, then the settings in a window on their right', async () => {
     const w = await view()
-    expect(read).toHaveBeenCalledExactlyOnceWith(0, 20)
+    expect(pages()).toEqual([[0, 20]])
     expect(w.findAll('.settings-page > .settings-grid > .window > h2').map((title) => title.text())).toEqual([
       'Scans of the saves',
       'Settings',
@@ -93,11 +95,11 @@ describe('page of the Scans tab', () => {
     const w = await view()
     await w.get('.pager button[title="Next page"]').trigger('click')
     await flushPromises()
-    expect(read).toHaveBeenLastCalledWith(1, 20)
+    expect(pages().at(-1)).toEqual([1, 20])
     await w.get('button.scan-now').trigger('click')
     await flushPromises()
     expect(store.revision).toBe(1)
-    expect(read).toHaveBeenLastCalledWith(0, 20)
+    expect(pages().at(-1)).toEqual([0, 20])
     expect(toasts()).toEqual([['info', 'Saves reloaded']])
   })
 })
@@ -105,22 +107,22 @@ describe('page of the Scans tab', () => {
 describe('refresh of the history', () => {
   it('reads the history every 5 s, without an error when the server is stopped, and stops on unmount', async () => {
     const w = await view()
-    expect(read).toHaveBeenCalledTimes(1)
+    expect(pages()).toHaveLength(1)
     await w.get('input.num').setValue('40')
     read.mockResolvedValue(scanPage([scanRun(8)]))
     await fiveSeconds()
-    expect(read).toHaveBeenCalledTimes(2)
+    expect(pages()).toHaveLength(2)
     expect(w.findAll('li.run')).toHaveLength(1)
     read.mockRejectedValue(new ApiError(0, 'OFFLINE', 'offline'))
     await fiveSeconds()
-    expect(read).toHaveBeenCalledTimes(3)
+    expect(pages()).toHaveLength(3)
     expect(toasts()).toEqual([])
     expect(w.findAll('li.run')).toHaveLength(1)
     // the refresh does not touch the form
     expect(numbers(w)).toEqual(['40', '3'])
     w.unmount()
     vi.advanceTimersByTime(20000)
-    expect(read).toHaveBeenCalledTimes(3)
+    expect(pages()).toHaveLength(3)
   })
 
   it('stops when the tab is hidden and starts again at once when it comes back', async () => {
@@ -131,19 +133,19 @@ describe('refresh of the history', () => {
     }
     const host = mount(Host)
     await flushPromises()
-    expect(read).toHaveBeenCalledTimes(1)
+    expect(pages()).toHaveLength(1)
     const vm = host.vm as unknown as { show: boolean }
     vm.show = false
     await flushPromises()
     vi.advanceTimersByTime(20000)
-    expect(read).toHaveBeenCalledTimes(1)
+    expect(pages()).toHaveLength(1)
     vm.show = true
     await flushPromises()
-    expect(read).toHaveBeenCalledTimes(2)
+    expect(pages()).toHaveLength(2)
     vi.advanceTimersByTime(5000)
-    expect(read).toHaveBeenCalledTimes(3)
+    expect(pages()).toHaveLength(3)
     host.unmount()
     vi.advanceTimersByTime(20000)
-    expect(read).toHaveBeenCalledTimes(3)
+    expect(pages()).toHaveLength(3)
   })
 })
