@@ -678,11 +678,16 @@ A click on a banner can leave no item chosen. The arrows then go on from the gro
 
 | Arrow | Group | Position given | Item reached |
 |---|---|---|---|
-| ↑ | open or closed | the one of its first copy | the item before the group |
-| ↓ | open | the one before its first copy, -1 when the group is first | its first copy |
-| ↓ | closed | the one of its last copy | the item after the group |
+| ↑ | open or closed | its first copy | the item before the group |
+| ↓ | open | just before its first copy (-1 when the group is first) | its first copy |
+| ↓ | closed | its last copy | the item after the group |
 
-At an end of the loaded rows, the arrow stays on the group: ↑ reaches its first copy when the group is first, ↓ reaches its last copy when a closed group is last. A closed group then opens.
+At an end of the loaded rows, the arrow stays on the group:
+
+- ↑ reaches its first copy when the group is first;
+- ↓ reaches its last copy when a closed group is last.
+
+A closed group then opens.
 
 - `toggled` does not depend on the focus.
 - `startOf` looks for the group in `entries`. When new results no longer hold it, `startOf` gives the position of the item of `resumeFrom`.
@@ -2040,19 +2045,25 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection, goes on from the position in `navigable()` that `resume(step)` gives. `step` is 1 for ↓ and -1 for ↑. The position can be just after the last item: ↑ then takes the last item;
-- without a selection, takes the first item when `resume` gives -1;
+- without a selection, goes on from the position in `navigable()` that `resume(step)` gives (cases below);
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
+
+`step` is 1 for ↓ and -1 for ↑. Two positions given by `resume` are outside the list:
+
+| Position | Item taken |
+|---|---|
+| -1 | the first item, with ↓ and with ↑ |
+| just after the last item | the last item, with ↑ |
 
 `ItemsView` passes a computed as `selected`. Its setter is `goTo`. Only the arrows go through it. A click on a row sets the selection directly, so it opens and closes no group.
 
 The two components give their own `resume`:
 
-| Component | Function | Position it gives |
-|---|---|---|
-| `ItemsView` | `startOf` | around the group whose banner was clicked last, otherwise the one of the item of `resumeFrom` |
-| `SheetItems` | `startOf` | the one of the row that has the focus, even when no card was closed, otherwise around the group whose title was clicked last |
+| Component | Function | First position it looks for | Otherwise |
+|---|---|---|---|
+| `ItemsView` | `startOf` | around the group whose banner was clicked last | the item of `resumeFrom` |
+| `SheetItems` | `startOf` | the row that has the focus, even when no card was closed | around the group whose title was clicked last |
 
 - In `ItemsView`, `resumeFrom` gives the item whose card the ✕ has just closed, while its row keeps the focus. The section [Keyboard](#keyboard) gives the cases of `startOf`.
 - In `SheetItems`, the cases of `startOf` are in [List of items by location](frontend-character-sheet.md#list-of-items-by-location).

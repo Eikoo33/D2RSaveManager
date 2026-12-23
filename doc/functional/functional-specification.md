@@ -323,13 +323,14 @@ The interface is a web application, served on the user's machine by the backend,
     | open | its first item | the row before the place |
     | closed | the row after the place | the row before the place |
 
-    - An arrow never opens a closed place. It skips its items.
+    - The arrows skip the items of a closed place. They never open it.
     - When no row comes before the place, ↑ goes to the first row of the list.
     - When no row comes after a closed place, ↓ goes to the last row of the list.
-    - The focus can be elsewhere in the tab. For example, it can be in the filter field. But when the row of an item has the focus, the arrows go on from this row.
+    - The arrows also go on from the place when the focus is elsewhere in the tab, for example in the filter field.
+    - When the row of an item has the focus, the arrows go on from this row instead.
     - When the filter leaves no item of the place, the arrows start at the first row.
     - When another item is chosen after this click, the arrows no longer go on from the place, even once the card is closed.
-    - The place that holds the chosen item can be closed. The card stays. When the ✕ then closes the card, the arrows go on from this place.
+    - A click can close the place that holds the chosen item. The card stays open. When the ✕ then closes the card, the arrows go on from this place.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
   - **Characters**: each character takes one row. From left to right:

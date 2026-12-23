@@ -1060,15 +1060,15 @@ The row has the global class `item-line`. This class draws the line under the ro
 
 | Case | Position given | Item reached |
 |---|---|---|
-| a row has the focus (`focusedRow`) | the one of this row | the next or the previous item |
-| `groups` holds `toggled`, ↓ | the one before the group | the first item of the group when it is open, otherwise the item after the group |
-| `groups` holds `toggled`, ↑ | the one just after the items before the group | the item before the group |
+| a row has the focus (`focusedRow`) | this row | the next or the previous item |
+| `groups` holds `toggled`, ↓ | just before the group | the first item of the group when it is open, otherwise the item after the group |
+| `groups` holds `toggled`, ↑ | just after the items before the group | the item before the group |
 | any other case | -1 | the first item |
 
 - The items of a folded group are not in `navigable`. So an arrow never opens a group.
 - At an end of the list, the handler of `useListKeys` stays on the first or on the last item of `navigable`.
-- A watch on the id of the chosen item empties `toggled` when an item is chosen.
-- `closeCard` empties `toggled` when the item of the card has a row. Without a row, `toggled` stays: the click that folded the group of the item can be the last one.
+- Choosing an item empties `toggled`. A watch on the id of the chosen item does it.
+- `closeCard` empties `toggled` when the item of the card has a row. Without a row, `toggled` stays. The last click can be the one that folded the group of this item.
 
 ### Wearer blocks
 
