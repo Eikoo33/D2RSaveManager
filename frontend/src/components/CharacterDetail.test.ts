@@ -75,8 +75,9 @@ const goldLines = (w: Awaited<ReturnType<typeof detail>>) =>
   w.findAll('header .badges.gold .gold-line').map((line) => line.text().replace(/\s/g, ' '))
 
 describe('gold of the character sheet', () => {
-  it('shows apart the gold on the character and the gold of the personal stash', async () => {
+  it('shows apart, each with the picture of the gold, the one of the character and of its stash', async () => {
     const w = await detail()
+    expect(w.findAll('header .gold-line > img:first-child').map((i) => i.attributes('alt'))).toEqual(['Gold', 'Gold'])
     expect(goldLines(w)).toEqual(['Character: 1,234', 'Personal stash: 49,756'])
   })
 
@@ -165,13 +166,17 @@ describe('sheet of the character', () => {
   it('scrolls as a whole when it is taller than the window, the list keeping its own scrolling', async () => {
     const w = await sheet()
     expect(w.get('section.detail').classes()).toContain('scroll')
-    expect(w.get('[role="tabpanel"] > .list').classes()).toContain('scroll')
-    // the card of the item sticks to the top of the scrolled sheet, in its column
+    expect(w.get('[role="tabpanel"] .list').classes()).toContain('scroll')
+    // only the body of the Items tab is held to the height of the window
+    expect(w.get('.body').classes()).toContain('own-scroll')
+    await openTab(w, 'Skills')
+    expect(w.get('.body').classes()).not.toContain('own-scroll')
+    // the side window sticks to the top of the scrolled sheet, in its column
     expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
   })
 
   it('puts the tab bar across the whole sheet, under its header and above the two columns', async () => {
-    const w = await sheet()
+    const w = await sheet(CHARACTER, {}, 'Skills')
     const bar = w.get('[role="tablist"]').element
     const columns = w.get('.body').element
     expect(bar.parentElement).toBe(w.get('section.detail').element)
@@ -220,8 +225,8 @@ describe('sheet of the character', () => {
 
     it('puts the filter above the list of the Items tab, and in no other tab but the Overview', async () => {
       const w = await sheet()
-      const panel = tabPanel(w).element
-      expect(panel.firstElementChild).toBe(w.get('.actions').element)
+      const list = tabPanel(w).get('.filtered-list').element
+      expect(list.firstElementChild).toBe(w.get('.actions').element)
       expect(w.get('.actions').element.nextElementSibling).toBe(w.get('.list').element)
       expect(w.find('.actions input.filter').exists()).toBe(true)
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
@@ -360,12 +365,6 @@ describe('sheet of the character', () => {
         expect(summary(w).props('weaponSet')).toBe(1)
         await openTab(w, 'Character')
         expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
-      })
-
-      it('the Items tab still invites to click an item', async () => {
-        const w = await withSkills()
-        await openTab(w, 'Items')
-        expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
       })
 
       it('a chosen skill is detailed on the right with its tree and the weapon set shown', async () => {
@@ -864,7 +863,6 @@ describe('sheet of the character', () => {
       expect(groupTitles(w)).toEqual(['Equipment (1)', 'Inventory (2)', 'Belt (1)', 'Horadric Cube (1)'])
       // belt folded by default
       expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
-      expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
     })
 
     it('gives the hidden cells to the layout', async () => {
@@ -944,7 +942,6 @@ describe('sheet of the character', () => {
       // links to the owners
       for (const name of ['SetPanel', 'UniquePanel', 'RunewordPanel'])
         expect(w.findComponent({ name }).props('readOnly'), name).toBe(false)
-      expect(w.find('.preview .empty').exists()).toBe(false)
     })
 
     it('or in the layout', async () => {
@@ -1441,11 +1438,14 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     await band.trigger('pointerup')
   }
 
-  it('leaves the whole width to the grids: no right column in the Overview, unlike the Items tab', async () => {
+  it('leaves the whole width to the grids and to the list: no side window, unlike the Skills tab', async () => {
     const w = await overview()
-    expect(w.find('.preview-column').exists()).toBe(false)
-    expect(w.get('.body').classes()).toContain('whole')
-    await openTab(w, 'Items')
+    for (const label of ['Overview', 'Items']) {
+      await openTab(w, label)
+      expect(w.find('.preview-column').exists()).toBe(false)
+      expect(w.get('.body').classes()).toContain('whole')
+    }
+    await openTab(w, 'Skills')
     expect(w.find('.preview-column').exists()).toBe(true)
     expect(w.get('.body').classes()).not.toContain('whole')
   })
@@ -1606,14 +1606,13 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     expect(card(w).exists()).toBe(false)
   })
 
-  it('leaves the card of the Items tab docked, without a cross, open after a click outside or Escape', async () => {
+  it('leaves the card of the Items tab docked, open after a click outside or Escape', async () => {
     const w = await overview()
     await click(tabButton(w, 'Items').element)
     await click(w.get('.list .item').element)
     await click(w.get('.files').element)
     await press(document.body, 'Escape')
-    expect(w.get('.preview .card-column').classes()).not.toContain('floating')
-    expect(w.find('.preview button.close').exists()).toBe(false)
+    expect(w.get('.card-beside > .card-column').classes()).not.toContain('floating')
   })
 
   describe('on the Character tab', () => {
@@ -1903,7 +1902,29 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     it('has no pin on the docked card of the Items tab', async () => {
       const w = await two()
       await openTab(w, 'Items')
-      expect(w.get('.preview .card-column').find('button.pin').exists()).toBe(false)
+      expect(w.get('.card-beside > .card-column').find('button.pin').exists()).toBe(false)
+    })
+
+    it('closes the docked card with its cross, without showing the other pinned one there', async () => {
+      const w = await two()
+      await pin(w, 1)
+      await openTab(w, 'Items')
+      expect(names(w)).toEqual(['Anneau'])
+      await click(w.get('.card-beside button.close').element)
+      expect(names(w)).toEqual([])
+      expect(w.find('.list .item.sel').exists()).toBe(false)
+      await openTab(w, 'Overview')
+      expect(names(w)).toEqual(['Épée'])
+      await openTab(w, 'Items')
+      expect(names(w)).toEqual(['Épée'])
+    })
+
+    it('docks the card of the item chosen after the cross', async () => {
+      const w = await two()
+      await openTab(w, 'Items')
+      await click(w.get('.card-beside button.close').element)
+      await click(w.get('.list .item').element)
+      expect(names(w)).toEqual([w.get('.list .item.sel .item-text > span').text()])
     })
   })
 })

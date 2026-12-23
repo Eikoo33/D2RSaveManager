@@ -123,6 +123,7 @@ const {
   cards,
   front,
   open: openCard,
+  close: closeFloating,
   hold: holdCards,
   refresh: refreshCards,
   bind: bindCard,
@@ -140,14 +141,24 @@ const {
   // a tile or a link opens a card; a tab of the sheet keeps the chosen item, which every tab shares
   keep: '.tile, .link, .subtabs',
 })
+/** the docked card was closed by its cross: the Items tab shows none, not even another pinned one, until a choice */
+const undocked = ref(false)
 /**
  * chosen item, shared by every tab: the one of the card focused last. Choosing an item opens its card, shown floating
  * on the Overview, Character and Mercenary tabs, docked on the Items tab
  */
 const selected = computed<ItemRecord | null, ItemRecord>({
-  get: () => front.value && front.value.item,
-  set: openCard,
+  get: () => (undocked.value ? null : front.value && front.value.item),
+  set: (item) => {
+    undocked.value = false
+    openCard(item)
+  },
 })
+/** cross of the docked card: closes the card of its item, pinned or not */
+function closeDocked() {
+  closeFloating(front.value!)
+  undocked.value = true
+}
 /** free spots hovered in the free space strip, shown in green in the layout of the Overview */
 const highlight = ref<Spot[]>([])
 /** text of the filter, shared by the Overview, which dims its tiles, and by the Items tab */
@@ -241,6 +252,7 @@ const selectedSkill = ref<string | null>(null)
  */
 const selectedAura = ref<string | null>(null)
 watch(shownTab, () => {
+  undocked.value = false
   selectedQuest.value = null
   questView.value = 'quests'
   selectedSkill.value = null
@@ -265,8 +277,13 @@ const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill ===
 /** tabs that draw the items: their cards float */
 const FLOATING_TABS: Tab[] = ['overview', 'character', 'mercenary']
 const floats = computed(() => FLOATING_TABS.includes(shownTab.value))
-/** right column: the side window (skills, quests, auras if the mercenary has some), or the docked card of an item */
-const hasSide = computed(() => !floats.value || (shownTab.value === 'mercenary' && !!mercenary.value?.auras.length))
+/** side window: skills, quests, auras if the mercenary has some */
+const hasSide = computed(
+  () =>
+    shownTab.value === 'skills' ||
+    shownTab.value === 'quests' ||
+    (shownTab.value === 'mercenary' && !!mercenary.value?.auras.length),
+)
 
 // folded groups, choice remembered separately for the mules: by default the belt, and also the equipment for a mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -444,14 +461,15 @@ async function restore() {
       />
     </div>
 
-    <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
-         under the tab. One column when the cards of the items float beside the grids and no side window is open -->
+    <!-- the tab and, on its right, its side window over the full height; narrow sheet: the window under the tab. One
+         column without a side window; the Items tab docks the card of its item itself -->
     <div
       ref="body"
       class="body"
       :class="{
         whole: !hasSide,
-        'beside-summary': hasSide && shownTab !== 'items',
+        'beside-summary': hasSide,
+        'own-scroll': shownTab === 'items',
       }"
     >
       <div class="tabs-column">
@@ -464,8 +482,10 @@ async function restore() {
           :loading="loading"
           :is-collapsed="isCollapsed"
           :selected="selected"
+          :wearer="selected ? wearerOf(selected) : undefined"
           :read-only="readOnly"
           @select="selected = $event"
+          @close="closeDocked"
           @toggle-group="toggleGroup"
         />
         <div v-else-if="loading" class="tab-panel" role="tabpanel">
@@ -549,7 +569,7 @@ async function restore() {
       </div>
       <div v-if="hasSide" class="preview-column">
         <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary;
-             on the mercenary tab, its auras then the chosen one; on the items tab, the card of the chosen item -->
+             on the mercenary tab, its auras then the chosen one -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -573,7 +593,7 @@ async function restore() {
             :class-id="character.classId"
             @pick="showItem"
           />
-          <template v-else-if="shownTab === 'mercenary'">
+          <template v-else>
             <MercenaryAuras
               :auras="mercenary!.auras"
               :selected-id="selectedAura"
@@ -588,17 +608,6 @@ async function restore() {
               @pick="selectItem"
             />
           </template>
-          <!-- on a backup copy, the sets and the copies are those of the saves, without a link to them -->
-          <ItemCardColumn
-            v-else-if="selected"
-            :item="selected.item"
-            :item-id="selected.id"
-            :wearer="wearerOf(selected)"
-            :read-only="readOnly"
-            size
-          />
-          <!-- invitation to choose an item -->
-          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>
       </div>
     </div>
@@ -606,8 +615,8 @@ async function restore() {
 </template>
 
 <style scoped>
-/* the whole sheet scrolls when it is taller than the window; query container (cqh): the card of the item, stuck at the
-   top, never exceeds the visible part */
+/* the whole sheet scrolls when it is taller than the window, except in the Items tab; query container (cqh): the side
+   window, stuck at the top, never exceeds the visible part */
 .detail {
   display: flex;
   flex-direction: column;
@@ -685,18 +694,26 @@ h2 {
   position: relative;
   --preview-width: 360px;
   --column-gap: 32px;
-  /* all the free height of the sheet, never less than its content (the list counting for --list-min-height): in a
-     window that is too low, the whole sheet scrolls */
+  /* all the free height of the sheet, never less than its content: in a window that is too low, the whole sheet
+     scrolls */
   flex: 1 0 auto;
   display: grid;
-  /* on the left, the tab takes all the width left by the card of the item; the card, on the right, over the full
-     height, has a bounded width like the preview of the Items tab */
+  /* on the left, the tab takes all the width left by the side window, on the right, over the full height */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
 }
-/* Overview, Character, Mercenary without an aura: no right column, the tab takes its room */
+/* no side window (Overview, Character, Items, Mercenary without an aura): the tab takes its room */
 .body.whole {
   grid-template-columns: minmax(0, 1fr);
+}
+/* Items tab: exactly the height left by the header, which stays in view; the list and the card of the item scroll apart
+   in it. In a very low window, it keeps the filter, its gap (48 px) and the smallest list, and the whole sheet
+   scrolls */
+.body.own-scroll {
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  min-height: calc(var(--list-min-height) + 48px);
 }
 /* side window of Skills, Quests and waypoints, Mercenary: narrow, at the same width in every window, it leaves their
    room to the three trees, to two columns of acts */
@@ -762,7 +779,7 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
-/* the column of the item card takes the height of its rows without enlarging them (contain: size); the card sticks to
+/* the column of the side window takes the height of its row without enlarging it (contain: size); the window sticks to
    the top of the visible part when the whole sheet scrolls, and scrolls in itself if it is longer */
 .preview-column {
   contain: size;
@@ -778,11 +795,8 @@ h2 {
 .aura-detail {
   margin-top: 10px;
 }
-/* narrow sheet: one column, the card or the detail under the tab, over the full width, as in the mockup. A row of the
-   item list, the widest content of the left column, needs 384 px (narrower, its status values and its buttons cover
-   its name): 384 + 32 (--column-gap) + 360 (--preview-width) + 10 px of scroll bar, which the query counts, = 786 px,
-   rounded up to the width under which the tabs take their small size. The rows keep their own height, so that choosing
-   an item does not resize the list */
+/* narrow sheet: one column, the side window under the tab, over the full width, as in the mockup, at the width under
+   which the tabs take their small size. The Items tab keeps its card beside its list (SheetItems) */
 @container (width < 800px) {
   .subtabs {
     --tab-side: 7px;

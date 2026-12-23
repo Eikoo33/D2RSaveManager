@@ -718,6 +718,42 @@ describe('sheet in a narrow window', () => {
   })
 })
 
+describe('Items tab of the character sheet', () => {
+  const list = scoped('SheetItems')
+  const pixels = (text: string, name: string) => Number(new RegExp(`${name}: (\\d+)px;`).exec(text)?.[1])
+  /** content of the container query of a list that has no room for whole rows */
+  const [, threshold, narrow] = /@container item-rows \(width < (\d+)px\) \{([\s\S]*?)\n\}/.exec(list)!
+
+  it('holds the list and the card in the height left by the header, each one scrolling apart', () => {
+    const body = rule(scoped('CharacterDetail'), '.body.own-scroll')
+    expect(body).toContain('flex: 1 1 0;')
+    // the row does not grow with the card, whatever its height
+    expect(body).toContain('grid-template-rows: minmax(0, 1fr);')
+    // a very low window: the filter (38 px), its gap (10 px) and the smallest list, then the whole sheet scrolls
+    expect(body).toContain('min-height: calc(var(--list-min-height) + 48px);')
+    expect(rule(list, '.filtered-list')).toMatch(/display: flex;\s*flex-direction: column;/)
+    expect(rule(list, '.list')).toMatch(/flex: 1 1 0;\s*min-height: 0;/)
+  })
+
+  it('keeps whole rows, status marks and place, beside the card in a window of 1440 px', () => {
+    // row without its place, as measured for the shared stash; gap and place; padding and scroll bar of the list
+    const column = 384 + 8 + pixels(rule(list, '.place')!, 'width')
+    expect(Number(threshold)).toBe(column - 12 - 10)
+    // sheet of 844 px (window of a backup copy, narrower than the 858 px of the tab), less its sides and the card
+    expect(844 - 2 * 18 - (306 + 2 * 8)).toBeGreaterThanOrEqual(column)
+  })
+
+  it('beside the card in a narrow window, hides the status marks and puts the place under the name', () => {
+    expect(rule(list, '.list')).toContain('container: item-rows / inline-size;')
+    expect(rule(narrow, '.item > .item-badges')).toContain('display: none;')
+    expect(rule(narrow, '.row .item')).toContain('flex-wrap: wrap;')
+    expect(rule(narrow, '.item > .place')).toMatch(/flex: 0 0 100%;[\s\S]*text-align: left;/)
+    // the buttons go under the item, otherwise they would leave about 40 px to its name
+    expect(rule(narrow, '.row')).toContain('flex-wrap: wrap;')
+    expect(rule(narrow, '.row .item')).toContain('flex: 1 1 calc(100% - 20px);')
+  })
+})
+
 describe('quests and waypoints of the sheet', () => {
   it('dims what is done in the quests and the waypoints, and leaves what is left in the main text colour', () => {
     const style = scoped('QuestsPanel')

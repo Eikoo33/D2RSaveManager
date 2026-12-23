@@ -163,11 +163,73 @@ describe('Items tab', () => {
     vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS } as never)
   })
 
-  it('describes each row: base when not the name, else category, and the slot of the equipment', async () => {
+  it('describes each row: its base when it is not its name, otherwise its category', async () => {
     const w = await sheet()
     const subs = w.findAll('.list .item .item-text .faint').map((s) => text(s.text()))
-    expect(subs).toEqual(['Cat · Head', 'Long Sword', 'Cat', 'Cat'])
+    expect(subs).toEqual(['Cat', 'Long Sword', 'Cat', 'Cat'])
     expect(w.get('.list .item .item-text > span').classes()).toContain('q-unique')
+  })
+
+  it('writes the place of each item: its slot, or its column and its row; nothing elsewhere', async () => {
+    const at = (r: ItemRecord, x: number, y: number) => ({ ...r, x, y })
+    const items = [
+      at(full('Shako', 'equipped'), 1, 0),
+      at(full('Insight', 'mercenary'), 4, 0),
+      at(full('Ring', 'inventory'), 3, 1),
+      at(full('Corpse axe', 'corpse'), 0, 0),
+    ]
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+    const w = await sheet()
+    const places = w.findAll('.list .item').map((row) => row.findAll('.place').map((place) => place.text()))
+    expect(places).toEqual([['Head'], ['Right hand'], ['column 4, row 2'], []])
+  })
+
+  describe('card of the chosen item', () => {
+    /** what the tab shows side by side */
+    const beside = (w: W) => [...tabPanel(w).element.children].map((e) => e.classList[0])
+    const card = (w: W) => w.find('.card-column')
+    const close = (w: W) => card(w).get('button.close').trigger('click')
+    const row = (w: W, name: string) => w.findAll('.list .item').find((b) => b.text().includes(name))!
+    let page: HTMLElement
+    beforeEach(() => {
+      page = document.body.appendChild(document.createElement('div'))
+    })
+    afterEach(() => page.remove())
+
+    it('is a square column docked at the right of the list, which has the whole width without it', async () => {
+      const w = await sheet()
+      expect(tabPanel(w).classes()).toContain('card-beside')
+      expect(beside(w)).toEqual(['filtered-list'])
+      await row(w, 'Shako').trigger('click')
+      expect(beside(w)).toEqual(['filtered-list', 'card-column'])
+      expect(card(w).classes()).not.toContain('floating')
+      expect(w.find('.preview-column').exists()).toBe(false)
+    })
+
+    it('names the owner and the place of the item, like the card of the Items tab of the application', async () => {
+      const w = await sheet()
+      await row(w, 'Shako').trigger('click')
+      expect(card(w).get('.where').text()).toContain('Location: Equipment — Head')
+    })
+
+    it('closes with its cross: the row takes the focus, and the arrows go on from it', async () => {
+      const w = await sheet(CHARACTER, { attach: page })
+      await row(w, 'Long Sword').trigger('click')
+      await close(w)
+      expect(card(w).exists()).toBe(false)
+      expect(w.find('.item.sel').exists()).toBe(false)
+      expect(document.activeElement).toBe(row(w, 'Long Sword').element)
+      await row(w, 'Long Sword').trigger('keydown', { key: 'ArrowDown' })
+      expect(w.get('.item.sel').text()).toContain('Anneau')
+    })
+
+    it('gives the focus to the list when the row of its item is not shown', async () => {
+      const w = await sheet(CHARACTER, { attach: page })
+      await row(w, 'Shako').trigger('click')
+      await groupButton(w, 'Equipment').trigger('click')
+      await close(w)
+      expect(document.activeElement).toBe(w.get('.list').element)
+    })
   })
 
   describe('filter', () => {
