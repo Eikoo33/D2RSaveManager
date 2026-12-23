@@ -19,14 +19,16 @@ import ViewSelector from './ViewSelector.vue'
 /**
  * Progress of the collection over time: the number of entries found at the end of each day that has a find, in steps (a
  * running count only rises by jumps), on a height that goes from 0 to the total of the catalogue. The same numbers are
- * said in words (aria-label and caption). Under them, the recent pace: the finds of a period, chosen in a
- * floating selector and kept in the browser (`d2r.collectionPacePeriod`). A trophy, which is over, has none.
+ * said in words (aria-label and caption). Under them, the recent pace: the finds of a period, chosen in a floating
+ * selector and kept in the browser (`d2r.collectionPacePeriod`). A trophy, which is over, has none.
  */
 const props = defineProps<{
   /** one point per day that has a find, the oldest first */
   progress: ProgressPoint[]
   /** entries of the catalogue of the mode */
   total: number
+  /** moment the collection started, in ms */
+  startedAt: number | null
 }>()
 
 const points = computed(() => chartPoints(props.progress, props.total))
@@ -50,8 +52,12 @@ const periods = computed(() =>
   (Object.keys(PACE_DAYS) as PacePeriod[]).map((value) => ({ value, label: t(`collection.pace.choice.${value}`) })),
 )
 
+/** moment the items already owned were taken over: only the global collection does it, at its start */
+const takeOver = computed(() =>
+  collection.choice.which === 'global' && props.startedAt !== null ? new Date(props.startedAt) : null,
+)
 const pace = computed(() => {
-  const n = foundSince(props.progress, PACE_DAYS[period.value], new Date())
+  const n = foundSince(props.progress, PACE_DAYS[period.value], new Date(), takeOver.value)
   const params = { n: formatNumber(n), during: t(`collection.pace.during.${period.value}`) }
   return n === 0 ? t('collection.pace.none', params) : tCount('collection.pace.finds', n, params)
 })

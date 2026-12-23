@@ -48,15 +48,23 @@ export function stepArea(points: ChartPoint[]): string {
   return `${stepLine(points)} V${CHART_HEIGHT} H${points[0].x} Z`
 }
 
+/** the local day of a moment, as a number of days since 1970 like the days of the points */
+const localDay = (moment: Date): number =>
+  Date.UTC(moment.getFullYear(), moment.getMonth(), moment.getDate()) / DAY_MS
+
 /**
  * number of finds of the last `days` days, today included (`Infinity`: since the beginning), from the points of the
- * progress (at least one). The first day never counts: it holds the items already owned at the start. `today`: a moment
- * of the current day, in the time zone of the user, like the days of the points
+ * progress. `today`: a moment of the current day. `takeOver`: a moment of the day the collection took over the items
+ * already owned; that day does not count, a real find of that day neither. Null when the collection took over none
  */
-export function foundSince(progress: ProgressPoint[], days: number, today: Date): number {
-  const dayBefore = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY_MS - days
-  const start = progress.filter((p, i) => i === 0 || dayNumber(p.date) <= dayBefore).at(-1)!
-  return progress[progress.length - 1].found - start.found
+export function foundSince(progress: ProgressPoint[], days: number, today: Date, takeOver: Date | null): number {
+  const dayBefore = localDay(today) - days
+  const leftOut = takeOver && localDay(takeOver)
+  return progress.reduce((sum, { date, found }, i) => {
+    const day = dayNumber(date)
+    if (day <= dayBefore || day === leftOut) return sum
+    return sum + found - (i === 0 ? 0 : progress[i - 1].found)
+  }, 0)
 }
 
 /** periods of the pace of the finds, in the order of their choice, each with its number of days */

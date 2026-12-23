@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CollectionGroup, CollectionView, Status } from '../api'
 import { store } from '../store'
+import CollectionProgressChart from './CollectionProgressChart.vue'
 import CollectionStats from './CollectionStats.vue'
 
 /** catégorie du mur, sans sous-groupe ni entrée */
@@ -164,6 +165,10 @@ describe('CollectionStats : progression', () => {
     const w = stats(view({ progress: [{ date: '2026-12-01', found: 344 }] }))
     expect(w.get('.progress h3').text()).toBe('Progress')
     expect(w.get('.progress svg').attributes('aria-label')).toBe('On 12/01/2026: 344 / 688 found')
+  })
+
+  it('gives the start of the collection to the chart, for the pace of the finds', () => {
+    expect(stats(view()).getComponent(CollectionProgressChart).props('startedAt')).toBe(AT)
   })
 
   it('en français', () => {

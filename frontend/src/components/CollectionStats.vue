@@ -60,7 +60,7 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
     </section>
     <section class="progress">
       <h3 class="panel-title">{{ t('collection.stats.progress') }}</h3>
-      <CollectionProgressChart :progress="view.progress" :total="view.total" />
+      <CollectionProgressChart :progress="view.progress" :total="view.total" :started-at="view.startedAt" />
     </section>
   </div>
 </template>

@@ -5,7 +5,8 @@ import { collection } from '../collection'
 import { store } from '../store'
 import CollectionProgressChart from './CollectionProgressChart.vue'
 
-const chart = (progress: ProgressPoint[], total = 100) => mount(CollectionProgressChart, { props: { progress, total } })
+const chart = (progress: ProgressPoint[], total = 100, startedAt: number | null = null) =>
+  mount(CollectionProgressChart, { props: { progress, total, startedAt } })
 
 enableAutoUnmount(afterEach)
 afterEach(() => vi.useRealTimers())
@@ -118,6 +119,14 @@ describe('recent pace of the finds, under the chart', () => {
     expect(chart([]).find('.pace').exists()).toBe(false)
   })
 
+  it('leaves out the day the global collection started, not the one of a dated collection', () => {
+    const startedAt = new Date(2026, 11, 10, 15, 4).getTime()
+    // the global collection takes over the items already owned, all dated that day; a dated collection takes over none
+    expect(pace(chart(PROGRESS, 1500, startedAt))).toBe('1 find in the last 30 days')
+    collection.choice = { which: 'dated' }
+    expect(pace(chart(PROGRESS, 1500, startedAt))).toBe('6 finds in the last 30 days')
+  })
+
   it('says nothing about the pace of a trophy, which is over, nor offers a period', () => {
     collection.choice = { which: 'trophy', started: 1 }
     const w = chart(PROGRESS, 1500)
@@ -129,7 +138,10 @@ describe('recent pace of the finds, under the chart', () => {
 
   /** chart attached to the document (focus, clicks outside), with the button of the period */
   const attached = () =>
-    mount(CollectionProgressChart, { props: { progress: PROGRESS, total: 1500 }, attachTo: document.body })
+    mount(CollectionProgressChart, {
+      props: { progress: PROGRESS, total: 1500, startedAt: null },
+      attachTo: document.body,
+    })
   type W = ReturnType<typeof attached>
   const trigger = (w: W) => w.get('button.period-button')
   const choices = (w: W) => w.findAll('.periods button')
@@ -158,7 +170,7 @@ describe('recent pace of the finds, under the chart', () => {
     ['7 days', '1 find in the last 7 days'],
     ['90 days', '26 finds in the last 90 days'],
     ['1 year', '1,316 finds in the last year'],
-    ['Since the beginning', '1,316 finds since the beginning'],
+    ['Since the beginning', '1,326 finds since the beginning'],
   ])('counts the finds of the period chosen: %s', async (label, text) => {
     const w = attached()
     await choose(w, label)
@@ -210,7 +222,7 @@ describe('recent pace of the finds, under the chart', () => {
     await choose(w, '7 jours')
     expect(pace(w)).toBe('1 trouvaille ces 7 derniers jours')
     await choose(w, 'Depuis le début')
-    expect(pace(w)).toBe('1\u202f316 trouvailles depuis le début')
+    expect(pace(w)).toBe('1\u202f326 trouvailles depuis le début')
     await trigger(w).trigger('click')
     expect(choices(w).map((b) => b.text())).toEqual(['7 jours', '30 jours', '90 jours', '1 an', 'Depuis le début'])
     await choices(w)[3].trigger('click')

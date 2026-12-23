@@ -77,27 +77,31 @@ describe('foundSince', () => {
 
   it('counts the finds of the last days, today included', () => {
     // the last 7 days start on 25 December: the count of the evening of the 24th is left out
-    expect(foundSince(progress, 7, today)).toBe(20)
-    expect(foundSince(progress, 8, today)).toBe(50)
+    expect(foundSince(progress, 7, today, null)).toBe(20)
+    expect(foundSince(progress, 8, today, null)).toBe(50)
   })
 
   it('starts from the last known count when the day before the period has no point', () => {
-    expect(foundSince(progress, 3, today)).toBe(15)
-    expect(foundSince(progress, 20, today)).toBe(50)
+    expect(foundSince(progress, 3, today, null)).toBe(15)
+    expect(foundSince(progress, 20, today, null)).toBe(50)
   })
 
   it('counts nothing when the last find is older than the period', () => {
-    expect(foundSince(progress, 1, today)).toBe(0)
+    expect(foundSince(progress, 1, today, null)).toBe(0)
   })
 
-  it('leaves out the first day when the collection is younger than the period, or without a limit', () => {
-    // the items already owned at the start all have the date of the first day
-    expect(foundSince(progress, 31, today)).toBe(50)
-    expect(foundSince(progress, 90, today)).toBe(50)
-    expect(foundSince(progress, Infinity, today)).toBe(50)
+  it('counts every find when the collection is younger than the period, or without a limit', () => {
+    expect(foundSince(progress, 90, today, null)).toBe(60)
+    expect(foundSince(progress, Infinity, today, null)).toBe(60)
   })
 
-  it('counts nothing on the first day', () => {
-    expect(foundSince([{ date: '2026-12-31', found: 344 }], 7, today)).toBe(0)
+  it('leaves out the day of the take-over, wherever it is in the progress', () => {
+    // the items already owned have the date of the take-over; the Chronicle gives older finds
+    const takeOver = new Date(2026, 11, 24, 23, 30)
+    expect(foundSince(progress, Infinity, today, takeOver)).toBe(30)
+    expect(foundSince(progress, 8, today, takeOver)).toBe(20)
+    // the take-over is older than the period
+    expect(foundSince(progress, 7, today, takeOver)).toBe(20)
+    expect(foundSince(progress, Infinity, today, new Date(2026, 11, 1, 0, 30))).toBe(50)
   })
 })
