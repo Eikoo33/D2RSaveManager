@@ -1063,7 +1063,7 @@ describe('sheet of the character', () => {
       }
       const withAura = (mercenary: MercenaryInfo | null = { ...INFO, auras: [CONVICTION] }) =>
         answer({ mercenaryStats: MERC, mercenary, items: [...ITEMS, MERC_ITEM] })
-      const auras = (w: W) => tabPanel(w).getComponent({ name: 'MercenaryAuras' })
+      const auras = (w: W) => w.get('.preview').getComponent({ name: 'MercenaryAuras' })
       const detail = (w: W) => w.findComponent({ name: 'SkillDetails' })
       /** aura chosen in the panel of the auras */
       const choose = async (w: W, skill: string | null) => {
@@ -1071,28 +1071,35 @@ describe('sheet of the character', () => {
         await flushPromises()
       }
 
-      it('opens the side window, which shows the chosen aura only, and "← Summary" closes it', async () => {
+      it('shows the auras alone in the side window, then the chosen one under them until "← Summary"', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
-        expect(w.find('.preview-column').exists()).toBe(false)
-        expect(w.get('.body').classes()).toContain('whole')
+        const shownInside = () => [...w.get('.preview').element.children]
+        expect(w.get('.body').classes()).toEqual(['body', 'beside-summary'])
+        expect(shownInside()).toEqual([auras(w).element])
         await choose(w, 'Conviction')
         expect(auras(w).props('selectedId')).toBe('Conviction')
-        expect(w.get('.body').classes()).toEqual(['body', 'beside-summary'])
-        expect([...w.get('.preview').element.children]).toEqual([detail(w).element])
+        expect(shownInside()).toEqual([auras(w).element, detail(w).element])
         expect(detail(w).props('skill')).toEqual(CONVICTION)
         detail(w).vm.$emit('back')
         await flushPromises()
-        expect(w.find('.preview-column').exists()).toBe(false)
+        expect(shownInside()).toEqual([auras(w).element])
         expect(auras(w).props('selectedId')).toBeNull()
       })
 
-      it('choosing it again closes the window', async () => {
+      it('choosing it again closes its detail', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         await choose(w, 'Conviction')
         await choose(w, null)
+        expect(detail(w).exists()).toBe(false)
+      })
+
+      it('opens no side window without an aura', async () => {
+        withAura(INFO)
+        const w = await sheet(WITH_MERC, {}, 'Mercenary')
         expect(w.find('.preview-column').exists()).toBe(false)
+        expect(w.get('.body').classes()).toEqual(['body', 'whole'])
       })
 
       it('stays beside the floating card of an item chosen on the doll, in the panel or in the detail', async () => {
@@ -1660,13 +1667,13 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       return w
     }
 
-    it('floats beside the doll, the tab taking the whole width, and a click outside closes it', async () => {
+    it('floats beside the doll, never in the side window, and a click outside closes it', async () => {
       const w = await mercenary()
       await open(w, 'Insight')
-      expect(card(w).element.parentElement).toBe(w.get('.body.whole > .item-cards').element)
+      expect(card(w).element.parentElement).toBe(w.get('.body > .item-cards').element)
       expect(card(w).classes()).toContain('floating')
       expect(place(w)).toMatchObject({ left: '110px', top: '-40px' })
-      expect(w.find('.preview-column').exists()).toBe(false)
+      expect(w.find('.preview .card-column').exists()).toBe(false)
       await click(w.get('.files').element)
       expect(card(w).exists()).toBe(false)
       expect(document.activeElement).toBe(tile(w, 'Insight').element)

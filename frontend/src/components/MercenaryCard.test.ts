@@ -45,15 +45,16 @@ beforeEach(() => {
 })
 
 describe('mercenary card', () => {
-  it('shows its name, its type, its act and its difficulty, the icon of its variant and its level', () => {
+  it('shows its name, its type, its act and its difficulty, the icon and the name of its variant, its level', () => {
     const w = card()
     expect(text(w, '.merc-name')).toBe('Hazade')
     expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Act 2 · Nightmare')
     const icon = w.get('.merc-hire img.skill-icon')
     expect(icon.attributes('src')).toBe(prayer)
-    expect(icon.attributes('alt')).toBe('Prayer')
-    expect(icon.attributes('title')).toBe('Prayer')
-    expect(text(w, '.merc-hire')).toBe('lvl 20')
+    // the name is written next to it
+    expect(icon.attributes('alt')).toBe('')
+    expect(icon.element.nextElementSibling!.textContent).toBe('Prayer')
+    expect(text(w, '.merc-hire')).toBe('Prayer lvl 20')
     expect(text(w, '.xp-level')).toBe('Level 94')
     expect(w.find('.badge').exists()).toBe(false)
   })
@@ -70,7 +71,7 @@ describe('mercenary card', () => {
     expect(text(card({ variant: '', variantSkill: '' }), '.merc-hire')).toBe('lvl 20')
   })
 
-  it('writes the name of the variant when its skill has no icon', () => {
+  it('writes only the name of the variant when its skill has no icon', () => {
     const w = card({ variant: 'Not A Skill', variantSkill: 'Not A Skill' })
     expect(text(w, '.merc-hire')).toBe('Not A Skill lvl 20')
     expect(w.find('.skill-icon').exists()).toBe(false)
@@ -146,8 +147,7 @@ describe('mercenary card', () => {
     store.status = { language: 'fr' } as Status
     const w = card({ dead: true })
     expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Acte 2 · Cauchemar')
-    expect(text(w, '.merc-hire')).toBe('niv. 20')
-    expect(w.get('.skill-icon').attributes('title')).toBe('Prayer')
+    expect(text(w, '.merc-hire')).toBe('Prayer niv. 20')
     expect(text(w, '.xp-level')).toBe('Niveau 94')
     expect(w.get('.badge').text()).toBe('Mort')
     expect(bar(w).attributes('aria-label')).toBe('Expérience vers le niveau suivant')

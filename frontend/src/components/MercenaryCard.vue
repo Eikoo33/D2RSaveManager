@@ -8,10 +8,10 @@ import SourcedValue from './SourcedValue.vue'
 
 /**
  * Identity card of the mercenary, at the top of its block on the character sheet: name, then type, act and difficulty
- * of hire on one line, then variant (icon of its skill, its name as a tooltip; its name written when the skill has no
- * image) and level of this skill with the items (in blue when they raise it, detail by source like the statistics,
- * `SourcedValue`), line left out when it has neither; "dead" badge, level, and progress bar of the experience towards
- * the next level (full at the maximum level; `ExperienceBar`).
+ * of hire on one line, then variant (icon of its skill, none when it has no image, and its name) and level of this
+ * skill with the items (in blue when they raise it, detail by source like the statistics, `SourcedValue`), line left
+ * out when it has neither; "dead" badge, level, and progress bar of the experience towards the next level (full at the
+ * maximum level; `ExperienceBar`).
  */
 const props = defineProps<{ mercenary: MercenaryInfo }>()
 /** item of a source to show (its `ItemRecord.id`), clicked in the pinned detail of the level */
@@ -42,11 +42,10 @@ const kindLine = computed(() => {
         v-if="icon"
         class="skill-icon"
         :src="icon"
-        :alt="mercenary.variant"
-        :title="mercenary.variant"
+        alt=""
         draggable="false"
       />
-      <span v-else-if="mercenary.variant">{{ mercenary.variant }}</span>{{ ' ' }}
+      <span v-if="mercenary.variant">{{ mercenary.variant }}</span>{{ ' ' }}
       <!-- level of the skill with items: blue when they raise it, detail by source like the statistics -->
       <SourcedValue
         v-if="mercenary.variantSkillLevelWithItems"
@@ -90,7 +89,7 @@ const kindLine = computed(() => {
   font-size: 17px;
   color: var(--gold);
 }
-/* line of the variant: its icon (or its name), then the level of its skill, centred on one line */
+/* line of the variant: its icon, its name, then the level of its skill, centred on one line */
 .merc-hire {
   display: flex;
   align-items: center;

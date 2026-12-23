@@ -23,6 +23,7 @@ import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
 import { useFloatingCards } from '../floatingCards'
 import { rereadItem } from '../rereadItem'
+import MercenaryAuras from './MercenaryAuras.vue'
 import MoveMenu from './MoveMenu.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { prunePicks } from '../selection'
@@ -264,8 +265,8 @@ const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill ===
 /** tabs that draw the items: their cards float */
 const FLOATING_TABS: Tab[] = ['overview', 'character', 'mercenary']
 const floats = computed(() => FLOATING_TABS.includes(shownTab.value))
-/** right column: the side window (skills, quests, chosen aura), or the docked card of the chosen item */
-const hasSide = computed(() => !floats.value || !!chosenAura.value)
+/** right column: the side window (skills, quests, auras if the mercenary has some), or the docked card of an item */
+const hasSide = computed(() => !floats.value || (shownTab.value === 'mercenary' && !!mercenary.value?.auras.length))
 
 // folded groups, choice remembered separately for the mules: by default the belt, and also the equipment for a mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -450,7 +451,7 @@ async function restore() {
       class="body"
       :class="{
         whole: !hasSide,
-        'beside-summary': shownTab === 'skills' || shownTab === 'quests' || !!chosenAura,
+        'beside-summary': hasSide && shownTab !== 'items',
       }"
     >
       <div class="tabs-column">
@@ -525,11 +526,9 @@ async function restore() {
           :stats="mercenaryStats"
           :items="items"
           :selected-id="selected?.id"
-          :selected-aura="selectedAura"
           :read-only="readOnly"
           @select="selected = $event"
           @pick="selectItem"
-          @select-aura="selectedAura = $event"
         />
       </div>
       <!-- not while the sheet is read: the layout beside which they float is not there. Another tab draws them again:
@@ -550,7 +549,7 @@ async function restore() {
       </div>
       <div v-if="hasSide" class="preview-column">
         <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary;
-             on the mercenary tab, the chosen aura; on the items tab, the card of the chosen item -->
+             on the mercenary tab, its auras then the chosen one; on the items tab, the card of the chosen item -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -574,12 +573,21 @@ async function restore() {
             :class-id="character.classId"
             @pick="showItem"
           />
-          <SkillDetails
-            v-else-if="chosenAura"
-            :skill="chosenAura"
-            @back="selectedAura = null"
-            @pick="selectItem"
-          />
+          <template v-else-if="shownTab === 'mercenary'">
+            <MercenaryAuras
+              :auras="mercenary!.auras"
+              :selected-id="selectedAura"
+              @pick="selectItem"
+              @select="selectedAura = $event"
+            />
+            <SkillDetails
+              v-if="chosenAura"
+              class="aura-detail"
+              :skill="chosenAura"
+              @back="selectedAura = null"
+              @pick="selectItem"
+            />
+          </template>
           <!-- on a backup copy, the sets and the copies are those of the saves, without a link to them -->
           <ItemCardColumn
             v-else-if="selected"
@@ -686,7 +694,7 @@ h2 {
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
 }
-/* Overview, Character, Mercenary without a chosen aura: no right column, the tab takes its room */
+/* Overview, Character, Mercenary without an aura: no right column, the tab takes its room */
 .body.whole {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -765,6 +773,10 @@ h2 {
   top: 0;
   max-height: min(100%, 100cqh);
   overflow: auto;
+}
+/* detail of an aura, under the panel of the auras */
+.aura-detail {
+  margin-top: 10px;
 }
 /* narrow sheet: one column, the card or the detail under the tab, over the full width, as in the mockup. A row of the
    item list, the widest content of the left column, needs 384 px (narrower, its status values and its buttons cover

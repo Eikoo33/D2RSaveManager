@@ -1,4 +1,4 @@
-import { enableAutoUnmount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   resetSheet,
@@ -34,7 +34,7 @@ describe('Mercenary tab', () => {
     const card = merc.findComponent({ name: 'MercenaryCard' })
     expect(card.props('mercenary')).toEqual(INFO)
     expect(children.indexOf(card.element)).toBe(0)
-    // the two rows of statistics in a block at the width of the wider one, that the auras do not exceed
+    // the two rows of statistics in a block at the width of the wider one
     const body = merc.get('.merc-body')
     expect(children.indexOf(body.element)).toBe(1)
     expect(rows(w, 'mercenary')).toEqual([
@@ -72,7 +72,7 @@ describe('Mercenary tab', () => {
     expect(tabPanel(w).find('.group-title').exists()).toBe(false)
   })
 
-  it('Mercenary: the auras of its items under the row of its doll; an item clicked there is chosen', async () => {
+  it('Mercenary: the auras of its items in the side window; an item clicked there is chosen', async () => {
     const auras = [
       {
         skill: 'Meditation',
@@ -84,17 +84,27 @@ describe('Mercenary tab', () => {
     ]
     answer({ mercenaryStats: MERC, mercenary: { ...INFO, auras }, items: [...ITEMS, MERC_ITEM] })
     const w = await sheet(WITH_MERC, {}, 'Mercenary')
-    const merc = wearer(w, 'mercenary')
-    const panel = merc.findComponent({ name: 'MercenaryAuras' })
+    expect(tabPanel(w).findComponent({ name: 'MercenaryAuras' }).exists()).toBe(false)
+    const panel = w.get('.preview').getComponent({ name: 'MercenaryAuras' })
     expect(panel.props('auras')).toEqual(auras)
-    // under the two rows of statistics, in the block at their width: not wider than them
-    expect(rows(w, 'mercenary')).toEqual([['doll', 'Statistics'], ['Resistances', 'Other'], ['auras']])
-    expect(merc.get('.stats-row').element.nextElementSibling).toBe(panel.element)
-    expect(panel.element.parentElement).toBe(merc.get('.merc-body').element)
     expect(panel.get('.panel-title').text()).toBe('Auras')
     await panel.get('button.link').trigger('click')
     expect(currentTab(w)).toBe('Mercenary')
     expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
     expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
+  })
+
+  it('Mercenary: shows the card of an item named in the detail of a value or of the level of its skill', async () => {
+    answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    for (const name of ['MercenaryCard', 'StatsPanel']) {
+      for (const from of w.findAllComponents({ name })) {
+        from.vm.$emit('pick', 'Insight')
+        await flushPromises()
+        expect(tooltipItem(w).props('item'), name).toMatchObject({ name: 'Insight' })
+        await w.get('.item-cards button.close').trigger('click')
+        expect(tooltipItem(w).exists()).toBe(false)
+      }
+    }
   })
 })
