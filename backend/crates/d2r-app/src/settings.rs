@@ -31,6 +31,12 @@ use crate::settings::settings_store::{SettingsStore, StoredSettings};
 pub const MAX_SCAN_INTERVAL: i32 = 24 * 60;
 /// Highest interval of the continuous scan, in seconds.
 pub const MAX_LIVE_SECONDS: i32 = 3600;
+/// Lowest opacity of the overlay, in percent.
+pub const MIN_OVERLAY_OPACITY: i32 = 10;
+/// Highest opacity of the overlay, in percent: opaque.
+pub const MAX_OVERLAY_OPACITY: i32 = 100;
+/// Opacity of the overlay, in percent, by default.
+const DEFAULT_OVERLAY_OPACITY: i32 = 50;
 /// Language of the interface and of the items when none is configured, or when the
 /// configured one is unknown.
 pub const DEFAULT_LANGUAGE: Language = Language::En;
@@ -77,6 +83,11 @@ pub struct Settings {
     /// Highest number of item cards the interface shows at once, at least 1. Only the file of
     /// the settings sets it: no update of the interface changes it.
     pub max_floating_cards: u32,
+    /// Opacity of every surface of the overlay, in percent, [`MIN_OVERLAY_OPACITY`] to
+    /// [`MAX_OVERLAY_OPACITY`].
+    pub overlay_opacity: i32,
+    /// Whether the overlay starts when the game starts and stops when it closes.
+    pub overlay_start_with_game: bool,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -260,6 +271,8 @@ impl<S: SettingsStore> AppSettings<S> {
             game_mode: GameMode::default(),
             game_mode_locked: false,
             max_floating_cards: DEFAULT_FLOATING_CARDS,
+            overlay_opacity: DEFAULT_OVERLAY_OPACITY,
+            overlay_start_with_game: true,
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -929,6 +942,12 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
         settings.game_mode_locked = locked;
     }
     apply_floating_cards(settings, stored.max_floating_cards);
+    if let Some(percent) = stored.overlay_opacity {
+        settings.overlay_opacity = percent.clamp(MIN_OVERLAY_OPACITY, MAX_OVERLAY_OPACITY);
+    }
+    if let Some(start) = stored.overlay_start_with_game {
+        settings.overlay_start_with_game = start;
+    }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
         backup.enabled = enabled;
@@ -1288,6 +1307,8 @@ mod tests {
                 game_mode: GameMode::new(Warlock, false),
                 game_mode_locked: false,
                 max_floating_cards: 10,
+                overlay_opacity: 50,
+                overlay_start_with_game: true,
                 backup: default_backup(),
             }
         );
@@ -1351,6 +1372,8 @@ mod tests {
                 game_mode: GameMode::new(Warlock, false),
                 game_mode_locked: false,
                 max_floating_cards: 10,
+                overlay_opacity: 50,
+                overlay_start_with_game: true,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1416,6 +1439,8 @@ mod tests {
             hardcore: Some(true),
             game_mode_locked: Some(true),
             max_floating_cards: Some(4),
+            overlay_opacity: Some(80),
+            overlay_start_with_game: Some(false),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -1441,6 +1466,8 @@ mod tests {
                 game_mode: GameMode::new(Expansion, true),
                 game_mode_locked: true,
                 max_floating_cards: 4,
+                overlay_opacity: 80,
+                overlay_start_with_game: false,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1795,6 +1822,25 @@ mod tests {
     }
 
     #[test]
+    fn the_opacity_of_the_overlay_of_the_file_is_brought_within_the_limits() {
+        for (stored, read) in [
+            (i32::MIN, 10),
+            (9, 10),
+            (10, 10),
+            (100, 100),
+            (101, 100),
+            (i32::MAX, 100),
+        ] {
+            let store = FakeSettingsStore::holding(StoredSettings {
+                overlay_opacity: Some(stored),
+                ..StoredSettings::default()
+            });
+            let settings = settings(&configured(""), &store);
+            assert_eq!(settings.overlay_opacity, read, "{stored}");
+        }
+    }
+
+    #[test]
     fn a_change_from_the_interface_keeps_the_number_of_floating_cards_of_the_file() {
         for (store, kept) in [
             (holding_floating_cards(4), 4),
@@ -1909,6 +1955,8 @@ mod tests {
             game_mode: GameMode::new(Expansion, true),
             game_mode_locked: false,
             max_floating_cards: 10,
+            overlay_opacity: 50,
+            overlay_start_with_game: true,
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),

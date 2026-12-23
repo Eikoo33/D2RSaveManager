@@ -97,6 +97,8 @@ fn stored(settings: &Settings) -> StoredSettings {
         hardcore: Some(settings.game_mode.hardcore),
         game_mode_locked: Some(settings.game_mode_locked),
         max_floating_cards: i32::try_from(settings.max_floating_cards).ok(),
+        overlay_opacity: Some(settings.overlay_opacity),
+        overlay_start_with_game: Some(settings.overlay_start_with_game),
         backup_enabled: Some(backup.enabled),
         backup_dir: Some(backup.dir.clone()),
         backup_on_startup: Some(backup.on_startup),

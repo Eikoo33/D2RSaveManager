@@ -162,6 +162,8 @@ impl FakeApp {
                 game_mode: GameMode::default(),
                 game_mode_locked: false,
                 max_floating_cards: 10,
+                overlay_opacity: 50,
+                overlay_start_with_game: true,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),
