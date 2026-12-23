@@ -138,14 +138,16 @@ function openCharacter(c: CharacterInfo) {
 }
 
 /**
- * Escape closes the sheet of a character, like its cross, when nothing else has a use for the key: neither a card, a
- * menu nor a window that has just closed (it stops the event, or prevents its default action), nor a window still open,
- * nor a search field that holds a text. Listened to on the window, after everything that listens to the page.
+ * Escape closes the sheet of a character, like its cross, or leaves the sheet of the shared stash for the list of the
+ * active characters, when nothing else has a use for the key: neither a card, a menu nor a window that has just closed
+ * (it stops the event, or prevents its default action), nor a window still open, nor a search field that holds a text.
+ * Listened to on the window, after everything that listens to the page.
  */
 function onEscape(e: KeyboardEvent) {
   if (e.key !== 'Escape' || e.defaultPrevented || openWindows().length) return
   if ((e.target as Element).closest<HTMLInputElement>('input[type="search"]')?.value) return
   opened.value = null
+  if (stashView.value && stash.value) folder.value = ''
 }
 const listen = () => window.addEventListener('keydown', onEscape)
 const ignore = () => window.removeEventListener('keydown', onEscape)
