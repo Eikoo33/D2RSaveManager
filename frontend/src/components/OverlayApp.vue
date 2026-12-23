@@ -4,7 +4,7 @@ import { lang } from '../i18n'
 import { applyOverlayOpacity } from '../overlayOpacity'
 import { followShell, hasNativeShell, sendToShell } from '../overlayShell'
 import { viewOf } from '../overlayViews'
-import { refreshStatus } from '../store'
+import { useStatusPolling } from '../statusPolling'
 import OverlayBand from './OverlayBand.vue'
 import OverlayCard from './OverlayCard.vue'
 import OverlayPanel from './OverlayPanel.vue'
@@ -24,8 +24,8 @@ function foldOnEscape(e: KeyboardEvent) {
 }
 
 applyOverlayOpacity()
-// the status carries the language of the user
-void refreshStatus()
+// the status carries the language of the user; the views watch store.revision to read their data again
+useStatusPolling()
 watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
 
 let stopFollowing: () => void
