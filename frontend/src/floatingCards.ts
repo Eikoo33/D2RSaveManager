@@ -11,7 +11,7 @@ import {
 } from 'vue'
 import { config } from './config'
 import type { Offset } from './draggableCard'
-import { floatingPlace, measureFloating, type Place } from './floatingPlace'
+import { floatingPlace, measureFloating, raisedPlace, type Place } from './floatingPlace'
 
 /** card open on a page: its item, whatever the page shows, told apart by its id */
 export interface FloatingCard<T> {
@@ -20,8 +20,10 @@ export interface FloatingCard<T> {
   pinned: boolean
   /** the higher, the more recently the card had the focus */
   rank: number
-  /** place where the card has opened */
+  /** place where the card has opened, or higher since its content has grown */
   place: Place
+  /** height of the card for which this place has been chosen, in px */
+  height: number
   /** move by its band since then */
   offset: Ref<Offset>
   /** drawn when its page was read again: it is drawn again at the same place */
@@ -52,13 +54,16 @@ const GAP = 10
  * `front` is the card that had the focus last: it is drawn above the others and Escape closes it. A click outside
  * closes the cards that are not pinned. A page that no longer draws its cards keeps them open, and finds them again as
  * they were; meanwhile neither Escape nor a click closes them. A page that reads its items again calls `hold` before,
- * then `refresh`: the cards of the items still there stay as they were.
+ * then `refresh`: the cards of the items still there stay as they were. A card that grows goes up to stay in the
+ * window.
  */
 export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   /** open cards, the oldest one first */
   const cards = shallowRef<FloatingCard<T>[]>([])
   /** elements of the cards that the page draws */
   const drawn = new Map<FloatingCard<T>, HTMLElement>()
+  /** observers of the size of these elements */
+  const growths = new Map<FloatingCard<T>, ResizeObserver>()
   /** card that had the focus when the page was read again */
   let focused: FloatingCard<T> | undefined
   let lastRank = 0
@@ -85,6 +90,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       pinned: false,
       rank: ++lastRank,
       place: { left: '0px', top: '0px' },
+      height: 0,
       offset: ref(null),
       held: false,
     })
@@ -118,6 +124,19 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   }
 
   /**
+   * The size of a card has changed: higher than before, it goes up to stay in the window. A tab left then shown again
+   * changes the size too, without a higher card: it stays beside its item. A card that has been moved comes back inside
+   * by itself (`useDraggableCard`).
+   */
+  function keepInside(card: FloatingCard<T>, el: HTMLElement) {
+    const measures = measureFloating(el, el, page.origin(), page.bar?.())
+    // less than a pixel is the rounding of the browser
+    if (card.offset.value || measures.card.height < card.height + 1) return
+    card.place = raisedPlace(card.place, measures)
+    card.height = measures.card.height
+  }
+
+  /**
    * Card just drawn: placed beside its anchor, unless it had been moved before the page took it away, or it is back
    * after a new read. It takes the focus from what has opened it, not from the control that shows it again; after a new
    * read, the card that had the focus has it again, unless something else took it meanwhile.
@@ -128,9 +147,13 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       const taken = cards.value.filter((c) => drawn.has(c) && !c.offset.value).map((c) => c.place)
       const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
       card.place = floatingPlace({ ...measures, gap: GAP, taken })
+      card.height = measures.card.height
     }
     card.held = false
     drawn.set(card, el)
+    const growth = new ResizeObserver(() => keepInside(card, el))
+    growth.observe(el)
+    growths.set(card, growth)
     const giver = card === focused ? document.body : opener
     if (giver && giver === document.activeElement) el.focus({ preventScroll: true })
     if (card === focused) focused = undefined
@@ -155,6 +178,8 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       onVnodeMounted: (node: VNode) => onDrawn(card, node.el as HTMLElement),
       onVnodeBeforeUnmount: () => {
         drawn.delete(card)
+        growths.get(card)!.disconnect()
+        growths.delete(card)
       },
     }
   }

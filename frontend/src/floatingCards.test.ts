@@ -4,6 +4,7 @@ import { defineComponent } from 'vue'
 import type { Settings } from './api'
 import { config } from './config'
 import { useFloatingCards } from './floatingCards'
+import { stubResizeObserver } from './resizeObserver.fixture'
 
 /**
  * page of buttons that open a card each, without a bar above the cards; its cards are plain boxes with the buttons and
@@ -202,13 +203,17 @@ describe('floating cards: closing', () => {
 
 describe('floating cards: place', () => {
   const place = (id: string) => [card(id).style.left, card(id).style.top]
+  let height: number
+  let openerTop: number
 
   beforeEach(() => {
+    height = 200
+    openerTop = 50
     vi.stubGlobal('innerWidth', 1000)
     vi.stubGlobal('innerHeight', 700)
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      if (this.matches('.card-column')) return new DOMRect(0, 0, 300, 200)
-      return this.matches('.opener') ? new DOMRect(100, 50, 40, 40) : new DOMRect()
+      if (this.matches('.card-column')) return new DOMRect(0, 0, 300, height)
+      return this.matches('.opener') ? new DOMRect(100, openerTop, 40, 40) : new DOMRect()
     })
   })
   afterEach(() => {
@@ -230,5 +235,65 @@ describe('floating cards: place', () => {
     w.vm.cards[0].offset.value = { x: 200, y: 0 }
     await open('i2')
     expect(place('i2')).toEqual(['150px', '50px'])
+  })
+  /** the content of a card changes its height */
+  async function grow(id: string, to: number, resized: (el: Element) => void) {
+    height = to
+    resized(card(id))
+    await flushPromises()
+  }
+
+  it('goes up when its content makes it pass the bottom of the window', async () => {
+    const { resized } = stubResizeObserver()
+    openerTop = 450
+    await page(['i1'])
+    expect(place('i1')).toEqual(['150px', '450px'])
+    await grow('i1', 300, resized)
+    expect(place('i1')).toEqual(['150px', '400px'])
+  })
+
+  it('starts at the top of the window when its content makes it higher than the window', async () => {
+    const { resized } = stubResizeObserver()
+    openerTop = 450
+    await page(['i1'])
+    await grow('i1', 900, resized)
+    expect(place('i1')).toEqual(['150px', '0px'])
+  })
+
+  it('keeps its place when it still fits in the window after its content has changed', async () => {
+    const { resized } = stubResizeObserver()
+    await page(['i1', 'i2'], ['i1'])
+    await grow('i2', 300, resized)
+    await grow('i2', 100, resized)
+    expect(place('i2')).toEqual(['174px', '74px'])
+  })
+
+  it('stays beside its item, even out of view, when its tab is left then shown again', async () => {
+    const { resized } = stubResizeObserver()
+    openerTop = 450
+    await page(['i1'])
+    // the browser tells a height of 0 when the tab goes away, then the same height as before when it comes back
+    vi.stubGlobal('innerHeight', 300)
+    await grow('i1', 0, resized)
+    await grow('i1', 200, resized)
+    expect(place('i1')).toEqual(['150px', '450px'])
+  })
+
+  it('leaves the place of a card that has been moved to its move', async () => {
+    const { resized } = stubResizeObserver()
+    openerTop = 450
+    const w = await page(['i1'])
+    w.vm.cards[0].offset.value = { x: 0, y: -300 }
+    await grow('i1', 300, resized)
+    expect(place('i1')).toEqual(['150px', '450px'])
+  })
+
+  it('stops watching the size of a card that closes', async () => {
+    const { isObserved } = stubResizeObserver()
+    await page(['i1'])
+    const closed = card('i1')
+    expect(isObserved(closed)).toBe(true)
+    await cross('i1')
+    expect(isObserved(closed)).toBe(false)
   })
 })
