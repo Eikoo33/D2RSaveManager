@@ -248,6 +248,19 @@ describe('floating cards: closing', () => {
     expect(heard).toHaveBeenCalledOnce()
   })
 
+  it('keeps its cards when Escape has just closed a window, already gone from the page', async () => {
+    await page(['i1'])
+    const dialog = document.body.appendChild(document.createElement('div'))
+    dialog.setAttribute('aria-modal', 'true')
+    dialog.tabIndex = -1
+    dialog.addEventListener('keydown', () => dialog.remove())
+    dialog.focus()
+    await escape()
+    expect([dialog.isConnected, ids()]).toEqual([false, ['i1']])
+    await escape()
+    expect(ids()).toEqual([])
+  })
+
   it('leaves Escape alone while its page is out of the document, behind another tab', async () => {
     const w = await page(['i1'])
     const heard = vi.fn()

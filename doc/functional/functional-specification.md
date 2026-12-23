@@ -189,7 +189,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Case when the user presses Escape | Result |
     |---|---|
     | a window is open and has the focus | the window closes. The sheet stays |
-    | a window is open and has lost the focus | nothing closes: the window and the sheet stay |
+    | a window is open and has lost the focus | nothing closes: the window, the floating cards and the sheet stay |
     | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
     | the pinned detail of a value has the focus | the detail closes. The sheet stays |
     | a floating card is shown ([`EF-PERS-12`](#ef-pers-12)) | the card closes. The sheet stays |
@@ -482,7 +482,7 @@ The interface is a web application, served on the user's machine by the backend,
     | click outside the cards | the cards without a pin |
     | another character opened | all |
 
-    The next Escape closes the next card. When no card is left, it closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu or a window open above the sheet takes Escape first.
+    The next Escape closes the next card. When no card is left, it closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu open above the sheet closes first. While a window is open, Escape closes no card, even when the window has lost the focus.
 
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.

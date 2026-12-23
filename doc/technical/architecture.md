@@ -275,7 +275,7 @@ frontend/src/
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead()
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
-  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape, wherever the focus is; shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
+  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. Escape is left alone when the focus is in the list itself, whose component closes it, in a window above the list or in another floating element; shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
   dialogs.ts        dialog state read by DialogHost (confirmDialog, alertDialog, promptDialog), folderLabel(), and the
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.

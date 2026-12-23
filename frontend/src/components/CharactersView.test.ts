@@ -1196,6 +1196,24 @@ describe('Escape beside the open sheet of a character', () => {
       expect(sheetOpen(w)).toBe(false)
     })
 
+    it('closes neither the card nor the sheet while a window is open that has lost the focus', async () => {
+      const { w } = await opened()
+      await w.get('.tile[title="Shako"]').trigger('click')
+      await flushPromises()
+      void confirmDialog('Sure?', '')
+      const dialogs = mount(DialogHost, { attachTo: document.body })
+      await flushPromises()
+      const state = () => [sheetOpen(w), cards(w), dialog.current?.title]
+      await press(document.body)
+      expect(state()).toEqual([true, 1, 'Sure?'])
+      await press(dialogs.get('.dialog').element)
+      expect(state()).toEqual([true, 1, undefined])
+      await press(document.body)
+      expect(state()).toEqual([true, 0, undefined])
+      await press(document.body)
+      expect(sheetOpen(w)).toBe(false)
+    })
+
     it('closes the menu of the favourite lists first', async () => {
       const { w } = await opened()
       await openTab(w, 'Items')

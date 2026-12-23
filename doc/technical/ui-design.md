@@ -3337,9 +3337,11 @@ A toast is the message of the last action.
 - In the Items tab, ✕ of the card gives the focus back to the row of the item. The arrows go on from it.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
 - **Escape closes one thing at a time**, the one on top first:
-  1. the window, the menu, the list or the detail of a value that is open;
+  1. the window that has the focus, the pinned detail of the value that has the focus, or the open menu or list, with or without the focus;
   2. on the sheet of a character, the floating card focused last;
   3. the sheet itself, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
+- A window that has lost the focus does not close with Escape. While it is open, the floating cards and the sheet stay open too.
+- The detail of a value that only the mouse has opened does not close with Escape. The key goes to the next thing to close.
 - Escape pressed in a search field that holds a text leaves the sheet open.
 
 ### Multiple selection of characters
@@ -3414,7 +3416,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |
-| Escape | closes the card focused last, even pinned |
+| Escape | closes the card focused last, even pinned. It closes no card while a window is open |
 | click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
 - The move of a replaced card is forgotten.
