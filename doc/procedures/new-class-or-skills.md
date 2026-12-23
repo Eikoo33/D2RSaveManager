@@ -184,7 +184,7 @@ The backend cases come first, by topic, then the front end.
 | Tree names | `skills_and_classes.rs` `tree_name` → `"?"` | the trees are titled "?" |
 | Skills of the class | `class_skill_ids` (`skills_and_classes.rs`) filters `skills.txt` on `charclass`. A code missing from `CLASS_CODES` gives the skill class `-1` (`parse_skills`) | an empty list (see below) |
 | Vitality / energy rates | `statistics.rs`, `class.map_or(Rates::default(), …)` | life, mana and stamina with items get nothing from the vitality and energy of the items (test `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`) |
-| Hands rules | `equipment.rs` `class_code` → `None` | two weapons are refused (`TwoWeaponsNotAllowed`). A `1or2handed` sword takes both hands |
+| Hands rules | `equipment.rs` `class_code` → `None` | two weapons are refused (`TwoWeaponsNotAllowed`). A `1or2handed` sword takes both hands. A two-handed weapon is refused next to a grimoire |
 
 `1or2handed` is a column of `weapons.txt`. It marks a two-handed sword that a barbarian holds in one hand.
 
@@ -418,14 +418,15 @@ The functions below are the `descfunc` values of `itemstatcost.txt` (see [Codes 
   - `required_class_id("<type>")` gives the new id.
 - The description gets `requiredClass` automatically (`describe/described_item.rs`, `describe_item`).
 
-**Hand rules.** `check_hands` and `in_both_hands` (`equipment.rs`) name two classes:
+**Hand rules.** `check_hands`, `in_both_hands` and `held_with_a_grimoire` (`equipment.rs`) name three classes:
 
 - the barbarian: two weapons, `1or2handed` swords in one hand;
-- the assassin: two claws.
+- the assassin: two claws;
+- the Warlock: a two-handed weapon with a grimoire.
 
 Try the new class in the game. If it has such a rule, add:
 
-- a constant next to `BARBARIAN` / `ASSASSIN`;
+- a constant next to `BARBARIAN` / `ASSASSIN` / `WARLOCK`;
 - a case in `check_hands`, with its test;
 - a line in `business-rules.md`.
 

@@ -954,7 +954,7 @@ Hatched cells:
 - `.centred-page` centres the content of an element on `--page-width` by widening its left and right padding: `max(22px, calc((100% - max) / 2 + 22px))`.
 - The element keeps its full width, so a scroll container keeps its scroll bar at the edge of the window.
 - A sub-tab bar with the same class lines up with the content below it.
-- It is used by the Transfer tab. The Backups and Scans pages use the class `window-page`, which has the same maximum width.
+- Only the Favourites sub-tab of Transfer uses it.
 
 #### Frames and columns
 

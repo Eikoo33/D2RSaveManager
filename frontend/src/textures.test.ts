@@ -91,7 +91,7 @@ describe('textured elements', () => {
     ['the page', '<div></div>', 'stone-page'],
     ['the header', '<header class="top" data-it></header>', 'metal-worn'],
     ['the edge of the header', '<header class="top" data-it></header>', 'gold-trim'],
-    ['a window', '<section class="card window" data-it></section>', 'stone-window'],
+    ['a window', '<section class="window" data-it></section>', 'stone-window'],
     ['a side window', '<aside class="sidebar window side" data-it></aside>', 'metal-worn'],
     ['the title of a window', '<div class="window"><h2 class="window-title" data-it></h2></div>', 'band-ornament'],
     ['a title with buttons', '<div class="window"><div class="title-strip" data-it></div></div>', 'gold-trim'],

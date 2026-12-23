@@ -415,15 +415,4 @@ code {
 .ok {
   color: var(--ok);
 }
-/* mark of the changes not saved: at the left of the foot, it wraps in a narrow window */
-.unsaved {
-  flex: 1;
-  min-width: 0;
-  color: var(--gold-pale);
-}
-.unsaved::before {
-  content: '●';
-  margin-right: 8px;
-  color: var(--gold);
-}
 </style>

@@ -534,12 +534,6 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 
 **Gaps.** `--window-gap` (8 px) separates two windows of a page, and the windows from the edges of the tab.
 
-**A page that is one window** uses `.window-page`. The window of such a page:
-
-- is centred, with 22 px on each side;
-- is `--page-width` wide at most (1180 px);
-- is as high as the tab.
-
 The windows of each tab:
 
 | Tab | Windows | Title strip |
@@ -550,7 +544,7 @@ The windows of each tab:
 | Transfer › Move | each of the two owners, the buffer, the favourites panel | the name of the owner, under its choice; "Buffer (N)"; "Favourites" |
 | Transfer › Favourites | the lists, the chosen list | "Favourite lists"; the name of the list |
 | Backups | the state, the restore, the history, the settings | "Backup of the saves", "Restore", "History", "Settings" |
-| Scans | one | "Scans of the saves" |
+| Scans | the scans, the settings | "Scans of the saves", "Settings" |
 
 In the Items tab, the card of the item is not a window. It is a column of the window "Items".
 
@@ -731,7 +725,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--page-width` | 1180 px | width of the centred pages, `.window-page` and `.centred-page` (section 7.8) |
+| `--page-width` | 1180 px | width of the centred pages, `.centred-page` (section 7.8) |
 | `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 64 / 6 px | the item tiles of `.tile-grid` |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
@@ -953,7 +947,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 ### Rules
 
-- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button.
+- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button. The Scans tab has one main action per window. "Scan now" is the main action of the scans window. "Save" is the main action of the settings window.
 - **A dangerous action is `danger`, never `primary`.** Examples: the deletion of a folder, of a backup or of a dated collection, the import of the data.
 - **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
 - **`ghost` is reserved for icon-only buttons**:
@@ -1090,7 +1084,7 @@ Badges are small square boxes `.badge`: 11.5 px, padding 1 × 7, `--panel-2` bac
 | `archived` | `--gold-pale`, border `--gold-deep` |
 | `mule` | light blue `#9fc7e8`, border `#2f4a61` |
 | `warn` | `--warn`, border `--warn-border` |
-| `trigger-badge` | the trigger of a backup, in the state window and in the history of the Backups tab (`BackupState`, `BackupHistory`). Its colours are given below, after those of the `trig` badge |
+| `trigger-badge` | the trigger of a backup or of a scan, in the state and in the history of the Backups and Scans tabs (`BackupState`, `BackupHistory`, `ScanState`, `ScanHistory`). Its colours are given below |
 
 A badge that names an archive folder (`FolderBadge`) starts with the folder pictogram of the folder sidebar: 1em high, in the colour of its text, 4 px before the text.
 
@@ -1102,27 +1096,26 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | `space` | `CharactersView` | free-room count of a mule card or row, with the item shape | light green `#a6e0a6` on a dark green |
 | `copies` | Items tab | "×N copies" of a group | `--gold` on a `--gold-dim` border |
 | `novelties` | header (`App.vue`) | on the Collection tab, the number of finds of the collection not seen yet. Tooltip and label: "N new finds", or "1 new find" | `--gold` on a `--gold-dim` border, like `copies`, in the body font. The count draws the eye but is not a warning |
-| `trig` | `ScansView` | trigger of a scan of the history | see below |
 | `new` | backup history | "new folder" of a backup run | `--ok`, border `--ok-border` |
 | `git` | backup history | git outcome of a backup run | `--ok` when committed or pushed, `--error` on an error |
 | `origin` | `CollectionStats` | origin of a find, in the list of the last finds | the plain badge, smaller (12 px) |
 
-Colours of a `trig` badge:
-
-| Trigger | Colour |
-|---|---|
-| manual | `--gold` |
-| scheduled | light blue `#9fc7e8` |
-| live | `--warn` |
-
 Colours of a `trigger-badge`:
 
-| Trigger | Who started the backup | Colour, border |
+| Trigger | Who started the backup or the scan | Colour, border |
 |---|---|---|
 | manual | the user | `--gold-pale`, `--gold-deep` |
-| daily | the application alone | `--automatic`, `--automatic-border` |
-| game launched, during the game, game closed | the game | `--warn`, `--warn-border` |
-| start-up | | the plain badge |
+| daily; automatic scan | the application alone | `--automatic`, `--automatic-border` |
+| game launched, during the game, game closed; continuous scan | the game | `--warn`, `--warn-border` |
+| start-up; change | | the plain badge |
+
+The trigger "change" / « Changement » is that of a scan that follows an action of the application:
+
+- a character moved to a folder, or a folder created, renamed or deleted;
+- items moved;
+- a character restored from a backup;
+- data imported;
+- a change of the saves folder, of a language, of the miscellaneous items, of the game mode, or of the setting of the dated collections.
 
 ### Other badges and rows
 
@@ -1179,7 +1172,8 @@ All are files of `frontend/src/components/`.
 | `BackupView` | the Backups tab: one page of four windows |
 | `BackupState`, `BackupRestore`, `BackupHistory`, `BackupSettings` | the four windows of the Backups tab: the state with "Back up now", the dated backups and their characters, the history, the settings |
 | `BackupSheet` | the window over the Backups tab that holds the read-only sheet of a character of a backup |
-| `ScansView` | the Scans tab |
+| `ScansView` | the Scans tab: one page of two windows |
+| `ScanState`, `ScanHistory`, `ScanSettings` | the parts of the Scans tab: the state with "Scan now", the history, the settings window |
 | `HistoryPager` | the pager of a history |
 | `TransferView` | the Transfer tab: its strip and its sub-tabs |
 | `MoveView` | the Move sub-tab |
@@ -1230,7 +1224,7 @@ Whatever the window height, every region whose content can exceed it scrolls, wi
 - the Move sub-tab: the body of each window scrolls inside its frame;
 - the Favourites sub-tab: it scrolls as a whole;
 - the Collection tab: the content of the left window, the groups of the wall in the middle. In the right window, the last finds never scroll: the list shows only the rows that fit (section 7.11);
-- the Scans tab: the content of its window scrolls inside its frame;
+- the Scans tab: in the main window, only the list of the scans scrolls. The settings window scrolls inside its frame;
 - the Backups tab: each of its four windows scrolls inside its frame.
 
 On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `style.css`) instead of collapsing to 0:
@@ -1268,7 +1262,7 @@ Its content:
 
    | Button | Action |
    |---|---|
-   | ⟳ | rescan; its `title` gives the last and next scans |
+   | ⟳ | "Scan now". Its `title` gives this name, then the last and next scans. It is disabled while a scan asked by the user runs, like "Scan now" of the Scans tab |
    | ? | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons: it leads to a file rather than acting in the page |
    | ⚙ | settings |
    | ⓘ | about |
@@ -2061,7 +2055,13 @@ The runs are in one list, with one `--border` separator between two runs. The pa
 - A run with an error has a faint red background (7 % of `--game-red`) and a 2 px `--game-red` bar on its left.
 - A hovered run that expands has a `--panel-2` background.
 
-**Run row**: 13 px, padding 7 × 12, gap 12, on the grid of the run rows (below, [History of the Scans tab and run row](#history-of-the-scans-tab-and-run-row)).
+**Run row**: 13 px, padding 7 × 12, gap 12, on a grid **150 · 120 · minmax(120px, 1fr) · minmax(200px, 2fr) · 60**:
+
+1. the date, with ▸ / ▾ when the run expands;
+2. the trigger badge;
+3. the dated folders (ellipsis, "new folder" badge);
+4. the result;
+5. the duration, right-aligned.
 
 **Causes of a failure.** Every cause is written under the row, not only the first one. Each cause has its own line, which starts at the third column. It is 13 px, in the game red `--game-red`. A long cause wraps anywhere.
 
@@ -2074,54 +2074,96 @@ The runs are in one list, with one `--border` separator between two runs. The pa
 
 Each cause then takes the full width of the row.
 
-#### Frame of the Scans page
+#### Page of the Scans tab
 
-- a page **1180 px wide at most, centred** (`.window-page`): 22 px on each side, 8 px above and below;
-- it holds one window, as high as the tab, with the title strip "Scans of the saves";
-- the content of the window scrolls inside its frame (padding 14 16 18).
+The tab is one screen. It shows two windows side by side. Each one has the full height of the tab and its own title strip:
 
-#### Card head of the Scans tab
-
-The first block of the window. Bottom border, 14 px below, gap 24:
-
-- on the left, the introduction (13 px, muted, 720 px at most);
-- on the right, the **status lines**: right-aligned, one per line, 12.5 px, muted, 380 px at most, never shrinking.
-
-#### Form of the Scans tab
-
-A column (gap 14, padding 16 0 18, bottom border). Two lines, each with its hint:
-
-- "Automatic scan every [number, 80 px] minutes";
-- "Continuous scan while the game is running, every [number, 80 px] seconds".
-
-- Hints sit at the end of their line (6 px before them) and wrap with it.
-- Actions are **aligned right**: "Scan now" (text button), then "Save" (`primary`).
-
-#### History of the Scans tab and run row
-
-A section title (`.section-title`, 16 px above), then the runs in one list, one `--border` separator between two runs. A run with an error has a faint red background. A hovered run that expands has a `--panel-2` background.
-
-**Run row**, in both tabs: 13 px, padding 7 × 12, gap 12, on a grid **150 · 120 · minmax(120px, 1fr) · minmax(200px, 2fr) · 60**:
-
-| Column | Backups | Scans |
+| Window | Title (en / fr) | Place |
 |---|---|---|
-| 1 | date, with ▸ / ▾ when the run expands | the same |
-| 2 | trigger badge | the same |
-| 3 | dated folders (ellipsis, "new folder" badge) | content counts |
-| 4 | result | the same |
-| 5 | duration, right-aligned | the same |
+| main | "Scans of the saves" / « Scans des sauvegardes » | on the left: the state, then the history |
+| settings | "Settings" / « Paramétrage » | a column on the right |
 
-**Expanded scan**: its detail is indented 36 px. It holds the re-read / cached line, and the files with their status (status label 74 px wide, `columns: 2 320px`).
+- The same gap (`--window-gap`) surrounds the windows and separates them.
+- The settings column is 300 px wide. The main window takes the rest.
+- **Narrow page.** In a page of 1300 px or less, the settings column is 264 px wide.
+- In the main window, only the list of the scans scrolls. The state, the title of the history, the headers and the pager stay visible. The page never scrolls.
 
-**Narrow window.** The row of a scan needs about 810 px of window. **Under 900 px** of width, it stacks on three lines (grid **150 · minmax(0, 1fr) · 60**, 4 px between lines):
+#### State of the scans
 
-1. date, trigger badge and duration;
-2. the content counts;
-3. the result.
+A block at the top of the main window: `--panel-2` background, 1 px `--border` border, padding 12 × 16, gap 24.
+
+On the left, three lines, 6 px apart:
+
+1. the last scan: its date (18 px, 600, `--gold-pale`), then the badge of its trigger (section 6);
+2. its result (14.5 px): the unreadable files in `.error-text`, if any, then the content read;
+3. the next scan (13 px, `--muted`).
+
+On the right, **Scan now** (`primary`), then its hint, centred under it.
+
+- **Unreadable files.** When the last scan left some, the block has a `--game-red` border, and a 2 px bar of the same colour on its left.
+- **Introduction.** Under the block, a 13 px muted text says what a scan does. It is always visible.
+- **Narrow page.** The padding is 10 × 14 and the gap 16. The last scan is 16 px high, its result 14 px.
+
+#### History of the Scans tab
+
+Top → bottom:
+
+1. the section title "Scan history" (`.section-title`);
+2. a hint: what the counts cover;
+3. the headers of the columns (12 px, muted);
+4. the list;
+5. the pager.
+
+**Day.** A line names the day, above the scans of that day. It is 12.5 px, `--muted`, on a `--panel` background.
+
+**Row of a scan**: 13 px, padding 7 × 12, gap 12, on a grid **116 · 110 · minmax(250px, 1.2fr) · minmax(210px, 1fr) · 60**:
+
+1. the time with its seconds, with ▸ / ▾;
+2. the trigger badge;
+3. the result: the saves changed and removed in semi-bold, or "unchanged" (faint), then the unreadable files in `.error-text`;
+4. the content read, muted;
+5. the duration, faint, right-aligned.
+
+- One `--border` separator stands between two rows. A hovered row has a `--panel-2` background.
+- A scan without change has its time in `--muted`.
+- A scan with unreadable files has the look of a failed run: a faint red background and a 2 px `--game-red` bar on its left.
+- No result is green: a scan that found no change is as normal as one that found some.
+
+**Narrow page.** In a page of 1300 px or less, a row takes two lines (grid **116 · 110 · minmax(0, 1fr) · 60**, 3 px between them):
+
+1. time, trigger badge, result and duration;
+2. the content read, under the result. Its header is hidden.
+
+#### Detail of a scan
+
+The detail opens under its row. It starts under the trigger badge (140 px from the left, 13 px).
+
+1. The unreadable files, one per line, each with its reason in `.error-text`.
+2. The other files, in columns (`columns: 3 220px`).
+3. "No save added, modified or removed.", faint, when both lists are empty.
+4. A faint line (12.5 px): the saves read from disk and from the cache, "Every save was counted again" when it applies, then the saves folder.
+
+Each file has its status before its name (12 px, 92 px wide at least):
+
+| Status | Colour |
+|---|---|
+| added | `--text` |
+| modified, counted again | `--automatic` |
+| removed | `--gold-pale` |
+| unreadable | `--error` |
+
+A name that opens a sheet is in `--gold-pale`. The other names have the colour of the text.
+
+#### Settings window of the Scans tab
+
+The window has the stone texture of a main window, like the settings of the Backups tab.
+
+- **Fields.** The window has two fields, 14 px apart. Each has its label, a number input (80 px) with its unit, then its hint.
+- **Foot.** The foot is the same as in the Backups tab. The mark "Changes not saved" is on the left, **Save** (`primary`) on the right. **Save** is disabled while nothing is changed.
 
 #### Pager (`HistoryPager`)
 
-The pager is one line under the list, below a 1 px `--border` line (gap 14, padding 8 × 14, 13 px). In the Backups tab, it is the foot of the History window. It stays visible while the runs scroll.
+The pager is one line under the list, below a 1 px `--border` line (gap 14, padding 8 × 14, 13 px). It is the foot of the History window in the Backups tab, and of the main window in the Scans tab. It stays visible while the runs scroll.
 
 - on the left, "21–40 of 57" (faint);
 - then, pushed to the right, « ‹ "page X / Y" (90 px, centred) › » (`small`);
@@ -2150,7 +2192,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 |---|---|
 | strip of the sub-tabs | the **whole width**, with its sides level with the windows of Move |
 | content of **Move** | the **whole width** of the window, 12 px on each side |
-| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`), at least 22 px on each side, as the Scans page |
+| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`), at least 22 px on each side |
 
 The centring of Favourites widens the side padding of its scroll container (`.centred-page` of `style.css`). So the scroll bar stays at the edge of the window.
 

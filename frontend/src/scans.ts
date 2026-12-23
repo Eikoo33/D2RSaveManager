@@ -1,0 +1,93 @@
+import { reactive } from 'vue'
+import { api, type ScanRun } from './api'
+import { formatNumber, t, tCount, type Key } from './i18n'
+import { usePagedHistory } from './pagedHistory'
+import { changed, toast, toastError } from './store'
+
+// State of the scans shared by the parts of the Scans tab: each part reads it here, none keeps its own copy.
+
+/** state before the first read; the size of a page of the history is the one remembered by the browser */
+export function newScans() {
+  return {
+    /** history of the scans, 20 lines a page by default */
+    runs: usePagedHistory<ScanRun>('d2r.scanPageSize', (page, size) => api.scans(page, size)),
+    /** last scan recorded, whatever the page shown; null before the first read or without a scan */
+    last: null as ScanRun | null,
+    /** type of each owner that the Characters tab can open, by its identifier: those of the game mode shown */
+    owners: {} as Record<string, 'character' | 'stash'>,
+    /** the Scans tab was opened: it asked for the history at least once, even in vain */
+    opened: false,
+    /** an immediate scan was asked, and its answer is awaited */
+    scanning: false,
+  }
+}
+
+export const scans = reactive(newScans())
+
+/** the first line of the history alone: the page shown may be another one */
+async function readLast() {
+  scans.last = (await api.scans(0, 1)).items[0] ?? null
+}
+
+/** reads the current page of the history and the last scan; rejects if one of them fails, what was known is kept */
+export async function readScans() {
+  scans.opened = true
+  await Promise.all([scans.runs.load(), readLast()])
+}
+
+/** reads the history and the last scan again; what was known is kept if it fails */
+export async function refreshScans() {
+  try {
+    await readScans()
+  } catch {
+    // backend stopped: the banner of the header already says so
+  }
+}
+
+/** reads the owners that the Characters tab can open; those known are kept, without a message, if it fails */
+export async function readOwners() {
+  try {
+    const [characters, stashes] = await Promise.all([api.characters(), api.stashes()])
+    scans.owners = Object.fromEntries([
+      ...characters.map((c) => [c.id, 'character']),
+      ...stashes.map((s) => [s.id, 'stash']),
+    ])
+  } catch {
+    // the names of the history stay plain text, or keep the links already known
+  }
+}
+
+/** what started a scan, as its badge says it; a trigger without a text is written as it is */
+export function triggerLabel(trigger: string): string {
+  const key = `scans.trigger.${trigger}` as Key
+  const label = t(key)
+  return label === key ? trigger : label
+}
+
+/** what a scan read: its characters, its stashes and its items */
+export function contentRead(run: ScanRun): string {
+  return [
+    tCount('count.characters', run.characterCount, { n: run.characterCount }),
+    tCount('count.stashes', run.stashCount, { n: run.stashCount }),
+    tCount('count.items', run.itemCount, { n: formatNumber(run.itemCount) }),
+  ].join(' · ')
+}
+
+/**
+ * scans the saves now, for the header and for the Scans tab: has the views reload, shows the first page of the history if
+ * the tab was opened, then says it is done, or its error
+ */
+export async function scanNow() {
+  scans.scanning = true
+  try {
+    await api.rescan()
+    changed()
+    scans.runs.page = 0
+    if (scans.opened) await refreshScans()
+    toast(t('rescan.done'), 'info', 2000)
+  } catch (e) {
+    toastError(e)
+  } finally {
+    scans.scanning = false
+  }
+}

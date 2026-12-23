@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { api } from './api'
-import { changed, closeToast, refreshStatus, store, toast, toastError } from './store'
+import { closeToast, refreshStatus, store } from './store'
 import { config, ensureConfig } from './config'
+import { scanNow, scans } from './scans'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
@@ -23,7 +23,6 @@ const savedTab = localStorage.getItem('tab') as Tab | null
 const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
 const showSettings = ref(false)
 const showAbout = ref(false)
-const refreshing = ref(false)
 let poll: number | undefined
 /** refresh of the status: every 2 s while the game runs (continuous scan), otherwise every 10 s */
 const POLL_LIVE_MS = 2000
@@ -32,13 +31,13 @@ let lastRevision = ''
 
 const scanTitle = computed(() => {
   const s = store.status
-  if (!s) return t('rescan')
+  if (!s) return t('scans.runNow')
   const next = s.liveScan
     ? t('scan.live')
     : s.nextScanAt
       ? t('scan.next', { date: formatDate(s.nextScanAt) })
       : t('scan.off')
-  return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
+  return `${t('scans.runNow')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
 })
 
 /** finds of the collection of the mode shown that are not seen yet, from the status */
@@ -67,19 +66,6 @@ watch(
     if (request) setTab('transfer')
   },
 )
-
-async function rescan() {
-  refreshing.value = true
-  try {
-    await api.rescan()
-    changed()
-    toast(t('rescan.done'), 'info', 2000)
-  } catch (e) {
-    toastError(e)
-  } finally {
-    refreshing.value = false
-  }
-}
 
 async function tick() {
   await refreshStatus()
@@ -163,7 +149,7 @@ onUnmounted(() => clearTimeout(poll))
         {{ t('game.running') }}
       </span>
       <div class="icons">
-        <button class="ghost" :disabled="refreshing" :title="scanTitle" @click="rescan">⟳</button>
+        <button class="ghost" :disabled="scans.scanning" :title="scanTitle" @click="scanNow">⟳</button>
         <a
           class="ghost"
           href="/user-guide.pdf"
