@@ -63,6 +63,7 @@ const messages = {
   'banner.offline': 'The backend is not responding. Start it and reload the page.',
   'banner.noSaves': 'Saves folder not found:',
   'update.available': 'Version {version} is available.',
+  'update.current': 'You have version {version}.',
   'update.download': 'Download',
   'update.dismiss': 'Ignore this version',
   'change': 'Change',

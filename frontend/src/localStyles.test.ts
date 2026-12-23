@@ -109,7 +109,13 @@ const COLOURS: Allowed = {
   },
   ItemResultRow: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
   PickMark: { '#1a1408': 'dark tick on its gold plate' },
-  UpdateBanner: { '#0f3236': TURQUOISE, '#8fe3dc': TURQUOISE, '#b5f0ea': TURQUOISE },
+  UpdateBanner: {
+    '#0f3236': TURQUOISE,
+    '#1d5b61': TURQUOISE,
+    '#3d8f96': TURQUOISE,
+    '#8fe3dc': TURQUOISE,
+    '#d4f7f3': TURQUOISE,
+  },
 }
 
 const RADII: Allowed = {

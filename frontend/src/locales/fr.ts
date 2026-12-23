@@ -62,6 +62,7 @@ const messages: Record<Key, string> = {
   'banner.offline': 'Le backend ne répond pas. Lancez-le puis rechargez la page.',
   'banner.noSaves': 'Dossier des sauvegardes introuvable :',
   'update.available': 'La version {version} est disponible.',
+  'update.current': 'Vous avez la version {version}.',
   'update.download': 'Télécharger',
   'update.dismiss': 'Ignorer cette version',
   'change': 'Changer',

@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { store } from '../store'
 import { t } from '../i18n'
 import { checkForUpdate, dismissedVersion, dismissVersion, newerRelease } from '../updateCheck'
+import ExternalIcon from './ExternalIcon.vue'
 
 const dismissed = ref(dismissedVersion())
 
@@ -30,31 +31,43 @@ function dismiss(version: string) {
 <template>
   <!-- common shape of the banners (.banner): style of App.vue, which applies to the root of this component -->
   <div v-if="release" class="banner update">
-    {{ t('update.available', { version: release.version }) }}
-    <a :href="release.url" target="_blank" rel="noopener">{{ t('update.download') }}</a>
-    <button
-      class="ghost"
-      :title="t('update.dismiss')"
-      :aria-label="t('update.dismiss')"
-      @click="dismiss(release.version)"
-    >
-      ✕
-    </button>
+    <span class="said">
+      <strong>{{ t('update.available', { version: release.version }) }}</strong>
+      {{ t('update.current', { version: store.status!.version }) }}
+    </span>
+    <a class="button small" :href="release.url" target="_blank" rel="noopener">
+      {{ t('update.download') }}
+      <ExternalIcon />
+    </a>
+    <button type="button" class="small ignore" @click="dismiss(release.version)">{{ t('update.dismiss') }}</button>
   </div>
 </template>
 
 <style scoped>
 .update {
+  border-bottom: 1px solid #1d5b61;
   background: #0f3236;
   color: #8fe3dc;
 }
-.update a {
-  color: #b5f0ea;
-  text-decoration: underline;
+.said strong {
+  font-weight: 600;
+  color: #d4f7f3;
 }
-.update button.ghost {
+/* narrow window: the sentence wraps, never a button */
+.update :is(.button, .ignore) {
+  flex: none;
+  white-space: nowrap;
+}
+.update .button {
+  border-color: #3d8f96;
+  color: #d4f7f3;
+}
+.update .ignore {
   margin-left: auto;
-  padding: 0 6px;
+  border-color: #1d5b61;
   color: inherit;
+}
+.update :is(.button, .ignore):hover {
+  border-color: var(--gold);
 }
 </style>

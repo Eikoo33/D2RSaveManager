@@ -35,10 +35,9 @@ beforeEach(() => {
 })
 
 describe('notice of a new version', () => {
-  it('announces the newer release, with a link to its page and a ✕ to ignore it', async () => {
-    const w = await open()
-    const banner = w.get('.banner.update')
-    expect(banner.text()).toContain('Version 1.3 is available.')
+  it('announces the newer release and the running version, with a framed link to its page', async () => {
+    const banner = (await open()).get('.banner.update')
+    expect(banner.get('.said').text()).toBe('Version 1.3 is available. You have version 1.2.0.')
     const link = banner.get('a')
     expect([link.text(), link.attributes('href'), link.attributes('target'), link.attributes('rel')]).toEqual([
       'Download',
@@ -46,21 +45,23 @@ describe('notice of a new version', () => {
       '_blank',
       'noopener',
     ])
-    const close = banner.get('button')
-    expect(close.classes()).toContain('ghost')
-    expect([close.text(), close.attributes('aria-label'), close.attributes('title')]).toEqual([
-      '✕',
-      'Ignore this version',
-      'Ignore this version',
-    ])
+    expect(link.classes()).toEqual(expect.arrayContaining(['button', 'small']))
+    expect(link.get('svg').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('ignores this version with a text button, never with a cross', async () => {
+    const button = (await open()).get('.banner button')
+    expect(button.text()).toBe('Ignore this version')
+    expect(button.classes()).toContain('small')
+    expect(button.classes()).not.toContain('ghost')
   })
 
   it('reads in French', async () => {
     store.status = status('1.2.0', 'fr')
     const w = await open()
-    expect(w.text()).toContain('La version 1.3 est disponible.')
+    expect(w.get('.said').text()).toBe('La version 1.3 est disponible. Vous avez la version 1.2.0.')
     expect(w.get('a').text()).toBe('Télécharger')
-    expect(w.get('button').attributes('aria-label')).toBe('Ignorer cette version')
+    expect(w.get('button').text()).toBe('Ignorer cette version')
   })
 
   it('shows nothing when the running version is the latest', async () => {
@@ -69,7 +70,7 @@ describe('notice of a new version', () => {
     expect(w.find('.banner').exists()).toBe(false)
   })
 
-  it('closes with the ✕ and keeps the version: it does not come back for it, but for the next one', async () => {
+  it('closes with this button and keeps the version: it does not come back for it, but for the next one', async () => {
     const w = await open()
     await w.get('button').trigger('click')
     expect(w.find('.banner').exists()).toBe(false)
