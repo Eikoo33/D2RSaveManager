@@ -84,7 +84,7 @@ It also differs from the mockup on these points of the sheet of the shared stash
 | ✕ of the sheet | in the top right corner | none. Another location leaves the sheet |
 | legend of the Overview | not drawn | under the filter. It holds the marks of a tile and the help sentence |
 | card of an item on the Overview | not drawn | a floating card, as on the character sheet |
-| size of the cells at 1440 px | 23 px, all the grids in view | 34 px, as in the Transfer tab. The sheet scrolls |
+| size of the cells at 1440 px | 23 px, all the grids in view | 34 px. The sheet scrolls |
 | free cells | not drawn | above the grids, and in the title of each one |
 
 The visual design of the application is in [ui-design-character-sheet.md](../../technical/ui-design-character-sheet.md).

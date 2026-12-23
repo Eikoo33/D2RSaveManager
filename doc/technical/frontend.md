@@ -294,7 +294,8 @@ From top to bottom:
 1. the name;
 2. "N tabs · M items";
 3. a `GoldLine` with `place="stash"`. Its amount is `StashInfo.gold`, the total gold of the tabs. See [Gold line](#gold-line-goldline);
-4. `.files`, the date of the last change (`detail.modified`). Its `title` is the name of the file.
+4. `p.partial` (`detail.partial`), only when the stash was read with an error (`StashInfo.error`);
+5. `.files`, the date of the last change (`detail.modified`). Its `title` is the name of the file.
 
 ### Tabs of the stash sheet
 
@@ -310,7 +311,7 @@ From top to bottom:
 - Each tab shows its count once the stash is read. The Overview and the Items tab have the same count.
 - Every tab shares `filter`, the text of the filter.
 - The Overview and the Items tab share `selected`, the chosen item. `useSheetCards` of `sheetCards.ts` gives it, as on the character sheet (see [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs)).
-- `applyFocus` shows the item that another screen asks for. It opens the tab of its stack, or the Items tab. In the Items tab, it also opens the group of the item, selects it and scrolls to its row.
+- `applyFocus` shows the item that another screen asks for. It empties the filter. It opens the tab of its stack, or the Items tab. In the Items tab, it also opens the group of the item (`forceOpen`, not remembered), selects the item and scrolls to its row.
 
 ### Overview of the stash (`StashOverview`)
 
@@ -338,6 +339,8 @@ It is the `SheetItems` of the character sheet, with two more props:
 - The name of a group is the `locationLabel` that the API sends.
 - The normal tabs of the stash come first, by number. The unknown places come after them (TASK-54).
 - No group is collapsed by default. `localStorage` keeps the state of the groups, under the key `d2r.collapsedGroups.stash`. The character sheet has other keys.
+- A search expands every group.
+- The browser may still hold the key `stashLayout`, written by an older version. Nothing reads it.
 - Both sheets use `useCollapsedGroups` of `collapsedGroups.ts` for the collapsed groups. It handles the `localStorage` reading and writing, the groups opened by force, and the search.
 - `setCollapsed` of `useCollapsedGroups` replaces every folded group at once. Only the wall of the collection uses it.
 
@@ -366,9 +369,10 @@ The total of the stacks shown is beside the filter (`stash.stackSummary`).
 | Tab | What scrolls |
 |---|---|
 | Overview | the whole sheet (`section.detail.scroll`), when the grids do not fit in the window |
-| the others | the list, and the docked card apart |
+| Items | the list and the docked card, each apart |
+| Runes, Gems, Materials | the list |
 
-Outside the Overview, the body has the class `own-scroll`, as on the [character sheet](frontend-character-sheet.md#scrolling).
+Outside the Overview, the body has the class `own-scroll`, as on the [character sheet](frontend-character-sheet.md#scrolling). It has a minimum height. In a lower window, the whole sheet scrolls.
 
 ## Items tab
 
@@ -1896,11 +1900,11 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
-- without a selection, goes on from the item of the optional argument `resume()`. Without such an item, takes the first item;
+- without a selection, goes on from the item of the argument `resume()`. Without such an item, takes the first item;
 - scrolls the row `rowSelector` of `listEl` into view;
 - leaves its arrows to a drop-down list (`SELECT`).
 
-Two components give `resume`:
+The two components give their own `resume`:
 
 | Component | Function | Item it gives |
 |---|---|---|
@@ -2720,7 +2724,6 @@ It emits no event.
 | `wearer` | `Wearer`, optional | the wearer, given to `ItemTooltip` for the unmet requirements |
 | `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
 | `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
-| `size` | `boolean`, optional | without `place`: the band shows the size alone |
 | `copies` | `boolean`, true by default | false hides the third block |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
 | `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
@@ -2745,7 +2748,6 @@ The top band:
 | Case | Band |
 |---|---|
 | `place` given | the owner, the place, the size and the archive folder (see below) |
-| `size` given, and the item has an inventory size | the size alone |
 | otherwise | no band, even on a floating card |
 
 A floating card without a band has no grip, no fold button, no pin and no ✕. So it cannot be moved. Every floating card of the application gets a `place`.
@@ -2771,7 +2773,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `ItemsView`, card of the selected item | `place`, `onClose` |
 | `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `folded`, `offset`, `onPin`, `onFold`, `onClose` |
 | `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
-| `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives |
+| `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives |
 
@@ -3426,7 +3428,7 @@ The `:not(…)` list of the button rule:
 | `.danger` | the buttons of an action that cannot be undone |
 | `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPicker`, the button of `SizeSelect` |
 | `.buffer-toggle`, `.star` | the buffer button (`BufferToggle`) and the star of the favourite lists (`FavouriteButtons`). They keep the flat plate and the hairline of `style.css` |
-| `.copy`, `.fold`, `.group-title`, `.item`, `.layout-tab-title`, `.layout-title`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
+| `.copy`, `.fold`, `.group-title`, `.item`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
 
 Two rules for a new screen:

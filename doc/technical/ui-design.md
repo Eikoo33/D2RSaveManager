@@ -681,7 +681,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 | the `ghost` icon buttons, a button presented as a link (`button.link`) | they have no background |
 | the buffer button (`.buffer-toggle`) and the star of the favourite lists (`.star`) | they stand side by side on an item row, so they look alike: both are flat (below) |
 | the chips (`.chip`), the choices of a view selector (`.views`), the shared stash button of an owner panel (`.stash-owner`), the button of `SizeSelect` (`.trigger`), the `danger` buttons | their texts are too dark for the button stone (below) |
-| the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`, `.layout-title`, `.layout-tab-title`) | they are not plates |
+| the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`) | they are not plates |
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
 | menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
 | panels (`.panel`), fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
@@ -1349,6 +1349,7 @@ A CSS grid, full height. Each column is a window (section 3). The windows are 8 
 
 - The menu stays 240 px whatever the window width, so its labels keep their room.
 - The Shared stash entry opens the sheet at once. A game mode has one shared stash, so there is nothing to choose.
+- During the load, or without a shared stash, the window has the title strip "Shared stash" and a text in the place of the sheet.
 
 #### Left menu (`FolderSidebar`)
 
@@ -1485,7 +1486,7 @@ The sheet is in a window of stone, beside the left menu. It has the same layout 
    - the gold line (`GoldLine`, section 6): "Stash:" and the amount.
 2. The partial-read error line, when there is one.
 3. The "modified" line (12 px, faint). Its tooltip is the name of the file.
-4. **Tabs** (`.subtabs`): Overview, Items, Runes, Gems, Materials. The count follows the name: body font, 12 px, muted.
+4. **Tabs** (`.subtabs`): Overview and Items, then Runes, Gems and Materials when the stash has a materials tab. The count follows the name: body font, 12 px, muted.
 5. `MoveSelectionBar` *(item move)*, when items are picked.
 6. The tab shown (below).
 
@@ -1496,7 +1497,7 @@ Top → bottom, gap 10:
 1. **Filter**: a field of 220 px, 160 px at least. The result of the filter is beside it (12.5 px, muted).
 2. **Legend** (`LayoutLegend`): Favourite, In the buffer, Duplicate, then the help sentence at the right end.
 3. **Free cells** of the whole stash.
-4. **Grids** (`StashGrids`): the same overview as in the Transfer tab (section 7.8), but aligned on the left. A row holds three grids. The cells go from 16 to 34 px.
+4. **Grids** (`StashGrids`): the same overview as in the Transfer tab (section 7.8), but aligned on the left. A row holds three grids. It holds two when the tab is under 524 px wide, one under 348 px. The cells go from 16 to 34 px.
 
 - A tile that the filter leaves out is dimmed, as on the character sheet.
 - The whole sheet scrolls when the grids do not fit. At 1440 × 900, the cells have their full size. The second row of grids is then partly out of view.
@@ -1506,9 +1507,10 @@ Top → bottom, gap 10:
 
 It is the same as the Items tab of the character sheet. It holds the filter, its help sentence and the list by group. The docked card is at the right.
 
-- One group per tab of the stash. None is collapsed by default.
+- One group per tab of the stash. An item of an unknown place has a group after them.
+- No group is collapsed by default. The browser remembers the collapsed groups. A search expands every group.
 - The quantity `×N` follows the name.
-- The list and the card scroll apart. The header stays in view.
+- The list and the card scroll apart. The header stays in view, except in a very low window: the whole sheet then scrolls.
 
 #### Runes, Gems and Materials tabs
 
@@ -1519,6 +1521,7 @@ Top → bottom:
 
 Look of the stacks:
 
+- The gems and the materials are in subgroups. The runes have none, so they have no title.
 - Each subgroup has a title and its total. The title is gold, in the display font, 13.5 px, underlined by a border.
 - The tiles are on a grid, `repeat(auto-fill, minmax(170px, 1fr))`, gap 4.
 - Each tile has square corners, a `--panel-2` background and a `--border` line.
@@ -3323,6 +3326,7 @@ Every owner name is a link (`OwnerLink`). It has a permanent 1 px underline, in 
 The floating card of an item can be moved, so that it never hides what the user looks at. `useDraggableCard` of `draggableCard.ts` holds the behaviour. It applies to:
 
 - the cards of the Overview, Character and Mercenary tabs of the character sheet;
+- the cards of the Overview of the stash sheet;
 - the cards of the collection wall;
 - the cards of Transfer › Move;
 - the cards of Transfer › Favourites.

@@ -334,7 +334,7 @@ Front end:
 
 - `locationLabel` shows the raw i18n key `group.<key>` (`ownerLabel.ts`): `translate` falls back to the key (`i18n.ts`).
 - The character sheet **drops the item silently**: `groups` keeps only the keys of `ORDER` (`SheetItems.vue`).
-- The stash sheet shows the item in the last group of its Items tab (`places` of `StashDetail.vue`). No grid of the Overview draws it. The name of the group is the label the backend sends.
+- The stash sheet shows the item in the Items tab (`places` of `StashDetail.vue`). Each unknown location has its own group, after the normal tabs. The name of the group is the label the backend sends. The row gives no column nor row. No grid of the Overview draws the item.
 
 ### A new section inserted before a known one in a `.d2s`
 
@@ -488,25 +488,35 @@ First ask the user, and record the answers in `business-rules.md`:
    | File | Change |
    |---|---|
    | `frontend/src/api.ts` | the new `StashInfo` field |
-   | `StashDetail.vue` | the tab, its place and its grid: see the list below the table |
-   | `freeSpace.ts` (`stashSpace`), `StashTabs.vue` and `StashGrids.vue` (`tabs`), `ItemMoveDialog.vue` (`places`, `GRID_SIZES`) | if it is a destination |
+   | `StashDetail.vue`, `StashStacks.vue`, `freeSpace.ts`, `StashGrids.vue` | the tab, its place and its grid: see the cases below the table |
+   | `itemPlace.ts` | `GRID`, if the tab is a grid. The rows of the Items tab then give the column and the row |
+   | `StashTabs.vue` (`tabs`), `ItemMoveDialog.vue` (`places`, `GRID_SIZES`) | if it is a destination |
    | `selection.ts` | `PICKABLE`, if its items can be picked |
    | `ownerLabel.ts` | `locationLabel` translates a key `stash-<name>` as `stash.<name>`: add that i18n key |
    | `locales/en.ts`, `locales/fr.ts` | `en.ts` defines the key. `fr.ts` is typed `Record<Key, string>`, so `npm run build` fails without it |
 
-   In `StashDetail.vue`:
-   - a tab shown like Runes / Gems / Materials:
-     - add its key and its location to `STACK_TABS`;
-     - add its i18n key, `stash.<key>`;
-     - add the order of its stacks to `stackOrder` of `StashStacks.vue`;
-   - any other tab: add its place to `placeOrder`, which orders the groups of the Items tab;
-   - a tab with a grid: add it, with its size, to `stashSpace` of `freeSpace.ts`. `StashGrids.vue` then draws it.
+   **A tab of stacks**, like Runes, Gems and Materials:
+   1. `StashDetail.vue`, `STACK_TABS`: add the key of the tab and its location.
+   2. `StashDetail.vue`, `tabs`: it shows the tabs of `STACK_TABS` only when `stash.materialsTab` is true. When the new tab has its own field in `StashInfo`, give it its own condition there.
+   3. `locales/en.ts` and `locales/fr.ts`: add `stash.<key>`, the name of the tab.
+   4. `StashStacks.vue`, `stackOrder`: add the order of its stacks. For sub-groups with a title, change `subgroupOf` too.
 
-   An unknown location still shows, in the last group of the Items tab and without a grid.
+   **A tab with a grid**:
+   1. `StashDetail.vue`, `placeOrder`: give the place of its group in the Items tab. It orders the groups by the number of `stash-tab-<n>`, and puts the others after them.
+   2. `freeSpace.ts`, `stashSpace`: add the grid of the tab, with its key and its size. This function only builds the keys `stash-tab-<n>`, from the number of normal tabs.
+   3. `StashGrids.vue`, `tabs`: give the title of the grid. Today, every title is `stash.tabN` with the rank of the grid.
+   4. `StashGrids.vue`, style: `.grid-block` is as wide as 10 columns. Change this width for a grid of another width.
+   5. `StashTabs.vue`, `tabs`: it reads `stashSpace` too, so the new tab also shows in the Transfer tab. Give its label there. Leave the tab out if it is not a destination.
+
+   **Any other tab**: only `placeOrder` of `StashDetail.vue`, for the place of its group.
+
+   Without any change, an unknown location still shows in the Items tab. It has its own group, after the normal tabs, and no grid.
 
    Tests first:
    - `StashDetail.test.ts`: the tab, its count, its list;
    - `StashStacks.test.ts`: the stacks;
+   - `freeSpace.test.ts` and `StashGrids.test.ts`: the grid, its size and its title;
+   - `itemPlace.test.ts`: the column and the row of an item of the grid;
    - `ownerLabel.test.ts`: the label;
    - `selection.test.ts`;
    - `ItemMoveDialog.test.ts` / `StashTabs.test.ts` / `StashGrids.test.ts`, if it is a destination;
@@ -737,7 +747,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | `openapi.yaml` (both copies) | see [Contract and golden files](#contract-and-golden-files) |
 | [storage.md](../technical/storage.md) | `move-buffer-<mode>.json` `list` values (case F) |
 | [architecture.md](../technical/architecture.md) | `placement` (grid sizes), `scan_labels`, `stash` / `character` reading, new modules |
-| [frontend.md](../technical/frontend.md) | the views touched (`CharacterLayout`, `StashDetail`, `OwnerPanel`, `StashTabs`, `StashGrids`, `ItemMoveDialog`, `dollSlots`), new i18n keys |
+| [frontend.md](../technical/frontend.md) | the views touched (`CharacterLayout`, `SheetItems`, `StashDetail`, `StashOverview`, `StashStacks`, `OwnerPanel`, `StashTabs`, `StashGrids`, `ItemMoveDialog`, `dollSlots`), new i18n keys |
 | [ui-design.md](../technical/ui-design.md) | the place of the new slot on the doll, the new tab or grid |
 | [user-guide.md](../functional/user-guide.md) | the new place in the character or stash sheet and in the Transfer tab; screenshots retaken (`doc/functional/images/user-guide/`), PDF regenerated (`npm run user-guide:pdf`) |
 | [testing.md](../development/testing.md) | "Current state", once the checks are green |
@@ -753,7 +763,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | **Names of the items** | Compact items are named by that number (`<owner>#<n>`). Favourites and buffer references use the game identifier or the byte range. |
 | **Page numbers in three places** | `character_location`, `position_fields`, `Save::place`. Missing one gives a move that writes page 4 but simulates page 0 in a series, or a scan that lists the moved item under **Other**. |
 | **Never rename an existing location key** | It is stored in `favourites/<list>.json` (`lastSeen.location`), and the front end matches keys literally (`ORDER`, `PICKABLE`, `STACK_TABS`, `GRID_SIZES`, `locationLabel`). An old key would show as a raw i18n key. |
-| **Every key the backend can send must be known to the front end** | `StashDetail.vue` shows an unknown stash key in the last group of its Items tab, without a grid. `SheetItems.vue` drops an unknown character key. Update the front end in the same feature as the backend. |
+| **Every key the backend can send must be known to the front end** | `StashDetail.vue` shows an unknown stash key in its Items tab. This key has its own group, after the normal tabs, and no grid. `SheetItems.vue` drops an unknown character key. Update the front end in the same feature as the backend. |
 | **Front-end grid sizes are duplicated** | Four places (see above). The API carries none. |
 | **Bit widths** | Column, row and slot: 4 bits (0 to 15). Page: 3 bits (page + 1, so 0 to 6). Tab size: 16 bits (`TabTooLarge` past 65 535 bytes). Past these, it is a save format change. |
 | **Hidden items** | A new grid must be in `is_grid` (`character_scan.rs`) or the `StashTab(_)` filter of `stash_scan.rs`. Otherwise its hidden potions take no cell in the layout, and a move may be previewed onto them. `check_hidden` refuses a hidden item to any `.d2i`, which covers a new stash tab. |

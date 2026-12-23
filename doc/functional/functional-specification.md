@@ -715,7 +715,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Overview / « Vue d'ensemble » | the grids of the normal tabs of the stash, all together |
     | Items / « Objets » | the list of the items of these tabs |
-    | Runes, Gems, Materials | the stacks ([EF-COF-03](#ef-cof-03)). Only a stash of Reign of the Warlock has these tabs |
+    | Runes / « Runes », Gems / « Gemmes », Materials / « Matériaux » | the stacks ([EF-COF-03](#ef-cof-03)). Only a stash of Reign of the Warlock has these tabs |
 
   - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)).
 
@@ -730,8 +730,9 @@ The interface is a web application, served on the user's machine by the backend,
     - When nothing matches: "No items" / « Aucun objet ».
   - **Legend of the Overview**: the legend of the character sheet, without "Requirements not met". No requirement is red in a shared stash.
   - **Grids of the Overview**: one 10 × 10 grid per normal tab, even an empty one. The tabs are numbered as in the game. The title of each grid gives its number of items and its number of free cells. The items cannot be dragged there.
-  - **List of the Items tab**: the items, in one group per tab of the stash. The groups are collapsible, and their state is remembered. No group is collapsed by default. Each row gives the place of the item: "column 3, row 2" / « colonne 3, ligne 2 ». The row of a stack also gives its quantity.
-  - **Unknown place**: the application may not know the place of an item. This item is in no grid. Its group comes last in the Items tab.
+  - **List of the Items tab**: the items, in one group per tab of the stash. The groups are collapsible, and their state is remembered. No group is collapsed by default. A search expands every group. Each row gives the place of the item: "column 3, row 2" / « colonne 3, ligne 2 ». The row of a stack also gives its quantity.
+  - **Item asked for by another screen**: the sheet opens the Items tab and expands the group of the item. This expansion is not remembered. An item of the Runes, Gems or Materials tab opens its tab instead.
+  - **Unknown place**: the application may not know the place of an item. This item is in no grid. In the Items tab, each unknown place has its own group, after the tabs of the stash. The rows of this group give no place.
   - **Card of the selected item**:
 
     | Tab | Card |
@@ -747,6 +748,8 @@ The interface is a web application, served on the user's machine by the backend,
     | Overview | the whole sheet, when the grids do not fit |
     | Items | the list and the docked card, each apart |
     | Runes, Gems, Materials | the list only |
+
+    In a very low window, the list keeps a minimum height. The whole sheet then scrolls in every tab.
 
 - <a id="ef-cof-03"></a>**EF-COF-03** The materials tab of the stash is presented as three tabs:
   - **Runes**, from El to Zod;
