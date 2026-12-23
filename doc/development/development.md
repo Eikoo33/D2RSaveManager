@@ -339,6 +339,30 @@ So run the tests on a copy of the commit, on the Linux disk:
 
 Never start several runs at the same time, even on copies. Wait for the end of one run before the next one.
 
+### Clock that goes back
+
+The clock of WSL sometimes goes back by several hundred milliseconds. This made tests fail at random:
+
+1. A test mounts a component. Vue dates each listener with `Date.now()`.
+2. The clock goes back.
+3. The test clicks. The event is dated with `Date.now()` too, so it looks older than the listener.
+4. Vue ignores an event that is not newer than its listener. The click is lost and the test fails.
+
+The remedy is in the set-up of the tests. `frontend/src/vitest.setup.ts` installs a clock that never goes back ([testing.md](testing.md#clock-of-the-tests)). There is nothing to change on the machine.
+
+To see whether the clock went back, read the journal of WSL:
+
+```bash
+journalctl -b | grep 'Time jumped backwards'
+```
+
+Two sources can set this clock when `systemd` is on in `/etc/wsl.conf`:
+
+- Windows, through the kernel module `hv_utils`;
+- an internet time server, through the service `systemd-timesyncd`. `timedatectl` shows it on the line `NTP service`.
+
+The tests do not depend on this setting.
+
 ## Screenshots of the user guide
 
 The screenshots of the [user guide](../functional/user-guide.md) are in `doc/functional/images/user-guide/`: PNG, 1440 px wide.

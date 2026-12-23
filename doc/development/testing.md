@@ -130,7 +130,7 @@ The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in 
   - `profile = "mutants"` in `backend/.cargo/mutants.toml`, so every cargo-mutants run uses it.
 - **Scope**, in `backend/.cargo/mutants.toml`:
   - every crate of the workspace (`d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, `d2r-server`, `d2r-replay`) and `xtask`;
-  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs` and `bounded_wait.rs` stay in the scope.
+  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs`, `bounded_wait.rs` and `trash.rs` stay in the scope.
 - **Verdicts**:
 
   | cargo-mutants outcome | Meaning | Treatment |
@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 3859, in 159 files | 100% | empty |
+| Front end | 3868, in 160 files | 100% | empty |
 | Rust backend | 3374 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -324,7 +324,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | `trash` | `Trash`, the Windows Recycle Bin | a Recycle Bin where nothing is moved: every path sent is noted, with refusals on demand | the deletion of a backup |
 
 - The `testing` module is compiled for the tests of `d2r-app`. The `testing` feature also compiles it for the tests of `d2r-infra`, `d2r-http` and `d2r-server`. It is never in the delivered binary.
-- It is excluded from mutations in `backend/.cargo/mutants.toml`.
+- `exclude_globs` of `backend/.cargo/mutants.toml` excludes its fakes from mutations, file by file. Three files are not in this list, so they are mutated: `log_capture.rs`, `bounded_wait.rs` and `trash.rs`.
 - Other fakes:
   - the router of `d2r-http` is tested on `FakeApp`, a fake of the application facade;
   - the icon on `tray/fakes.rs`, fakes of the ports of its menu;
@@ -424,6 +424,16 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.
   - So, as soon as `openapi.yaml` changed, the cached test was refused with `Denied ID …openapi.yaml?raw`.
   - `server.fs.allow: ['../doc/technical']`, in `vitest.config.ts`, allows this folder. A test that reads another folder outside `frontend/` adds it to this list.
+
+#### Clock of the tests
+
+`src/vitest.setup.ts` runs before each test file (`setupFiles` of `vitest.config.ts`). It replaces `Date.now` with a clock that never goes back: `monotonic(now)` of `src/monotonicClock.fixture.ts`. Without it, a test loses a click when the clock of WSL goes back ([development.md](development.md#clock-that-goes-back)).
+
+- When the machine goes back, this clock moves one millisecond forward. Then it follows the machine again.
+- It does not stay still until the machine catches up. Vue also ignores an event as old as its listener. A native click (`element.click()`) would then not reach the listener of a parent.
+- `vi.useFakeTimers()` and `vi.setSystemTime()` replace the whole `Date`. So a test still chooses any time, even an earlier one. `vi.useRealTimers()` brings the guarded clock back.
+- Only `Date.now()` is guarded. `new Date()` reads the clock of the machine.
+- `src/monotonicClock.test.ts` sets a clock back between a mount and a click. It shows the lost click without the guard, and no lost click with it.
 
 #### Guard tests of the styles
 
