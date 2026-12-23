@@ -263,7 +263,8 @@ frontend/src/
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      freeSpace(): free cells and number of storable items per size of a character (inventory + personal
-                    stash). gridSpace(): free cells of one grid, for a tab of a shared stash in the Transfer tab
+                    stash). gridSpace(): free cells of one grid. stashSpace(): free cells of each normal tab of a shared
+                    stash and of all of them, for the Transfer tab. freeCellsText(): their sentence
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
@@ -353,7 +354,7 @@ frontend/src/
                     (the copies socketed in the same item on one line of the card), shared by CollectionWall,
                     CollectionTile, CollectionEntryDetail and CollectionStats
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
-  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashTabs, StashDetail and ItemMoveDialog
+  hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashGrids, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
   style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts, textures.test.ts
@@ -2105,7 +2106,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `OwnerPanel` | window of an owner: its choice, its title, its messages, its free room, its grids |
 | Item move | `OwnerPicker` | choice of the owner of a side: active characters, mules, shared stashes |
 | Item move | `OwnerTitle` | title strip of the owner shown |
-| Item move | `StashTabs` | tabs of a shared stash, each with its free cells, one grid at a time |
+| Item move | `StashTabs` | tabs of a shared stash: the overview, then each normal tab with its free cells |
+| Item move | `StashGrids` | grids of the normal tabs of a shared stash: all of them together (overview), or one alone |
 | Item move | `RefusedDrop` | message of the last drop that moved nothing, with its ✕ |
 | Item move | `RefusedHere` | "refused here", next to the title of the grid, the doll or the tab |
 | Item move | `BufferPanel` | panel of the move buffer |

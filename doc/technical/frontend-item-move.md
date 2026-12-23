@@ -26,6 +26,7 @@ The item move of the web application, with its buffer and the favourite lists: c
   - [Layout of the Move sub-tab](#layout-of-the-move-sub-tab)
   - [Owner panels (`OwnerPanel`)](#owner-panels-ownerpanel)
   - [Tabs of a shared stash (`StashTabs`)](#tabs-of-a-shared-stash-stashtabs)
+  - [Grids of a shared stash (`StashGrids`)](#grids-of-a-shared-stash-stashgrids)
   - [Owners remembered (`shownOwners.ts`)](#owners-remembered-shownownersts)
   - [Reading the owners](#reading-the-owners)
   - [Drag and drop](#drag-and-drop)
@@ -320,6 +321,7 @@ Every item drawn in the preview is draggable: arriving or already at the place, 
 | `OwnerPicker` | the choice of the owner, at the top of this window |
 | `OwnerTitle` | the title strip that names the owner |
 | `StashTabs` | the tabs of a shared stash |
+| `StashGrids` | the grids of these tabs: all of them together, or one alone |
 | `RefusedDrop` | the message of the last drop that moved nothing |
 | `RefusedHere` | the words "refused here", next to the title of a grid |
 | `shownOwners.ts` | the owners remembered in the browser, per game mode and per side |
@@ -433,7 +435,7 @@ What it does:
 |---|---|
 | a character | `CharacterLayout` with `movable`, in the two columns below |
 | a mule (`isMule` of the `name` prop) | no equipment panel nor cube. Neither is a drop target, as in "Move to…". The mercenary stands alone in its column when it has one |
-| a stash | `StashTabs`, one 10×10 grid shown at a time |
+| a stash | `StashTabs`: the 10×10 grids of its normal tabs, all together or one at a time |
 
 The two columns of a character, from top to bottom:
 
@@ -444,21 +446,61 @@ The Overview of the character sheet does not set `movable`. It has three columns
 
 ### Tabs of a shared stash (`StashTabs`)
 
-`StashTabs` shows the normal tabs of a stash as a bar `.subtabs` (`role="tablist"`). The empty tabs are there too.
+`StashTabs` shows a bar `.subtabs` (`role="tablist"`) over the grids of the stash (`StashGrids`, next section).
 
-- Each tab shows its name ("Tab N") and its number of free cells. Its `title` is the whole sentence (`mule.free`).
-- The first tab is open at first. Choosing another stash opens its first tab.
+| Tab | Text | `title` | What it shows |
+|---|---|---|---|
+| the first one | "Overview" (`stash.overview`), without a number | the free cells of all the tabs (`mule.free`) | every grid together |
+| one per normal tab, empty ones included | "Tab N" (`stash.tabN`), then its number of free cells | its free cells (`mule.free`) | its grid alone |
+
+- The overview is open at first. `OwnerPanel` gives `StashTabs` the owner as its key. So another stash opens on its overview, and a new read of the same stash keeps the open tab. The browser does not remember the open tab.
 - A click opens a tab.
 - An item dragged over a tab opens it too (`dragenter`). So the item can be dropped in the grid of this tab.
+- `moved` is emitted once the grids of the open tab are drawn.
 
-Above the grid of the open tab:
+The free cells come from `stashSpace` of `freeSpace.ts`. This function counts each normal tab, then all of them together. It counts one tab with `gridSpace`. `freeCellsText` writes the sentence. The free cells show once the stash is read.
 
-1. the sentence of its free cells (`p.free-line`, `mule.free`);
-2. its title and its number of items ("Tab 1 (12)").
+### Grids of a shared stash (`StashGrids`)
 
-The free cells come from `gridSpace` of `freeSpace.ts`. This function counts one grid, whatever its owner. The free cells show once the stash is read.
+`StashGrids` draws the grids of the normal tabs of a stash. It knows neither the Transfer tab nor the bar of tabs. It does not show the gems, the runes nor the materials.
 
-The grids of the closed tabs stay in the page, hidden by `v-show`. Removing the dragged tile would lose its `dragend`.
+| Prop | What it is |
+|---|---|
+| `stash` | the `StashInfo`: its number of normal tabs, and its id, the owner of the cells |
+| `items` | the items of the stash |
+| `hiddenItems` | its hidden items: drawn, never counted |
+| `hidden` | the cells taken by the hidden items |
+| `read` | the stash has been read. The free cells show only then |
+| `alone` | the key of the only tab shown (`stash-tab-N`). Without it, or empty, the overview is shown |
+| `refusedAt` | the tab that refused the last drop |
+| `selectedId` | the item whose card is shown |
+
+| Event | When |
+|---|---|
+| `select(item)` | a click on a tile |
+| `hover(item)` | the pointer enters a tile |
+| `drag(item)` | a drag starts |
+| `drop({ place, cell })` | an item is dropped on a cell. The place is the tab |
+
+From top to bottom:
+
+1. the sentence of the free cells (`p.free-line`, `mule.free`): those of all the tabs in the overview, those of the tab when it is alone;
+2. the grids, each under its title: its name and its number of items ("Tab 1 (12)"). In the overview, the title also gives its free cells (`stash.freeCells`, "33 free").
+
+Each tab has one grid only, for both views. A grid that is not shown stays in the page, hidden by `v-show`. Removing the dragged tile would lose its `dragend`.
+
+**Sizes of the overview.** The rules follow the nearest query container (`container-type: inline-size`) around the component. In the Transfer tab, it is the `.window-body` of `OwnerPanel`.
+
+| Width of the container | Grids per row (`--columns`) |
+|---|---|
+| 524 px or more | 3 |
+| from 348 to 523 px | 2 |
+| less | 1 |
+
+- `StashGrids` sets its own `--cell` in the overview: `clamp(16px, calc((100cqi - 12px - (var(--columns) - 1) * 16px) / (10 * var(--columns))), 34px)`. The 12 px are 10 px for the scroll bar and 2 px for the rounding. The 16 px are the gap between two grids.
+- A tab alone keeps the `--cell` of its parent.
+- Each grid is itself a query container, `stash-grid`. Under 240 px, which means cells under 24 px, its tiles lose their padding and the marks of their corners are drawn at 60 %.
+- In the overview, a tile has a single cell of its own size (`grid-template: 100% / 100%`). So a tall image fits its tile instead of being cut.
 
 ### Owners remembered (`shownOwners.ts`)
 
@@ -521,7 +563,7 @@ Native HTML5 drag and drop. With `movable`:
 | `ItemGrid` | lays one invisible `.drop-cell` per cell under the tiles, emitting `drop({ x, y })`: the top left cell of the item |
 | `EquipmentDoll` | emits `drop(slot)`: the slot of the weapon set shown (II gives 11 / 12) |
 | `CharacterLayout` | relays `drop({ place, slot \| cell })` |
-| `StashTabs` | emits `drop({ place, cell })`. The place is the tab |
+| `StashGrids` | emits `drop({ place, cell })`. The place is the tab. `StashTabs` relays it |
 | `OwnerPanel` | adds the `owner` |
 
 #### Footprint
@@ -573,12 +615,13 @@ The size of a cell is `--cell`. `OwnerPanel` sets it on its `.window-body`, from
 | inventory | 10 cells |
 | personal stash | 10 cells |
 | cube | 3 cells |
-| tab of a shared stash | 10 cells |
+| tab of a shared stash, alone | 10 cells |
 
 - A grid has no border of its own, only its title (`.panel-title`) above it.
 - An owner panel keeps its content in its window. When the window is narrower than a grid, the content scrolls inside it (`.window-body`).
 - An owner panel centres the columns of a character with `justify-content: safe center`, wrapped rows included. This rule reaches the `.layout-panels` of its `CharacterLayout` through `:deep`. The character sheet does not centre its panels this way.
-- `StashTabs` centres its grid with `align-items: safe center`.
+- `StashGrids` centres its grids with `justify-content: safe center`.
+- The overview of a shared stash has smaller cells ([Grids of a shared stash](#grids-of-a-shared-stash-stashgrids)).
 
 #### What a drop does
 
@@ -643,7 +686,7 @@ Each card is an `ItemCardColumn` with `floating` and without its third block (`c
 | `FavouritesPanel` | `hover(entry)`, for an entry that has a copy |
 
 - `ItemGrid` and `EquipmentDoll` emit `hover` in every mode. Only the Transfer tab listens to it.
-- `CharacterLayout`, `StashTabs` and `OwnerPanel` relay it.
+- `CharacterLayout`, `StashGrids`, `StashTabs` and `OwnerPanel` relay it.
 
 What a hover does (`hover` of `useHoverCards`):
 
@@ -791,7 +834,7 @@ Other buttons with a `title`:
 | ✕ of a buffer entry | `buffer.remove` |
 | `BufferToggle` | `buffer.put` / `buffer.remove` |
 | ✕ of a refused drop | `toast.close` |
-| tab of a shared stash (`StashTabs`) | its free cells, `mule.free` |
+| tab of a shared stash (`StashTabs`) | its free cells, `mule.free`. For the overview, those of all the tabs |
 | I / II of the weapon sets | `layout.weaponSet` |
 | item tiles | the item name |
 
