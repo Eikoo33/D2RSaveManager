@@ -1516,7 +1516,7 @@ States of a card:
 
 **Closing.**
 
-- ✕ closes the sheet. Escape closes the sheet too. What is above the sheet closes first (section 10, "Keyboard").
+- ✕ closes the sheet. Escape closes the sheet of a character too. What is above the sheet closes first (section 10, "Keyboard").
 - On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
 - While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
 
@@ -3351,8 +3351,8 @@ A toast is the message of the last action.
      - the window that has the focus;
      - the pinned detail of the value that has the focus;
      - the open menu or list, with or without the focus;
-  2. on the sheet of a character or of the shared stash, the floating card focused last;
-  3. the sheet itself. For a character, Escape does the same as ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)). The sheet of the shared stash has no ✕. Escape shows the list of the active characters in its place ([`EF-COF-01`](../functional/functional-specification.md#ef-cof-01)).
+  2. on the sheet of a character, the floating card focused last;
+  3. the sheet itself, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
 - A window that has lost the focus does not close with Escape. While it is open, all that is under it stays open too: menus, lists, floating cards and the sheet.
 - A toast does not listen to Escape. With the focus on a button of a toast, the order stays the same.
 - The mouse alone can open the detail of a value. Escape does not close this detail. The key goes to the next thing to close.

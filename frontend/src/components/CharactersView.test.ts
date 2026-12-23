@@ -1248,52 +1248,13 @@ describe('Escape beside the open sheet of a character', () => {
     expect(sheetOpen(w)).toBe(false)
   })
 
-  describe('on the sheet of the shared stash', () => {
-    /** the tab on the location of the shared stash, whose first grid holds the Shako */
-    async function stashOpened(stashes: StashInfo[]) {
-      vi.mocked(api.stashes).mockResolvedValue(stashes)
-      const item = { ...full('Shako', 'stash-tab-1'), x: 0, y: 0, ownerType: 'stash' } as ItemRecord
-      vi.spyOn(api, 'stash').mockResolvedValue({ items: [item], hiddenItems: [], hiddenCells: [] } as never)
-      const { w } = await opened()
-      w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
-      await flushPromises()
-      return w
-    }
-    const location = (w: O) => w.getComponent(FolderSidebar).props('selected')
-
-    it('closes the floating card first, then goes back to the list of the active characters', async () => {
-      const w = await stashOpened([stashInfo()])
-      await w.get('.tile[title="Shako"]').trigger('click')
-      await flushPromises()
-      const state = () => [location(w), w.findAll('.item-cards .card-column').length]
-      expect(state()).toEqual([STASH_VIEW, 1])
-      await press(document.body)
-      expect(state()).toEqual([STASH_VIEW, 0])
-      await press(document.body)
-      expect(state()).toEqual(['', 0])
-      expect(w.findAll('article.card .name').map((n) => n.text())).toEqual(['Azula', 'Brutus', 'Cyra'])
-    })
-
-    it('leaves the sheet open from its filter that holds a text, or while a window is open', async () => {
-      const w = await stashOpened([stashInfo()])
-      const field = w.get('.detail input[type="search"]')
-      await field.setValue('ring')
-      await press(field.element)
-      expect(location(w)).toBe(STASH_VIEW)
-      void confirmDialog('Sure?', '')
-      const dialogs = mount(DialogHost, { attachTo: document.body })
-      await flushPromises()
-      await press(document.body)
-      expect(location(w)).toBe(STASH_VIEW)
-      await press(dialogs.get('.dialog').element)
-      expect([location(w), dialog.current]).toEqual([STASH_VIEW, null])
-    })
-
-    it('stays on the location without a shared stash: no sheet is open', async () => {
-      store.status = { ...store.status!, gameMode: { gameKind: 'expansion', hardcore: false }, gameModes: [] }
-      const w = await stashOpened([])
-      await press(document.body)
-      expect(location(w)).toBe(STASH_VIEW)
-    })
+  it('leaves the sheet of a shared stash open', async () => {
+    vi.mocked(api.stashes).mockResolvedValue([stashInfo()])
+    vi.spyOn(api, 'stash').mockReturnValue(new Promise(() => {}))
+    const { w } = await opened()
+    w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
+    await flushPromises()
+    await press(document.body)
+    expect(w.findComponent(StashDetail).exists()).toBe(true)
   })
 })

@@ -74,11 +74,9 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
 
-Escape sets `opened` to null, like the event `close` of the sheet. When the sheet of the shared stash is shown, Escape sets `folder` to `''`. The list of the active characters then replaces the sheet ([`EF-COF-01`](../functional/functional-specification.md#ef-cof-01)). Without a shared stash, no sheet is open and `folder` does not change.
+Escape sets `opened` to null, like the event `close` of the sheet. `onEscape` of `CharactersView` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So `onEscape` hears the key last, whatever the order in which the components are mounted.
 
-`onEscape` of `CharactersView` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So `onEscape` hears the key last, whatever the order in which the components are mounted.
-
-`onEscape` leaves either sheet open in these cases:
+`onEscape` leaves the sheet open in these cases:
 
 | Case | How `onEscape` knows it |
 |---|---|
