@@ -225,6 +225,14 @@ backend/
 frontend/src/
   main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css
                     (global styles, see ui-design.md)
+  overlay.ts        entry point of the page of the overlay (overlay.html): mounts OverlayApp and imports the same two
+                    style sheets (see frontend.md, Page of the overlay)
+  overlayViews.ts   viewOf(): view of a window of the overlay, read in the hash of its address
+  overlayShell.ts   bridge between a page of the overlay and its window: sendToShell() posts a message,
+                    followShell() opens window.overlayShell.receive(), the entry point of the shell
+  overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser: what is open, and what each
+                    message does. Used by overlayShell.ts and OverlayStage
+  overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
@@ -387,6 +395,9 @@ frontend/src/
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
   monotonicClock.fixture.ts  monotonic(): a clock that never goes back. Not part of the application
   vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
+frontend/index.html, overlay.html  the two pages: the application, and the overlay above the game
+frontend/vite.config.ts          build of the application, and development server
+frontend/vite.overlay.config.ts  build of the page of the overlay, run by npm run build after the one of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
@@ -2169,6 +2180,15 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
+| Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
+| Overlay | `OverlayStage` | every surface of the overlay in one page, in an ordinary browser |
+| Overlay | `OverlayBand` | the folded band |
+| Overlay | `OverlayPanel` | the search of the overlay, empty for now |
+| Overlay | `OverlaySettings` | the settings of the overlay, empty for now |
+| Overlay | `OverlayCard` | the card of an item in the overlay, empty for now. Its ✕ is the one of `CardTools` |
+| Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
+| Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |
+| Overlay | `OverlayButton` | icon button of the head of a surface |
 | Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |

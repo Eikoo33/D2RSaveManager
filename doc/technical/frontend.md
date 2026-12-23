@@ -48,6 +48,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Global state](#global-state)
 - [REST client](#rest-client)
 - [i18n](#i18n)
+- [Page of the overlay](#page-of-the-overlay)
 
 ## Characters tab
 
@@ -3781,6 +3782,7 @@ What the file holds:
 | Part | What it does |
 |---|---|
 | `--plate-top`, `--plate-bottom`, `--plate-relief` | variables of `:root`: the veil and the relief of the plate of a button. The hovered and pressed states only change these variables |
+| `#app .overlay-surface`, `.overlay-texture.metal`, `.stone`, `.ornament`, `.dark-stone` | the surfaces of the overlay: no background on the surface, one texture on the layer under its texts (see [Opacity of the surfaces](#opacity-of-the-surfaces)) |
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
 | `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title`, `.card-band` | the ornament band of the title strips and of the title band of a card block |
@@ -3808,6 +3810,7 @@ The `:not(…)` list of the button rule:
 | `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPicker`, the button of `SizeSelect` |
 | `.buffer-toggle`, `.star` | the buffer button (`BufferToggle`) and the star of the favourite lists (`FavouriteButtons`). They keep the flat plate and the hairline of `style.css` |
 | `.copy`, `.fold`, `.group-title`, `.item`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
+| `.overlay-band` | the folded band of the overlay, whose texture is on its own layer |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
 
 Two rules for a new screen:
@@ -4312,3 +4315,89 @@ Only these remain untranslated:
 ### Search examples
 
 The clickable search examples (`searchExamples` of the language) follow the item language. The first one finds the unique Harlequin Crest: `harlequin` in English and `arlequin` in French (its French game name is "Cimier arlequin").
+
+## Page of the overlay
+
+`overlay.html` is the second page of the front end. The windows of the overlay above the game load it. The [study of the overlay](../design/overlay-study.md) describes these windows. The program that opens them, `d2r-overlay.exe`, does not exist yet. The page already runs in an ordinary browser (see [development.md](../development/development.md#page-of-the-overlay-in-a-browser)).
+
+- Its entry `overlay.ts` mounts `OverlayApp`, then reads `style.css` and `textures.css`. It loads nothing else of the application: no tab, no header.
+- `OverlayApp` reads the status once. The status gives the language of the user. The language is the last known one while the backend does not answer.
+- The page has no background. The class `overlay` of its `<html>` removes the one of `style.css`. The game shows around the surfaces.
+
+### Views of the overlay
+
+One window shows one view. The hash of the address names the view. `viewOf(hash)` of `overlayViews.ts` reads it.
+
+| Address | Component | Width × height |
+|---|---|---|
+| `overlay.html#/band` | `OverlayBand`: a dot, an arrow and the place of a count | 148 × 26 px |
+| `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
+| `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
+| `overlay.html#/card/<item id>` | `OverlayCard`: the card of an item | 304 px × its content |
+| any other address | `OverlayBand` | 148 × 26 px |
+
+- The item id is written with `encodeURIComponent`. An empty or badly encoded id is not the address of a card.
+- An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
+- The search, the settings and the card are empty for now. They show their frame and their title. The band shows "–" in place of its count, and its dot has no meaning yet.
+- The page follows a change of its address.
+
+`OverlaySurface` draws the frame of the panel, of the settings and of the card: a head with the title and the buttons, then the content.
+
+### Bridge to the window
+
+`overlayShell.ts` is the only module that talks to the native shell. The shell is the program that owns the windows.
+
+**From the page to the shell.** `sendToShell(message)` posts JSON text through `window.ipc.postMessage`. The library `wry` gives this object to the pages of its windows. The list of messages is closed (type `PageMessage`):
+
+| Message | What it asks | Who sends it |
+|---|---|---|
+| `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
+| `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the panel |
+| `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
+| `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
+| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the one open | nothing yet |
+| `{"type":"closeCard"}` | close the card | the ✕ of the card |
+
+A view never changes by itself after a message. The shell answers with a new address or with an order.
+
+**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"showSettings"})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. The list of orders is closed too (type `ShellOrder`):
+
+| Order | View shown |
+|---|---|
+| `{"type":"showSearch"}` | the search |
+| `{"type":"showSettings"}` | the settings |
+| `{"type":"showCard","itemId":"…"}` | the card of this item |
+
+The page ignores any other order. An order does not change the address of the page.
+
+### Fake shell
+
+In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then receives the messages in place of the shell.
+
+- `OverlayStage` shows every surface in one page: the band at the top, the open panel under it, the card beside the panel.
+- `fakeShell` holds what is open. `receiveMessage` does what a message asks.
+- It follows the rules of the shell. While the overlay is folded, only `toggle` does something. Folding closes the card and leaves the settings, so the next opening shows the search.
+- An address or an order opens the page on a view, with what this view needs. For example, `#/card/<item id>` opens the panel and the card.
+- The views are the same components as in the windows. They only know `sendToShell`.
+
+### Opacity of the surfaces
+
+`applyOverlayOpacity(value)` of `overlayOpacity.ts` writes the CSS variable `--overlay-opacity` on the root of the page. The value goes from 0.1 to 1. It is 0.5 by default. No setting changes it yet.
+
+Only `OverlayTexture` reads this variable. This component is the background of a surface, on a layer under its texts. The texts, the icons and the gold lines stay opaque.
+
+A new surface of the overlay follows two rules:
+
+1. It has no background of its own. It holds an `OverlayTexture`, and it is positioned and isolated (`isolation: isolate`).
+2. The tile of the texture is written in `textures.css`.
+
+### Build of the overlay page
+
+`npm run build` runs two builds, one after the other, into `frontend/dist/`:
+
+| Build | Configuration | Page |
+|---|---|---|
+| the application | `vite.config.ts` | `index.html` |
+| the overlay | `vite.overlay.config.ts`, over `vite.config.ts` | `overlay.html` |
+
+A single build of the two pages would put `style.css` in a file that both share. The application would then read it before the styles of its components. Today it reads it after them, and some rules of equal weight rely on this order.

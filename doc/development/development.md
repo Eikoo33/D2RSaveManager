@@ -63,7 +63,7 @@ cargo.exe xtask compare --reference … --candidate … --writes
 
 cd frontend && npm test               # Vitest tests
 cd frontend && npm run test:coverage  # + coverage and gate (coverage-ledger.txt)
-cd frontend && npm run build          # vue-tsc --noEmit then vite build (frontend/dist/)
+cd frontend && npm run build          # vue-tsc --noEmit, then vite build of the application and of the overlay page (frontend/dist/)
 ```
 
 Validation reference ([`ENF-08`](../functional/functional-specification.md#enf-08)): in the real saves, 89 characters and 3,412 items are read without error. This measurement is not the one of the reference figures in [Measuring a real scan](#measuring-a-real-scan).
@@ -282,6 +282,25 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 - `BACKEND_URL` is the backend address, `http://127.0.0.1:8080` by default.
 - It must run where it can reach that address: from WSL, Windows' `127.0.0.1` is not reachable.
+
+### Page of the overlay in a browser
+
+The overlay has its own page, `overlay.html`. `npm run build` writes it in `frontend/dist/`, beside `index.html`. The backend serves it without any new route.
+
+Open it in an ordinary browser:
+
+| Server | Address |
+|---|---|
+| the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
+| the Vite development server | `http://localhost:5173/overlay.html` |
+
+A browser has no window of the overlay. The [fake shell](../technical/frontend.md#fake-shell) takes its place and shows every surface in one page:
+
+- a click on the band opens the panel, a second one folds it;
+- Escape folds the panel;
+- `overlay.html#/panel`, `#/settings` and `#/card/<item id>` open the page on a view. This serves a screenshot.
+
+The page has no background of its own. The browser shows its default colour behind the surfaces.
 
 ### The two executables
 

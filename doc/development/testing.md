@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4035, in 162 files | 100% | empty |
+| Front end | 4149, in 169 files | 100% | empty |
 | Rust backend | 3390 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -420,6 +420,10 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
+- **The page of the overlay** is tested through `OverlayApp`, in two ways (`src/components/OverlayApp.test.ts`):
+  - with a `window.ipc` of the test, as in a window: the test reads the messages posted;
+  - without it, as in an ordinary browser: the fake shell opens and closes the surfaces.
+- `src/overlayHtml.test.ts` guards the build of the overlay page. It stays apart from the one of the application.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
   - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.
@@ -449,7 +453,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 | `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
-| `src/textures.test.ts` | `textures.css`, `style.css`, `main.ts`, `App.vue` and every component, as text; the names of the files of `assets/textures/` | the texture layer: its tiles and their sizes, the elements with a texture, the surfaces without one, the buttons without a plate, the pressed button, its colours (below) |
+| `src/textures.test.ts` | `textures.css`, `style.css`, `main.ts`, `overlay.ts`, `App.vue` and every component, as text; the names of the files of `assets/textures/` | the texture layer: its tiles and their sizes, the elements with a texture, the surfaces without one, the buttons without a plate, the pressed button, its colours (below) |
 
 How they read the styles:
 
@@ -510,10 +514,11 @@ A third test, `leaves the colour of a status mark to the mark itself, not to its
 | What it checks | How |
 |---|---|
 | the tiles | the layer uses every file of `assets/textures/`, and no other image. The folder holds seven files |
-| the order of the style sheets | `main.ts` imports `textures.css` on the line after `style.css` |
+| the order of the style sheets | `main.ts` and `overlay.ts` import `textures.css` on the line after `style.css` |
 | the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
 | the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider |
 | the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field |
+| the surfaces of the overlay | a surface has no background of its own. Only `OverlayTexture` reads `--overlay-opacity` |
 | the states | the pressed button, the height of a title strip and of a divider, the gold line of an open sub-tab, the open row of a side window |
 | the colours | the layer writes no text colour. Its other colours are the variables, black veils, white lights and the gold frame of the main button, the same as in `style.css` |
 

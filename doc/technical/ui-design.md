@@ -44,6 +44,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [Size variables](#size-variables)
   - [Growth of the page with the screen](#growth-of-the-page-with-the-screen)
   - [Scrolling and empty lists](#scrolling-and-empty-lists)
+  - [Surfaces of the overlay](#surfaces-of-the-overlay)
 - [4. Meaning of the outlines and marks](#4-meaning-of-the-outlines-and-marks)
   - [Recessed grids](#recessed-grids)
   - [States of an item](#states-of-an-item)
@@ -684,6 +685,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 | the `ghost` icon buttons, a button presented as a link (`button.link`) | they have no background |
 | the buffer button (`.buffer-toggle`) and the star of the favourite lists (`.star`) | they stand side by side on an item row, so they look alike: both are flat (below) |
 | the chips (`.chip`), the choices of a view selector (`.views`), the shared stash button of an owner panel (`.stash-owner`), the button of `SizeSelect` (`.trigger`), the `danger` buttons | their texts are too dark for the button stone (below) |
+| the band of the overlay (`.overlay-band`) | its texture is on a layer of its own, which takes the opacity ([Surfaces of the overlay](#surfaces-of-the-overlay)) |
 | the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`) | they are not plates |
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
 | menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
@@ -794,6 +796,28 @@ The screens are checked at 1440 px and at 1100 px of width. Under that, the head
   - It replaces the text of the list: characters, shared stashes, items, dated backups.
   - So the user never reads "no result for this search" in a mode that is empty.
   - The Move sub-tab of Transfer shows the same sentence as a muted line above its windows. Otherwise its owner windows would stay blank.
+
+### Surfaces of the overlay
+
+The overlay above the game has the look of the application: its colours, its fonts, its frame and its textures. The reference is the [mockup of the overlay](../design/overlay-v1-mockup/README.md).
+
+| Surface | Outline | Texture |
+|---|---|---|
+| the folded band | a `--gold-dim` line, without a top side | worn metal, closed by the gold strip |
+| the panel: search, settings | the gold frame of a window, square corners | head in worn metal closed by the gold strip, content in the stone of a window |
+| the card of an item | a `--gold-dim` line, corners of `--radius-float` | head with the ornament band, content in very dark stone |
+
+**Opacity.** Every surface is transparent. One value drives them all, `--overlay-opacity`: 10 % to 100 %, 50 % by default.
+
+- The opacity applies to the texture of a surface, with its gold strip.
+- The texts, the icons and the outlines stay opaque.
+- The page around the surfaces has no background.
+
+**Readable texts.** A dark shadow surrounds the texts, so they stay readable above a bright scene of the game.
+
+**Buttons.** The band and the icon buttons have no plate, even hovered. A plate would be an opaque surface above the game.
+
+The tiles and their drawn sizes are those of the [Textures](#textures).
 
 ## 4. Meaning of the outlines and marks
 
