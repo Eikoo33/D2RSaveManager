@@ -1110,12 +1110,13 @@ describe('Escape beside the open sheet of a character', () => {
     return { w, shown }
   }
   type O = Awaited<ReturnType<typeof opened>>['w']
-  const sheetOpen = (w: O) => w.findComponent(CharacterDetail).exists()
+  const sheetOpen = (w: O | W) => w.findComponent(CharacterDetail).exists()
 
   beforeEach(resetSheet)
 
   it('closes the sheet and shows the cards of the list again; no other key does', async () => {
-    const { w } = await opened()
+    const w = await view()
+    await w.findAll('article.card')[1].trigger('click')
     await press(document.body, 'Enter')
     expect(sheetOpen(w)).toBe(true)
     await press(document.body)
