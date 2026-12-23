@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
-import { formatDate, formatNumber, locale, t, tCount } from '../i18n'
+import { formatNumber, locale, t, tCount } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -27,7 +27,6 @@ const sort = ref<'name' | 'level' | 'date'>('name')
 const selection = ref<Set<string>>(new Set())
 const opened = ref<CharacterInfo | null>(null)
 const stashes = ref<StashInfo[]>([])
-const openedStash = ref<StashInfo | null>(null)
 /** item to select in the open sheet (navigation from another screen); seq starts the selection again */
 const focus = ref<{ itemId: string; seq: number } | null>(null)
 let focusSeq = 0
@@ -81,7 +80,6 @@ async function load() {
     folders.value = f
     characters.value = c
     stashes.value = st
-    if (openedStash.value) openedStash.value = st.find((x) => x.id === openedStash.value!.id) ?? null
     if (folder.value !== STASH_VIEW && !f.some((x) => x.name === folder.value)) folder.value = ''
     // keeps the selection and the open panel if they still exist
     const ids = new Set(c.map((x) => x.id))
@@ -99,12 +97,12 @@ watch([classFilter, kindFilter], () => (selection.value = new Set()))
 watch(folder, () => {
   selection.value = new Set()
   opened.value = null
-  openedStash.value = null
+  focus.value = null
 })
 
-// "Stash" view: the shared stashes (.d2i) of the saves folder, by name
 const stashView = computed(() => folder.value === STASH_VIEW)
-const sortedStashes = computed(() => [...stashes.value].sort((a, b) => a.name.localeCompare(b.name)))
+/** shared stash of the game mode shown (.d2i), which has one at most: its location opens its sheet, without a choice */
+const stash = computed(() => stashes.value.at(0))
 
 /** opens the sheet asked by another screen (clickable name), once the lists are loaded */
 async function applyNavigation() {
@@ -123,7 +121,6 @@ async function applyNavigation() {
   } else return
   // the change of folder closes the panel: the sheet is opened after it
   await nextTick()
-  if (s) openStash(s)
   if (c) openCharacter(c)
   focus.value = nav.itemId ? { itemId: nav.itemId, seq: ++focusSeq } : null
   if (c) {
@@ -136,16 +133,8 @@ watch(loading, applyNavigation)
 
 function openCharacter(c: CharacterInfo) {
   focus.value = null
-  openedStash.value = null
   opened.value = c
 }
-
-function openStash(s: StashInfo) {
-  focus.value = null
-  opened.value = null
-  openedStash.value = s
-}
-
 
 // classes present in the saves, with their number of characters in the current folder
 const classes = computed(() => {
@@ -279,31 +268,13 @@ function onDragStart(c: CharacterInfo, e: DragEvent) {
   dt.effectAllowed = 'move'
 }
 
-/** Badges of the card of a shared stash (quantities, quality colour), shown when not zero. */
-const STASH_COUNTS = [
-  ['runes', ''],
-  ['gems', ''],
-  ['materials', ''],
-  ['uniques', 'q-unique'],
-  ['sets', 'q-set'],
-  ['runewords', 'q-runeword'],
-] as const
-
-function stashBadges(s: StashInfo) {
-  const badges: { key: string; cls: string; text: string }[] = STASH_COUNTS.filter(([key]) => s[key] > 0).map(
-    ([key, cls]) => ({ key, cls, text: t(`stash.card.${key}`, { n: formatNumber(s[key]) }) }),
-  )
-  if (s.gold > 0) badges.push({ key: 'gold', cls: '', text: t('stash.card.gold', { gold: formatNumber(s.gold) }) })
-  return badges
-}
-
 function onMoved() {
   selection.value = new Set()
 }
 </script>
 
 <template>
-  <div class="layout" :class="{ 'has-drawer': opened || openedStash, 'stash-view': stashView }">
+  <div class="layout" :class="{ 'has-drawer': opened }">
     <FolderSidebar
       :folders="folders"
       :selected="sidebarSelection"
@@ -312,44 +283,14 @@ function onMoved() {
       @select="selectEntry"
     />
 
-    <main v-if="stashView" class="main window side">
-      <h2 class="window-title">{{ t('stash.section') }}</h2>
-      <div class="grid-wrap scroll">
-        <div v-if="loading" class="empty">{{ t('loading') }}</div>
-        <div v-else-if="sortedStashes.length === 0" class="empty">{{ noSaveInMode ?? t('stash.none') }}</div>
-        <div class="grid">
-          <article
-            v-for="s in sortedStashes"
-            :key="s.id"
-            class="card stash"
-            :class="{ open: openedStash?.id === s.id }"
-            @click="openStash(s)"
-          >
-            <div class="avatar chest" aria-hidden="true">
-              <svg viewBox="0 0 32 32">
-                <g stroke="currentColor" stroke-width="1.2">
-                  <path d="M5 14 C5 8 9 6 16 6 C23 6 27 8 27 14 Z" fill="#7a4e2a" />
-                  <rect x="5" y="14" width="22" height="12" rx="1.5" fill="#5e3a1e" />
-                  <path d="M5 14 H27 M10 6.8 V26 M22 6.8 V26" />
-                </g>
-                <rect x="14" y="12" width="4" height="5" rx="1" fill="#f0d77a" />
-              </svg>
-            </div>
-            <div class="info">
-              <div class="name">{{ s.name }}</div>
-              <div class="muted">
-                {{ tCount('count.tabs', s.tabCount, { n: s.tabCount }) }} ·
-                {{ tCount('count.items', s.itemCount, { n: s.itemCount }) }}
-              </div>
-              <div class="tags">
-                <span v-if="s.error" class="badge warn" :title="s.error">{{ t('partial') }}</span>
-                <span v-for="b in stashBadges(s)" :key="b.key" class="badge" :class="b.cls">{{ b.text }}</span>
-              </div>
-              <div class="date faint">{{ formatDate(s.lastModified) }}</div>
-            </div>
-          </article>
+    <main v-if="stashView" class="main window">
+      <StashDetail v-if="stash" :stash="stash" :focus="focus" />
+      <template v-else>
+        <h2 class="window-title">{{ t('stash.section') }}</h2>
+        <div class="grid-wrap scroll">
+          <div class="empty">{{ loading ? t('loading') : (noSaveInMode ?? t('stash.none')) }}</div>
         </div>
-      </div>
+      </template>
     </main>
 
     <main v-else class="main window side">
@@ -458,9 +399,8 @@ function onMoved() {
     </main>
 
     <Transition name="slide">
-      <aside v-if="opened || openedStash" class="drawer window">
-        <CharacterDetail v-if="opened" :character="opened" :folders="folders" :focus="focus" @close="opened = null" />
-        <StashDetail v-else :stash="openedStash!" :focus="focus" @close="openedStash = null" />
+      <aside v-if="opened" class="drawer window">
+        <CharacterDetail :character="opened" :folders="folders" :focus="focus" @close="opened = null" />
       </aside>
     </Transition>
   </div>
@@ -480,7 +420,7 @@ function onMoved() {
 .layout.stash-view {
   --list-width: 300px;
 }
-/* open sheet (character or stash): the list becomes a single narrow column, the sheet takes the rest */
+/* open sheet of a character: the list becomes a single narrow column, the sheet takes the rest */
 .layout.has-drawer {
   grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);
 }

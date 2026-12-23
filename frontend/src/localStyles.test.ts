@@ -47,7 +47,6 @@ type Allowed = Record<string, Record<string, string>>
 // reasons shared by several literals
 const SHADOW = 'black shadow'
 const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
-const CHEST = 'drawing of the chest: wood and lock'
 const BANNER = 'background and text of a full-width message'
 const HEADER = 'stone plate of the header and text of its tabs, values of the mockup'
 const HARDCORE = 'drawing of the hardcore banner'
@@ -77,9 +76,6 @@ const COLOURS: Allowed = {
     'rgba(0, 0, 0, 0.45)': SHADOW,
   },
   CharactersView: {
-    '#7a4e2a': CHEST,
-    '#5e3a1e': CHEST,
-    '#f0d77a': CHEST,
     '#a6e0a6': FREE_ROOM,
     '#2f7a3a': FREE_ROOM,
     'rgba(24, 92, 38, 0.35)': FREE_ROOM,
