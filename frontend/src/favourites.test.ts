@@ -22,6 +22,7 @@ import {
   followFavourites,
   listNames,
   listsOf,
+  outcomeParts,
   removeFromList,
   renameList,
   toggleFavourite,
@@ -183,7 +184,7 @@ describe('adding the selected items to a list', () => {
   const RING_SHAEL = record('/Shael.d2s#1a2b3c4d', 'Ring')
   const BER = record('/Bob.d2s#2', 'Ber Rune', true)
 
-  it('adds one by one the items that are not in it, then sums up: added, already in the list, not favourites', async () => {
+  it('adds one by one the items that are not in it, then sums up what became of each one', async () => {
     favourites.lists = [{ name: 'Runes', entries: [] }]
     const add = vi
       .spyOn(api, 'addFavourite')
@@ -282,7 +283,7 @@ describe('putting a list in the buffer', () => {
     moveBuffer.notices = []
   })
 
-  it('shows the new buffer, applies the lists received and sums up what became of the items in a success', async () => {
+  it('shows the new buffer, applies the lists received, and gives what became of the items, without a toast', async () => {
     favourites.lists = VIEW.lists
     const put = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue(
       result({
@@ -292,22 +293,21 @@ describe('putting a list in the buffer', () => {
         firstCopyOnly: ['Shako'],
       }),
     )
-    await favouritesToBuffer('Runes')
+    const outcome = await favouritesToBuffer('Runes')
     expect(put).toHaveBeenCalledWith('Runes')
     expect(moveBuffer.entries).toEqual([buffered])
     expect(listNames()).toEqual(['Runes'])
-    expect(toasts()).toEqual([
-      [
-        'ok',
-        'Put in the buffer: Ring, Shako. Already in the buffer: Arachnid Mesh. Not found: Bul-Kathos Wedding Band. ' +
-          'First copy only (duplicated identifier): Shako.',
-      ],
+    expect(outcomeParts(outcome)).toEqual([
+      { kind: 'added', key: 'favourites.added', names: ['Ring', 'Shako'] },
+      { kind: 'alreadyInBuffer', key: 'favourites.alreadyInBuffer', names: ['Arachnid Mesh'] },
+      { kind: 'notFound', key: 'favourites.notFoundNames', names: ['Bul-Kathos Wedding Band'] },
+      { kind: 'firstCopyOnly', key: 'favourites.firstCopyOnly', names: ['Shako'] },
     ])
+    expect(toasts()).toEqual([])
   })
-  it('tells without a success a list none of whose items entered the buffer', async () => {
+  it('gives only the parts that name an item', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue(result({ notFound: ['Bul-Kathos Wedding Band'] }))
-    await favouritesToBuffer('Runes')
-    expect(toasts()).toEqual([['info', 'Not found: Bul-Kathos Wedding Band.']])
+    expect(outcomeParts(await favouritesToBuffer('Runes')).map((p) => p.kind)).toEqual(['notFound'])
   })
   it('throws the refusal of the backend, without a toast, and keeps the lists', async () => {
     favourites.lists = VIEW.lists

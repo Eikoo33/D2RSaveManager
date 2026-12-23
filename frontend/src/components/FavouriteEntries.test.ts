@@ -1,7 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
-import { api, type BufferedItem, type FavouriteItem, type FavouriteLastSeen, type Status } from '../api'
+import { api, type BufferedItem, type FavouriteItem, type FavouriteLastSeen, type FavouritesBufferResult, type Status } from '../api'
 import { favourites } from '../favourites'
 import { entry, GRIP, list, RING, SHAKO, VIEW } from '../favourites.fixture'
 import { moveBuffer } from '../moveBuffer'
@@ -284,7 +284,7 @@ describe('FavouriteEntries, actions on the items', () => {
     expect(w.find('.window-title + .refused + .window-body').exists()).toBe(true)
   })
 
-  it('puts the chosen list in the buffer by the module (what happens to the items: favourites.test.ts)', async () => {
+  it('puts the chosen list in the buffer by the module, without a toast', async () => {
     const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '1a2b3c4d' } as BufferedItem
     const toBuffer = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
       favourites: { lists: [list('Build', [GRIP])] },
@@ -306,7 +306,118 @@ describe('FavouriteEntries, actions on the items', () => {
     expect(toBuffer).toHaveBeenCalledWith('Build')
     expect(moveBuffer.entries).toEqual([buffered])
     expect(entries(w)).toHaveLength(1)
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Put in the buffer: Venom Grip.']])
+    expect(w.get('.outcome').text()).toContain('Put in the buffer: Venom Grip.')
+    expect(store.toasts).toEqual([])
+  })
+
+  describe('result of the sending', () => {
+    const RESULT: FavouritesBufferResult = {
+      favourites: VIEW,
+      buffer: { entries: [], removed: [], unverified: [] },
+      added: ['Venom Grip', 'Harlequin Crest'],
+      alreadyInBuffer: ['Arachnid Mesh'],
+      notFound: ['Bul-Kathos Wedding Band'],
+      firstCopyOnly: ['Harlequin Crest'],
+    }
+    const outcome = (w: Wrapper) => w.findAll('.outcome p').map((p) => p.text())
+    async function sent(w: Wrapper) {
+      await w.get('button.to-buffer').trigger('click')
+      await flushPromises()
+    }
+
+    it.each([
+      [
+        'en',
+        [
+          'Put in the buffer: Venom Grip, Harlequin Crest.',
+          'Already in the buffer: Arachnid Mesh.',
+          'Not found: Bul-Kathos Wedding Band.',
+          'First copy only (duplicated identifier): Harlequin Crest.',
+        ],
+        'Not found: Bul-Kathos Wedding Band, Shako.',
+        'Open Move',
+      ],
+      [
+        'fr',
+        [
+          'Mis dans le tampon : Venom Grip, Harlequin Crest.',
+          'Déjà dans le tampon : Arachnid Mesh.',
+          'Introuvable : Bul-Kathos Wedding Band.',
+          'Premier exemplaire seulement (identifiant en double) : Harlequin Crest.',
+        ],
+        'Introuvables : Bul-Kathos Wedding Band, Shako.',
+        'Ouvrir Déplacer',
+      ],
+    ])('stays written above the foot, one line per outcome (%s)', async (language, lines, several, open) => {
+      store.status = { language, itemLanguage: 'en' } as Status
+      vi.spyOn(api, 'favouritesToBuffer')
+        .mockResolvedValueOnce(RESULT)
+        .mockResolvedValueOnce({
+          ...RESULT,
+          added: [],
+          alreadyInBuffer: [],
+          firstCopyOnly: [],
+          notFound: [RING.name, 'Shako'],
+        })
+      const w = view()
+      expect(w.find('.outcome').exists()).toBe(false)
+      await sent(w)
+      expect(outcome(w)).toEqual(lines)
+      expect(w.find('.window-body + .outcome + .window-foot').exists()).toBe(true)
+      expect(w.get('.outcome').attributes('role')).toBe('status')
+      const button = w.get('.outcome button.open-move')
+      expect(button.text()).toBe(open)
+      await button.trigger('click')
+      expect(w.getComponent(FavouriteEntries).emitted('openMove')).toHaveLength(1)
+      await sent(w)
+      expect(outcome(w)).toEqual([several])
+    })
+
+    it('goes with its cross, and with the next sending, even refused', async () => {
+      vi.spyOn(api, 'favouritesToBuffer')
+        .mockResolvedValueOnce(RESULT)
+        .mockResolvedValueOnce(RESULT)
+        .mockRejectedValueOnce(new Error('No favourite list is named Build.'))
+      const w = view()
+      await sent(w)
+      const cross = w.get('.outcome button.close')
+      expect(cross.classes()).toContain('ghost')
+      expect(cross.attributes('title')).toBe('Close the message')
+      await cross.trigger('click')
+      expect(w.find('.outcome').exists()).toBe(false)
+      await sent(w)
+      expect(w.find('.outcome').exists()).toBe(true)
+      await sent(w)
+      expect(w.find('.outcome').exists()).toBe(false)
+      expect(w.get('.refused').text()).toBe('No favourite list is named Build.')
+    })
+
+    it('goes when another list is opened, not when the lists are read again', async () => {
+      vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue(RESULT)
+      const w = view()
+      await sent(w)
+      favourites.lists = [list('Build', [GRIP]), list('runes')]
+      await flushPromises()
+      expect(w.find('.outcome').exists()).toBe(true)
+      favourites.lists = [list('runes')]
+      await flushPromises()
+      expect(w.find('.outcome').exists()).toBe(false)
+      favourites.lists = VIEW.lists
+      await flushPromises()
+      expect(w.find('.outcome').exists()).toBe(false)
+    })
+
+    it('is not written under another list opened before the answer', async () => {
+      let answer = (_: FavouritesBufferResult) => {}
+      vi.spyOn(api, 'favouritesToBuffer').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+      const w = view()
+      await sent(w)
+      favourites.lists = [list('runes')]
+      await flushPromises()
+      answer({ ...RESULT, favourites: { lists: [list('runes')] } })
+      await flushPromises()
+      expect(w.find('.outcome').exists()).toBe(false)
+    })
   })
 
   it('does not offer the buffer for a list none of whose items is found', async () => {

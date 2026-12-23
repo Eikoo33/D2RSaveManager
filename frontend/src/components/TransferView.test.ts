@@ -183,6 +183,26 @@ describe('TransferView', () => {
     expect(w.get('.entries-column .window-title').text()).toBe('runes')
   })
 
+  it('goes to Move from the result of a list put in the buffer', async () => {
+    vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
+    vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
+      favourites: VIEW,
+      buffer: { entries: [], removed: [], unverified: [] },
+      added: ['Venom Grip'],
+      alreadyInBuffer: [],
+      notFound: [],
+      firstCopyOnly: [],
+    })
+    const w = view()
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    await w.get('button.to-buffer').trigger('click')
+    await flushPromises()
+    await w.get('button.open-move').trigger('click')
+    expect(selected(w)).toEqual(['Move'])
+    expect(localStorage.getItem('transferTab')).toBe('move')
+  })
+
   it('opens on Favourites when the request comes before its opening', () => {
     localStorage.setItem('transferTab', 'move')
     openFavourites(GRIP)

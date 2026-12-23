@@ -21,6 +21,11 @@ import ItemCardColumn from './ItemCardColumn.vue'
  * at each change of the saves (a failure to read them is only the toast of the module); a refusal of another action is
  * shown in the window of the action (the lists, or the items), until the next action.
  */
+const emit = defineEmits<{
+  /** the Move sub-tab is asked */
+  openMove: []
+}>()
+
 followFavourites()
 // the button and the mark of the buffer, on the rows
 followBuffer()
@@ -146,6 +151,7 @@ onDeactivated(() => (active.value = false))
         :asked-id="askedId"
         :shown-id="front?.item.id"
         @hover="(e) => hover({ favourite: e.id })"
+        @open-move="emit('openMove')"
       />
       <FavouriteAddItems
         :list="current"

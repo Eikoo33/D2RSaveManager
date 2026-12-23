@@ -377,6 +377,8 @@ const messages: Record<Key, string> = {
   'favourites.added': 'Mis dans le tampon : {names}.',
   'favourites.alreadyInBuffer': 'Déjà dans le tampon : {names}.',
   'favourites.notFoundNames': 'Introuvables : {names}.',
+  'favourites.notFoundNamesOne': 'Introuvable : {names}.',
+  'favourites.openMove': 'Ouvrir Déplacer',
   'favourites.firstCopyOnly': 'Premier exemplaire seulement (identifiant en double) : {names}.',
   'favourites.firstCopyGoes': 'Identifiant en double : le premier exemplaire va au tampon',
   'favourites.itemFilter': 'Listes de {item}',

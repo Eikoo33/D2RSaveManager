@@ -70,7 +70,7 @@ watch(
       <!-- KeepAlive: the owners chosen and the open cards survive a visit to Favourites -->
       <KeepAlive>
         <MoveView v-if="tab === 'move'" @owners="owners = $event" />
-        <FavouritesView v-else />
+        <FavouritesView v-else @open-move="choose('move')" />
       </KeepAlive>
     </div>
   </div>

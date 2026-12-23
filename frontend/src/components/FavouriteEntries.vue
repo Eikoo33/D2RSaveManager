@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { FavouriteItem, FavouriteList } from '../api'
-import { favouritesToBuffer, removeFromList } from '../favourites'
+import { type BufferOutcome, favouritesToBuffer, outcomeParts, removeFromList } from '../favourites'
 import { t, tCount } from '../i18n'
 import { bufferEntryOf } from '../moveBuffer'
 import { locationLabel, notFoundText, recordOwner } from '../ownerLabel'
@@ -19,8 +19,9 @@ import OwnerLink from './OwnerLink.vue'
  * the list". The owner of a copy is a link that opens its sheet on the item. An item with several copies says that the
  * first one goes to the buffer: it is the one that the buffer button of the row puts there; "In the buffer" is written
  * on the place of the copy that is in it (the parent follows the buffer). The items scroll alone; "Put in the buffer"
- * stays in the foot, with what it does or why it is disabled. The row of an item found carries the id of its first copy
- * (`data-item-id`). The hovering of each row is signalled, for the card of its item.
+ * stays in the foot, with what it does or why it is disabled; its result is written above the foot. The row of an item
+ * found carries the id of its first copy (`data-item-id`). The hovering of each row is signalled, for the card of its
+ * item.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
@@ -35,6 +36,8 @@ const refusal = defineModel<string | null>('refusal', { default: null })
 const emit = defineEmits<{
   /** item hovered, found or not */
   hover: [entry: FavouriteItem]
+  /** the Move sub-tab is asked, where the buffer is */
+  openMove: []
 }>()
 
 const holds = (e: FavouriteItem, id?: string) => e.copies.some((c) => c.id === id)
@@ -49,11 +52,22 @@ function removeEntry(e: FavouriteItem) {
 
 /**
  * puts the items found of the list into the buffer (the list does not change; offered as soon as an item is found, as
- * in the favourites panel); a refusal is shown above its items
+ * in the favourites panel); what became of them is written above the foot, a refusal above the items
  */
-function toBuffer() {
-  void keepRefusal(refusal, () => favouritesToBuffer(props.list!.name))
+async function toBuffer() {
+  const { name } = props.list!
+  outcome.value = null
+  await keepRefusal(refusal, async () => {
+    const result = await favouritesToBuffer(name)
+    if (props.list?.name === name) outcome.value = result
+  })
 }
+/** result of the last sending to the buffer, until ✕, the next sending, or the opening of another list */
+const outcome = ref<BufferOutcome | null>(null)
+watch(
+  () => props.list?.name,
+  () => (outcome.value = null),
+)
 </script>
 
 <template>
@@ -122,6 +136,19 @@ function toBuffer() {
         </ul>
       </template>
     </div>
+    <div v-if="outcome" class="outcome" role="status">
+      <div class="lines">
+        <p v-for="{ kind, key, names } in outcomeParts(outcome)" :key="kind" :class="kind">
+          {{
+            key === 'favourites.notFoundNames'
+              ? tCount(key, names.length, { names: names.join(', ') })
+              : t(key, { names: names.join(', ') })
+          }}
+        </p>
+      </div>
+      <button type="button" class="small open-move" @click="emit('openMove')">{{ t('favourites.openMove') }}</button>
+      <button type="button" class="ghost small close" :title="t('toast.close')" @click="outcome = null">✕</button>
+    </div>
     <div class="window-foot">
       <template v-if="list">
         <p class="to-buffer-help muted">
@@ -152,6 +179,34 @@ function toBuffer() {
 /* out of the part that scrolls */
 .refused {
   padding: 8px 14px 0;
+}
+/* result of "Put in the buffer", between the items and the foot. A long one scrolls: the items keep their room */
+.outcome {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 14px 8px;
+  padding: 7px 6px 7px 10px;
+  border: 1px solid var(--ok-border);
+  font-size: 13.5px;
+}
+.outcome .lines {
+  flex: 1;
+  min-width: 0;
+  max-height: 112px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.outcome .added {
+  color: var(--ok);
+}
+.outcome .notFound {
+  color: var(--warn);
+}
+.open-move {
+  flex: none;
+  white-space: nowrap;
 }
 p {
   margin: 0;

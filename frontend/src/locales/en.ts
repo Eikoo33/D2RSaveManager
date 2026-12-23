@@ -373,6 +373,8 @@ const messages = {
   'favourites.added': 'Put in the buffer: {names}.',
   'favourites.alreadyInBuffer': 'Already in the buffer: {names}.',
   'favourites.notFoundNames': 'Not found: {names}.',
+  'favourites.notFoundNamesOne': 'Not found: {names}.',
+  'favourites.openMove': 'Open Move',
   'favourites.firstCopyOnly': 'First copy only (duplicated identifier): {names}.',
   'favourites.firstCopyGoes': 'Duplicated identifier: the first copy goes to the buffer',
   'favourites.itemFilter': 'Lists of {item}',

@@ -492,6 +492,12 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(entries, '.not-found')).toContain('color: var(--warn);')
   })
 
+  it('keeps a long result of the buffer short: it scrolls, and leaves the room to the items', () => {
+    const entries = scoped('FavouriteEntries')
+    expect(rule(entries, '.outcome')).toContain('flex: none;')
+    expect(rule(entries, '.outcome .lines')).toMatch(/max-height: 112px;[^}]*overflow-y: auto;/)
+  })
+
   it('hides the note of a duplicated favourite in a narrow page, where the hint of its ×2 gives it', () => {
     expect(scoped('FavouriteEntries')).toMatch(
       /@container favourites-view \(width <= 1300px\) \{\s*\.first-copy \{\s*display: none;/,
