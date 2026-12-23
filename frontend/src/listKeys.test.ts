@@ -49,6 +49,14 @@ describe('up / down arrows on a list of items', () => {
       expect(steps).toEqual([key === 'ArrowDown' ? 1 : -1])
     })
 
+    it('goes on from the position given when the list does not hold the selected item', () => {
+      const selected = ref<ItemRecord | null>(record('z'))
+      const ev = new KeyboardEvent('keydown', { key: 'ArrowDown' })
+      listEl.value.dispatchEvent(ev)
+      useListKeys(() => ['a', 'b', 'c'].map(record), selected, listEl, '.sel', () => 1)(ev)
+      expect(selected.value!.id).toBe('c')
+    })
+
     it('goes up and down, no further than the first and the last item', () => {
       const selected = ref<ItemRecord | null>(record('b'))
       const ids = ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp'].map((key) => {

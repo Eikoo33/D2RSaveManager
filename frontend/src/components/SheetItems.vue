@@ -84,13 +84,15 @@ watch(
 const focusedRow = () => [...listEl.value!.querySelectorAll('.item')].indexOf(document.activeElement!)
 
 /**
- * without a chosen item, the position in `navigable` that an arrow (`step`: 1 down, -1 up) goes on from: the row that
- * has the focus, otherwise around the group whose title was clicked last (-1 without it). Down goes to the first item
- * shown from this group on, up to the last one shown before it
+ * position in `navigable` that an arrow (`step`: 1 down, -1 up) goes on from when the chosen item has no row: around
+ * the folded group that holds it. Without a chosen item: the row that has the focus, otherwise around the group whose
+ * title was clicked last. -1 without such a group. Around a group, down goes to the first item shown from it on, up to
+ * the last one shown before it
  */
 function startOf(step: 1 | -1) {
-  const row = focusedRow()
-  const place = groups.value.findIndex((g) => g.key === toggled)
+  const chosen = props.selected
+  const row = chosen ? -1 : focusedRow()
+  const place = groups.value.findIndex((g) => (chosen ? g.items.some((r) => r.id === chosen.id) : g.key === toggled))
   if (row !== -1 || place === -1) return row
   const before = groups.value.slice(0, place).flatMap(shownItems).length
   return step === 1 ? before - 1 : before

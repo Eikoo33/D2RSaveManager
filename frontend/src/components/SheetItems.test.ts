@@ -386,6 +386,43 @@ describe('Items tab', () => {
       expect(chosen(w)).toBe('Jah')
     })
 
+    it.each([
+      { place: 'Inventory', item: 'Anneau', arrow: 'ArrowDown', next: 'Jah' },
+      { place: 'Inventory', item: 'Anneau', arrow: 'ArrowUp', next: 'Shako' },
+      { place: 'Horadric Cube', item: 'Jah', arrow: 'ArrowDown', next: 'Anneau' },
+      { place: 'Horadric Cube', item: 'Jah', arrow: 'ArrowUp', next: 'Anneau' },
+      { place: 'Equipment', item: 'Shako', arrow: 'ArrowUp', next: 'Épée' },
+    ])('with $item chosen in $place just folded, its card open, $arrow goes to $next', async (c) => {
+      const w = await clicked('Belt', [])
+      await choose(w, c.item)
+      await clickTitle(w, c.place)
+      expect(w.find('.card-column').exists()).toBe(true)
+      const before = open(w)
+      await press(w, c.arrow)
+      expect(chosen(w)).toBe(c.next)
+      expect(open(w)).toEqual(before)
+    })
+
+    it('goes on from the folded place of the chosen item, not from the title clicked after it', async () => {
+      const w = await clicked('Belt', [])
+      await choose(w, 'Épée')
+      await clickTitle(w, 'Inventory')
+      await clickTitle(w, 'Equipment')
+      await clickTitle(w, 'Equipment')
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Jah')
+    })
+
+    it('starts at the first item when the filter hides the chosen item, whatever title was clicked', async () => {
+      const w = await clicked('Belt', [])
+      await choose(w, 'Anneau')
+      await clickTitle(w, 'Horadric Cube')
+      await filterField(w).setValue('h')
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Jah'])
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toBe('Shako')
+    })
+
     it('forgets the place once the cross has given the focus back to the row of the item', async () => {
       const w = await clicked('Horadric Cube', ['belt', 'cube'])
       await choose(w, 'Shako')

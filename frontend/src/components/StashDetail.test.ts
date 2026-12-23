@@ -473,6 +473,14 @@ describe('sheet of the shared stash', () => {
       expect(tooltip(w).props('item').name).toBe('Clé')
     })
 
+    it('goes on with the arrows from the folded tab that holds the chosen item', async () => {
+      const w = await sheet(MODERN, 'Items')
+      await w.findAll('.list .item')[3].trigger('click')
+      await groupButton(w, 'Tab 2').trigger('click')
+      await w.get('.list').trigger('keydown', { key: 'ArrowUp' })
+      expect(tooltip(w).props('item').name).toBe('Clé')
+    })
+
     it('takes the remembered groups again, and unfolds every group during a search', async () => {
       localStorage.setItem(FOLDED, JSON.stringify(['stash-tab-1']))
       const w = await sheet(MODERN, 'Items')
