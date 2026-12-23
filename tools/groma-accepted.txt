@@ -21,7 +21,6 @@ backend/crates/d2r-http/src/router/backup_writes.rs run_backup + backend/crates/
 backend/crates/d2r-http/src/router/item_move.rs execute_move + backend/crates/d2r-http/src/router/item_move.rs preview_move | the preview and the move, which alone checks the hash
 backend/crates/d2r-infra/src/fs_backup_target.rs is_directory + backend/crates/d2r-infra/src/fs_save_store.rs is_directory | one line, two ports with their own adapter
 backend/crates/d2r-save/src/bit_reader.rs read_8bit_string + backend/crates/d2r-save/src/bit_reader.rs read_7bit_string | two encodings with their own limits
-frontend/src/components/CharacterDetail.vue showItem + frontend/src/components/StashDetail.vue applyFocus | two sheets with their own tabs and stacks
 frontend/src/components/EquipmentDoll.vue dragStart + frontend/src/components/ItemGrid.vue dragStart | two lines in two components of different layout
 frontend/src/components/MercenaryAuras.vue choose + frontend/src/components/QuestsPanel.vue choose + frontend/src/components/SkillTreesPanel.vue choose | one line in three panels with their own selection
 frontend/src/components/StatsPanel.vue simple + frontend/src/components/StatsPanel.vue bonus | two row rules: unknown value, zero value
