@@ -42,9 +42,9 @@ type W = Awaited<ReturnType<typeof view>>
 
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 const rows = (w: W) =>
-  w.findAll('li.run').map((li) => [
+  w.findAll('li.history-row').map((li) => [
     li.get('.when-col').text(),
-    li.get('.trig').text(),
+    li.get('.trigger-badge').text(),
     li.get('.target').text(),
     li.get('.result').text(),
     li.get('.dur').text(),
@@ -64,25 +64,25 @@ describe('history of the scans', () => {
         `12/${p(started.getDate())}/2026, ${p(h12)}:${p(started.getMinutes())} ${ampm}`,
         'Startup',
         '3 characters · 1 stash · 1,234 items',
-        '2 files rewritten, 1 removed · ⚠ 1 unreadable file',
+        '2 changed, 1 removed · ⚠ 1 unreadable file',
         '1.5 s',
       ],
       ['12/07/2026, 03:04 PM', 'Manual', '3 characters · 1 stash · 1,234 items', 'unchanged', '250 ms'],
     ])
-    expect(w.findAll('li.run').map((li) => li.classes())).toEqual([
-      ['run', 'error'],
-      ['run', 'idle'],
+    expect(w.findAll('li.history-row').map((li) => li.classes())).toEqual([
+      ['history-row', 'error'],
+      ['history-row', 'idle'],
     ])
-    expect(w.findAll('.trig').map((b) => b.classes())).toEqual([
-      ['badge', 'trig', 'startup'],
-      ['badge', 'trig', 'manual'],
+    expect(w.findAll('.trigger-badge').map((b) => b.classes())).toEqual([
+      ['badge', 'trigger-badge', 'startup'],
+      ['badge', 'trigger-badge', 'manual'],
     ])
     expect(w.findAll('.result .ok').length).toBe(1)
     expect(w.find('.pager').text()).toContain('1–2 of 2')
   })
 
   it('lists the files of a scan: status, character without the "/" of the root, error, truncated detail', async () => {
-    const [first, second] = (await view()).findAll('li.run')
+    const [first, second] = (await view()).findAll('li.history-row')
     const title = (li: typeof first) => li.get('.files-title').text().replace(/\s+/g, ' ')
     expect(title(first)).toBe(
       '3 saves read from disk, 5 from the cache · All saves were rewritten · /saves',
@@ -115,7 +115,7 @@ describe('history of the scans', () => {
       ]),
     )
     const w = await view()
-    expect(w.findAll('.trig').map((b) => b.text())).toEqual(['FUTUR', 'Automatic', 'Change', 'Continuous'])
+    expect(w.findAll('.trigger-badge').map((b) => b.text())).toEqual(['FUTUR', 'Automatic', 'Change', 'Continuous'])
     expect(w.findAll('.files li .status').map((s) => s.text())).toEqual(['BIZARRE', 'modified', 'rewritten'])
   })
 
@@ -130,9 +130,9 @@ describe('history of the scans', () => {
       'inchangé',
       '250 ms',
     ])
-    expect(rows(w)[0][3]).toBe('2 fichiers réécrits, 1 retiré · ⚠ 1 fichier illisible')
+    expect(rows(w)[0][3]).toBe('2 modifiées, 1 retirée · ⚠ 1 fichier illisible')
     expect(rows(w)[0][4]).toBe('1,5 s')
-    expect(w.get('li.run .files-title').text().replace(/\s+/g, ' ')).toContain(
+    expect(w.get('li.history-row .files-title').text().replace(/\s+/g, ' ')).toContain(
       ' · Toutes les sauvegardes ont été réécrites · ',
     )
   })
@@ -141,9 +141,9 @@ describe('history of the scans', () => {
     [
       'en',
       [
-        '0 files rewritten, 0 removed',
-        '1 file rewritten, 1 removed · ⚠ 1 unreadable file',
-        '2 files rewritten, 2 removed · ⚠ 2 unreadable files',
+        '0 changed, 0 removed',
+        '1 changed, 1 removed · ⚠ 1 unreadable file',
+        '2 changed, 2 removed · ⚠ 2 unreadable files',
       ],
       [
         '0 saves read from disk, 0 from the cache · /saves',
@@ -155,9 +155,9 @@ describe('history of the scans', () => {
     [
       'fr',
       [
-        '0 fichier réécrit, 0 retiré',
-        '1 fichier réécrit, 1 retiré · ⚠ 1 fichier illisible',
-        '2 fichiers réécrits, 2 retirés · ⚠ 2 fichiers illisibles',
+        '0 modifiée, 0 retirée',
+        '1 modifiée, 1 retirée · ⚠ 1 fichier illisible',
+        '2 modifiées, 2 retirées · ⚠ 2 fichiers illisibles',
       ],
       [
         '0 sauvegarde relue sur disque, 0 reprise du cache · /saves',

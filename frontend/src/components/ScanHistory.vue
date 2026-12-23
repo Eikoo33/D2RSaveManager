@@ -36,11 +36,13 @@ function statusLabel(status: string): string {
       {{ t('scans.historyEmpty') }}
     </div>
     <ol v-else class="runs">
-      <li v-for="s in runs.items" :key="s.id" class="run" :class="{ idle: !s.changed, error: s.errorCount }">
+      <li v-for="s in runs.items" :key="s.id" class="history-row" :class="{ idle: !s.changed, error: s.errorCount }">
         <details>
           <summary class="row">
             <span class="when-col">{{ formatDate(instantMs(s.startedAt)) }}</span>
-            <span class="badge trig" :class="s.triggerType.toLowerCase()">{{ triggerLabel(s.triggerType) }}</span>
+            <span class="badge trigger-badge" :class="s.triggerType.toLowerCase()">{{
+              triggerLabel(s.triggerType)
+            }}</span>
             <span class="target muted">{{ contentRead(s) }}</span>
             <span class="result">
               <span v-if="s.changed" class="ok"
@@ -100,7 +102,7 @@ function statusLabel(status: string): string {
 .run {
   border-bottom: 1px solid var(--border);
 }
-.run:last-child {
+.history-row:last-child {
   border-bottom: none;
 }
 .run.error {
@@ -127,7 +129,7 @@ function statusLabel(status: string): string {
   .when-col {
     grid-area: when;
   }
-  .badge.trig {
+  .trigger-badge {
     grid-area: trig;
   }
   .target {
@@ -153,8 +155,8 @@ function statusLabel(status: string): string {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.run.idle .when-col,
-.run.idle .target {
+.history-row.idle .when-col,
+.history-row.idle .target {
   color: var(--muted);
 }
 .ok {
@@ -163,20 +165,8 @@ function statusLabel(status: string): string {
 .badge.trig {
   justify-self: start;
 }
-.badge.trig.scheduled {
-  color: #9fc7e8;
-  border-color: #2f4a61;
-}
-.badge.trig.live {
-  color: var(--warn);
-  border-color: var(--warn-border);
-}
 .list-empty {
   padding: 10px 0;
-}
-.badge.trig.manual {
-  color: var(--gold);
-  border-color: var(--gold-dim);
 }
 .when-col {
   font-variant-numeric: tabular-nums;
@@ -232,7 +222,7 @@ li.new .status {
 }
 li.modified .status,
 li.rewritten .status {
-  color: #9fc7e8;
+  color: var(--automatic);
 }
 li.removed .status {
   color: var(--gold-pale);

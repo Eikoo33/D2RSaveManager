@@ -57,12 +57,12 @@ describe('page of the Scans tab', () => {
       'Scans of the saves',
       'Settings',
     ])
-    expect(w.findAll('.scan, .intro, .list-title, li.run, .pager, form').map((e) => e.classes()[0])).toEqual([
+    expect(w.findAll('.scan, .intro, .list-title, li.history-row, .pager, form').map((e) => e.classes()[0])).toEqual([
       'scan',
       'intro',
       'section-title',
-      'run',
-      'run',
+      'history-row',
+      'history-row',
       'pager',
       'form',
     ])
@@ -71,7 +71,7 @@ describe('page of the Scans tab', () => {
   it('scrolls the list of the scans alone: the state, the title and the pager stay visible', async () => {
     const w = await view()
     const body = w.get('.card > .window-body')
-    expect(body.findAll('li.run')).toHaveLength(2)
+    expect(body.findAll('li.history-row')).toHaveLength(2)
     expect(body.find('.scan, .intro, .list-title, .pager').exists()).toBe(false)
     expect(w.find('.card > .window-foot').exists()).toBe(true)
   })
@@ -111,12 +111,12 @@ describe('refresh of the history', () => {
     read.mockResolvedValue(scanPage([scanRun(8)]))
     await fiveSeconds()
     expect(pages()).toHaveLength(2)
-    expect(w.findAll('li.run')).toHaveLength(1)
+    expect(w.findAll('li.history-row')).toHaveLength(1)
     read.mockRejectedValue(new ApiError(0, 'OFFLINE', 'offline'))
     await fiveSeconds()
     expect(pages()).toHaveLength(3)
     expect(toasts()).toEqual([])
-    expect(w.findAll('li.run')).toHaveLength(1)
+    expect(w.findAll('li.history-row')).toHaveLength(1)
     // the refresh does not touch the form
     expect(numbers(w)).toEqual(['40', '3'])
     w.unmount()
