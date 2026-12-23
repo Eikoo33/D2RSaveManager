@@ -62,11 +62,17 @@ type Tab = 'general' | 'log' | 'data'
 const TABS: Tab[] = ['general', 'log', 'data']
 const tab = ref<Tab>('general')
 
-/** form filled from the kept configuration */
-function fill(s: Settings | null) {
+/** settings read again while the form was open, some of its fields having another value */
+const reread = ref(false)
+
+/** form filled from the kept configuration, then from the next ones: a field changed by the user keeps its value */
+function fill(s: Settings | null, before?: Settings | null) {
   if (!s) return
-  form.value = formOf(s)
-  received.value = typed.value
+  const next = formOf(s)
+  if (before && FIELDS.some((field) => next[field] !== received.value[field])) reread.value = true
+  const kept = Object.fromEntries(changes.value.map((field) => [field, form.value[field]]))
+  form.value = { ...next, ...kept }
+  received.value = next
 }
 watch(() => config.settings, fill, { immediate: true })
 
@@ -97,11 +103,27 @@ async function save() {
     saving.value = false
   }
 }
+
+/** names of the changed settings, in the order of the screen */
+const changedNames = computed(() => changes.value.map((field) => t(`settings.${field}`)).join(', '))
+
+/** closing of the window, whatever asks for it: a question first when changes would be lost */
+async function requestClose() {
+  if (changes.value.length) {
+    const ok = await confirmDialog(
+      t('settings.closeTitle'),
+      t('settings.closeText', { names: changedNames.value }),
+      t('settings.closeConfirm'),
+    )
+    if (!ok) return
+  }
+  emit('close')
+}
 </script>
 
 <template>
   <!-- same size on every tab: the window does not change from one tab to another -->
-  <PopWindow :title="t('settings.title')" :width="1000" tall @close="emit('close')">
+  <PopWindow :title="t('settings.title')" :width="1000" tall @close="requestClose">
     <template #head>
       <!-- tab bar: shared style of style.css (.subtabs) -->
       <div class="subtabs" role="tablist">
@@ -237,20 +259,24 @@ async function save() {
       <DataPanel v-if="tab === 'data'" />
     </div>
     <!-- the same foot on the three tabs -->
+    <template #message>
+      <!-- not for the answer of a save, that the form already shows -->
+      <p v-if="reread && !saving" class="reread" role="status">{{ t('settings.reread') }}</p>
+    </template>
     <template #foot>
       <span v-if="changes.length" class="unsaved">
         {{ tCount('settings.unsaved', changes.length, { n: changes.length }) }}
-        <b>{{ changes.map((field) => t(`settings.${field}`)).join(', ') }}</b>
+        <b>{{ changedNames }}</b>
       </span>
       <span v-else class="no-change muted">{{ t('settings.noChange') }}</span>
       <template v-if="changes.length || saving">
-        <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
+        <button type="button" @click="requestClose">{{ t('cancel') }}</button>
         <!-- outside the form, which scrolls: the button names it -->
         <button type="submit" form="settings-form" class="primary" :disabled="saving">
           {{ t('settings.save') }}
         </button>
       </template>
-      <button v-else type="button" @click="emit('close')">{{ t('close') }}</button>
+      <button v-else type="button" @click="requestClose">{{ t('close') }}</button>
     </template>
   </PopWindow>
 </template>
@@ -267,6 +293,9 @@ async function save() {
 .unsaved b {
   font-weight: 600;
   color: var(--text);
+}
+.reread {
+  margin: 0;
 }
 .no-change {
   flex: 1;

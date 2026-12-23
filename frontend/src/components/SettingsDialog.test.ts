@@ -237,6 +237,8 @@ describe('settings', () => {
     await flushPromises()
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Mule')
+    // the first reading is not a new one
+    expect(w.find('.reread').exists()).toBe(false)
     // backend unreachable: the banner of the application already says so, the window adds no error
     expect(store.toasts).toEqual([])
   })
@@ -316,7 +318,7 @@ describe('settings', () => {
     expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
   })
 
-  it('settings changed elsewhere: shows the message, stays open and takes the settings read again', async () => {
+  it('settings changed elsewhere: shows the message, stays open and replaces only the untouched fields', async () => {
     const message = 'Settings were changed elsewhere since this page read them: they were read again.'
     vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
     const w = await open()
@@ -326,15 +328,19 @@ describe('settings', () => {
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', message]])
-    expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
+    expect(value(w, 'input[type="text"]')).toBe('F:\\Saves')
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Ailleurs')
+    expect(w.get('.reread').text()).toBe(
+      'The settings were read again. Only the fields you had not changed were replaced.',
+    )
+    expect(w.get('.unsaved').text()).toBe('1 change not saved: Saves folder')
     expect(config.version).toBe(7)
     expect(w.emitted('close')).toBeUndefined()
     // read again by the kept configuration, because of the refusal: the only case where the window has them read
     vi.mocked(api.settings).mockClear()
   })
 
-  it('closes without saving with Cancel, Escape or a click on the veil, not with a click in the window', async () => {
+  it('closes at once without a change: Close, Escape or a click on the veil, not a click in the window', async () => {
     const save = vi.spyOn(api, 'saveSettings')
     const w = await open()
     await w.get('form').trigger('mousedown')
@@ -343,6 +349,7 @@ describe('settings', () => {
     await w.get('input[type="text"]').trigger('keydown', { key: 'Escape' })
     await w.get('.backdrop').trigger('mousedown')
     expect(w.emitted('close')).toHaveLength(3)
+    expect(dialog.current).toBeNull()
     expect(save).not.toHaveBeenCalled()
   })
 })
@@ -509,6 +516,80 @@ describe('changes not saved', () => {
     expect(marked(w)).toEqual([['modifié', 'Motif des mules']])
     await w.get('input.lock').setValue(true)
     expect(w.get('.unsaved').text()).toBe('2 modifications non enregistrées : Motif des mules, Verrouiller le mode de jeu')
+  })
+
+  it.each([
+    ['Cancel', (w: W) => w.get('.actions button[type="button"]').trigger('click')],
+    ['Escape', (w: W) => w.get('.dialog').trigger('keydown', { key: 'Escape' })],
+    ['a click on the veil', (w: W) => w.get('.backdrop').trigger('mousedown')],
+  ])('%s asks before the changes are lost', async (_name, close) => {
+    const save = vi.spyOn(api, 'saveSettings')
+    const w = await open()
+    await pattern(w).setValue('^Toto')
+    await w.get('input.lock').setValue(true)
+    await close(w)
+    const question = dialog.current!
+    expect([question.title, question.message, question.okLabel]).toEqual([
+      'Close without saving?',
+      'These changes will be lost: Mule pattern, Lock the game mode.',
+      'Close without saving',
+    ])
+    question.resolve(null)
+    await flushPromises()
+    expect(w.emitted('close')).toBeUndefined()
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Toto')
+    await close(w)
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(w.emitted('close')).toHaveLength(1)
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('asks in French', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    await pattern(w).setValue('^Toto')
+    await w.get('.actions button[type="button"]').trigger('click')
+    expect([dialog.current!.title, dialog.current!.message, dialog.current!.okLabel]).toEqual([
+      'Fermer sans enregistrer ?',
+      'Ces modifications seront perdues : Motif des mules.',
+      'Fermer sans enregistrer',
+    ])
+  })
+
+  it('settings read again while the form is open: replaces only the untouched fields and says so', async () => {
+    const w = await open()
+    await pattern(w).setValue('^Toto')
+    config.settings = { ...SETTINGS, muleRegex: '^Bank', savesDir: 'G:\\Saves', settingsVersion: 7 }
+    await flushPromises()
+    expect(value(w, 'input[type="text"]')).toBe('G:\\Saves')
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Toto')
+    const note = w.get('.dialog-foot .reread')
+    expect(note.attributes('role')).toBe('status')
+    expect(w.get('.unsaved').text()).toBe('1 change not saved: Mule pattern')
+    store.status = { language: 'fr' } as Status
+    await flushPromises()
+    expect(note.text()).toBe(
+      "Les réglages ont été relus. Seuls les champs que vous n'aviez pas modifiés ont été remplacés.",
+    )
+  })
+
+  it('says nothing when the settings read again hold the same fields (game mode, scans)', async () => {
+    const w = await open()
+    config.settings = { ...SETTINGS, hardcore: false, scanIntervalMinutes: 9, settingsVersion: 7 }
+    await flushPromises()
+    expect(w.find('.reread').exists()).toBe(false)
+  })
+
+  it('does not take the answer of its own save for settings read again', async () => {
+    vi.spyOn(api, 'saveSettings').mockResolvedValue({ ...SETTINGS, savesDir: 'F:\\Saves', settingsVersion: 7 })
+    vi.mocked(api.status).mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    await w.get('input[type="text"]').setValue('F:\\Saves\\')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(w.find('.reread').exists()).toBe(false)
+    expect(w.get('button.primary').attributes('disabled')).toBeDefined()
   })
 
   it('saves from another tab', async () => {
