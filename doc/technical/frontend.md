@@ -1864,6 +1864,8 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the b
 | `triggerLabel(trigger)` | the text of a trigger. An unknown trigger is written as it is |
 | `contentRead(run)` | the content read by a scan: "3 characters · 1 stash · 1,234 items" |
 
+Only the last reading started counts, for the history and for `last`. The late answer or failure of an older reading is dropped.
+
 `ScansView` calls the readings:
 
 | Reading | When |
@@ -2039,6 +2041,9 @@ The two components give their own `resume`:
 `usePagedHistory`:
 
 - `load()` goes back to the last page when the current one became empty. It rejects when the API fails;
+- only the last request started counts;
+- the late answer of an older request is dropped. It changes neither the rows nor the page;
+- the late failure of an older request is dropped too. `load()` does not reject, and no error is shown;
 - `setPage` / `setSize` serve `HistoryPager`, and they show the error;
 - `setSize` keeps the first displayed row visible.
 
