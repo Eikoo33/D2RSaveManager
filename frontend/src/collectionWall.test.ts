@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { CollectionCopy, CollectionEntry, CollectionGroup, EntryState } from './api'
-import { entryTone, filterGroups, findFound, groupCopies, groupCount, nameFit } from './collectionWall'
+import {
+  entryTone,
+  filterByName,
+  filterGroups,
+  findFound,
+  groupCopies,
+  groupCount,
+  nameFit,
+  parentPaths,
+} from './collectionWall'
 
 /** entry of the wall in the given state */
 const entry = (key: string, state: EntryState): CollectionEntry => ({
@@ -75,6 +84,48 @@ describe('filter of the collection wall', () => {
   })
 })
 
+describe('search of a name on the collection wall', () => {
+  /** the same tree, its entries with real names */
+  const named = [
+    group('uniques', [], [
+      group('weapons', [], [
+        group('normal', [
+          { ...entry('unique:1', 'missing'), name: 'The Gnasher' },
+          { ...entry('unique:2', 'owned'), name: 'Écorcheur de Messerschmidt' },
+        ]),
+      ]),
+      group('armour', [], [group('helm', [{ ...entry('unique:3', 'notOwned'), name: 'Harlequin Crest' }])]),
+    ]),
+    group('runes', [{ ...entry('rune:r01', 'missing'), name: 'El Rune' }]),
+  ]
+
+  it('keeps only the entries whose name holds the text, under all their headings', () => {
+    expect(keys(filterByName(named, 'quin'))).toEqual(['uniques', 'armour', 'helm', 'unique:3'])
+  })
+
+  it('ignores the case, the accents and the spaces around the text', () => {
+    expect(keys(filterByName(named, '  ecorCHEUR de '))).toEqual(['uniques', 'weapons', 'normal', 'unique:2'])
+  })
+
+  it('searches the names of the entries, not the headings', () => {
+    expect(filterByName(named, 'weapons')).toEqual([])
+  })
+
+  it('keeps the whole tree without a text, or with spaces only', () => {
+    expect(filterByName(named, '')).toBe(named)
+    expect(filterByName(named, '  ')).toBe(named)
+  })
+
+  it('keeps the numbers of each group', () => {
+    const [uniques] = filterByName(named, 'quin')
+    expect([uniques.found, uniques.total, uniques.label]).toEqual([1, 9, 'uniques'])
+  })
+
+  it('adds to the filter of the states', () => {
+    expect(keys(filterByName(filterGroups(named, 'missing'), 'el'))).toEqual(['runes', 'rune:r01'])
+  })
+})
+
 describe('colour of the name of an entry', () => {
   it('follows the nature of the entry, given by the prefix of its key', () => {
     expect(['unique:3', 'set:139', 'rune:r01', 'runeword:spirit'].map(entryTone)).toEqual([
@@ -96,6 +147,17 @@ describe('found entry of the wall, by its key', () => {
     expect(findFound(tree, 'unique:1')).toBeNull()
     expect(findFound(tree, 'rune:r01')).toBeNull()
     expect(findFound(tree, 'unique:99')).toBeNull()
+  })
+})
+
+describe('groups that hold an entry of the wall', () => {
+  it('gives the path of keys of each one, from the category down to the group of its tile', () => {
+    expect(parentPaths(tree, 'unique:3')).toEqual(['uniques', 'uniques/armour', 'uniques/armour/helm'])
+    expect(parentPaths(tree, 'rune:r01')).toEqual(['runes'])
+  })
+
+  it('gives none for an entry that is not on the wall', () => {
+    expect(parentPaths(tree, 'unique:99')).toEqual([])
   })
 })
 
