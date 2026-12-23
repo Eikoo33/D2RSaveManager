@@ -22,6 +22,8 @@ const SETTINGS: Settings = {
   gameKind: 'expansion',
   hardcore: true,
   gameModeLocked: false,
+  overlayOpacity: 50,
+  overlayStartWithGame: true,
   settingsVersion: 6,
 }
 
