@@ -758,6 +758,8 @@ const messages: Record<Key, string> = {
   'skills.class.assassin': 'Assassin',
   'skills.class.warlock': 'Démoniste',
   'quests.quest': 'Quête',
+  'quests.show': 'Afficher',
+  'quests.quests': 'Quêtes',
   'quests.waypoints': 'Points de passage',
   'quests.act': 'Acte {act}',
   'quests.none': 'Quêtes illisibles pour ce personnage',

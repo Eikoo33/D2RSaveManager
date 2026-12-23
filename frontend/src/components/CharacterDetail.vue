@@ -29,7 +29,7 @@ import { followBuffer } from '../moveBuffer'
 import { followFavourites } from '../favourites'
 import CarryConflicts from './CarryConflicts.vue'
 import QuestDetails from './QuestDetails.vue'
-import QuestsPanel from './QuestsPanel.vue'
+import QuestsPanel, { type QuestView } from './QuestsPanel.vue'
 import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import SkillsSummary from './SkillsSummary.vue'
@@ -205,6 +205,9 @@ const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'o
  * leaving the tab, so also on a change of character (back to the overview)
  */
 const selectedQuest = ref<string | null>(null)
+/** view of the Quests and waypoints tab, the quests when it opens; another view forgets the chosen quest */
+const questView = ref<QuestView>('quests')
+watch(questView, () => (selectedQuest.value = null))
 /**
  * skill chosen in the Skills tab, detailed in the right column (the summary of the skills if none), by its key
  * (`skillKey`); forgotten when leaving the tab, like the chosen quest
@@ -217,6 +220,7 @@ const selectedSkill = ref<string | null>(null)
 const selectedAura = ref<string | null>(null)
 watch(shownTab, () => {
   selectedQuest.value = null
+  questView.value = 'quests'
   selectedSkill.value = null
   selectedAura.value = null
 })
@@ -454,9 +458,14 @@ async function restore() {
             @select="selectedSkill = $event"
           />
         </div>
-        <!-- Quests and waypoints: the grid of the quests by act, then the one of the waypoints -->
+        <!-- Quests and waypoints: one or the other, by act -->
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
-          <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
+          <QuestsPanel
+            v-model:view="questView"
+            :quests="quests"
+            :selected-id="selectedQuest"
+            @select="selectedQuest = $event"
+          />
         </div>
         <SheetMercenary
           v-else
@@ -497,6 +506,7 @@ async function restore() {
             v-if="shownTab === 'quests'"
             :quests="quests"
             :selected-id="selectedQuest"
+            :view="questView"
             @back="selectedQuest = null"
           />
           <SkillDetails

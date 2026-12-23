@@ -260,7 +260,7 @@ describe('fonts', () => {
     ['AboutDialog', 'h2', 'app-name'],
     ['CollectionWall', 'component', 'group-head'],
     ['QuestDetails', 'h5', 'sub-title'],
-    ['QuestsPanel', 'th colspan="4"', 'act-title'],
+    ['QuestsPanel', 'th class="act-title"', 'act-title'],
     ['SkillDetails', 'h5', 'sub-title'],
   ])('marks the title of %s (%s) for the shared rule', (component, tag, title) => {
     const tags = [...template(component).matchAll(new RegExp(`<${tag}[ >][^>]*`, 'g'))].map(([text]) => text)
@@ -447,9 +447,9 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('BufferPanel'), '.buffer-panel.drop-target::before')).toContain('content: none;')
   })
 
-  it('gives the two tables of the quests the thin border of the inner panels', () => {
-    expect(template('QuestsPanel').match(/<table class="panel /g)).toHaveLength(2)
-    expect(rule(scoped('QuestsPanel'), 'table')).not.toMatch(/border:|background|padding/)
+  it('gives the block of an act the thin border of the inner panels', () => {
+    expect(template('QuestsPanel')).toMatch(/class="act panel"/)
+    expect(rule(scoped('QuestsPanel'), '.act')).not.toMatch(/border|background/)
   })
 })
 
@@ -632,10 +632,11 @@ describe('sheet in a narrow window', () => {
     expect(threshold - SCROLL_BAR - card).toBeGreaterThanOrEqual(ITEM_ROW)
   })
 
-  it('leaves the quest table its base width beside the summary', () => {
-    const table = rule(scoped('QuestsPanel'), 'table')!
-    const base = Number(/flex: 1 1 calc\((\d+)px \+ var\(--panel-frame\)\);/.exec(table)![1])
-    expect(base + parseInt(root('--panel-frame')!)).toBeLessThanOrEqual(ITEM_ROW)
+  it('puts the blocks of the acts in one column where the summary leaves no room for two, never cutting one', () => {
+    const [, width, count] = /columns: (\d+)px (\d);/.exec(rule(scoped('QuestsPanel'), '.acts')!)!
+    expect(Number(width)).toBeLessThanOrEqual(ITEM_ROW)
+    expect(count).toBe('2')
+    expect(rule(scoped('QuestsPanel'), '.act')).toContain('break-inside: avoid;')
   })
 
   it('stacks the layout, the list and the card of the shared stash', () => {
@@ -645,6 +646,15 @@ describe('sheet in a narrow window', () => {
     expect(rule(sheet, '.body > .list')).toContain('grid-row: 2;')
     expect(rule(narrow, '.body > .preview-column')).toMatch(/grid-column: 1;\s*grid-row: 3;/)
     expect(rule(narrow, '.body:not(.full)')).toContain('grid-template-rows: auto var(--list-min-height) auto;')
+  })
+})
+
+describe('quests and waypoints of the sheet', () => {
+  it('dims what is done in the quests and the waypoints, and leaves what is left in the main text colour', () => {
+    const style = scoped('QuestsPanel')
+    expect(rule(style, '.state')).toContain('color: var(--text);')
+    expect(rule(style, '.state.done')).toContain('opacity:')
+    expect(rule(style, '.reward')).toContain('color: var(--warn);')
   })
 })
 

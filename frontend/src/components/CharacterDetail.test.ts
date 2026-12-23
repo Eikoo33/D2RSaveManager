@@ -522,7 +522,7 @@ describe('sheet of the character', () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
         const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
         const details = w.get('.preview').getComponent({ name: 'QuestDetails' })
-        expect(details.props()).toEqual({ quests: QUESTS, selectedId: null })
+        expect(details.props()).toEqual({ quests: QUESTS, selectedId: null, view: 'quests' })
         expect(w.find('.preview .empty').exists()).toBe(false)
       })
 
@@ -551,6 +551,24 @@ describe('sheet of the character', () => {
         await flushPromises()
         await openTab(w, 'Quests and Waypoints')
         expect(chosen(w)).toEqual([null, null])
+      })
+
+      it('shows the quests or the waypoints, both columns together; another view forgets the chosen quest', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
+        const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
+        const views = () => [
+          w.getComponent({ name: 'QuestsPanel' }).props('view'),
+          w.getComponent({ name: 'QuestDetails' }).props('view'),
+        ]
+        expect(views()).toEqual(['quests', 'quests'])
+        await choose(w, 'a1q1')
+        await tabPanel(w).findAll('.view-selector button')[1].trigger('click')
+        expect(views()).toEqual(['waypoints', 'waypoints'])
+        expect(chosen(w)).toEqual([null, null])
+        // the tab opens on the quests again
+        await openTab(w, 'Items')
+        await openTab(w, 'Quests and Waypoints')
+        expect(views()).toEqual(['quests', 'quests'])
       })
 
       it('is not offered for a mule, and goes back to the Overview if it was open', async () => {

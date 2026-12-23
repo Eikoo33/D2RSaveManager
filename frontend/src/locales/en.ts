@@ -756,6 +756,8 @@ const messages = {
   'skills.class.assassin': 'Assassin',
   'skills.class.warlock': 'Warlock',
   'quests.quest': 'Quest',
+  'quests.show': 'Show',
+  'quests.quests': 'Quests',
   'quests.waypoints': 'Waypoints',
   'quests.act': 'Act {act}',
   'quests.none': 'Quests unreadable for this character',

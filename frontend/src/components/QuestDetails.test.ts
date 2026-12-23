@@ -45,8 +45,9 @@ beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
 })
 
-const details = (quests: QuestAct[] = ACTS, selectedId: string | null = null) =>
-  mount(QuestDetails, { props: { quests, selectedId } })
+type View = 'quests' | 'waypoints'
+const details = (quests: QuestAct[] = ACTS, selectedId: string | null = null, view: View = 'quests') =>
+  mount(QuestDetails, { props: { quests, selectedId, view } })
 type W = ReturnType<typeof details>
 /** text shown, its spaces grouped */
 const text = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -170,12 +171,23 @@ describe('legend of the marks', () => {
     expect(panels(w)).toEqual(['rewards', 'unfinished', 'legend'])
     expect(text(w.get('.legend h4.panel-title').text())).toBe('Legend')
     expect(entries(w)).toEqual([
-      [['state', 'done'], '✔', 'Completed (waypoint: activated)'],
+      [['state', 'done'], '✔', 'Completed'],
       [['state', 'started'], '◐', 'Started'],
       [['state', 'notStarted'], '○', 'Not started'],
       [['reward'], '★', 'Reward to collect'],
     ])
     expect(w.findAll('.legend [role="img"]')).toHaveLength(0)
+  })
+
+  it('explains the marks of the waypoints in their view, under the same summary', () => {
+    const w = details(ACTS, null, 'waypoints')
+    expect(panels(w)).toEqual(['rewards', 'unfinished', 'legend'])
+    expect(entries(w)).toEqual([
+      [['state', 'done'], '✔', 'Activated'],
+      [['state', 'notStarted'], '○', 'Not activated'],
+    ])
+    store.status = { language: 'fr', muleRegex: '' } as Status
+    expect(entries(details(ACTS, null, 'waypoints')).map((e) => e[2])).toEqual(['Activé', 'Non activé'])
   })
 
   it('stays under the detail of a chosen quest', () => {
@@ -187,7 +199,7 @@ describe('legend of the marks', () => {
     const w = details()
     expect(text(w.get('.legend h4').text())).toBe('Légende')
     expect(entries(w).map((e) => e[2])).toEqual([
-      'Terminée (point de passage : activé)',
+      'Terminée',
       'Commencée',
       'Non commencée',
       'Récompense à prendre',
