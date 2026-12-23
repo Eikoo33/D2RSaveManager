@@ -31,20 +31,20 @@ import { store } from './store'
 
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
-/** objet d'une liste, avec les objets du dernier scan qui portent son identifiant */
+/** item of a list, with the items of the last scan that have its identifier */
 const entry = (id: string, ...copies: string[]): FavouriteItem =>
-  ({ id, name: `Objet ${id}`, copies: copies.map((c) => ({ id: c }) as ItemRecord), lastSeen: null }) as FavouriteItem
-/** l'anneau de Shael, dont l'identifiant est porté par deux objets (copie faite hors de l'application) */
+  ({ id, name: `Item ${id}`, copies: copies.map((c) => ({ id: c }) as ItemRecord), lastSeen: null }) as FavouriteItem
+/** the ring of Shael, whose identifier is held by two items (copy made outside the application) */
 const RING = entry('1a2b3c4d', '/Shael.d2s#1a2b3c4d', '/Mule.d2s#1a2b3c4d')
 const VIEW: FavouritesView = {
   lists: [
     { name: 'Build', entries: [entry('0000beef', '0000beef'), RING] },
     { name: 'Runes', entries: [RING] },
-    { name: 'Vide', entries: [] },
+    { name: 'Empty', entries: [] },
   ],
 }
 
-/** vue qui suit les favoris */
+/** view that follows the favourites */
 const Follower = defineComponent({
   setup() {
     followFavourites()
@@ -59,13 +59,13 @@ beforeEach(() => {
   favourites.lists = []
 })
 
-describe('lecture des favoris par les vues qui les montrent', () => {
-  it("lit les listes à l'ouverture d'une vue : leurs noms, et les listes de chaque exemplaire d'un objet", async () => {
+describe('reading of the favourites by the views that show them', () => {
+  it('reads the lists when a view opens: their names, and the lists of each copy of an item', async () => {
     const read = vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
     const view = mount(Follower)
     await flushPromises()
     expect(read).toHaveBeenCalledOnce()
-    expect(listNames()).toEqual(['Build', 'Runes', 'Vide'])
+    expect(listNames()).toEqual(['Build', 'Runes', 'Empty'])
     expect(listsOf('/Mule.d2s#1a2b3c4d')).toEqual(['Build', 'Runes'])
     expect(listsOf('/Shael.d2s#1a2b3c4d')).toEqual(['Build', 'Runes'])
     expect(listsOf('0000beef')).toEqual(['Build'])
@@ -73,7 +73,7 @@ describe('lecture des favoris par les vues qui les montrent', () => {
     view.unmount()
   })
 
-  it("ne les lit qu'à l'ouverture de la première vue, puis à celle d'une vue après la fermeture de toutes", async () => {
+  it('reads them only when the first view opens, then when one opens after all were closed', async () => {
     const read = vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
     const first = mount(Follower)
     const second = mount(Follower)
@@ -91,7 +91,7 @@ describe('lecture des favoris par les vues qui les montrent', () => {
     again.unmount()
   })
 
-  it('les relit une seule fois quand les sauvegardes changent, quel que soit le nombre de vues ouvertes', async () => {
+  it('reads them again once when the saves change, however many views are open', async () => {
     const read = vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
     const first = mount(Follower)
     const second = mount(Follower)
@@ -109,81 +109,81 @@ describe('lecture des favoris par les vues qui les montrent', () => {
     await flushPromises()
     expect(read).toHaveBeenCalledTimes(2)
   })
-  it("montre un échec de la lecture dans un toast d'erreur et garde les listes", async () => {
+  it('shows a failure of the reading in an error toast and keeps the lists', async () => {
     favourites.lists = VIEW.lists
-    vi.spyOn(api, 'favourites').mockRejectedValue(new ApiError(500, 'IO', 'Dossier illisible'))
+    vi.spyOn(api, 'favourites').mockRejectedValue(new ApiError(500, 'IO', 'Unreadable folder'))
     const view = mount(Follower)
     await flushPromises()
-    expect(toasts()).toEqual([['error', 'Dossier illisible']])
+    expect(toasts()).toEqual([['error', 'Unreadable folder']])
     expect(favourites.lists).toEqual(VIEW.lists)
     view.unmount()
   })
 })
 
-describe("ajout et retrait d'un objet d'une liste", () => {
-  /** un exemplaire de l'anneau, sur la ligne de la mule */
-  const record = { id: '/Mule.d2s#1a2b3c4d', item: { name: 'Anneau' } } as ItemRecord
+describe('adding and removing an item of a list', () => {
+  /** a copy of the ring, on the row of the mule */
+  const record = { id: '/Mule.d2s#1a2b3c4d', item: { name: 'Ring' } } as ItemRecord
 
-  it("ajoute l'objet par son id et applique les listes reçues", async () => {
+  it('adds the item by its id and applies the lists received', async () => {
     const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
     await toggleFavourite('Runes', record, true)
     expect(add).toHaveBeenCalledWith('Runes', '/Mule.d2s#1a2b3c4d')
     expect(listsOf('/Mule.d2s#1a2b3c4d')).toEqual(['Build', 'Runes'])
   })
-  it("retire l'objet par l'identifiant du jeu de l'objet de la liste qui porte cet exemplaire", async () => {
+  it('removes the item by the game identifier of the item of the list that has this copy', async () => {
     favourites.lists = VIEW.lists
     const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [VIEW.lists[0]] })
     await toggleFavourite('Runes', record, false)
     expect(remove).toHaveBeenCalledWith('Runes', '1a2b3c4d')
     expect(listNames()).toEqual(['Build'])
   })
-  it("montre le refus du backend dans un toast d'erreur et garde les listes", async () => {
+  it('shows the refusal of the backend in an error toast and keeps the lists', async () => {
     favourites.lists = VIEW.lists
-    vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(409, 'COMPACT_ITEM_NOT_FAVOURITE', 'Objet compact'))
-    await toggleFavourite('Vide', record, true)
-    expect(toasts()).toEqual([['error', 'Objet compact']])
+    vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(409, 'COMPACT_ITEM_NOT_FAVOURITE', 'Compact item'))
+    await toggleFavourite('Empty', record, true)
+    expect(toasts()).toEqual([['error', 'Compact item']])
     expect(favourites.lists).toEqual(VIEW.lists)
   })
 })
 
-describe("création d'une liste", () => {
-  const record = { id: '/Mule.d2s#1a2b3c4d', item: { name: 'Anneau' } } as ItemRecord
+describe('creation of a list', () => {
+  const record = { id: '/Mule.d2s#1a2b3c4d', item: { name: 'Ring' } } as ItemRecord
 
-  it("crée la liste, puis y ajoute l'objet de la ligne", async () => {
-    const created = { lists: [...VIEW.lists, { name: 'Neuve', entries: [] }] }
+  it('creates the list, then adds the item of the row to it', async () => {
+    const created = { lists: [...VIEW.lists, { name: 'New', entries: [] }] }
     const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(created)
-    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [{ name: 'Neuve', entries: [RING] }] })
-    await createFavouriteList('Neuve', record)
-    expect(create).toHaveBeenCalledWith('Neuve')
-    expect(add).toHaveBeenCalledWith('Neuve', '/Mule.d2s#1a2b3c4d')
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [{ name: 'New', entries: [RING] }] })
+    await createFavouriteList('New', record)
+    expect(create).toHaveBeenCalledWith('New')
+    expect(add).toHaveBeenCalledWith('New', '/Mule.d2s#1a2b3c4d')
     expect(create.mock.invocationCallOrder[0]).toBeLessThan(add.mock.invocationCallOrder[0])
-    expect(listsOf('/Mule.d2s#1a2b3c4d')).toEqual(['Neuve'])
+    expect(listsOf('/Mule.d2s#1a2b3c4d')).toEqual(['New'])
   })
-  it("crée une liste vide quand aucun objet n'est donné", async () => {
-    vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [{ name: 'Neuve', entries: [] }] })
+  it('creates an empty list when no item is given', async () => {
+    vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [{ name: 'New', entries: [] }] })
     const add = vi.spyOn(api, 'addFavourite')
-    await createFavouriteList('Neuve')
+    await createFavouriteList('New')
     expect(add).not.toHaveBeenCalled()
-    expect(listNames()).toEqual(['Neuve'])
+    expect(listNames()).toEqual(['New'])
   })
-  it("montre un nom refusé dans un toast d'erreur, sans rien ajouter", async () => {
-    const taken = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'Liste existante')
+  it('shows a refused name in an error toast, without adding anything', async () => {
+    const taken = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'List already there')
     vi.spyOn(api, 'createFavouriteList').mockRejectedValue(taken)
     const add = vi.spyOn(api, 'addFavourite')
     await createFavouriteList('runes', record)
-    expect(toasts()).toEqual([['error', 'Liste existante']])
+    expect(toasts()).toEqual([['error', 'List already there']])
     expect(add).not.toHaveBeenCalled()
   })
 })
 
-describe('ajout des objets sélectionnés à une liste', () => {
+describe('adding the selected items to a list', () => {
   const record = (id: string, name: string, compact = false) => ({ id, item: { name }, compact }) as ItemRecord
   const SHAKO = record('/Bob.d2s#0000beef', 'Shako')
-  const RING_MULE = record('/Mule.d2s#1a2b3c4d', 'Anneau')
-  const RING_SHAEL = record('/Shael.d2s#1a2b3c4d', 'Anneau')
-  const BER = record('/Bob.d2s#2', 'Rune Ber', true)
+  const RING_MULE = record('/Mule.d2s#1a2b3c4d', 'Ring')
+  const RING_SHAEL = record('/Shael.d2s#1a2b3c4d', 'Ring')
+  const BER = record('/Bob.d2s#2', 'Ber Rune', true)
 
-  it("ajoute un à un les objets qui n'y sont pas, puis résume : ajoutés, déjà dans la liste, pas favoris", async () => {
+  it('adds one by one the items that are not in it, then sums up: added, already in the list, not favourites', async () => {
     favourites.lists = [{ name: 'Runes', entries: [] }]
     const add = vi
       .spyOn(api, 'addFavourite')
@@ -196,48 +196,48 @@ describe('ajout des objets sélectionnés à une liste', () => {
     ])
     expect(listsOf('/Bob.d2s#0000beef')).toEqual(['Runes'])
     expect(toasts()).toEqual([
-      ['ok', 'Added to Runes: Anneau, Shako. Already in the list: Anneau. Cannot be a favourite: Rune Ber.'],
+      ['ok', 'Added to Runes: Ring, Shako. Already in the list: Ring. Cannot be a favourite: Ber Rune.'],
     ])
   })
-  it("n'ajoute rien quand chaque objet y est déjà ou n'est pas un favori possible : le toast informe", async () => {
+  it('adds nothing when each item is already in it or cannot be a favourite: the toast informs', async () => {
     store.status = { language: 'fr' } as Status
     favourites.lists = VIEW.lists
     const add = vi.spyOn(api, 'addFavourite')
     await addToFavouriteList('Runes', [RING_MULE, BER])
     expect(add).not.toHaveBeenCalled()
-    expect(toasts()).toEqual([['info', 'Déjà dans la liste : Anneau. Ne peut pas être un favori : Rune Ber.']])
+    expect(toasts()).toEqual([['info', 'Déjà dans la liste : Ring. Ne peut pas être un favori : Ber Rune.']])
   })
-  it("crée d'abord la liste quand on le demande, puis y ajoute les objets", async () => {
-    const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [{ name: 'Neuve', entries: [] }] })
-    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [{ name: 'Neuve', entries: [RING] }] })
-    await addToFavouriteList('Neuve', [RING_MULE], true)
-    expect(create).toHaveBeenCalledWith('Neuve')
-    expect(add).toHaveBeenCalledWith('Neuve', '/Mule.d2s#1a2b3c4d')
+  it('creates the list first when asked, then adds the items to it', async () => {
+    const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [{ name: 'New', entries: [] }] })
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [{ name: 'New', entries: [RING] }] })
+    await addToFavouriteList('New', [RING_MULE], true)
+    expect(create).toHaveBeenCalledWith('New')
+    expect(add).toHaveBeenCalledWith('New', '/Mule.d2s#1a2b3c4d')
     expect(create.mock.invocationCallOrder[0]).toBeLessThan(add.mock.invocationCallOrder[0])
-    expect(toasts()).toEqual([['ok', 'Added to Neuve: Anneau.']])
+    expect(toasts()).toEqual([['ok', 'Added to New: Ring.']])
   })
-  it("s'arrête au premier refus du backend : un toast d'erreur, sans résumé", async () => {
+  it('stops at the first refusal of the backend: an error toast, without a summary', async () => {
     favourites.lists = [{ name: 'Runes', entries: [] }]
-    const add = vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Objet introuvable'))
+    const add = vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Item not found'))
     await addToFavouriteList('Runes', [SHAKO, RING_MULE])
     expect(add).toHaveBeenCalledOnce()
-    expect(toasts()).toEqual([['error', 'Objet introuvable']])
+    expect(toasts()).toEqual([['error', 'Item not found']])
   })
-  it("n'ajoute rien à une liste dont la création est refusée", async () => {
-    const taken = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'Liste existante')
+  it('adds nothing to a list whose creation is refused', async () => {
+    const taken = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'List already there')
     vi.spyOn(api, 'createFavouriteList').mockRejectedValue(taken)
     const add = vi.spyOn(api, 'addFavourite')
     await addToFavouriteList('runes', [SHAKO], true)
     expect(add).not.toHaveBeenCalled()
-    expect(toasts()).toEqual([['error', 'Liste existante']])
+    expect(toasts()).toEqual([['error', 'List already there']])
   })
 })
 
-describe('changements des listes qui renvoient leur refus (sous-onglet Favoris)', () => {
-  const refused = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'Liste existante')
+describe('changes of the lists that throw their refusal (Favourites sub-tab)', () => {
+  const refused = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'List already there')
   const AFTER: FavouritesView = { lists: [{ name: 'Gear', entries: [RING] }] }
 
-  it('appliquent les listes reçues, chacune par sa route', async () => {
+  it('apply the lists received, each one by its route', async () => {
     const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(AFTER)
     const rename = vi.spyOn(api, 'renameFavouriteList').mockResolvedValue(AFTER)
     const remove = vi.spyOn(api, 'deleteFavouriteList').mockResolvedValue(AFTER)
@@ -257,7 +257,7 @@ describe('changements des listes qui renvoient leur refus (sous-onglet Favoris)'
     }
     expect(toasts()).toEqual([])
   })
-  it('lèvent le refus du backend, sans toast, et gardent les listes', async () => {
+  it('throw the refusal of the backend, without a toast, and keep the lists', async () => {
     favourites.lists = VIEW.lists
     vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(refused)
     await expect(renameList('Build', 'Runes')).rejects.toBe(refused)
@@ -266,8 +266,8 @@ describe('changements des listes qui renvoient leur refus (sous-onglet Favoris)'
   })
 })
 
-describe("mise d'une liste dans le tampon", () => {
-  const buffered = { reference: 'ref|ring', name: 'Anneau', itemId: '/Mule.d2s#1a2b3c4d' } as BufferedItem
+describe('putting a list in the buffer', () => {
+  const buffered = { reference: 'ref|ring', name: 'Ring', itemId: '/Mule.d2s#1a2b3c4d' } as BufferedItem
   const result = (over: Partial<FavouritesBufferResult>): FavouritesBufferResult => ({
     favourites: { lists: [{ name: 'Runes', entries: [RING] }] },
     buffer: { entries: [buffered], removed: [], unverified: [] },
@@ -282,11 +282,11 @@ describe("mise d'une liste dans le tampon", () => {
     moveBuffer.notices = []
   })
 
-  it('montre le nouveau tampon, applique les listes reçues et résume le sort des objets dans un succès', async () => {
+  it('shows the new buffer, applies the lists received and sums up what became of the items in a success', async () => {
     favourites.lists = VIEW.lists
     const put = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue(
       result({
-        added: ['Anneau', 'Shako'],
+        added: ['Ring', 'Shako'],
         alreadyInBuffer: ['Arachnid Mesh'],
         notFound: ['Bul-Kathos Wedding Band'],
         firstCopyOnly: ['Shako'],
@@ -299,19 +299,19 @@ describe("mise d'une liste dans le tampon", () => {
     expect(toasts()).toEqual([
       [
         'ok',
-        'Put in the buffer: Anneau, Shako. Already in the buffer: Arachnid Mesh. Not found: Bul-Kathos Wedding Band. ' +
+        'Put in the buffer: Ring, Shako. Already in the buffer: Arachnid Mesh. Not found: Bul-Kathos Wedding Band. ' +
           'First copy only (duplicated identifier): Shako.',
       ],
     ])
   })
-  it("annonce sans succès une liste dont aucun objet n'est entré dans le tampon", async () => {
+  it('tells without a success a list none of whose items entered the buffer', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue(result({ notFound: ['Bul-Kathos Wedding Band'] }))
     await favouritesToBuffer('Runes')
     expect(toasts()).toEqual([['info', 'Not found: Bul-Kathos Wedding Band.']])
   })
-  it('lève le refus du backend, sans toast, et garde les listes', async () => {
+  it('throws the refusal of the backend, without a toast, and keeps the lists', async () => {
     favourites.lists = VIEW.lists
-    const refused = new ApiError(404, 'FAVOURITE_LIST_NOT_FOUND', 'Liste inconnue')
+    const refused = new ApiError(404, 'FAVOURITE_LIST_NOT_FOUND', 'Unknown list')
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(refused)
     await expect(favouritesToBuffer('Runes')).rejects.toBe(refused)
     expect(toasts()).toEqual([])
