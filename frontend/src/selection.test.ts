@@ -11,29 +11,29 @@ import {
   unpick,
 } from './selection'
 
-/** objet d'un propriétaire, à un emplacement */
+/** item of an owner, at a location */
 const rec = (id: string, location = 'inventory', ownerId = '/Azula') => ({ id, location, ownerId }) as ItemRecord
 
 beforeEach(clearPicks)
 
-describe("objets qu'on peut choisir pour un déplacement", () => {
+describe('items that can be picked for a move', () => {
   it.each(['equipped', 'mercenary', 'inventory', 'stash', 'cube', 'stash-tab-1', 'stash-tab-12'])(
-    'un objet de « %s » se choisit',
+    'an item of "%s" can be picked',
     (location) => {
       expect(isPickable(rec('a', location))).toBe(true)
     },
   )
 
   it.each(['belt', 'corpse', 'golem', 'cursor', 'other', 'stash-runes', 'stash-gems', 'stash-materials'])(
-    'un objet de « %s » ne se choisit pas',
+    'an item of "%s" cannot be picked',
     (location) => {
       expect(isPickable(rec('a', location))).toBe(false)
     },
   )
 })
 
-describe('sélection des objets à déplacer', () => {
-  it('choisit un objet, puis le retire au second appel', () => {
+describe('selection of the items to move', () => {
+  it('picks an item, then removes it on the second call', () => {
     togglePick(rec('/Azula#1'))
     expect(isPicked('/Azula#1')).toBe(true)
     expect(isPicked('/Azula#2')).toBe(false)
@@ -44,7 +44,7 @@ describe('sélection des objets à déplacer', () => {
     expect(pickCount()).toBe(0)
   })
 
-  it('garde des objets de plusieurs propriétaires, et se vide en une fois', () => {
+  it('keeps items of several owners, and empties at once', () => {
     togglePick(rec('/Azula#1'))
     togglePick(rec('/Bob#4', 'stash', '/Bob'))
     expect(pickCount()).toBe(2)
@@ -55,8 +55,8 @@ describe('sélection des objets à déplacer', () => {
   })
 })
 
-describe('objets choisis, pour les déplacer', () => {
-  it("les rend dans l'ordre où ils ont été choisis, tels qu'ils ont été choisis", () => {
+describe('picked items, to move them', () => {
+  it('gives them back in the order in which they were picked, as they were picked', () => {
     const shako = rec('/Bob#4', 'stash', '/Bob')
     const ring = rec('/Azula#1')
     togglePick(shako)
@@ -65,7 +65,7 @@ describe('objets choisis, pour les déplacer', () => {
     expect(pickedItems()).toEqual([shako, ring])
   })
 
-  it('en retire un seul, sans toucher aux autres', () => {
+  it('removes a single one, without touching the others', () => {
     togglePick(rec('/Azula#1'))
     togglePick(rec('/Azula#2'))
 
@@ -76,8 +76,8 @@ describe('objets choisis, pour les déplacer', () => {
   })
 })
 
-describe('sélection après un rechargement', () => {
-  it("se vide entièrement si un objet choisi du propriétaire rechargé a disparu", () => {
+describe('selection after a reload', () => {
+  it('empties entirely if a picked item of the reloaded owner has disappeared', () => {
     togglePick(rec('/Azula#1'))
     togglePick(rec('/Azula#2'))
     togglePick(rec('/Bob#4', 'stash', '/Bob'))
@@ -87,7 +87,7 @@ describe('sélection après un rechargement', () => {
     expect(pickCount()).toBe(0)
   })
 
-  it('reste telle quelle si les objets choisis du propriétaire rechargé sont toujours là', () => {
+  it('stays as it is if the picked items of the reloaded owner are still there', () => {
     togglePick(rec('/Azula#1'))
     togglePick(rec('/Bob#4', 'stash', '/Bob'))
 
@@ -97,7 +97,7 @@ describe('sélection après un rechargement', () => {
     expect(isPicked('/Bob#4')).toBe(true)
   })
 
-  it("ne regarde que les objets choisis du propriétaire rechargé", () => {
+  it('only looks at the picked items of the reloaded owner', () => {
     togglePick(rec('/Bob#4', 'stash', '/Bob'))
 
     prunePicks('/Azula', [])

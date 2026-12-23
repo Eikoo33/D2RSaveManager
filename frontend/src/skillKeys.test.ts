@@ -4,8 +4,8 @@ import { skillKey } from './skillKeys'
 
 const line = (aura: boolean) => ({ id: 123, aura }) as ItemSkillLine
 
-describe('clé de choix d’une compétence', () => {
-  it('distingue une compétence d’arbre, une compétence des objets et une aura de même id', () => {
+describe('key of the choice of a skill', () => {
+  it('tells apart a skill of a tree, a skill of the items and an aura with the same id', () => {
     expect(skillKey({ id: 123, base: 0 } as SkillCell)).toBe('tree-123')
     expect(skillKey(line(false))).toBe('item-123')
     expect(skillKey(line(true))).toBe('aura-123')

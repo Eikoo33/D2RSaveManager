@@ -6,7 +6,7 @@ import { bufferEntryOf, followBuffer, moveBuffer, toggleBuffer } from './moveBuf
 import { clearPicks, isPicked, togglePick } from './selection'
 import { store } from './store'
 
-/** la charme d'Azula, dans son inventaire */
+/** the charm of Azula, in her inventory */
 const CHARM = {
   id: '/Azula#4',
   item: { name: 'Ruby Small Charm' },
@@ -44,16 +44,16 @@ beforeEach(() => {
   clearPicks()
 })
 
-describe("objet dans le tampon, d'après son id", () => {
-  it("donne l'objet du tampon qui a cet id, là où il est maintenant", () => {
+describe('item in the buffer, by its id', () => {
+  it('gives the item of the buffer that has this id, where it is now', () => {
     moveBuffer.entries = [ENTRY]
     expect(bufferEntryOf('/Azula#4')).toEqual(ENTRY)
     expect(bufferEntryOf('/Azula#5')).toBeUndefined()
   })
 })
 
-describe('bouton du tampon : mettre ou retirer un objet', () => {
-  it("met un objet absent du tampon, applique la vue reçue et le confirme d'un toast", async () => {
+describe('button of the buffer: putting or removing an item', () => {
+  it('puts an item missing from the buffer, applies the view received and confirms it with a toast', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(view({ entries: [ENTRY] }))
     await toggleBuffer(CHARM)
     expect(add).toHaveBeenCalledWith('/Azula#4')
@@ -61,14 +61,14 @@ describe('bouton du tampon : mettre ou retirer un objet', () => {
     expect(toasts()).toEqual([['ok', 'Ruby Small Charm put in the buffer']])
   })
 
-  it("le confirme en français", async () => {
+  it('confirms it in French', async () => {
     store.status = { language: 'fr' } as Status
     vi.spyOn(api, 'addToBuffer').mockResolvedValue(view({ entries: [ENTRY] }))
     await toggleBuffer(CHARM)
     expect(toasts()).toEqual([['ok', 'Objet mis dans le tampon : Ruby Small Charm']])
   })
 
-  it("garde cochée l'objet choisi pour « Move to… » : le tampon et la sélection sont indépendants", async () => {
+  it('keeps the item picked for "Move to…" ticked: the buffer and the selection are independent', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(view({ entries: [ENTRY] }))
     const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(view())
     togglePick(CHARM)
@@ -80,7 +80,7 @@ describe('bouton du tampon : mettre ou retirer un objet', () => {
     expect(isPicked('/Azula#4')).toBe(true)
   })
 
-  it("dit dans un toast d'erreur pourquoi l'objet n'entre pas, en le nommant", async () => {
+  it('says in an error toast why the item does not go in, and names it', async () => {
     vi.spyOn(api, 'addToBuffer').mockRejectedValue(
       new ApiError(409, 'SOURCE_NOT_ALLOWED', 'Items cannot leave the belt.'),
     )
@@ -89,7 +89,7 @@ describe('bouton du tampon : mettre ou retirer un objet', () => {
     expect(moveBuffer.entries).toEqual([])
   })
 
-  it('retire du tampon, par sa référence, un objet qui y est déjà, sans toast', async () => {
+  it('removes from the buffer, by its reference, an item that is already there, without a toast', async () => {
     moveBuffer.entries = [ENTRY]
     const add = vi.spyOn(api, 'addToBuffer')
     const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(view())
@@ -100,7 +100,7 @@ describe('bouton du tampon : mettre ou retirer un objet', () => {
     expect(toasts()).toEqual([])
   })
 
-  it("dit dans un toast d'erreur pourquoi l'objet ne sort pas du tampon, en le nommant", async () => {
+  it('says in an error toast why the item does not leave the buffer, and names it', async () => {
     moveBuffer.entries = [ENTRY]
     vi.spyOn(api, 'removeFromBuffer').mockRejectedValue(
       new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'),
@@ -111,8 +111,8 @@ describe('bouton du tampon : mettre ou retirer un objet', () => {
   })
 })
 
-describe('lecture du tampon par les vues qui le montrent', () => {
-  /** vue qui suit le tampon */
+describe('reading of the buffer by the views that show it', () => {
+  /** view that follows the buffer */
   const Follower = defineComponent({
     setup() {
       followBuffer()
@@ -120,7 +120,7 @@ describe('lecture du tampon par les vues qui le montrent', () => {
     },
   })
 
-  it("lit le tampon à l'ouverture de chaque vue", async () => {
+  it('reads the buffer when each view opens', async () => {
     const read = vi.spyOn(api, 'buffer').mockResolvedValue(view({ entries: [ENTRY] }))
     const first = mount(Follower)
     await flushPromises()
@@ -133,7 +133,7 @@ describe('lecture du tampon par les vues qui le montrent', () => {
     second.unmount()
   })
 
-  it('le relit une seule fois quand les sauvegardes changent, quel que soit le nombre de vues ouvertes', async () => {
+  it('reads it again only once when the saves change, however many views are open', async () => {
     const read = vi.spyOn(api, 'buffer').mockResolvedValue(view())
     const views = [mount(Follower), mount(Follower), mount(Follower)]
     await flushPromises()
@@ -144,7 +144,7 @@ describe('lecture du tampon par les vues qui le montrent', () => {
     for (const v of views) v.unmount()
   })
 
-  it('ne le relit plus quand toutes les vues sont fermées', async () => {
+  it('no longer reads it once all the views are closed', async () => {
     const read = vi.spyOn(api, 'buffer').mockResolvedValue(view())
     const first = mount(Follower)
     const second = mount(Follower)

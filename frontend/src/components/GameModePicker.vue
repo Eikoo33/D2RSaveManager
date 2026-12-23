@@ -6,34 +6,34 @@ import { config, saveSettings, settingsChanged } from '../config'
 import { modeName, sameMode } from '../gameMode'
 import { t } from '../i18n'
 
-// monté par App seulement une fois le statut lu
-/** mode affiché (statut) : le backend ne sert que les sauvegardes de ce mode */
+// mounted by App only once the status is read
+/** mode shown (status): the backend only serves the saves of this mode */
 const shown = computed(() => store.status!.gameMode)
 
-/** choix en cours, appliqué seulement par le bouton Basculer */
+/** choice in progress, applied only by the Switch button */
 const gameKind = ref(shown.value.gameKind)
 const hardcore = ref(shown.value.hardcore)
 const switching = ref(false)
 
 /**
- * Mode verrouillé (réglage `gameModeLocked`, absent du statut) : les sélecteurs ne sont pas montrés. Lu dans la
- * configuration gardée, que la fenêtre Réglages remplace en enregistrant ; null tant qu'elle n'est pas lue (backend
- * injoignable au chargement : le bandeau de l'application le dit déjà) : rien n'est montré.
+ * Locked mode (setting `gameModeLocked`, absent from the status): the selectors are not shown. It is read in the kept
+ * configuration, which the Settings window replaces when it saves. It is null while the configuration is not read
+ * (backend unreachable at loading: the banner of the application already says so): nothing is shown.
  */
 const locked = computed(() => config.settings?.gameModeLocked ?? null)
 const unchanged = computed(() => gameKind.value === shown.value.gameKind && hardcore.value === shown.value.hardcore)
 
-/** les sélecteurs repartent du mode affiché */
+/** the selectors start again from the mode shown */
 function followShown() {
   gameKind.value = shown.value.gameKind
   hardcore.value = shown.value.hardcore
 }
-// le mode affiché a changé (bascule, statut relu) : les sélecteurs le suivent
+// the mode shown has changed (switch, status read again): the selectors follow it
 watch(() => `${shown.value.gameKind}:${shown.value.hardcore}`, followShown)
 
 /**
- * Enregistre le mode choisi (seulement lui : les autres réglages ne changent pas) ; le backend relit alors les
- * sauvegardes. Puis statut relu et `changed()` : toutes les vues se rechargent sur le nouveau mode.
+ * Saves the chosen mode (only it: the other settings do not change). The backend then reads the saves again. Then the
+ * status is read again and `changed()` is called: every view reloads on the new mode.
  */
 async function switchMode() {
   switching.value = true
@@ -41,14 +41,14 @@ async function switchMode() {
   try {
     await saveSettings(asked)
     await refreshStatus()
-    // le statut fait foi, même s'il n'affiche pas le mode demandé : un message dit alors lequel est affiché
+    // the status is authoritative, even when it shows another mode than the one asked for: a message then says which
     if (!sameMode(shown.value, asked)) {
       toast(t('gameMode.notShown', { asked: modeName(asked), shown: modeName(shown.value) }), 'info', 7000)
     }
     followShown()
     changed()
   } catch (e) {
-    // réglages modifiés ailleurs (relus) : le choix est abandonné, à refaire depuis le mode affiché
+    // settings changed elsewhere (read again): the choice is dropped, to be made again from the mode shown
     if (settingsChanged(e)) followShown()
     toastError(e)
   } finally {
@@ -77,7 +77,7 @@ async function switchMode() {
   align-items: center;
   gap: 6px;
 }
-/* même hauteur que le bouton small voisin */
+/* same height as the small button beside it */
 .game-mode select {
   padding: 3px 8px;
   font-size: 12.5px;

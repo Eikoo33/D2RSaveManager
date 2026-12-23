@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest'
 
-// délai propre à ce test (90 s) : il importe dynamiquement toute l'application, ce qui est lent sur /mnt/c (près de
-// 30 s seul), et la limite doit tenir sous la charge des autres suites lancées en parallèle
-it("monte l'application dans l'élément #app de la page", async () => {
-  // aucun backend : les appels à l'API restent en attente, la page affiche son état initial (en anglais par défaut)
+// time limit of its own for this test (90 s): it imports the whole application dynamically, which is slow on /mnt/c
+// (nearly 30 s alone), and the limit must hold under the load of the other suites run in parallel
+it('mounts the application in the #app element of the page', async () => {
+  // no backend: the calls to the API stay pending, the page shows its initial state (in English by default)
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
   document.body.innerHTML = '<div id="app"></div>'
   await import('./main')

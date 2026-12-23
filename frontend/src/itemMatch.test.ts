@@ -6,7 +6,7 @@ const record = (name: string, baseName: string, properties: string[]) =>
   ({ item: { name, baseName, properties } }) as unknown as ItemRecord
 
 const SHAKO = record('Harlequin Crest', 'Shako', ['+2 to All Skills', '50% Better Chance of Getting Magic Items'])
-const EPEE = record('Épée de Maître', 'Épée longue', ['+50% de dégâts améliorés'])
+const SWORD = record('Épée de Maître', 'Épée longue', ['+50% de dégâts améliorés'])
 
 describe('filter of the items of a sheet', () => {
   it('keeps every item while the filter is empty or blank', () => {
@@ -28,7 +28,7 @@ describe('filter of the items of a sheet', () => {
   })
 
   it('ignores the case and the accents, in the filter and in the item', () => {
-    expect(itemFilter('epee MAITRE')(EPEE)).toBe(true)
+    expect(itemFilter('epee MAITRE')(SWORD)).toBe(true)
     expect(itemFilter('hârlequin')(SHAKO)).toBe(true)
   })
 })
@@ -36,7 +36,7 @@ describe('filter of the items of a sheet', () => {
 describe('items left out by a filter', () => {
   const items = [
     { ...SHAKO, id: 'shako' },
-    { ...EPEE, id: 'epee' },
+    { ...SWORD, id: 'epee' },
   ]
 
   it('gives the ids of the items that do not match, in their order', () => {
