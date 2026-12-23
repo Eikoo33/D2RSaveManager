@@ -1,6 +1,6 @@
-// Barrière de couverture du front : chaque fichier de src/ est couvert à 100 % (lignes et branches), sauf ceux de
-// coverage-ledger.txt. Ensemble exact, comme côté backend (CoverageLedgerTest) : un fichier incomplet absent du
-// registre fait échouer, un fichier du registre devenu complet aussi (il faut l'en retirer).
+// Coverage gate of the front end: each file of src/ is covered at 100% (lines and branches), except those of
+// coverage-ledger.txt. It is an exact set, as on the backend side (CoverageLedgerTest). An incomplete file absent from
+// the ledger makes the gate fail. A file of the ledger that became complete does too (it must be removed from it).
 import { readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 

@@ -1,11 +1,11 @@
-Images propres des uniques et des objets de set : celles qui, dans le jeu, diffèrent de l'image de leur objet de base
-(colonne `invfile` de uniqueitems.txt et setitems.txt renseignée).
+Own images of the uniques and of the set items: those that, in the game, differ from the image of their base item
+(column `invfile` of uniqueitems.txt and setitems.txt filled in).
 
-- `index.json` : `uniques` (identifiant d'unique, `uniqueId`) et `sets` (identifiant de pièce de set, `setItemId`)
-  → nom de l'image. Plusieurs uniques peuvent partager une image (versions normale, exceptionnelle, élite).
-- Les charmes, anneaux, amulettes et joyaux uniques ne sont pas ici : voir `assets/charms` et `assets/jewelry`.
-- Non repris : Larzuk's Champion et Darkfear (uniques inutilisés, absents de diablo2.io).
+- `index.json`: `uniques` (unique identifier, `uniqueId`) and `sets` (set piece identifier, `setItemId`)
+  → name of the image. Several uniques can share an image (normal, exceptional, elite versions).
+- The unique charms, rings, amulets and jewels are not here: see `assets/charms` and `assets/jewelry`.
+- Not included: Larzuk's Champion and Darkfear (unused uniques, absent from diablo2.io).
 
-Source : diablo2.io (`/styles/zulu/theme/images/items/<nom>_graphic.png`), associé par le nom anglais de l'objet.
+Source: diablo2.io (`/styles/zulu/theme/images/items/<name>_graphic.png`), matched by the English name of the item.
 
-Ces images sont des visuels du jeu Diablo II: Resurrected © Blizzard Entertainment.
+These images are visuals of the game Diablo II: Resurrected © Blizzard Entertainment.
