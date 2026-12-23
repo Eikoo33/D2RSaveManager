@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import { useDraggableCard } from './draggableCard'
+import { stubResizeObserver } from './resizeObserver.fixture'
 
 /** floating card of 300 × 200 px whose place in the page is (500, 100), in a window of 1000 × 700 px */
 const Host = defineComponent({
@@ -143,6 +144,38 @@ describe('floating card moved by its top band', () => {
     window.dispatchEvent(new Event('resize'))
     await w.vm.$nextTick()
     expect(moved(w)).toBe('')
+  })
+
+  it('comes back inside the window when its content makes it higher, once it has been moved', async () => {
+    const { resized } = stubResizeObserver()
+    const w = open()
+    await down(w)
+    await move(w, 600, 9000)
+    expect(moved(w)).toBe('translate(0px, 400px)')
+    size.height = 350
+    resized(w.get('.card').element)
+    await w.vm.$nextTick()
+    expect(moved(w)).toBe('translate(0px, 250px)')
+  })
+
+  it('keeps the place where it has been moved when it still fits in the window after growing', async () => {
+    const { resized } = stubResizeObserver()
+    const w = open()
+    await down(w)
+    await move(w, 650, 150)
+    size.height = 350
+    resized(w.get('.card').element)
+    await w.vm.$nextTick()
+    expect(moved(w)).toBe('translate(50px, 40px)')
+  })
+
+  it('stops watching the size of the card when it closes', () => {
+    const { isObserved } = stubResizeObserver()
+    const w = open()
+    const el = w.get('.card').element
+    expect(isObserved(el)).toBe(true)
+    w.unmount()
+    expect(isObserved(el)).toBe(false)
   })
 
   it('stops listening to the window when the card closes', () => {

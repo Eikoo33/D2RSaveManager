@@ -25,8 +25,8 @@ export type Offset = { x: number; y: number } | null
  * whether it floats (a card docked in its page does not move). The band calls `startDrag` on `pointerdown`, the card
  * takes `style` (its translation) and tells `dragging` while it is moved. It stops at the edges of the window, and of
  * the part of the page that scrolls around it, which would cut its band. It keeps its place until it is closed; a
- * window made smaller brings it back inside, and so does `keepInside`, to call when the content of the card changes. A
- * page that takes the card away and shows it again keeps its move in `offset`.
+ * window made smaller or a card that grows brings it back inside, and so does `keepInside`, to call when the content of
+ * the card changes. A page that takes the card away and shows it again keeps its move in `offset`.
  * Pointer only: there is no keyboard way.
  */
 export function useDraggableCard(
@@ -78,11 +78,16 @@ export function useDraggableCard(
   function keepInside() {
     if (offset.value) mover()(0, 0)
   }
+  const growth = new ResizeObserver(keepInside)
   onMounted(() => {
     keepInside()
     window.addEventListener('resize', keepInside)
+    growth.observe(card.value!)
   })
-  onBeforeUnmount(() => window.removeEventListener('resize', keepInside))
+  onBeforeUnmount(() => {
+    window.removeEventListener('resize', keepInside)
+    growth.disconnect()
+  })
 
   return { dragging, style, startDrag, keepInside }
 }

@@ -1,0 +1,30 @@
+import { vi } from 'vitest'
+
+/**
+ * Stands for the `ResizeObserver` of the browser, which happy-dom has without ever calling it, until
+ * `vi.unstubAllGlobals()`: `resized` tells the observers of an element that its size has changed, `isObserved` tells
+ * whether it still has one.
+ */
+export function stubResizeObserver() {
+  const observed = new Map<ResizeObserver, { el: Element; tell: () => void }>()
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      private readonly tell: () => void
+      constructor(tell: () => void) {
+        this.tell = tell
+      }
+      observe(el: Element) {
+        observed.set(this as unknown as ResizeObserver, { el, tell: this.tell })
+      }
+      disconnect() {
+        observed.delete(this as unknown as ResizeObserver)
+      }
+    },
+  )
+  const observersOf = (el: Element) => [...observed.values()].filter((o) => o.el === el)
+  return {
+    resized: (el: Element) => observersOf(el).forEach((o) => o.tell()),
+    isObserved: (el: Element) => observersOf(el).length > 0,
+  }
+}
