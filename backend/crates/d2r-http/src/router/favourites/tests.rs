@@ -489,7 +489,7 @@ async fn the_answers_of_the_lists_respect_the_contract() {
     let exists = || FavouritesError::ListExists {
         name: "Runes".to_owned(),
     };
-    let cases: [ContractCase<'_>; 10] = [
+    let cases: [ContractCase<'_>; 12] = [
         ("GET", LISTS, None, None, 200),
         ("POST", LISTS, Some(r#"{"name":"Runes"}"#), None, 201),
         (
@@ -518,6 +518,20 @@ async fn the_answers_of_the_lists_respect_the_contract() {
             "POST",
             "/api/favourites/Runes/items",
             Some(r#"{"itemId":"0a1b2c3d"}"#),
+            None,
+            200,
+        ),
+        (
+            "POST",
+            "/api/favourites/Runes/items",
+            Some(r#"{"itemId":"0a1b2c3d","position":0}"#),
+            None,
+            200,
+        ),
+        (
+            "POST",
+            "/api/favourites/Runes/items",
+            Some(r#"{"itemId":"0a1b2c3d","position":null}"#),
             None,
             200,
         ),
