@@ -12,6 +12,8 @@ export default mergeConfig(
     test: {
       environment: 'happy-dom',
       include: ['src/**/*.test.ts'],
+      // a clock that never goes back, for the clicks of the tests on WSL
+      setupFiles: ['src/vitest.setup.ts'],
       restoreMocks: true,
       // Vitest empties the style sheets by default: the guard tests read the text of style.css, of textures.css and of
       // the ones that components share
