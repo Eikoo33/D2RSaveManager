@@ -215,6 +215,34 @@ describe('panel of an owner: choice', () => {
     ])
   })
 
+  it('shows one tab of a stash at a time, with its free cells once it is read', async () => {
+    let answer!: (detail: ReturnType<typeof stashDetail>) => void
+    stashItems.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    expect(w.findAll('[role="tab"]').map((b) => b.text())).toEqual(['Tab 1', 'Tab 2', 'Tab 3'])
+    expect(w.find('.free-line').exists()).toBe(false)
+    answer(stashDetail(SHARED))
+    await flushPromises()
+    expect(w.get('.free-line').text()).toBe('99 free cells out of 100')
+    await w.findAll('[role="tab"]')[1].trigger('click')
+    store.revision++
+    await flushPromises()
+    // the open tab stays open when the stash is read again
+    expect(w.findAll('[role="tab"]').map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true', 'false'])
+  })
+
+  it('opens the first tab of another stash', async () => {
+    const other = { id: '/Other.d2i', name: 'Other stash', normalTabs: 1 } as StashInfo
+    const w = mount(OwnerPanel, { props: { characters: [], stashes: [...STASHES, other] } })
+    await stashButtons(w)[0].trigger('click')
+    await flushPromises()
+    await w.findAll('[role="tab"]')[2].trigger('click')
+    await stashButtons(w)[1].trigger('click')
+    await flushPromises()
+    expect(w.findAll('[role="tab"]').map((b) => b.attributes('aria-selected'))).toEqual(['true'])
+  })
+
   it('names the tabs of the stash in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = open()

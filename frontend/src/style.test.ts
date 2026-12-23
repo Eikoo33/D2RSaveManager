@@ -535,6 +535,7 @@ describe('tabs of the header and sub-tabs', () => {
       './App.vue',
       './components/CharacterDetail.vue',
       './components/SettingsDialog.vue',
+      './components/StashTabs.vue',
       './components/TransferView.vue',
     ])
   })
