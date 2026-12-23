@@ -2695,7 +2695,7 @@ It renders, from the outside in:
 | `width` | number, required | the width of the window in px. The window is narrower in a page that is too narrow |
 | `height` | number, optional | the height of the window in px, for a content that is a whole sheet. The window is lower when the page is not high enough. Without it, the window has the height of its content |
 | `title` | text, optional | the title of the strip. It names the window (`aria-labelledby`). Without it, there is no strip and the caller gives an `aria-label` |
-| `closable` | boolean | shows the ✕ of the title strip. The window then has a `title` |
+| `closable` | boolean | shows the ✕ of the title strip. It is used with a `title` |
 | `tag` | `'div'` (default) or `'form'` | with `form`, the window is a form, submitted by a button of its foot |
 | `role` | `'dialog'` (default) or `'alertdialog'` | the role of the window |
 | `nested` | boolean | the window is inside another window: Escape closes this one only (the event is stopped) |
