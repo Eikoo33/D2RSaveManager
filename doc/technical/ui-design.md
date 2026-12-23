@@ -383,7 +383,7 @@ Other backgrounds a text sits on:
 |---|---|---|---|
 | status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`) | the pictogram and the value of a status icon on a row of a list | one colour per statistic: the colour tells the statistics apart |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
-| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the chosen line of the favourite lists, the chosen tab chip of a stash sheet | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
+| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the chosen line of the favourite lists, the star of a row with its menu open, the chosen tab chip of a stash sheet | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
 | `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
 | `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock, the cause of a failed backup in the history | a colour of the game, kept as the game writes it |
 | `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items | the red of the game for these two lines |
@@ -401,7 +401,6 @@ A dash marks a ratio that is not given here.
 
 | Text or pictogram | Left end | Right end | Hovered, Items tab | Hovered, sheet |
 |---|---|---|---|---|
-| `--muted`: the hollow ☆ and the "+" of the favourite buttons, at the right end of the row | 5.91 | 7.82 | 5.50 | 5.12 |
 | `--faint`: the "base · quality" line, the owners and the place | 5.62 | 7.44 | 5.23 | 4.87 |
 | pictogram of the ethereal status icon, `#9fc4d6` | 6.83 | — | 6.36 | 5.92 |
 | pictogram of `mana`, `manaPerKill` and `manaLeech` | 3.99 | — | 3.72 | 3.46 |
@@ -412,13 +411,14 @@ A dash marks a ratio that is not given here.
 | pictogram of `enhancedDamage` | 5.44 | — | — | — |
 | pictogram of `coldResist` | 6.90 | — | — | — |
 | name and marks of the item: quality colours (except the four below), `--buffer`, `--duplicate`, `--gold` | 5.38 to 6.44 | — | — | 4.67 to 5.58 |
-| name in `--q-magic` | 4.05 | — | — | 3.51 |
+| name in `--q-magic`. In the Items tab, the lines of a copy that differ from the other copies too | 4.05 | — | — | 3.51 |
 | name in `--q-inferior` | 3.81 | — | — | 3.30 |
 | name in `--q-rare` or `--q-normal` | above 9 | — | — | above 8 |
 
 - A pictogram is a graphic element: its floor is 3:1.
 - The pictogram of a statistic keeps the colour that `itemBadges.ts` gives it. The row does not repaint it, so the colour still tells the statistics apart. The mana colour has the lowest ratio, hovered too.
-- The value of a status icon is in `--text` on this row.
+- The value of a status icon is in `--text` on this row, and so are its words.
+- The star of the favourite lists is not in this table. It stands on its own flat plate, `#100e0c`, not on the highlight: 9.00 for the hollow ☆ (`--muted`), 8.21 for the full ★ (`--gold`).
 - The ethereal status icon has no value. It keeps the spectral blue of the ethereal state.
 - The name of the item is semi-bold.
 
@@ -544,7 +544,7 @@ The windows of each tab:
 | Tab | Windows | Title strip |
 |---|---|---|
 | Characters | the left menu, the list, the sheet | "Locations"; the name of the folder or of the view shown; none on the sheet |
-| Items | the filters, the results, the card | none |
+| Items | the search, the results. The card of the item is a column of the results | "Search", "Items" |
 | Collection | one | "Collection" |
 | Transfer › Move | the buffer, the favourites panel, each of the two owners | "Buffer (N)", "Favourites"; none on the owners |
 | Transfer › Favourites | the lists, the chosen list | "Favourite lists"; the name of the list |
@@ -556,7 +556,7 @@ The windows of each tab:
 | Tab | Side windows |
 |---|---|
 | Characters | the left menu, the list |
-| Items | the filters |
+| Items | the search |
 | Transfer › Favourites | the lists |
 
 No other tab has a side window.
@@ -679,6 +679,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 |---|---|
 | the tabs of the header and the sub-tabs | a tab has no plate: plain text, the gold line and the gem of the open tab (section 5) |
 | the `ghost` icon buttons, a button presented as a link (`button.link`) | they have no background |
+| the star of the favourite lists (`.star`) | it is flat: the plain plate and the hairline of `style.css`. With its menu open, its background is `--chosen-bg` |
 | the chips (`.chip`), the choices of a view selector (`.views`), the shared stash button of an owner panel (`.stash-owner`), the button of `SizeSelect` (`.trigger`), the `danger` buttons | their texts are too dark for the button stone. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1 |
 | the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`, `.layout-title`, `.layout-tab-title`) | they are not plates |
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
@@ -761,8 +762,8 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | about 1382 px and less | the character sheet of the Characters tab has one column on every tab: the card column goes under the tab (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
+| 1300 px and less | in the Items tab, the card takes 306 px instead of 336 px and the columns of the rows are narrower. An open card hides the status icons of the rows (section 7.5). The threshold is measured on the room of the rows and the card, not on the window |
 | 1300 px and less | the rows of the characters beside an open sheet take 236 px instead of 264 px (section 7.2). A floating card of the Overview takes 268 px instead of 300 px (section 7.3) |
-| 1200 px and less | the card column of the Items tab narrows to 300 px (section 7.5) |
 | 1200 px and less | the card column of a character sheet in two columns narrows to 300 px (section 7.3) |
 | 1200 px and less | the sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
@@ -814,9 +815,8 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | *(item move)* Item tile of the "Move to…" series | included, excluded or greyed (details below) | tiles of the dialog |
 | *(item move)* Footprint of a dragged item | **white** 2 px frame (`--footprint`), **red** when it would not fit (details below) | every drag and drop: Transfer tab, "Move to…" preview |
 | *(item move)* Buffer window under a dragged item | frame outlined in **white** (details below) | Transfer tab |
-| *(favourite lists, TASK-26)* Item in a favourite list (button) | the ★ of its row is **full and gold** (`--gold`, `.star.on`), otherwise a hollow ☆, muted like a `ghost` button. Its tooltip names the lists | lists of the sheets, Items tab |
+| *(favourite lists, TASK-26)* Item in a favourite list (button) | the ★ of its row is **full and gold** (`--gold`, `.star.on`), otherwise a hollow ☆, muted. Its tooltip names the lists | lists of the sheets, Items tab |
 | *(favourite lists, TASK-26)* Item in a favourite list (mark) | **gold** ★ mark (details below) | lists, layouts, Items tab |
-| *(favourite lists)* Entry of a list that holds the item asked by ★ | 1 px **gold** border of its line (`.entry.target`), while the lists are filtered on that item | Favourites sub-tab |
 | *(favourite lists)* Entry not found in the saves | the whole line or tile at 50 % opacity (`.missing`), "Not found" under its name (details below) | Favourites sub-tab, favourites panel |
 
 ### Details of some marks
@@ -833,7 +833,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
   - The read-only sheet of a backup shows no pick: neither the tick nor the frame.
 - **A row** of a list whose item is shown:
   - a 3 px `--gold` mark on its left;
-  - a gold highlight over the whole line, buffer button included: `rgba(120, 92, 40, 0.42)` on the left to `rgba(70, 54, 26, 0.3)` on the right.
+  - a gold highlight over the whole line, buttons included: `rgba(120, 92, 40, 0.42)` on the left to `rgba(70, 54, 26, 0.3)` on the right.
   - On this row, the value of every status icon is written in `--text`. The pictogram and the border of the icon keep their colour.
   - The mark and the highlight apply to a row of a sheet, a row of the Items tab, and a closed group banner that holds the item shown.
   - In the Items tab, a copy listed under its group is indented. Its mark and its highlight start after the 20 px indent, on the line of the group.
@@ -901,6 +901,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | `danger` | a red frame `#8a332d` on a dark red plate `#1c0f0d`, light text `#ffb3ad`, no gem. On hover the frame turns `--red` | an action that cannot be undone from its window |
 | `small` | the compact version: padding 3×8 px, 12.5 px | compact buttons |
 | `ghost` | transparent, muted, no frame. On hover: `--text`, `--panel-3` background, `--border` frame | icon-only buttons |
+| `small star` (`FavouriteButtons`) | icon-only but framed: the hairline of a text button, on a flat plate | the star of an item row *(favourite lists)* |
 | `small buffer-toggle` (`BufferToggle`) | icon-only but with the plate and the hairline of a text button | the buffer button *(item move)* |
 | `a.button` | the plate and the hairline of `button` | a link presented as a button |
 | `button.link` | no frame, gold underline on hover | a button presented as a link |
@@ -938,11 +939,10 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 - **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
 - **`ghost` is reserved for icon-only buttons**:
   - ✎ and 🗑 of the folders;
-  - ✕ to close;
+  - ✕ to close, to empty the search field, to remove an active filter;
   - the drawn pin of a floating item card;
   - ⟳, ?, ⚙ and ⓘ of the header;
   - "Expand all" and "Collapse all" of the collection wall;
-  - *(favourite lists, TASK-26)* ★ and + of an item row;
   - ✎ and the drawn bin of a favourite list (`small`);
   - ✕ that removes an entry from its list;
   - ✕ of the item filter;
@@ -953,6 +953,11 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - an 18 px inbox icon, about 28 px high;
   - muted when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
+- **Exception: the star of an item row** *(favourite lists)*. `FavouriteButtons` is icon-only but **framed** (`small star`), of the size of the buffer button beside it:
+  - 32 × 28 px, the star at 15 px;
+  - a hollow ☆, muted, when the item is in no list;
+  - a full ★ with a gold border when it is in a list;
+  - with its menu open: gold too, on `--chosen-bg`.
 - **A link presented as a button** (`a.button`, global rule of `style.css`, About window):
   - the same stone plate, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
@@ -961,7 +966,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - A real button: keyboard reachable, Enter and Space.
   - Neither frame nor background nor padding.
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
-  - On hover and keyboard focus, underlined in gold and the text turned `--gold`, as an owner name (`OwnerLink`).
+  - On hover and keyboard focus, underlined in gold and the text turned `--gold`, as an owner name (`OwnerLink`) on hover.
   - No focus outline: the gold text and underline mark it.
 - **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
@@ -1026,7 +1031,7 @@ A bar changes the look of its tabs with variables only:
 | Variant | Look | Used by |
 |---|---|---|
 | label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall; the weapon set of the Skills tab |
-| wide | the buttons share the full width of their column | the Location choice of the Items tab |
+| wide | the buttons share the full width of their column | the Saves choice of the Items tab |
 | compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set, at the right of the title of the equipment |
 
 The I and II of the weapon set show their full name on hover: "Weapon set I". Their group is named "Weapon set".
@@ -1034,7 +1039,7 @@ The I and II of the weapon set show their full name on hover: "Weapon set I". Th
 ### Home-made lists and menus
 
 - **Home-made lists** are used where a native `select` cannot draw the content: `SizeSelect` shows the shape of each item size. They have `role="listbox"` and are keyboard-operable ([`ENF-06`](../functional/functional-specification.md#enf-06)).
-- **Menus** are `ExportMenu` (export of the results) and *(favourite lists)* `FavouriteListMenu` (the favourite lists). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
+- **Menus** are `ExportMenu` (export of the inventory) and *(favourite lists)* `FavouriteListMenu` (the favourite lists). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
 - An open list and a menu float: they have the rounded look of section 3. Section 7.9 gives their lines.
 
 **Examples.**
@@ -1064,7 +1069,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 |---|---|---|---|
 | `homonym` | `HomonymBadge` | a character present in several folders (section 4) | `--duplicate` |
 | `space` | `CharactersView` | free-room count of a mule card or row, with the item shape | light green `#a6e0a6` on a dark green |
-| `copies` | Items tab | "N copies" of a group | `--gold` on a `--gold-dim` border |
+| `copies` | Items tab | "×N copies" of a group | `--gold` on a `--gold-dim` border |
 | `novelties` | header (`App.vue`) | on the Collection tab, the number of finds of the collection not seen yet. Tooltip and label: "N new finds", or "1 new find" | `--gold` on a `--gold-dim` border, like `copies`, in the body font. The count draws the eye but is not a warning |
 | `trig` | `ScansView` | trigger of a scan of the history | see below |
 | `new` | backup history | "new folder" of a backup run | `--ok`, border `--ok-border` |
@@ -1521,74 +1526,105 @@ The placement depends on the width of the sheet. Both views (all tabs, one tab) 
 
 #### Columns of the Items tab
 
-A grid, full height. Each column is a window without a title strip (section 3). The windows are 8 px apart (`--window-gap`), and 8 px from the edges of the tab.
+Two windows side by side, as high as the tab: "Search" and "Items", each with its title strip (section 3). They are 8 px apart (`--window-gap`), and 8 px from the edges of the tab. The card of the chosen item is a column inside the window "Items".
 
-| Window width | Filters | Results | Card |
+| Window width | Search | Items | Card, inside "Items" |
 |---|---|---|---|
-| more than 1200 px | **290** | `minmax(0, 1fr)` | **360** |
-| **1200 px and less** | 250 | the same | 300 |
+| more than 1300 px | **264** | the rest | **336** |
+| **1300 px and less** | 264 | the rest | 306 |
 
-#### Filters column
+The threshold is measured on the room of the rows and the card together: 1002 px. So the zoom of the page does not matter.
 
-On the left. It is a side window, in worn metal (section 3). Its content scrolls inside the frame. Padding 14 × 10, gap 16. Top → bottom:
+#### Search window
 
-1. **Search**: the search field (full width, 15 px, padding 9 × 12), the syntax help (11.5 px, faint), then the **example buttons** (`small`, wrapping, gap 4).
-2. **Location**: a view selector (`ViewSelector`, section 5) of three buttons that share the width: All, Active, Archived.
-3. **Quality**: chips (square, wrapping, gap 5) coloured by quality, each with its count. The chosen chip has a gold border on `--chosen-bg`.
-4. **Type**: chips. For a category with sub-types, a second row of chips (with a 26 px icon each), indented 8 px behind a 2 px left border.
+On the left. It is a side window, in worn metal (section 3). Top → bottom:
+
+1. **Search field**, always visible: full width, 15 px, padding 9 × 12. A `ghost` ✕ stands at its right end while it holds text.
+2. **Filters**: the only part that scrolls. Padding 6 × 10 × 14, gap 16. Its blocks are below.
+3. **Foot**, always visible, above a `--border` line: `ExportMenu` over the whole width, then its explanation (12.5 px, `--muted`).
+
+The blocks of the filters:
+
+1. **Help**: the syntax of the search, 12.5 px, `--muted`. Each sign is in a small box with a `--border` line, in the font of the text. A rule never breaks between two lines. Under it, the **example buttons** (`small`, wrapping, gap 4).
+2. **Saves**: a view selector (`ViewSelector`, section 5) of three buttons that share the width: All, Active, Archived.
+3. **Quality**: chips (square, wrapping, gap 5) coloured by quality, each with its count.
+4. **Type**: chips. For the charms, a second row of chips gives the sizes, with a 26 px icon each. It is indented 8 px behind a 2 px left border.
 5. **Options**:
-   - the "ethereal only" checkbox;
+   - the "Ethereal only" checkbox;
    - the "In the buffer only" checkbox;
-   - the "minimum sockets" and "owner" lists. Each is a label followed by its list. The list takes the rest. The owner list is 180 px at most.
-6. The "Reset" button.
+   - the "Min. sockets" and "Owner" lists, side by side, each under its label (12 px). The first one is 84 px wide, the second takes the rest.
+
+| Chip | Look |
+|---|---|
+| with items | `--panel-2` background, `--border` line, its count in `--faint` |
+| chosen | a gold outline, 2 px in all, without a fill |
+| without item | `--faint`, the count 0, disabled (45 % opacity). It keeps its place. A chosen chip stays clickable |
 
 Block titles: display font, 11 px, upper case, faint.
 
-#### Results column
+#### Items window
 
-In the centre. Top → bottom:
+Top → bottom:
 
-1. **Toolbar** (padding 12 × 16, bottom border, gap 10):
-   - on the left, the count in bold and "searching…";
-   - a spacer;
-   - "Sort by" with its list;
-   - `ExportMenu` (the export menu) at the right end.
-2. **List**: the rest of the height, it scrolls.
-3. **"More results"** button, centred at the bottom (padding 16), when more entries exist.
+1. **Toolbar** (padding 8 × 16 × 6, gap 10): the count "12 items · 7 rows" and "searching…" on the left, "Sort by" with its list on the right.
+2. **Active filters** (13 px, `--muted`, a `--border` line under them):
+   - "Filters:", then one chip per filter: its name in `--muted`, its value in `--text`, a small `ghost` ✕;
+   - then the small "Reset filters" button;
+   - or "No filter." alone;
+   - at the right end, the help line "Click a row to see the item. ↑ ↓ to navigate." (12.5 px). It goes under the filters when the width is too short.
+3. **Rows**: the rest of the height. They scroll. The card stands at their right.
+4. **Foot** (13 px, `--muted`, 42 px high at least, a `--border` line above it): "7 of 7 rows shown", then the small "Show more" button while rows remain. The foot has the same height with and without the button.
 
-**Row.** A grid `34px · minmax(180px, 1.2fr) · minmax(0, 1.6fr) · minmax(150px, 1fr)`, gap 14, padding 8 × 16, a faint bottom border. Its cells:
+**Row.** A grid `36px · minmax(190px, 1.15fr) · minmax(0, 1.35fr) · minmax(150px, 0.9fr)`, gap 12, 46 px high at least, a `--border` line under it. Its cells:
 
 1. a 32 px type icon;
 2. the name (`.item-name`: body font, weight 600, quality colour), with the `×N` quantity, `BufferMark` and `FavouriteMark`. Under it (12 px, faint), "base · quality";
-3. `ItemBadges`, clipped when too wide;
+3. `ItemBadges`, with their words when the column is wide enough (section 7.9);
 4. the owner (`OwnerLink`, archive-folder badge). Under it (12 px, faint), the location.
 
-- The `BufferToggle` *(item move)* follows the row on its right. It stands 16 px from the right edge, like the row's left padding, so that the scroll bar never covers it.
-- A `div.result` wraps the row and the button. It carries the bottom rule and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole line, button included.
-- **At 1200 px and less** the badges column is hidden: `34px · minmax(0, 1.4fr) · minmax(0, 1fr)`.
-- Selected row: the gold highlight and the 3 px gold mark on its left, over the whole line, buffer button included (section 4).
+The buttons follow in a last column of 68 px, always there: the buffer button, then the star, 32 px each.
+
+- The column is the same on every row, empty or not, on a group banner too. So the owners start at the same place on every row.
+- The buttons are at the right of the column. A missing buffer button leaves its hole on the left.
+- A `div.result` wraps the row and this column. It carries the bottom rule and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole line, buttons included.
+- Selected row: the gold highlight and the 3 px gold mark on its left (section 4).
+
+**In a window of 1300 px or less**:
+
+| Card | Row |
+|---|---|
+| closed | the columns are narrower: `36px · minmax(170px, 1.15fr) · minmax(0, 1.1fr) · minmax(140px, 0.9fr)` |
+| open | the status icons are hidden. Three columns stay: `36px · minmax(0, 1.3fr) · minmax(0, 1fr)`. The lines that differ between copies go under the name and the owner |
 
 **Group banner.** Several copies of one unique, set item, runeword… share a banner. It has the same grid:
 
 - a 14 px chevron before the name, drawn in SVG (`.chevron`). It is a `--faint` "v" with a 2.5 px stroke and a 2 px right margin, turned −90° while closed. *(TASK-26)* It is a drawing, not the character "▾": the character sits small on the baseline and reads as a comma once turned;
 - `BufferMark` and `FavouriteMark`, with `×N`;
-- the badges column is empty;
-- the owner column shows a gold "N copies" badge, and under it the owners on one line (ellipsis, "+N" for the rest);
-- no buffer button on the banner.
+- the column of the status icons is empty;
+- the owner column shows a gold "×N copies" badge, and under it the owners on one line (ellipsis, "+N" for the rest);
+- no button. The whole line opens and closes the group.
 
-An open banner has a `--panel-2` background. Its copies follow, indented (left padding 34), on a darker background.
+An open banner has a `--panel-2` background. Its copies follow, indented (left padding 30), on a darker background.
+
+**Lines that differ.** Under its status icons, a copy of an open group writes the lines that are not the same on every copy: 12.5 px, in the blue of the magic properties, separated by a faint "·".
 
 #### Card column of the Items tab
 
-On the right: a window without a title strip. It takes the height of its content, up to the height of the tab. Beyond that, its content scrolls inside the frame (padding 12).
+At the right of the rows, inside the window "Items". Without a chosen item, there is no column and the rows take the whole width.
 
-It holds the card of the selected item: an `ItemCardColumn` docked in its page (section 7.9). Top → bottom:
+It holds the card of the selected item: an `ItemCardColumn` docked in its page, with its square frames (section 7.9). It cannot be moved. Top → bottom:
 
-1. the description block. Its band gives the owner link and the class, the location, the size and the archive badge. `ItemTooltip` follows;
-2. the favourite lists of the item (`ItemFavouriteLists`);
+1. the description block. Its band gives the owner link and the class, the location, the size and the archive badge. A `ghost` ✕ in its corner closes the card. `ItemTooltip` follows;
+2. the favourite lists of the item (`ItemFavouriteLists`), when a list holds it;
 3. `SetPanel`, `UniquePanel` or `RunewordPanel`.
 
-Before a choice, the invitation.
+The column never leaves the window. When the blocks are too high, they shrink in this order:
+
+1. the third block, down to its band and two lines (93 px). Its list scrolls;
+2. the description, down to 160 px. It scrolls;
+3. then the whole column scrolls.
+
+The favourite lists keep their height.
 
 ### 7.6 Dialogs (`SettingsDialog`, `AboutDialog`, `DialogHost`, `ItemMoveDialog`)
 
@@ -2224,7 +2260,7 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 **Lists column**: a side window, in worn metal (section 3), with the title strip "Favourite lists", and 12 px of padding. Top → bottom:
 
 1. the read error;
-2. the filter of an item asked by ★, as a small **box**: square, `--border-strong` border, gold text, 12 px, padding 2 4 2 10, gap 4. It reads "Lists of this item", then a `ghost small` ✕;
+2. the filter of an item, which no button asks for: a small **box**: square, `--border-strong` border, gold text, 12 px, padding 2 4 2 10, gap 4. It reads "Lists of this item", then a `ghost small` ✕;
 3. one line per list (below);
 4. the refusal line (error text, 8 px above);
 5. the new-list form (below).
@@ -2320,18 +2356,13 @@ Leaving a result shows again what was there before.
   | "Move to…" | opens `ItemMoveDialog` |
   | *(favourite lists, TASK-26)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
 
-- That menu has one plain entry per list, then "New list…". The entries have no tick: the picked items may be in some lists and not others.
+- That menu has one plain line per list, then the field of a new list. The lines have no tick: the picked items may be in some lists and not others.
 
-#### Favourite buttons of a row
+#### Star of a row
 
-*(favourite lists, TASK-26)* `FavouriteButtons`. At the right end of a list row, after the buffer button, never shrinking:
+*(favourite lists, TASK-26)* `FavouriteButtons`. One framed star at the right end of a list row, after the buffer button, never shrinking. Its look is in section 5. A click opens the menu of the lists under it (`FavouriteListMenu`, below).
 
-| Button | Look | Action |
-|---|---|---|
-| ★ | `ghost`. Full and gold when the item is in a list, hollow ☆ otherwise | opens Transfer › Favourites, filtered on that item |
-| + | `ghost` | opens the menu of the lists under it |
-
-- On a compact item both buttons stay, disabled (45 % opacity). Their tooltip says why. So the feature is seen and its absence explained.
+- On a compact item the star stays, disabled (45 % opacity). Its tooltip says why. So the feature is seen and its absence explained.
 - The item card carries no button. The card follows the hover, so it changes or disappears when the mouse goes to it.
 - The lists of the item are a read-only block of the card (`ItemFavouriteLists`, below), apart from what the game describes.
 
@@ -2341,7 +2372,7 @@ The card of an item, wherever the application shows one. It is a column of block
 
 | Block | Content | Shown |
 |---|---|---|
-| 1. description | a band, then `ItemTooltip` (below). It is never cut and has no scroll bar of its own | always |
+| 1. description | a band, then `ItemTooltip` (below). It is never cut and has no scroll bar of its own, except in the Items tab (section 7.5) | always |
 | 2. favourite lists | `ItemFavouriteLists` (below) | when the item is in a list, never on a read-only sheet |
 | 3. copies | `SetPanel`, `UniquePanel` or `RunewordPanel` (below) | for a set item, a unique or a runeword; never in the Transfer tab |
 
@@ -2376,6 +2407,7 @@ The card of an item, wherever the application shows one. It is a column of block
 
 - **The pin**, on the cards of the Overview: a drawn pin of 14 px. Pinned, it is filled and `--gold`. Its tooltip is "Pin this card", then "Unpin this card".
 - **✕**, at the right of the pin.
+- The docked card of the Items tab has a ✕ and no pin.
 - The floating card of the Transfer tab has neither: it follows the item hovered.
 
 #### `ItemTooltip`
@@ -2399,12 +2431,11 @@ The description of an item: the first block of its card. Its frame is the one of
 
 **Shown** only when the item is in at least one list.
 
-**Look**: a block of the card that holds a title band only (`.card-band`, below).
-
 **Content**:
 
-- on the left, the title "★ Favourite lists", whose ★ is gold;
-- then the names of the lists as chips, in the order of the lists. A chip is a small box: `--gold-deep` line, body font, 13 px. It is rounded on a floating card.
+- a title band (`.card-band`, below). On its left, the title "★ Favourite lists", whose ★ is gold. On its right, the number of lists, "3 lists", 12 px, muted;
+- under the band, the names of the lists as chips, in the order of the lists. A chip is a small box: `--gold-deep` line, body font, 13 px, 26 px high. It is rounded on a floating card. A long name is shortened, and its tooltip gives it whole;
+- the chips take three lines at most (88 px), then they scroll.
 
 It is read-only: no button, since the card follows the hover.
 
@@ -2427,7 +2458,7 @@ The third block of the card of an item.
 
 **The owners** are a `CopyList`: one line per copy, 13 px, behind a 2 px `--gold-deep` rule on the left.
 
-- A line is an `OwnerLink` (a link that opens the owner's sheet): the owner, then the place in muted. It never takes more than one line: a long place is shortened.
+- A line is an `OwnerLink` (a link that opens the owner's sheet): the owner, then the place in muted. It never takes more than one line: a long place is shortened. The name has its permanent thin underline.
 - An archive-folder badge follows an archived owner.
 - The copy whose card is shown is `--gold-pale` and bold.
 - On a read-only sheet, the lines are plain text without a link.
@@ -2447,7 +2478,8 @@ The third block of the card of an item.
 - Each icon has a colour of its own, for its pictogram and its value.
 - A statistic, the ethereal state and a skill tab bonus have a border in that colour, softened to 40 %.
 - The socket icon is in `--text`, with a `--border` line.
-- On the row of the item shown, every value takes `--text`.
+- On the row of the item shown, every value and its words take `--text`.
+- In the results of the Items tab, short words follow the number: "faster cast", "life", "2 sockets". They show when the column is wide enough: 200 px for one or two icons, 360 px from three icons on. A skill tab icon has no words, since its text says it.
 
 **`BufferMark`**:
 
@@ -2465,14 +2497,14 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 
 | Menu | Trigger | Opens | Alignment |
 |---|---|---|---|
-| `ExportMenu` (export of the results) | a text button, on one line | 4 px under it | **its right edge** (the end of the toolbar) |
+| `ExportMenu` (export of the inventory) | a text button as wide as the search window | 4 px **above** it | both edges |
 | `SizeSelect` (choice of an item size) | a trigger drawn like a field | 4 px under it | **its left edge** |
 | `MoveMenu` (moves characters to another folder) | a native list | — | — |
-| `FavouriteListMenu` *(favourite lists)* | + of a row, or "Add to a list…" | 4 px under its button | **its right edge** |
+| `FavouriteListMenu` *(favourite lists)* | the star of a row, or "Add to a list…" | 4 px under its button | **its right edge** |
 
 **`ExportMenu`**:
 
-- its list is at least as wide as the button;
+- its list is as wide as the button;
 - the frame: the look of what floats (section 3), `z-index: 30`, padding 4;
 - entries padded 5 × 8, corners of 8 px, on one line. Hover and focus: `--chosen-bg` background, `--gold-pale` text.
 
@@ -2487,13 +2519,14 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 
 **`FavouriteListMenu`**:
 
-- the floating frame and the entries of `ExportMenu`;
-- 180 px wide at least;
-- 2 px between two entries, 6 px between the checkbox and the name inside an entry;
-- under + of a row: one checkbox per list, ticked when the item is in it;
-- under "Add to a list…": one plain entry per list;
-- last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
-- the keyboard focus goes to its first entry at opening.
+- the look of what floats (section 3), 264 px wide, `z-index: 30`, 13.5 px;
+- first, a title band (`.card-band`): a gold ★ and "Favourite lists";
+- then one line per list, padding 6 × 12, separated by `--border` lines: the name, and the number of items at the right end (12 px, muted). Beyond 300 px, the lines scroll;
+- under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 3 px gold mark on its left;
+- under "Add to a list…", a line has no checkbox;
+- hovered or focused, a line has the `--chosen-bg` background;
+- last, always visible above a `--gold-deep` line, the field of a new list and a small "Create", on one line;
+- the keyboard focus goes to its first field or button at opening.
 
 ### 7.10 Collection tab: collection not started yet
 
@@ -2966,6 +2999,8 @@ A toast is the message of the last action.
 - The selected row is brought into view without animation (`scrollIntoView({ block: 'nearest' })`), so as to keep up with key repeat.
 - A click does not scroll the list.
 - Arrows typed in a native list are left to it.
+- In the Items tab, ✕ of the card gives the focus back to the row of the item. The arrows go on from it.
+- In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
 
 ### Multiple selection of characters
 
@@ -2998,7 +3033,7 @@ Clicks:
 
 ### Navigation
 
-Every owner name is a link (`OwnerLink`). It opens the sheet, selects the item, and expands its group or tab.
+Every owner name is a link (`OwnerLink`). It has a permanent 1 px underline, in `--gold-deep`. On hover and keyboard focus, the text and the underline turn `--gold`. The place that follows the name is underlined only then. The link opens the sheet, selects the item, and expands its group or tab.
 
 ### Drag and drop
 
@@ -3054,8 +3089,9 @@ The card of a collection entry can move the same way. No screen shows it floatin
 
 | Action | Effect |
 |---|---|
-| ★ of a row | opens Transfer › Favourites, filtered on that item |
-| + of a row | ticks or unticks the item in each list |
+| ★ of a row | opens the menu of the lists |
+| a line of this menu | adds the item to the list, or removes it. The menu closes |
+| the field of this menu | creates a list and adds the item to it. The menu closes |
 | "Add to a list…" | adds the picked items to one list |
 
 | Failure | Shown as |
