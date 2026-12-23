@@ -2103,8 +2103,8 @@ The page does not send `contentHeight` yet. The study gives [the rules for the p
 | a field that no message has, or a field written twice | `Unknown` |
 | an `itemId` that is not a text | `Unknown` |
 | a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
-| `openCard` without `itemId`, or with an empty one | `Field` |
-| `contentHeight` without `height` | `Field` |
+| `openCard` without `itemId`, or with an empty or `null` one | `Field` |
+| `contentHeight` without `height`, or with a `null` one | `Field` |
 | an `itemId` or a `height` in another message | `Field` |
 
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events.
