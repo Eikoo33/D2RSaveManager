@@ -693,6 +693,9 @@ The interface is a web application, served on the user's machine by the backend,
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
+  - **Field**: a ✕ empties it, "Clear the search" / "Vider la recherche". It shows only while the field holds text. The cursor then goes back to the field.
+  - **Help**: the syntax is written under the field.
+  - **Examples**: buttons under the help. A click on an example replaces the text of the field.
   - **Syntax**:
 
     | Example | Meaning |
@@ -702,28 +705,80 @@ The interface is a web application, served on the user's machine by the backend,
     | `ring -magic` | excludes "magic" |
     | `"faster run/walk"` | exact phrase |
 
-- <a id="ef-rech-03"></a>**EF-RECH-03** Faceted filters, with the number of items for each value:
-  - quality;
-  - type, with the Small / Large / Grand Charm sub-filters;
-  - location: all, active, archived;
-  - ethereal;
-  - in the move buffer only;
-  - minimum number of sockets;
-  - owner.
+- <a id="ef-rech-03"></a>**EF-RECH-03** Filters of the search, in this order:
 
-  A button resets the filters, and search examples are offered.
+  | Filter | Values | Number of items next to each value |
+  |---|---|---|
+  | "Saves" / "Sauvegardes" | all, active, archived | no |
+  | quality | the qualities of the items | yes |
+  | type | the types of the items. The charms have the Small / Large / Grand Charm sub-filters | yes |
+  | "Ethereal only" | ticked or not | no |
+  | "In the buffer only" ([EF-DEP-06](#ef-dep-06)) | ticked or not | no |
+  | minimum number of sockets | 1 to 6 | no |
+  | owner | the owners of the items found | yes |
 
-- <a id="ef-rech-04"></a>**EF-RECH-04** Sorting by name, quality, owner or required level. The results are paginated.
+  - **A value without item**: a quality, a type or a size of charm that the search does not find keeps its place, dimmed, with the number 0. It cannot be clicked, unless it is the chosen value. The list of the owners only holds the owners of the items found.
+  - **Chosen value**: outlined in gold. A second click on a quality, a type or a size removes it.
+  - **Reset**: "Reset filters" is above the results ([EF-RECH-08](#ef-rech-08)).
 
-- <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The banner expands to each copy. The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06): a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
+- <a id="ef-rech-04"></a>**EF-RECH-04** Sort, count and pages of the results.
+  - **Sort**: by name, quality, owner or required level.
+  - **Count**, above the results: the items and the rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
+  - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
+  - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list.
 
-- <a id="ef-rech-06"></a>**EF-RECH-06** Keyboard navigation (↑ / ↓) and preview of the selected item.
+- <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06): a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
+  - **Open and close**: a click anywhere on the banner opens the group, and lists its copies under it. A second click closes it.
+  - **Opening** chooses no copy. The card shown stays.
+  - **Closing** a group that holds the chosen copy removes the choice. Its card closes.
+  - **Differences**: under each copy of an open group stand the lines of its description that are not the same on every copy. The defense and the properties are compared. The durability and the requirements are not.
+  - A new search closes the groups.
+
+- <a id="ef-rech-06"></a>**EF-RECH-06** Choice of an item in the results.
+  - **Mouse**: a click on a row chooses its item and shows its card ([EF-RECH-10](#ef-rech-10)).
+  - **Keyboard**: ↑ / ↓ go through the rows. On the banner of a closed group, they choose its first copy.
+  - **Look**: the row of the chosen item has a gold highlight. The banner of a closed group that holds the chosen copy has it too.
+  - **New search**: the choice stays while the item is found. Otherwise the card closes.
+  - **Help line** above the results: "Click a row to see the item. ↑ ↓ to navigate." / "Cliquez sur une ligne pour voir l'objet. ↑ ↓ pour naviguer.".
+
+- <a id="ef-rech-07"></a>**EF-RECH-07** Windows of the Items tab. The tab holds two windows side by side: "Search" / "Recherche" and "Items" / "Objets".
+  - They fill the height of the browser window. A higher screen shows more rows.
+  - In "Search", the filters scroll alone. The search field stays at the top, and the full export ([EF-EXP-01](#ef-exp-01)) at the bottom.
+  - In "Items", the rows scroll alone. The count and the active filters stay at the top, and the foot at the bottom.
+
+- <a id="ef-rech-08"></a>**EF-RECH-08** Active filters, on a line above the results.
+  - **One label per active filter**, after "Filters:" / "Filtres :", in the order of the search window. It gives the name of the filter, when the value needs it, and its value. The searched text is one of them.
+  - **✕ of a label**, "Remove this filter" / "Retirer ce filtre": removes this filter alone. Removing a type also removes the size of the charms.
+  - **"Reset filters"** / "Réinitialiser les filtres": removes them all, the searched text included. The sort stays.
+  - **Without any filter**: "No filter." / "Aucun filtre.".
+
+- <a id="ef-rech-09"></a>**EF-RECH-09** Row of a result. Its columns start at the same place on every row:
+  1. the image of the item;
+  2. its name, its marks, its base and its quality;
+  3. its status icons. In an open group, the lines that differ between the copies are under them;
+  4. its owner, with the folder of an archived owner, then its location;
+  5. its buttons: the buffer button ([EF-DEP-05](#ef-dep-05)) and the star of the favourite lists ([EF-FAV-03](#ef-fav-03)). The place of a missing button stays empty. The banner of a group has none.
+
+  A status icon gives its number, then its meaning in short words: "faster cast", "life", "sockets". The words show when the column is wide enough. The meaning is always in the tooltip of the icon.
+
+  In a narrow window, an open card takes the place of the status icons. They come back when it closes. The lines that differ stay.
+
+- <a id="ef-rech-10"></a>**EF-RECH-10** Card of the chosen item. It is a column at the right of the rows, inside the window "Items". It cannot be moved.
+  - **Without a chosen item**, there is no column. The rows take the whole width.
+  - **Top band**: the owner, the location and the size of the item, and the folder of an archived owner.
+  - **Blocks**, under each other:
+    1. the description;
+    2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
+    3. the pieces of its set, or the copies of the unique or of the runeword.
+  - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
+  - **Height**: the card never leaves the window. When the room is short, the third block shrinks first and scrolls. The description scrolls after it.
+  - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus, so ↑ / ↓ go on from it.
 
 ### 4.7 Navigation between views
 
-- <a id="ef-nav-01"></a>**EF-NAV-01** Every character or stash name is a link. It opens the Characters tab on the right folder, scrolls the card into view and opens the sheet.
+- <a id="ef-nav-01"></a>**EF-NAV-01** Every character or stash name is a link, always underlined with a thin line. It opens the Characters tab on the right folder, scrolls the card into view and opens the sheet.
 
-- <a id="ef-nav-02"></a>**EF-NAV-02** From an item (result, preview, set / unique box), the link also selects the item, expands its location or opens the stash tab.
+- <a id="ef-nav-02"></a>**EF-NAV-02** From an item (result, card, set / unique box), the link also selects the item, expands its location or opens the stash tab.
 
 ### 4.8 Archiving characters
 
@@ -1050,6 +1105,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-exp-01"></a>**EF-EXP-01** The **Full export** button of the Items tab (`Export complet` in French) downloads the whole inventory.
   - **Formats**: CSV (one file per sheet, in a zip), JSON or Excel (`.xlsx`).
+  - **Place**: at the bottom of the window "Search", with its explanation under it: "Export the whole inventory, whatever the search" / "Exporter tout l'inventaire, quelle que soit la recherche". The menu of the formats opens above the button.
   - **File**: the backend builds it. Its name holds the word inventory in the interface language, and the local day of the export: `d2r-inventaire-2026-12-11.xlsx`, `d2r-inventory-2026-12-11.zip`.
 
 - <a id="rg-exp-01"></a>**RG-EXP-01** The export holds every indexed item, whatever the search and the filters shown in the Items tab, the items of the archived characters included.
@@ -1685,23 +1741,23 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **The card** of the hovered search result. Otherwise, the card of the first copy of the last hovered item that has a copy. Until then, the column shows "Hover an item to see its card" / "Survolez un objet pour voir sa fiche". The card has the same band as the card of the Move sub-tab. The user moves it in the same way ([EF-DEP-04](#ef-dep-04)).
 
 - <a id="ef-fav-03"></a>**EF-FAV-03** Favourites on the item rows, marks and card box.
-  - **Two buttons** at the end of each item row of the character and stash sheets and of the results of the Items tab, after the buffer button (not on the read-only sheet of a backup):
+  - **Star**, one button at the end of each item row, after the buffer button. It is on the rows of the character and stash sheets, and on the results of the Items tab. The read-only sheet of a backup has none. A click opens the menu of the lists under it.
 
-    | Button | Shown | Click |
+    | Item | Star | Tooltip |
     |---|---|---|
-    | **★** | hollow (☆) when the item is in no list, full and gold when it is in at least one | opens Transfer › Favourites showing only the lists that hold the item, its entries outlined |
-    | **+** ("Add to a favourite list" / "Ajouter à une liste de favoris") | always | opens a menu under the button |
+    | in no list | hollow (☆) | "Add to a favourite list" / "Ajouter à une liste de favoris" |
+    | in at least one list | full and gold (★) | "In: {lists}" / "Dans : {lists}" |
 
-  - **Tooltip of ★**: "In no favourite list" / "Dans aucune liste de favoris", or "In: {lists}" / "Dans : {lists}". An item is in a list when its copy is a copy of an entry of the list.
-
-  - **Lists of the item** (after a click on ★): titled "Lists of this item" / "Listes de cet objet". ✕ "Show every list" / "Montrer toutes les listes" shows them all again. "This item is in no list." / "Cet objet n’est dans aucune liste." when none does.
-  - **Menu of +**:
-    - one checkbox per list, ticked when the item is in it: ticking adds it, unticking removes its entry;
-    - then "New list…" / "Nouvelle liste…", which shows a field and "Create" / "Créer": the list is created, then the item added to it;
-    - the menu closes with Escape, a click elsewhere and after each action;
+    An item is in a list when its copy is a copy of an entry of the list.
+  - **Menu of the lists**:
+    - a title, "Favourite lists" / "Listes de favoris";
+    - one checkbox per list, with the name of the list and its number of items. It is ticked when the item is in the list. Ticking adds the item, unticking removes its entry;
+    - a field "Name of the new list" / "Nom de la nouvelle liste", always shown, and "Create" / "Créer". The list is created, then the item is added to it;
+    - the menu closes with Escape, a second click on the star, a click elsewhere, and after each action;
+    - the keys typed in the menu do not move the choice in the results behind it;
     - a refusal is an error toast with the message of the server.
-  - **Compact item**: both buttons stay visible but disabled, their tooltip saying "Cannot be a favourite" / "Ne peut pas être un favori" ([RG-FAV-02](#rg-fav-02)).
-  - **Picks**: clicking them never picks the row.
+  - **Compact item**: its star stays visible but disabled, its tooltip saying "Cannot be a favourite" / "Ne peut pas être un favori" ([RG-FAV-02](#rg-fav-02)).
+  - **Picks**: clicking the star or its menu never picks nor chooses the row.
   - **Gold ★ mark**: an item in at least one list carries a small gold ★ mark (tooltip and label "In: {lists}" / "Dans : {lists}"), like the buffer mark:
     - on its image in the layouts (inventory, stashes, cube, equipment), in the bottom right corner (the buffer mark is top right, the duplicate mark top left);
     - after its name on the rows of the sheets and of the Items tab, after the buffer mark;
@@ -1709,9 +1765,9 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
     The read-only sheet of a backup carries neither the buffer mark nor the ★ mark ([EF-RST-02](#ef-rst-02)).
   - **Box under the card** (TASK-26): under the **card** of an item in at least one list, a separate framed box names every list that holds it.
-    - It is titled "★ Favourite lists" / "★ Listes de favoris".
-    - It shows one list per line, in the order of the lists.
-    - It comes after the owner, location and size lines, where the view shows them.
+    - It is titled "★ Favourite lists" / "★ Listes de favoris", with the number of lists: "1 list" / "1 liste", "3 lists" / "3 listes".
+    - It shows one label per list, in the order of the lists. The labels take three lines at most, then they scroll.
+    - It comes right after the description, before the set or the copies.
     - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move and Transfer › Favourites.
     - It is read-only and follows the card.
     - No box for an item in no list.
@@ -1740,7 +1796,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   | duplicated | "First copy only (duplicated identifier): {names}." / "Premier exemplaire seulement (identifiant en double) : {names}." |
 
 - <a id="ef-fav-06"></a>**EF-FAV-06** "Add to a list…" / "Ajouter à une liste…" in the pick bar ("Add the selected items to a favourite list" / "Ajouter les objets sélectionnés à une liste de favoris").
-  - **Menu**, under the button: one entry per list (without ticks), then "New list…" / "Nouvelle liste…", which shows a field and "Create" / "Créer". The menu closes with Escape, a click elsewhere and after each choice. The picks stay.
+  - **Menu**, under the button: the menu of the star ([EF-FAV-03](#ef-fav-03)), with one button per list instead of a checkbox. The menu closes with Escape, a second click on the button, a click elsewhere and after each choice. The picks stay.
   - **Adding**: the list chosen, or created, receives the picked items one by one. A compact item ([RG-FAV-02](#rg-fav-02)) and an item already in the list are skipped.
   - **Toast**, each part only when it names items:
 
@@ -2474,7 +2530,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Tab / screen | Main content | Requirements |
 |---|---|---|
 | Characters | folder menu, cards or rows of the characters, character or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
-| Items | search, facets, grouped results, preview, full export | 4.5, 4.6, 4.13 |
+| Items | two windows: the search with its filters and the full export; the grouped results with the active filters and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
