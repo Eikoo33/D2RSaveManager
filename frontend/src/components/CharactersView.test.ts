@@ -27,6 +27,7 @@ import GameModePicker from './GameModePicker.vue'
 import { characterStats } from '../statValues.fixture'
 import { EMPTY_SHEET, full, openTab, resetSheet } from '../characterSheet.fixture'
 import { confirmDialog, dialog } from '../dialogs'
+import { clearPicks, togglePick } from '../selection'
 import DialogHost from './DialogHost.vue'
 
 // a view left mounted would react to the store changes (new scan, navigation) of the next tests
@@ -1161,6 +1162,20 @@ describe('Escape beside the open sheet of a character', () => {
     expect(sheetOpen(w)).toBe(false)
   })
 
+  it('closes the list of the sizes first, even when the list has lost the focus', async () => {
+    vi.mocked(api.characters).mockResolvedValue([character('Azula'), character('Mule1')])
+    store.status = { ...store.status!, muleRegex: '^Mule' }
+    const { w } = await opened()
+    for (const from of [() => document.body, () => w.get('.size-select .trigger').element]) {
+      await w.get('.size-select .trigger').trigger('click')
+      await flushPromises()
+      await press(from())
+      expect([sheetOpen(w), w.find('[role="listbox"]').exists()]).toEqual([true, false])
+    }
+    await press(document.body)
+    expect(sheetOpen(w)).toBe(false)
+  })
+
   describe('with items', () => {
     const item = { ...full('Shako', 'inventory'), x: 0, y: 0, ownerId: '/Brutus', ownerType: 'character' } as ItemRecord
     beforeEach(() => {
@@ -1190,6 +1205,34 @@ describe('Escape beside the open sheet of a character', () => {
       expect([sheetOpen(w), w.find('[role="menu"]').exists()]).toEqual([true, false])
       await press(document.activeElement!)
       expect(sheetOpen(w)).toBe(false)
+    })
+
+    it('closes the menu of the favourite lists alone when it has lost the focus, then the card, then the sheet', async () => {
+      const { w } = await opened()
+      await w.get('.tile[title="Shako"]').trigger('click')
+      await flushPromises()
+      togglePick(item)
+      await flushPromises()
+      await w.get('.add-to-list').trigger('click')
+      await flushPromises()
+      const state = () => [sheetOpen(w), cards(w), w.find('[role="menu"]').exists()]
+      expect(state()).toEqual([true, 1, true])
+      await press(document.body)
+      expect(state()).toEqual([true, 1, false])
+      await press(document.body)
+      expect(state()).toEqual([true, 0, false])
+      await press(document.body)
+      expect(sheetOpen(w)).toBe(false)
+      clearPicks()
+    })
+
+    it('closes the menu of a star first, even when the menu has lost the focus', async () => {
+      const { w } = await opened()
+      await openTab(w, 'Items')
+      await w.get('.favourite-buttons .star').trigger('click')
+      await flushPromises()
+      await press(document.body)
+      expect([sheetOpen(w), w.find('[role="menu"]').exists()]).toEqual([true, false])
     })
   })
 

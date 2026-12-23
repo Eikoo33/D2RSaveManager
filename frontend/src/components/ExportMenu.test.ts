@@ -74,8 +74,12 @@ describe('export of the inventory', () => {
     await trigger(w).trigger('click')
     await w.get('.export-menu').trigger('keydown', { key: 'Enter' })
     expect(list(w).exists()).toBe(true)
-    await w.get('.export-menu').trigger('keydown', { key: 'Escape' })
-    expect(list(w).exists()).toBe(false)
+    // from a link of the menu, then from the button
+    for (const target of ['a[role="menuitem"]', 'button.export']) {
+      if (!list(w).exists()) await trigger(w).trigger('click')
+      await w.get(target).trigger('keydown', { key: 'Escape' })
+      expect(list(w).exists()).toBe(false)
+    }
 
     await trigger(w).trigger('click')
     await list(w).trigger('mousedown')

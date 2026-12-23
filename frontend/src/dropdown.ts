@@ -1,10 +1,10 @@
 import { onBeforeUnmount, ref, type Ref } from 'vue'
 
 /**
- * liste déroulante faite maison, partagée par SizeSelect et ExportMenu ; `root` est la référence de gabarit de
- * l'élément qui contient le bouton et la liste. `show()` l'ouvre, `close()` la ferme, et un clic ailleurs dans la
- * page la ferme aussi. Les clics de la page ne sont écoutés que pendant qu'elle est ouverte ; le composant qui
- * disparaît ouvert cesse de les écouter.
+ * Home-made drop-down list, shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and
+ * CollectionProgressChart; `root` is the template reference of the element that holds the button and the list. `show()`
+ * opens it, `close()` closes it, and so do a press elsewhere in the page and Escape. The page is listened to only while
+ * the list is open; a component that goes away open stops listening to it.
  */
 export function useDropdown(root: Ref<HTMLElement | null>) {
   const open = ref(false)
@@ -12,13 +12,26 @@ export function useDropdown(root: Ref<HTMLElement | null>) {
   function onOutside(e: MouseEvent) {
     if (!root.value!.contains(e.target as Node)) close()
   }
+  /**
+   * Escape while the list does not have the focus: heard before everything else (capture), it closes the list alone. It
+   * is left to the list that has the focus, whose component closes it, and to a window above the list
+   */
+  function onEscape(e: KeyboardEvent) {
+    if (e.key !== 'Escape') return
+    const box = (e.target as Element).closest('[aria-modal], .floats')
+    if (box && !box.contains(root.value)) return
+    e.stopPropagation()
+    close()
+  }
   function show() {
     open.value = true
     document.addEventListener('mousedown', onOutside)
+    document.addEventListener('keydown', onEscape, true)
   }
   function close() {
     open.value = false
     document.removeEventListener('mousedown', onOutside)
+    document.removeEventListener('keydown', onEscape, true)
   }
   onBeforeUnmount(close)
 
