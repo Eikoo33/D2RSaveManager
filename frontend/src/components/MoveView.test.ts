@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
+import { defineComponent, h, KeepAlive, ref } from 'vue'
 import {
   api,
   ApiError,
@@ -1962,5 +1962,112 @@ describe('Transfer tab: undo of a drop', () => {
     await w.get('.transfer').trigger('mousemove')
     await tile(w, 'Shako').trigger('mouseenter')
     expect(w.findAll('.item-card')).toHaveLength(1)
+  })
+
+  /** the Shako has moved to the shared stash; its place of origin is taken meanwhile by this item */
+  async function movedThenTaken(item: ItemRecord) {
+    const w = await open()
+    await dragTo(tile(w, item === HELM ? 'Helm' : 'Shako'), stashCell(w, 1, 4, 2))
+    saves[AZULA].push({ ...item, id: 'eeeeeeee', contentHash: 'other', item: { ...item.item, name: 'Intruder' } })
+    return w
+  }
+
+  it.each([
+    ['en', 'Shako: its place of origin is taken'],
+    ['fr', "Shako : sa place d'origine est prise"],
+  ])('moves nothing and says so when the cell of origin is taken (%s)', async (language, text) => {
+    const w = await movedThenTaken(HAT)
+    store.status = { ...store.status!, language } as Status
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe(text)
+    expect(panels(w)[0].findAll('.refused-here')).toHaveLength(1)
+    expect(whereIs('Shako')).toEqual([[STASH, 'stash-tab-1', 4, 2]])
+    expect(store.revision).toBe(1)
+    expect(said()).toEqual([])
+  })
+
+  it('says it too when the slot of origin is taken', async () => {
+    const w = await movedThenTaken(HELM)
+    store.revision++
+    await flushPromises()
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Helm: its place of origin is taken')
+  })
+
+  it('gives the reason of the server when the slot of origin is refused but not taken', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Helm'), stashCell(w, 1, 4, 2))
+    moveItem.mockRejectedValue(new ApiError(409, 'EQUIP_REFUSED', 'Both hands are needed.'))
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Helm: Both hands are needed.')
+  })
+
+  it('shows any other refusal as the one of a drop, and the next drop clears it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    saves[STASH][0].contentHash = 'played'
+    await clickUndo()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Shako: The item changed')
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 5, 5))
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('clears the message of a former refusal', async () => {
+    const w = await open()
+    bufferRead.mockResolvedValue(
+      bufferView({ entries: [{ ...CHARM, itemId: HAT.id, contentHash: HAT.contentHash, x: 0, y: 0, name: 'Shako', item: HAT.item }] }),
+    )
+    store.revision++
+    await flushPromises()
+    bufferRemove.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'))
+    await dragTo(bufferEntry(w, 'Shako'), stashCell(w, 1, 4, 2))
+    expect(w.find('.drop-result').exists()).toBe(true)
+    await clickUndo()
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('warns in a window that the game is running, without moving anything', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    moveItem.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
+    await clickUndo()
+    expect(dialog.current).toMatchObject({ kind: 'alert', title: 'Diablo II: Resurrected is running' })
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('says that an item without an identifier is no longer where the drop put it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Ist Rune'), azulaCell(w, 'Personal stash', 8, 8))
+    saves[AZULA] = [RING]
+    moveItem.mockClear()
+    await clickUndo()
+    expect(moveItem).not.toHaveBeenCalled()
+    expect(panels(w)[0].get('.drop-result .refused').text()).toBe('Ist Rune: the item is no longer in Azula')
+  })
+
+  it('writes the refusal above the windows when no side shows the owner of origin', async () => {
+    const w = await movedThenTaken(HAT)
+    await panels(w)[0].get('select.owner').setValue('')
+    await flushPromises()
+    await clickUndo()
+    expect(w.get('.move-view > .drop-result .refused').text()).toBe('Shako: its place of origin is taken')
+  })
+
+  it('tells the refusal in a message when the sub-tab is no longer shown', async () => {
+    const shown = ref(true)
+    const w = mount(() => h(KeepAlive, () => (shown.value ? h(MoveView) : h('p'))))
+    await flushPromises()
+    await panels(w)[0].get('select.owner').setValue(AZULA)
+    await panels(w)[1].get('button.stash-owner').trigger('click')
+    await flushPromises()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    shown.value = false
+    await flushPromises()
+    moveItem.mockRejectedValue(new ApiError(409, 'CELL_REFUSED', 'The item would cover a taken cell.'))
+    await clickUndo()
+    expect(store.toasts).toMatchObject([{ kind: 'error', text: 'Shako: its place of origin is taken' }])
+    shown.value = true
+    await flushPromises()
+    expect(w.find('.drop-result').exists()).toBe(false)
   })
 })
