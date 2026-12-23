@@ -318,6 +318,29 @@ describe('statistics of a wearer', () => {
       expect(w.find('.sources').exists()).toBe(false)
     })
 
+    it('pins the detail of a value with the focus, and asks to show the item clicked in it', async () => {
+      const shako = { ...line('item', 15, 'Shako'), itemId: 'shako' }
+      const sources = breakdown({
+        strength: [shako],
+        castRate: [shako],
+        resistances: { ...breakdown().resistances, cold: [[shako], [], []] },
+      })
+      const parts = [
+        ['main', 'Strength', '45'],
+        ['others', 'Faster cast rate', '20%'],
+        ['resistances', 'Cold', '30'],
+      ] as const
+      for (const [only, label, value] of parts) {
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only } })
+        const button = row(w, label).get('button.value')
+        // the base in brackets of a resistance is not part of the underlined value
+        expect(button.text()).toBe(value)
+        await button.trigger('focusin')
+        await w.get('.sources button.link').trigger('click')
+        expect(w.emitted('pick')).toEqual([['shako']])
+      }
+    })
+
     it('in French', async () => {
       store.status = { language: 'fr' } as Status
       const w = life()
@@ -377,6 +400,16 @@ describe('statistics of a wearer', () => {
       ])
       store.status = { language: 'fr' } as Status
       expect((await hover()).map((r) => r[0])).toEqual(['Base', 'Shako', 'Défense améliorée', 'Dextérité', 'Total'])
+    })
+
+    it('asks to show the item clicked in the pinned detail of the defence', async () => {
+      const sources: SourceLine[] = [{ kind: 'item', name: 'Shako', pieces: null, itemId: 'shako', value: 260 }]
+      const w = mount(StatsPanel, {
+        props: { base: BASE, equipped: EQUIPPED, defense: { ...DEFENSE, sources }, only: 'main' },
+      })
+      await w.get('table.combat button.value').trigger('focusin')
+      await w.get('.sources button.link').trigger('click')
+      expect(w.emitted('pick')).toEqual([['shako']])
     })
 
     const damage = (kind: DamageKind, min: number, max: number, seconds: number | null = null): DamageLine => ({

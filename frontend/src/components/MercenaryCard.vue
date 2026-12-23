@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { MercenaryInfo } from '../api'
 import { formatNumber, t } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import ExperienceBar from './ExperienceBar.vue'
-import StatSources from './StatSources.vue'
+import SourcedValue from './SourcedValue.vue'
 
 /**
  * Identity card of the mercenary, at the top of its block on the character sheet: name, then type, act and difficulty
  * of hire on one line, then variant (icon of its skill, its name as a tooltip; its name written when the skill has no
- * image) and level of this skill with the items (in blue when they raise it, detail by source on hover, like the
- * statistics), line left out when it has neither; "dead" badge, level, and progress bar of the experience towards the
- * next level (full at the maximum level; `ExperienceBar`).
+ * image) and level of this skill with the items (in blue when they raise it, detail by source like the statistics,
+ * `SourcedValue`), line left out when it has neither; "dead" badge, level, and progress bar of the experience towards
+ * the next level (full at the maximum level; `ExperienceBar`).
  */
 const props = defineProps<{ mercenary: MercenaryInfo }>()
+/** item of a source to show (its `ItemRecord.id`), clicked in the pinned detail of the level */
+const emit = defineEmits<{ pick: [itemId: string] }>()
 
 /** names of the difficulties (those of the resistance columns), in game order: 1 normal, 2 nightmare, 3 hell */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
@@ -26,9 +28,6 @@ const kindLine = computed(() => {
   const { kind, act, difficulty } = props.mercenary
   return t('mercenary.kindLine', { kind, act, difficulty: t(`stats.${DIFFICULTIES[difficulty - 1]}`) })
 })
-
-/** level of the skill of the variant hovered: its detail by source is shown */
-const hovered = ref(false)
 </script>
 
 <template>
@@ -48,21 +47,17 @@ const hovered = ref(false)
         draggable="false"
       />
       <span v-else-if="mercenary.variant">{{ mercenary.variant }}</span>{{ ' ' }}
-      <!-- level of the skill with items: blue when they raise it, detail on hover like the statistics -->
-      <span
+      <!-- level of the skill with items: blue when they raise it, detail by source like the statistics -->
+      <SourcedValue
         v-if="mercenary.variantSkillLevelWithItems"
-        class="skill-level detailed"
+        tag="span"
+        class="skill-level"
         :class="{ raised: mercenary.variantSkillLevelWithItems > mercenary.variantSkillLevel }"
-        @mouseenter="hovered = true"
-        @mouseleave="hovered = false"
+        :lines="mercenary.variantSkillLevelSources"
+        :total="mercenary.variantSkillLevelWithItems"
+        @pick="emit('pick', $event)"
+        >{{ t('chars.level', { n: formatNumber(mercenary.variantSkillLevelWithItems) }) }}</SourcedValue
       >
-        {{ t('chars.level', { n: formatNumber(mercenary.variantSkillLevelWithItems) }) }}
-        <StatSources
-          v-if="hovered"
-          :lines="mercenary.variantSkillLevelSources"
-          :total="mercenary.variantSkillLevelWithItems"
-        />
-      </span>
     </div>
     <ExperienceBar
       :level="mercenary.level"
@@ -101,17 +96,12 @@ const hovered = ref(false)
   align-items: center;
   gap: 6px;
 }
-/* level of the skill of the variant: blue when the items raise it, like the statistics; its detail by source opens on
-   hover */
+/* level of the skill of the variant: blue when the items raise it, like the statistics */
 .skill-level {
   color: var(--text);
 }
 .raised {
   color: var(--blue);
-}
-.detailed {
-  position: relative;
-  cursor: help;
 }
 /* detail aligned with the left edge of the level, close to the left edge of the card: it extends to the right */
 .skill-level :deep(.sources) {

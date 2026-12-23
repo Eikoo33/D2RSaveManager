@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { DamageKind, DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
 import { formatNumber, formatRange, t } from '../i18n'
-import StatSources from './StatSources.vue'
+import SourcedValue from './SourcedValue.vue'
 
 /**
  * Statistics of a wearer (character or mercenary), in the order of the screen of the game: base (save, without items)
@@ -19,7 +19,7 @@ const props = withDefaults(
     points?: { stat: number; skill: number }
     /** part shown: main statistics, resistances or others (speeds, finds, reductions) */
     only: 'main' | 'resistances' | 'others'
-    /** detail by source of the values with items, shown when a value is hovered */
+    /** detail by source of the values with items, shown by each value (`SourcedValue`) */
     sources?: StatBreakdown
     /** defence of the mercenary, in a table under the main statistics */
     defense?: MercenaryStats['defense']
@@ -29,8 +29,8 @@ const props = withDefaults(
   { damage: () => [] },
 )
 
-/** value hovered: its detail is shown */
-const hovered = ref<string | null>(null)
+/** item of a source to show (its `ItemRecord.id`), clicked in the pinned detail of a value */
+const emit = defineEmits<{ pick: [itemId: string] }>()
 
 /** columns of the resistances, in the order of their values: normal, nightmare, hell */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
@@ -170,20 +170,15 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       <tr v-for="r in head" :key="r.key">
         <th>{{ r.label }}</th>
         <td class="base">{{ show(r, r.base) }}</td>
-        <td
+        <SourcedValue
           class="equipped"
-          :class="[change(r), { detailed: r.sources.length }]"
-          @mouseenter="hovered = r.key"
-          @mouseleave="hovered = null"
+          :class="change(r)"
+          :lines="r.sources"
+          :total="r.equipped"
+          :percent="r.percent"
+          @pick="emit('pick', $event)"
+          >{{ show(r, r.equipped) }}</SourcedValue
         >
-          {{ show(r, r.equipped) }}
-          <StatSources
-            v-if="hovered === r.key && r.sources.length"
-            :lines="r.sources"
-            :total="r.equipped"
-            :percent="r.percent"
-          />
-        </td>
       </tr>
     </tbody>
   </table>
@@ -193,35 +188,23 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       <tr v-for="r in defense" :key="r.key">
         <th>{{ r.label }}</th>
         <td class="base">{{ show(r, r.base) }}</td>
-        <td
+        <SourcedValue
           class="equipped"
-          :class="[change(r), { detailed: r.sources.length }]"
-          @mouseenter="hovered = r.key"
-          @mouseleave="hovered = null"
+          :class="change(r)"
+          :lines="r.sources"
+          :total="r.equipped"
+          enhanced="defense"
+          @pick="emit('pick', $event)"
+          >{{ show(r, r.equipped) }}</SourcedValue
         >
-          {{ show(r, r.equipped) }}
-          <StatSources
-            v-if="hovered === r.key && r.sources.length"
-            :lines="r.sources"
-            :total="r.equipped"
-            enhanced="defense"
-          />
-        </td>
       </tr>
       <!-- damage: a single row without a base, the value (sum of every type) takes the two columns; its detail shows
            each type in its colour, as in the game -->
       <tr v-if="damage.length">
         <th>{{ t('stats.damage.total') }}</th>
-        <td
-          colspan="2"
-          class="detailed"
-          :class="damageColor"
-          @mouseenter="hovered = 'damage'"
-          @mouseleave="hovered = null"
-        >
-          {{ damageRange }}
-          <StatSources v-if="hovered === 'damage'" :damage="damage" :total="damageTotal" enhanced="damage" />
-        </td>
+        <SourcedValue colspan="2" :class="damageColor" :damage="damage" :total="damageTotal" enhanced="damage">{{
+          damageRange
+        }}</SourcedValue>
       </tr>
     </tbody>
   </table>
@@ -239,17 +222,18 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
           <span class="label">{{ r.label }}</span>
           <span class="max faint">{{ maxLabel(r) }}</span>
         </th>
-        <td
+        <SourcedValue
           v-for="(c, i) in r.cells"
           :key="i"
-          :class="{ detailed: c.sources.length }"
-          @mouseenter="hovered = `${r.key}.${i}`"
-          @mouseleave="hovered = null"
+          :lines="c.sources"
+          :total="c.equipped"
+          @pick="emit('pick', $event)"
         >
-          <span class="equipped" :class="[change(c), capped(r, c.equipped)]">{{ formatNumber(c.equipped) }}</span
-          >{{ ' ' }}<span class="base">({{ formatNumber(c.base) }})</span>
-          <StatSources v-if="hovered === `${r.key}.${i}` && c.sources.length" :lines="c.sources" :total="c.equipped" />
-        </td>
+          <span class="equipped" :class="[change(c), capped(r, c.equipped)]">{{ formatNumber(c.equipped) }}</span>
+          <template #after
+            >{{ ' ' }}<span class="base">({{ formatNumber(c.base) }})</span></template
+          >
+        </SourcedValue>
       </tr>
     </tbody>
   </table>
@@ -265,20 +249,15 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     <tbody>
       <tr v-for="r in bonuses" :key="r.key">
         <th>{{ r.label }}</th>
-        <td
+        <SourcedValue
           class="equipped"
-          :class="[change(r), { detailed: r.sources.length }]"
-          @mouseenter="hovered = r.key"
-          @mouseleave="hovered = null"
+          :class="change(r)"
+          :lines="r.sources"
+          :total="r.equipped"
+          :percent="r.percent"
+          @pick="emit('pick', $event)"
+          >{{ show(r, r.equipped) }}</SourcedValue
         >
-          {{ show(r, r.equipped) }}
-          <StatSources
-            v-if="hovered === r.key && r.sources.length"
-            :lines="r.sources"
-            :total="r.equipped"
-            :percent="r.percent"
-          />
-        </td>
       </tr>
     </tbody>
   </table>
@@ -346,11 +325,6 @@ td {
 }
 .lowered {
   color: var(--red);
-}
-/* value whose detail by source opens on hover */
-.detailed {
-  position: relative;
-  cursor: help;
 }
 /* resistance at its maximum: gold, over the blue */
 .capped {

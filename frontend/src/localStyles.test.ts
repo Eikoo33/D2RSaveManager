@@ -185,9 +185,29 @@ describe('fixes of the local styles', () => {
   })
 })
 
+describe('values and links that open something', () => {
+  it('underlines a value that has sources, whose colour stays the one of the value', () => {
+    expect(rule('SourcedValue', '.value')).toContain('text-decoration: underline dotted var(--muted);')
+    expect(rule('SourcedValue', '.value:hover:not(:disabled),\n.value:focus-visible')).toMatch(
+      /color: inherit;\s*text-decoration-color: var\(--gold\);/,
+    )
+  })
+
+  it('underlines the item names of a composition, like the owner names', () => {
+    expect(rule('StatSources', '.link')).toContain('text-decoration-color: var(--gold-deep);')
+  })
+})
+
 describe('elements that float', () => {
   it('rounds the corners of the composition of a value', () => {
     expect(rule('StatSources', '.sources')).toContain('border-radius: var(--radius-float);')
+  })
+
+  it('opens the composition of a value over its row: it catches the mouse once pinned, under a hovered one', () => {
+    expect(rule('SourcedValue', '.detailed')).toContain('position: relative;')
+    expect(rule('StatSources', '.sources')).toMatch(/z-index: 20;[^}]*pointer-events: none;/)
+    expect(rule('SourcedValue', '.pinned :deep(.sources)')).toContain('pointer-events: auto;')
+    expect(rule('SourcedValue', '.detailed:not(.pinned) :deep(.sources)')).toContain('z-index: 21;')
   })
 
   /** body of a rule of style.css; its selector is at the start of a line */

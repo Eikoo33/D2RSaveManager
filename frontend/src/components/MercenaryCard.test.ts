@@ -102,6 +102,18 @@ describe('mercenary card', () => {
     expect(w.find('[role="tooltip"]').exists()).toBe(false)
   })
 
+  it('pins the detail of the level with the focus, and asks to show the item clicked in it', async () => {
+    const sources = RAISED.map((l) => (l.name === 'Insight' ? { ...l, itemId: 'insight' } : l))
+    const w = card({ variantSkillLevelWithItems: 24, variantSkillLevelSources: sources })
+    const level = w.get('.skill-level button.value')
+    expect(level.text()).toBe('lvl 24')
+    await level.trigger('focusin')
+    const link = w.get('.sources button.link')
+    expect(link.text()).toBe('Insight')
+    await link.trigger('click')
+    expect(w.emitted('pick')).toEqual([['insight']])
+  })
+
   it('shows no level without a variant skill', () => {
     expect(card({ variantSkill: '', ...NO_SKILL_LEVEL }).find('.skill-level').exists()).toBe(false)
   })
