@@ -4,7 +4,7 @@ title: Front tests fail at random on WSL (clock going backwards suspected)
 status: To Do
 assignee: []
 created_date: '2026-12-23T08:56:59Z'
-updated_date: '2026-12-23T09:15:42Z'
+updated_date: '2026-12-23T14:26:47Z'
 labels:
   - frontend
 milestone: m-11
@@ -39,4 +39,8 @@ Full passes of the front tests sometimes fail on a few assertions in files the c
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidence of 2026-12-23, from two developers: Date.now() went back by about 712 to 735 ms, up to twice in 60 s, on this WSL machine. trigger() of Vue Test Utils dates its event with Date.now() + 1, and Vue ignores an event dated before its listener was attached. A simulated step back of 700 ms loses the click. Load does not explain the failures: 14 green passes out of 16 repeated ones, failures at a load of 4 as well as 20.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Open point answered: the fix is made in the tests (a clock that never goes back in the test setup); nothing to change on the machine; the WSL time setting is only described in development.md | user |
 <!-- SECTION:NOTES:END -->
