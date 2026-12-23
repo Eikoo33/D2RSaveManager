@@ -3113,11 +3113,14 @@ flowchart TD
 
 #### Items just moved (`justMoved`)
 
-After a drop, the moved item arrives under the pointer. The browser then fires `mouseenter`, although the user has not hovered anything. `hover` ignores this item until the pointer has left it. The item can also arrive beside the pointer. `hover` then ignores it the first time the pointer goes on it.
+After a drop, the moved item arrives under the pointer or beside it:
+
+- **Under the pointer**: the browser fires `mouseenter`, although the user has not hovered anything. `hover` ignores this item until the pointer has left it.
+- **Beside the pointer**: `hover` ignores this item the first time the pointer goes on it.
 
 `justMoved(items)` of `hoverCards.ts` names the items just moved. It replaces the ones named before. Every page shares them, since "Move to…" is a window outside `MoveView`.
 
-Each item is a `MovedItem`. `from` is its former place, `to` its new one. Both are optional.
+Each item is a `MovedItem`. `from` is its former place. `to` is its new place. Both are optional.
 
 Each place is an `ItemSpot`. It gives the owner (`ownerId`), the place (`location`), the cell or the slot (`x`, `y`) and the content (`contentHash`). It does not hold the id, because the id can change with the place. The content does not change with a move.
 
@@ -3134,7 +3137,7 @@ Each place is an `ItemSpot`. It gives the owner (`ownerId`), the place (`locatio
 - When no item of a series has moved, `ItemMoveDialog` does not call `justMoved`.
 - An item put in the buffer has not moved in its save.
 
-**When an item is forgotten.** `pointAt(pointed)` of `useHoverCards` decides it. `pointed` is the id of the item under the pointer, or nothing over empty ground. It is called at each `mousemove` on `root`, and at each hover of an item. It looks at each item just moved:
+**When an item is forgotten.** `pointAt(pointed)` of `useHoverCards` decides it. `pointed` is the id of the item under the pointer. It is `undefined` over empty ground. `useHoverCards` calls `pointAt` at each `mousemove` on `root`, and at each hover of an item. `pointAt` looks at each item just moved:
 
 ```mermaid
 flowchart TD
@@ -3150,12 +3153,12 @@ flowchart TD
   was -- yes --> forget
 ```
 
-- The item has arrived once no side reads it at its former place any more, and one side reads it at its new place. The two sides can be read in any order.
+- The item has arrived when two conditions are met. No side reads it at its former place any more. One side reads it at its new place. The two sides can be read in any order.
 - Before the arrival, no move of the mouse counts. The mouse is never quite still after a drop.
-- After the arrival, the mouse over empty ground forgets the item only when it has been on the item before.
-- The former place is dropped as soon as `idAt` no longer finds the item there. An item that comes back there later opens its card as usual.
+- After the arrival, the mouse can be over empty ground. The item is then forgotten only if the mouse has been on it before.
+- `pointAt` drops the former place as soon as `idAt` no longer finds the item there. An item that comes back there later opens its card as usual.
 
-`idAt` finds no item at the new place in these cases. The item is kept:
+The item is kept when `idAt` does not find it at its new place. This happens in these cases:
 
 - the page has not read it there yet;
 - no side shows its owner;
