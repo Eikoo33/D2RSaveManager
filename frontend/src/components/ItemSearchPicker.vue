@@ -142,6 +142,11 @@ function pick(r: ItemRecord) {
 input {
   width: 100%;
 }
+/* no list is open: the field takes nothing */
+input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .help,
 .result-count {
   margin: 0;
