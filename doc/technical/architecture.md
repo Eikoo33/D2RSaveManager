@@ -294,8 +294,9 @@ frontend/src/
                     its page moves.
                     Used by CharacterDetail (Overview, Character and Mercenary tabs), by CollectionWall and by
                     hoverCards.ts
-  hoverCards.ts     useHoverCards(): the floating cards of the hovered items, over useFloatingCards(). hover() alone
-                    decides whether a card opens. refresh() shows the items as they are after a new read.
+  hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
+                    hover() alone decides whether a card opens. refresh() shows the items as they are after a new
+                    read.
                     Used by MoveView and FavouritesView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds

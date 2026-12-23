@@ -629,7 +629,10 @@ Hovering an item opens its card over the windows. No column is kept for the card
 
 Each card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has two blocks: the description, then the favourite lists that hold the item (`ItemFavouriteLists`).
 
-`useHoverCards` of `hoverCards.ts` holds the cards. [frontend.md, Cards of the hovered items](frontend.md#cards-of-the-hovered-items-usehovercards) describes the hover. [frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards) describes the pin, the limit, the closing and the front card, as on the character sheet. This section gives what `MoveView` adds.
+`useHoverCards` of `hoverCards.ts` holds the cards. This section gives what `MoveView` adds. Two sections of `frontend.md` describe the rest:
+
+- [Cards of the hovered items](frontend.md#cards-of-the-hovered-items-usehovercards): the hover;
+- [Several floating cards](frontend.md#several-floating-cards-usefloatingcards): the pin, the limit, the closing and the front card. They work as on the character sheet.
 
 #### Hover of an item
 
@@ -675,7 +678,7 @@ What a hover does (`hover` of `useHoverCards`):
 | another tab of a shared stash opens | the event `moved` of `StashTabs`, relayed by `OwnerPanel` |
 
 - A card that the user has moved keeps its place.
-- The card of an item in a closed tab of the stash stays where it is. `tilesOf` leaves out its tile, which is not visible. The card goes back beside the grid when the tab opens again.
+- The card of an item in a closed tab of the stash stays where it is. Its tile is not visible, so `tilesOf` leaves it out. The card goes back beside the grid when the tab opens again.
 - Scrolling a window does not move the cards.
 
 #### Band of a card
@@ -1414,7 +1417,14 @@ flowchart TD
 
 What `FavouritesView` adds:
 
-- The card opens beside its row. `rowsOf` gives the rows of the window, and `useHoverCards` finds the row by its `data-item-id`. The row of a result carries the id of the result. The row of an entry carries the id of its first copy. An entry without a copy has no `data-item-id`.
+- The card opens beside its row. `rowsOf` gives the rows of the window. `useHoverCards` finds the row by its `data-item-id`:
+
+  | Row of | Its `data-item-id` |
+  |---|---|
+  | a result | the id of the result |
+  | an entry with a copy | the id of its first copy |
+  | an entry without a copy | none |
+
 - Hovering an item whose card is open brings this card to the front.
 - A scroll in a window closes the card without a pin. The listener is on `.layout`, in the capture phase, since a scroll does not bubble.
 - A press on a row closes no card: `keep` is `.entry, .result`.

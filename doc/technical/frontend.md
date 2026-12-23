@@ -2455,7 +2455,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `draggableCard.ts` | a floating card moved by its top band |
 | `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
 | `floatingCards.ts` | several floating cards on one page: opening, pin, limit, front card, closing |
-| `hoverCards.ts` | the floating cards opened by the hovering of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
+| `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
@@ -2901,7 +2901,7 @@ How `raisedPlace` chooses the `top`:
 
 ### Several floating cards (`useFloatingCards`)
 
-`useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count. `MoveView` and `FavouritesView` go through [`useHoverCards`](#cards-of-the-hovered-items-usehovercards), which calls it for them.
+`useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count. `MoveView` and `FavouritesView` do not call it themselves. They call [`useHoverCards`](#cards-of-the-hovered-items-usehovercards), which calls `useFloatingCards`.
 
 | Page | Card | What it shows |
 |---|---|---|
@@ -2994,7 +2994,7 @@ A card keeps its place in two cases:
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
 - A card is known by its drawn element, whatever its component.
-- `closeUnpinned` is also called in these cases:
+- These callers also use `closeUnpinned`:
 
   | Caller | When |
   |---|---|
@@ -3028,7 +3028,7 @@ A card keeps its place in two cases:
 
 `useHoverCards(page)` of `hoverCards.ts` holds the floating cards that open at the hover of an item. `MoveView` and `FavouritesView` use it. It is built on [`useFloatingCards`](#several-floating-cards-usefloatingcards).
 
-A **source** is where an item was hovered: a window and what finds the item there. Each view has its own type `Source`.
+A **source** tells where an item was hovered. It names a window, and what finds the item in that window. Each view has its own type `Source`.
 
 **What the page gives** (`HoverPage`):
 
@@ -3040,15 +3040,18 @@ A **source** is where an item was hovered: a window and what finds the item ther
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
 
-- The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item.
-- The card opens beside this element when it matches `anchor`, otherwise beside the closest one around it. Without any, it opens beside `root`.
+The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item. The card opens beside the first of these elements that exists:
 
-**What it returns:** `cards`, `front`, `closeUnpinned`, `follow` and `bind` of `useFloatingCards`, and these two functions:
+1. the element that opens the card, when it matches `anchor`;
+2. the closest element around it that matches `anchor`;
+3. `root`.
+
+**What it returns:** it passes on `cards`, `front`, `closeUnpinned`, `follow` and `bind` of `useFloatingCards`. It adds two functions:
 
 | Function | What it does |
 |---|---|
 | `hover(source)` | decides whether a card opens (diagram below). No other function decides it |
-| `refresh()` | to call after a new read of the items. Each card shows its item as `describe` gives it now, and closes without an item |
+| `refresh()` | to call after a new read of the items. Each card shows its item as `describe` gives it now. A card without an item closes |
 
 **An item is hovered:**
 
@@ -3066,7 +3069,7 @@ flowchart TD
 - The dragged item is `itemDrag.item`.
 - `onMousedown` of `bind(card)` brings an open card to the front. `open` would also give it the focus.
 
-**Key of a card.** The page draws the cards with the key `card.item.key`. It is a number of its own, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card then fails.
+**Key of a card.** The page draws the cards with the key `card.item.key`. This key is a number of the card, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card would then fail.
 
 ### Item found again after a read (`rereadItem.ts`)
 
