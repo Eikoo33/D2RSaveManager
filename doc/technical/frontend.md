@@ -1448,6 +1448,14 @@ Each window scrolls inside its frame. The page itself never scrolls.
 - A later read that fails stays silent, and the last state read is kept. The banner of the header already says that the backend is stopped.
 - The Settings window fills its form from the configuration kept ([Configuration kept by the front end](#configuration-kept-by-the-front-end)), never from this read. So this read never replaces what is typed and not saved.
 
+A late read never replaces a newer state. A read is outdated by the first of these events that comes after its start:
+
+- another read starts;
+- the answer of a save of the backup settings arrives;
+- the answer of "Back up now" arrives.
+
+The answer or the failure of an outdated read is dropped. The answer of a save or of "Back up now" is always kept.
+
 ### Shared state of the backups (`backups.ts`)
 
 `backups` is a reactive object. Each window of the tab reads it, and none keeps a copy.
@@ -1461,8 +1469,8 @@ Each window scrolls inside its frame. The page itself never scrolls.
 | Function | What it does |
 |---|---|
 | `newBackups()` | builds the state before the first read |
-| `keepOverview(overview)` | keeps a `BackupOverview` served by the API: a read, or the answer of a save or of a run. It raises `finishedRuns` when the `id` of `lastRun` changed. The first state known raises nothing |
-| `readBackups()` | reads `api.backup()` and the current page of the history together. It rejects when one of them fails |
+| `keepOverview(overview)` | keeps a `BackupOverview` served by the API: a read, or the answer of a save or of a run. It raises `finishedRuns` when the `id` of `lastRun` changed. The first state known raises nothing. The reads still awaited become outdated |
+| `readBackups()` | reads `api.backup()` and the current page of the history together. It rejects when one of them fails, unless the read is outdated |
 | `runBackup()` | calls `api.runBackup()`, keeps the answer, goes back to the first page of the history and reads it |
 | `causes(run)` | the causes of the failures of a run: `BackupRun.failures` |
 | `nothingCopied(run)` | the result of a run that copied no file: "No change ({n} files up to date)" (`backup.nothing`, `backup.nothingOne`, chosen by `tCount` on `unchangedFiles`) |
@@ -1879,7 +1887,7 @@ Only the list of the scans scrolls (`.window-body`). The state, the title, the b
 | `triggerLabel(trigger)` | the text of a trigger. An unknown trigger is written as it is |
 | `contentRead(run)` | the content read by a scan: "3 characters · 1 stash · 1,234 items" |
 
-Only the last reading started counts, for the history and for `last`. The late answer or failure of an older reading is dropped.
+Only the last reading started counts, for the history, for `last` and for `owners`. The late answer or failure of an older reading is dropped.
 
 `ScansView` calls the readings:
 

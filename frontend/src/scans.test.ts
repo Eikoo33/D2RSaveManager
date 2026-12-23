@@ -181,6 +181,19 @@ describe('owners that the Characters tab can open', () => {
     await readOwners()
     expect(Object.keys(scans.owners)).toEqual(['/Azula', 'Mules/Toto'])
   })
+
+  it('stay the ones of the last read when older lists arrive after it', async () => {
+    const answers: ((list: CharacterInfo[]) => void)[] = []
+    vi.spyOn(api, 'characters').mockImplementation(() => new Promise((answer) => answers.push(answer)))
+    vi.spyOn(api, 'stashes').mockResolvedValue([])
+    const older = readOwners()
+    const newer = readOwners()
+    answers[1]!([{ id: '/Azula' }] as CharacterInfo[])
+    await newer
+    answers[0]!([{ id: '/Gone' }] as CharacterInfo[])
+    await older
+    expect(scans.owners).toEqual({ '/Azula': 'character' })
+  })
 })
 
 describe('immediate scan', () => {
