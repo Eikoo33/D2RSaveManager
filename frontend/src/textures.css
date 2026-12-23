@@ -104,8 +104,8 @@
    choices (.chip, .stash-owner, .trigger, .views) and .danger, whose texts are too dark for this stone. The main button
    has its own plate below. A new button without a plate goes into this list (guard test in textures.test.ts) */
 #app :not(.views) > :is(button, a.button):not(
-    [role='tab'], .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .layout-tab-title, .layout-title, .link,
-    .pick, .primary, .row, .star, .stash-owner, .tile, .trigger
+    [role='tab'], .buffer-toggle, .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .layout-tab-title,
+    .layout-title, .link, .pick, .primary, .row, .star, .stash-owner, .tile, .trigger
   ) {
   background:
     linear-gradient(var(--plate-top), var(--plate-bottom)),
