@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { api, ApiError, type BackupOverview, type RunPage, type ScanRun, type Settings, type Status } from '../api'
+import { newScans, scans as state } from '../scans'
 import { store } from '../store'
 import { config } from '../config'
 import ScansView from './ScansView.vue'
@@ -60,6 +61,7 @@ beforeEach(() => {
   store.toasts.splice(0)
   store.revision = 0
   localStorage.clear()
+  Object.assign(state, newScans())
   scans = vi.spyOn(api, 'scans').mockResolvedValue(pageOf([CHANGED, run(6)]))
   config.settings = SETTINGS
   config.version = 4
@@ -319,10 +321,15 @@ describe('Scans tab', () => {
 
 describe('paging of the history', () => {
   it('takes the page size remembered, or 20 when it cannot be read', async () => {
-    localStorage.setItem('d2r.scanPageSize', '50')
+    /** the interface loaded again with this size in the browser */
+    const reload = (size: string) => {
+      localStorage.setItem('d2r.scanPageSize', size)
+      Object.assign(state, newScans())
+    }
+    reload('50')
     await view()
     expect(scans).toHaveBeenLastCalledWith(0, 50)
-    localStorage.setItem('d2r.scanPageSize', 'abc')
+    reload('abc')
     await view()
     expect(scans).toHaveBeenLastCalledWith(0, 20)
   })

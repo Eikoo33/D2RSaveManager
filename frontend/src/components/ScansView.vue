@@ -1,23 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { api, instantMs, type ScanRun } from '../api'
+import { instantMs } from '../api'
 import HistoryPager from './HistoryPager.vue'
-import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
-import { changed, refreshStatus, store, toast, toastError } from '../store'
+import { refreshStatus, store, toast, toastError } from '../store'
 import { config, saveSettings, settingsChanged } from '../config'
+import { refreshScans, scanNow as scanSaves, scans as state } from '../scans'
 import { formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
 
 // Scans tab: settings of the automatic scan and of the continuous scan, history of the scans.
-// paged history: 20 lines by default, size remembered
-const {
-  history: scans,
-  page,
-  size,
-  load: loadScans,
-  setPage,
-  setSize,
-} = usePagedHistory<ScanRun>('d2r.scanPageSize', (p, s) => api.scans(p, s))
+const scans = computed(() => state.runs.history)
 const scanInterval = ref(10)
 const liveSeconds = ref(2)
 const savingScans = ref(false)
@@ -46,22 +38,13 @@ watch([() => config.settings?.scanIntervalMinutes, () => config.settings?.liveSc
 
 async function load() {
   try {
-    await loadScans()
+    await state.runs.load()
   } catch (e) {
     toastError(e)
   }
 }
 
-/** refreshes the history, without touching the form */
-async function refresh() {
-  try {
-    await loadScans()
-  } catch {
-    // backend stopped: the banner of the header already says so
-  }
-}
-
-usePolling(load, refresh)
+usePolling(load, refreshScans)
 
 async function saveScans() {
   savingScans.value = true
@@ -86,10 +69,7 @@ async function saveScans() {
 async function scanNow() {
   scanning.value = true
   try {
-    await api.rescan()
-    changed()
-    page.value = 0
-    await refresh()
+    await scanSaves()
     toast(t('rescan.done'), 'info', 2000)
   } catch (e) {
     toastError(e)
@@ -210,9 +190,9 @@ function triggerLabel(trigger: string): string {
             v-if="scans && scans.total > 0"
             :total="scans.total"
             :page="scans.page"
-            :size="size"
-            @update:page="setPage"
-            @update:size="setSize"
+            :size="state.runs.size"
+            @update:page="state.runs.setPage"
+            @update:size="state.runs.setSize"
           />
         </div>
       </section>
