@@ -25,7 +25,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 | Main button | `button.primary`: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each end. An original drawing in CSS, no image of the game | every mockup |
 | Header with the game mode locked | `.mode.locked`, `.padlock`: no selector, the mode shown larger, with a small padlock | Characters (page `e-locked.html`) |
 | Scroll bar | every part that scrolls shows a thin gold bar | every mockup |
-| Row of the item shown | `.irow.sel`, `.row.on`, `.entry.hovered`: gold highlight with a gold mark on the left, 3 px wide. In the application, it is 2 px wide, like every gold bar of a selection | Items, character sheet, Transfer, Favourites |
+| Row of the item shown | `.irow.sel`, `.row.on`, `.entry.hovered`: gold highlight with a gold mark on the left, 3 px wide. In the application, this mark is 2 px wide, like every gold bar of a selection | Items, character sheet, Transfer, Favourites |
 | Tile of the item shown or selected | `.c-tile.shown`, `.tile.selected`, `.item.selected`: gold frame and gold background. No mockup uses a blue frame | Collection, character sheet, Characters |
 | Tick box of a row | `.card > input`, `.row > input`: shown under the pointer, with the keyboard focus, or once ticked | Characters, character sheet |
 | Card of an item | `.fcard`, `.cwhere`: the owner and the place, then the description | Items, character sheet |
