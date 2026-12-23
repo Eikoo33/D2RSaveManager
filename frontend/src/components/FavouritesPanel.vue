@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { FavouriteItem } from '../api'
-import { favourites, favouritesToBuffer, followFavourites } from '../favourites'
+import { favourites, favouritesToBuffer, followFavourites, outcomeParts } from '../favourites'
 import { t } from '../i18n'
 import { locationLabel, recordOwner } from '../ownerLabel'
+import { toast } from '../store'
 import ItemTile from './ItemTile.vue'
 
 /**
@@ -13,8 +14,9 @@ import ItemTile from './ItemTile.vue'
  * as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several
  * copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is greyed and
  * says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an item
- * found is signalled, to show the card of its first copy. A refusal to put into the buffer stays shown until
- * another list is chosen or the next try.
+ * found is signalled, to show the card of its first copy. A brief toast sums up what became of the items put into the
+ * buffer, a success if at least one entered it, an information otherwise. A refusal stays shown until another list is
+ * chosen or the next try.
  */
 /** `shownId`: API id of the item whose card is shown, the favourite that has this copy is marked in gold */
 const props = defineProps<{ shownId?: string }>()
@@ -58,7 +60,9 @@ const refusal = ref<string | null>(null)
 async function toBuffer() {
   refusal.value = null
   try {
-    await favouritesToBuffer(current.value!.name)
+    const outcome = await favouritesToBuffer(current.value!.name)
+    const parts = outcomeParts(outcome).map(({ key, names }) => t(key, { names: names.join(', ') }))
+    toast(parts.join(' '), outcome.added.length > 0 ? 'ok' : 'info')
   } catch (e) {
     refusal.value = (e as Error).message
   }

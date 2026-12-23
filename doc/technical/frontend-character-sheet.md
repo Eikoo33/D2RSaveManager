@@ -49,7 +49,6 @@ The character sheet of the web application: its components, their props and even
     - [Grid sizes repeated in the front end](#grid-sizes-repeated-in-the-front-end)
     - [Hidden items](#hidden-items)
     - [Counts in the panel titles](#counts-in-the-panel-titles)
-    - [Centred pages](#centred-pages)
     - [Frames and columns](#frames-and-columns)
     - [Parts](#parts)
     - [Unusable items](#unusable-items)
@@ -947,15 +946,6 @@ Hatched cells:
 - The equipment counts every equipped item, both weapon sets included, whichever set is shown.
 - Hidden items are never counted.
 
-#### Centred pages
-
-`style.css` defines `--page-width` (1180 px) and the class `.centred-page`.
-
-- `.centred-page` centres the content of an element on `--page-width` by widening its left and right padding: `max(22px, calc((100% - max) / 2 + 22px))`.
-- The element keeps its full width, so a scroll container keeps its scroll bar at the edge of the window.
-- A sub-tab bar with the same class lines up with the content below it.
-- Only the Favourites sub-tab of Transfer uses it.
-
 #### Frames and columns
 
 - A panel of a layout is a `section.grid-block`: a `div.panel-title`, then its `ItemGrid` or its `EquipmentDoll`. It has no frame. The recessed look belongs to the grid and to the slots of the doll (see [ui-design-character-sheet.md, Layout panels](ui-design-character-sheet.md#layout-panels)).
@@ -1497,7 +1487,7 @@ The card is made of these components, in three blocks:
 |---|---|---|
 | 1 | `ItemSize` | the size of the item in the inventory, in the band at the top of the block |
 | 1 | `ItemTooltip` | the description of the item |
-| 2 | `ItemFavouriteLists` | the favourite lists that hold the item |
+| 2 | `ItemFavouriteLists` | the favourite lists that hold the item, each one a link to the Favourites sub-tab |
 | 3 | `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
 | 3 | `UniquePanel` | every copy of the unique item, and where they are (characters and stashes, active and archived) |
 | 3 | `RunewordPanel` | every copy of the runeword whose base is of the same family (weapon, body armour, helm, shield), and where they are |

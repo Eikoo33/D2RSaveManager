@@ -255,6 +255,44 @@ describe('favourites panel: put in the buffer', () => {
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Put in the buffer: Venom Grip.']])
   })
 
+  it.each([
+    [
+      'en',
+      'Put in the buffer: Venom Grip, Shako. Already in the buffer: Mesh. Not found: Band. ' +
+        'First copy only (duplicated identifier): Shako.',
+      'Not found: Band.',
+    ],
+    [
+      'fr',
+      'Mis dans le tampon : Venom Grip, Shako. Déjà dans le tampon : Mesh. Introuvables : Band. ' +
+        'Premier exemplaire seulement (identifiant en double) : Shako.',
+      'Introuvables : Band.',
+    ],
+  ])('sums up what became of the items in a brief toast, a success only when one entered (%s)', async (...texts) => {
+    const [language, some, none] = texts
+    store.status = { language } as Status
+    const answer = {
+      favourites: VIEW,
+      buffer: { entries: [], removed: [], unverified: [] },
+      added: ['Venom Grip', 'Shako'],
+      alreadyInBuffer: ['Mesh'],
+      notFound: ['Band'],
+      firstCopyOnly: ['Shako'],
+    }
+    vi.spyOn(api, 'favouritesToBuffer')
+      .mockResolvedValueOnce(answer)
+      .mockResolvedValueOnce({ ...answer, added: [], alreadyInBuffer: [], firstCopyOnly: [] })
+    const w = await opened()
+    for (let i = 0; i < 2; i++) {
+      await w.get('button.to-buffer').trigger('click')
+      await flushPromises()
+    }
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
+      ['ok', some],
+      ['info', none],
+    ])
+  })
+
   it('does not offer it for a list without an item found', async () => {
     const w = await opened()
     expect(w.get('button.to-buffer').attributes('disabled')).toBeUndefined()

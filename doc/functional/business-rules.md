@@ -376,7 +376,7 @@ The fingerprint of an item is a 64-bit hash of its bytes, its socketed items inc
 
 A favourite list is a named list of precise items, kept by the application.
 
-- **User-visible rules**: [`EF-FAV-01`](functional-specification.md#ef-fav-01) to [`EF-FAV-06`](functional-specification.md#ef-fav-06), [`RG-FAV-01`](functional-specification.md#rg-fav-01) to [`RG-FAV-07`](functional-specification.md#rg-fav-07).
+- **User-visible rules**: [`EF-FAV-01`](functional-specification.md#ef-fav-01) to [`EF-FAV-08`](functional-specification.md#ef-fav-08), [`RG-FAV-01`](functional-specification.md#rg-fav-01) to [`RG-FAV-07`](functional-specification.md#rg-fav-07).
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#favourite-lists).
 
 ### An entry is a game identifier
@@ -427,6 +427,22 @@ An entry keeps what the scan described of its item, so that an entry without cop
 - inventory size.
 
 Adding an identifier already in the list changes nothing.
+
+### Order of a list
+
+A list has an order of its own. No action sorts its entries.
+
+| Action | Position of the entries |
+|---|---|
+| an item is added without a position | it goes to the end |
+| an item is added at a position | it takes this position. The entries after it move down by one |
+| an item is added at a position beyond the end | it goes to the end |
+| an item already in the list is added again | it keeps its position, whatever the position asked for |
+| an entry is removed | the entries after it move up by one |
+
+So an item removed from a list can be added again at its former position. The last scan must still find it. It must not be one of the [items that cannot be favourites](#items-that-cannot-be-favourites).
+
+This order is a choice of the application, not a rule of the game.
 
 ### Copies of an entry
 

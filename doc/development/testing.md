@@ -212,8 +212,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 3539, in 148 files | 100% | empty |
-| Rust backend | 3356 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 3654, in 153 files | 100% | empty |
+| Rust backend | 3362 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -252,7 +252,7 @@ The contract is the reference of the error codes. Its list is the `enum` of the 
 | Side | Test | What it checks |
 |---|---|---|
 | backend | `d2r-http` `api_error.rs`, `the_backend_answers_exactly_the_error_codes_of_the_contract` | the codes the backend can answer are exactly the codes of the contract, and every code that a response cites is in the `ErrorCode` schema |
-| front end | `frontend/src/api.test.ts`, `le front connaît exactement les codes du contrat openapi.yaml` | `API_ERROR_CODES` holds exactly the codes of the contract (`ApiErrorCode` is taken from this list) |
+| front end | `frontend/src/api.test.ts`, `the front end knows exactly the codes of the contract openapi.yaml` | `API_ERROR_CODES` holds exactly the codes of the contract (`ApiErrorCode` is taken from this list) |
 
 The backend test reads the copy `backend/testdata/openapi.yaml`. It takes the backend codes from `ErrorCode::ALL` of `d2r-app` and `HttpErrorCode::ALL` of `d2r-http`. The macro `listed_codes!` writes these lists from the variants of each enum. A new variant is therefore always in its list.
 
@@ -410,6 +410,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `characterStats()`: statistics of a character.
 - `src/characterSheet.fixture.ts` serves the tests of the character sheet: `CharacterDetail` and its tabs `SheetOverview`, `SheetCharacter`, `SheetMercenary` and `SheetItems`. These tests open the whole sheet, then the tab.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
+- `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.

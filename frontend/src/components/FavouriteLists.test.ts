@@ -1,0 +1,255 @@
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, type FavouriteList, type Status } from '../api'
+import { dialog } from '../dialogs'
+import { GRIP, list, RING, VIEW } from '../favourites.fixture'
+import { store } from '../store'
+import FavouriteLists from './FavouriteLists.vue'
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  store.status = { language: 'en', itemLanguage: 'en' } as Status
+  dialog.current = null
+})
+
+/** the window of the lists of `VIEW`, the first one chosen, not limited to an item */
+const lists = () => mount(FavouriteLists, { props: { lists: VIEW.lists, current: VIEW.lists[0] } })
+type Wrapper = ReturnType<typeof lists>
+const rows = (w: Wrapper) => w.findAll('.lists li')
+
+describe('FavouriteLists, parts of the window', () => {
+  it('scrolls the lists and the number of them that hold an item, the creation of a list in the foot', async () => {
+    const w = lists()
+    await w.setProps({ filteredFrom: 3 })
+    expect([...w.element.children].map((e) => e.classList[0])).toEqual(['window-title', 'window-body', 'window-foot'])
+    expect(w.find('.window-body .holding').exists()).toBe(true)
+    expect(w.find('.window-body .lists').exists()).toBe(true)
+    expect(w.find('.window-foot .new-list').exists()).toBe(true)
+  })
+
+  it('keeps a refusal in view, between the lists and the foot', async () => {
+    vi.spyOn(api, 'createFavouriteList').mockRejectedValue(new Error('Name already taken.'))
+    const w = lists()
+    await w.get('.new-list input').setValue('Build')
+    await w.get('.new-list').trigger('submit')
+    await flushPromises()
+    expect(w.find('.window-body + .refused + .window-foot').exists()).toBe(true)
+  })
+})
+
+describe('FavouriteLists, numbers of items', () => {
+  const view = [list('Build', [GRIP, GRIP, RING]), list('Lost', [RING, RING]), list('One', [GRIP]), list('Empty')]
+  const counts = (lists: FavouriteList[]) =>
+    mount(FavouriteLists, { props: { lists, current: undefined } })
+      .findAll('.count')
+      .map((c) => c.text())
+
+  it('counts the items of each list, and the ones not found when there are some', () => {
+    expect(counts(view)).toEqual(['3 items · 1 not found', '2 items · 2 not found', '1 item', '0 items'])
+  })
+
+  it('counts them in French', () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(counts(view)).toEqual(['3 objets · 1 introuvable', '2 objets · 2 introuvables', '1 objet', '0 objet'])
+  })
+})
+
+describe('FavouriteLists, choice of a list', () => {
+  it('tells the list clicked, not the one whose tools are clicked', async () => {
+    const w = lists()
+    await rows(w)[1].get('button.rename').trigger('click')
+    await rows(w)[1].get('input.rename-input').trigger('click')
+    expect(w.emitted('choose')).toBeUndefined()
+    await rows(w)[1].trigger('click')
+    expect(w.emitted('choose')).toEqual([['runes']])
+  })
+
+  it.each([
+    ['en', '2 of 3 lists hold this item.', '1 of 3 lists holds this item.', 'This item is in no list.'],
+    [
+      'fr',
+      '2 listes sur 3 contiennent cet objet.',
+      '1 liste sur 3 contient cet objet.',
+      'Cet objet n’est dans aucune liste.',
+    ],
+  ])('says above them how many lists hold the asked item (%s)', async (language, two, one, none) => {
+    store.status = { language, itemLanguage: 'en' } as Status
+    const w = lists()
+    expect(w.find('.holding').exists()).toBe(false)
+    await w.setProps({ filteredFrom: 3 })
+    expect(w.get('.window-body').element.firstElementChild).toBe(w.get('.holding').element)
+    expect(w.get('.holding').text()).toBe(two)
+    await w.setProps({ lists: VIEW.lists.slice(0, 1) })
+    expect(w.get('.holding').text()).toBe(one)
+    await w.setProps({ lists: [] })
+    expect(w.get('.window-body').text()).toBe(none)
+  })
+})
+
+describe('FavouriteLists, management of the lists', () => {
+  it('writes what the field is for above it', () => {
+    const label = () => lists().get('.window-foot label')
+    expect(label().get('.field-label').text()).toBe('New list')
+    expect(label().find('input[type=text]').exists()).toBe(true)
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(label().get('.field-label').text()).toBe('Nouvelle liste')
+    expect(lists().get('.new-list button').text()).toBe('Créer')
+  })
+
+  it('creates nothing for an empty name', async () => {
+    const create = vi.spyOn(api, 'createFavouriteList')
+    const w = lists()
+    await w.get('.new-list input').setValue('   ')
+    await w.get('.new-list').trigger('submit')
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('shows the refusal of the API under the lists, cleared by the next action', async () => {
+    const create = vi
+      .spyOn(api, 'createFavouriteList')
+      .mockRejectedValueOnce(new Error('A favourite list is already named Build.'))
+      .mockResolvedValueOnce(VIEW)
+    const w = lists()
+    await w.get('.new-list input').setValue('build')
+    await w.get('.new-list').trigger('submit')
+    await flushPromises()
+    expect(w.get('.lists-column .refused.error-text').text()).toBe('A favourite list is already named Build.')
+    expect((w.get('.new-list input').element as HTMLInputElement).value).toBe('build')
+    expect(w.emitted('follow')).toBeUndefined()
+    await w.get('.new-list input').setValue('Other')
+    await w.get('.new-list').trigger('submit')
+    await flushPromises()
+    expect(create).toHaveBeenCalledTimes(2)
+    expect(w.find('.refused').exists()).toBe(false)
+    expect(w.emitted('follow')).toEqual([['Other']])
+  })
+
+  it('gives up the renaming with Escape, or without a change of name, or with an empty name', async () => {
+    const rename = vi.spyOn(api, 'renameFavouriteList')
+    const w = lists()
+    const pen = () => rows(w)[0].get('button.rename')
+    await pen().trigger('click')
+    await w.get('input.rename-input').trigger('keydown', { key: 'Escape' })
+    expect(w.find('input.rename-input').exists()).toBe(false)
+    for (const value of [' Build ', '  ']) {
+      await pen().trigger('click')
+      await w.get('input.rename-input').setValue(value)
+      await w.get('input.rename-input').trigger('keydown', { key: 'Enter' })
+      expect(w.find('input.rename-input').exists()).toBe(false)
+    }
+    expect(rename).not.toHaveBeenCalled()
+  })
+
+  it('shows the refusal of the renaming and keeps the field open', async () => {
+    vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('A favourite list is already named runes.'))
+    const w = lists()
+    await rows(w)[0].get('button.rename').trigger('click')
+    await w.get('input.rename-input').setValue('Runes')
+    await w.get('input.rename-input').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(w.get('.refused.error-text').text()).toBe('A favourite list is already named runes.')
+    expect(w.find('input.rename-input').exists()).toBe(true)
+  })
+
+  it.each([
+    ['an unchanged', ' Build '],
+    ['an empty', '  '],
+  ])('takes the refusal of the renaming away when %s name gives it up', async (_, value) => {
+    const rename = vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('Name already taken.'))
+    const w = lists()
+    const enter = async (name: string) => {
+      await w.get('input.rename-input').setValue(name)
+      await w.get('input.rename-input').trigger('keydown', { key: 'Enter' })
+      await flushPromises()
+    }
+    await rows(w)[0].get('button.rename').trigger('click')
+    await enter('Runes')
+    expect(w.get('.refused').text()).toBe('Name already taken.')
+    await enter(value)
+    expect(w.find('input.rename-input').exists()).toBe(false)
+    expect(w.find('.refused').exists()).toBe(false)
+    expect(rename).toHaveBeenCalledTimes(1)
+  })
+
+  it('says how to rename, and does it with its button too', async () => {
+    const rename = vi.spyOn(api, 'renameFavouriteList').mockResolvedValue(VIEW)
+    const w = lists()
+    await rows(w)[1].get('button.rename').trigger('click')
+    const row = () => rows(w)[1]
+    expect(row().text()).toBe('Enter renames, Escape cancels.Rename✕')
+    expect(rows(w)[0].find('button.rename').exists()).toBe(true)
+    await row().get('input.rename-input').setValue(' Gems ')
+    await row().get('button.confirm').trigger('click')
+    await flushPromises()
+    expect(rename).toHaveBeenCalledExactlyOnceWith('runes', 'Gems')
+    expect(w.find('input.rename-input').exists()).toBe(false)
+    expect(w.emitted('choose')).toBeUndefined()
+  })
+
+  it('says it in French', async () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const w = lists()
+    await rows(w)[0].get('button.rename').trigger('click')
+    expect(rows(w)[0].text()).toBe('Entrée renomme, Échap annule.Renommer✕')
+    expect(rows(w)[0].get('button.cancel').attributes('title')).toBe('Annuler')
+  })
+
+  it('puts the cursor in the name to change, selected whole', async () => {
+    const w = mount(FavouriteLists, {
+      props: { lists: VIEW.lists, current: undefined },
+      attachTo: document.body,
+    })
+    await rows(w)[0].get('button.rename').trigger('click')
+    const field = w.get<HTMLInputElement>('input.rename-input').element
+    expect(document.activeElement).toBe(field)
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'Build'.length])
+  })
+
+  it('gives up the renaming with ✕ or with a click elsewhere, not inside, and takes its refusal away', async () => {
+    const rename = vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('Name already taken.'))
+    const w = mount(FavouriteLists, {
+      props: { lists: VIEW.lists, current: undefined },
+      attachTo: document.body,
+    })
+    const editing = () => w.find('input.rename-input').exists()
+    const press = (el: Element) => el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await rows(w)[0].get('button.rename').trigger('click')
+    await w.get('input.rename-input').setValue('Other')
+    await w.get('button.confirm').trigger('click')
+    await flushPromises()
+    press(w.get('.keys').element)
+    await flushPromises()
+    expect(editing()).toBe(true)
+    expect(w.get('.refused').text()).toBe('Name already taken.')
+    press(w.get('.window-title').element)
+    await flushPromises()
+    expect(editing()).toBe(false)
+    expect(w.find('.refused').exists()).toBe(false)
+    await rows(w)[0].get('button.rename').trigger('click')
+    expect(w.get('button.cancel').classes()).toContain('ghost')
+    expect(w.get('button.cancel').attributes('title')).toBe('Cancel')
+    await w.get('button.cancel').trigger('click')
+    expect(editing()).toBe(false)
+    expect(rename).toHaveBeenCalledTimes(1)
+  })
+
+  it('deletes nothing without a confirmation, and shows a refusal', async () => {
+    const remove = vi
+      .spyOn(api, 'deleteFavouriteList')
+      .mockRejectedValue(new Error('No favourite list is named Build.'))
+    const w = lists()
+    await rows(w)[0].get('button.delete').trigger('click')
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(remove).not.toHaveBeenCalled()
+    await rows(w)[0].get('button.delete').trigger('click')
+    dialog.current!.resolve('')
+    await flushPromises()
+    expect(w.get('.refused.error-text').text()).toBe('No favourite list is named Build.')
+    expect(rows(w).map((li) => li.get('.list-name').text() + ' ' + Number.parseInt(li.get('.count').text()))).toEqual([
+      'Build 3',
+      'runes 0',
+    ])
+  })
+})

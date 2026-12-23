@@ -168,7 +168,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/buffer/remove` | `{ reference }` → `BufferView`: removes one reference |
 | GET / POST | `/favourites` | the favourite lists: `FavouritesView`. POST `{ name }` → **201** + `FavouritesView`: creates an empty list. See [Favourite lists](#favourite-lists) |
 | PATCH / DELETE | `/favourites/{name}` | `{ newName }` → `FavouritesView`: renames the list `name`, found regardless of case. DELETE deletes it → `FavouritesView` |
-| POST | `/favourites/{name}/items` | `{ itemId }` → `FavouritesView`: adds an item of the last scan at the end of the list |
+| POST | `/favourites/{name}/items` | `{ itemId, position? }` → `FavouritesView`: adds an item of the last scan to the list, at the end or at `position` |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
 | GET | `/collection?which=&started=` | `CollectionView`: the collection of the game mode shown, its dated collection or one of its trophies (see [Collection](#collection)) |
@@ -197,7 +197,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | [`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01) to [`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01) to [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10) |
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-06`](../functional/functional-specification.md#ef-dep-06) |
-| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06) |
+| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08) |
 | Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
 | Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | [`EF-COP-01`](../functional/functional-specification.md#ef-cop-01) to [`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), [`EF-GIT-01`](../functional/functional-specification.md#ef-git-01) to [`EF-GIT-03`](../functional/functional-specification.md#ef-git-03) |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08) |
@@ -1139,10 +1139,19 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
   - It must be unique regardless of case, the names of the files that cannot be read included.
 - **`PATCH /favourites/{name}` `{ newName }`**: renames the list, same rules for `newName`. A change of case only is allowed, and the same name changes nothing.
 - **`DELETE /favourites/{name}`**: deletes the list. Its items stay in their saves.
-- **`POST /favourites/{name}/items` `{ itemId }`**: adds the item `itemId` of the last scan at the end of the list.
+- **`POST /favourites/{name}/items` `{ itemId, position? }`**: adds the item `itemId` of the last scan to the list.
   - `itemId` is an `ItemRecord.id`, read like the `itemId` of the item move.
   - The item is kept as the scan describes it, in the item language of the settings (`FavouriteItem`).
-  - An item whose game identifier is already in the list changes nothing (answered 200).
+  - `position` is optional. It is the index of the new entry in the list. The first index is 0.
+
+    | `position` | What happens |
+    |---|---|
+    | absent or `null` | the entry goes at the end |
+    | from 0 to the number of entries less one | the entry goes at this index, before the entry that held it |
+    | the number of entries, or more | the entry goes at the end |
+    | negative, decimal or a text | the body is refused ([`MALFORMED_BODY`](#malformed-body), 400) |
+
+  - The game identifier of the item may already be in the list. The request then changes nothing, whatever `position` is, and answers 200. The entry keeps its place.
   - The item is looked for among the listed items and the hidden items served to the layouts.
   - Checks, in this order:
     1. The list is looked for. An unknown list answers [`NOT_FOUND`](#not-found) (404), whatever the item.
@@ -1189,7 +1198,7 @@ Only a failure to write the buffer fails the request ([`IO_ERROR`](#io-error), 5
 | 500 | [`IO_ERROR`](#io-error) | the folder of the lists cannot be listed / a list cannot be written | `The favourite lists could not be read.` / `Les listes de favoris n'ont pas pu être lues.`; `The favourite list could not be written.` / `La liste de favoris n'a pas pu être écrite.` |
 | 500 | [`IO_ERROR`](#io-error) | the buffer cannot be written (put in the buffer) | `The buffer could not be written.` (the message of the buffer) |
 
-A 500 is logged once with its technical detail (`Favourite lists action failed: …`), which the message does not give. The golden files record 18 exchanges of the favourite lists, between `items-buffered-empty` and `item-move` (see `backend/testdata/golden/README.md`).
+A 500 is logged once with its technical detail (`Favourite lists action failed: …`), which the message does not give. The golden files record 19 exchanges of the favourite lists, between `items-buffered-empty` and `item-move` (see `backend/testdata/golden/README.md`).
 
 ### Collection
 

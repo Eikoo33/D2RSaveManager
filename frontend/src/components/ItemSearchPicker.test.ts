@@ -37,7 +37,7 @@ const rec = (id: string, over: Partial<ItemRecord> = {}, item: Partial<Described
     ...over,
   }) as ItemRecord
 
-/** monte le composant, tape `q` et laisse passer la temporisation et la réponse */
+/** mounts the component, types `q`, then lets the delay and the answer go by */
 async function typed(q: string, props: Record<string, unknown> = {}) {
   const w = mount(ItemSearchPicker, { props })
   await w.get('input[type=search]').setValue(q)
@@ -49,7 +49,7 @@ async function typed(q: string, props: Record<string, unknown> = {}) {
 const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
 
 beforeEach(() => {
-  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  // mode shown that has saves (the case of an empty mode has its own test)
   store.status = { language: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   vi.useFakeTimers()
 })
@@ -59,8 +59,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('recherche d’objets à ajouter à une liste', () => {
-  it('cherche avec le moteur de l’onglet Objets, première page de 20, après 220 ms sans frappe', async () => {
+describe('search of items to add to a list', () => {
+  it('searches with the engine of the Items tab, first page of 20, after 220 ms without typing', async () => {
     const items = vi.spyOn(api, 'items').mockResolvedValue(page())
     const w = mount(ItemSearchPicker)
     await w.get('input[type=search]').setValue('sh')
@@ -74,7 +74,7 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(items).toHaveBeenCalledWith({ q: 'shako', page: 0, size: 20 })
   })
 
-  it('ne cherche rien tant que le champ est vide (ou blanc), et efface alors les résultats', async () => {
+  it('searches nothing while the field is empty (or blank), and then clears the results', async () => {
     const items = vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'a', items: [rec('a1')] }] }))
     const w = await typed('shako')
     expect(w.findAll('li.result')).toHaveLength(1)
@@ -86,15 +86,78 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(w.text()).not.toContain('No item matches the search.')
   })
 
-  it("a le texte d'aide de l'onglet Objets, ou celui donné par le parent", () => {
+  it('has the placeholder of the Items tab', () => {
     const input = mount(ItemSearchPicker).get('input[type=search]')
     expect(input.attributes('placeholder')).toBe('Search an item, a property…')
-    expect(input.attributes('aria-label')).toBe('Search')
-    const other = mount(ItemSearchPicker, { props: { placeholder: 'Add an item…' } }).get('input[type=search]')
-    expect(other.attributes('placeholder')).toBe('Add an item…')
   })
 
-  it('montre chaque exemplaire sur sa ligne : icône, nom en couleur de qualité, porteur, lieu', async () => {
+  it('writes the label of the field above it, and what to type as long as it is empty', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(page({ total: 1, entries: [{ key: 'a', items: [rec('a1')] }] }))
+    const w = mount(ItemSearchPicker)
+    expect(w.get('label:has(input[type=search]) .field-label').text()).toBe('Search')
+    expect(w.get('.help').text()).toBe('Type a name or a property.')
+    await w.get('input[type=search]').setValue('shako')
+    expect(w.find('.help').exists()).toBe(false)
+    vi.advanceTimersByTime(220)
+    await flushPromises()
+    // emptied, the field keeps its results until the search starts again
+    await w.get('input[type=search]').setValue('')
+    expect(w.find('.help').exists()).toBe(false)
+    vi.advanceTimersByTime(220)
+    await flushPromises()
+    expect(w.find('.help').exists()).toBe(true)
+    await w.setProps({ disabled: true })
+    expect(w.find('.help').exists()).toBe(false)
+  })
+
+  it('counts the results found, even beyond the first page, once the search has answered', async () => {
+    const items = vi.spyOn(api, 'items')
+    const counted = async (total: number) => {
+      items.mockResolvedValue(page({ total, entries: [{ key: 'a', items: [rec('a1')] }] }))
+      return (await typed('shako')).get('.result-count').text()
+    }
+    expect(await counted(1)).toBe('1 result')
+    expect(await counted(4)).toBe('4 results')
+    expect(await counted(1234)).toBe('1,234 results')
+    expect(mount(ItemSearchPicker).find('.result-count').exists()).toBe(false)
+  })
+
+  it('has a button "+ Add" beside the row, never inside it: a click emits pick with its copy, once', async () => {
+    const second = rec('a2')
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [rec('a1'), second] }] }))
+    const w = await typed('shako')
+    const add = w.findAll('li.result')[1].get('button.pick + button.add')
+    expect(add.attributes('type')).toBe('button')
+    expect(add.text()).toBe('+ Add')
+    expect(add.attributes('title')).toBe('Add to a favourite list')
+    expect(add.classes()).not.toContain('ghost')
+    // reached with the keyboard, like the row
+    expect(add.attributes('tabindex')).toBeUndefined()
+    await add.trigger('click')
+    expect(w.emitted('pick')).toEqual([[second]])
+    expect(w.find('button button').exists()).toBe(false)
+  })
+
+  it('offers no "+ Add" on a marked row, and a disabled one on a refused row', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(
+      page({ entries: [{ key: 'x', items: [rec('a1'), rec('r1', { compact: true })] }] }),
+    )
+    const w = await typed('shako', { marked: (r: ItemRecord) => (r.id === 'a1' ? 'Already there' : null) })
+    const [marked, refused] = w.findAll('li.result')
+    expect(marked.find('button.add').exists()).toBe(false)
+    expect(refused.get('button.add').attributes('disabled')).toBeDefined()
+    expect(refused.get('button.add').attributes('title')).toBe('Cannot be a favourite')
+  })
+
+  it('can be disabled by the parent, as long as there is nothing to add to', async () => {
+    const w = mount(ItemSearchPicker)
+    const disabled = () => w.get('input[type=search]').attributes('disabled') !== undefined
+    expect(disabled()).toBe(false)
+    await w.setProps({ disabled: true })
+    expect(disabled()).toBe(true)
+  })
+
+  it('shows each copy on its row: icon, name in the colour of its quality, owner, place', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({
         entries: [
@@ -116,7 +179,7 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(rows[2].get('.item-name').classes()).toContain('q-runeword')
   })
 
-  it('nomme le dossier d’archive d’un exemplaire archivé, comme les objets d’une liste', async () => {
+  it('names the archive folder of an archived copy, like the items of a list', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({
         entries: [
@@ -135,7 +198,7 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(places).toEqual(['Lydia · Inventory', 'Lydia (Archive) · Inventory'])
   })
 
-  it('la ligne est le bouton : un clic émet pick avec son exemplaire', async () => {
+  it('makes the row a button: a click emits pick with its copy', async () => {
     const second = rec('a2', { ownerName: 'MuleA' })
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1'), second] }] }))
     const w = await typed('shako')
@@ -151,7 +214,7 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(w.emitted('pick')).toEqual([[second]])
   })
 
-  it('une ligne marquée par le parent porte ✓ et sa raison, sans être grisée, et son clic n’émet rien', async () => {
+  it('gives a row marked by the parent ✓ and its reason, without greying it, and its click emits nothing', async () => {
     const a1 = rec('a1')
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [a1, rec('a2')] }] }))
     const marked = (r: ItemRecord) => (r.id === 'a1' ? 'Already there' : null)
@@ -170,27 +233,26 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(w.emitted('pick')![0]).not.toContain(a1)
   })
 
-  it('émet hover avec l’exemplaire survolé ou pris par le clavier, puis null quand il est quitté', async () => {
+  it('emits hover with the copy hovered or taken by the keyboard, a refused one too', async () => {
     const first = rec('a1')
     const compact = rec('r1', { compact: true }, { name: 'Ber Rune' })
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [first, compact] }] }))
     const w = await typed('shako')
     const [a1, r1] = w.findAll('li.result')
     await a1.trigger('mouseenter')
-    await a1.trigger('mouseleave')
     await r1.trigger('mouseenter')
     await a1.trigger('focusin')
-    await a1.trigger('focusout')
-    expect(w.emitted('hover')).toEqual([[null], [first], [null], [compact], [first], [null]])
+    expect(w.emitted('hover')).toEqual([[first], [compact], [first]])
   })
 
-  it('émet hover null à chaque nouvelle recherche (la ligne survolée a pu disparaître)', async () => {
-    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [rec('a1')] }] }))
+  it('carries on each row the id of its copy, also on the row of a refused item', async () => {
+    const compact = rec('r1', { compact: true }, { name: 'Ber Rune' })
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [rec('a1'), compact] }] }))
     const w = await typed('shako')
-    expect(w.emitted('hover')).toEqual([[null]])
+    expect(w.findAll('li.result').map((li) => li.attributes('data-item-id'))).toEqual(['a1', 'r1'])
   })
 
-  it('par défaut, un objet compact ne peut pas être ajouté : sa ligne désactivée, avec la raison', async () => {
+  it('refuses a compact item: its row is disabled, with the reason', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({ entries: [{ key: 'item:r', items: [rec('r1', { compact: true }, { name: 'Ber Rune' })] }] }),
     )
@@ -199,34 +261,20 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(pick.attributes('title')).toBe('Cannot be a favourite')
   })
 
-  it('le parent donne ses raisons de refus, qui remplacent celle par défaut', async () => {
-    vi.spyOn(api, 'items').mockResolvedValue(
-      page({ entries: [{ key: 'x', items: [rec('a1'), rec('a2'), rec('r1', { compact: true })] }] }),
-    )
-    const exclude = (r: ItemRecord) => (r.id === 'a1' ? 'Hidden' : null)
-    const w = await typed('shako', { exclude })
-    const [a1, a2, r1] = w.findAll('button.pick')
-    expect(a1.attributes('disabled')).toBeDefined()
-    expect(a1.attributes('title')).toBe('Hidden')
-    expect(a2.attributes('disabled')).toBeUndefined()
-    expect(r1.attributes('disabled')).toBeUndefined()
-    expect(r1.attributes('title')).toBe('Add to a favourite list')
-  })
-
-  it('dit quand aucun objet ne correspond', async () => {
+  it('says when no item matches', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(page())
     const w = await typed('zzz')
     expect(w.get('.empty').text()).toBe('No item matches the search.')
   })
 
-  it('mode affiché sans aucune sauvegarde : le dit en nommant le mode', async () => {
+  it('says that the mode shown has no save, and names the mode', async () => {
     store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true }, gameModes: [ROTW] }
     vi.spyOn(api, 'items').mockResolvedValue(page())
     const w = await typed('zzz')
     expect(w.get('.empty').text()).toBe('No save in Reign of the Warlock, Hardcore.')
   })
 
-  it("montre l'erreur de la recherche en texte d'erreur, et l'efface à la recherche suivante", async () => {
+  it('shows the error of the search as an error text, and clears it at the next search', async () => {
     const items = vi.spyOn(api, 'items').mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Invalid search'))
     const w = await typed('"')
     expect(w.get('.error-text').text()).toBe('Invalid search')
@@ -239,7 +287,7 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(w.findAll('li.result')).toHaveLength(1)
   })
 
-  it('ignore la réponse d’une recherche dépassée par une plus récente', async () => {
+  it('ignores the answer of a search overtaken by a more recent one', async () => {
     let first!: (p: ItemPage) => void
     let firstFail!: (e: Error) => void
     const items = vi
@@ -262,12 +310,16 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(w.find('.error-text').exists()).toBe(false)
   })
 
-  it('en français', async () => {
+  it('is translated into French', async () => {
     store.status = { ...store.status!, language: 'fr' }
     vi.spyOn(api, 'items').mockResolvedValue(
-      page({ entries: [{ key: 'x', items: [rec('a1'), rec('r1', { compact: true })] }] }),
+      page({ total: 2, entries: [{ key: 'x', items: [rec('a1'), rec('r1', { compact: true })] }] }),
     )
+    expect(mount(ItemSearchPicker).get('.help').text()).toBe('Saisissez un nom ou une propriété.')
     const w = await typed('shako')
+    expect(w.get('.field-label').text()).toBe('Recherche')
+    expect(w.get('.result-count').text()).toBe('2 résultats')
+    expect(w.get('button.add').text()).toBe('+ Ajouter')
     expect(w.get('input[type=search]').attributes('placeholder')).toBe('Rechercher un objet, une propriété…')
     const [a1, r1] = w.findAll('button.pick')
     expect(a1.attributes('title')).toBe('Ajouter à une liste de favoris')

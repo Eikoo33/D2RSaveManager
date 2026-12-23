@@ -2,20 +2,20 @@ import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { api, API_ERROR_CODES, ApiError, EXPORT_FORMATS, instantMs } from './api'
 import type { ApiInstant, ExportFormat, Status } from './api'
 import { store } from './store'
-// le contrat de l'API, lu comme texte (Vite résout le chemin depuis ce fichier)
+// the contract of the API, read as text (Vite resolves the path from this file)
 import contract from '../../doc/technical/openapi.yaml?raw'
 
-/** réponse simulée du backend */
+/** simulated answer of the backend */
 function reply(body: unknown, status = 200): Response {
   return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })
 }
 
-/** simule fetch : chaque appel répond `body`, et l'on garde l'URL et les options reçues */
+/** simulates fetch: each call answers `body`, and the URL and options received are kept */
 function stubFetch(body: unknown = {}, status = 200) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async () => reply(body, status))
 }
 
-/** méthode, URL et corps (décodé) du seul appel à fetch */
+/** method, URL and body (decoded) of the only call to fetch */
 function sent(spy: ReturnType<typeof stubFetch>) {
   expect(spy).toHaveBeenCalledOnce()
   const [url, init] = spy.mock.calls[0] as [string, RequestInit]
@@ -26,24 +26,24 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('requêtes', () => {
-  it('renvoie le JSON de la réponse', async () => {
+describe('requests', () => {
+  it('returns the JSON of the answer', async () => {
     stubFetch({ savesDir: '/saves', characterCount: 4 })
     await expect(api.status()).resolves.toEqual({ savesDir: '/saves', characterCount: 4 })
   })
 
-  it("n'envoie ni corps ni en-tête JSON sans données", async () => {
+  it('sends neither a body nor a JSON header without data', async () => {
     const spy = stubFetch()
     await api.folders()
     expect(spy).toHaveBeenCalledWith('/api/folders', { method: 'GET', headers: undefined, body: undefined })
   })
 
-  it('accepte une réponse sans contenu (204)', async () => {
+  it('accepts an answer without content (204)', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }))
     await expect(api.openLogFolder()).resolves.toBeUndefined()
   })
 
-  it('envoie les données en JSON, avec leur en-tête', async () => {
+  it('sends the data in JSON, with their header', async () => {
     const spy = stubFetch([])
     await api.createFolder('Runes')
     expect(spy).toHaveBeenCalledWith('/api/folders', {
@@ -54,46 +54,46 @@ describe('requêtes', () => {
   })
 })
 
-describe('erreurs', () => {
-  it("signale un backend injoignable, dans la langue de l'interface", async () => {
+describe('errors', () => {
+  it('reports an unreachable backend, in the language of the interface', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
     const err = await api.status().catch((e) => e)
     expect(err).toBeInstanceOf(ApiError)
     expect([err.status, err.code, err.message]).toEqual([0, 'OFFLINE', 'Backend unreachable: is it running?'])
   })
 
-  it("reprend le code et le message de l'erreur renvoyée par le backend", async () => {
-    stubFetch({ code: 'GAME_RUNNING', message: 'Le jeu est lancé' }, 409)
+  it('keeps the code and the message of the error returned by the backend', async () => {
+    stubFetch({ code: 'GAME_RUNNING', message: 'The game is running' }, 409)
     const err = await api.move([{ folder: '', name: 'Azula' }], 'Mules').catch((e) => e)
-    expect([err.status, err.code, err.message]).toEqual([409, 'GAME_RUNNING', 'Le jeu est lancé'])
+    expect([err.status, err.code, err.message]).toEqual([409, 'GAME_RUNNING', 'The game is running'])
   })
 
-  it("reprend le code et le message d'une erreur qui porte aussi son horodatage", async () => {
-    stubFetch({ code: 'NOT_FOUND', message: 'Personnage introuvable', timestamp: '2026-12-10T10:00:00.000Z' }, 404)
+  it('keeps the code and the message of an error that also carries its time', async () => {
+    stubFetch({ code: 'NOT_FOUND', message: 'Character not found', timestamp: '2026-12-10T10:00:00.000Z' }, 404)
     const err = await api.stash('x').catch((e) => e)
-    expect([err.status, err.code, err.message]).toEqual([404, 'NOT_FOUND', 'Personnage introuvable'])
+    expect([err.status, err.code, err.message]).toEqual([404, 'NOT_FOUND', 'Character not found'])
   })
 
-  it("garde un code générique et un message traduit pour une erreur JSON incomplète", async () => {
+  it('keeps a generic code and a translated message for an incomplete JSON error', async () => {
     stubFetch({}, 404)
     const err = await api.stash('x').catch((e) => e)
     expect([err.status, err.code, err.message]).toEqual([404, 'ERROR', 'Error 404'])
   })
 
-  it("ne reprend pas un code seul : un corps sans message n'est pas une erreur de l'API", async () => {
+  it('does not keep a code alone: a body without a message is not an error of the API', async () => {
     stubFetch({ code: 'NOT_FOUND', timestamp: '2026-12-10T10:00:00.000Z' }, 404)
     const err = await api.stash('x').catch((e) => e)
     expect([err.status, err.code, err.message]).toEqual([404, 'ERROR', 'Error 404'])
   })
 
-  it("garde un code générique et un message traduit pour une erreur qui n'est pas du JSON", async () => {
+  it('keeps a generic code and a translated message for an error that is not JSON', async () => {
     stubFetch('<html>Bad Gateway</html>', 502)
     const err = await api.status().catch((e) => e)
     expect(err).toBeInstanceOf(ApiError)
     expect([err.status, err.code, err.message]).toEqual([502, 'ERROR', 'Error 502'])
   })
 
-  it("traduit le message générique dans la langue de l'interface", async () => {
+  it('translates the generic message into the language of the interface', async () => {
     store.status = { language: 'fr' } as Status
     stubFetch('<html>Bad Gateway</html>', 502)
     const err = await api.status().catch((e) => e)
@@ -160,7 +160,7 @@ describe('routes', () => {
       '/api/folders/Mules%20%26%20runes',
       { newName: 'B', force: false },
     ],
-    ['renameFolder (forcé)', () => api.renameFolder('A', 'B', true), 'PATCH', '/api/folders/A', { newName: 'B', force: true }],
+    ['renameFolder (forced)', () => api.renameFolder('A', 'B', true), 'PATCH', '/api/folders/A', { newName: 'B', force: true }],
     ['deleteFolder', () => api.deleteFolder('a/b'), 'DELETE', '/api/folders/a%2Fb', undefined],
     ['characters', () => api.characters(), 'GET', '/api/characters', undefined],
     [
@@ -278,6 +278,13 @@ describe('routes', () => {
       { itemId: 'Eikar.d2s#1a2b3c4d' },
     ],
     [
+      'addFavourite at a position',
+      () => api.addFavourite('Build #1', 'Eikar.d2s#1a2b3c4d', 0),
+      'POST',
+      '/api/favourites/Build%20%231/items',
+      { itemId: 'Eikar.d2s#1a2b3c4d', position: 0 },
+    ],
+    [
       'removeFavourite',
       () => api.removeFavourite('Build #1', '1a2b3c4d'),
       'DELETE',
@@ -292,10 +299,10 @@ describe('routes', () => {
       undefined,
     ],
     ['collection', () => api.collection(), 'GET', '/api/collection', undefined],
-    ['collection globale', () => api.collection({ which: 'global' }), 'GET', '/api/collection', undefined],
-    ['collection datée', () => api.collection({ which: 'dated' }), 'GET', '/api/collection?which=dated', undefined],
+    ['global collection', () => api.collection({ which: 'global' }), 'GET', '/api/collection', undefined],
+    ['dated collection', () => api.collection({ which: 'dated' }), 'GET', '/api/collection?which=dated', undefined],
     [
-      'trophée',
+      'trophy',
       () => api.collection({ which: 'trophy', started: 1796083200000 }),
       'GET',
       '/api/collection?which=trophy&started=1796083200000',
@@ -314,7 +321,7 @@ describe('routes', () => {
       { day: '20261220-ROTW' },
     ],
     [
-      'restoreCollection, avec le choix de la collection datée',
+      'restoreCollection, with the choice of the dated collection',
       () => api.restoreCollection('20261220-ROTW', 'keep'),
       'POST',
       '/api/collection/restore',
@@ -326,7 +333,7 @@ describe('routes', () => {
     expect(sent(spy)).toEqual({ method, url, body })
   })
 
-  it('renvoie la vue du tampon lue par le backend', async () => {
+  it('returns the view of the buffer read by the backend', async () => {
     const view = {
       entries: [
         {
@@ -349,7 +356,7 @@ describe('routes', () => {
     await expect(api.addToBuffer('/Eikar#4')).resolves.toEqual(view)
   })
 
-  it("ne met dans la recherche d'objets que les paramètres renseignés, encodés", async () => {
+  it('puts only the parameters given in the item search, encoded', async () => {
     const spy = stubFetch()
     await api.items({
       q: 'ber|jah',
@@ -365,13 +372,13 @@ describe('routes', () => {
   })
 })
 
-describe("export de l'inventaire", () => {
-  it('propose CSV, JSON et Excel', () => {
+describe('export of the inventory', () => {
+  it('offers CSV, JSON and Excel', () => {
     expectTypeOf<ExportFormat>().toEqualTypeOf<'csv' | 'json' | 'xlsx'>()
     expect(EXPORT_FORMATS).toEqual(['csv', 'json', 'xlsx'])
   })
 
-  it("donne l'URL de téléchargement d'un format, sans appeler le backend", () => {
+  it('gives the download URL of a format, without calling the backend', () => {
     const spy = stubFetch()
     expect(EXPORT_FORMATS.map((f) => api.exportUrl(f))).toEqual([
       '/api/items/export?format=csv',
@@ -382,8 +389,8 @@ describe("export de l'inventaire", () => {
   })
 })
 
-describe('export et import des données', () => {
-  it("donne l'URL de téléchargement de l'export, sans appeler le backend", () => {
+describe('export and import of the data', () => {
+  it('gives the download URL of the export, without calling the backend', () => {
     const spy = stubFetch()
     expect(api.dataExportUrl()).toBe('/api/data/export')
     expect(spy).not.toHaveBeenCalled()
@@ -392,9 +399,9 @@ describe('export et import des données', () => {
   it.each([
     ['inspectDataImport', (f: Blob) => api.inspectDataImport(f), '/api/data/import/inspect'],
     ['importData', (f: Blob) => api.importData(f), '/api/data/import'],
-  ] as const)('%s envoie le zip tel quel, en application/zip quel que soit son type', async (_n, call, url) => {
+  ] as const)('%s sends the zip as it is, as application/zip whatever its type', async (_n, call, url) => {
     const spy = stubFetch({})
-    // un navigateur peut nommer ainsi le type d'un zip : le backend le refuserait (415)
+    // a browser can name the type of a zip this way: the backend would refuse it (415)
     const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'application/x-zip-compressed' })
     await call(file)
     expect(spy).toHaveBeenCalledWith(url, {
@@ -404,7 +411,7 @@ describe('export et import des données', () => {
     })
   })
 
-  it.each(['keep', 'replace'] as const)("importData envoie le choix « %s » de la collection datée", async (dated) => {
+  it.each(['keep', 'replace'] as const)('importData sends the choice "%s" of the dated collection', async (dated) => {
     const spy = stubFetch({})
     const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip')
     await api.importData(file, dated)
@@ -416,29 +423,29 @@ describe('export et import des données', () => {
   })
 })
 
-describe('dates du backend', () => {
-  it('lit un instant RFC 3339 UTC à millisecondes', () => {
+describe('dates of the backend', () => {
+  it('reads an RFC 3339 UTC instant with milliseconds', () => {
     expectTypeOf<ApiInstant>().toEqualTypeOf<string>()
     expect(instantMs('2025-12-07T15:04:00.120Z')).toBe(1765119840120)
   })
 })
 
 /**
- * codes du schéma ErrorCode du contrat, sans lecteur YAML : le bloc commence à la ligne `    ErrorCode:`,
- * chaque code est une ligne `        - CODE` de son enum, le bloc finit à la ligne suivante indentée d'au plus 4 espaces
+ * codes of the ErrorCode schema of the contract, without a YAML reader: the block starts at the line `    ErrorCode:`,
+ * each code is a line `        - CODE` of its enum, the block ends at the next line indented by 4 spaces at most
  */
 function contractErrorCodes(): string[] {
   const lines = contract.split(/\r?\n/)
   const start = lines.indexOf('    ErrorCode:')
-  expect(start, 'schéma ErrorCode introuvable dans openapi.yaml').toBeGreaterThanOrEqual(0)
+  expect(start, 'ErrorCode schema not found in openapi.yaml').toBeGreaterThanOrEqual(0)
   const end = lines.findIndex((line, i) => i > start && /^ {0,4}\S/.test(line))
   const codes = lines.slice(start + 1, end).flatMap((line) => /^ {8}- ([A-Z_]+)/.exec(line)?.[1] ?? [])
-  expect(codes, 'aucun code dans le schéma ErrorCode de openapi.yaml').not.toHaveLength(0)
+  expect(codes, 'no code in the ErrorCode schema of openapi.yaml').not.toHaveLength(0)
   return codes
 }
 
-describe("codes d'erreur", () => {
-  it('le front connaît exactement les codes du contrat openapi.yaml', () => {
+describe('error codes', () => {
+  it('the front end knows exactly the codes of the contract openapi.yaml', () => {
     expect([...API_ERROR_CODES].sort()).toEqual(contractErrorCodes().sort())
   })
 })

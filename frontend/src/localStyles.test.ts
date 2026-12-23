@@ -297,7 +297,7 @@ describe('elements that float', () => {
 
   it('rounds the entries of the buffer and of the favourites', () => {
     expect(shared('.tile-grid > li')).toContain('border-radius: var(--radius-float);')
-    expect(rule('FavouritesView', '.entry')).toContain('border-radius: var(--radius-float);')
+    expect(rule('FavouriteEntries', '.entry')).toContain('border-radius: var(--radius-float);')
   })
 
   it('marks the current choice of an open list in gold, with a tick', () => {
@@ -312,7 +312,7 @@ describe('elements that float', () => {
 
   it.each([
     ['MoveView', '.item-cards'],
-    ['FavouritesView', '.item-card'],
+    ['FavouritesView', '.item-cards'],
     ['CharacterDetail', '.item-cards'],
   ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {
     expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)

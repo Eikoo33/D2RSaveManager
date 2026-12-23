@@ -1,5 +1,5 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
-import { api, type FavouriteList, type FavouritesView, type ItemRecord } from './api'
+import { api, type FavouriteList, type FavouritesBufferResult, type FavouritesView, type ItemRecord } from './api'
 import { t } from './i18n'
 import { showBuffer } from './moveBuffer'
 import { store, toast, toastError } from './store'
@@ -13,8 +13,9 @@ import { store, toast, toastError } from './store'
  *   item, the lists that hold it;
  * - `toggleFavourite(list, item, ticked)`, `createFavouriteList(name, item?)`: what the rows change; each failure is an
  *   error toast that gives the message of the backend;
- * - `createList`, `renameList`, `deleteList`, `addToList`, `removeFromList`, `favouritesToBuffer`: what the views of
- *   the favourites change; each refusal is thrown, for the view to show it in its place;
+ * - `createList`, `renameList`, `deleteList`, `addToList`, `putBackInList`, `removeFromList`, `favouritesToBuffer`:
+ *   what the views of the favourites change; each refusal is thrown, for the view to show it in its place;
+ *   `favouritesToBuffer` gives what became of the items, for the view to write it (`outcomeParts`);
  * - `addToFavouriteList(list, items, create?)`: what the selection bar changes; each refusal is an error toast.
  * Each route of the favourites returns the whole view: it replaces the lists.
  */
@@ -38,29 +39,38 @@ export const renameList = (name: string, newName: string) => apply(api.renameFav
 export const deleteList = (name: string) => apply(api.deleteFavouriteList(name))
 /** adds the item read `itemId` to the list */
 export const addToList = (list: string, itemId: string) => apply(api.addFavourite(list, itemId))
+/** adds the item read `itemId` to the list, at this index of its entries: the one it had before its removal */
+export const putBackInList = (list: string, itemId: string, position: number) =>
+  apply(api.addFavourite(list, itemId, position))
 /** removes from the list the item that has the game identifier `id` (`FavouriteItem.id`) */
 export const removeFromList = (list: string, id: string) => apply(api.removeFavourite(list, id))
 
+/** what became of the items of a list put in the buffer: their names, by outcome */
+export type BufferOutcome = Pick<FavouritesBufferResult, 'added' | 'alreadyInBuffer' | 'notFound' | 'firstCopyOnly'>
+
 /**
  * Puts the items found of the list in the buffer (the list does not change): shows the new buffer, applies the lists
- * received, and a toast sums up what became of each item, a success if at least one item entered the buffer, an
- * information otherwise. A refusal is thrown.
+ * received, and gives what became of each item. A refusal is thrown.
  */
-export async function favouritesToBuffer(list: string): Promise<void> {
+export async function favouritesToBuffer(list: string): Promise<BufferOutcome> {
   const r = await api.favouritesToBuffer(list)
   favourites.lists = r.favourites.lists
   showBuffer(r.buffer)
-  const parts = (
+  return r
+}
+
+/** the outcomes that name at least one item, in the order to write them, each with the key of its text (`{names}`) */
+export function outcomeParts(outcome: BufferOutcome) {
+  return (
     [
-      ['favourites.added', r.added],
-      ['favourites.alreadyInBuffer', r.alreadyInBuffer],
-      ['favourites.notFoundNames', r.notFound],
-      ['favourites.firstCopyOnly', r.firstCopyOnly],
+      { kind: 'added', key: 'favourites.added' },
+      { kind: 'alreadyInBuffer', key: 'favourites.alreadyInBuffer' },
+      { kind: 'notFound', key: 'favourites.notFoundNames' },
+      { kind: 'firstCopyOnly', key: 'favourites.firstCopyOnly' },
     ] as const
   )
-    .filter(([, names]) => names.length > 0)
-    .map(([key, names]) => t(key, { names: names.join(', ') }))
-  toast(parts.join(' '), r.added.length > 0 ? 'ok' : 'info')
+    .map((part) => ({ ...part, names: outcome[part.kind] }))
+    .filter(({ names }) => names.length > 0)
 }
 
 /** names of the lists, in the order of the backend (by name, whatever the case) */
