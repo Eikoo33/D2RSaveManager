@@ -4,12 +4,14 @@ import { LOG_LEVELS, type Settings } from '../api'
 import DataPanel from './DataPanel.vue'
 import LogPanel from './LogPanel.vue'
 import PopWindow from './PopWindow.vue'
+import SlottedText from './SlottedText.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { config, saveSettings } from '../config'
 import { confirmDialog } from '../dialogs'
 import { itemLang, LANGUAGES, lang, t, tCount } from '../i18n'
 
-const emit = defineEmits<{ close: [] }>()
+/** `openTab`: a tab of the application to open under the window, which closes */
+const emit = defineEmits<{ close: []; openTab: [tab: 'scans' | 'backup'] }>()
 /** settings of the form, in the order of the screen; the label of each one is `settings.<name>` */
 const FIELDS = [
   'savesDir',
@@ -107,17 +109,22 @@ async function save() {
 /** names of the changed settings, in the order of the screen */
 const changedNames = computed(() => changes.value.map((field) => t(`settings.${field}`)).join(', '))
 
-/** closing of the window, whatever asks for it: a question first when changes would be lost */
-async function requestClose() {
+/** closing of the window, whatever asks for it: a question first when changes would be lost; tells if it closed */
+async function requestClose(): Promise<boolean> {
   if (changes.value.length) {
     const ok = await confirmDialog(
       t('settings.closeTitle'),
       t('settings.closeText', { names: changedNames.value }),
       t('settings.closeConfirm'),
     )
-    if (!ok) return
+    if (!ok) return false
   }
   emit('close')
+  return true
+}
+
+async function goToTab(target: 'scans' | 'backup') {
+  if (await requestClose()) emit('openTab', target)
 }
 </script>
 
@@ -252,7 +259,16 @@ async function requestClose() {
               <span class="field-hint">{{ t('settings.logLevelHint') }}</span>
             </label>
           </section>
-          <p class="scan-note">{{ t('settings.scanMoved') }}</p>
+          <p class="scan-note">
+            <SlottedText :text="t('settings.scanMoved')">
+              <template #scans>
+                <button type="button" class="link" @click="goToTab('scans')">{{ t('tab.scans') }}</button>
+              </template>
+              <template #backups>
+                <button type="button" class="link" @click="goToTab('backup')">{{ t('tab.backup') }}</button>
+              </template>
+            </SlottedText>
+          </p>
         </div>
       </form>
       <LogPanel v-if="tab === 'log'" />
@@ -357,6 +373,11 @@ async function requestClose() {
   border: 1px solid var(--border);
   font-size: 13px;
   color: var(--muted);
+}
+/* a link inside a sentence: underlined at rest, to be told from the words around it */
+.scan-note .link {
+  color: var(--gold-pale);
+  text-decoration-color: var(--gold-deep);
 }
 code {
   font-size: 12px;

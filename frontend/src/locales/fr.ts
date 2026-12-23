@@ -561,7 +561,7 @@ const messages: Record<Key, string> = {
   'scans.status.REWRITTEN': 'recomptée',
   'scans.status.REMOVED': 'retirée',
   'scans.status.ERROR': 'illisible',
-  'settings.scanMoved': "Les réglages des scans sont dans l'onglet « Scans », ceux des backups dans l'onglet « Sauvegardes ».",
+  'settings.scanMoved': "Les réglages des scans sont dans l'onglet « {scans} », ceux des backups dans l'onglet « {backups} ».",
 
   'sidebar.title': 'Emplacements',
   'sidebar.new': '+ Nouveau dossier',

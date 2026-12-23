@@ -556,7 +556,7 @@ const messages = {
   'scans.status.REWRITTEN': 'counted again',
   'scans.status.REMOVED': 'removed',
   'scans.status.ERROR': 'unreadable',
-  'settings.scanMoved': 'Scan settings are in the “Scans” tab, backup settings in the “Backups” tab.',
+  'settings.scanMoved': 'Scan settings are in the “{scans}” tab, backup settings in the “{backups}” tab.',
 
   // sidebar
   'sidebar.title': 'Locations',

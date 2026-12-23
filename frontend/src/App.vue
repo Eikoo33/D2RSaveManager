@@ -187,7 +187,7 @@ onUnmounted(() => clearTimeout(poll))
       </KeepAlive>
     </div>
 
-    <SettingsDialog v-if="showSettings" @close="showSettings = false" />
+    <SettingsDialog v-if="showSettings" @close="showSettings = false" @open-tab="setTab" />
     <AboutDialog v-if="showAbout" @close="showAbout = false" />
     <DialogHost />
 

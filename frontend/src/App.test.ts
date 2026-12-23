@@ -694,6 +694,14 @@ describe('banners and settings', () => {
     expect(w.findComponent(SettingsDialog).exists()).toBe(false)
   })
 
+  it('opens the tab that the settings ask for', async () => {
+    const w = await open()
+    await settingsButton(w).trigger('click')
+    w.findComponent(SettingsDialog).vm.$emit('openTab', 'scans')
+    await flushPromises()
+    expect(w.get('nav [aria-selected="true"]').text()).toBe('Scans')
+  })
+
   it('opens the About window with the ⓘ button, just after ⚙, and closes it at its request', async () => {
     const w = await open()
     const icons = w.findAll('header button.ghost').map((b) => b.text())

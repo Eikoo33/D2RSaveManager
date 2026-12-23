@@ -603,6 +603,29 @@ describe('changes not saved', () => {
   })
 })
 
+describe('links of the note on the other settings', () => {
+  const links = (w: Awaited<ReturnType<typeof open>>) => w.findAll('.scan-note button.link')
+
+  it('opens the tab it names and closes the window', async () => {
+    const w = await open()
+    expect(links(w).map((link) => link.text())).toEqual(['Scans', 'Backups'])
+    await links(w)[0].trigger('click')
+    await links(w)[1].trigger('click')
+    expect(w.emitted('openTab')).toEqual([['scans'], ['backup']])
+    expect(w.emitted('close')).toHaveLength(2)
+  })
+
+  it('stays in the window when the user keeps the changes not saved', async () => {
+    const w = await open()
+    await w.get('input.lock').setValue(true)
+    await links(w)[0].trigger('click')
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(w.emitted('openTab')).toBeUndefined()
+    expect(w.emitted('close')).toBeUndefined()
+  })
+})
+
 describe('tabs', () => {
   const tabs = (w: Awaited<ReturnType<typeof open>>) => w.findAll('[role="tab"]')
 
