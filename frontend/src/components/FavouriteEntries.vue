@@ -50,15 +50,16 @@ const missing = computed(() => props.list!.entries.length - found.value)
 /** asks first for an item not found: nothing could put it back in the list */
 async function removeEntry(e: FavouriteItem) {
   const { name } = props.list!
-  const sure =
-    e.copies.length > 0 ||
-    (await confirmDialog(
+  if (e.copies.length === 0) {
+    const sure = await confirmDialog(
       t('favourites.removeLostTitle'),
       t('favourites.removeLostText'),
       t('favourites.remove'),
       true,
-    ))
-  if (sure) await keepRefusal(refusal, () => removeFromList(name, e.id))
+    )
+    if (!sure) return
+  }
+  await keepRefusal(refusal, () => removeFromList(name, e.id))
 }
 
 /**
