@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T16:36:26Z'
+updated_date: '2026-12-23T16:38:24Z'
 labels:
   - backend
   - frontend
@@ -199,4 +199,17 @@ Look of the overlay (2026-12-23).
 | Selected row | gold bar on the left and gold highlight |
 
 Choice of the mockup, to be validated by the user: the opacity setting fades the stone only. The frame, the texts and the metal of the header stay opaque.
+
+Transparency of the overlay (2026-12-23). It replaces the choice on the opacity noted above.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | Every surface of the overlay is transparent ("Tout rendre transparent"): folded band, metal of the header, window, cards, goals, alert, buttons, cells and fields | user |
+
+Choices of the mockup, to be validated by the user:
+- one setting drives them all, from 30% to 100%, 50% by default;
+- the texts, the images of the items and the gold lines stay opaque. The texts have a dark shadow;
+- the game is not blurred behind the overlay.
+
+Point to check on the user's machine: how the texts read above a bright scene of the game.
 <!-- SECTION:NOTES:END -->
