@@ -2063,8 +2063,10 @@ This crate holds the logic of the overlay above the game. It opens no window. It
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. The heights of the panel and of the card are the first ones and the largest ones |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
+
+The panel and the card start at their height in `Places`. This height is also their largest height.
 
 **Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
 
@@ -2075,13 +2077,13 @@ This crate holds the logic of the overlay above the game. It opens no window. It
 | open | `openCard` | show the card, which replaces any card already shown |
 | open | `closeCard` | close the card if one is shown |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
-| folded or open | `contentHeight` | give this height to the window that sent the message, up to its height in `Places` |
+| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit |
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
 A stopped overlay gives no more commands.
 
-**Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. A message from any other window gives no command.
+**Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. It also gives the windows that may send each message. A message from another window gives no command.
 
 | Message | Field | Windows that may send it |
 |---|---|---|
@@ -2103,9 +2105,9 @@ The page does not send `contentHeight` yet. The study gives [the rules for the p
 | a field that no message has, or a field written twice | `Unknown` |
 | an `itemId` that is not a text | `Unknown` |
 | a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
-| `openCard` without `itemId`, or with an empty or `null` one | `Field` |
-| `contentHeight` without `height`, or with a `null` one | `Field` |
-| an `itemId` or a `height` in another message | `Field` |
+| `openCard` when its `itemId` is missing, empty or `null` | `Field` |
+| `contentHeight` when its `height` is missing or `null` | `Field` |
+| an `itemId` outside `openCard`, or a `height` outside `contentHeight` | `Field` |
 
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events.
 
