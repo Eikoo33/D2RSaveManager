@@ -212,11 +212,12 @@ li.active {
   background: var(--panel-2);
   color: var(--gold);
 }
-/* gold bar of the selected entry, 2 px wide like the one of an open row of CharacterRow. The border of the entry draws
-   its first pixel: the bar touches the edge and the text does not move. A drop target keeps its dashed frame alone */
+/* gold bar of the selected entry (--selection-bar), like the one of an open row of CharacterRow. The border of the entry
+   draws its first pixel: the bar touches the edge and the text does not move. A drop target keeps its dashed frame
+   alone */
 li.active:not(.drop) {
   border-left: 1px solid var(--gold);
-  box-shadow: inset 1px 0 0 var(--gold);
+  box-shadow: inset calc(var(--selection-bar) - 1px) 0 0 var(--gold);
 }
 li.root {
   margin-bottom: 6px;

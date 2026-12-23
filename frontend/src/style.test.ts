@@ -3,6 +3,7 @@ import html from '../index.html?raw'
 import frame from './assets/frame.svg?raw'
 import tooltip from './components/ItemTooltip.vue?raw'
 import css from './style.css?raw'
+import textures from './textures.css?raw'
 
 // files of the fonts folder: only the keys matter, none is loaded
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
@@ -14,10 +15,12 @@ const components = import.meta.glob<string>(['./**/*.vue', './components/*.css']
   import: 'default',
 })
 
+const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '')
+
 /** declarations of the first rule whose selector is exactly `selector` */
 const rule = (source: string, selector: string) => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(source.replace(/\/\*[\s\S]*?\*\//g, ''))?.[1]
+  return new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(withoutComments(source))?.[1]
 }
 
 /** value of a declaration (variable or property) of `:root` */
@@ -1136,6 +1139,80 @@ describe('rows of the Favourites sub-tab', () => {
   })
 })
 
+describe('vertical gold bar of a selection', () => {
+  const WIDTH = 'var(--selection-bar)'
+  // on a border of the row: its first pixel is the gold left border, the rest is inside
+  const WITH_BORDER = 'calc(var(--selection-bar) - 1px)'
+
+  // the first length of a gold shadow that goes sideways only
+  const SHADOW = /(calc\([^;]*?\)|var\(--[\w-]+\)|[\d.]+px)\s+0\s+0(?:\s+0)?\s+var\(--gold\)/
+
+  /** every vertical gold bar of a source: the selector of its rule, and its width when it is not the shared one */
+  const bars = (source: string) =>
+    [...withoutComments(source).matchAll(/([^{};]+)\{([^{}]*)\}/g)].flatMap(([, selector, body]) => {
+      const value = (name: string) => new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+);`).exec(body)?.[1]
+      const shadow = SHADOW.exec(value('box-shadow') ?? '')?.[1]
+      const border = /^(\S+)\s+solid\s+var\(--gold\)$/.exec(
+        value('border-left') ?? value('border-inline-start') ?? '',
+      )?.[1]
+      const strip = /^\s*linear-gradient\(var\(--gold\), var\(--gold\)\)/.test(value('background-image') ?? '')
+      // a rule that only moves the strip of another one gives its size again
+      const size = /^\s*(\S+) 100%,/.exec(value('background-size') ?? '')?.[1]
+      // the width of a border whose colour alone changes is in another rule
+      const recoloured = value('border-left-color') === 'var(--gold)'
+      const width =
+        border === '1px' && shadow === WITH_BORDER ? WIDTH : (border ?? shadow ?? size ?? (strip || recoloured ? 'not given' : undefined))
+      return width ? [[selector.trim().replace(/\s+/g, ' '), width]] : []
+    })
+
+  it('has one width, written once', () => {
+    expect(root('--selection-bar')).toBe('2px')
+  })
+
+  it('has this width wherever it is drawn', () => {
+    const sources = { 'style.css': css, 'textures.css': textures, ...components }
+    const found = Object.entries(sources).flatMap(([path, source]) =>
+      bars(source).map(([selector, width]) => [path.split('/').pop(), selector, width]),
+    )
+    expect(found.filter(([, , width]) => width !== WIDTH)).toEqual([])
+    expect(found.map(([file, selector]) => `${file} ${selector}`).sort()).toEqual([
+      'CharacterRow.vue .character-row.open',
+      'CollectionSelector.vue .choices li.on',
+      'FavouriteListMenu.vue .line.on',
+      'FolderSidebar.vue li.active:not(.drop)',
+      'QuestsPanel.vue tbody tr.selected > :first-child',
+      'SkillDetails.vue .facts tr.shown > :first-child',
+      'style.css #app .result:has(> .row.child.sel)',
+      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)',
+    ])
+  })
+
+  it.each([
+    ['a shadow', 'box-shadow: inset 3px 0 0 var(--gold);', '3px'],
+    ['a shadow after another one', 'box-shadow: 0 1px 2px #000, inset 4px 0 0 0 var(--gold);', '4px'],
+    ['a border', 'border-left: 3px solid var(--gold);', '3px'],
+    [
+      'a border and the whole width inside',
+      `border-left: 1px solid var(--gold); box-shadow: inset ${WIDTH} 0 0 var(--gold);`,
+      '1px',
+    ],
+    ['a strip of the background', 'background-size: 3px 100%, 100% 100%;', '3px'],
+    ['a strip without a size', 'background-image: linear-gradient(var(--gold), var(--gold));', 'not given'],
+    ['the colour of a border', 'border-left-color: var(--gold);', 'not given'],
+  ])('finds another width written as %s', (_, body, width) => {
+    expect(bars(`.row { ${body} }`)).toEqual([['.row', width]])
+  })
+
+  it.each([
+    ['a frame', 'box-shadow: inset 0 0 0 1px var(--gold);'],
+    ['a line under a tab', 'box-shadow: inset 0 -2px 0 var(--gold);'],
+    ['the rule of a nested list', 'border-left: 2px solid var(--gold-deep);'],
+    ['the red bar of an error', 'box-shadow: inset 2px 0 0 var(--game-red);'],
+  ])('is not %s', (_, body) => {
+    expect(bars(`.row { ${body} }`)).toEqual([])
+  })
+})
+
 describe('marks of the item shown and of the item picked', () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
@@ -1176,7 +1253,7 @@ describe('marks of the item shown and of the item picked', () => {
     expect(mark).toMatch(
       /background-image:\s*linear-gradient\(var\(--gold\), var\(--gold\)\),\s*linear-gradient\(90deg,/,
     )
-    expect(mark).toMatch(/background-size:\s*3px 100%,/)
+    expect(mark).toMatch(/background-size:\s*var\(--selection-bar\) 100%,/)
   })
 
   it('writes the value of every status mark of the lit row in the main text colour', () => {
@@ -1197,7 +1274,7 @@ describe('marks of the item shown and of the item picked', () => {
 
   it('puts the gold mark of a copy after the indent, on the line of its group', () => {
     expect(rule(css, child)).toMatch(/background-position:\s*20px 0,/)
-    expect(rule(css, child)).toMatch(/background-size:\s*3px 100%,\s*calc\(100% - 20px\) 100%;/)
+    expect(rule(css, child)).toMatch(/background-size:\s*var\(--selection-bar\) 100%,\s*calc\(100% - 20px\) 100%;/)
   })
 
   it.each(owners)('leaves the marks of %s to the shared rules', (component) => {
