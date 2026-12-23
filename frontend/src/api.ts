@@ -1,53 +1,53 @@
 import { t, type Lang } from './i18n'
-// Client de l'API du backend (relayée par Vite sur /api).
+// Client of the API of the backend (relayed by Vite on /api).
 
 export interface Status {
-  /** version de l'application (version du workspace Cargo, ex. 1.2.0) */
+  /** version of the application (version of the Cargo workspace, such as 1.2.0) */
   version: string
   savesDir: string
   savesDirExists: boolean
-  /** langue de l'interface */
+  /** language of the interface */
   language: Lang
-  /** langue des objets (noms, propriétés…) */
+  /** language of the items (names, properties…) */
   itemLanguage: Lang
   gameRunning: boolean
   characterCount: number
   archivedCount: number
   itemCount: number
   scannedAt: number
-  /** change uniquement quand les fichiers de sauvegarde changent */
+  /** changes only when the save files change */
   revision: string
-  /** STARTUP, SCHEDULED, MANUAL ou CHANGE */
+  /** STARTUP, SCHEDULED, MANUAL or CHANGE */
   lastScanTrigger: string | null
-  /** minutes entre deux scans automatiques, 0 = désactivé */
+  /** minutes between two automatic scans, 0 = off */
   scanIntervalMinutes: number
-  /** date du prochain scan automatique (ms), 0 si désactivé */
+  /** date of the next automatic scan (ms), 0 when it is off */
   nextScanAt: number
-  /** expression régulière (insensible à la casse) qui reconnaît les mules par leur nom, vide = pas de mules */
+  /** regular expression (whatever the case) that recognises the mules by their name, empty = no mule */
   muleRegex: string
-  /** scan en continu actif (jeu lancé) : les sauvegardes écrites par le jeu sont prises en compte aussitôt */
+  /** continuous scan running (game launched): the saves written by the game are taken into account at once */
   liveScan?: boolean
   /**
-   * mode affiché : celui des réglages, même sans aucune sauvegarde (il manque alors à `gameModes`) ; listes, recherche
-   * et compteurs ne portent que sur lui
+   * mode shown: the one of the settings, even without any save (it is then missing from `gameModes`); lists, search and
+   * counters only cover it
    */
   gameMode: GameMode
-  /** modes qui ont des sauvegardes */
+  /** modes that have saves */
   gameModes: GameMode[]
   /**
-   * version des réglages (ceux des sauvegardes compris), augmentée à chaque modification ; repart de 1 au redémarrage
-   * du backend
+   * version of the settings (those of the backups included), one more at each change; starts at 1 again when the
+   * backend restarts
    */
   settingsVersion: number
-  /** trouvailles de la collection du mode affiché pas encore vues (0 si elle n'est pas commencée ou est illisible) */
+  /** finds of the collection of the mode shown not seen yet (0 when it is not started or is unreadable) */
   collectionNovelties: number
 }
 
-/** types de partie gérés, dans l'ordre de sortie du jeu (le Classique ne l'est pas : ses sauvegardes sont ignorées) */
+/** game kinds handled, in the order of release of the game (Classic is not one of them: its saves are ignored) */
 export const GAME_KINDS = ['expansion', 'rotw'] as const
 export type GameKind = (typeof GAME_KINDS)[number]
 
-/** mode du jeu : type de partie et softcore / hardcore ; les personnages de deux modes n'échangent rien */
+/** game mode: game kind and softcore / hardcore; the characters of two modes exchange nothing */
 export interface GameMode {
   gameKind: GameKind
   hardcore: boolean
@@ -59,68 +59,68 @@ export interface Settings {
   itemLanguage: Lang
   scanIntervalMinutes: number
   muleRegex: string
-  /** scan en continu pendant que le jeu tourne, en secondes, 0 = désactivé */
+  /** continuous scan while the game runs, in seconds, 0 = off */
   liveScanSeconds: number
-  /** objets divers (potions, tomes, parchemins, clés, munitions, oreilles, objets de quête) listés, cherchés et comptés */
+  /** miscellaneous items (potions, tomes, scrolls, keys, ammunition, ears, quest items) listed, searched and counted */
   showMiscItems: boolean
   /**
-   * collections datées utilisées (vrai par défaut) ; coupées, la collection datée en cours est en pause et rien n'y est
-   * enregistré
+   * dated collections in use (true by default); when they are off, the dated collection in progress is paused and
+   * nothing is recorded in it
    */
   datedCollections: boolean
   /** most floating item cards open at the same time, at least 1; changed in settings.json only */
   maxFloatingCards: number
-  /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
+  /** level of the logs: this level and the more serious ones are written; can be changed without a restart */
   logLevel: LogLevel
-  /** mode choisi (type de partie), celui que le statut affiche (`Status.gameMode`) */
+  /** chosen mode (game kind), the one that the status shows (`Status.gameMode`) */
   gameKind: GameKind
-  /** mode choisi : hardcore ou non */
+  /** chosen mode: hardcore or not */
   hardcore: boolean
-  /** mode verrouillé : le backend refuse de changer gameKind / hardcore, l'en-tête n'en montre plus les sélecteurs */
+  /** locked mode: the backend refuses to change gameKind / hardcore, the header no longer shows their selectors */
   gameModeLocked: boolean
   /**
-   * version des réglages renvoyés ; envoyée par un enregistrement, refusé (SETTINGS_CHANGED) si les réglages ont changé
-   * depuis
+   * version of the settings returned; sent by a save of the settings, refused (SETTINGS_CHANGED) when they have changed
+   * since
    */
   settingsVersion: number
 }
 
-/** niveaux des journaux, du plus grave au plus détaillé */
+/** levels of the logs, from the most serious to the most detailed */
 export const LOG_LEVELS = ['error', 'warn', 'info', 'debug'] as const
 export type LogLevel = (typeof LOG_LEVELS)[number]
 
-/** un événement du journal ; `time` est l'heure locale déjà formatée (2026-12-18 13:20:56.508) */
+/** an event of the log; `time` is the local time, already formatted (2026-12-18 13:20:56.508) */
 export interface LogEntry {
   time: string
   level: 'ERROR' | 'WARN' | 'INFO' | 'DEBUG'
-  /** catégorie courte : scan, backup, git, move, http, server… */
+  /** short category: scan, backup, git, move, http, server… */
   category: string
   message: string
-  /** lignes de suite de l'événement (sortie d'une commande git…), souvent vide */
+  /** continuation lines of the event (output of a git command…), often empty */
   details: string[]
 }
 
-/** dernières lignes du journal, de la plus ancienne à la plus récente, et catégories existantes */
+/** last lines of the log, from the oldest to the most recent, and existing categories */
 export interface LogView {
   entries: LogEntry[]
   categories: string[]
 }
 
-/** filtres du journal : niveau minimal et catégorie, chacun facultatif */
+/** filters of the log: minimum level and category, each one optional */
 export interface LogFilter {
   level?: LogLevel
   category?: string
 }
 
-/** instant écrit en texte par le backend : RFC 3339 UTC à trois décimales (2026-01-01T10:15:30.120Z) */
+/** instant written as text by the backend: RFC 3339 UTC with three decimals (2026-01-01T10:15:30.120Z) */
 export type ApiInstant = string
 
-/** un scan des sauvegardes (résumé enregistré dans l'historique des scans) */
+/** a scan of the saves (summary recorded in the history of the scans) */
 export interface ScanRun {
   id: number
   startedAt: ApiInstant
   durationMs: number
-  /** STARTUP, SCHEDULED, MANUAL, CHANGE ou LIVE */
+  /** STARTUP, SCHEDULED, MANUAL, CHANGE or LIVE */
   triggerType: string
   savesDir: string
   changed: boolean
@@ -130,12 +130,12 @@ export interface ScanRun {
   stashCount: number
   itemCount: number
   errorCount: number
-  /** sauvegardes relues sur disque / reprises du cache d'analyse */
+  /** saves read again on the disk / taken from the parse cache */
   reparsedFiles: number
   cachedFiles: number
-  /** toute la base a été réécrite (autre dossier, autre langue, nouvelle version) */
+  /** the whole index was written again (another folder, another language, new version) */
   fullRewrite: boolean
-  /** une ligne par fichier : NEW|MODIFIED|REWRITTEN|REMOVED|ERROR, tabulation, identifiant [, tabulation, message] */
+  /** one line per file: NEW|MODIFIED|REWRITTEN|REMOVED|ERROR, tab, identifier [, tab, message] */
   details: string | null
 }
 
@@ -224,10 +224,10 @@ export interface BackupOverview extends BackupSettings {
   dirExists: boolean
 }
 
-/** page d'un historique (du plus récent au plus ancien) */
+/** page of a history (from the most recent to the oldest) */
 export interface RunPage<T> {
   items: T[]
-  /** nombre total de lignes, toutes pages confondues */
+  /** total number of lines, all pages together */
   total: number
   page: number
   size: number
@@ -241,9 +241,9 @@ export interface FolderInfo {
   name: string
   label: string
   active: boolean
-  /** personnages du dossier dans le mode affiché */
+  /** characters of the folder in the mode shown */
   characterCount: number
-  /** le dossier garde des personnages ou des coffres partagés d'autres modes : il ne peut pas être supprimé */
+  /** the folder holds characters or shared stashes of other modes: it cannot be deleted */
   holdsOtherModes: boolean
 }
 
@@ -260,7 +260,7 @@ export interface CharacterInfo {
   ladder: boolean
   gameVersion: number
   gameVersionLabel: string
-  /** type de partie, null quand la sauvegarde n'a pas pu être lue (le personnage est alors listé dans tous les modes) */
+  /** game kind, null when the save could not be read (the character is then listed in every mode) */
   gameKind: GameKind | null
   saveVersion: number
   lastModified: number
@@ -269,12 +269,14 @@ export interface CharacterInfo {
   itemCount: number
   files: string[]
   error: string | null
-  /** le personnage a un mercenaire */
+  /** the character has a mercenary */
   hasMercenary: boolean
-  /** le personnage a un Cube Horadrique (dans son inventaire ou son coffre personnel) */
+  /** the character has a Horadric Cube (in its inventory or its personal stash) */
   hasCube: boolean
-  /** les autres dossiers qui ont un personnage du même nom, sans tenir compte de la casse ('' : les personnages
-   *  actifs) ; vide si le nom est unique, et pour les personnages d'une sauvegarde datée */
+  /**
+   * the other folders that have a character of the same name, whatever the case ('': the active characters); empty when
+   * the name is unique, and for the characters of a dated backup
+   */
   homonymFolders: string[]
 }
 
@@ -292,10 +294,10 @@ export interface DescribedItem {
   identified: boolean
   itemLevel: number
   levelReq: number | null
-  /** force et dextérité requises (éthéré et sertis comptés), null sans exigence */
+  /** required strength and dexterity (ethereal and socketed items counted), null without a requirement */
   strengthReq: number | null
   dexterityReq: number | null
-  /** classe qui seule peut porter l'objet (identifiant comme CharacterInfo.classId, nom dans la langue des objets) */
+  /** only class that can wear the item (identifier like CharacterInfo.classId, name in the language of the items) */
   requiredClass: { id: number; name: string } | null
   defense: number | null
   durability: number | null
@@ -305,23 +307,23 @@ export interface DescribedItem {
   properties: string[]
   setBonuses: string[]
   socketed: DescribedItem[]
-  /** set de l'objet (index de sets.txt) et identifiant de l'objet dans le set, null hors objets de set */
+  /** set of the item (index of sets.txt) and identifier of the item in the set, null except for set items */
   setKey: string | null
   setItemId: number | null
-  /** identifiant de l'unique dans uniqueitems.txt, null hors objets uniques */
+  /** identifier of the unique in uniqueitems.txt, null except for unique items */
   uniqueId: number | null
-  /** taille dans l'inventaire, en cases, null si inconnue */
+  /** size in the inventory, in cells, null when unknown */
   invWidth: number | null
   invHeight: number | null
-  /** variante d'image (charmes, anneaux, amulettes, joyaux), null si l'objet n'en a pas */
+  /** image variant (charms, rings, amulets, jewels), null when the item has none */
   graphic: number | null
-  /** emplacements d'équipement (1 à 12) d'un personnage qui acceptent le type de l'objet ; vide s'il ne s'équipe pas */
+  /** equipment slots (1 to 12) of a character that accept the type of the item; empty when it cannot be worn */
   equipSlots: number[]
-  /** icônes de statistiques choisies par le backend, dans leur ordre d'affichage ; absent quand il n'y en a aucune */
+  /** statistic icons chosen by the backend, in their display order; missing when there is none */
   badges?: ItemStatBadge[]
 }
 
-/** statistique représentée par une icône dans les listes d'objets */
+/** statistic shown by an icon in the lists of items */
 export type BadgeStat =
   | 'fireResist'
   | 'coldResist'
@@ -345,18 +347,18 @@ export type BadgeStat =
   | 'magicFind'
   | 'skillTab'
 
-/** icône d'une statistique d'un objet, indépendante de la langue (le texte reste celui de la propriété) */
+/** icon of a statistic of an item, independent of the language (the text stays the one of the property) */
 export interface ItemStatBadge {
   stat: BadgeStat
-  /** indice dans `DescribedItem.properties` de la ligne d'origine, affichée en infobulle */
+  /** index in `DescribedItem.properties` of the original line, shown in the tooltip */
   property: number
-  /** nombre affiché */
+  /** number shown */
   value: number
-  /** fin d'une plage (`value`-`max`), dégâts de poison seulement */
+  /** end of a range (`value`-`max`), poison damage only */
   max?: number
-  /** classe de l'arbre de compétences (identifiant comme CharacterInfo.classId), skillTab seulement */
+  /** class of the skill tree (identifier like CharacterInfo.classId), skillTab only */
   classId?: number
-  /** la ligne sans la classe entre parenthèses, skillTab seulement */
+  /** the line without the class in parentheses, skillTab only */
   text?: string
 }
 
@@ -386,17 +388,17 @@ export interface UniqueInfo {
   id: number
   name: string
   baseName: string
-  /** tous les exemplaires possédés : personnages actifs d'abord */
+  /** all the copies owned: active characters first */
   owners: SetOwner[]
 }
 
-/** exemplaires d'un mot runique sur une même famille de base (arme, armure, heaume, bouclier) */
+/** copies of a runeword on one family of base (weapon, armour, helm, shield) */
 export interface RunewordInfo {
   name: string
-  /** clé de la famille de base, celle de `DescribedItem.category` */
+  /** key of the family of the base, the one of `DescribedItem.category` */
   category: string
   categoryLabel: string
-  /** tous les exemplaires possédés : personnages actifs d'abord */
+  /** all the copies owned: active characters first */
   owners: SetOwner[]
 }
 
@@ -406,7 +408,7 @@ export interface SetInfo {
   members: SetMember[]
 }
 
-/** cases d'une grille prises par un objet caché (objet divers non listé : potion, tome, clé…) */
+/** cells of a grid taken by a hidden item (miscellaneous item not listed: potion, tome, key…) */
 export interface OccupiedCells {
   location: string
   x: number
@@ -416,8 +418,8 @@ export interface OccupiedCells {
 }
 
 /**
- * objets de l'inventaire d'un même groupe « un seul par inventaire » du jeu (carry1 : Annihilus, Torche de l'Enfer,
- * Fortune de Gheed, charmes « Renewed »…), quand il en a plusieurs : `ItemRecord.id` de la même réponse
+ * items of the inventory in one "only one per inventory" group of the game (carry1: Annihilus, Hellfire Torch, Gheed's
+ * Fortune, "Renewed" charms…), when it has several: `ItemRecord.id` of the same answer
  */
 export interface CarryConflict {
   itemIds: string[]
@@ -436,226 +438,226 @@ export interface ItemRecord {
   locationLabel: string
   x: number
   y: number
-  /** empreinte de l'objet (16 chiffres hexadécimaux, sans les bits de position) : garde du déplacement */
+  /** fingerprint of the item (16 hexadecimal digits, without the bits of the position): guard of the move */
   contentHash: string
-  /** objet compact du jeu (runes, gemmes, potions, parchemins, objets de quête…), sans identifiant du jeu */
+  /** compact item of the game (runes, gems, potions, scrolls, quest items…), without a game identifier */
   compact: boolean
-  /** son identifiant du jeu est porté par plusieurs objets (objet dupliqué) */
+  /** its game identifier is held by several items (duplicated item) */
   duplicateId: boolean
 }
 
-/** fiche d'un personnage (`GET /api/character`) */
+/** sheet of a character (`GET /api/character`) */
 export interface CharacterDetail {
   character: CharacterInfo
   items: ItemRecord[]
   hiddenCells: OccupiedCells[]
   /**
-   * objets cachés de l'inventaire, du coffre personnel, du cube et de l'équipement (carquois) : pour les layouts
-   * seulement (dessinés, choisis, déplacés), jamais listés ni comptés ; les cases de ceux des grilles sont aussi dans
-   * `hiddenCells`. Vide quand le réglage `showMiscItems` les liste
+   * hidden items of the inventory, of the personal stash, of the cube and of the equipment (quiver): for the layouts
+   * only (drawn, chosen, moved), never listed nor counted; the cells of those of the grids are also in `hiddenCells`.
+   * Empty when the setting `showMiscItems` lists them
    */
   hiddenItems: ItemRecord[]
   inventoryCarryConflicts: CarryConflict[]
   stats: CharacterStats
-  /** absent sans mercenaire de type et d'expérience connus */
+  /** missing without a mercenary of known type and experience */
   mercenaryStats: MercenaryStats | null
-  /** identité du mercenaire ; absente sans mercenaire ou pour un type inconnu de `hireling.txt` */
+  /** identity of the mercenary; missing without a mercenary, or for a type unknown to `hireling.txt` */
   mercenary: MercenaryInfo | null
-  /** expérience du personnage ; son niveau est `character.level` */
+  /** experience of the character; its level is `character.level` */
   experience: CharacterExperience | null
-  /** quêtes et points de passage, les 5 actes dans l'ordre ; vide si les sections de la sauvegarde sont illisibles */
+  /** quests and waypoints, the 5 acts in order; empty when the sections of the save are unreadable */
   quests: QuestAct[]
-  /** arbres de compétences de la classe et compétences données par les objets : onglet Compétences de la fiche */
+  /** skill trees of the class and skills given by the items: Skills tab of the sheet */
   skills: SkillTrees
 }
 
-/** compétences d'un personnage : les trois arbres de sa classe, puis les compétences des objets hors de sa classe */
+/** skills of a character: the three trees of its class, then the skills of the items outside its class */
 export interface SkillTrees {
-  /** les trois arbres, dans l'ordre du jeu */
+  /** the three trees, in the order of the game */
   trees: SkillTree[]
-  /** compétences données par les objets hors de la classe, de niveau non nul dans un des jeux d'armes */
+  /** skills given by the items outside the class, whose level is not zero with one of the weapon sets */
   itemSkills: ItemSkillLine[]
-  /** bonus de compétences des objets actifs, par jeu d'armes (I, II), triés par le backend : résumé de l'onglet */
+  /** skill bonuses of the active items, per weapon set (I, II), sorted by the backend: summary of the tab */
   bonuses: [SkillBonus[], SkillBonus[]]
 }
 
 /**
- * bonus de compétences d'une source : toutes les compétences, celles de la classe, d'un arbre, d'une compétence de la
- * classe, d'une compétence quelconque (`otherSkill`) ou celles d'un élément de dégâts (`elementSkills`, « +1 aux
- * compétences de Feu » : la statistique `item_elemskill` du jeu)
+ * skill bonus of a source: all the skills, those of the class, of a tree, of one skill of the class, of any skill
+ * (`otherSkill`) or those of a damage element (`elementSkills`, "+1 to Fire Skills": the statistic `item_elemskill` of
+ * the game)
  */
 export interface SkillBonus {
   kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill' | 'elementSkills' | 'aura'
-  /** niveaux ajoutés, jamais 0 ; aura : son niveau */
+  /** levels added, never 0; aura: its level */
   value: number
   /**
-   * nom de l'arbre (tree) ou de la compétence (skill, otherSkill, aura), ou texte du jeu sans la valeur (elementSkills :
-   * « to Fire Skills »), dans la langue des objets ; null sinon
+   * name of the tree (tree) or of the skill (skill, otherSkill, aura), or text of the game without the value
+   * (elementSkills: "to Fire Skills"), in the language of the items; null otherwise
    */
   target: string | null
-  /** source, nommée comme une ligne `SourceLine` : objet, bonus propre d'un objet de set, set complet */
+  /** source, named like a line `SourceLine`: item, own bonus of a set item, complete set */
   source: 'item' | 'ownSetBonus' | 'setBonus'
   name: string
-  /** setBonus seulement : nombre de pièces portées */
+  /** setBonus only: number of pieces worn */
   pieces: number | null
-  /** `ItemRecord.id` de l'objet (item, ownSetBonus) ; null pour un set complet */
+  /** `ItemRecord.id` of the item (item, ownSetBonus); null for a complete set */
   itemId: string | null
 }
 
-/** un arbre de compétences : son nom (langue de l'interface) et ses compétences, placées dans sa grille de 6 × 3 */
+/** a skill tree: its name (language of the interface) and its skills, placed in its grid of 6 × 3 */
 export interface SkillTree {
   name: string
   skills: SkillCell[]
 }
 
-/** une compétence d'un arbre */
+/** a skill of a tree */
 export interface SkillCell {
   id: number
-  /** nom, dans la langue de l'interface */
+  /** name, in the language of the interface */
   name: string
-  /** clé de son icône (`skillIcon`) */
+  /** key of its icon (`skillIcon`) */
   icon: string
-  /** ligne (1 à 6) et colonne (1 à 3) de l'arbre */
+  /** row (1 to 6) and column (1 to 3) of the tree */
   row: number
   column: number
   requiredLevel: number
-  /** ids des compétences prérequises, du même arbre */
+  /** ids of the prerequisite skills, of the same tree */
   requires: number[]
-  /** points investis */
+  /** points spent */
   base: number
-  /** niveau avec objets, par jeu d'armes (I, II) */
+  /** level with items, per weapon set (I, II) */
   levels: [number, number]
-  /** composition de ce niveau, par jeu d'armes ; commence par une ligne `base` quand `base` > 0 */
+  /** what this level is made of, per weapon set; starts with a `base` line when `base` > 0 */
   sources: [SourceLine[], SourceLine[]]
-  /** élément des dégâts de la compétence, nul si elle n'en inflige pas d'élémentaire ni de magiques */
+  /** element of the damage of the skill, null when it deals neither elemental nor magic damage */
   element: SkillElement | null
 }
 
-/** élément des dégâts d'une compétence (classe `damage <élément>` de `style.css`, clé `skills.element.<élément>`) */
+/** element of the damage of a skill (class `damage <element>` of `style.css`, key `skills.element.<element>`) */
 export type SkillElement = 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
 
 /**
- * compétence donnée par les objets hors de la classe, ou aura donnée par un objet (`aura`) : une même compétence peut
- * figurer deux fois, compétence puis aura (lignes triées par id)
+ * skill given by the items outside the class, or aura given by an item (`aura`): the same skill can appear twice, skill
+ * then aura (lines sorted by id)
  */
 export interface ItemSkillLine {
   id: number
   name: string
   icon: string
   /**
-   * aura donnée par un objet (statistique `item_aura`) : son niveau est celui écrit sur l'objet, qu'aucun bonus de
-   * compétences ne monte
+   * aura given by an item (statistic `item_aura`): its level is the one written on the item, which no skill bonus
+   * raises
    */
   aura: boolean
   levels: [number, number]
   sources: [SourceLine[], SourceLine[]]
-  /** élément des dégâts, comme `SkillCell.element` */
+  /** element of the damage, like `SkillCell.element` */
   element: SkillElement | null
 }
 
-/** quêtes et points de passage d'un acte : onglet Quêtes et points de passage de la fiche */
+/** quests and waypoints of an act: Quests and waypoints tab of the sheet */
 export interface QuestAct {
-  /** 1 à 5 */
+  /** 1 to 5 */
   act: number
   quests: QuestLine[]
   waypoints: WaypointLine[]
 }
 
-/** une quête et son état dans chaque difficulté */
+/** a quest and its state in each difficulty */
 export interface QuestLine {
-  /** clé stable `a1q1` … `a5q6`, ordre de la sauvegarde */
+  /** stable key `a1q1` … `a5q6`, order of the save */
   id: string
-  /** nom dans la langue de l'interface */
+  /** name in the language of the interface */
   name: string
-  /** Normal, Cauchemar, Enfer */
+  /** Normal, Nightmare, Hell */
   difficulties: QuestStatus[]
 }
 
 export interface QuestStatus {
   state: 'done' | 'started' | 'notStarted'
-  /** récompense pas encore prise, null si aucune */
+  /** reward not taken yet, null when there is none */
   reward: 'pending' | 'imbue' | 'socket' | 'scroll' | 'personalize' | null
 }
 
-/** un point de passage et s'il est activé dans chaque difficulté (Normal, Cauchemar, Enfer) */
+/** a waypoint, and whether it is activated in each difficulty (Normal, Nightmare, Hell) */
 export interface WaypointLine {
   name: string
   active: boolean[]
 }
 
-/** expérience du personnage : barre de progression vers le niveau suivant de l'onglet Personnage */
+/** experience of the character: progress bar towards the next level of the Character tab */
 export interface CharacterExperience {
   experience: number
-  /** expérience au début du niveau actuel */
+  /** experience at the start of the current level */
   levelExperience: number
-  /** expérience du niveau suivant ; null au niveau maximum (99) */
+  /** experience of the next level; null at the maximum level (99) */
   nextLevelExperience: number | null
 }
 
 /**
- * aura donnée par les objets du mercenaire (« Aura de Conviction de niveau 12 quand l'objet est équipé »
- * d'Infinity…) ; une même aura donnée par plusieurs objets additionne leurs niveaux
+ * aura given by the items of the mercenary ("Level 12 Conviction Aura When Equipped" of Infinity…); the same aura given
+ * by several items adds up their levels
  */
 export interface MercenaryAura {
-  /** identifiant indépendant de la langue (colonne `skill` de skills.txt), pour son icône */
+  /** identifier independent of the language (column `skill` of skills.txt), for its icon */
   skill: string
-  /** nom de l'aura, dans la langue des objets */
+  /** name of the aura, in the language of the items */
   name: string
-  /** élément de ses dégâts, comme `SkillCell.element` ; nul sans dégâts élémentaires ni magiques */
+  /** element of its damage, like `SkillCell.element`; null without elemental or magic damage */
   element: SkillElement | null
-  /** somme des niveaux donnés par les objets */
+  /** sum of the levels given by the items */
   level: number
-  /** une ligne `item` par objet qui la donne (nom, `itemId`, niveau), dont la somme donne `level` */
+  /** one `item` line per item that gives it (name, `itemId`, level), whose sum gives `level` */
   sources: SourceLine[]
 }
 
-/** identité et expérience du mercenaire, textes dans la langue de l'interface */
+/** identity and experience of the mercenary, texts in the language of the interface */
 export interface MercenaryInfo {
   name: string
-  /** type : Rogue Scout, Desert Mercenary, Iron Wolf, Barbarian… */
+  /** type: Rogue Scout, Desert Mercenary, Iron Wolf, Barbarian… */
   kind: string
-  /** acte d'embauche, 1 à 5 */
+  /** act where it is hired, 1 to 5 */
   act: number
-  /** difficulté d'embauche : 1 normal, 2 cauchemar, 3 enfer */
+  /** difficulty where it is hired: 1 normal, 2 nightmare, 3 hell */
   difficulty: number
-  /** variante : nom de sa première compétence (Prayer, Holy Freeze…), vide si aucune */
+  /** variant: name of its first skill (Prayer, Holy Freeze…), empty when there is none */
   variant: string
   /**
-   * compétence de la variante, identifiant indépendant de la langue (colonne `skill` de skills.txt : Prayer,
-   * Holy Freeze, Cold Arrow…), vide si aucune ; donne son icône
+   * skill of the variant, identifier independent of the language (column `skill` of skills.txt: Prayer, Holy Freeze,
+   * Cold Arrow…), empty when there is none; gives its icon
    */
   variantSkill: string
-  /** niveau de base de la compétence de variante, sans objets ; 0 sans compétence de variante */
+  /** base level of the skill of the variant, without items; 0 without a skill of the variant */
   variantSkillLevel: number
-  /** niveau de la compétence de variante avec les objets du mercenaire (+ toutes compétences…) ; 0 sans compétence */
+  /** level of the skill of the variant with the items of the mercenary (+ all skills…); 0 without a skill */
   variantSkillLevelWithItems: number
   /**
-   * détail par source du niveau avec objets : la base, puis les objets et bonus de sets, dont la somme donne
-   * `variantSkillLevelWithItems` ; [] sans compétence de variante
+   * detail by source of the level with items: the base, then the items and the set bonuses, whose sum gives
+   * `variantSkillLevelWithItems`; [] without a skill of the variant
    */
   variantSkillLevelSources: SourceLine[]
-  /** auras données par les objets portés (pas celle de la variante), triées par identifiant ; [] sans aucune */
+  /** auras given by the items worn (not the one of the variant), sorted by identifier; [] when there is none */
   auras: MercenaryAura[]
   dead: boolean
   level: number
   experience: number
-  /** expérience au début du niveau actuel */
+  /** experience at the start of the current level */
   levelExperience: number
-  /** expérience du niveau suivant ; null au niveau maximum */
+  /** experience of the next level; null at the maximum level */
   nextLevelExperience: number | null
 }
 
-/** statistiques d'un porteur, de base ou avec ses objets */
+/** statistics of a wearer, base ones or with its items */
 export interface StatValues {
   strength: number
   dexterity: number
-  /** null pour le mercenaire */
+  /** null for the mercenary */
   vitality: number | null
   energy: number | null
   life: number
   mana: number | null
   stamina: number | null
-  /** [normal, cauchemar, enfer], plafonnées */
+  /** [normal, nightmare, hell], capped */
   resistances: { fire: number[]; cold: number[]; lightning: number[]; poison: number[] }
   maxResistances: { fire: number; cold: number; lightning: number; poison: number }
   attackSpeed: number
@@ -674,49 +676,49 @@ export interface CharacterStats {
   unusedStatPoints: number
   unusedSkillPoints: number
   base: StatValues
-  /** [jeu d'armes I, jeu d'armes II] */
+  /** [weapon set I, weapon set II] */
   equipped: StatValues[]
-  /** détail des valeurs avec objets, parallèle à `equipped` */
+  /** detail of the values with items, parallel to `equipped` */
   equippedSources: StatBreakdown[]
   /**
-   * objets inutilisables, parallèle à `equipped` : ids (`ItemRecord.id`) des objets portés et des charmes de
-   * l'inventaire non comptés avec ce jeu d'armes, leurs conditions n'étant pas remplies (fond rouge, comme en jeu)
+   * unusable items, parallel to `equipped`: ids (`ItemRecord.id`) of the items worn and of the charms of the inventory
+   * not counted with this weapon set, because their requirements are not met (red background, as in the game)
    */
   unusableItems: string[][]
 }
 
-/** `level` : pour les conditions de ses objets */
+/** `level`: for the requirements of its items */
 export interface MercenaryStats {
   level: number
   base: StatValues
   equipped: StatValues
   equippedSources: StatBreakdown
-  /** défense, sans et avec objets ; `sources` s'additionnent en `withItems` */
+  /** defence, without and with items; `sources` add up to `withItems` */
   defense: { base: number; withItems: number; sources: SourceLine[] }
   /**
-   * dégâts avec objets, un type par ligne et seulement ceux qui ne sont pas nuls, dans l'ordre physique, feu, froid,
-   * foudre, poison, magie ; [] sans dégâts
+   * damage with items, one type per line and only those that are not zero, in the order physical, fire, cold,
+   * lightning, poison, magic; [] without damage
    */
   damage: DamageLine[]
-  /** ids (`ItemRecord.id`) des objets du mercenaire non comptés, leurs conditions n'étant pas remplies */
+  /** ids (`ItemRecord.id`) of the items of the mercenary not counted, because their requirements are not met */
   unusableItems: string[]
 }
 
-/** type de dégâts, dans l'ordre de l'écran du jeu */
+/** damage type, in the order of the screen of the game */
 export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
 
-/** dégâts d'un type : minimum, maximum et leur détail par source */
+/** damage of a type: minimum, maximum and their detail by source */
 export interface DamageLine {
   kind: DamageKind
   min: number
   max: number
-  /** poison seulement : durée en secondes ; null sinon */
+  /** poison only: duration in seconds; null otherwise */
   seconds: number | null
-  /** lignes dont les `min` et les `max` s'additionnent en `min` et `max` */
+  /** lines whose `min` and `max` add up to `min` and `max` */
   sources: DamageSourceLine[]
 }
 
-/** nature d'une ligne du détail des dégâts */
+/** kind of a line of the detail of the damage */
 export type DamageSourceKind =
   | 'base'
   | 'item'
@@ -727,18 +729,18 @@ export type DamageSourceKind =
   | 'dexterity'
   | 'rounding'
 
-/** part d'une source dans les dégâts d'un type : son minimum et son maximum */
+/** share of a source in the damage of a type: its minimum and its maximum */
 export interface DamageSourceLine {
   kind: DamageSourceKind
-  /** nom de l'objet (item, ownSetBonus) ou du set (setBonus), dans la langue des objets ; null sinon */
+  /** name of the item (item, ownSetBonus) or of the set (setBonus), in the language of the items; null otherwise */
   name: string | null
-  /** setBonus seulement : nombre de pièces portées */
+  /** setBonus only: number of pieces worn */
   pieces: number | null
   min: number
   max: number
 }
 
-/** nature d'une ligne du détail d'une valeur */
+/** kind of a line of the detail of a value */
 export type SourceKind =
   | 'base'
   | 'quest'
@@ -751,19 +753,19 @@ export type SourceKind =
   | 'penalty'
   | 'cap'
 
-/** part d'une source dans une valeur ; les lignes d'une statistique s'additionnent en sa valeur avec objets */
+/** share of a source in a value; the lines of a statistic add up to its value with items */
 export interface SourceLine {
   kind: SourceKind
-  /** nom de l'objet (item, ownSetBonus) ou du set (setBonus), dans la langue des objets ; null sinon */
+  /** name of the item (item, ownSetBonus) or of the set (setBonus), in the language of the items; null otherwise */
   name: string | null
-  /** setBonus seulement : nombre de pièces portées */
+  /** setBonus only: number of pieces worn */
   pieces: number | null
-  /** `ItemRecord.id` de l'objet (item, ownSetBonus) ; null sinon */
+  /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number
 }
 
-/** détail par source de chaque valeur avec objets ; [] pour une valeur absente */
+/** detail by source of each value with items; [] for a missing value */
 export interface StatBreakdown {
   strength: SourceLine[]
   dexterity: SourceLine[]
@@ -772,7 +774,7 @@ export interface StatBreakdown {
   life: SourceLine[]
   mana: SourceLine[]
   stamina: SourceLine[]
-  /** [normal, cauchemar, enfer] */
+  /** [normal, nightmare, hell] */
   resistances: { fire: SourceLine[][]; cold: SourceLine[][]; lightning: SourceLine[][]; poison: SourceLine[][] }
   attackSpeed: SourceLine[]
   castRate: SourceLine[]
@@ -793,19 +795,19 @@ export interface Facet {
 }
 
 /**
- * ligne de résultats : un objet, ou tous les exemplaires d'un même unique / objet de set / mot runique (celui-ci par
- * famille de base : arme, armure, heaume, bouclier)
+ * line of results: an item, or all the copies of one unique / set item / runeword (the latter by family of base:
+ * weapon, armour, helm, shield)
  */
 export interface ItemGroup {
-  /** clé opaque : `unique:<id>`, `set:<id>`, `runeword:<nom normalisé>:<famille>` ou `item:<id>` */
+  /** opaque key: `unique:<id>`, `set:<id>`, `runeword:<normalised name>:<family>` or `item:<id>` */
   key: string
   items: ItemRecord[]
 }
 
 export interface ItemPage {
-  /** nombre d'objets */
+  /** number of items */
   total: number
-  /** nombre de lignes (exemplaires d'un même unique / objet de set / mot runique regroupés) */
+  /** number of lines (copies of one unique / set item / runeword grouped) */
   entryTotal: number
   page: number
   size: number
@@ -813,17 +815,17 @@ export interface ItemPage {
   categories: Facet[]
   qualities: Facet[]
   owners: Facet[]
-  /** types de base de la catégorie choisie (petit / grand / géant charme…), vide sans catégorie */
+  /** base types of the chosen category (small / large / grand charm…), empty without a category */
   codes?: Facet[]
 }
 
-/** détail d'un coffre partagé (`GET /api/stash`) */
+/** detail of a shared stash (`GET /api/stash`) */
 export interface StashDetail {
-  /** objets listés */
+  /** items listed */
   items: ItemRecord[]
-  /** cases des onglets normaux prises par les objets cachés */
+  /** cells of the normal tabs taken by the hidden items */
   hiddenCells: OccupiedCells[]
-  /** objets cachés des onglets normaux : pour les layouts seulement, jamais listés ni comptés */
+  /** hidden items of the normal tabs: for the layouts only, never listed nor counted */
   hiddenItems: ItemRecord[]
 }
 
@@ -831,31 +833,31 @@ export interface StashInfo {
   id: string
   name: string
   file: string
-  /** type de partie, lu dans le nom du fichier (ModernSharedStash… : Reign of the Warlock, SharedStash… : Expansion) */
+  /** game kind, read in the name of the file (ModernSharedStash…: Reign of the Warlock, SharedStash…: Expansion) */
   gameKind: GameKind
-  /** coffre hardcore (« HardCore » dans le nom du fichier) */
+  /** hardcore stash ("HardCore" in the name of the file) */
   hardcore: boolean
   lastModified: number
   tabCount: number
   itemCount: number
   error: string | null
-  /** onglets normaux, vides compris */
+  /** normal tabs, empty ones included */
   normalTabs: number
-  /** coffre moderne : onglets Runes, Gems et Materials */
+  /** modern stash: Runes, Gems and Materials tabs */
   materialsTab: boolean
-  /** or total des onglets du coffre partagé */
+  /** total gold of the tabs of the shared stash */
   gold: number
-  /** nombre de runes (piles comptées par quantité) */
+  /** number of runes (stacks counted by quantity) */
   runes: number
-  /** nombre de gemmes (piles comptées par quantité) */
+  /** number of gems (stacks counted by quantity) */
   gems: number
-  /** nombre de matériaux : clés, organes, essences… (piles comptées par quantité) */
+  /** number of materials: keys, organs, essences… (stacks counted by quantity) */
   materials: number
-  /** nombre d'objets uniques */
+  /** number of unique items */
   uniques: number
-  /** nombre d'objets de set */
+  /** number of set items */
   sets: number
-  /** nombre de mots runiques */
+  /** number of runewords */
   runewords: number
 }
 
@@ -871,30 +873,30 @@ export interface MoveResult {
   files: string[]
 }
 
-/** destination d'un déplacement d'objet : propriétaire (id d'un personnage ou d'un coffre), place, emplacement, case */
+/** destination of an item move: owner (id of a character or of a stash), place, slot, cell */
 export interface MoveDestination {
   owner: string
-  /** clé d'emplacement : inventory, stash, cube, equipped, mercenary, stash-tab-<n> */
+  /** key of the place: inventory, stash, cube, equipped, mercenary, stash-tab-<n> */
   place: string
-  /** emplacement d'équipement 1 à 12, pour equipped et mercenary seulement */
+  /** equipment slot 1 to 12, for equipped and mercenary only */
   slot?: number
-  /** case choisie ; absente : première case libre */
+  /** chosen cell; missing: first free cell */
   cell?: { x: number; y: number }
 }
 
-/** avertissement d'un aperçu de déplacement, dans cet ordre : n'empêche pas le backend de déplacer */
+/** warning of the preview of a move, in this order: does not prevent the backend from moving */
 export interface MoveWarning {
   kind: 'class' | 'level' | 'strength' | 'dexterity'
-  /** dans la langue de l'interface */
+  /** in the language of the interface */
   message: string
   required: number
-  /** valeur effective du personnage (force ou dextérité : avec les bonus de son équipement) */
+  /** effective value of the character (strength or dexterity: with the bonuses of its equipment) */
   actual: number
-  /** force ou dextérité de base (sans bonus), montrée dans le message ; `null` pour la classe et le niveau */
+  /** base strength or dexterity (without bonuses), shown in the message; `null` for the class and the level */
   base: number | null
 }
 
-/** aperçu (ou résultat) d'un déplacement d'objet : place d'arrivée et empreinte de l'objet */
+/** preview (or result) of an item move: place of arrival and fingerprint of the item */
 export interface MovePreview {
   location: string
   locationLabel: string
@@ -904,69 +906,69 @@ export interface MovePreview {
   warnings: MoveWarning[]
 }
 
-/** objet d'un aperçu de série : case (grille) ou emplacement (poupée) choisi, sinon le backend le place */
+/** item of the preview of a series: cell (grid) or slot (doll) chosen, otherwise the backend places it */
 export interface MoveSeriesItem {
   itemId: string
   cell?: { x: number; y: number }
   slot?: number
 }
 
-/** réponse de l'aperçu d'une série, objet par objet dans l'ordre donné : aperçu accepté, ou refus */
+/** answer of the preview of a series, item by item in the order given: accepted preview, or refusal */
 export interface MoveSeriesPreview {
   items: { itemId: string; preview: MovePreview | null; error: { code: string; message: string } | null }[]
 }
 
 /**
- * clé d'une référence du tampon, donnée par sa vue et renvoyée pour la retirer :
- * `<dossier>/<fichier>|<liste>|<début>-<fin>|<identifiant>|<empreinte>`
+ * key of a reference of the buffer, given by its view and sent back to remove it:
+ * `<folder>/<file>|<list>|<start>-<end>|<identifier>|<fingerprint>`
  */
 export type BufferReference = string
 
-/** objet du tampon retrouvé dans sa sauvegarde, là où il est maintenant */
+/** item of the buffer found again in its save, where it is now */
 export interface BufferedItem {
   reference: BufferReference
-  /** nom de l'objet, dans la langue des objets au moment de l'ajout */
+  /** name of the item, in the language of the items when it was added */
   name: string
-  /** `ItemRecord.id` de l'objet, là où il est maintenant */
+  /** `ItemRecord.id` of the item, where it is now */
   itemId: string
   ownerId: string
-  /** "" = actifs */
+  /** "" = active */
   folder: string
   location: string
-  /** dans la langue de l'interface */
+  /** in the language of the interface */
   locationLabel: string
   x: number
   y: number
-  /** taille de l'objet en cases d'inventaire, comme `DescribedItem.invWidth` / `invHeight` */
+  /** size of the item in cells of the inventory, like `DescribedItem.invWidth` / `invHeight` */
   invWidth: number
   invHeight: number
-  /** emplacements d'équipement qui acceptent l'objet, comme `DescribedItem.equipSlots` */
+  /** equipment slots that accept the item, like `DescribedItem.equipSlots` */
   equipSlots: number[]
-  /** empreinte de l'objet, à donner au déplacement */
+  /** fingerprint of the item, to give to the move */
   contentHash: string
-  /** identifiant du jeu en double, comme `ItemRecord.duplicateId` */
+  /** duplicated game identifier, like `ItemRecord.duplicateId` */
   duplicateId: boolean
-  /** l'objet décrit, comme `ItemRecord.item` */
+  /** the item described, like `ItemRecord.item` */
   item: DescribedItem
 }
 
-/** référence retirée du tampon par cette lecture : objet disparu ou modifié */
+/** reference removed from the buffer by this reading: item gone or changed */
 export interface RemovedBufferItem {
   name: string
   reason: 'missing' | 'modified'
-  /** la raison, dans la langue de l'interface, sans le nom de l'objet */
+  /** the reason, in the language of the interface, without the name of the item */
   message: string
 }
 
-/** référence gardée sans vérification : sa sauvegarde ne se lit pas */
+/** reference kept without a check: its save cannot be read */
 export interface UnverifiedBufferItem {
   reference: BufferReference
   name: string
-  /** `<dossier>/<fichier>` illisible */
+  /** unreadable `<folder>/<file>` */
   file: string
 }
 
-/** tampon de déplacement, chaque référence recherchée à nouveau dans les sauvegardes */
+/** move buffer, each reference searched again in the saves */
 export interface BufferView {
   entries: BufferedItem[]
   removed: RemovedBufferItem[]
@@ -974,11 +976,11 @@ export interface BufferView {
 }
 
 /**
- * objet d'une liste de favoris : l'image de l'objet prise à son ajout (dans la langue des objets de ce moment), pour
- * le montrer même quand il n'est plus dans les sauvegardes, et les objets du dernier scan qui portent son identifiant
+ * item of a favourite list: the image of the item taken when it was added (in the language of the items at that time),
+ * to show it even when it is no longer in the saves, and the items of the last scan that have its identifier
  */
 export interface FavouriteItem {
-  /** identifiant du jeu, 8 chiffres hexadécimaux en minuscules */
+  /** game identifier, 8 hexadecimal digits in lower case */
   id: string
   name: string
   baseName: string
@@ -990,80 +992,80 @@ export interface FavouriteItem {
   setItemId: number | null
   invWidth: number | null
   invHeight: number | null
-  /** objets listés qui portent cet identifiant : aucun = introuvable, plusieurs = identifiant en double */
+  /** items listed that have this identifier: none = not found, several = duplicated identifier */
   copies: ItemRecord[]
-  /** dernier endroit où un scan l'a trouvé (gardé quand il est introuvable), null tant qu'aucun scan ne l'a trouvé */
+  /** last place where a scan found it (kept when it is not found), null as long as no scan has found it */
   lastSeen: FavouriteLastSeen | null
 }
 
-/** dernier endroit où un scan a trouvé un favori : les champs de même nom d'`ItemRecord` */
+/** last place where a scan found a favourite: the fields of the same name of `ItemRecord` */
 export interface FavouriteLastSeen {
   ownerType: 'character' | 'stash'
   ownerId: string
-  /** nom du propriétaire ; pour un coffre partagé, dans la langue du scan qui l'a vu */
+  /** name of the owner; for a shared stash, in the language of the scan that saw it */
   ownerName: string
   folder: string
   archived: boolean
-  /** clé de l'emplacement (`inventory`, `equipped`, `stash-tab-2`…) */
+  /** key of the place (`inventory`, `equipped`, `stash-tab-2`…) */
   location: string
-  /** case (colonne, ligne), ou numéro de l'emplacement d'équipement dans `x` */
+  /** cell (column, row), or number of the equipment slot in `x` */
   x: number
   y: number
 }
 
-/** liste de favoris nommée, ses objets dans l'ordre de leur ajout */
+/** named favourite list, its items in their order: a new one goes at the end, unless a position is given */
 export interface FavouriteList {
   name: string
   entries: FavouriteItem[]
 }
 
-/** listes de favoris, triées par nom sans tenir compte de la casse : la réponse de toutes les routes des favoris */
+/** favourite lists, sorted by name whatever the case: the answer of every route of the favourites */
 export interface FavouritesView {
   lists: FavouriteList[]
 }
 
-/** réponse de « mettre une liste dans le tampon » : les deux vues, puis les noms des objets selon leur sort */
+/** answer of "put a list in the buffer": the two views, then the names of the items by what became of them */
 export interface FavouritesBufferResult {
   favourites: FavouritesView
   buffer: BufferView
   added: string[]
   alreadyInBuffer: string[]
   notFound: string[]
-  /** identifiant en double : seul le premier exemplaire est entré dans le tampon */
+  /** duplicated identifier: only the first copy entered the buffer */
   firstCopyOnly: string[]
 }
 
-/** état de la collection d'un mode : pas commencée, commencée, ou illisible (son fichier ne se lit pas) */
+/** state of the collection of a mode: not started, started, or unreadable (its file cannot be read) */
 export type CollectionState = 'notStarted' | 'started' | 'unreadable'
-/** origine d'une trouvaille : la Chronique du jeu, un scan, ou déjà là au démarrage (reprise de l'existant) */
+/** origin of a find: the Chronicle of the game, a scan, or already there at the start (existing items taken over) */
 export type FindOrigin = 'chronicle' | 'scan' | 'foundBefore'
-/** état d'une entrée : jamais trouvée, trouvée et vue par le dernier scan, trouvée mais plus vue */
+/** state of an entry: never found, found and seen by the last scan, found but no longer seen */
 export type EntryState = 'missing' | 'owned' | 'notOwned'
 
-/** collection du mode affiché, pour l'onglet Collection (`GET /api/collection`) ; dates en millisecondes */
+/** collection of the mode shown, for the Collection tab (`GET /api/collection`); dates in milliseconds */
 export interface CollectionView {
   gameMode: GameMode
   state: CollectionState
-  /** null sauf `started` */
+  /** null except for `started` */
   startedAt: number | null
   found: number
-  /** entrées du catalogue du mode ; 0 si `unreadable` */
+  /** entries of the catalogue of the mode; 0 when `unreadable` */
   total: number
   novelties: number
-  /** libellé de chaque origine, dans la langue de l'interface */
+  /** label of each origin, in the language of the interface */
   originLabels: Record<FindOrigin, string>
-  /** uniques, objets de set, runes, mots runiques ; `notStarted` : leur total seul ; `unreadable` : aucune */
+  /** uniques, set items, runes, runewords; `notStarted`: their total only; `unreadable`: none */
   categories: CollectionGroup[]
-  /** les 20 trouvailles les plus récentes, la plus récente d'abord */
+  /** the 20 most recent finds, the most recent first */
   lastFinds: RecentFind[]
-  /** un point par jour local qui a une trouvaille, le plus ancien d'abord */
+  /** one point per local day that has a find, the oldest first */
   progress: ProgressPoint[]
 }
 
-/** catégorie du mur ou l'un de ses sous-groupes, même forme à toute profondeur */
+/** category of the wall or one of its sub-groups, the same shape at every depth */
 export interface CollectionGroup {
   key: string
-  /** dans la langue de l'interface ; nom d'un set dans la langue des objets */
+  /** in the language of the interface; name of a set in the language of the items */
   label: string
   found: number
   total: number
@@ -1071,38 +1073,38 @@ export interface CollectionGroup {
   entries: CollectionEntry[]
 }
 
-/** ce qu'il y a à trouver : un unique, un objet de set, une rune ou un mot runique */
+/** what there is to find: a unique, a set item, a rune or a runeword */
 export interface CollectionEntry {
-  /** `unique:<id>`, `set:<id>`, `rune:<code>` ou `runeword:<nom>` */
+  /** `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` */
   key: string
-  /** dans la langue des objets */
+  /** in the language of the items */
   name: string
-  /** code de la base, pour son image ; null pour un mot runique */
+  /** code of the base, for its image; null for a runeword */
   code: string | null
   category: string | null
   uniqueId: number | null
   setItemId: number | null
-  /** codes des runes d'un mot runique, dans l'ordre ; vide sinon */
+  /** codes of the runes of a runeword, in order; empty otherwise */
   runes: string[]
   state: EntryState
-  /** null si `missing` */
+  /** null when `missing` */
   find: EntryFind | null
-  /** exemplaires du dernier scan ; vide sauf `owned` */
+  /** copies of the last scan; empty except for `owned` */
   copies: CollectionCopy[]
 }
 
 export interface EntryFind {
   foundAt: number
   origin: FindOrigin
-  /** ce qui l'a fait tomber (Chronique), dans la langue des objets ; null sinon */
+  /** what dropped it (Chronicle), in the language of the items; null otherwise */
   source: string | null
-  /** pas encore vue */
+  /** not seen yet */
   novelty: boolean
 }
 
-/** exemplaire d'une entrée : les champs de SetOwner, et l'objet qui le sertit s'il est dans une châsse */
+/** copy of an entry: the fields of SetOwner, and the item that holds it when it is in a socket */
 export interface CollectionCopy extends SetOwner {
-  /** nom de l'objet qui le sertit, dans la langue des objets ; null s'il n'est pas serti */
+  /** name of the item that holds it, in the language of the items; null when it is not in a socket */
   socketedIn: string | null
 }
 
@@ -1115,161 +1117,161 @@ export interface RecentFind {
 }
 
 export interface ProgressPoint {
-  /** jour local, `YYYY-MM-DD` */
+  /** local day, `YYYY-MM-DD` */
   date: string
-  /** entrées trouvées à la fin de ce jour */
+  /** entries found at the end of this day */
   found: number
 }
 
 /**
- * copie de la collection du mode affiché gardée par une copie quotidienne (`GET /api/collection/copies`, la plus
- * récente d'abord) ; une copie illisible n'a ni date de début ni trouvailles, et ne se restaure pas
+ * copy of the collection of the mode shown, kept by a daily backup (`GET /api/collection/copies`, the most recent
+ * first); an unreadable copy has neither a start date nor finds, and cannot be restored
  */
 export interface CollectionBackup {
-  /** nom du dossier de la copie (`20261216-ROTW`) : la clé de la restauration, jamais affiché */
+  /** name of the folder of the copy (`20261216-ROTW`): the key of the restoration, never shown */
   day: string
-  /** même jour, au format ISO (`2026-12-16`) */
+  /** same day, in the ISO format (`2026-12-16`) */
   date: string
   readable: boolean
-  /** début de la collection copiée, en millisecondes ; null si la copie est illisible */
+  /** start of the copied collection, in milliseconds; null when the copy is unreadable */
   startedAt: number | null
-  /** entrées trouvées de la collection copiée ; null si la copie est illisible */
+  /** entries found of the copied collection; null when the copy is unreadable */
   found: number | null
-  /** début de la collection datée gardée par la copie ; null si elle n'en garde pas, ou si elle est illisible */
+  /** start of the dated collection kept by the copy; null when it keeps none, or when it is unreadable */
   datedStartedAt: number | null
-  /** la collection datée gardée par la copie est illisible : elle n'est pas remise en place */
+  /** the dated collection kept by the copy is unreadable: it is not put back */
   datedUnreadable: boolean
-  /** trophées gardés par la copie ; null s'ils sont illisibles */
+  /** trophies kept by the copy; null when they are unreadable */
   trophies: number | null
-  /** un trophée de la copie a la date de début de la collection datée en cours : la restaurer finit celle-ci */
+  /** a trophy of the copy has the start date of the dated collection in progress: restoring it ends the latter */
   currentWonAsTrophy: boolean
 }
 
 /**
- * choix de l'utilisateur entre deux collections datées, à la restauration d'une copie ou à l'import d'un zip : garder
- * celle en cours, ou la remplacer par celle apportée (celle en cours est mise de côté d'abord)
+ * choice of the user between two dated collections, when a copy is restored or a zip imported: keep the one in
+ * progress, or replace it with the one brought (the one in progress is set aside first)
  */
 export type DatedChoice = 'keep' | 'replace'
 
 /**
- * ce qu'est devenue la collection datée apportée par une restauration ou un import : aucune à apporter, remise en
- * place, celle en cours gardée (choix), celle en cours remplacée, déjà un trophée, ou illisible
+ * what became of the dated collection brought by a restoration or an import: none to bring, put back, the one in
+ * progress kept (choice), the one in progress replaced, already a trophy, or unreadable
  */
 export type DatedOutcome = 'none' | 'restored' | 'kept' | 'replaced' | 'alreadyTrophy' | 'unreadable'
 
-/** collection restaurée depuis une copie (`POST /api/collection/restore`) */
+/** collection restored from a copy (`POST /api/collection/restore`) */
 export interface CollectionRestored {
   day: string
   startedAt: number
   found: number
-  /** chemin complet du fichier de la collection remplacée, mis de côté ; null si le mode n'en avait pas */
+  /** full path of the file of the collection replaced, set aside; null when the mode had none */
   setAside: string | null
-  /** ce qu'est devenue la collection datée de la copie */
+  /** what became of the dated collection of the copy */
   dated: DatedOutcome
-  /** chemin complet du fichier de la collection datée en cours, remplacée ou finie, mis de côté ; null sinon */
+  /** full path of the file of the dated collection in progress, replaced or ended, set aside; null otherwise */
   datedSetAside: string | null
-  /** un trophée de la copie a la date de début de la collection datée en cours : déjà gagnée, elle est finie */
+  /** a trophy of the copy has the start date of the dated collection in progress: already won, it is ended */
   datedWonAsTrophy: boolean
-  /** trophées de la copie ajoutés à ceux du mode */
+  /** trophies of the copy added to those of the mode */
   trophiesAdded: number
 }
 
 /**
- * collection montrée par l'onglet Collection (`which` de `GET /api/collection`) : la globale, la collection datée en
- * cours, ou un trophée nommé par sa date de début (`TrophyEntry.startedAt`)
+ * collection shown by the Collection tab (`which` of `GET /api/collection`): the global one, the dated collection in
+ * progress, or a trophy named by its start date (`TrophyEntry.startedAt`)
  */
 export type CollectionChoice = { which: 'global' } | { which: 'dated' } | { which: 'trophy'; started: number }
 
 /**
- * état de la collection datée d'un mode : aucune, en cours, en pause (réglage coupé), complète (trophée au prochain
- * scan) ou illisible (elle ne peut que se supprimer)
+ * state of the dated collection of a mode: none, in progress, paused (setting off), complete (trophy at the next scan)
+ * or unreadable (it can only be deleted)
  */
 export type DatedCollectionState = 'none' | 'inProgress' | 'paused' | 'complete' | 'unreadable'
 
-/** collection datée du mode affiché ; dates en millisecondes */
+/** dated collection of the mode shown; dates in milliseconds */
 export interface DatedCollectionSummary {
   state: DatedCollectionState
-  /** null pour `none` et `unreadable` */
+  /** null for `none` and `unreadable` */
   startedAt: number | null
-  /** null sauf `complete` */
+  /** null except for `complete` */
   endedAt: number | null
   found: number
 }
 
-/** trophée : une collection datée complète, en lecture seule ; dates en millisecondes */
+/** trophy: a complete dated collection, read-only; dates in milliseconds */
 export interface TrophyEntry {
   startedAt: number
   endedAt: number
   found: number
 }
 
-/** collection datée du mode affiché et ses trophées (`GET /api/collection/dated`), pour le sélecteur de l'onglet */
+/** dated collection of the mode shown and its trophies (`GET /api/collection/dated`), for the selector of the tab */
 export interface DatedCollections {
-  /** réglage `datedCollections` ; faux : `dated.state` vaut `none` et `trophies` est vide */
+  /** setting `datedCollections`; false: `dated.state` is `none` and `trophies` is empty */
   enabled: boolean
-  /** entrées du catalogue du mode : les 100 % d'une collection datée */
+  /** entries of the catalogue of the mode: the 100% of a dated collection */
   total: number
   dated: DatedCollectionSummary
-  /** triés par date de début ; vide s'ils sont illisibles */
+  /** sorted by start date; empty when they are unreadable */
   trophies: TrophyEntry[]
   trophiesReadable: boolean
 }
 
-/** collection datée supprimée (`DELETE /api/collection/dated`) */
+/** dated collection deleted (`DELETE /api/collection/dated`) */
 export interface DatedCollectionDeleted {
-  /** trouvailles perdues ; null si elle était illisible */
+  /** finds lost; null when it was unreadable */
   found: number | null
-  /** chemin complet du fichier mis de côté ; null si elle n'avait pas de fichier */
+  /** full path of the file set aside; null when it had no file */
   setAside: string | null
 }
 
-/** collection actuelle d'un mode, comparée à celle d'un zip d'import ; début et trouvailles null hors `started` */
+/** current collection of a mode, compared to the one of an import zip; start and finds null except for `started` */
 export interface CurrentCollection {
   state: 'notStarted' | 'started' | 'unreadable'
   startedAt: number | null
   found: number | null
 }
 
-/** collection d'un mode contenue dans un zip d'import */
+/** collection of a mode held by an import zip */
 export interface ImportedCollection {
   mode: GameMode
-  /** début, en millisecondes */
+  /** start, in milliseconds */
   startedAt: number
   found: number
   current: CurrentCollection
 }
 
-/** liste de favoris d'un mode contenue dans un zip d'import ; `exists` : elle remplace une liste du même nom */
+/** favourite list of a mode held by an import zip; `exists`: it replaces a list of the same name */
 export interface ImportedFavouriteList {
   mode: GameMode
   name: string
   exists: boolean
 }
 
-/** historique contenu dans un zip d'import ; `exists` : il remplace celui de l'application */
+/** history held by an import zip; `exists`: it replaces the one of the application */
 export interface ImportedHistory {
   history: 'scans' | 'backups'
   exists: boolean
 }
 
-/** contenu d'un zip d'export (`POST /api/data/import/inspect`), rien n'est écrit */
+/** content of an export zip (`POST /api/data/import/inspect`), nothing is written */
 export interface DataImportInspection {
-  /** moment de l'export, en millisecondes UTC */
+  /** time of the export, in UTC milliseconds */
   exportedAt: number
   applicationVersion: string
-  /** le zip contient les réglages */
+  /** the zip holds the settings */
   settings: boolean
   collections: ImportedCollection[]
   favouriteLists: ImportedFavouriteList[]
   histories: ImportedHistory[]
   datedCollections: ImportedDatedCollection[]
-  /** un élément par fichier de trophées du zip, dans l'ordre du zip */
+  /** one element per file of trophies of the zip, in the order of the zip */
   trophies: ImportedTrophies[]
 }
 
 /**
- * trophées d'un mode contenus dans un zip d'import : `trophies` ceux du zip, `trophiesAdded` ceux que l'import ajoute
- * (le mode n'a pas de trophée de même date de début ; tous si les trophées du mode sont illisibles)
+ * trophies of a mode held by an import zip: `trophies` those of the zip, `trophiesAdded` those that the import adds
+ * (the mode has no trophy of the same start date; all of them when the trophies of the mode are unreadable)
  */
 export interface ImportedTrophies {
   mode: GameMode
@@ -1278,77 +1280,83 @@ export interface ImportedTrophies {
 }
 
 /**
- * collection datée d'un mode apportée par un zip d'import, ou ce que ses trophées seuls y font, comparée à celle en
- * cours du mode et à ses trophées ; dates en millisecondes
+ * dated collection of a mode brought by an import zip, or what its trophies alone do there, compared to the one in
+ * progress of the mode and to its trophies; dates in milliseconds
  */
 export interface ImportedDatedCollection {
   mode: GameMode
-  /** début de la collection datée du zip ; null si le zip n'apporte que des trophées, dont un finit celle en cours */
+  /**
+   * start of the dated collection of the zip; null when the zip only brings trophies, one of which ends the one in
+   * progress
+   */
   startedAt: number | null
-  /** début de la collection datée en cours ; null s'il n'y en a pas, ou si elle est illisible */
+  /** start of the dated collection in progress; null when there is none, or when it is unreadable */
   currentStartedAt: number | null
   currentUnreadable: boolean
-  /** un trophée du mode ou du zip a sa date de début : elle n'est pas remise en place */
+  /** a trophy of the mode or of the zip has its start date: it is not put back */
   alreadyTrophy: boolean
-  /** un trophée du zip a la date de début de la collection datée en cours : déjà gagnée, l'import la finit */
+  /** a trophy of the zip has the start date of the dated collection in progress: already won, the import ends it */
   currentWonAsTrophy: boolean
-  /** une autre collection datée est en cours, lisible ou non : l'import demande le choix de l'utilisateur */
+  /** another dated collection is in progress, readable or not: the import asks for the choice of the user */
   choiceRequired: boolean
 }
 
-/** ce qu'un import a fait des collections datées d'un mode */
+/** what an import did to the dated collections of a mode */
 export interface DatedImported {
   mode: GameMode
   dated: DatedOutcome
-  /** chemin complet du fichier de la collection datée en cours, remplacée ou finie, mis de côté ; null sinon */
+  /** full path of the file of the dated collection in progress, replaced or ended, set aside; null otherwise */
   setAside: string | null
-  /** un trophée du zip a la date de début de la collection datée en cours : déjà gagnée, elle est finie */
+  /** a trophy of the zip has the start date of the dated collection in progress: already won, it is ended */
   wonAsTrophy: boolean
 }
 
-/** ce qu'un import a écrit (`POST /api/data/import`) */
+/** what an import wrote (`POST /api/data/import`) */
 export interface DataImportResult {
   settings: boolean
   collections: number
   favouriteLists: number
   histories: number
   datedCollections: DatedImported[]
-  /** un élément par fichier de trophées du zip, dans l'ordre du zip */
+  /** one element per file of trophies of the zip, in the order of the zip */
   trophies: TrophiesImported[]
 }
 
-/** trophées du zip ajoutés à ceux d'un mode par un import ; 0 quand aucun n'était nouveau */
+/** trophies of the zip added to those of a mode by an import; 0 when none was new */
 export interface TrophiesImported {
   mode: GameMode
   trophiesAdded: number
 }
 
-/** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
+/** daily backup of the saves, in the backup folder (`GET /api/backup/copies`, the most recent first) */
 export interface BackupCopy {
-  /** nom du dossier de la copie (`20261216-ROTW`) : la clé des autres routes de la copie, jamais affichée */
+  /** name of the folder of the copy (`20261216-ROTW`): the key of the other routes of the copy, never shown */
   day: string
-  /** même jour, au format ISO (`2026-12-16`) */
+  /** same day, in the ISO format (`2026-12-16`) */
   date: string
   characterCount: number
 }
 
-/** personnage restauré depuis une copie quotidienne (`POST /api/backup/copies/{day}/restore`) */
+/** character restored from a daily backup (`POST /api/backup/copies/{day}/restore`) */
 export interface RestoreResult {
   name: string
-  /** "" = actifs */
+  /** "" = active */
   folder: string
-  /** un personnage du même nom était à cette place */
+  /** a character of the same name was at this place */
   replaced: boolean
   /**
-   * chemin complet du dossier où les fichiers remplacés ont été mis de côté, dans le dossier de données de
-   * l'application (`C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`), null sans remplacement
+   * full path of the folder where the files replaced were set aside, in the data folder of the application
+   * (`C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`), null when nothing was replaced
    */
   setAside: string | null
-  /** fichiers restaurés */
+  /** files restored */
   files: string[]
 }
 
-/** codes d'erreur du backend : ceux de l'application, puis ceux de la couche HTTP ; la liste suit le contrat openapi.yaml */
+/**
+ * error codes of the backend: those of the application, then those of the HTTP layer; the list follows the contract
+ * openapi.yaml
+ */
 export const API_ERROR_CODES = [
   'BAD_REQUEST',
   'NOT_FOUND',
@@ -1411,16 +1419,18 @@ export const API_ERROR_CODES = [
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 
-/** corps de toute réponse d'erreur du backend, application comme couche HTTP */
+/** body of every error answer of the backend, application and HTTP layer alike */
 export interface ApiErrorBody {
   code: ApiErrorCode
-  /** dans la langue de l'interface */
+  /** in the language of the interface */
   message: string
-  /** moment de la réponse */
+  /** time of the answer */
   timestamp: ApiInstant
 }
 
-/** erreur d'un appel : `code` est un ApiErrorCode, ou OFFLINE (backend injoignable, status 0), ou ERROR (corps illisible) */
+/**
+ * error of a call: `code` is an ApiErrorCode, or OFFLINE (backend unreachable, status 0), or ERROR (unreadable body)
+ */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -1431,16 +1441,16 @@ export class ApiError extends Error {
   }
 }
 
-/** corps d'erreur de l'API : code et message présents (sinon réponse d'un intermédiaire, sans corps exploitable) */
+/** error body of the API: code and message present (otherwise answer of an intermediary, without a usable body) */
 function isApiErrorBody(data: unknown): data is ApiErrorBody {
   const body = data as Partial<ApiErrorBody> | null
   return typeof body?.code === 'string' && typeof body.message === 'string'
 }
 
-/** en-têtes et corps d'une requête : rien, un zip (`Blob`) envoyé tel quel, ou des données en JSON */
+/** headers and body of a request: nothing, a zip (`Blob`) sent as it is, or data in JSON */
 function payload(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
   if (body === undefined) return { headers: undefined, body: undefined }
-  // type forcé : un navigateur peut nommer un zip application/x-zip-compressed, que le backend refuse
+  // forced type: a browser may name a zip application/x-zip-compressed, which the backend refuses
   if (body instanceof Blob) return { headers: { 'Content-Type': 'application/zip' }, body }
   return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
 }
@@ -1457,20 +1467,20 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
     if (isApiErrorBody(data)) throw new ApiError(res.status, data.code, data.message)
     throw new ApiError(res.status, 'ERROR', t('httpError', { status: res.status }))
   }
-  // 204 : réponse sans contenu
+  // 204: answer without content
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
 }
 
 const enc = encodeURIComponent
 
-/** paramètres de `GET /api/collection` : aucun pour la collection globale */
+/** parameters of `GET /api/collection`: none for the global collection */
 function collectionQuery(choice: CollectionChoice): string {
   if (choice.which === 'global') return ''
   return choice.which === 'dated' ? '?which=dated' : `?which=trophy&started=${choice.started}`
 }
 
-/** formats d'export de l'inventaire (`GET /api/items/export`) : CSV (zip d'un fichier par feuille), JSON, Excel */
+/** export formats of the inventory (`GET /api/items/export`): CSV (zip of one file per sheet), JSON, Excel */
 export const EXPORT_FORMATS = ['csv', 'json', 'xlsx'] as const
 export type ExportFormat = (typeof EXPORT_FORMATS)[number]
 
@@ -1486,27 +1496,27 @@ export const api = {
   runBackup: () => request<BackupOverview>('POST', '/api/backup/run'),
   backupRuns: (page = 0, size = 20) =>
     request<RunPage<BackupRun>>('GET', `/api/backup/runs?page=${page}&size=${size}`),
-  /** copies quotidiennes du dossier des copies, la plus récente d'abord */
+  /** daily backups of the backup folder, the most recent first */
   backupCopies: () => request<BackupCopy[]>('GET', '/api/backup/copies'),
-  /** personnages d'une copie ; `folder` / `archived` donnent leur place dans la copie */
+  /** characters of a copy; `folder` / `archived` give their place in the copy */
   backupCharacters: (day: string) => request<CharacterInfo[]>('GET', `/api/backup/copies/${enc(day)}/characters`),
-  /** fiche d'un personnage d'une copie, en lecture seule */
+  /** sheet of a character of a copy, read-only */
   backupCharacter: (day: string, folder: string, name: string) =>
     request<CharacterDetail>(
       'GET',
       `/api/backup/copies/${enc(day)}/character?folder=${enc(folder)}&name=${enc(name)}`,
     ),
   /**
-   * restaure un personnage d'une copie à sa place ; celui qu'il remplace est mis de côté dans le dossier `set-aside` du
-   * dossier de données de l'application
+   * restores a character of a copy at its place; the one it replaces is set aside in the `set-aside` folder of the data
+   * folder of the application
    */
   restoreCharacter: (day: string, folder: string, name: string) =>
     request<RestoreResult>('POST', `/api/backup/copies/${enc(day)}/restore`, { folder, name }),
-  /** ouvre le dossier de sauvegarde des réglages dans l'Explorateur Windows */
+  /** opens the backup folder of the settings in the Windows Explorer */
   openBackupFolder: () => request<void>('POST', '/api/backup/open-folder'),
-  /** ouvre le dossier d'une copie datée dans l'Explorateur Windows */
+  /** opens the folder of a dated copy in the Windows Explorer */
   openBackupCopyFolder: (day: string) => request<void>('POST', `/api/backup/copies/${enc(day)}/open-folder`),
-  /** envoie une copie datée à la corbeille de Windows */
+  /** sends a dated copy to the Windows recycle bin */
   deleteBackupCopy: (day: string) => request<void>('DELETE', `/api/backup/copies/${enc(day)}`),
 
   folders: () => request<FolderInfo[]>('GET', '/api/folders'),
@@ -1527,34 +1537,34 @@ export const api = {
   set: (key: string) => request<SetInfo>('GET', `/api/set?key=${enc(key)}`),
 
   unique: (id: number) => request<UniqueInfo>('GET', `/api/unique?id=${id}`),
-  /** exemplaires d'un mot runique dont la base est de la même famille que `category` */
+  /** copies of a runeword whose base is of the same family as `category` */
   runeword: (name: string, category: string) =>
     request<RunewordInfo>('GET', `/api/runeword?name=${enc(name)}&category=${enc(category)}`),
 
-  /** aperçu du déplacement d'un objet : place d'arrivée et avertissements, rien n'est écrit */
+  /** preview of the move of an item: place of arrival and warnings, nothing is written */
   previewItemMove: (itemId: string, destination: MoveDestination) =>
     request<MovePreview>('POST', '/api/items/move/preview', { itemId, destination }),
   /**
-   * aperçu d'une série vers la même destination, rien n'est écrit : chaque objet accepté est placé après les
-   * précédents, un objet refusé ne prend pas de place
+   * preview of a series towards the same destination, nothing is written: each accepted item is placed after the
+   * previous ones, a refused item takes no room
    */
   previewItemMoveSeries: (destination: MoveDestination, items: MoveSeriesItem[]) =>
     request<MoveSeriesPreview>('POST', '/api/items/move/preview-series', { destination, items }),
-  /** déplace un objet, refusé s'il a changé depuis la lecture (`contentHash`) */
+  /** moves an item, refused when it has changed since it was read (`contentHash`) */
   moveItem: (itemId: string, contentHash: string, destination: MoveDestination) =>
     request<MovePreview>('POST', '/api/items/move', { itemId, contentHash, destination }),
 
-  /** tampon de déplacement, chaque référence recherchée à nouveau dans les sauvegardes */
+  /** move buffer, each reference searched again in the saves */
   buffer: () => request<BufferView>('GET', '/api/buffer'),
-  /** met un objet dans le tampon (permis pendant que le jeu tourne : aucune sauvegarde n'est écrite) */
+  /** puts an item in the buffer (allowed while the game runs: no save is written) */
   addToBuffer: (itemId: string) => request<BufferView>('POST', '/api/buffer', { itemId }),
-  /** retire une référence du tampon ; l'objet reste dans sa sauvegarde */
+  /** removes a reference from the buffer; the item stays in its save */
   removeFromBuffer: (reference: BufferReference) =>
     request<BufferView>('POST', '/api/buffer/remove', { reference }),
-  /** vide le tampon ; les objets restent dans leurs sauvegardes */
+  /** empties the buffer; the items stay in their saves */
   clearBuffer: () => request<BufferView>('DELETE', '/api/buffer'),
 
-  /** dernières lignes du journal, filtrées par niveau minimal et par catégorie quand ils sont donnés */
+  /** last lines of the log, filtered by minimum level and by category when they are given */
   logs: (filter: LogFilter = {}) => {
     const qs = Object.entries(filter)
       .filter(([, v]) => v)
@@ -1562,44 +1572,44 @@ export const api = {
       .join('&')
     return request<LogView>('GET', qs ? `/api/logs?${qs}` : '/api/logs')
   },
-  /** ouvre le dossier des journaux dans l'Explorateur (204) */
+  /** opens the folder of the logs in the Explorer (204) */
   openLogFolder: () => request<void>('POST', '/api/logs/open-folder'),
 
-  /** listes de favoris, chaque objet recherché dans le dernier scan */
+  /** favourite lists, each item searched in the last scan */
   favourites: () => request<FavouritesView>('GET', '/api/favourites'),
   createFavouriteList: (name: string) => request<FavouritesView>('POST', '/api/favourites', { name }),
   renameFavouriteList: (name: string, newName: string) =>
     request<FavouritesView>('PATCH', `/api/favourites/${enc(name)}`, { newName }),
   deleteFavouriteList: (name: string) => request<FavouritesView>('DELETE', `/api/favourites/${enc(name)}`),
   /**
-   * adds an item (`ItemRecord.id`) to a list, at this index of its entries, otherwise at the end; an item already in the
-   * list keeps its place
+   * adds an item (`ItemRecord.id`) to a list, at this index of its entries, otherwise at the end; an item already in
+   * the list keeps its place
    */
   addFavourite: (list: string, itemId: string, position?: number) =>
     request<FavouritesView>('POST', `/api/favourites/${enc(list)}/items`, { itemId, position }),
-  /** retire un objet d'une liste par son identifiant du jeu (`FavouriteItem.id`) */
+  /** removes an item from a list by its game identifier (`FavouriteItem.id`) */
   removeFavourite: (list: string, id: string) =>
     request<FavouritesView>('DELETE', `/api/favourites/${enc(list)}/items/${enc(id)}`),
-  /** ajoute les objets trouvés d'une liste au tampon, sans toucher à la liste */
+  /** adds the items found of a list to the buffer, without touching the list */
   favouritesToBuffer: (list: string) =>
     request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`),
 
-  /** collection du mode affiché : la globale par défaut, sa collection datée ou l'un de ses trophées */
+  /** collection of the mode shown: the global one by default, its dated collection or one of its trophies */
   collection: (choice: CollectionChoice = { which: 'global' }) =>
     request<CollectionView>('GET', `/api/collection${collectionQuery(choice)}`),
-  /** collection datée du mode affiché et ses trophées */
+  /** dated collection of the mode shown and its trophies */
   datedCollections: () => request<DatedCollections>('GET', '/api/collection/dated'),
-  /** commence la collection datée du mode affiché, maintenant */
+  /** starts the dated collection of the mode shown, now */
   startDatedCollection: () => request<{ startedAt: number }>('POST', '/api/collection/dated'),
-  /** supprime la collection datée du mode affiché, après l'avoir mise de côté */
+  /** deletes the dated collection of the mode shown, after setting it aside */
   deleteDatedCollection: () => request<DatedCollectionDeleted>('DELETE', '/api/collection/dated'),
-  /** efface les nouveautés de la collection du mode affiché ; renvoie leur nombre */
+  /** clears the new finds of the collection of the mode shown; returns their number */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
-  /** copies de la collection du mode affiché gardées par les copies quotidiennes, la plus récente d'abord */
+  /** copies of the collection of the mode shown kept by the daily backups, the most recent first */
   collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
   /**
-   * remplace la collection du mode affiché par sa copie du dossier daté `day` ; l'actuelle est mise de côté. `dated` :
-   * le choix de l'utilisateur quand la copie garde une autre collection datée que celle en cours
+   * replaces the collection of the mode shown with its copy of the dated folder `day`; the current one is set aside.
+   * `dated`: the choice of the user when the copy keeps another dated collection than the one in progress
    */
   restoreCollection: (day: string, dated?: DatedChoice) =>
     request<CollectionRestored>('POST', '/api/collection/restore', { day, dated }),
@@ -1612,16 +1622,16 @@ export const api = {
     return request<ItemPage>('GET', `/api/items?${qs}`)
   },
   /**
-   * URL de téléchargement de tout l'inventaire (sans recherche ni filtre) : on y navigue, sans fetch,
-   * et le backend nomme le fichier (Content-Disposition)
+   * URL to download the whole inventory (without search nor filter): the page navigates to it, without fetch, and the
+   * backend names the file (Content-Disposition)
    */
   exportUrl: (format: ExportFormat) => `/api/items/export?format=${format}`,
 
-  /** URL de téléchargement du zip des données de l'application : on y navigue, le backend nomme le fichier */
+  /** URL to download the zip of the data of the application: the page navigates to it, the backend names the file */
   dataExportUrl: () => '/api/data/export',
-  /** ce que contient un zip d'export et ce qu'il remplacerait ; rien n'est écrit */
+  /** what an export zip holds and what it would replace; nothing is written */
   inspectDataImport: (zip: Blob) => request<DataImportInspection>('POST', '/api/data/import/inspect', zip),
-  /** importe un zip d'export : ses fichiers remplacent ceux de l'application, sans copie de ce qu'ils remplacent */
+  /** imports an export zip: its files replace those of the application, without a copy of what they replace */
   importData: (zip: Blob, dated?: DatedChoice) =>
     request<DataImportResult>('POST', dated ? `/api/data/import?dated=${dated}` : '/api/data/import', zip),
 }
