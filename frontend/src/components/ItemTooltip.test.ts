@@ -234,4 +234,28 @@ describe('card of an item', () => {
     expect(sockets[1].find('.faint').exists()).toBe(false)
     expect(tip(item()).find('.sockets').exists()).toBe(false)
   })
+
+  it('keeps only its picture, its name, its base and its quality when it is compact', async () => {
+    const full = item({
+      runeword: true,
+      defense: 120,
+      durability: 10,
+      maxDurability: 20,
+      levelReq: 69,
+      identified: false,
+      sockets: 1,
+      properties: ['+2 to All Skills'],
+      setBonuses: ['+50 to Life'],
+      socketed: [rune('r09', 'Ort')],
+    })
+    const w = mount(ItemTooltip, { props: { item: full, compact: true } })
+    const parts = () => [...w.element.children].map((el) => el.classList[0])
+    expect(parts()).toEqual(['picture', 'name', 'base', 'meta'])
+    expect(w.text()).not.toContain('Ort')
+    await w.setProps({ compact: false })
+    expect(parts()).toEqual([
+      ...['picture', 'name', 'runes', 'base', 'meta'],
+      ...['line', 'line', 'line', 'line', 'props', 'props', 'set', 'sockets'],
+    ])
+  })
 })

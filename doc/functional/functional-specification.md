@@ -427,6 +427,19 @@ The interface is a web application, served on the user's machine by the backend,
     | it still fits | it keeps its place |
 
   - **Pin**: a button of the band keeps the card open when another item is chosen. So several cards can be open at the same time. The button is "Pin this card" / "Épingler cette fiche". On a pinned card, it is "Unpin this card" / "Détacher cette fiche".
+  - **Fold**: a button of the band folds the card to a compact card, which takes less room. The button is "Fold the card" / "Replier la fiche". On a folded card, it is "Unfold the card" / "Déplier la fiche".
+
+    | Part of the card | Folded card |
+    |---|---|
+    | the picture, the name, the base and the quality line of the item | shown |
+    | the grip, the fold button, the pin and ✕ | shown |
+    | the owner, the place, the size and the archive folder | hidden |
+    | the runes of a runeword, the characteristics, the requirements, the properties, the set bonuses and the socketed items | hidden |
+    | the favourite lists, the set and the copies | hidden |
+
+    - Each card folds on its own. A new card always opens unfolded.
+    - The card stays folded until the user unfolds it or closes it. A move, the pin, another tab of the sheet and a scan do not unfold it.
+    - The card keeps its place when it is folded. An unfolded card goes up when it would pass the bottom of the window.
   - **Another item clicked**:
 
     | Case | Result |
@@ -453,7 +466,7 @@ The interface is a web application, served on the user's machine by the backend,
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
   - **Keyboard**: a card takes the focus when it opens. Tab then goes through its buttons and its links. When the card closes, the focus goes back to the item in the layout.
-  - **Change of tab**: the cards stay open, with their pins.
+  - **Change of tab**: the cards stay open, with their pins. A folded card stays folded.
 
     | Tab opened | The cards |
     |---|---|
@@ -1461,7 +1474,7 @@ Moving items between saves, and inside one save.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does:
 
@@ -2041,7 +2054,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - An item may be in any number of lists. A result that is only in other lists is an ordinary result.
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
-    - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it and close it.
+    - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
     - It stays when the mouse leaves the row. The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.
     - Hovering an item not found also closes the card that has no pin.
@@ -2617,7 +2630,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - **Scroll**: the card scrolls with its tile. The edge of the wall can then hide it.
   - **Tiles that move**: the tiles move when the window of the wall changes its size, when a group is folded or unfolded, and when the filter or the search changes the rows. The card stays beside its tile. A card moved by the user keeps its place.
   - **Long list**: beyond about ten copies, the list of the copies scrolls inside the card.
-  - **Pin, other tile clicked, limit, move by the band**: they work as on the floating cards of the character sheet ([EF-PERS-12](#ef-pers-12)). The limit is the same.
+  - **Pin, other tile clicked, limit, move by the band**: they work as on the floating cards of the character sheet ([EF-PERS-12](#ef-pers-12)). The limit is the same. The card of an entry cannot be folded.
   - **Highlight**: the wall highlights the tile of the card focused last.
   - **Close**:
 

@@ -298,3 +298,84 @@ describe('floating card of an item moved by its band', () => {
     expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('')
   })
 })
+
+describe('floating card of an item folded to a compact card', () => {
+  /** floating card of a unique in a list, with every button; `props` changes it */
+  const foldable = (props: Props = {}) =>
+    column({
+      item: described({ uniqueId: 248, defense: 141 }),
+      place: record({ archived: true, folder: 'old' }),
+      floating: true,
+      onClose: () => {},
+      onPin: () => {},
+      onFold: () => {},
+      ...props,
+    })
+  const states = (w: Column) => {
+    const { title, 'aria-label': label, 'aria-expanded': expanded } = w.get('button.fold-card').attributes()
+    return [title, label, expanded]
+  }
+
+  it('is folded by the first button of its band, which does not start a move', async () => {
+    const onFold = vi.fn()
+    const w = foldable({ onFold })
+    const buttons = w.findAll('.where button.ghost')
+    expect(buttons.map((b) => b.classes().at(-1))).toEqual(['fold-card', 'pin', 'close'])
+    expect(buttons[0].attributes('type')).toBe('button')
+    expect(buttons[0].find('svg[aria-hidden="true"]').exists()).toBe(true)
+    await buttons[0].trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    expect(w.get('.card-column').classes()).not.toContain('dragging')
+    await buttons[0].trigger('click')
+    expect(onFold).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['en', ['Fold the card', 'Unfold the card']],
+    ['fr', ['Replier la fiche', 'Déplier la fiche']],
+  ])('says what its button will do, in %s', (language, [fold, unfold]) => {
+    store.status = { language, itemLanguage: 'en' } as Status
+    expect(states(foldable())).toEqual([fold, fold, 'true'])
+    expect(states(foldable({ folded: true }))).toEqual([unfold, unfold, 'false'])
+  })
+
+  it('turns its chevron over when it is folded', () => {
+    const chevron = (folded: boolean) => foldable({ folded }).get('button.fold-card path').attributes('d')
+    expect(chevron(true)).not.toBe(chevron(false))
+  })
+
+  it('shows only the description, reduced, and the buttons of its band when it is folded', async () => {
+    const w = foldable()
+    expect(blocks(w)).toHaveLength(3)
+    expect(band(w)).toHaveLength(4)
+    await w.setProps({ folded: true })
+    expect(blocks(w)).toEqual([['description']])
+    expect(band(w)).toEqual([])
+    expect(w.get('.where').text()).toBe('✕')
+    expect(w.get('.where').classes()).toContain('grip')
+    expect(w.findAll('.where button')).toHaveLength(3)
+    expect(w.get('.tooltip').text()).toBe('Harlequin CrestShakoUnique · Helm')
+    await w.setProps({ folded: false })
+    expect(blocks(w)).toHaveLength(3)
+    expect(band(w)).toHaveLength(4)
+  })
+
+  it('keeps its button, with the focus, from one state to the other', async () => {
+    const w = mount(ItemCardColumn, {
+      props: { item: described(), itemId: 'i1', place: record(), floating: true, onFold: () => {} },
+      attachTo: document.body,
+    })
+    const button = w.get<HTMLElement>('button.fold-card').element
+    button.focus()
+    await w.setProps({ folded: true })
+    expect(document.activeElement).toBe(button)
+    expect(w.get('button.fold-card').element).toBe(button)
+    w.unmount()
+  })
+
+  it.each([
+    ['its page does not listen to the fold', { onFold: undefined }],
+    ['it is docked', { floating: false }],
+  ])('has no fold button when %s', (_, props) => {
+    expect(foldable(props).find('button.fold-card').exists()).toBe(false)
+  })
+})
