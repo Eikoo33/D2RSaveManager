@@ -45,16 +45,17 @@ import QuestsPanel from './QuestsPanel.vue'
 import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import SkillsSummary from './SkillsSummary.vue'
+import SheetCharacter from './SheetCharacter.vue'
 import SheetOverview from './SheetOverview.vue'
 import FolderBadge from './FolderBadge.vue'
 import HardcoreBanner from './HardcoreBanner.vue'
 import HomonymBadge from './HomonymBadge.vue'
-import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { useListKeys } from '../listKeys'
 import { provideSourceTones } from '../charmTones'
 import { skillKey } from '../skillKeys'
+import { STAT_ROW } from '../statRow'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -186,12 +187,6 @@ watch(() => props.character, load, { immediate: true })
 
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
-
-/**
- * second row of the Character and Mercenary tabs, under the doll and the statistics: the resistances and the others
- * side by side
- */
-const STAT_ROW = ['resistances', 'others'] as const
 
 /** block of the mercenary: the character has one (identity, statistics, doll) or has mercenary items */
 const showMercenary = computed(
@@ -530,59 +525,19 @@ async function restore() {
           :read-only="readOnly"
           @select="selected = $event"
         />
-        <!-- Character: its level and its experience bar, then its doll (none for a mule) and its statistics, then below
-             its resistances and the others side by side -->
-        <div v-else-if="shownTab === 'character'" class="tab-panel" role="tabpanel">
-          <div v-if="experience" class="character-xp">
-            <ExperienceBar
-              :level="character.level"
-              :experience="experience.experience"
-              :level-experience="experience.levelExperience"
-              :next-level-experience="experience.nextLevelExperience"
-            />
-          </div>
-          <section v-if="stats" class="wearer character">
-            <div class="wearer-body">
-              <CharacterLayout
-                v-if="!mule"
-                class="wearer-doll"
-                part="equipment"
-                :name="character.name"
-                :items="items"
-                :hidden-items="hiddenItems"
-                v-model:weapon-set="weaponSet"
-                :selected-id="selected?.id"
-                :unusable="stats.unusableItems"
-                :read-only="readOnly"
-                @select="selected = $event"
-              />
-              <div class="stats-columns">
-                <div class="stats-column panel stats-main">
-                  <h4 class="panel-title">{{ t('stats.main') }}</h4>
-                  <StatsPanel
-                    only="main"
-                    :base="stats.base"
-                    :equipped="stats.equipped[weaponSet]"
-                    :sources="stats.equippedSources[weaponSet]"
-                    :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-                  />
-                </div>
-              </div>
-            </div>
-            <div class="stats-columns stats-row">
-              <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
-                <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
-                <StatsPanel
-                  :only="part"
-                  :base="stats.base"
-                  :equipped="stats.equipped[weaponSet]"
-                  :sources="stats.equippedSources[weaponSet]"
-                  :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-                />
-              </div>
-            </div>
-          </section>
-        </div>
+        <SheetCharacter
+          v-else-if="shownTab === 'character'"
+          v-model:weapon-set="weaponSet"
+          :character="character"
+          :mule="mule"
+          :experience="experience"
+          :stats="stats"
+          :items="items"
+          :hidden-items="hiddenItems"
+          :selected-id="selected?.id"
+          :read-only="readOnly"
+          @select="selected = $event"
+        />
         <!-- Skills: the three trees of the class and the skills of the items, for the weapon set shown -->
         <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
           <SkillTreesPanel
@@ -716,6 +671,7 @@ async function restore() {
   </section>
 </template>
 
+<style scoped src="./wearer.css"></style>
 <style scoped>
 /* the whole sheet scrolls when it is taller than the window; query container (cqh): the card of the item, stuck at the
    top, never exceeds the visible part */
@@ -858,13 +814,6 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
-/* ideal width of the doll of each wearer: each column of panels at its maximum width (cells of 34 px:
-   max-width of CharacterLayout). The columns have a flex-basis of 0, so this width only counts
-   for the max-content width of the doll (flex-basis: auto in .wearer-body and the overview); without it, it would be
-   the minimum width of the columns (cells of 18 px) */
-.wearer-doll :deep(.column) {
-  width: var(--screen-width);
-}
 /* 12 px on the right: the scrollbar does not touch the buffer button; its height is the rest of the tab
    (--list-min-height at least), never the one of its content (contain: size), otherwise the sheet would grow by the
    whole list */
@@ -990,22 +939,6 @@ h2 {
     max-height: none;
   }
 }
-/* doll then statistics, side by side when the block allows it; the doll at its ideal width (cells of 34 px), reduced
-   down to cells of 18 px before the statistics go below */
-.wearer-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-.wearer-doll {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.wearer-body > .stats-columns {
-  flex: 0 1 340px;
-  min-width: 0;
-}
 /* Mercenary tab: its two rows of statistics and the auras of its items below, in a block at the width of the wider row:
    the auras go from the left edge of the doll to the right edge of the statistics, never beyond. Explicit widths per
    step of the tab (a fit-content width would count the resistances, flex: 0 1 440px, at the width of their content, and
@@ -1039,39 +972,6 @@ h2 {
 }
 /* auras of the mercenary's items: separated from the doll + statistics row like two rows of statistics */
 .merc-auras-row {
-  margin-top: 12px;
-}
-/* level and experience bar of the character, at the top of its tab: at the width and in the font of the card of the
-   mercenary */
-.character-xp {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: 460px;
-  margin-bottom: 10px;
-  font-size: 13px;
-}
-/* Character and Mercenary tabs: columns of statistics of fixed width, aligned on the left and not stretched, so that
-   the "Base" / "With items" values stay close to their labels in a wide window; they wrap one under the other, and only
-   shrink if the tab is narrower than they are (alone on their line) */
-.stats-columns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-}
-.stats-column {
-  min-width: 0;
-}
-.stats-main,
-.stats-others {
-  flex: 0 1 340px;
-}
-.stats-resistances {
-  flex: 0 1 440px;
-}
-/* second row of the Character and Mercenary tabs (resistances and others), over their full width: separated from the
-   first one like two wrapped columns (vertical gap of .stats-columns) */
-.stats-row {
   margin-top: 12px;
 }
 @media (max-width: 1300px) {
