@@ -13,6 +13,7 @@ import {
 } from '../api'
 import { alertDialog } from '../dialogs'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
+import { justMoved } from '../hoverCards'
 import { t } from '../i18n'
 import { ownerLabel, recordOwner } from '../ownerLabel'
 import { isOwnSpot } from '../itemDrag'
@@ -383,7 +384,10 @@ async function move() {
     }
   }
   running.value = false
-  if (done.length > 0) changed()
+  if (done.length > 0) {
+    justMoved(done.map((p) => ({ ...p, ownerId: owner.value })))
+    changed()
+  }
   if (done.length === steps.length) {
     const to = (character.value ?? stash.value)!.name
     const total = included.value.length

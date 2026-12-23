@@ -1,7 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, reactive } from 'vue'
-import { useHoverCards } from './hoverCards'
+import { justMoved, useHoverCards, type ItemSpot } from './hoverCards'
 import { endItemDrag, itemDrag } from './itemDrag'
 
 /** item shown by each row of the page, by the name of the row: two rows can show the same item, a row can show none */
@@ -17,6 +17,7 @@ const Page = defineComponent({
       openers: (source) => root().querySelectorAll<HTMLElement>(`.${source.split('-')[0]} .row`),
       anchor: '.list',
       keep: '.row',
+      idAt: ({ location, contentHash }) => (shown[location]?.name === contentHash ? shown[location].id : undefined),
     })
     return { ...hovering, shown }
   },
@@ -50,6 +51,7 @@ const Page = defineComponent({
 enableAutoUnmount(afterEach)
 afterEach(() => {
   endItemDrag()
+  justMoved([])
   for (const row of Object.keys(shown)) delete shown[row]
   document.body.replaceChildren()
 })
@@ -66,6 +68,16 @@ const names = (w: Page) => cards(w).map((c) => c.text())
 const pin = (w: Page, i: number) => cards(w)[i].get('.pin').trigger('click')
 /** name of the card drawn above the others */
 const front = (w: Page) => w.vm.front?.item.name
+/** the mouse moves over this row, or over the page between the lists */
+const moveOver = (w: Page, row?: string) => w.get(row ? `[data-row="${row}"]` : '.page').trigger('mousemove')
+/** this item in this row, as the page finds it again */
+const spot = (row: string, { name }: { name: string }): ItemSpot => ({
+  ownerId: 'c1',
+  location: row,
+  x: 0,
+  y: 0,
+  contentHash: name,
+})
 
 const RING = { id: 'c1:1', name: 'Ring' }
 const HELM = { id: 'c1:2', name: 'Helm' }
@@ -164,5 +176,53 @@ describe('cards of the hovered items: new reading', () => {
     await hover(w, 'left-2')
     expect(names(w)).toEqual(['Other ring'])
     expect(cards(w)[0].element).not.toBe(card)
+  })
+})
+
+describe('cards of the hovered items: item just moved', () => {
+  it('opens no card on it while the pointer stays on it, then opens it when the pointer comes back', async () => {
+    const w = page({ 'left-1': RING })
+    justMoved([spot('left-1', RING)])
+    await hover(w, 'left-1')
+    await moveOver(w, 'left-1')
+    await hover(w, 'left-1')
+    expect(names(w)).toEqual([])
+    await moveOver(w)
+    await hover(w, 'left-1')
+    expect(names(w)).toEqual(['Ring'])
+  })
+
+  it('opens the card of another item, and forgets the moved one there', async () => {
+    const w = page({ 'left-1': RING, 'left-2': HELM })
+    justMoved([spot('left-1', RING)])
+    await hover(w, 'left-2')
+    await moveOver(w, 'left-2')
+    expect(names(w)).toEqual(['Helm'])
+    await hover(w, 'left-1')
+    expect(names(w)).toEqual(['Ring'])
+  })
+
+  it('waits for the item to be drawn at its new place, even under another id', async () => {
+    const w = page({ 'left-1': RING })
+    justMoved([spot('left-1', RING), spot('right-1', RING)])
+    // the pointer already waits at the new place
+    await moveOver(w, 'right-1')
+    shown['left-1'] = undefined
+    shown['right-1'] = { ...RING, id: 'c2:5' }
+    w.vm.refresh()
+    await hover(w, 'right-1')
+    expect(names(w)).toEqual([])
+    await moveOver(w)
+    await hover(w, 'right-1')
+    expect(names(w)).toEqual(['Ring'])
+  })
+
+  it('leaves the pinned cards open', async () => {
+    const w = page({ 'left-1': RING })
+    await hover(w, 'left-1')
+    await pin(w, 0)
+    justMoved([spot('left-1', RING)])
+    await hover(w, 'left-1')
+    expect(names(w)).toEqual(['Ring'])
   })
 })

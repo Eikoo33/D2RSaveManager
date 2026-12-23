@@ -1503,14 +1503,23 @@ Moving items between saves, and inside one save.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last.
     - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
 
-    What a hover does:
+    What a hover does. The first case that applies wins:
 
     | Case | Result |
     |---|---|
+    | an item is being dragged | nothing |
+    | the item has just been moved, and the mouse has not left it since | nothing. Its pinned card, if it has one, stays open but does not come to the front |
     | the card of the item is already open | this card comes to the front. It does not take the focus |
     | a card without a pin is open | the new card replaces it |
     | every open card is pinned | the new card opens in addition |
-    | an item is being dragged | nothing |
+
+    **Item just moved**: no card opens on it when it arrives under the mouse. Its card opens again when the mouse leaves the item and comes back. This holds for:
+
+    - a drop on a grid or on a doll;
+    - a drop into the buffer or out of it;
+    - "Move to…".
+
+    A refused move changes nothing. The card then opens as usual.
 
     What happens to the open cards:
 

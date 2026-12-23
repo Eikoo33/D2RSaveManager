@@ -3067,6 +3067,7 @@ A **source** tells where an item was hovered. It names a window, and what finds 
 | `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results |
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
+| `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view |
 
 The item that `describe` gives:
 
@@ -3098,7 +3099,9 @@ flowchart TD
   drag -- yes --> nothing["nothing changes"]
   drag -- no --> item{"does describe give an item?"}
   item -- no --> close["the cards without a pin close"]
-  item -- yes --> already{"card of this item already open?"}
+  item -- yes --> moved{"has it just been moved, without the pointer leaving it since?"}
+  moved -- yes --> nothing
+  moved -- no --> already{"card of this item already open?"}
   already -- yes --> front["it comes to the front, without the focus"]
   already -- no --> open["open(item) of useFloatingCards"]
 ```
@@ -3107,6 +3110,47 @@ flowchart TD
 - `onMousedown` of `bind(card)` brings an open card to the front. `open` would also give it the focus.
 
 **Key of a card.** The page draws the cards with the key `card.item.key`. This key is a number of the card, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card would then fail.
+
+#### Items just moved (`justMoved`)
+
+After a drop, the moved item arrives under the pointer. The browser then fires `mouseenter`, although the user has not hovered anything. `hover` ignores this item until the pointer has left it.
+
+`justMoved(items)` of `hoverCards.ts` names the items just moved. It replaces the ones named before. Every page shares them, since "Move to…" is a window outside `MoveView`.
+
+Each item is an `ItemSpot`. It gives the owner (`ownerId`), the place (`location`), the cell or the slot (`x`, `y`) and the content (`contentHash`). It does not hold the id, because the id can change with the place. The content does not change with a move.
+
+| Caller | When | What it gives |
+|---|---|---|
+| `MoveView`, `drop` | at the drop | the item at its former place |
+| `MoveView`, `drop` | the move is done | the item at its former place, and at the place that `api.moveItem` answers |
+| `MoveView`, `drop` | the item has not moved | an empty list, which forgets the former place |
+| `MoveView`, `putDragged` | the item is in the buffer | the item at its place |
+| `ItemMoveDialog` | the series has ended or a refusal has stopped it, and at least one item has moved | each item moved, at its new place. The items rearranged in the place of arrival are included |
+
+- While the move is awaited, the item can still be drawn under the pointer at its former place.
+- An item does not move when the preview gives a warning, when the move is refused or when the game is running. The item then opens its card as usual.
+- When no item of a series has moved, `ItemMoveDialog` does not call `justMoved`.
+- An item put in the buffer has not moved in its save.
+
+**The pointer leaves the item.** `useHoverCards` listens to `mousemove` on `root`. At each event, it looks at each item just moved:
+
+| Item | What happens |
+|---|---|
+| `idAt` does not find it | it is kept |
+| the pointer is on an element that carries its id | it is kept |
+| the pointer is elsewhere | it is forgotten. The next hover opens its card |
+
+`idAt` does not find an item in these cases:
+
+- the page has not read it at its new place yet;
+- the page has read its owner again, and the item is no longer at its former place;
+- no side shows its owner;
+- the page gives no `idAt`, like `FavouritesView`.
+
+Two more facts:
+
+- While the pointer is over a window above the page, such as "Move to…", no item is forgotten. This window is outside `root`.
+- No timer is used.
 
 ### Item found again after a read (`rereadItem.ts`)
 
