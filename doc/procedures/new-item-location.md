@@ -205,13 +205,14 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/StashDetail.vue` | `SPECIAL_TABS`, `SPECIAL_KEYS` | the runes / gems / materials tabs and their i18n keys |
 | `components/StashDetail.vue` | `tabOrder`, `tabs` | the order of the tabs, and the tabs built from `normalTabs` and `materialsTab` |
 | `components/StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` | 10 × 10 |
-| `components/StashGrids.vue` | `tabs` | Transfer tab: the grids of the normal tabs of a stash, all together or one alone; a character goes through `CharacterLayout` |
+| `components/StashGrids.vue` | `tabs` | Transfer tab: the grids of the normal tabs of a stash, all together or one alone. A character goes through `CharacterLayout` |
 | `components/ItemMoveDialog.vue` | `GRID_SIZES` | `inventory` 10 × 4, `stash` 10 × 10, `cube` 3 × 4, anything else 10 × 10 |
 | `components/ItemMoveDialog.vue` | `places` | the destinations offered |
 | `components/ItemGrid.vue` | `cols`, `rows` | draws a grid |
 | `components/EquipmentDoll.vue` | `slots` | draws a doll |
 | `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab): `inventory` 10 × 4, `stash` 10 × 10 |
-| `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS`, `stashSpace` | the normal tabs of a stash in the Transfer tab, 10 × 10, and their free cells. `StashTabs.vue` and `StashGrids.vue` read their tabs from it |
+| `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS` | the size of a normal tab of a stash in the Transfer tab, 10 × 10 |
+| `freeSpace.ts` | `stashSpace` | the normal tabs of a stash in the Transfer tab, with their free cells. `StashTabs.vue` and `StashGrids.vue` read their tabs from it |
 | `selection.ts` | `PICKABLE` | the locations an item can be picked from |
 | `locales/en.ts`, `fr.ts` | `group.*`, `stash.tabN`, `stash.runes` / `gems` / `materials`, `layout.slot.*`, `layout.inventory`, `layout.stash` | the texts of locations and slots |
 
@@ -363,7 +364,7 @@ Backend:
 
 Front end:
 
-- `StashDetail`, `StashTabs`, `StashGrids` and `ItemMoveDialog` build their tabs from `normalTabs`: they all show.
+- `StashDetail`, `StashTabs`, `StashGrids` and `ItemMoveDialog` build their tabs from `normalTabs`. All the tabs show.
 - The tab chips wrap: check the layout block.
 
 ### A second materials tab
@@ -523,9 +524,11 @@ First ask the user, and record the answers in `business-rules.md`:
    |---|---|---|
    | `CharacterLayout.vue` | the calls `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)`, `grid('stash', …, 10, 10)` | `CharacterLayout.test.ts`: number of cells |
    | `StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` | `StashDetail.test.ts` |
-   | `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS`. The width of a grid in `StashGrids.vue` is written for 10 columns | `freeSpace.test.ts`, `StashGrids.test.ts` |
+   | `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS` | `freeSpace.test.ts`, `StashGrids.test.ts` |
    | `ItemMoveDialog.vue` | `GRID_SIZES`; a `stash-tab-<n>` takes the fallback `[10, 10]` | `ItemMoveDialog.test.ts` |
    | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) |
+
+   The width of a grid in `StashGrids.vue` is written for 10 columns.
 
    If the proportions no longer fit:
    - change the CSS of the layout columns: `CharacterLayout.vue` `columnStyle` and `panelWidth`, `StashDetail.vue` `@container stash-sheet`;

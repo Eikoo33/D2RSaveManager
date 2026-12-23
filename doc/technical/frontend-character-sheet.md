@@ -887,7 +887,7 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 
 #### Grid sizes repeated in the front end
 
-The backend defines the grid sizes once (`d2r-core` `placement::Grid`), but does not serve them. The front end repeats them in four places, which must change together:
+The backend defines the grid sizes once (`d2r-core` `placement::Grid`). It does not serve them. The front end repeats them in four places. These places must change together:
 
 | File | Where |
 |---|---|

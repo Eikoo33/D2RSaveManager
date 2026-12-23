@@ -435,7 +435,7 @@ What it does:
 |---|---|
 | a character | `CharacterLayout` with `movable`, in the two columns below |
 | a mule (`isMule` of the `name` prop) | no equipment panel nor cube. Neither is a drop target, as in "Move to…". The mercenary stands alone in its column when it has one |
-| a stash | `StashTabs`: the 10×10 grids of its normal tabs, all together or one at a time |
+| a stash | `StashTabs` with the 10×10 grids of its normal tabs, all together or one at a time |
 
 The two columns of a character, from top to bottom:
 
@@ -453,10 +453,12 @@ The Overview of the character sheet does not set `movable`. It has three columns
 | the first one | "Overview" (`stash.overview`), without a number | the free cells of all the tabs (`mule.free`) | every grid together |
 | one per normal tab, empty ones included | "Tab N" (`stash.tabN`), then its number of free cells | its free cells (`mule.free`) | its grid alone |
 
-- The overview is open at first. `OwnerPanel` gives `StashTabs` the owner as its key. So another stash opens on its overview, and a new read of the same stash keeps the open tab. The browser does not remember the open tab.
+- The overview is open at first.
+- `OwnerPanel` gives `StashTabs` the owner as its key. So another stash opens on its overview. A new read of the same stash keeps the open tab.
+- The browser does not remember the open tab.
 - A click opens a tab.
 - An item dragged over a tab opens it too (`dragenter`). So the item can be dropped in the grid of this tab.
-- `moved` is emitted once the grids of the open tab are drawn.
+- When another tab opens, `StashTabs` emits `moved` once the grids of this tab are drawn.
 
 The free cells come from `stashSpace` of `freeSpace.ts`. This function counts each normal tab, then all of them together. It counts one tab with `gridSpace`. `freeCellsText` writes the sentence. The free cells show once the stash is read.
 
@@ -466,9 +468,9 @@ The free cells come from `stashSpace` of `freeSpace.ts`. This function counts ea
 
 | Prop | What it is |
 |---|---|
-| `stash` | the `StashInfo`: its number of normal tabs, and its id, the owner of the cells |
+| `stash` | the `StashInfo`. It gives the number of normal tabs, and the id of the stash as the owner of the cells |
 | `items` | the items of the stash |
-| `hiddenItems` | its hidden items: drawn, never counted |
+| `hiddenItems` | its hidden items. They are drawn, never counted |
 | `hidden` | the cells taken by the hidden items |
 | `read` | the stash has been read. The free cells show only then |
 | `alone` | the key of the only tab shown (`stash-tab-N`). Without it, or empty, the overview is shown |
@@ -484,10 +486,15 @@ The free cells come from `stashSpace` of `freeSpace.ts`. This function counts ea
 
 From top to bottom:
 
-1. the sentence of the free cells (`p.free-line`, `mule.free`): those of all the tabs in the overview, those of the tab when it is alone;
-2. the grids, each under its title: its name and its number of items ("Tab 1 (12)"). In the overview, the title also gives its free cells (`stash.freeCells`, "33 free").
+1. the sentence of the free cells (`p.free-line`, `mule.free`);
+2. the grids, each under its title.
 
-Each tab has one grid only, for both views. A grid that is not shown stays in the page, hidden by `v-show`. Removing the dragged tile would lose its `dragend`.
+| Part | In the overview | For a tab alone |
+|---|---|---|
+| sentence of the free cells | counts all the tabs | counts this tab |
+| title of a grid | its name, its number of items ("Tab 1 (12)") and its free cells (`stash.freeCells`, "33 free") | its name and its number of items |
+
+Each tab has one grid only, for both views. `v-show` hides a grid that is not shown, but the grid stays in the page. Removing the dragged tile would lose its `dragend`.
 
 **Sizes of the overview.** The rules follow the nearest query container (`container-type: inline-size`) around the component. In the Transfer tab, it is the `.window-body` of `OwnerPanel`.
 
@@ -497,9 +504,10 @@ Each tab has one grid only, for both views. A grid that is not shown stays in th
 | from 348 to 523 px | 2 |
 | less | 1 |
 
-- `StashGrids` sets its own `--cell` in the overview: `clamp(16px, calc((100cqi - 12px - (var(--columns) - 1) * 16px) / (10 * var(--columns))), 34px)`. The 12 px are 10 px for the scroll bar and 2 px for the rounding. The 16 px are the gap between two grids.
+- In the overview, `StashGrids` sets its own `--cell`: `clamp(16px, calc((100cqi - 12px - (var(--columns) - 1) * 16px) / (10 * var(--columns))), 34px)`.
+- In the `calc`, the 12 px are 10 px for the scroll bar and 2 px for the rounding. The 16 px are the gap between two grids.
 - A tab alone keeps the `--cell` of its parent.
-- Each grid is itself a query container, `stash-grid`. Under 240 px, which means cells under 24 px, its tiles lose their padding and the marks of their corners are drawn at 60 %.
+- Each grid is itself a query container, `stash-grid`. Under 240 px, its cells are under 24 px. Its tiles then lose their padding, and the marks of their corners are drawn at 60 %.
 - In the overview, a tile has a single cell of its own size (`grid-template: 100% / 100%`). So a tall image fits its tile instead of being cut.
 
 ### Owners remembered (`shownOwners.ts`)

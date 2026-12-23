@@ -1426,11 +1426,13 @@ Moving items between saves, and inside one save.
     1. the equipment, with the mercenary below it;
     2. the inventory, the personal stash below it, then the cube.
   - **Grids of a shared stash**: a bar of tabs. The first one is **Overview** ("Overview" / "Vue d'ensemble"). Then comes one tab per normal tab of the stash, empty ones included.
-    - The stash opens on Overview. It shows the 10 × 10 grids of all the normal tabs together. The gems, runes and materials are not shown.
+    - A stash opens on Overview.
+    - Overview shows the 10 × 10 grids of all the normal tabs together. It does not show the gems, runes and materials.
     - Each other tab shows its grid alone, at its full size.
-    - Every grid works the same way in Overview and alone: hover, click, drag and drop.
+    - A grid works the same way in Overview and alone: hover, click, drag and drop.
     - A click opens a tab. An item dragged over a tab opens it too.
-    - The stash read again keeps its open tab. Another stash opens on Overview.
+    - The open tab stays open when the stash is read again. Another stash opens on Overview.
+    - The free cells are written in these places:
 
     | Place | Free cells given |
     |---|---|
@@ -1439,7 +1441,9 @@ Moving items between saves, and inside one save.
     | the line above the grids, in Overview | those of all the normal tabs together ("279 free cells out of 500" / "279 cases libres sur 500") |
     | the line above a grid alone | those of its tab |
 
-  - **Size of the cells**: it follows the width of the owner window, between 24 and 34 pixels. The equipment and the inventory stand side by side when the width allows it. In the Overview of a shared stash, the cells go from 16 to 34 pixels, with three grids per row at most. What does not fit scrolls inside the window.
+  - **Size of the cells**: it follows the width of the owner window, between 24 and 34 pixels. The equipment and the inventory stand side by side when the width allows it.
+    - In the Overview of a shared stash, the size goes from 16 to 34 pixels. A row holds three grids at most.
+    - The window scrolls its content when some of it does not fit.
   - **Dragging**: the user drags an item from an owner or from the buffer. The item goes onto a cell or a slot of either owner. The hovered cell is the top left cell of the item.
     - While dragging, the cells the item would take are outlined in white.
     - They are outlined in red when it would not fit:

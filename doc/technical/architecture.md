@@ -264,7 +264,7 @@ frontend/src/
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      freeSpace(): free cells and number of storable items per size of a character (inventory + personal
                     stash). gridSpace(): free cells of one grid. stashSpace(): free cells of each normal tab of a shared
-                    stash and of all of them, for the Transfer tab. freeCellsText(): their sentence
+                    stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
