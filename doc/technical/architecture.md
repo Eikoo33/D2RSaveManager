@@ -373,6 +373,7 @@ frontend/src/
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
+  stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)

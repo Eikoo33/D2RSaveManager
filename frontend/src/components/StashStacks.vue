@@ -110,7 +110,9 @@ const found = computed(() =>
         <div class="stacks">
           <div v-for="r in sg.items" :key="r.id" class="stack" :title="r.item.name">
             <img v-if="itemIcon(r.item.code)" class="stack-icon" :src="itemIcon(r.item.code)" alt="" />
-            <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="stack-name">{{ r.item.name }}</span>
+            <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="stack-name">
+              {{ r.item.name }}
+            </span>
             <span class="qty">×{{ formatNumber(r.item.quantity!) }}</span>
           </div>
         </div>
@@ -137,8 +139,8 @@ const found = computed(() =>
   flex: 0 1 220px;
   min-width: 160px;
 }
-/* it takes the height left under the filter and scrolls alone (.body.own-scroll of StashDetail). 12 px on the right: the
-   scroll bar does not touch the stacks */
+/* it takes the height left under the filter and scrolls alone (.body.own-scroll of StashDetail). 12 px on the right:
+   the scroll bar does not touch the stacks */
 .list {
   flex: 1 1 0;
   min-height: 0;

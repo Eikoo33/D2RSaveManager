@@ -73,7 +73,7 @@ describe('sheet of the shared stash', () => {
       expect(text(w.get('header .sub').text())).toBe(said)
     })
 
-    it('shows the name, the summary and, on a short line, the modification date with the file in its tooltip', async () => {
+    it('shows the name, the summary and, on a short line, the date of change, the file in its tooltip', async () => {
       const w = await sheet({ ...MODERN, lastModified: Date.UTC(2026, 11, 19, 12) })
       expect(w.get('header h2').text()).toBe('Softcore')
       expect(text(w.get('header .sub').text())).toBe('5 tabs · 14 items')
@@ -146,7 +146,7 @@ describe('sheet of the shared stash', () => {
       expect(stacks()).toEqual(['Flawless Amethyst', 'Perfect Amethyst', 'Chipped Topaz', 'Perfect Skull'])
     })
 
-    it('goes back to the Overview, without a chosen item, when the stash changes, not when it is read again', async () => {
+    it('goes back to the Overview, nothing chosen, when the stash changes, not when it is read again', async () => {
       const w = await sheet(MODERN, 'Items')
       await w.findAll('.list .item')[0].trigger('click')
       await w.setProps({ stash: { ...MODERN } })
@@ -401,7 +401,8 @@ describe('sheet of the shared stash', () => {
     })
 
     it('groups the items by tab, in the order of their numbers, those of an unknown place at the end', async () => {
-      const elsewhere = (id: string, location: string, locationLabel: string) => rec(id, location, {}, { locationLabel })
+      const elsewhere = (id: string, location: string, locationLabel: string) =>
+        rec(id, location, {}, { locationLabel })
       vi.mocked(api.stash).mockResolvedValue(
         stashOf([
           elsewhere('Mystère', 'stash-odd', 'Odd'),

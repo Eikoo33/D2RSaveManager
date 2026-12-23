@@ -1,7 +1,18 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type ItemRecord, type Status } from '../api'
-import { ITEMS, MODERN, openTab, rec, resetStashSheet, sheet, stashOf, tabPanel, text, type W } from '../stashSheet.fixture'
+import {
+  ITEMS,
+  MODERN,
+  openTab,
+  rec,
+  resetStashSheet,
+  sheet,
+  stashOf,
+  tabPanel,
+  text,
+  type W,
+} from '../stashSheet.fixture'
 import { store } from '../store'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
@@ -46,9 +57,9 @@ describe('Overview of a shared stash', () => {
       store.status = { language: 'fr' } as Status
       const w = await sheet(MODERN, "Vue d'ensemble")
       await type(w, 'enhanced damage')
-      expect(said(w)).toEqual(['2 objets trouvés : Tab 1, Tab 2. Les autres sont atténués.'])
+      expect(said(w)).toEqual(['2 objets trouvés : Tab 1, Tab 2. Les autres sont estompés.'])
       await type(w, 'shako')
-      expect(said(w)).toEqual(['1 objet trouvé : Tab 1. Les autres sont atténués.'])
+      expect(said(w)).toEqual(['1 objet trouvé : Tab 1. Les autres sont estompés.'])
     })
 
     it('says that nothing matches, but not before the stash is read', async () => {

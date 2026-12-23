@@ -1,6 +1,13 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
-import { api, type BufferView, type ItemRecord, type StashDetail as StashContent, type StashInfo, type Status } from './api'
+import {
+  api,
+  type BufferView,
+  type ItemRecord,
+  type StashDetail as StashContent,
+  type StashInfo,
+  type Status,
+} from './api'
 import StashDetail from './components/StashDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
@@ -51,7 +58,12 @@ const LABELS: Record<string, string> = {
 }
 
 /** item of the stash: a name, a code, a quantity (stack); in the top left corner of its tab */
-export const rec = (id: string, location: string, item: Partial<ItemRecord['item']> = {}, over: Partial<ItemRecord> = {}) =>
+export const rec = (
+  id: string,
+  location: string,
+  item: Partial<ItemRecord['item']> = {},
+  over: Partial<ItemRecord> = {},
+) =>
   ({
     id,
     ownerId: STASH.id,

@@ -48,7 +48,7 @@ describe('stacks of the Runes, Gems and Materials tabs of a shared stash', () =>
   it.each([
     ['en', '2 types · 5 in total', '1 type · 3 in total'],
     ['fr', '2 types · 5 au total', '1 type · 3 au total'],
-  ] as const)('sums up beside the filter the types shown and their total quantity, in %s', async (language, all, one) => {
+  ] as const)('sums up beside the filter the types shown and their quantity, in %s', async (language, all, one) => {
     store.status = { language } as Status
     const w = open(at('stash-runes'))
     expect(w.get('.total').text()).toBe(all)

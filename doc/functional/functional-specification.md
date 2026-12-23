@@ -693,6 +693,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the room search ([EF-MULE-04](#ef-mule-04)) | the room left for one size |
     | the Transfer tab, for a character that is a mule or not ([EF-DEP-04](#ef-dep-04)) | the free cells and the room left per size |
     | the Transfer tab, for each tab of a shared stash and for all of them together | the free cells only |
+    | the Overview of the shared stash sheet, for the same tabs ([EF-COF-02](#ef-cof-02)) | the free cells only |
 
 ### 4.4 Shared stashes
 
@@ -724,7 +725,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Result of the filter on the Overview**: a sentence beside the field gives the number of items found and the tabs of the stash that hold them.
     - English: "2 items found: Tab 1, Tab 5. The others are dimmed."
-    - French: « 2 objets trouvés : Onglet 1, Onglet 5. Les autres sont atténués. »
+    - French: « 2 objets trouvés : Onglet 1, Onglet 5. Les autres sont estompés. »
     - When nothing matches: "No items" / « Aucun objet ».
   - **Legend of the Overview**: the one of the character sheet, without "Requirements not met". No requirement is red in a shared stash.
   - **Grids of the Overview**: the 10 × 10 grids of the normal tabs, numbered as in the game, empty ones included. Each title gives the number of items and of free cells. The items cannot be dragged there.

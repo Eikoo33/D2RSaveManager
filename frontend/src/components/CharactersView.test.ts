@@ -874,7 +874,7 @@ describe('Characters tab', () => {
 
     const stashSheet = (w: P) => w.get('.main.window').getComponent(StashDetail)
 
-    it('opens the sheet at once from the location, in place of the list and of its choice, over the whole width', async () => {
+    it('opens the sheet at once from the location, in place of the list, over the whole width', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
       const w = await page()
       expect(w.findComponent(StashDetail).exists()).toBe(false)
@@ -951,7 +951,7 @@ describe('Characters tab', () => {
       expect(w.getComponent(StashDetail).props()).toEqual({ stash: stashInfo(), focus: null })
     })
 
-    it('shows the requested item of the shared stash, once: the item is forgotten when another location is chosen', async () => {
+    it('shows the requested item of the shared stash, forgotten when another location is chosen', async () => {
       const w = await page()
       await select(w, STASH_VIEW)
       store.navigate = { kind: 'stash', id: '/SharedStashSoftCoreV2.d2i', itemId: 'i1' }

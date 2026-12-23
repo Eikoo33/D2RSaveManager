@@ -47,7 +47,7 @@ export function useSheetCards(body: Ref<HTMLElement | null>, bar: Ref<HTMLElemen
     },
     /** before a new reading of the items that takes the floating cards away */
     hold,
-    /** the items have been read again: each card shows its item as it is now, or closes. Those of another owner all close */
+    /** the items have been read again: each card shows its item as it is now, or closes, like those of another owner */
     reread: (items: ItemRecord[]) => refresh((r) => rereadItem(r, items)),
     bind,
   }

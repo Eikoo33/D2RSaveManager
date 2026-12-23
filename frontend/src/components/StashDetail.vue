@@ -153,7 +153,14 @@ watch(items, applyFocus)
     </div>
 
     <div ref="bar" class="subtabs" role="tablist">
-      <button v-for="g in tabs" :key="g.key" type="button" role="tab" :aria-selected="tab === g.key" @click="tab = g.key">
+      <button
+        v-for="g in tabs"
+        :key="g.key"
+        type="button"
+        role="tab"
+        :aria-selected="tab === g.key"
+        @click="tab = g.key"
+      >
         {{ g.label }}{{ ' ' }}<span v-if="read" class="count">{{ formatNumber(g.count) }}</span>
       </button>
     </div>
@@ -254,8 +261,8 @@ h2 {
   flex: 1 1 0;
   min-height: calc(var(--list-min-height) + 48px);
 }
-/* floating item cards, as on the character sheet: above the grids and below the menus and the windows. The place and the
-   order of each card are computed (floatingCards.ts) */
+/* floating item cards, as on the character sheet: above the grids and below the menus and the windows. The place and
+   the order of each card are computed (floatingCards.ts) */
 .item-cards {
   position: absolute;
   z-index: 5;

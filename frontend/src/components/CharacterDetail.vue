@@ -114,8 +114,8 @@ const weaponSet = computed({
 const bar = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 /**
- * cards of the items: floating on the Overview, Character and Mercenary tabs, docked on the Items tab; `selected` is the
- * chosen item, shared by every tab
+ * cards of the items: floating on the Overview, Character and Mercenary tabs, docked on the Items tab; `selected` is
+ * the chosen item, shared by every tab
  */
 const { cards, selected, closeDocked, tabChanged, hold: holdCards, reread, bind: bindCard } = useSheetCards(body, bar)
 /** free spots hovered in the free space strip, shown in green in the layout of the Overview */
