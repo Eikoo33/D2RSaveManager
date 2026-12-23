@@ -130,7 +130,7 @@ The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in 
   - `profile = "mutants"` in `backend/.cargo/mutants.toml`, so every cargo-mutants run uses it.
 - **Scope**, in `backend/.cargo/mutants.toml`:
   - every crate of the workspace (`d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, `d2r-server`, `d2r-replay`) and `xtask`;
-  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs` stays in the scope.
+  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs` and `bounded_wait.rs` stay in the scope.
 - **Verdicts**:
 
   | cargo-mutants outcome | Meaning | Treatment |
@@ -212,8 +212,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 3788, in 156 files | 100% | empty |
-| Rust backend | 3372 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 3791, in 156 files | 100% | empty |
+| Rust backend | 3374 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -337,7 +337,11 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 #### Concurrency tests
 
 - A hand-written fake blocks at a chosen point until the test releases it: `GatedStore` of `testing/save_store.rs`, used by the tests of `scan/library.rs`.
-- Every wait is bounded by `recv_timeout`, so that a test never hangs.
+- Every wait on an `mpsc` channel has a limit. The test then fails instead of hanging. The rule includes these two waits:
+  - the test waits for a signal. A fake sends it from an action of the test;
+  - a fake waits until the test releases it.
+- `testing::bounded_wait::received(&receiver, awaited)` waits for a signal. It waits at most `WAIT`, 10 seconds. Without a signal, it fails with a message that names `awaited`.
+- A plain `recv()` is not enough. The fake keeps the sender as long as its action has not run. If the signal does not come, `recv()` never ends.
 - The result of a correct implementation never depends on a `sleep`.
 - A characterization test is green from the start. It is allowed for an invariant that a refactoring could break, if it is shown red against the broken implementation.
 

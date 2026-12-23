@@ -26,6 +26,7 @@ use crate::inbound::{
 use crate::scan::library::ScanTrigger;
 use crate::scan::scan_history::ScanHistoryData;
 use crate::settings::settings_store::StoredSettings;
+use crate::testing::bounded_wait::received;
 use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
@@ -259,7 +260,10 @@ fn an_import_is_refused_while_a_backup_runs() {
 
     facade.run_backup(BackupTrigger::Manual).expect("copied");
 
-    let (answer, logs) = refused_rx.recv().expect("asked during the copy");
+    let (answer, logs) = received(
+        &refused_rx,
+        "the answer asked during the copy of the backup",
+    );
     assert_eq!(answer, Err(DataImportError::BackupRunning));
     assert_eq!(
         logs,
