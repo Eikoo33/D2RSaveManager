@@ -3047,7 +3047,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
      | the trophies of each mode | the game mode, the number of trophies of the zip, and how many of them are new for that mode |
 
      A collection says "replaces the current one" / "remplace l'actuelle" in two cases:
-     - the current collection has another start or other finds;
+     - the current collection has another start date or another number of finds;
      - the current collection cannot be read.
 
      It says nothing when the current collection is not started.

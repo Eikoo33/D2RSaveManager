@@ -2102,7 +2102,7 @@ flowchart TD
 |---|---|
 | filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, see below |
 | `.summary` | one line under the filters. The next three rows are its three parts |
-| number of events (`log.shown`, `log.shownOne`) | "The last 200 events, the most recent on top." Hidden for an empty answer, and when the reading fails |
+| number of events (`log.shown`, `log.shownOne`) | "The last 200 events, the most recent on top." Hidden before the first answer, for an empty answer, and when the reading fails |
 | counts (`log.errors`, `log.warnings` and their `One` keys) | the errors and the warnings of the events shown, in bold. Hidden in the same cases |
 | level written (`log.writtenLevel`, a `SlottedText`) | "Level written at present: Information (General tab)", see below |
 | filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
@@ -2225,7 +2225,7 @@ The window has three parts:
 | `.file-name` | the name of the zip | none |
 | `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
 | `ImportRule` (`.replaces`) | the two rules of the import, in a frame with a red edge, see below | `data.import.rules`, `data.import.noCopy` |
-| `.dated-choice` (when a row has `choiceRequired`, or when the backend asked for the choice, whatever the setting) | `.question`, then two radio buttons: "Keep those in progress" (`keep`) and "Take those of the zip" (`replace`). One choice for the whole file. "Import" stays disabled until a radio button is chosen | `data.import.choiceQuestion`, `data.import.choiceKeep`, `data.import.choiceReplace` |
+| `.dated-choice` (when a row has `choiceRequired`, or when the backend asked for the choice, whatever the setting) | `.question`, then two radio buttons: "Keep those in progress" (`keep`) and "Take those of the zip. Those in progress are set aside." (`replace`). One choice for the whole file. "Import" stays disabled until a radio button is chosen | `data.import.choiceQuestion`, `data.import.choiceKeep`, `data.import.choiceReplace` |
 | `.settings` | one row, detailed under this table | `data.import.settings`, `data.import.settings.true`, `data.import.settings.false`, `data.import.settingsPaths` |
 | `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (`collectionSummary` of `collection.ts`: start and finds of the file), `.current` (`currentCollectionSummary` of `collection.ts`: start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.summaryOne`, `collection.restore.notStarted`, `collection.restore.unreadable` |
 | `.fate` in a collection row | "replaces the current one", or nothing, see below | `data.import.replacesCollection` |
