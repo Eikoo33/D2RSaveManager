@@ -337,7 +337,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 #### Concurrency tests
 
 - A hand-written fake blocks at a chosen point until the test releases it: `GatedStore` of `testing/save_store.rs`, used by the tests of `scan/library.rs`.
-- Every wait has a limit, so that a test fails instead of hanging. This includes the wait for a signal that a fake sends from an action of the test.
+- Every wait on an `mpsc` channel has a limit, so that a test fails instead of hanging. This includes the wait for a signal that a fake sends from an action of the test, and the wait of a fake that the test releases.
 - `testing::bounded_wait::received(&receiver, awaited)` waits for a signal. It waits at most `WAIT`, 10 seconds. Without a signal, it fails with a message that names `awaited`.
 - A plain `recv()` is not enough. The fake keeps the sender as long as its action has not run, so `recv()` never ends when the signal does not come.
 - The result of a correct implementation never depends on a `sleep`.
