@@ -5,7 +5,7 @@ import { favourites } from '../favourites'
 import { store } from '../store'
 import FavouriteMark from './FavouriteMark.vue'
 
-/** liste dont chaque objet a un exemplaire de cet id */
+/** list in which each item has a copy with this id */
 const list = (name: string, ...ids: string[]): FavouriteList =>
   ({ name, entries: ids.map((id) => ({ id: `g${id}`, copies: [{ id } as ItemRecord] })) }) as FavouriteList
 
@@ -14,13 +14,13 @@ beforeEach(() => {
   favourites.lists = []
 })
 
-describe("marque d'un objet d'une liste de favoris", () => {
-  it("n'apparaît pas pour un objet d'aucune liste", () => {
+describe('mark of an item of a favourite list', () => {
+  it('does not appear for an item in no list', () => {
     favourites.lists = [list('Runes', '/Azula#4')]
     expect(mount(FavouriteMark, { props: { itemId: '/Azula#5' } }).find('.favourite-mark').exists()).toBe(false)
   })
 
-  it('est une petite ★ qui nomme ses listes en infobulle et pour les lecteurs d’écran', () => {
+  it('is a small ★ that names its lists in a tooltip and to screen readers', () => {
     favourites.lists = [list('Runes', '/Azula#4'), list('Sorc', '/Bob#1', '/Azula#4'), list('Vide')]
     const mark = mount(FavouriteMark, { props: { itemId: '/Azula#4' } }).get('.favourite-mark')
     expect(mark.text()).toBe('★')
@@ -29,7 +29,7 @@ describe("marque d'un objet d'une liste de favoris", () => {
     expect(mark.attributes('role')).toBe('img')
   })
 
-  it('« Dans : … » en français', () => {
+  it('"Dans : …" in French', () => {
     store.status = { language: 'fr' } as Status
     favourites.lists = [list('Runes', '/Azula#4')]
     expect(mount(FavouriteMark, { props: { itemId: '/Azula#4' } }).get('.favourite-mark').attributes('title')).toBe(
@@ -37,7 +37,7 @@ describe("marque d'un objet d'une liste de favoris", () => {
     )
   })
 
-  it("suit les listes : apparaît quand l'objet entre dans une liste, disparaît quand il en sort", async () => {
+  it('follows the lists: appears when the item enters a list, disappears when it leaves it', async () => {
     const w = mount(FavouriteMark, { props: { itemId: '/Azula#4' } })
     expect(w.find('.favourite-mark').exists()).toBe(false)
     favourites.lists = [list('Runes', '/Azula#4')]
@@ -48,7 +48,7 @@ describe("marque d'un objet d'une liste de favoris", () => {
     expect(w.find('.favourite-mark').exists()).toBe(false)
   })
 
-  it('pour des exemplaires regroupés, compte ceux qui sont dans une liste et nomme une fois chaque liste', async () => {
+  it('for grouped copies, counts the ones that are in a list and names each list once', async () => {
     const copies = ['/Azula#4', '/Azula#5', '/Bob#1']
     const w = mount(FavouriteMark, { props: { itemId: copies } })
     expect(w.find('.favourite-mark').exists()).toBe(false)

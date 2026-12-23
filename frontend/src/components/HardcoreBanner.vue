@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Bandeau hardcore, comme dans la liste des personnages du jeu : un drapeau rouge, plus large en haut, au bas déchiré,
- * une tête de mort blanche au milieu. Dessin vectoriel (aucun fichier du jeu) ; le parent le suspend à son coin haut
- * droit et fixe sa taille (largeur / hauteur = 24 / 34).
+ * Hardcore banner, as in the character list of the game: a red flag, wider at the top, with a torn bottom, and a white
+ * skull in the middle. Vector drawing (no file of the game). The parent hangs it at its top right corner and sets its
+ * size (width / height = 24 / 34).
  */
 import { t } from '../i18n'
 </script>
@@ -19,10 +19,10 @@ import { t } from '../i18n'
       stroke-linejoin="round"
     />
     <g class="skull">
-      <!-- crâne et mâchoire -->
+      <!-- skull and jaw -->
       <circle cx="12" cy="12.6" r="5.8" fill="#f4ecdc" />
       <rect x="8.9" y="15.6" width="6.2" height="4.9" rx="1.2" fill="#f4ecdc" />
-      <!-- orbites, nez, dents -->
+      <!-- eye sockets, nose, teeth -->
       <ellipse cx="9.8" cy="12.8" rx="1.65" ry="1.85" fill="#3b0d08" />
       <ellipse cx="14.2" cy="12.8" rx="1.65" ry="1.85" fill="#3b0d08" />
       <path d="M12 14.9 L11.1 16.7 H12.9 Z" fill="#3b0d08" />

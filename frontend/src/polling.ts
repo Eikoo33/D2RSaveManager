@@ -1,12 +1,12 @@
 import { onActivated, onDeactivated, onMounted, onUnmounted } from 'vue'
 
-/** période du rafraîchissement d'une vue, en millisecondes */
+/** period of the refresh of a view, in milliseconds */
 const PERIOD_MS = 5000
 
 /**
- * rafraîchissement périodique d'une vue gardée en vie (`KeepAlive`), partagé par les onglets Sauvegardes et Scans :
- * `load()` au montage, puis `refresh()` toutes les 5 secondes. L'horloge s'arrête quand la vue est mise en veille ou
- * disparaît ; à son retour, la vue est rafraîchie aussitôt et l'horloge repart.
+ * periodic refresh of a view kept alive (`KeepAlive`), shared by the Backups and Scans tabs: `load()` on mount, then
+ * `refresh()` every 5 seconds. The timer stops when the view is deactivated or disappears; when it comes back, the view
+ * is refreshed at once and the timer starts again.
  */
 export function usePolling(load: () => Promise<void>, refresh: () => Promise<void>) {
   let timer: number | undefined
@@ -25,7 +25,7 @@ export function usePolling(load: () => Promise<void>, refresh: () => Promise<voi
     start()
   })
   onActivated(() => {
-    // premier affichage : le montage s'en charge
+    // first display: the mount takes care of it
     if (!mounted) return
     void refresh()
     start()

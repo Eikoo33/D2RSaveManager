@@ -2,28 +2,28 @@ import { inject, provide, type InjectionKey, type Ref } from 'vue'
 import type { DescribedItem, ItemRecord } from './api'
 
 /**
- * Couleur des sources charmes dans les compositions (détail d'une statistique, niveau d'une compétence, bonus de
- * compétences) : un charme (petit, grand ou géant, de toute qualité) en bleu foncé, la Torche de l'Enfer en orange,
- * Annihilus en jaune. La fiche d'un personnage fournit ses objets (`provideSourceTones`) ; chaque composition lit la
- * classe d'une source par l'identifiant de son objet (`useSourceTone`).
+ * Colour of the charm sources in the breakdowns (detail of a statistic, level of a skill, skill bonuses): a charm
+ * (small, large or grand, of any quality) in dark blue, the Hellfire Torch in orange, Annihilus in yellow. The sheet of
+ * a character provides its items (`provideSourceTones`). Each breakdown reads the class of a source by the identifier
+ * of its item (`useSourceTone`).
  */
 export type CharmTone = 'charm' | 'torch' | 'annihilus'
 
-/** charmes uniques au ton propre, par identifiant de uniqueitems.txt (*ID) : Annihilus, Torche de l'Enfer */
+/** unique charms with their own tone, by identifier of uniqueitems.txt (*ID): Annihilus, Hellfire Torch */
 const OWN_TONES: Record<number, CharmTone> = { 381: 'annihilus', 400: 'torch' }
 
-/** ton d'un objet : null s'il n'est pas un charme */
+/** tone of an item: null if it is not a charm */
 export function charmTone(item: Pick<DescribedItem, 'category' | 'uniqueId'>): CharmTone | null {
   if (item.category !== 'char') return null
   return OWN_TONES[item.uniqueId ?? -1] ?? 'charm'
 }
 
-/** classe d'une source par l'identifiant de son objet (`ItemRecord.id`) : `tone-<ton>`, null hors charme */
+/** class of a source by the identifier of its item (`ItemRecord.id`): `tone-<tone>`, null if not a charm */
 type SourceTone = (itemId: string | null | undefined) => string | null
 
 const SOURCE_TONE: InjectionKey<SourceTone> = Symbol('sourceTone')
 
-/** fournit aux compositions descendantes la classe des sources, d'après les objets de la fiche */
+/** provides the class of the sources to the descendant breakdowns, from the items of the sheet */
 export function provideSourceTones(items: Ref<ItemRecord[]>): void {
   provide(SOURCE_TONE, (itemId) => {
     const r = items.value.find((x) => x.id === itemId)
@@ -32,7 +32,7 @@ export function provideSourceTones(items: Ref<ItemRecord[]>): void {
   })
 }
 
-/** classe d'une source ; sans fournisseur (aucune fiche de personnage), aucune */
+/** class of a source; without a provider (no character sheet), none */
 export function useSourceTone(): SourceTone {
   return inject(SOURCE_TONE, () => null)
 }

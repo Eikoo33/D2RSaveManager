@@ -4,10 +4,10 @@ import { listsOf } from '../favourites'
 import { t } from '../i18n'
 
 /**
- * Marque d'un objet d'au moins une liste de favoris, faite comme celle du tampon (`BufferMark`) : une petite ★ dorée,
- * les listes où il est en infobulle (« In: … »). Pour des exemplaires regroupés (une liste d'ids), elle compte ceux
- * qui sont dans une liste (×N) et nomme une fois chaque liste ; rien si aucun n'y est. La vue qui la montre suit les
- * favoris (`followFavourites()`).
+ * Mark of an item that is in at least one favourite list, made like the one of the buffer (`BufferMark`): a small gold
+ * ★, with the lists that hold the item in its tooltip ("In: …"). For grouped copies (a list of ids), it counts the ones
+ * that are in a list (×N) and names each list once. It shows nothing when no copy is in a list. The view that shows it
+ * follows the favourites (`followFavourites()`).
  */
 const props = defineProps<{ itemId: string | string[] }>()
 

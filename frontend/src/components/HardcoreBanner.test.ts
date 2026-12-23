@@ -8,18 +8,18 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('bandeau hardcore', () => {
-  it('est une image vectorielle nommée « Hardcore », avec sa bulle', () => {
+describe('hardcore banner', () => {
+  it('is a vector image named "Hardcore", with its tooltip', () => {
     const svg = mount(HardcoreBanner).get('svg.hc-banner')
     expect(svg.attributes('role')).toBe('img')
     expect(svg.attributes('aria-label')).toBe('Hardcore')
     expect(svg.get('title').text()).toBe('Hardcore')
-    // drapeau rouge au bas déchiré, tête de mort blanche au milieu
+    // red flag with a torn bottom, white skull in the middle
     expect(svg.get('.flag').attributes('fill')).toBe('#d42a1c')
     expect(svg.find('.skull').exists()).toBe(true)
   })
 
-  it('porte le terme du jeu en français', () => {
+  it('carries the term of the game in French', () => {
     store.status = { language: 'fr' } as Status
     const svg = mount(HardcoreBanner).get('svg')
     expect(svg.attributes('aria-label')).toBe('Extrême')

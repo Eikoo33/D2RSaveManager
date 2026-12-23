@@ -9,10 +9,10 @@ function dragEvent() {
   return { event: { dataTransfer } as unknown as DragEvent, dataTransfer }
 }
 
-describe("glisser d'un objet lu", () => {
+describe('drag of a read item', () => {
   afterEach(endItemDrag)
 
-  it("saisit l'objet avec son id, sa taille d'inventaire et ses emplacements d'équipement", () => {
+  it('takes the item with its id, its inventory size and its equipment slots', () => {
     const { event, dataTransfer } = dragEvent()
     startRecordDrag(event, record({ invWidth: 2, invHeight: 3, equipSlots: [4, 5] }))
     expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', 'c1:7')
@@ -20,12 +20,12 @@ describe("glisser d'un objet lu", () => {
     expect(itemDrag.item).toEqual({ id: 'c1:7', width: 2, height: 3, equipSlots: [4, 5], stayIn: null })
   })
 
-  it("donne une case à l'objet de taille inconnue", () => {
+  it('gives one cell to the item of unknown size', () => {
     startRecordDrag(dragEvent().event, record({ invWidth: null, invHeight: null, equipSlots: [] }))
     expect(itemDrag.item).toEqual({ id: 'c1:7', width: 1, height: 1, equipSlots: [], stayIn: null })
   })
 
-  it("garde le propriétaire d'un objet compact, qui ne quitte pas son fichier", () => {
+  it('keeps the owner of a compact item, which does not leave its file', () => {
     startRecordDrag(dragEvent().event, record({ invWidth: 1, invHeight: 1, equipSlots: [] }, true))
     expect(itemDrag.item?.stayIn).toBe('/Azula')
   })

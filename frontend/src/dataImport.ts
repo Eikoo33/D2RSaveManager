@@ -3,9 +3,10 @@ import { reloadConfig } from './config'
 import { changed, refreshStatus } from './store'
 
 /**
- * Relit ce que le front garde après un import qui a écrit : les réglages (`config.ts` ; la réponse de l'import ne les
- * porte pas), le statut (sa langue fait celle de l'interface), puis `changed()` : chaque vue qui suit `store.revision`
- * se relit (collection, listes de favoris, historiques, fiches), une vue cachée à son prochain affichage.
+ * Reads again what the front end keeps, after an import that wrote something: the settings (`config.ts`; the answer of
+ * the import does not carry them), the status (its language gives the one of the interface), then `changed()`. Each
+ * view that follows `store.revision` then reads its data again (collection, favourite lists, histories, sheets), a
+ * hidden view at its next display.
  */
 async function rereadAll(): Promise<void> {
   await reloadConfig()
@@ -14,10 +15,10 @@ async function rereadAll(): Promise<void> {
 }
 
 /**
- * Importe le zip d'export `zip` et renvoie ce qui a été écrit. `dated` : le choix entre les collections datées du zip
- * et celles en cours, un seul pour tout le zip. Un import réussi, et un import arrêté pendant l'écriture
- * (`DATA_IMPORT_WRITE_FAILED` : des fichiers ont pu être remplacés), relisent tout ; l'erreur est ensuite levée. Les
- * autres refus n'ont rien écrit : rien n'est relu.
+ * Imports the export zip `zip` and returns what was written. `dated`: the choice between the dated collections of the
+ * zip and the current ones, a single one for the whole zip. A successful import reads everything again. So does an
+ * import stopped while writing (`DATA_IMPORT_WRITE_FAILED`: files may have been replaced); the error is then thrown.
+ * The other refusals wrote nothing: nothing is read again.
  */
 export async function importData(zip: Blob, dated?: DatedChoice): Promise<DataImportResult> {
   try {

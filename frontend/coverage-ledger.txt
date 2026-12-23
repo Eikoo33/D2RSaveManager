@@ -1,4 +1,4 @@
-# Fichiers du front pas encore couverts à 100 % (lignes et branches). Ensemble exact, vérifié par
-# scripts/coverage-gate.mjs (npm run test:coverage). Format : fichier | justification. « DEBT » = inventaire du
-# 2026-12-07, à résorber ; un nouveau fichier n'entre ici qu'avec une vraie justification.
+# Files of the front end not covered at 100% yet (lines and branches). Exact set, checked by
+# scripts/coverage-gate.mjs (npm run test:coverage). Format: file | justification. "DEBT" = inventory of
+# 2026-12-07, to clear. A new file is added here only with a real justification.
 

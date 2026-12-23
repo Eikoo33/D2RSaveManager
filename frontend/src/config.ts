@@ -2,41 +2,44 @@ import { reactive } from 'vue'
 import { api, ApiError, type BackupOverview, type BackupSettings, type Settings } from './api'
 
 /**
- * Configuration gardée par le front : les réglages et ceux des sauvegardes, lus une fois au chargement de l'interface
- * (`ensureConfig`), puis remplacés par la réponse d'un enregistrement, ou relus quand le statut annonce une autre
- * version des réglages (modifiés ailleurs). Les vues s'y lisent au lieu de redemander `GET /api/settings` ou les
- * réglages de `GET /api/backup` à chaque affichage.
+ * Configuration kept by the front end: the settings and the ones of the backups. They are read once when the interface
+ * loads (`ensureConfig`). They are then replaced by the answer of a save, or read again when the status announces
+ * another version of the settings (changed elsewhere). The views read them here instead of asking again for
+ * `GET /api/settings`, or for the settings of `GET /api/backup`, at each display.
  */
 export const config = reactive({
-  /** vrai une fois la configuration lue */
+  /** true once the configuration is read */
   loaded: false,
   settings: null as Settings | null,
   backup: null as BackupSettings | null,
   /**
-   * version des réglages gardés (un seul compteur pour les réglages et ceux des sauvegardes), envoyée par chaque
-   * enregistrement ; indéfinie tant qu'ils ne sont pas lus
+   * version of the kept settings (a single counter for the settings and the ones of the backups), sent by each save;
+   * undefined as long as they are not read
    */
   version: undefined as number | undefined,
 })
 
-/** lit les réglages et ceux des sauvegardes ; un échec (backend arrêté) garde la configuration et laisse réessayer */
+/**
+ * reads the settings and the ones of the backups; a failure (backend stopped) keeps the configuration and allows
+ * another try
+ */
 async function readConfig() {
   try {
     const [settings, backup] = await Promise.all([api.settings(), api.backup()])
-    // lus de part et d'autre d'une modification faite ailleurs : rien n'est gardé, relus au statut suivant
+    // read on either side of a change made elsewhere: nothing is kept, they are read again at the next status
     if (settings.settingsVersion !== backup.settingsVersion) return
     config.settings = settings
     config.backup = backup
     config.version = settings.settingsVersion
     config.loaded = true
   } catch {
-    // backend arrêté : la bannière de l'en-tête le signale déjà
+    // backend stopped: the banner of the header already says so
   }
 }
 
 /**
- * Lit la configuration si elle ne l'est pas encore, ou si `version` (celle du statut) n'est pas celle gardée : modifiée
- * ailleurs ou backend redémarré (le compteur repart de 1). Un échec laisse le prochain appel réessayer.
+ * Reads the configuration if it is not read yet, or if `version` (the one of the status) is not the one kept: changed
+ * elsewhere, or backend restarted (the counter starts again from 1). After a failure, the next call tries again.
  */
 export async function ensureConfig(version: number | undefined) {
   if (config.loaded && version === config.version) return
@@ -44,17 +47,17 @@ export async function ensureConfig(version: number | undefined) {
 }
 
 /**
- * Relit la configuration quelle que soit sa version : après un import des données, dont la réponse ne porte pas les
- * réglages. Un échec garde la configuration, comme `ensureConfig`.
+ * Reads the configuration again whatever its version: after an import of the data, whose answer does not carry the
+ * settings. A failure keeps the configuration, like `ensureConfig`.
  */
 export const reloadConfig = readConfig
 
-/** refus d'un enregistrement : les réglages ont changé depuis la version envoyée */
+/** refusal of a save: the settings have changed since the version sent */
 export function settingsChanged(e: unknown): boolean {
   return e instanceof ApiError && e.code === 'SETTINGS_CHANGED'
 }
 
-/** enregistrement refusé car les réglages ont changé ailleurs : la configuration est relue, le refus transmis */
+/** save refused because the settings have changed elsewhere: the configuration is read again, the refusal passed on */
 async function rereadIfChanged<T>(save: Promise<T>): Promise<T> {
   try {
     return await save
@@ -65,10 +68,10 @@ async function rereadIfChanged<T>(save: Promise<T>): Promise<T> {
 }
 
 /**
- * Enregistre des réglages et garde la réponse. Une autre langue change le message de commit par défaut des
- * sauvegardes (celui qui suivait l'ancienne langue est remplacé par le backend) : leurs réglages sont alors relus. La
- * version gardée reste celle de la réponse : si une autre modification s'est glissée avant cette relecture, le statut
- * suivant en annonce une autre et tout est relu.
+ * Saves settings and keeps the answer. Another language changes the default commit message of the backups (the backend
+ * replaces the one that followed the old language): their settings are then read again. The version kept stays the one
+ * of the answer: if another change slipped in before this reading, the next status announces another version and
+ * everything is read again.
  */
 export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
   const before = config.settings?.language
@@ -80,8 +83,8 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
 }
 
 /**
- * Enregistre les réglages des sauvegardes et garde la réponse. Les autres réglages, inchangés, restent ceux de la
- * version envoyée : la version de la réponse vaut pour les deux.
+ * Saves the settings of the backups and keeps the answer. The other settings are unchanged and stay the ones of the
+ * version sent: the version of the answer is valid for both.
  */
 export async function saveBackup(patch: Partial<BackupSettings>): Promise<BackupOverview> {
   const backup = await rereadIfChanged(api.saveBackup({ ...patch, settingsVersion: config.version }))
