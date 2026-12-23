@@ -3,17 +3,19 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { collectionPercentText } from '../collection'
-import { filterGroups, findFound, groupCount, type WallFilter } from '../collectionWall'
+import { filterByName, filterGroups, findFound, groupCount, type WallFilter } from '../collectionWall'
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionTile from './CollectionTile.vue'
+import LegendRow from './LegendRow.vue'
+import NotOwnedMark from './NotOwnedMark.vue'
 import ViewSelector from './ViewSelector.vue'
 
 /**
  * Wall of the started collection: the tree of `view.categories` rendered as the backend gives it, at any depth (a title
- * per group, its counts and its percentage, then its tiles), a filter, and the detail of the opened found entry, in a
- * column on the right. The folded groups are remembered in the browser (`d2r.collapsedGroups.collection`, by path of
- * keys).
+ * per group, its counts and its percentage, then its tiles), a filter, a search by name, a legend of the tiles, and the
+ * detail of the opened found entry, in a column on the right. The folded groups are remembered in the browser
+ * (`d2r.collapsedGroups.collection`, by path of keys).
  */
 const props = defineProps<{ view: CollectionView }>()
 
@@ -31,10 +33,17 @@ const filters = computed(() => {
   return counts.map(([value, count]) => ({ value, count, label: t(`collection.wall.filter.${value}`) }))
 })
 
+/** looks of a tile explained by the legend, in its order */
+const LEGEND = ['owned', 'notOwned', 'missing', 'novelty'] as const
+
+/** text searched in the names of the entries; every group is unfolded meanwhile */
+const search = ref('')
+const searching = () => search.value.trim() !== ''
+
 const { isCollapsed, toggle, setCollapsed } = useCollapsedGroups(
   () => 'd2r.collapsedGroups.collection',
   () => [],
-  () => false,
+  searching,
 )
 
 /** path of keys of a group (`uniques/weapons/elite`), unique in the tree */
@@ -75,7 +84,9 @@ interface Row {
   count: { text: string; title: string }
 }
 
-/** groups kept by the filter, flat in the order of the tree; the descendants of a folded group are not in it */
+/**
+ * groups kept by the filter and the search, flat in the order of the tree; the descendants of a folded group are not in it
+ */
 const rows = computed(() => {
   const out: Row[] = []
   const walk = (groups: CollectionGroup[], depth: number, parent: string) => {
@@ -86,7 +97,7 @@ const rows = computed(() => {
       if (!collapsed) walk(group.groups, depth + 1, path)
     }
   }
-  walk(filterGroups(props.view.categories, filter.value), 0, '')
+  walk(filterByName(filterGroups(props.view.categories, filter.value), search.value), 0, '')
   return out
 })
 
@@ -123,33 +134,35 @@ async function close() {
         show-label
         :options="filters"
       />
+      <label class="form-field search">
+        <span class="field-label">{{ t('collection.wall.search') }}</span>
+        <input v-model="search" type="search" :placeholder="t('collection.wall.searchPlaceholder')" />
+      </label>
       <div class="fold-all">
         <button
           type="button"
-          class="ghost small"
-          :title="t('collection.wall.expandAll')"
-          :aria-label="t('collection.wall.expandAll')"
+          class="small"
           :disabled="!allPaths.some(isCollapsed)"
           @click="setCollapsed([])"
         >
-          <svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 6 l5 5 5 -5 M7 13 l5 5 5 -5" />
-          </svg>
+          {{ t('collection.wall.expandAll') }}
         </button>
         <button
           type="button"
-          class="ghost small"
-          :title="t('collection.wall.collapseAll')"
-          :aria-label="t('collection.wall.collapseAll')"
-          :disabled="allPaths.every(isCollapsed)"
+          class="small"
+          :disabled="searching() || allPaths.every(isCollapsed)"
           @click="setCollapsed(allPaths)"
         >
-          <svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 18 l5 -5 5 5 M7 11 l5 -5 5 5" />
-          </svg>
+          {{ t('collection.wall.collapseAll') }}
         </button>
       </div>
     </div>
+    <LegendRow class="legend">
+      <span v-for="look in LEGEND" :key="look">
+        <span class="sample" :class="look" aria-hidden="true"><NotOwnedMark v-if="look === 'notOwned'" /></span>
+        {{ t(`collection.wall.legend.${look}`) }}
+      </span>
+    </LegendRow>
     <div class="body" :class="{ open: shown }">
       <div class="groups">
         <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
@@ -283,31 +296,50 @@ async function close() {
   gap: 10px 6px;
   margin: 6px 0 4px 22px;
 }
-/* row of the filter, followed by the two icons "unfold all" and "fold all", in line with its buttons */
+/* one line: the filter, the search, then the buttons "unfold all" and "fold all" at the right edge */
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 8px 16px;
+  gap: 8px 14px;
+}
+.search input {
+  width: 170px;
+  height: 31px;
 }
 .fold-all {
   display: inline-flex;
-  align-items: center;
-  height: 31px;
-  gap: 2px;
+  gap: 6px;
+  margin-left: auto;
 }
-/* same stroke as the chevron of the group titles, in the colour of the button (muted, lighter on hover) */
 .fold-all button {
-  display: inline-flex;
-  padding: 3px 5px;
+  height: 31px;
+  white-space: nowrap;
 }
-.fold-icon {
+.legend {
+  margin-top: 10px;
+}
+/* small square with the look of a tile of this state */
+.sample {
+  display: grid;
+  place-items: center;
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  border: 1px solid var(--border-strong);
+  background: var(--well);
+}
+.sample.owned {
+  border-color: var(--gold-dim);
+  background: var(--gold-deep);
+}
+.sample.notOwned {
+  border-style: dashed;
+}
+.sample.missing {
+  border-color: var(--border);
+  background: var(--panel-2);
+}
+.sample.novelty {
+  border-color: var(--gold);
 }
 </style>

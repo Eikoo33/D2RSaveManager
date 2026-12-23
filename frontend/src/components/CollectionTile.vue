@@ -4,6 +4,7 @@ import type { CollectionEntry } from '../api'
 import { entryTone, nameFit } from '../collectionWall'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
+import NotOwnedMark from './NotOwnedMark.vue'
 
 /**
  * Tile of an entry of the collection wall: its image (a runeword: its runes side by side, in order), its name below, in
@@ -60,10 +61,7 @@ const pictures = computed(() =>
     </span>
     <span class="name" :class="[entryTone(entry.key), fit]">{{ entry.name }}</span>
     <span v-if="novelty" class="new" aria-hidden="true">{{ t('collection.wall.new') }}</span>
-    <svg v-if="entry.state === 'notOwned'" class="gone" viewBox="0 0 12 12" aria-hidden="true">
-      <circle cx="6" cy="6" r="4.5" />
-      <path d="M2.8 9.2 9.2 2.8" />
-    </svg>
+    <NotOwnedMark v-if="entry.state === 'notOwned'" class="gone" />
   </component>
 </template>
 
@@ -150,11 +148,6 @@ button.tile:hover {
   position: absolute;
   top: 3px;
   right: 3px;
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.3;
 }
 /* new find: gold border and "New" label, like the one of the new finds of the tab */
 .tile.novelty {

@@ -4,6 +4,7 @@ import type { CollectionEntry, CollectionGroup, CollectionView, EntryState, Stat
 import { store } from '../store'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionWall from './CollectionWall.vue'
+import NotOwnedMark from './NotOwnedMark.vue'
 
 /** entry of the wall in the given state */
 function entry(key: string, state: EntryState): CollectionEntry {
@@ -100,6 +101,28 @@ describe('wall of the collection', () => {
     ])
   })
 
+  it('explains the states of a tile in a legend, between the filter and the wall', () => {
+    const w = mountWall()
+    const legend = w.get('.bar + .legend-row')
+    expect([...legend.element.children].map((e) => e.textContent!.trim())).toEqual([
+      'Legend',
+      'Found',
+      'Found, no longer owned: no copy left in the saves',
+      'Missing',
+      'New find',
+    ])
+    const samples = legend.findAll('.sample')
+    expect(samples.map((s) => s.classes())).toEqual([
+      ['sample', 'owned'],
+      ['sample', 'notOwned'],
+      ['sample', 'missing'],
+      ['sample', 'novelty'],
+    ])
+    expect(samples.map((s) => s.attributes('aria-hidden'))).toEqual(['true', 'true', 'true', 'true'])
+    // the mark of the tiles no longer owned
+    expect(samples.map((s) => s.findComponent(NotOwnedMark).exists())).toEqual([false, true, false, false])
+  })
+
   it('indents each depth by one step up to the fourth, then keeps the same indent', () => {
     const w = mountWall(
       view([
@@ -158,6 +181,40 @@ describe('wall of the collection', () => {
     expect(counts()).toEqual(all)
   })
 
+  it('keeps only the tiles whose name matches the text searched, with their titles and their counts', async () => {
+    const w = mountWall()
+    const field = w.get('label.search')
+    expect(field.get('.field-label').text()).toBe('Find by name')
+    expect(field.get('input').attributes('placeholder')).toBe('Name of an entry…')
+    const counts = w.findAll('.filter button').map((b) => b.text())
+    await field.get('input').setValue('UNIQUE')
+    expect(tiles(w)).toHaveLength(3)
+    await field.get('input').setValue('unique:3')
+    expect(tiles(w)).toEqual(['Name unique:3 (found, no longer owned)'])
+    expect(heads(w)).toEqual(['H3 Uniques 2 / 3 (66%)', 'H4 Defensive equipment 1 / 1 (100%)', 'H5 Helms 1 / 1 (100%)'])
+    expect(w.findAll('.filter button').map((b) => b.text())).toEqual(counts)
+    // the search adds to the filter
+    await filterButton(w, 'Missing').trigger('click')
+    expect(tiles(w)).toEqual([])
+    expect(w.get('.empty').text()).toBe('No entry matches this filter.')
+    await field.get('input').setValue('')
+    expect(tiles(w)).toEqual(['Name unique:1 (missing)', 'Name rune:r01 (missing)'])
+  })
+
+  it('unfolds the groups during a search, then folds them again', async () => {
+    const w = mountWall()
+    const foldAll = () => w.findAll('.fold-all button').map((b) => b.attributes('disabled') !== undefined)
+    await w.get('.fold-all button:last-child').trigger('click')
+    expect(tiles(w)).toEqual([])
+    await w.get('.search input').setValue('unique:2')
+    expect(tiles(w)).toEqual(['Name unique:2 (found)'])
+    // nothing to fold nor to unfold meanwhile
+    expect(foldAll()).toEqual([true, true])
+    await w.get('.search input').setValue(' ')
+    expect(tiles(w)).toEqual([])
+    expect(foldAll()).toEqual([false, true])
+  })
+
   it('says that no entry matches the filter', async () => {
     const w = mountWall(view([group('runes', 'Runes', 0, 1, [entry('rune:r01', 'missing')])]))
     await filterButton(w, 'No longer owned').trigger('click')
@@ -184,17 +241,11 @@ describe('wall of the collection', () => {
     const w = mountWall()
     const expandAll = () => w.get('.fold-all button:first-child')
     const collapseAll = () => w.get('.fold-all button:last-child')
-    // icons alone: the label is in the tooltip and in the accessible name
-    for (const [b, label] of [
-      [expandAll(), 'Expand all'],
-      [collapseAll(), 'Collapse all'],
-    ] as const) {
-      expect(b.classes()).toContain('ghost')
-      expect(b.text()).toBe('')
-      expect(b.find('svg').exists()).toBe(true)
-      expect(b.attributes('title')).toBe(label)
-      expect(b.attributes('aria-label')).toBe(label)
-    }
+    // framed text buttons
+    expect([expandAll(), collapseAll()].map((b) => [b.text(), b.classes()])).toEqual([
+      ['Expand all', ['small']],
+      ['Collapse all', ['small']],
+    ])
     expect(expandAll().attributes('disabled')).toBeDefined()
     expect(collapseAll().attributes('disabled')).toBeUndefined()
     // “No longer owned” hides Weapons and Normal: they are folded all the same
@@ -284,9 +335,17 @@ describe('wall of the collection', () => {
     ])
     expect(w.get('.filter [role="group"]').attributes('aria-label')).toBe('Afficher')
     expect(w.get('.filter .selector-label').text()).toBe('Afficher')
+    expect(w.get('.search .field-label').text()).toBe('Chercher par nom')
+    expect(w.get('.search input').attributes('placeholder')).toBe("Nom d'une entrée…")
+    expect(w.findAll('.legend-row > span').map((s) => s.text())).toEqual([
+      'Légende',
+      'Trouvé',
+      'Trouvé, plus possédé : aucun exemplaire dans les sauvegardes',
+      'Manquant',
+      'Nouvelle trouvaille',
+    ])
     const fold = w.findAll('.fold-all button')
-    expect(fold.map((b) => b.attributes('title'))).toEqual(['Tout déplier', 'Tout replier'])
-    expect(fold.map((b) => b.attributes('aria-label'))).toEqual(['Tout déplier', 'Tout replier'])
+    expect(fold.map((b) => b.text())).toEqual(['Tout déplier', 'Tout replier'])
     expect(heads(w)[0]).toBe('H3 Uniques 2 / 3 (66 %)')
   })
 })
