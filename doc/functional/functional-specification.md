@@ -1243,16 +1243,16 @@ The interface is a web application, served on the user's machine by the backend,
   - it shows the folder in use;
   - it is greyed and cannot be edited;
   - a hint under it says "This folder is set when the application starts. It cannot be changed here." / "Ce dossier est fixé au lancement de l'application. Il ne peut pas être changé ici.". This hint takes the place of the example of a Windows path;
-  - it is never a change not saved ([EF-REG-04](#ef-reg-04)).
+  - it never counts as a change not saved ([EF-REG-04](#ef-reg-04)).
 
   The other settings can still be changed and saved.
 
   The settings can be read again while the window is open ([EF-REG-03](#ef-reg-03)). The field then follows them:
 
-  | What the settings read again say | What the field does |
+  | In the new settings | What the field does |
   |---|---|
   | the folder is now set at the start | it shows this folder and is greyed. A folder typed and not saved is lost |
-  | the folder is no longer set at the start | it shows the saved folder and can be edited |
+  | the folder is no longer set at the start | it shows the folder now in use and can be edited. This folder is the saved one, or the detected one when no folder is saved |
 
 - <a id="ef-reg-04"></a>**EF-REG-04** Changes not saved. The window shows them on its three tabs:
 
@@ -1283,7 +1283,7 @@ The interface is a web application, served on the user's machine by the backend,
   | a setting is saved in the page | it keeps the settings the application answers |
   | the settings were changed elsewhere (another browser tab, another client) | it notices the change at its next reading of the state of the application. It then reads the settings again by itself. It shows no message, except in an open Settings window (last row) |
   | a form is saved while the settings changed elsewhere since the page read them | the save is refused and nothing is changed. The page reads the settings again and shows the message of the refused save (below) |
-  | the settings are read again while the Settings window is open | only the fields the user did not change take the new values, except a saves folder set at the start ([EF-REG-05](#ef-reg-05)). The bottom of the window says so when at least one setting of the window has a new value |
+  | the settings are read again while the Settings window is open | only the fields the user did not change take the new values. A saves folder set at the start always takes its new value ([EF-REG-05](#ef-reg-05)). The bottom of the window says so when at least one setting of the window has a new value |
 
   After a refused save, the forms do not all behave the same way:
   - the forms of the Scans tab and of the Backups tab take the settings read;
@@ -1299,8 +1299,10 @@ The interface is a web application, served on the user's machine by the backend,
 
   | Setting | Priority, highest first |
   |---|---|
-  | any | the saved settings > environment variables > defaults |
-  | saves folder | its environment variable > the saved settings > automatic detection |
+  | any, except the saves folder | the saved settings > the command line > environment variables > defaults |
+  | saves folder | the folder given at the start > the saved settings > automatic detection |
+
+  The command line or an environment variable gives the saves folder at the start. The command line wins over the variable.
 
   Variables and properties: [configuration.md](../technical/configuration.md#priority).
 

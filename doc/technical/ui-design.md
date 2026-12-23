@@ -429,7 +429,8 @@ States that dim a text are not text levels. They lower any ratio by design:
 
 | State | Opacity |
 |---|---|
-| a disabled button or control, except the saves folder set at the start (section 7.6) | 45 % |
+| a disabled button, except the main button, which turns grey | 45 % |
+| a disabled field or list of the backup settings, and the disabled search field of the items to add to a favourite list | 45 % |
 | a tile of the favourites panel not found in the saves | 50 % |
 | the image of an item not found, in the Favourites sub-tab | 35 % |
 | an excluded tile of "Move to…" | 45 % |
@@ -1051,7 +1052,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 | Element | Look |
 |---|---|
-| disabled | 45 % opacity, default cursor. The main button turns grey instead (above) |
+| disabled button | 45 % opacity, default cursor. The main button turns grey instead (above) |
 | focus (`:focus-visible`) on buttons, fields and lists | 2 px `--gold` outline, 1 px away |
 | fields and native lists | `--panel` background, `--border` border, square, padding 6 × 10 |
 | placeholder of a field | `--faint` |
@@ -1768,9 +1769,9 @@ A boxed note closes the right column. It says that the scan settings are in the 
 - The field of an invalid mule pattern is red-bordered. The error takes the place of the hint.
 - A text field takes the whole column, because a Windows path is long.
 - The saves folder can be set when the application starts. Its field is then disabled:
-  - its text is in `--muted`, on a `--panel-3` background, with the "not allowed" cursor;
-  - it is not dimmed to 45 %, unlike the other disabled controls. The path is still to be read. Its contrast ratio is 7.39;
-  - its hint takes the place of the example of a Windows path. This example only helps to type a path.
+  - Its text is in `--muted`, on a `--panel-3` background. The cursor is "not allowed".
+  - It is not dimmed to 45 %, unlike the disabled fields of the backup settings. The user still reads the path. The contrast ratio of the path is 7.39.
+  - Its hint takes the place of the example of a Windows path. This example only helps to type a path.
 - The list of the log level takes 220 px at least, aligned left.
 
 When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.

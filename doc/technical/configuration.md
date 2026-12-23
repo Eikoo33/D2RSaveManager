@@ -169,15 +169,24 @@ If the application cannot read the file before a save, the save keeps the value 
 
 The properties only give the default values. A key present in `settings.json` wins over them. The exception is `d2r.saves-dir`: it wins over the saved folder.
 
-**Saves folder given at the start.** `--d2r.saves-dir` or `D2R_SAVES_DIR` gives this folder. It is used until the application stops:
+**Saves folder given at the start.** `--d2r.saves-dir` or `D2R_SAVES_DIR` gives this folder. The application uses it until it stops.
+
+In the API:
 
 - `GET /api/settings` answers the folder in use, in [`savesDir`](#savesdir).
 - The same answer holds `savesDirImposed`, which is then true. This field is not a key of `settings.json`.
-- `PUT /api/settings` ignores another folder. The answer gives the folder in use. The application writes a line to the log ([What the logs record](#what-the-logs-record)).
+- `PUT /api/settings` ignores another folder. It answers the folder in use. The application writes a line to the log ([What the logs record](#what-the-logs-record)).
 - The other settings and the backup settings can still be saved.
-- A save keeps the folder that `settings.json` holds. The application uses this folder again when it starts without a given folder.
-- `settings.json` can hold no folder, or be unreadable. A save then writes the folder given at the start. So the key is always in the file.
-- An import of the data is not a save. It writes the `settings.json` of the zip as it is ([Settings of an import](#settings-of-an-import)).
+
+In `settings.json`:
+
+| Case | Saves folder in the file |
+|---|---|
+| a save, and the file holds a folder | the file keeps its folder |
+| a save, and the file holds no folder or cannot be read | the save writes the folder given at the start |
+| an import of the data | the import writes the `settings.json` of the zip as it is ([Settings of an import](#settings-of-an-import)). The next save then follows one of the two rows above |
+
+So the file always holds a folder after a save that succeeds. The application uses the folder of the file again when it starts without a given folder.
 
 ### Format of the file
 
@@ -204,7 +213,7 @@ An import of the data ([`EF-DON-02`](../functional/functional-specification.md#e
 | [`backupDailyTime`](#backupdailytime) | at once: the next daily backup is planned again |
 | the other backup settings | at the next backup, which reads them |
 | [`backupOnStartup`](#backuponstartup) | at the next start, by nature |
-| [`savesDir`](#savesdir) | at once, unless a folder of the saves is configured at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`): the configured folder stays. `settings.json` then holds the folder of the zip, and the next saves keep it |
+| [`savesDir`](#savesdir) | at once, unless a saves folder is given at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`). The folder given at the start then stays in use, see [Priority](#priority) |
 
 The port and the address are not in `settings.json`, so an import never changes them. After every import, with or without settings, the saves are scanned once (trigger `CHANGE`).
 
@@ -283,7 +292,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | Event | Level | Line |
 |---|---|---|
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
-| The folder of the saves used, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
+| The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
 | Another saves folder sent while one was given at the start | `INFO` | `Change of the saves folder ignored: it was given at the start` (category `settings`). Nothing is logged when the folder sent is the one in use |
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |

@@ -1096,16 +1096,16 @@ flowchart TD
 
 | Setting | Priority, the first that has a value wins |
 |---|---|
-| every setting but the saves folder | 1. the settings file 2. environment variables 3. defaults |
-| the saves folder | 1. its environment variable 2. the settings file 3. the automatic detection of `Saved Games/Diablo II Resurrected` |
+| every setting but the saves folder | 1. the settings file 2. the command line 3. environment variables 4. defaults |
+| the saves folder | 1. the command line 2. its environment variable 3. the settings file 4. the automatic detection of `Saved Games/Diablo II Resurrected` |
 
-While the environment variable gives the saves folder:
+The saves folder is given at the start when the command line or the environment variable gives it. Until the application stops:
 
 - The saves folder cannot be changed. The other settings can.
 - A save of the settings keeps the saves folder of the settings file.
-- When the settings file gives no saves folder, or cannot be read, a save writes the folder of the variable in it.
+- The settings file can give no saves folder, or be unreadable. A save then writes the folder given at the start in it.
 
-The name of the settings file and of the variable: [Implementation, Settings priority order](../technical/rules-implementation.md#settings-priority-order).
+The names of the settings file, of the argument and of the variable: [Implementation, Settings priority order](../technical/rules-implementation.md#settings-priority-order).
 
 ## Description of an item
 

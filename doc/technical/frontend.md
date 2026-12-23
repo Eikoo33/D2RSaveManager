@@ -2158,7 +2158,7 @@ With changes, it asks a confirmation first (`confirmDialog`). Keys `settings.clo
 
 **Configuration read again.** The window watches `config.settings`. When it is replaced:
 
-1. each field that the user changed keeps its value. A saves folder typed is dropped when the new configuration says that the folder is [given at the start](#saves-folder-given-at-the-start);
+1. each field that the user changed keeps its value. A typed saves folder is lost when the folder is now [given at the start](#saves-folder-given-at-the-start);
 2. every other field takes the new value;
 3. `.reread` (`role="status"`, key `settings.reread`) appears above the buttons when a field of the form has another value in the new configuration than in the previous one.
 
@@ -2178,7 +2178,7 @@ flowchart TD
 
 ### Buttons of the dialog
 
-- **Save** sends every field of the form, except a saves folder [given at the start](#saves-folder-given-at-the-start), in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed) leaves the window open. The untouched fields take the settings read again.
+- **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. It does not send a saves folder [given at the start](#saves-folder-given-at-the-start). A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed) leaves the window open. The untouched fields take the settings read again.
 - **Turning the dated collections off.** When the setting kept is on and the box is unticked, Save first asks a confirmation (`confirmDialog`). Keys `settings.datedCollectionsOffTitle`, `settings.datedCollectionsOffText`, `settings.datedCollectionsOff`. It says that:
   - the dated collection in progress and the trophies are kept;
   - nothing is recorded in them while the setting is off;
