@@ -4,7 +4,7 @@ title: Front tests fail at random on WSL (clock going backwards suspected)
 status: To Do
 assignee: []
 created_date: '2026-12-23T08:56:59Z'
-updated_date: '2026-12-23T14:26:47Z'
+updated_date: '2026-12-23T15:31:40Z'
 labels:
   - frontend
 milestone: m-11
@@ -43,4 +43,6 @@ Evidence of 2026-12-23, from two developers: Date.now() went back by about 712 t
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-23 | Open point answered: the fix is made in the tests (a clock that never goes back in the test setup); nothing to change on the machine; the WSL time setting is only described in development.md | user |
+
+From TASK-149 (2026-12-23), two lines of documents to correct with this task: testing.md says the `testing` module is excluded from mutations (false for `log_capture.rs`, `trash.rs`, `bounded_wait.rs`, see `exclude_globs` of `backend/.cargo/mutants.toml`); architecture.md, bullet `bounded_wait`: `received` also serves a fake that waits to be released by the test.
 <!-- SECTION:NOTES:END -->
