@@ -1,9 +1,10 @@
 ---
 id: TASK-166
 title: 'Transfer tab: Undo button in the message of a move'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T16:17:48Z'
+updated_date: '2026-12-23T16:20:19Z'
 labels:
   - frontend
 milestone: m-11
@@ -37,3 +38,15 @@ Result of the study TASK-120. After a move nothing lets the user go back. Chosen
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Answers of the user at the launch (dialog, 2026-12-23):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-23 | An item that came from the buffer has the Undo button: it goes back to its place of origin and does not go back into the buffer | user |
+| 2026-12-23 | A return to an equipment slot is done even when the preview gives warnings (level, strength): the item was there before the move | user |
+| 2026-12-23 | Every item is covered from the first version, the items whose id holds a # included (found again by their place) | user |
+<!-- SECTION:NOTES:END -->
