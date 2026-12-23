@@ -679,7 +679,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 |---|---|
 | the tabs of the header and the sub-tabs | a tab has no plate: plain text, the gold line and the gem of the open tab (section 5) |
 | the `ghost` icon buttons, a button presented as a link (`button.link`) | they have no background |
-| the star of the favourite lists (`.star`) | it is flat: the plain plate and the hairline of `style.css`. With its menu open, its background is `--chosen-bg` |
+| the buffer button (`.buffer-toggle`) and the star of the favourite lists (`.star`) | both are flat: the plain dark plate and the hairline of `style.css`. They stand side by side on an item row, so they look alike. With its menu open, the star has the background `--chosen-bg` |
 | the chips (`.chip`), the choices of a view selector (`.views`), the shared stash button of an owner panel (`.stash-owner`), the button of `SizeSelect` (`.trigger`), the `danger` buttons | their texts are too dark for the button stone. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1 |
 | the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`, `.layout-title`, `.layout-tab-title`) | they are not plates |
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
@@ -902,7 +902,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | `small` | the compact version: padding 3×8 px, 12.5 px | compact buttons |
 | `ghost` | transparent, muted, no frame. On hover: `--text`, `--panel-3` background, `--border` frame | icon-only buttons |
 | `small star` (`FavouriteButtons`) | icon-only but framed: the hairline of a text button, on a flat plate | the star of an item row *(favourite lists)* |
-| `small buffer-toggle` (`BufferToggle`) | icon-only but with the plate and the hairline of a text button | the buffer button *(item move)* |
+| `small buffer-toggle` (`BufferToggle`) | icon-only but framed: the hairline of a text button, on a flat plate | the buffer button *(item move)* |
 | `a.button` | the plate and the hairline of `button` | a link presented as a button |
 | `button.link` | no frame, gold underline on hover | a button presented as a link |
 
@@ -950,10 +950,12 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - the drawn folder and the drawn bin of a dated backup, in the Restore window of the Backups tab.
 - **The I / II choice of the weapon set** is a view selector (below), not a pair of `ghost` buttons.
 - **Exception: the buffer button** *(item move)*. `BufferToggle` is icon-only but **framed** (`small buffer-toggle`):
+  - the flat dark plate of `style.css`, without the button stone;
   - an 18 px inbox icon, about 28 px high;
   - muted when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
 - **Exception: the star of an item row** *(favourite lists)*. `FavouriteButtons` is icon-only but **framed** (`small star`), of the size of the buffer button beside it:
+  - the same flat dark plate, without the button stone;
   - 32 × 28 px, the star at 15 px;
   - a hollow ☆, muted, when the item is in no list;
   - a full ★ with a gold border when it is in a list;

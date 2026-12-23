@@ -2864,7 +2864,7 @@ The `:not(…)` list of the button rule:
 | `.primary` | the main button, which has its own rule |
 | `.danger` | the buttons of an action that cannot be undone |
 | `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPanel`, the button of `SizeSelect` |
-| `.star` | the star of the favourite lists (`FavouriteButtons`). It keeps the flat plate and the hairline of `style.css` |
+| `.buffer-toggle`, `.star` | the buffer button (`BufferToggle`) and the star of the favourite lists (`FavouriteButtons`). They keep the flat plate and the hairline of `style.css` |
 | `.copy`, `.fold`, `.group-title`, `.item`, `.layout-tab-title`, `.layout-title`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
 

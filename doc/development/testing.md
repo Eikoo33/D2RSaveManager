@@ -484,7 +484,7 @@ A third test, `leaves the colour of a status mark to the mark itself, not to its
 | the order of the style sheets | `main.ts` imports `textures.css` on the line after `style.css` |
 | the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
 | the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider |
-| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field |
+| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field |
 | the states | the pressed button, the height of a title strip and of a divider, the gold line of an open sub-tab, the open row of a side window |
 | the colours | the layer writes no text colour. Its other colours are the variables, black veils, white lights and the gold frame of the main button, the same as in `style.css` |
 
