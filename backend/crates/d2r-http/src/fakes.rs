@@ -14,7 +14,7 @@ use d2r_app::inbound::Application;
 use d2r_app::scan::item_identities::ItemIdentities;
 use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
-use d2r_app::scan::scan_history::ScanRecord;
+use d2r_app::scan::scan_history::{ScanFilter, ScanRecord};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::log_level::LogLevel;
@@ -284,7 +284,12 @@ impl Application for FakeApp {
         self.live
     }
 
-    fn scan_page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
+    fn scan_page(
+        &self,
+        _filter: ScanFilter,
+        page: u32,
+        size: HistoryPageSize,
+    ) -> RunPage<ScanRecord> {
         page_of(&self.scan_runs, page, size)
     }
 

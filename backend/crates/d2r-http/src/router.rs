@@ -23,6 +23,7 @@ use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::items_dto::ItemPage;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
+use d2r_app::scan::scan_history::ScanFilter;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::sets_and_uniques_dto::{RunewordInfo, SetInfo, UniqueInfo};
 use d2r_app::scan::snapshot::Snapshot;
@@ -548,7 +549,7 @@ fn page_and_size<const LARGEST: u32, const USUAL: u32>(
 fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanRun>, Failure> {
     let (page, size) = page_and_size(state, paging.page, paging.size)?;
     let language = state.app.settings().language;
-    let runs = state.app.scan_page(page, size);
+    let runs = state.app.scan_page(ScanFilter::All, page, size);
     Ok(RunPage {
         items: runs
             .items

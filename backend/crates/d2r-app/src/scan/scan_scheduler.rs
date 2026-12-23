@@ -257,6 +257,7 @@ mod tests {
     use crate::history::history_store::HistoryPageSize;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::recorded_scans::RecordedScans;
+    use crate::scan::scan_history::ScanFilter;
     use crate::scan::{Languages, MiscItems};
     use crate::settings::{AppSettings, ConfiguredSettings, SettingsError, SettingsUpdate};
     use crate::testing::clock::FakeClock;
@@ -696,7 +697,11 @@ mod tests {
         );
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
         let triggers: Vec<ScanTrigger> = recorded
-            .page(0, HistoryPageSize::new(10).expect("a page size"))
+            .page(
+                ScanFilter::All,
+                0,
+                HistoryPageSize::new(10).expect("a page size"),
+            )
             .items
             .iter()
             .map(|r| r.trigger)

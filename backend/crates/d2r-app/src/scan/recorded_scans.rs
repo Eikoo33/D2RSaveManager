@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 use crate::save_store::SaveStore;
 use crate::scan::library::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
-use crate::scan::scan_history::{ScanHistory, ScanHistoryData, ScanRecord};
+use crate::scan::scan_history::{ScanFilter, ScanHistory, ScanHistoryData, ScanRecord};
 use crate::scan::snapshot::Snapshot;
 use crate::time::clock::Clock;
 
@@ -89,9 +89,15 @@ impl<S: SaveStore, C: Clock, H: HistoryStore<ScanHistoryData>> RecordedScans<S, 
         done
     }
 
-    /// The page `page` of `size` scans of the history, the most recent first.
-    pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
-        self.history.page(page, size)
+    /// The page `page` of `size` scans of the history among those `filter` shows, the most
+    /// recent first.
+    pub fn page(
+        &self,
+        filter: ScanFilter,
+        page: u32,
+        size: HistoryPageSize,
+    ) -> RunPage<ScanRecord> {
+        self.history.page(filter, page, size)
     }
 
     /// Records `run` in the history, then runs the step after the scans on its snapshot.
@@ -124,7 +130,7 @@ mod tests {
     use crate::history::history_store::HistoryPageSize;
     use crate::save_store::SaveStore;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
-    use crate::scan::scan_history::ScanHistoryData;
+    use crate::scan::scan_history::{ScanFilter, ScanHistoryData};
     use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::history_store::FakeHistoryStore;
@@ -167,7 +173,11 @@ mod tests {
         scans: &RecordedScans<S, FakeClock, FakeHistoryStore>,
     ) -> Vec<(ScanTrigger, i64, usize, usize)> {
         let mut runs: Vec<_> = scans
-            .page(0, HistoryPageSize::new(100).expect("a page size"))
+            .page(
+                ScanFilter::All,
+                0,
+                HistoryPageSize::new(100).expect("a page size"),
+            )
             .items
             .iter()
             .map(|r| {
@@ -330,7 +340,11 @@ mod tests {
         // the two scans were written, then replaced by the work
         assert_eq!(
             scans
-                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(20).expect("a page size")
+                )
                 .total,
             0
         );
@@ -359,7 +373,11 @@ mod tests {
         assert!(Arc::ptr_eq(&snapshot, &first));
         assert_eq!(
             scans
-                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .page(
+                    ScanFilter::All,
+                    0,
+                    HistoryPageSize::new(20).expect("a page size")
+                )
                 .total,
             2
         );
