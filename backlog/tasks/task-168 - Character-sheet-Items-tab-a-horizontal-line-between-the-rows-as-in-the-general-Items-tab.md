@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T17:20:32Z'
-updated_date: '2026-12-23T17:20:38Z'
+updated_date: '2026-12-23T17:28:43Z'
 labels:
   - frontend
 milestone: m-11
@@ -27,6 +27,7 @@ Request of the user (2026-12-23): in the Items tab of the character sheet the ro
 - [ ] #2 The line does not change the selected row, its gold bar nor the hover of a row
 - [ ] #3 The Items tab of the stash sheet takes the same line if it uses the same list
 - [ ] #4 ui-design-character-sheet.md describes the line
+- [ ] #5 The rows of the list of the Items tab of the sheet show the words of their status badges when the room allows, as the rows of the general Items tab do (request of the user, 2026-12-23)
 <!-- AC:END -->
 
 ## Definition of Done
