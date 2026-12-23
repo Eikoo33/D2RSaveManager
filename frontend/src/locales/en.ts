@@ -652,6 +652,7 @@ const messages = {
   'itemMove.done': '{n} items moved to {owner}',
   'itemMove.doneOne': '{name} moved to {owner}',
   'itemMove.undo': 'Undo',
+  'itemMove.undone': 'Move undone: {name}',
   'itemMove.donePartial': '{n} of {total} items moved to {owner}',
   'itemMove.partialMoved': 'To be moved ({n} of {total}): {names}',
   'itemMove.partialNotMoved': 'Not moved (left in place, still selected): the greyed tiles, reason underneath.',

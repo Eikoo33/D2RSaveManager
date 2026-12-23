@@ -656,6 +656,7 @@ const messages: Record<Key, string> = {
   'itemMove.done': '{n} objets déplacés vers {owner}',
   'itemMove.doneOne': 'Objet déplacé vers {owner} : {name}',
   'itemMove.undo': 'Annuler',
+  'itemMove.undone': 'Déplacement annulé : {name}',
   'itemMove.donePartial': 'Objets déplacés vers {owner} : {n} sur {total}',
   'itemMove.partialMoved': 'À déplacer ({n} sur {total}) : {names}',
   'itemMove.partialNotMoved':

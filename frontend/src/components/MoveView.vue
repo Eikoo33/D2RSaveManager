@@ -18,6 +18,7 @@ import { justMoved, useHoverCards, type ItemSpot } from '../hoverCards'
 import { t } from '../i18n'
 import { isOwnSpot } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
+import { offerUndo } from '../moveUndo'
 import { ownerLabel } from '../ownerLabel'
 import { rereadItem } from '../rereadItem'
 import { unpick } from '../selection'
@@ -125,11 +126,11 @@ function describe(source: Source): Described | undefined {
   return r && { id: r.id, item: r.item, place: r, source }
 }
 
+/** id of the item at this spot, among those */
+const idIn = (items: ItemRecord[], spot: ItemSpot) =>
+  items.find((r) => (['ownerId', 'location', 'x', 'y', 'contentHash'] as const).every((k) => r[k] === spot[k]))?.id
 /** id of the item that a side has read at this spot */
-const idAt = (spot: ItemSpot) =>
-  ownerItems.value
-    .flat()
-    .find((r) => (['ownerId', 'location', 'x', 'y', 'contentHash'] as const).every((k) => r[k] === spot[k]))?.id
+const idAt = (spot: ItemSpot) => idIn(ownerItems.value.flat(), spot)
 
 const root = ref<HTMLElement | null>(null)
 /** window that shows the item of a source */
@@ -232,6 +233,36 @@ function clearResult() {
   ownerRefusal.value = null
 }
 
+/** moves the item `id`, now at `from`; gives its new spot. It opens no card there until the pointer has left it */
+async function moveTo(dest: MoveDestination, id: string, from: ItemSpot): Promise<ItemSpot> {
+  const arrival = { ...(await api.moveItem(id, from.contentHash, dest)), ownerId: dest.owner }
+  justMoved([{ from, to: arrival }])
+  unpick(id)
+  return arrival
+}
+
+/**
+ * id, now, of an item that had the id `id` and is at `spot`. The identifier of the game stays the same. An id with "#"
+ * is a number in the save, which each write gives again: the save is read, and the item found by its place
+ */
+async function currentId(id: string, spot: ItemSpot): Promise<string> {
+  if (!id.includes('#')) return id
+  const character = characters.value.find((c) => c.id === spot.ownerId)
+  const { items, hiddenItems } = character
+    ? await api.character(character.folder, character.name)
+    : await api.stash(spot.ownerId)
+  return idIn([...items, ...hiddenItems], spot)!
+}
+
+/** undoes the drop of `r`, now at `at`: it goes back to its cell or its slot, whatever the warnings: it was there */
+async function undo(r: Dragged, at: ItemSpot) {
+  const { ownerId: owner, location: place, x, y } = r
+  const worn = ['equipped', 'mercenary'].includes(place)
+  await moveTo({ owner, place, ...(worn ? { slot: x } : { cell: { x, y } }) }, await currentId(r.id, at), at)
+  changed()
+  toast(t('itemMove.undone', { name: r.name }))
+}
+
 /** drop on the owner of the side `side` */
 async function drop(side: number, dest: MoveDestination) {
   const r = take()
@@ -250,17 +281,15 @@ async function drop(side: number, dest: MoveDestination) {
       ownerRefusal.value = { side, place, text, warnings: preview.warnings.map((w) => w.message) }
       return
     }
-    const arrival = await api.moveItem(r.id, r.contentHash, dest)
+    const arrival = await moveTo(dest, r.id, r)
     moved = true
-    justMoved([{ from: r, to: { ...arrival, ownerId: dest.owner } }])
-    unpick(r.id)
     try {
       // removed from the buffer before everything is read again: otherwise the reading would report it gone
       if (r.reference) await takeOutOfBuffer(r.reference)
     } finally {
       // moved even when the removal from the buffer fails (its refusal is then shown)
       changed()
-      toast(t('itemMove.doneOne', { name: r.name, owner: ownerName(dest.owner) }))
+      offerUndo(t('itemMove.doneOne', { name: r.name, owner: ownerName(dest.owner) }), () => void undo(r, arrival))
     }
   } catch (e) {
     if ((e as ApiError).code === 'GAME_RUNNING') void alertDialog(t('move.gameTitle'), t('itemMove.gameText'))

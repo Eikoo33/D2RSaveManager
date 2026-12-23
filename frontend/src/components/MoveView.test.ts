@@ -11,6 +11,7 @@ import {
   type FavouritesView,
   type GameMode,
   type ItemRecord,
+  type MoveDestination,
   type MovePreview,
   type Settings,
   type Status,
@@ -23,7 +24,7 @@ import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { clearPicks, isPicked, togglePick } from '../selection'
-import { store } from '../store'
+import { closeToast, store } from '../store'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveView from './MoveView.vue'
 import { characterStats } from '../statValues.fixture'
@@ -1786,5 +1787,180 @@ describe('Transfer tab: several floating cards', () => {
       ['330px', '200px'],
       ['0px', '0px'],
     ])
+  })
+})
+
+describe('Transfer tab: undo of a drop', () => {
+  // an identifier of the game follows the item; an id with "#" is a number in its save, given again after each write
+  const HAT = { ...SHAKO, id: 'aabbccdd' }
+  const RUNE = { ...rec(4, 'Ist Rune', 'inventory', 5, 0), compact: true }
+  const AZULA = '/Azula'
+  const STASH = '/Shared.d2i'
+  /** items of each save, as the server holds them */
+  let saves: Record<string, ItemRecord[]>
+  /** the server reads these hidden items apart from the others */
+  let hidden: string[]
+
+  /** the save with the numbers of its items given again */
+  const numbered = (owner: string) =>
+    saves[owner].map((r, i) => (r.id.includes('#') ? { ...r, id: `${owner}#${i + 1}` } : r))
+  const readSave = (owner: string) => {
+    const items = numbered(owner)
+    const isHidden = (r: ItemRecord) => hidden.includes(r.item.name)
+    return { items: items.filter((r) => !isHidden(r)), hiddenCells: [], hiddenItems: items.filter(isHidden) }
+  }
+  const whereIs = (name: string) =>
+    Object.values(saves)
+      .flat()
+      .filter((r) => r.item.name === name)
+      .map((r) => [r.ownerId, r.location, r.x, r.y])
+
+  beforeEach(() => {
+    saves = { [AZULA]: [HAT, RING, RUNE, HELM], [STASH]: [] }
+    hidden = []
+    characterSheet.mockImplementation(async () => ({
+      character: CHARACTERS[0],
+      ...readSave(AZULA),
+      inventoryCarryConflicts: [],
+    }))
+    stashItems.mockImplementation(async () => readSave(STASH))
+    moveItem.mockImplementation(async (id: string, contentHash: string, dest: MoveDestination) => {
+      const item = Object.keys(saves)
+        .flatMap(numbered)
+        .find((r) => r.id === id)
+      if (item?.contentHash !== contentHash) throw new ApiError(409, 'ITEM_CHANGED', 'The item changed')
+      const at = { ownerId: dest.owner, location: dest.place, x: dest.slot ?? dest.cell!.x, y: dest.cell?.y ?? 0 }
+      if (saves[dest.owner].some((r) => r.location === at.location && r.x === at.x && r.y === at.y))
+        throw dest.slot
+          ? new ApiError(409, 'EQUIP_REFUSED', 'This slot already holds an item.')
+          : new ApiError(409, 'CELL_REFUSED', 'The item would cover a taken cell.')
+      for (const owner of Object.keys(saves))
+        saves[owner] = numbered(owner).filter((r) => r.id !== id)
+      saves[dest.owner].push({ ...item, ...at })
+      return preview({ ...at, contentHash })
+    })
+  })
+
+  const undoButton = () => store.toasts.at(-1)!.action
+  /** the click on the button of the message, as the application handles it */
+  async function clickUndo() {
+    const { id, action } = store.toasts.at(-1)!
+    closeToast(id)
+    action!.run()
+    await flushPromises()
+  }
+  const said = () => store.toasts.map((message) => message.text)
+
+  it.each([
+    ['en', 'Shako moved to Shared stash', 'Undo', 'Move undone: Shako'],
+    ['fr', 'Objet déplacé vers Shared stash : Shako', 'Annuler', 'Déplacement annulé : Shako'],
+  ])('moves the item back to its cell, reads both panels again and says so (%s)', async (language, text, label, undone) => {
+    const w = await open()
+    store.status = { ...store.status!, language } as Status
+    vi.spyOn(api, 'status').mockResolvedValue(store.status)
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    expect(store.toasts.at(-1)).toMatchObject({ kind: 'ok', text, action: { label } })
+    expect(tile(w, 'Shako')).toBeUndefined()
+    previewMove.mockClear()
+    togglePick({ ...HAT, ownerId: STASH })
+    await clickUndo()
+    expect(moveItem).toHaveBeenLastCalledWith('aabbccdd', 'hash-1', {
+      owner: AZULA,
+      place: 'inventory',
+      cell: { x: 0, y: 0 },
+    })
+    expect(previewMove).not.toHaveBeenCalled()
+    expect(tile(w, 'Shako').exists()).toBe(true)
+    expect(panels(w)[1].findAll('.tile')).toHaveLength(0)
+    expect(store.revision).toBe(2)
+    expect(said()).toEqual([undone])
+    expect(undoButton()).toBeUndefined()
+    expect(isPicked('aabbccdd')).toBe(false)
+  })
+
+  it('stays ten seconds', async () => {
+    const w = await open()
+    vi.useFakeTimers()
+    try {
+      await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
+      await stashCell(w, 1, 4, 2).trigger('drop')
+      await vi.advanceTimersByTimeAsync(9999)
+      expect(said()).toEqual(['Shako moved to Shared stash'])
+      await vi.advanceTimersByTimeAsync(1)
+      expect(said()).toEqual([])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([
+    ['equipped', HELM, 1],
+    ['mercenary', { ...HELM, location: 'mercenary', x: 3 }, 3],
+  ])('puts the item back in its slot, without a preview of its warnings: %s', async (place, helm, slot) => {
+    saves[AZULA] = [helm]
+    characters.mockResolvedValue([{ ...CHARACTERS[0], hasMercenary: true }])
+    const w = await open()
+    await dragTo(tile(w, 'Helm'), stashCell(w, 1, 4, 2))
+    previewMove.mockResolvedValue(preview({ warnings: [WARNING] }))
+    previewMove.mockClear()
+    await clickUndo()
+    expect(moveItem.mock.lastCall![2]).toEqual({ owner: AZULA, place, slot })
+    expect(previewMove).not.toHaveBeenCalled()
+    expect(whereIs('Helm')).toEqual([[AZULA, place, slot, 0]])
+    expect(said()).toEqual(['Move undone: Helm'])
+  })
+
+  it('finds an item without an identifier again by its place, among identical ones, even when its panel shows another owner', async () => {
+    saves[AZULA] = [RUNE, { ...RUNE, x: 6 }, { ...RUNE, x: 7 }]
+    const w = await open()
+    await dragTo(panels(w)[0].findAll('.tile[title="Ist Rune"]')[0], azulaCell(w, 'Personal stash', 8, 8))
+    // the first of the three is now the last one of its save
+    await panels(w)[0].get('select.owner').setValue('')
+    await flushPromises()
+    await clickUndo()
+    expect(moveItem.mock.calls.map(([id]: [string]) => id)).toEqual(['/Azula#1', '/Azula#3'])
+    expect(whereIs('Ist Rune').sort()).toEqual([
+      [AZULA, 'inventory', 5, 0],
+      [AZULA, 'inventory', 6, 0],
+      [AZULA, 'inventory', 7, 0],
+    ])
+  })
+
+  it('finds a duplicated item again in the shared stash, where its id is another one', async () => {
+    saves[AZULA] = [RING, SHAKO]
+    saves[STASH] = [{ ...RUNE, ownerId: STASH, location: 'stash-tab-1', x: 0 }]
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await clickUndo()
+    expect(moveItem.mock.lastCall!.slice(0, 2)).toEqual(['/Shared.d2i#2', 'hash-1'])
+    expect(whereIs('Shako')).toEqual([[AZULA, 'inventory', 0, 0]])
+  })
+
+  it('puts an item of the buffer back to its place, not in the buffer', async () => {
+    bufferRead.mockResolvedValue(
+      bufferView({ entries: [{ ...CHARM, itemId: HAT.id, contentHash: HAT.contentHash, x: 0, y: 0, name: 'Shako', item: HAT.item }] }),
+    )
+    const w = await open()
+    bufferRead.mockResolvedValue(bufferView())
+    await dragTo(bufferEntry(w, 'Shako'), stashCell(w, 1, 4, 2))
+    expect(bufferRemove).toHaveBeenCalledOnce()
+    await clickUndo()
+    expect(whereIs('Shako')).toEqual([[AZULA, 'inventory', 0, 0]])
+    expect(bufferAdd).not.toHaveBeenCalled()
+    expect(buffered(w)).toEqual([])
+  })
+
+  it('opens no card on the item put back, until the pointer comes back on it', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    endItemDrag()
+    await clickUndo()
+    await tile(w, 'Shako').trigger('mouseenter')
+    await tile(w, 'Shako').trigger('mousemove')
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(w.findAll('.item-card')).toHaveLength(0)
+    await w.get('.transfer').trigger('mousemove')
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(w.findAll('.item-card')).toHaveLength(1)
   })
 })
