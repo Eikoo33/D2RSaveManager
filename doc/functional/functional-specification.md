@@ -431,10 +431,17 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Part of the card | Folded card |
     |---|---|
-    | the picture, the name, the base and the quality line of the item | shown |
+    | the picture and the name of the item | shown |
+    | the runes of a runeword, under the name | shown |
+    | the name of the base, when it differs from the name of the item | shown |
+    | the line with the quality, the type, the tier and the level of the item | shown |
     | the grip, the fold button, the pin and ✕ | shown |
     | the owner, the place, the size and the archive folder | hidden |
-    | the runes of a runeword, the characteristics, the requirements, the properties, the set bonuses and the socketed items | hidden |
+    | the defence, the durability, the quantity and the requirements | hidden |
+    | the line of an unidentified item | hidden |
+    | the properties and the set bonuses | hidden |
+    | the line of an ethereal item or of an item with sockets | hidden |
+    | the list of the socketed items | hidden |
     | the favourite lists, the pieces of the set and the copies | hidden |
 
     - Each card folds on its own. A new card always opens unfolded.
@@ -467,12 +474,12 @@ The interface is a web application, served on the user's machine by the backend,
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
   - **Keyboard**: a card takes the focus when it opens. Tab then goes through its buttons and its links. When the card closes, the focus goes back to the item in the layout.
-  - **Change of tab**: the cards stay open, with their pins. A folded card stays folded.
+  - **Change of tab**: the cards stay open, with their pins. A floating card that was folded stays folded.
 
     | Tab opened | The cards |
     |---|---|
     | Overview, Character, Mercenary | each one stands beside its item on this tab. A card moved by the user keeps its place |
-    | Items | the card of the selected item is docked beside the list. Its ✕ closes it, even pinned |
+    | Items | the card of the selected item is docked beside the list. It is always whole and has no fold button. Its ✕ closes it, even pinned |
     | Skills, Quests and Waypoints | none is shown. They come back with the next tab that shows them |
 
   - **After a scan**: the card of an item still on the character stays open, at the same place on the screen, with its pin. It shows the item as it is now. A card closes when its item is not found again on the character.

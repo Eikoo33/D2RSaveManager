@@ -16,7 +16,7 @@ export interface Wearer {
   classId?: number | null
 }
 
-/** `compact`: the picture, the name, the base and the quality alone */
+/** `compact`: the picture, the name, the runes of a runeword, the base and the quality alone */
 const props = defineProps<{ item: DescribedItem; wearer?: Wearer; compact?: boolean }>()
 
 /** class of the line of a requirement: red (`unmet`) when the wearer does not meet it */
@@ -57,7 +57,7 @@ function meta(item: DescribedItem): string {
       </svg>
     </div>
     <div class="name" :class="qualityClass(item.quality, item.runeword, item.category)">{{ item.name }}</div>
-    <div v-if="!compact && runes(item).length" class="runes">
+    <div v-if="runes(item).length" class="runes">
       <span v-for="(s, i) in runes(item)" :key="i" class="rune" :title="s.name">
         <img v-if="itemIcon(s.code)" :src="itemIcon(s.code)" :alt="s.name" />
         <span v-else class="rune-text">{{ s.name }}</span>

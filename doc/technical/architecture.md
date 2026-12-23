@@ -2061,8 +2061,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card shows only the picture, the name, the base and the quality of the item |
-| Items | `CardTools` | the fold button, the pin and the ✕ in the corner of a card. Shared by ItemCardColumn and CollectionEntryDetail |
+| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |

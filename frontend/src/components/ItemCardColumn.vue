@@ -24,7 +24,7 @@ import UniquePanel from './UniquePanel.vue'
  * floats, and its band becomes the grip that moves the card. A floating card is a dialog. The band has a ✕ when the
  * page listens to `close`, docked or floating, and a floating card has a pin when the page listens to `pin` (several
  * cards at once: `floatingCards.ts`). In the same way, a floating card has a fold button when the page listens to
- * `fold`. `folded` leaves the picture, the name, the base and the quality of the item, under the band and its buttons.
+ * `fold`. `folded` leaves the band with its buttons, then what `compact` leaves of the description.
  * The page places the column and gives its width, or puts it beside a list with `.card-beside` (style.css).
  */
 const props = withDefaults(

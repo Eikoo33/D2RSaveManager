@@ -2628,10 +2628,12 @@ The description is never cut and has no scroll bar of its own. The exception is 
 
 **The folded card.** It takes less room when several cards are open. It shows one block only, the description.
 
-- The band has no text. It keeps its grip and its buttons. It is 35 px high.
-- Under the band, `ItemTooltip` shows only the picture, the name, the base name and the meta line.
-- The card keeps its width and its top left corner. So the button stays under the pointer.
-- Its height depends on the picture. It is about 160 px for an item one cell high, and 245 px for an item four cells high.
+- The band has no text. It keeps its grip and its buttons. It is at least 35 px high.
+- Under the band, `ItemTooltip` shows only its items 1 to 5 (below): the picture, the name, the runes of a runeword, the base name and the meta line. As on a whole card, the base name shows only when it differs from the name.
+- The card keeps its width.
+- When the user folds it, its top left corner does not move. So the button stays under the pointer.
+- When the user unfolds it near the bottom of the window, the card goes up to stay inside. The button can then leave the pointer.
+- Its height depends on the picture. It is about 160 px for an item one cell high, and 245 px for an item four cells high. A row of runes adds 32 px.
 
 #### `ItemTooltip`
 
@@ -2640,8 +2642,8 @@ The description of an item: the first block of its card. Its frame is the one of
 1. the picture: a real image at its inventory size (28 px per cell), or a pictogram in a 42 px square;
 2. the name: body font, 17 px, semi-bold, quality colour;
 3. the runes of a runeword (26 px images in a row);
-4. the base name (14.5 px);
-5. the meta line (12.5 px, muted);
+4. the base name (14.5 px), when it differs from the name;
+5. the meta line: the quality, the type, the tier and the item level (12.5 px, muted);
 6. the lines: defense, durability, quantity, the requirements. A requirement that the given wearer does not meet is in `--game-red`. "Unidentified" is in `--red`;
 7. the properties (magic blue, 6 px above);
 8. ethereal / socketed;
@@ -3349,7 +3351,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 |---|---|
 | click on another item | its card replaces the card without a pin. It opens beside its own grid or doll |
 | the pin of the band | the card stays open. The next item clicked opens another card |
-| the fold button of the band | folds the card to its picture, its name, its base name and its meta line. The same button unfolds it |
+| the fold button of the band | folds the card. The folded card is described in section 7.9. The same button unfolds it |
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |

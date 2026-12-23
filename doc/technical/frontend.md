@@ -2754,15 +2754,18 @@ The page places the column and gives its width. A moved card keeps its place whe
 
 #### Folded card
 
-With `folded`, the card keeps what tells its item, and nothing else. `v-if` removes the rest from the page.
+With `folded`, the card keeps its band and the top of its description. `v-if` removes the rest from the page.
 
 | Part | Folded |
 |---|---|
 | the band | keeps `CardTools` and the grip, without its lines |
-| `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.base` and `.meta` stay |
+| `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.runes`, `.base` and `.meta` stay |
 | `ItemFavouriteLists`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
 
-- The class `folded` gives the band a height of 35 px.
+- `.runes` is there for a runeword only.
+- `.base` is there only when the base name differs from the name.
+- `.meta` is the meta line: the quality, the type, the tier and the item level.
+- The class `folded` gives the band a minimum height of 35 px (`min-height`).
 - An unfolded card draws the removed blocks again. So it reads the set or the copies again.
 - The card does not hold its own fold state. `useFloatingCards` holds `folded` with the other fields of the card (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 - A docked card has no fold button. Its page never gives `folded`.

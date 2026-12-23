@@ -235,7 +235,7 @@ describe('card of an item', () => {
     expect(tip(item()).find('.sockets').exists()).toBe(false)
   })
 
-  it('keeps only its picture, its name, its base and its quality when it is compact', async () => {
+  it('keeps only its picture, its name, the runes of a runeword, its base and its quality when it is compact', async () => {
     const full = item({
       runeword: true,
       defense: 120,
@@ -250,8 +250,8 @@ describe('card of an item', () => {
     })
     const w = mount(ItemTooltip, { props: { item: full, compact: true } })
     const parts = () => [...w.element.children].map((el) => el.classList[0])
-    expect(parts()).toEqual(['picture', 'name', 'base', 'meta'])
-    expect(w.text()).not.toContain('Ort')
+    expect(parts()).toEqual(['picture', 'name', 'runes', 'base', 'meta'])
+    expect(w.findAll('.rune').map((r) => r.attributes('title'))).toEqual(['Ort'])
     await w.setProps({ compact: false })
     expect(parts()).toEqual([
       ...['picture', 'name', 'runes', 'base', 'meta'],
