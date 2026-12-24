@@ -243,7 +243,7 @@ The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartw
 | `#/band` | the band |
 | `#/panel` | the search, in the panel |
 | `#/settings` | the settings, in the panel |
-| `#/card/<id>` | the card of an item. The id is the key of a row of the search results, encoded |
+| `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results |
 | `#/hud` (proposed name) | the goals |
 
 The page reuses these parts of the front end:
@@ -330,7 +330,7 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 - The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
 - The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
 - The panel and the band overlap. Which one is in front is an [open point](#open-points).
-- The real height of a card depends on its item. In the test data, five cards are higher than 728. The highest one is about 930: the runeword Ice, with two copies.
+- The height that a card needs depends on its item. In the test data, five cards need more than 728. The highest one needs about 930. It is the card of the runeword Ice, with two copies.
 - A window larger than the screen takes the size of the screen.
 - When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
 
@@ -556,7 +556,7 @@ What these figures say:
 - A hidden window gives nothing back by itself.
 - At rest, the application page used 110 ms of processor in 6 s. That is about 2 % of one core.
 
-Nobody measured the memory of the pages of the overlay yet.
+Nobody has measured the memory of the overlay pages yet.
 
 ### Start-up
 

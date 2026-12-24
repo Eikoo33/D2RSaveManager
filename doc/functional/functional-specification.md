@@ -3328,13 +3328,13 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   - The first time, the overlay opens on the search.
   - Folding the overlay closes the card of an item.
 
-- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. It opens beside the panel, one card at a time. Another item takes the place of the previous one.
-  - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character has the name of its folder.
-  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). An item with several copies shows its first copy, active owners first.
-  - **Copies**: the number of copies, then the owner and the place of each one. The copy described is marked. A single copy has no list. A click on a copy does nothing.
-  - **Changes**: the card follows the saves. When no copy is left, it says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes.".
-  - **Without an answer** of the application, the card gives the reason in red. It reads the item again when the application answers.
-  - **Closing**: the ✕ closes the card. Escape folds the whole overlay, and the card closes with it.
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The card opens beside the panel. Only one card is open at a time. Another item takes the place of the previous one.
+  - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
+  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
+  - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
+  - **Changes**: the card follows the saves. When no copy is left, the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes.".
+  - **No answer**: when the application does not answer, the card gives the reason in red. The card reads the item again when the application answers.
+  - **Closing**: the ✕ closes the card. Escape folds the whole overlay. The card closes with it.
 
 ## 5. Interface: screens
 

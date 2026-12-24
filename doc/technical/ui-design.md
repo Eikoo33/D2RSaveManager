@@ -823,15 +823,24 @@ The panel shows the search or the settings.
 
 **Card of an item.** The card is 304 px wide. It has three parts, from top to bottom:
 
-| Part | Look |
-|---|---|
-| head | the owner in bold, with the badges of a mule and of an archive folder. The place is under it, in `--muted`. The ✕ is in the corner |
-| description | the one of the item card of the application |
-| copies | their number in `--gold`, in the display font. Then two lines per copy, like the head, with a hairline between two copies |
+1. The head tells where the copy described is.
+   - The owner is in bold. The badges of a mule and of an archive folder are beside it.
+   - The place is under the owner, in `--muted`.
+   - The ✕ is in the corner.
+2. The description is the one of the item card of the application.
+3. The copies come last.
+   - Their number is in `--gold`, in the display font.
+   - Each copy has two lines, like the head. A hairline separates two copies.
 
-- The copy described has the gold bar of a selection at its left. Its owner is in `--gold-pale`. It has no background: a background would hide the game.
-- The list of the copies scrolls after five copies and a half. The half copy tells that the list goes on.
-- A message in place of the item is centred. The card then shrinks to its message.
+The copy described stands out in the list of the copies:
+
+- It has the gold bar of a selection at its left.
+- Its owner is in `--gold-pale`.
+- It has no background, because a background would hide the game.
+
+The list of the copies shows five copies and a half, then scrolls. The half copy tells that the list goes on.
+
+A message can take the place of the item. It is centred, and the card shrinks to it.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
