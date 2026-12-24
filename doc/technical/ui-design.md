@@ -853,19 +853,32 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
 - The opacity applies to the texture of a surface, with its gold strip.
-- It also applies to the stone plate of a text button, and to the dark background of the field and of the quick filters.
+- It also applies to the stone plate of a text button.
+- It also applies to the dark background of the search field and of the quick filters.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
 **Search.** From top to bottom:
 
-1. The field is in the head, in place of the title. It has a magnifier, a `--gold-dim` outline and a ✕ when it holds text. With the keyboard, its outline is `--gold`.
+1. The field is in the head, in place of the title.
+   - It has a magnifier and a `--gold-dim` outline.
+   - It has a ✕ when it holds text.
+   - Its outline is `--gold` when it has the keyboard.
 2. The quick filters are flat buttons in one row. The chosen one has a `--gold` outline, a light gold veil and a `--gold-pale` text.
-3. A row is about 48 px high. It holds the image, the name in the colour of its quality, the owner in the middle and the number of copies on the right. The second line is smaller, in `--muted`.
+3. The rows are the results. A row is about 48 px high.
+   - The image comes first, then the name in the colour of its quality.
+   - The owner is in the middle. The number of copies is on the right.
+   - The second line is smaller, in `--muted`.
 4. The foot says when the saves were read. The number of rows shown is on its right.
 
-- The row under the pointer has a veil of 12 % gold. The chosen row has a veil of 28 % gold and the gold bar on its left. The game shows through both.
-- Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
+Two rows stand out. The game shows through both.
+
+| Row | Mark |
+|---|---|
+| the row under the pointer | a veil of 12 % gold |
+| the chosen row | a veil of 28 % gold, and the gold bar on its left |
+
+Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 

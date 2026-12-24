@@ -237,8 +237,8 @@ frontend/src/
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlaySearch.ts  search of the overlay: text, filter, chosen row, results, kept as long as the page.
-                    searchOverlay() searches. QUICK_FILTERS: what each filter asks
+  overlaySearch.ts  search of the overlay: text, filter, chosen row, results. The page keeps them until it
+                    closes. searchOverlay() searches. QUICK_FILTERS: what each filter asks
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by

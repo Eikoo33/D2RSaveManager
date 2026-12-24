@@ -3330,7 +3330,7 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
   - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
-  - **Search**: it is the search of the Items tab, with the same syntax ([EF-RECH-02](#ef-rech-02)) and the same hidden items ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing.
+  - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing.
   - **Quick filters**, one at a time:
 
     | Filter | Items shown |
@@ -3342,10 +3342,10 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     | "Magic and rare" / "Magique et rare" | the rare items, then the magic items |
     | "Bases" / "Bases" | the weapons and the pieces of armour of superior quality, then normal, then inferior |
 
-    "All" is in the interface language. The five others are in the item language, like the quality of each row.
+    "All" is in the interface language. The five other filters are in the item language. The quality of each row is in the item language too.
   - **Row**: the image, the name in the colour of its quality, the base and the quality.
     - One item: its owner, with its archive folder, then its location.
-    - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other ones, as in "Eikar, Ilda, Lydia +2".
+    - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
   - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above.
   - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247".
   - **Choice**:

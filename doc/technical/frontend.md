@@ -2075,7 +2075,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 `ItemsView` passes a computed as `selected`. Its setter is `goTo`. Only the arrows go through it. A click on a row sets the selection directly, so it opens and closes no group.
 
-`OverlayPanel` always passes -1. The two other components give their own `resume`:
+The `resume` of `OverlayPanel` always gives -1. The two other components give their own `resume`:
 
 | Component | Function | First position it looks for | Otherwise |
 |---|---|---|---|
@@ -4348,13 +4348,13 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` puts something else in place of the written title: the search puts its field there.
+`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there.
 
 ### Search of the overlay
 
 (`OverlayPanel`, `OverlayResult`, `overlaySearch.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03))
 
-`overlaySearch` holds the text, the filter, the chosen row, the results and the reason of a failure. It is in a module, not in the component. So the search is still there when the panel closes, then opens again.
+`overlaySearch` holds the text, the filter, the chosen row, the results and the reason of a failure. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
 
 **The request.** `searchOverlay()` sends one request with `api.items`, like the Items tab. It asks for the first page of 100 rows.
 
@@ -4370,9 +4370,9 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
   | "Magic and rare" | `rare,magic` | – | `quality` |
   | "Bases" | `superior,normal,inferior` | `weap,tors,helm,shld,glov,boot,belt` | `quality` |
 
-- The categories of "Bases" are the weapons and the pieces of armour. The quality `normal` alone would also give the runes and the gems.
+- The categories of "Bases" are the weapons and the pieces of armour. Without them, the quality `normal` would also give the runes and the gems.
 - The backend sorts the rows ([Order of the rows](api.md#order-of-the-rows)). Without `sort`, it sorts them by name.
-- A late answer is dropped (`requestId`).
+- `searchOverlay()` drops a late answer. `requestId` numbers the requests.
 
 | When `OverlayPanel` searches | Why |
 |---|---|
@@ -4384,17 +4384,21 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 [`useStatusPolling`](#shared-composables) changes `store.revision` and `store.status`.
 
-The rows stay on screen until the answer comes. A failed search removes them. Its message shows in their place until a search succeeds. When only the status gets no answer (`store.offline`), the text `offline` shows above the rows.
+| Case | What the panel shows |
+|---|---|
+| the answer has not come yet | the rows already on screen |
+| the search failed | its message, in place of the rows, until a search succeeds |
+| only the status gets no answer (`store.offline`) | the text `offline`, above the rows |
 
-**The keyboard.** The field always keeps it.
+**The keyboard.** The field always keeps the keyboard.
 
 - The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
-- A click on a filter or on the ✕ gives the focus back to the field. A press on a row never takes it.
+- A click on a filter or on the ✕ gives the focus back to the field. A press on a row leaves the focus in the field.
 - The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen row.
 - `useListKeys` moves the choice. The first copy of a group stands for its row.
-- The field has the type `text`. The browser empties a field of type `search` on Escape, the key that folds the overlay.
+- The field has the type `text`, not `search`. Escape folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
 
-**The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, which opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses it too.
+**The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too.
 
 ### Card of an item in the overlay
 
@@ -4448,7 +4452,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 - A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
 - A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
 
-**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The search and the settings use it too. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window. When the window is too low, the page scrolls.
+**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window. When the window is too low, the page scrolls.
 
 ### Settings view of the overlay
 
