@@ -281,15 +281,43 @@ describe('search that follows the status', () => {
     expect(names(w)).toEqual(['New'])
   })
 
-  it('says that the backend stopped, then searches again once the status answers', async () => {
+  it('says that the backend stopped, then shows its results again once the status answers', async () => {
     const w = await openSearch()
     vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'stopped'))
     await vi.advanceTimersByTimeAsync(2000)
     expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
-    vi.mocked(api.items).mockResolvedValue(answer('New'))
     serve({}, 1, { gameRunning: true, revision: 'r1', gameModes: [] })
     await vi.advanceTimersByTimeAsync(2000)
     expect(w.find('.error-text').exists()).toBe(false)
-    expect(names(w)).toEqual(['New'])
+    expect(names(w)).toEqual(['Old'])
+    expect(api.items).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('card opened from the search', () => {
+  afterEach(() => Object.assign(overlaySearch, { q: '', results: null, selected: null }))
+
+  it('is the one of the result chosen, whose key it reads', async () => {
+    const crest = {
+      key: 'unique:248',
+      items: ['Eikar', 'Ilda'].map((ownerName) => ({
+        id: ownerName,
+        ownerId: `/${ownerName}`,
+        ownerName,
+        item: { name: 'Harlequin Crest', quality: 'unique', properties: [], setBonuses: [], socketed: [] },
+      })),
+    }
+    vi.spyOn(api, 'items').mockResolvedValue({ entries: [crest], entryTotal: 1 } as unknown as ItemPage)
+    serve({}, 1, { gameModes: [] })
+    Object.assign(overlaySearch, { q: 'shako', filter: 'all', results: null, selected: null, error: '' })
+    const w = await open('#/panel')
+    expect(surfaces(w)).toEqual(['band', 'Search'])
+    await w.get('input').trigger('keydown', { key: 'ArrowDown' })
+    await w.get('input').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
+    expect(api.items).toHaveBeenLastCalledWith({ key: 'unique:248' })
+    expect(w.get('.card .tooltip .name').text()).toBe('Harlequin Crest')
+    expect(w.findAll('.card .copies li')).toHaveLength(2)
   })
 })

@@ -11,6 +11,7 @@ import {
   type Status,
 } from '../api'
 import { overlaySearch } from '../overlaySearch'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import OverlayPanel from './OverlayPanel.vue'
 
@@ -76,6 +77,11 @@ function nativeShell() {
   const posted: unknown[] = []
   vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
   return posted
+}
+/** the backend answers its status, which the page reads regularly */
+async function answerStatus() {
+  store.status = { ...store.status! }
+  await flushPromises()
 }
 const names = (w: VueWrapper) => w.findAll('.item-name').map((n) => n.text())
 
@@ -228,17 +234,23 @@ describe('messages in place of the results', () => {
     expect(w.find('.error-text').exists()).toBe(false)
   })
 
-  it('says that the backend does not answer, then searches again once it does', async () => {
-    vi.mocked(api.items).mockRejectedValue(new ApiError(0, 'OFFLINE', 'unreachable'))
+  // the backend can stop and start again between two readings of the status: nothing then tells that it was away
+  it.each([
+    ['does not answer', new ApiError(0, 'OFFLINE', 'Backend unreachable: is it running?')],
+    ['refuses the search', new ApiError(500, 'INTERNAL_ERROR', 'Unexpected error')],
+  ])('gives the reason when the backend %s, then searches again at each status until it finds', async (_, reason) => {
+    vi.mocked(api.items).mockRejectedValue(reason)
     const w = await open()
     await type(w, 'shako')
-    expect(w.findAll('.error-text').map((e) => e.text())).toEqual(['Backend unreachable: is it running?'])
+    await answerStatus()
+    expect(api.items).toHaveBeenCalledTimes(2)
+    expect(w.findAll('.error-text').map((e) => e.text())).toEqual([reason.message])
     vi.mocked(api.items).mockResolvedValue(page([LORE]))
-    // the next reading of the status answers
-    store.offline = false
-    await flushPromises()
+    await answerStatus()
     expect(w.find('.error-text').exists()).toBe(false)
     expect(names(w)).toEqual(['Ornate Shako'])
+    await answerStatus()
+    expect(api.items).toHaveBeenCalledTimes(3)
   })
 })
 
@@ -407,5 +419,16 @@ describe('time of the data', () => {
     store.status = { ...store.status!, language: 'fr' }
     read(new Date(2026, 11, 24, 21, 14).getTime())
     expect(time(await open()).text()).toBe('Sauvegardes lues à 21:14')
+  })
+})
+
+describe('window of the panel', () => {
+  it('receives the height of the search', async () => {
+    const posted = nativeShell()
+    const { resized } = stubResizeObserver()
+    const surface = (await open()).get('.overlay-surface').element
+    vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 412.2 } as DOMRect)
+    resized(surface)
+    expect(posted).toEqual([{ type: 'contentHeight', height: 413 }])
   })
 })

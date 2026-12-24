@@ -1,6 +1,5 @@
 import { reactive } from 'vue'
-import { api, ApiError, type ItemPage } from './api'
-import { store } from './store'
+import { api, type ItemPage } from './api'
 
 /** rows asked: the list is for a quick look above the game, a more precise text gives the others */
 const PAGE_SIZE = 100
@@ -30,7 +29,7 @@ export const overlaySearch = reactive({
   selected: null as string | null,
   /** answer to the last search: null while the text is blank, before the first answer and after a failure */
   results: null as ItemPage | null,
-  /** refusal of the backend; its silence is `store.offline` */
+  /** why the last search failed, empty when it did not */
   error: '',
 })
 
@@ -45,9 +44,7 @@ export async function searchOverlay() {
   try {
     if (q) results = await api.items({ q, ...QUICK_FILTERS[overlaySearch.filter], page: 0, size: PAGE_SIZE })
   } catch (e) {
-    if (id !== requestId) return
-    if (e instanceof ApiError && e.code === 'OFFLINE') store.offline = true
-    else error = (e as Error).message
+    error = (e as Error).message
   }
   if (id === requestId) Object.assign(overlaySearch, { results, error })
 }

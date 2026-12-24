@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, useId, watch } from 'vue'
+import { computed, onUnmounted, ref, useId, useTemplateRef, watch } from 'vue'
 import type { Settings } from '../api'
 import { config, saveSettings } from '../config'
 import { t } from '../i18n'
+import { usePostedHeight } from '../overlayHeight'
 import { applyOverlayOpacity } from '../overlayOpacity'
 import { sendToShell } from '../overlayShell'
 import { keepRefusal } from '../refusal'
@@ -61,10 +62,13 @@ async function save(choice: Choice) {
 
 const percentOf = (e: Event) => ({ overlayOpacity: (e.target as HTMLInputElement).valueAsNumber })
 const startOf = (e: Event) => ({ overlayStartWithGame: (e.target as HTMLInputElement).checked })
+
+const surface = useTemplateRef('surface')
+usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 </script>
 
 <template>
-  <OverlaySurface kind="panel" :title="t('settings')">
+  <OverlaySurface ref="surface" kind="panel" :title="t('settings')">
     <template #tools>
       <OverlayButton icon="search" :label="t('items.searchLabel')" @click="sendToShell({ type: 'openSearch' })" />
       <OverlayButton icon="fold" :label="t('overlay.fold')" @click="sendToShell({ type: 'fold' })" />

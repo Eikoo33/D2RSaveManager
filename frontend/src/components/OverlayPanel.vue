@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { noSaveInMode } from '../gameMode'
 import { formatDate, formatDayOf, formatHour, t, tCount, tItem } from '../i18n'
 import { useListKeys } from '../listKeys'
 import { overlaySearch as search, QUICK_FILTERS, type QuickFilter, searchOverlay } from '../overlaySearch'
+import { usePostedHeight } from '../overlayHeight'
 import { sendToShell } from '../overlayShell'
 import { store } from '../store'
 import OverlayButton from './OverlayButton.vue'
@@ -29,10 +30,12 @@ watch(
   },
 )
 watch([() => search.filter, () => store.revision], () => void searchOverlay())
+// a failed search is tried again at each status that the backend answers: the revision does not change when it comes
+// back with the same saves
 watch(
-  () => store.offline,
-  (offline) => {
-    if (!offline) void searchOverlay()
+  () => store.status,
+  () => {
+    if (search.error) void searchOverlay()
   },
 )
 // the saves may have changed while the panel was closed
@@ -86,16 +89,19 @@ const readAt = computed(() => {
     : t('overlay.readOn', { date: formatDate(at) })
 })
 
-const failure = computed(() => (store.offline ? t('offline') : search.error))
+const failure = computed(() => search.error || (store.offline ? t('offline') : ''))
 /** text in place of the rows, empty while the first answer is awaited */
 const message = computed(() => {
   if (!search.q.trim()) return t('favourites.searchHelp')
   return search.results && !rows.value.length ? (noSaveInMode.value ?? t('items.none')) : ''
 })
+
+const surface = useTemplateRef('surface')
+usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 </script>
 
 <template>
-  <OverlaySurface kind="panel" :title="t('items.searchLabel')">
+  <OverlaySurface ref="surface" kind="panel" :title="t('items.searchLabel')">
     <template #title>
       <div class="search-field">
         <svg viewBox="0 0 24 24" aria-hidden="true">
