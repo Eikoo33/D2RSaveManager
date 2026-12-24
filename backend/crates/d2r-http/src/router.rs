@@ -780,6 +780,7 @@ struct ItemParams {
 }
 
 /// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&key=&sort=&page=&size=`;
+/// `category`, `code` and `quality` each take one value or several separated by commas;
 /// `buffered=true` keeps only the items of the move buffer, as `GET /api/buffer` lists them;
 /// `key` keeps only the copies of one group (`ItemGroup.key`).
 fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage, Failure> {

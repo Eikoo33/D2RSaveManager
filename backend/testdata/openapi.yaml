@@ -668,16 +668,22 @@ paths:
         - name: category
           in: query
           required: false
-          schema: { $ref: '#/components/schemas/Category' }
+          description: |
+            item categories (keys of the schema `Category`) separated by commas (e.g. `helm,tors`): the items of any
+            of them; an unknown key keeps nothing; blank or absent = all
+          schema: { type: string, pattern: '^[a-z]+(,[a-z]+)*$' }
         - name: code
           in: query
           required: false
-          description: base codes separated by commas (e.g. `cm3,cs2`), inside `category`
+          description: base codes separated by commas (e.g. `cm3,cs2`), inside the categories of `category`
           schema: { type: string, pattern: '^[a-z0-9]+(,[a-z0-9]+)*$' }
         - name: quality
           in: query
           required: false
-          schema: { $ref: '#/components/schemas/QualityFacetKey' }
+          description: |
+            qualities (keys of the schema `QualityFacetKey`) separated by commas (e.g. `rare,magic`): the items of any
+            of them; an unknown key keeps nothing; blank or absent = all
+          schema: { type: string, pattern: '^[a-z]+(,[a-z]+)*$' }
         - name: scope
           in: query
           required: false
@@ -2973,7 +2979,7 @@ components:
         codes:
           type: array
           items: { $ref: '#/components/schemas/Facet' }
-          description: base types of the chosen category (key = codes joined by ","); empty without a category
+          description: base types of the chosen categories (key = codes joined by ","); empty without a category
     ItemGroup:
       type: object
       additionalProperties: false

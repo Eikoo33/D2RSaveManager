@@ -291,6 +291,16 @@ fn requests() -> Vec<Request> {
             ],
         ),
         get("items-key", items, &[("key", "unique:248")]),
+        get(
+            "items-qualities-categories",
+            items,
+            &[
+                ("quality", "superior,normal,inferior"),
+                ("category", "weap,tors,helm,shld,glov,boot,belt"),
+                ("sort", "quality"),
+                ("size", "100"),
+            ],
+        ),
     ]);
     r
 }

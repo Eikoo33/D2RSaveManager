@@ -78,13 +78,13 @@ pub struct ItemPage {
     pub size: u32,
     /// Entries of the page.
     pub entries: Vec<ItemGroup>,
-    /// Categories of the items found, whatever the category asked.
+    /// Categories of the items found, whatever the categories asked.
     pub categories: Vec<Facet>,
-    /// Qualities of the items found, whatever the quality asked.
+    /// Qualities of the items found, whatever the qualities asked.
     pub qualities: Vec<Facet>,
     /// Owners of the items found.
     pub owners: Vec<Facet>,
-    /// Base types of the category asked, whatever the codes asked; empty without a category.
+    /// Base types of the categories asked, whatever the codes asked; empty without a category.
     pub codes: Vec<Facet>,
 }
 

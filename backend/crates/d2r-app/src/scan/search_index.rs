@@ -59,11 +59,12 @@ pub enum Sort {
 pub struct ItemQuery {
     /// Searched text, in the syntax of `parse_query`; none or blank for all.
     pub q: Option<String>,
-    /// Key of the only category, none or blank for all.
+    /// Keys of the only categories, separated by commas (`helm,tors`), none or blank for all.
     pub category: Option<String>,
     /// Codes of the only bases, separated by commas (`cm3,cs2`), none or blank for all.
     pub code: Option<String>,
-    /// Key of the only quality (`runeword` for the runewords), none or blank for all.
+    /// Keys of the only qualities, separated by commas (`rare,magic`; `runeword` for the
+    /// runewords), none or blank for all.
     pub quality: Option<String>,
     /// Active or archived owners only.
     pub scope: Scope,

@@ -709,7 +709,7 @@ For **B2 and beyond**, keep the value:
 | `doc/functional/business-rules.md` | the rules of the new quality or field, each with its source (table and column, or "deduced from the game"): name, required level, colour, how it is saved (widths, version) |
 | `doc/functional/functional-specification.md` | [`EF-OBJ-01`](../functional/functional-specification.md#ef-obj-01) (list of qualities, "name according to quality"), [`RG-EXP-02`](../functional/functional-specification.md#rg-exp-02) (sheet of the quality), any new requirement for a shown field or filter (`EF-` / `RG-`, without renumbering the others) |
 | `doc/technical/data-model.md` | the `quality` list of `DescribedItem`, the sheet list, a new field of `DescribedItem` / `FavouriteItem` |
-| `doc/technical/api.md` | a new filter parameter of `GET /items`, a new grouping key |
+| `doc/technical/api.md` | a new filter parameter of `GET /items`, a new grouping key. A new quality: its key in "Lists of values", its place in "Order of the rows" |
 | `doc/technical/openapi.yaml` (×2) | see [Contract](#contract-and-golden-files) |
 | `doc/technical/storage.md` | a field added to the favourites snapshot |
 | `doc/technical/architecture.md` | a new module or table of `d2r-core` (for a quality with its own table), the item reading if its structure changes |
