@@ -24,6 +24,7 @@ describe('messages from the page to its window', () => {
     [{ type: 'openSettings' }, '{"type":"openSettings"}'],
     [{ type: 'openCard', itemId: 'char:Eikar/12' }, '{"type":"openCard","itemId":"char:Eikar/12"}'],
     [{ type: 'closeCard' }, '{"type":"closeCard"}'],
+    [{ type: 'contentHeight', height: 520 }, '{"type":"contentHeight","height":520}'],
   ])('posts %o as JSON text', (message, text) => {
     const posted = nativeShell()
     expect(hasNativeShell()).toBe(true)
