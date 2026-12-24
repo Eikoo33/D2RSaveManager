@@ -313,7 +313,7 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 
 - The widths and the places come from the mockup.
 - The heights of the panel and of the card come from the state `card` of the mockup.
-- The real height of a card depends on its item. Among the 439 rows of the test data, the median card is 293 high. 5 cards are higher than 728. The highest one is 930 (runeword Ice, two copies).
+- The real height of a card depends on its item. In the test data, five cards are higher than 728. The highest one is about 930: the runeword Ice, with two copies.
 - A window larger than the screen takes the size of the screen.
 - When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
 
