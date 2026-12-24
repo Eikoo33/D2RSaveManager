@@ -1,0 +1,163 @@
+//! The Win32 calls of the windows that `tao` and `wry` do not offer. It is the only module of
+//! the project allowed to hold `unsafe` code, and it holds nothing else.
+#![allow(unsafe_code)]
+
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
+use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
+use windows::Win32::UI::WindowsAndMessaging::{
+    MA_NOACTIVATE, SetForegroundWindow, WM_MOUSEACTIVATE,
+};
+
+/// Number of the subclass of [`never_activate`], its own among those of a window.
+const NEVER_ACTIVATE: usize = 1;
+
+/// Asks Windows to put `window` in the foreground, which gives it the keyboard. False when
+/// Windows refuses. No key is ever simulated, unlike `Window::set_focus` of `tao`, which sends a
+/// left Alt after a refusal.
+pub(crate) fn take_foreground(window: HWND) -> bool {
+    // SAFETY: the call takes no pointer to data, and refuses a window that does not exist.
+    unsafe { SetForegroundWindow(window) }.as_bool()
+}
+
+/// Disables `window`: it receives neither the mouse nor the keyboard any more.
+pub(crate) fn disable(window: HWND) {
+    // SAFETY: the call takes no pointer to data, and refuses a window that does not exist. Its
+    // answer only says whether the window was already disabled.
+    let _ = unsafe { EnableWindow(window, false) };
+}
+
+/// Makes `window` refuse to be activated by a click, which would take the keyboard. The style
+/// `WS_EX_NOACTIVATE` is not enough between two windows of one process. False when Windows
+/// refuses the change.
+pub(crate) fn never_activate(window: HWND) -> bool {
+    // SAFETY: `refuse_activation` lives for the whole program, has the signature expected and
+    // reads no data of the subclass. Windows refuses a window that does not exist.
+    unsafe { SetWindowSubclass(window, Some(refuse_activation), NEVER_ACTIVATE, 0) }.as_bool()
+}
+
+/// Answers "do not activate" to a click, and leaves every other message to the window.
+///
+/// # Safety
+///
+/// Called by Windows only, for a window given to [`never_activate`].
+unsafe extern "system" fn refuse_activation(
+    window: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _: usize,
+    _: usize,
+) -> LRESULT {
+    if message == WM_MOUSEACTIVATE {
+        return LRESULT(MA_NOACTIVATE as isize);
+    }
+    // SAFETY: the arguments are those Windows gave for this message of this window.
+    unsafe { DefSubclassProc(window, message, wparam, lparam) }
+}
+
+/// Events that only `unsafe` code can build, for the tests of the other modules.
+#[cfg(test)]
+pub(crate) mod samples {
+    use tao::event::{DeviceId, ElementState, MouseButton, WindowEvent};
+
+    /// The button of a mouse pressed or released.
+    pub(crate) fn mouse(state: ElementState, button: MouseButton) -> WindowEvent<'static> {
+        WindowEvent::MouseInput {
+            // SAFETY: the identifier is only stored in an event read by the tests, never given
+            // to a function of `tao`.
+            device_id: unsafe { DeviceId::dummy() },
+            state,
+            button,
+            modifiers: tao::keyboard::ModifiersState::empty(),
+        }
+    }
+}
+
+/// These tests use message-only windows: Windows never shows them, and they never get the
+/// keyboard. [`take_foreground`] has no test: calling it could take the keyboard of the user.
+#[cfg(test)]
+mod tests {
+    use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        CreateWindowExW, DestroyWindow, HWND_MESSAGE, MA_ACTIVATE, MA_NOACTIVATE, SendMessageW,
+        WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH, WM_MOUSEACTIVATE,
+    };
+    use windows::core::w;
+
+    use super::{disable, never_activate};
+
+    /// A message-only window whose text is `seven..`, destroyed once dropped.
+    struct Hidden(HWND);
+
+    impl Hidden {
+        fn new() -> Hidden {
+            // SAFETY: every argument is valid: a class of the system, texts that live for the
+            // whole program, no pointer to data.
+            let window = unsafe {
+                CreateWindowExW(
+                    WINDOW_EX_STYLE(0),
+                    w!("STATIC"),
+                    w!("seven.."),
+                    WINDOW_STYLE(0),
+                    0,
+                    0,
+                    0,
+                    0,
+                    Some(HWND_MESSAGE),
+                    None,
+                    None,
+                    None,
+                )
+            };
+            Hidden(window.expect("a message-only window"))
+        }
+
+        /// The answer of the window to `message`.
+        fn answer(&self, message: u32) -> LRESULT {
+            // SAFETY: the window belongs to this thread and the messages sent carry no pointer.
+            unsafe { SendMessageW(self.0, message, Some(WPARAM(0)), Some(LPARAM(0))) }
+        }
+
+        fn enabled(&self) -> bool {
+            // SAFETY: the window exists until `self` is dropped.
+            unsafe { IsWindowEnabled(self.0) }.as_bool()
+        }
+    }
+
+    impl Drop for Hidden {
+        fn drop(&mut self) {
+            // SAFETY: the window was created by this thread and is destroyed once.
+            unsafe { DestroyWindow(self.0) }.expect("the end of the window");
+        }
+    }
+
+    #[test]
+    fn a_disabled_window_no_longer_receives_the_mouse() {
+        let window = Hidden::new();
+        assert!(window.enabled());
+        disable(window.0);
+        assert!(!window.enabled());
+    }
+
+    #[test]
+    fn a_click_no_longer_activates_the_window_and_its_other_messages_go_on() {
+        let window = Hidden::new();
+        assert_eq!(
+            window.answer(WM_MOUSEACTIVATE),
+            LRESULT(MA_ACTIVATE as isize)
+        );
+        assert!(never_activate(window.0));
+        assert_eq!(
+            window.answer(WM_MOUSEACTIVATE),
+            LRESULT(MA_NOACTIVATE as isize)
+        );
+        assert_eq!(window.answer(WM_GETTEXTLENGTH), LRESULT(7));
+    }
+
+    #[test]
+    fn a_window_that_does_not_exist_is_not_changed() {
+        assert!(!never_activate(HWND::default()));
+    }
+}

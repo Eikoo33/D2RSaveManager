@@ -2,6 +2,8 @@
 
 /// Width and height of the band.
 const BAND: (f64, f64) = (148.0, 26.0);
+/// Width and height of the button of the band, around the arrow drawn in its middle.
+const BUTTON: (f64, f64) = (40.0, 26.0);
 /// Width and largest height of the panel.
 const PANEL: (f64, f64) = (640.0, 544.0);
 /// Width and largest height of the card.
@@ -41,6 +43,9 @@ pub struct Place {
 pub struct Places {
     /// The band, at the top centre.
     pub band: Place,
+    /// The button that opens the panel, in the middle of the band. The mouse goes through the
+    /// rest of the band.
+    pub button: Place,
     /// The panel, at the top centre.
     pub panel: Place,
     /// The card, at the right of the panel.
@@ -70,6 +75,7 @@ impl Places {
         let panel = top_centre(PANEL);
         Places {
             band: top_centre(BAND),
+            button: top_centre(BUTTON),
             panel,
             card: inside(panel.left + panel.width + CARD_GAP, CARD_TOP, CARD),
         }
@@ -98,11 +104,12 @@ mod tests {
     }
 
     #[test]
-    fn the_band_and_the_panel_are_at_the_top_centre_and_the_card_beside_the_panel() {
+    fn the_band_its_button_and_the_panel_are_at_the_top_centre_and_the_card_beside_the_panel() {
         assert_eq!(
             places(1920, 1080, 1.0),
             Places {
                 band: place(886.0, 0.0, 148.0, 26.0),
+                button: place(940.0, 0.0, 40.0, 26.0),
                 panel: place(640.0, 0.0, 640.0, 544.0),
                 card: place(1296.0, 60.0, 304.0, 728.0),
             }
@@ -115,6 +122,7 @@ mod tests {
             places(3840, 2160, 1.5),
             Places {
                 band: place(1206.0, 0.0, 148.0, 26.0),
+                button: place(1260.0, 0.0, 40.0, 26.0),
                 panel: place(960.0, 0.0, 640.0, 544.0),
                 card: place(1616.0, 60.0, 304.0, 728.0),
             }
@@ -134,6 +142,7 @@ mod tests {
             places(200, 40, 2.0),
             Places {
                 band: place(0.0, 0.0, 100.0, 20.0),
+                button: place(30.0, 0.0, 40.0, 20.0),
                 panel: place(0.0, 0.0, 100.0, 20.0),
                 card: place(0.0, 0.0, 100.0, 20.0),
             }
@@ -155,8 +164,13 @@ mod tests {
             for scale_factor in [1.0, 1.25, 1.5, 2.0] {
                 let screen_width = f64::from(width) / scale_factor;
                 let screen_height = f64::from(height) / scale_factor;
-                let Places { band, panel, card } = places(width, height, scale_factor);
-                for window in [band, panel, card] {
+                let Places {
+                    band,
+                    button,
+                    panel,
+                    card,
+                } = places(width, height, scale_factor);
+                for window in [band, button, panel, card] {
                     assert!(window.left >= 0.0, "{window:?}");
                     assert!(window.top >= 0.0, "{window:?}");
                     assert!(window.left + window.width <= screen_width, "{window:?}");

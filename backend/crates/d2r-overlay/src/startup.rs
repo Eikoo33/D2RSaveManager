@@ -1,0 +1,218 @@
+//! Start of the overlay: its configuration, read like that of the backend, its logs, the search
+//! for WebView2, then its windows until they stop.
+
+use std::io;
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use d2r_infra::json_settings_store::JsonSettingsStore;
+use d2r_infra::system_clock::SystemClock;
+use d2r_server::config::Config;
+use d2r_server::logging::{self, LogFile};
+use d2r_server::single_instance::interface_url;
+use tracing::Dispatch;
+use tracing_subscriber::fmt::writer::BoxMakeWriter;
+
+use crate::shell::Failure;
+
+/// Name of the log file of the overlay, `d2r-overlay.log` (then `.1.log`… once rolled), beside
+/// that of the backend: two processes never write in one file, which each would rename.
+const LOG_NAME: &str = "d2r-overlay";
+
+/// Folder of the data folder where WebView2 keeps its files (its cache, the local storage of the
+/// pages). By default it would write beside the executable.
+const WEBVIEW_DIR: &str = "webview2";
+
+/// What the windows need to know.
+#[derive(Debug, PartialEq)]
+pub struct Launch {
+    /// The address of the interface of the backend, `http://127.0.0.1:8080/`.
+    pub interface_url: String,
+    /// The folder where WebView2 keeps its files, in the data folder.
+    pub webview_dir: PathBuf,
+}
+
+/// Runs the overlay configured by the arguments `args` (without the name of the program) and
+/// the environment variables read by `env`: the properties of the backend, so that both find the
+/// same address and the same data folder. Its logs are given to `install_logs`, `engine` answers
+/// the version of WebView2, and `show` runs the windows until they stop. Failure if the
+/// configuration is invalid, if WebView2 is missing or if the windows cannot be created.
+pub(crate) fn run(
+    args: &[String],
+    env: &dyn Fn(&str) -> Option<String>,
+    install_logs: fn(Dispatch),
+    engine: fn() -> wry::Result<String>,
+    show: impl FnOnce(&Launch) -> Result<(), Failure>,
+) -> ExitCode {
+    let home = std::env::home_dir().unwrap_or_default();
+    // masked in the logs
+    let user_profile = env("USERPROFILE");
+    let install = |file: Option<LogFile<'_>>| {
+        let console = BoxMakeWriter::new(io::stdout);
+        let clock = Arc::new(SystemClock::local());
+        install_logs(logging::dispatch(file, console, clock, user_profile.as_deref()).0);
+    };
+    let config = match Config::read(args, env, home) {
+        Ok(config) => config,
+        Err(error) => {
+            // no data folder yet: the console alone
+            install(None);
+            tracing::error!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let data_dir = JsonSettingsStore::new(config.settings_file).data_dir();
+    install(Some(LogFile {
+        name: LOG_NAME,
+        data_dir: &data_dir,
+        max_bytes: u64::from(config.log_max_size_mb) << 20,
+        kept: config.log_max_files as usize,
+    }));
+    if let Err(error) = engine() {
+        tracing::error!("WebView2 is missing, the overlay cannot start: {error}");
+        return ExitCode::FAILURE;
+    }
+    let launch = Launch {
+        interface_url: interface_url(&config.address, config.port),
+        webview_dir: data_dir.join(WEBVIEW_DIR),
+    };
+    match show(&launch) {
+        Ok(()) => {
+            tracing::info!("Overlay stopped");
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            tracing::error!("Cannot create the windows of the overlay: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+    use std::fs;
+    use std::path::Path;
+    use std::process::ExitCode;
+
+    use d2r_app::testing::log_capture::{Logged, captured};
+    use tempfile::TempDir;
+    use tracing::{Dispatch, Level};
+
+    use super::{Launch, run};
+    use crate::shell::Failure;
+
+    /// Logs a probe line through the logs given by the overlay (the subscriber of a test is not
+    /// installed for the whole process).
+    fn log_probe(logs: Dispatch) {
+        tracing::dispatcher::with_default(&logs, || tracing::info!("Probe"));
+    }
+
+    fn installed() -> wry::Result<String> {
+        Ok("159.0".to_owned())
+    }
+
+    fn missing() -> wry::Result<String> {
+        Err(wry::Error::MessageSender)
+    }
+
+    /// The end of an overlay whose settings are in `data`, whose windows end with `shown`, with
+    /// what they were given and what is logged.
+    fn ended(
+        data: &Path,
+        args: &[&str],
+        engine: fn() -> wry::Result<String>,
+        shown: Result<(), Failure>,
+    ) -> (ExitCode, Option<Launch>, Vec<Logged>) {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        let settings = data.join("settings.json").to_string_lossy().into_owned();
+        let env = |name: &str| (name == "D2R_SETTINGS_FILE").then(|| settings.clone());
+        let given = Cell::new(None);
+        let (code, logs) = captured(|| {
+            run(&args, &env, log_probe, engine, |launch| {
+                given.set(Some(Launch {
+                    interface_url: launch.interface_url.clone(),
+                    webview_dir: launch.webview_dir.clone(),
+                }));
+                shown
+            })
+        });
+        (code, given.into_inner(), logs)
+    }
+
+    #[test]
+    fn the_windows_get_the_address_of_the_backend_and_a_folder_of_the_data_folder() {
+        let dir = TempDir::new().expect("temporary folder");
+        for (args, interface_url) in [
+            (&[][..], "http://127.0.0.1:8080/"),
+            (
+                &["--d2r.address=0.0.0.0", "--d2r.port=18192"],
+                "http://127.0.0.1:18192/",
+            ),
+        ] {
+            let (code, launch, logs) = ended(dir.path(), args, installed, Ok(()));
+            assert_eq!(code, ExitCode::SUCCESS);
+            assert_eq!(
+                launch,
+                Some(Launch {
+                    interface_url: interface_url.to_owned(),
+                    webview_dir: dir.path().join("webview2"),
+                })
+            );
+            assert_eq!(logs, [(Level::INFO, "Overlay stopped".to_owned())]);
+        }
+    }
+
+    #[test]
+    fn the_overlay_writes_its_own_log_file_in_the_folder_of_the_logs() {
+        let dir = TempDir::new().expect("temporary folder");
+        let _ = ended(dir.path(), &[], installed, Ok(()));
+        let logs = fs::read_to_string(dir.path().join("logs/d2r-overlay.log")).unwrap();
+        assert!(logs.ends_with("INFO  [overlay]    Probe\n"), "{logs}");
+        assert!(!dir.path().join("logs/d2r-save-manager.log").exists());
+    }
+
+    #[test]
+    fn without_webview2_the_overlay_stops_before_its_windows() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (code, launch, logs) = ended(dir.path(), &[], missing, Ok(()));
+        assert_eq!(code, ExitCode::FAILURE);
+        assert_eq!(launch, None);
+        assert_eq!(
+            logs,
+            [(
+                Level::ERROR,
+                "WebView2 is missing, the overlay cannot start: Failed to send the message"
+                    .to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn windows_that_cannot_be_created_are_a_failure() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (code, _, logs) = ended(dir.path(), &[], installed, Err("no window".into()));
+        assert_eq!(code, ExitCode::FAILURE);
+        assert_eq!(
+            logs,
+            [(
+                Level::ERROR,
+                "Cannot create the windows of the overlay: no window".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn an_invalid_configuration_stops_the_overlay_without_a_log_file() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (code, launch, logs) = ended(dir.path(), &["--d2r.port=no"], installed, Ok(()));
+        assert_eq!(code, ExitCode::FAILURE);
+        assert_eq!(launch, None);
+        assert_eq!(
+            logs,
+            [(Level::ERROR, "Invalid value of d2r.port: 'no'".to_owned())]
+        );
+        assert!(!dir.path().join("logs").exists());
+    }
+}
