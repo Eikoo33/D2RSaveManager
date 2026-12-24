@@ -623,14 +623,17 @@ Refusals:
 | Parameter | Values | Meaning |
 |---|---|---|
 | `q` | text | the searched text, see the syntax below |
-| `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside `category` |
+| `category` | category keys (`DescribedItem.category`) separated by commas, e.g. `helm,tors` | the categories, see [Lists of values](#lists-of-values) |
+| `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside the categories of `category` |
+| `quality` | quality keys separated by commas, e.g. `rare,magic` | the qualities, see [Lists of values](#lists-of-values) |
 | `buffered` | `true`: only the items of the move buffer (see [Move buffer](#move-buffer)); `false` or absent: all | |
 | `minSockets` | integer; 0 or below filters nothing | the least number of sockets |
 | `key` | the `key` of a row, e.g. `unique:248`; blank or absent: all | only the copies of that row, see [One row by its key](#one-row-by-its-key) |
+| `sort` | `name` (default), `owner`, `quality` or `level`; any other value sorts by name | the order of the rows, see [Order of the rows](#order-of-the-rows) |
 | `page` | integer from 0, 0 by default | refused out of range, see [Page and size out of range](#page-and-size-out-of-range) |
 | `size` | integer from 1 to 1000, 100 by default | refused out of range |
 
-In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
+In the example of `category`, `helm` is the helms and `tors` the body armours. In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
 **Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
 
@@ -652,6 +655,50 @@ In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder 
 | any other item | `item:<id>` |
 
 A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)).
+
+#### Lists of values
+
+`category`, `code` and `quality` each take one value or several, separated by commas.
+
+- An item matches a list when it has one of its values.
+- An item must match the three lists. `quality=rare,magic&category=helm,tors` keeps the rare and magic helms and body armours.
+- The category keys are in the table of the field `category` of [data-model.md](data-model.md).
+- The quality keys are `unique`, `set`, `runeword`, `rare`, `crafted`, `magic`, `tempered`, `superior`, `normal`, `inferior` and `unknown`.
+- A runeword has the quality `runeword`, whatever the quality of its base.
+
+| List | Example | Effect |
+|---|---|---|
+| absent or blank | `quality=` | every value |
+| empty values | `rare,,magic` or `rare,` | the empty values are ignored |
+| only empty values | `,` | every value |
+| a value given twice | `rare,rare` | the same as once |
+| an unknown value | `rare,nope` | it keeps no item and gives no error |
+| a space around a value | `rare, magic` | the space counts, so ` magic` is an unknown value |
+
+The lists change the facets as follows:
+
+| Facet | Items counted |
+|---|---|
+| `categories` | those that match `quality`, whatever `category` and `code` |
+| `qualities` | those that match `category`, whatever `quality` and `code` |
+| `codes` | those that match `category` and `quality`, whatever `code`; empty without a category |
+| `owners` | those that match the three lists |
+
+The other filters apply to every facet.
+
+#### Order of the rows
+
+| `sort` | Order |
+|---|---|
+| `name` | by name |
+| `owner` | by name of the owner, then by name |
+| `quality` | by quality, then by name |
+| `level` | by required level, the highest first, then by name |
+
+- The names are compared without accents nor capitals.
+- The order of the qualities is: unique, set, runeword, rare, crafted, magic, tempered, superior, normal, inferior, then unknown.
+- An item without a required level counts as level 0.
+- A row with several copies takes the place of its first copy.
 
 #### One row by its key
 

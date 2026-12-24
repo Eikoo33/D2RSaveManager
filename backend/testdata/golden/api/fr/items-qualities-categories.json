@@ -1,0 +1,758 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "quality": "superior,normal,inferior",
+      "category": "weap,tors,helm,shld,glov,boot,belt",
+      "sort": "quality",
+      "size": "100"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 10,
+      "entryTotal": 10,
+      "page": 0,
+      "size": 100,
+      "entries": [
+        {
+          "key": "item:4bc1fcaf",
+          "items": [
+            {
+              "id": "4bc1fcaf",
+              "item": {
+                "name": "Tome noir supérieur",
+                "baseName": "Tome noir",
+                "code": "wa7",
+                "category": "shld",
+                "categoryLabel": "Boucliers",
+                "quality": "superior",
+                "qualityLabel": "Supérieur",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 30,
+                "strengthReq": 41,
+                "dexterityReq": null,
+                "requiredClass": {
+                  "id": 7,
+                  "name": "Démoniste"
+                },
+                "defense": 53,
+                "durability": 22,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Ajoute 6 à 10 pts de dégâts magiques",
+                  "+3 à Gavage (Démoniste uniquement)",
+                  "+2 à Abîme (Démoniste uniquement)",
+                  "Défense augmentée de +7%",
+                  "Augmente les points de durabilité max. de 10%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 0,
+              "contentHash": "fd801e4830f0dfac",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:3d3fd2b5",
+          "items": [
+            {
+              "id": "3d3fd2b5",
+              "item": {
+                "name": "Bâton ancestral",
+                "baseName": "Bâton ancestral",
+                "code": "6cs",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 55,
+                "strengthReq": 44,
+                "dexterityReq": 37,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 26,
+                "maxDurability": 35,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 à Bouclier d’énergie (Sorcière uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Onglet 2",
+              "x": 9,
+              "y": 6,
+              "contentHash": "e008b0d0c2ff6a75",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:9704f016",
+          "items": [
+            {
+              "id": "9704f016",
+              "item": {
+                "name": "Casque en os",
+                "baseName": "Casque en os",
+                "code": "uh9",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 63,
+                "strengthReq": 96,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 184,
+                "durability": 21,
+                "maxDurability": 21,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Onglet 2",
+              "x": 0,
+              "y": 3,
+              "contentHash": "5ca18eec109b7ee3",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:9f71de5f",
+          "items": [
+            {
+              "id": "9f71de5f",
+              "item": {
+                "name": "Écu",
+                "baseName": "Écu",
+                "code": "buc",
+                "category": "shld",
+                "categoryLabel": "Boucliers",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": null,
+                "strengthReq": 12,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 6,
+                "durability": 12,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche",
+              "x": 5,
+              "y": 0,
+              "contentHash": "fc86a71e1f0e6dcd",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:6cd8d8c1",
+          "items": [
+            {
+              "id": "6cd8d8c1",
+              "item": {
+                "name": "Écu",
+                "baseName": "Écu",
+                "code": "buc",
+                "category": "shld",
+                "categoryLabel": "Boucliers",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": null,
+                "strengthReq": 12,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 4,
+                "durability": 12,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche",
+              "x": 5,
+              "y": 0,
+              "contentHash": "c024973e59e670e0",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d85b8e0b",
+          "items": [
+            {
+              "id": "d85b8e0b",
+              "item": {
+                "name": "Écu",
+                "baseName": "Écu",
+                "code": "buc",
+                "category": "shld",
+                "categoryLabel": "Boucliers",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": null,
+                "strengthReq": 12,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 6,
+                "durability": 12,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemVI",
+              "ownerName": "MuleItemVI",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche",
+              "x": 5,
+              "y": 0,
+              "contentHash": "8b1aabf641726d30",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:cba7adb6",
+          "items": [
+            {
+              "id": "cba7adb6",
+              "item": {
+                "name": "Hache de poing",
+                "baseName": "Hache de poing",
+                "code": "hax",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 28,
+                "maxDurability": 28,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main droite",
+              "x": 4,
+              "y": 0,
+              "contentHash": "bbd117c9e4827935",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:8e74b605",
+          "items": [
+            {
+              "id": "8e74b605",
+              "item": {
+                "name": "Hache de poing",
+                "baseName": "Hache de poing",
+                "code": "hax",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 28,
+                "maxDurability": 28,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main droite",
+              "x": 4,
+              "y": 0,
+              "contentHash": "feccba6244e81035",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:093fca14",
+          "items": [
+            {
+              "id": "093fca14",
+              "item": {
+                "name": "Hache de poing",
+                "baseName": "Hache de poing",
+                "code": "hax",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 28,
+                "maxDurability": 28,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemVI",
+              "ownerName": "MuleItemVI",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main droite",
+              "x": 4,
+              "y": 0,
+              "contentHash": "ff169fd877238f92",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:64aab683",
+          "items": [
+            {
+              "id": "64aab683",
+              "item": {
+                "name": "Linceul crépusculaire",
+                "baseName": "Linceul crépusculaire",
+                "code": "uui",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 49,
+                "strengthReq": 67,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 549,
+                "durability": 11,
+                "maxDurability": 11,
+                "quantity": null,
+                "sockets": 3,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Onglet 2",
+              "x": 2,
+              "y": 3,
+              "contentHash": "153c96113b4339d3",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gemmes",
+          "count": 35
+        },
+        {
+          "key": "helm",
+          "label": "Casques",
+          "count": 1
+        },
+        {
+          "key": "tors",
+          "label": "Armures de corps",
+          "count": 1
+        },
+        {
+          "key": "shld",
+          "label": "Boucliers",
+          "count": 4
+        },
+        {
+          "key": "weap",
+          "label": "Armes",
+          "count": 4
+        },
+        {
+          "key": "misc",
+          "label": "Divers",
+          "count": 22
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 132
+        },
+        {
+          "key": "set",
+          "label": "Ensemble",
+          "count": 59
+        },
+        {
+          "key": "runeword",
+          "label": "Mot runique",
+          "count": 19
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 6
+        },
+        {
+          "key": "crafted",
+          "label": "Artisanal",
+          "count": 1
+        },
+        {
+          "key": "magic",
+          "label": "Magique",
+          "count": 3
+        },
+        {
+          "key": "superior",
+          "label": "Supérieur",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 9
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Coffre partagé SC",
+          "count": 3
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 2
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 2
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 2
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 1
+        }
+      ],
+      "codes": [
+        {
+          "key": "6cs",
+          "label": "Bâton ancestral",
+          "count": 1
+        },
+        {
+          "key": "buc",
+          "label": "Écu",
+          "count": 3
+        },
+        {
+          "key": "hax",
+          "label": "Hache de poing",
+          "count": 3
+        },
+        {
+          "key": "uh9",
+          "label": "Casque en os",
+          "count": 1
+        },
+        {
+          "key": "uui",
+          "label": "Linceul crépusculaire",
+          "count": 1
+        },
+        {
+          "key": "wa7",
+          "label": "Tome noir",
+          "count": 1
+        }
+      ]
+    }
+  }
+}
