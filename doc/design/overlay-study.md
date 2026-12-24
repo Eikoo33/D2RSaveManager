@@ -232,19 +232,19 @@ The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartw
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html`, built by Vite after the first one | exists. `npm run build` writes it. It has a build of its own ([why](../technical/frontend.md#build-of-the-overlay-page)) |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per view, see the table of the views below | the first four exist. The settings and the card are built. The search is empty. `#/hud` is to build |
+| Views | one address per view, see the table of the views below | exists for the first four. The table of the views gives the state of each one |
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
 **The views.** `View` of `d2r-overlay` writes the first four addresses.
 
-| Address | What the view shows |
-|---|---|
-| `#/band` | the band |
-| `#/panel` | the search, in the panel |
-| `#/settings` | the settings, in the panel |
-| `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results |
-| `#/hud` (proposed name) | the goals |
+| Address | What the view shows | State |
+|---|---|---|
+| `#/band` | the band | built, without its data: the count shows "–" and the dot has no meaning yet |
+| `#/panel` | the search, in the panel | empty |
+| `#/settings` | the settings, in the panel | built |
+| `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results | built |
+| `#/hud` (proposed name) | the goals | to build |
 
 The page reuses these parts of the front end:
 
@@ -330,7 +330,7 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 - The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
 - The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
 - The panel and the band overlap. Which one is in front is an [open point](#open-points).
-- The height that a card needs depends on its item. In the test data, five cards need more than 728. The highest one needs about 930. It is the card of the runeword Ice, with two copies.
+- The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
 - A window larger than the screen takes the size of the screen.
 - When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
 
@@ -567,6 +567,17 @@ Nobody has measured the memory of the overlay pages yet.
 | application page loaded | about 0.13 s more |
 | **total** | **0.5 to 1 s** |
 
+### Height of the cards
+
+Edge drew the card of 232 rows of search results, without a window. The rows come from the answers of `/items` kept in the golden files, the reference answers of the API (`backend/testdata/golden/`). A small server gave these answers in place of the backend.
+
+| Result | Value |
+|---|---|
+| cards higher than 728 | 5 of 232 |
+| highest card | 929, the runeword Ice with two copies |
+
+The heights are in logical pixels.
+
 ### Ways to lower the memory
 
 | Way | What it does | State |
@@ -666,7 +677,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)) | keeping the recent searches |
-| `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)), the lines that differ between copies | two chosen values shown for each copy, the card window |
+| `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | these lines in the card of the overlay, two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
 | `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 

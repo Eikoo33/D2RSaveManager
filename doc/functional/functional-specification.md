@@ -3332,8 +3332,13 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
-  - **Changes**: the card follows the saves. When no copy is left, the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes.".
-  - **No answer**: when the application does not answer, the card gives the reason in red. The card reads the item again when the application answers.
+  - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
+  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." in these cases:
+    - No copy is left.
+    - The number of the item in its save now belongs to another item. Only two kinds of items are known by their number: the items without an identifier in the game, like a rune or a gem, and the duplicates held by the same save.
+    - The item has become a duplicate of another item, or is no longer one. The item is still in the saves. A new search finds it.
+    - The item is a duplicate and has changed owner. A new search finds it too.
+  - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
   - **Closing**: the ✕ closes the card. Escape folds the whole overlay. The card closes with it.
 
 ## 5. Interface: screens

@@ -4360,18 +4360,20 @@ What the card shows, from top to bottom:
 |---|---|---|
 | head | `OverlayPlace` | the owner and the place of the copy described, then the ✕ |
 | description | `ItemTooltip` | the first copy of the row, in the item language |
-| copies | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
+| copies, from two copies | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
 
 - `aria-current` marks the copy described in the list of the copies.
 - `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
 - A single copy has no list. The head already gives its owner and its place.
+- When there is no copy to describe, the head shows the title `itemCard.label`.
 - The list shows five copies and a half, then it scrolls.
 
-**When the card reads its item.** The card reads its item in three cases:
+**When the card reads its item.** The card reads its item in four cases:
 
+- The card opens.
 - The key changes. The previous item leaves at once.
 - `store.revision` changes. The item stays in view during the reading.
-- `store.offline` becomes false after a failed reading.
+- The last reading failed, and the backend answers its status (`store.status`). The reason of the failure does not matter. The error stays in view until the new answer.
 
 The card ignores the answer of an older reading.
 
@@ -4388,7 +4390,12 @@ The card ignores the answer of an older reading.
 - **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left.
 - **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
 
-With any key other than `item:<owner>#<n>`, the card follows the item even when its content changes. This includes the key of a duplicated item, `item:<owner>#<8 hex digits>`.
+- **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. When another item of the saves gets the same identifier, the `id` of both items changes to `<ownerId>#<8 hex digits>`. It changes to `<ownerId>#<n>` when one save holds both. The old key then names no row. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in the other direction, when a duplicated item becomes the only one, and when a duplicated item goes to another owner.
+
+With any other key, the card does not compare `contentHash`:
+
+- A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
+- A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
 
 **Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the card is shown, then at each change. The height is in logical pixels, rounded up. It is the height that the card needs, not the height of its window. When the window is too low, the page scrolls.
 
