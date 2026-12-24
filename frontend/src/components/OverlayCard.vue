@@ -63,11 +63,12 @@ watch(
   { immediate: true },
 )
 watch(() => store.revision, read)
-// the revision does not change when the backend comes back with the same saves
+// a failed reading is tried again at each status that the backend answers: the revision does not change when it comes
+// back with the same saves
 watch(
-  () => store.offline,
+  () => store.status,
   () => {
-    if (failure.value && !store.offline) void read()
+    if (failure.value) void read()
   },
 )
 

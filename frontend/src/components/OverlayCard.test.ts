@@ -65,6 +65,11 @@ async function open(itemId = 'unique:248') {
   await flushPromises()
   return w
 }
+/** the backend answers its status, which the page reads regularly */
+async function answerStatus() {
+  store.status = { ...store.status! }
+  await flushPromises()
+}
 /** the saves have changed: the views read their data again */
 async function reread() {
   store.revision++
@@ -263,24 +268,24 @@ describe('backend that does not answer', () => {
     expect(w.get('.overlay-content').text()).toBe('Loading…')
   })
 
-  it('does not read an item already shown again when the backend is back', async () => {
+  it('does not read an item already shown again at each status', async () => {
     items.mockResolvedValue(found(copy()))
     await open()
-    store.offline = true
-    await flushPromises()
-    store.offline = false
-    await flushPromises()
+    await answerStatus()
     expect(items).toHaveBeenCalledTimes(1)
   })
 
-  it('reads the item again once the backend is back', async () => {
+  // the backend can stop and start again between two readings of the status: nothing then tells that it was away
+  it.each([
+    ['is back, even when no status told that it was away', new ApiError(0, 'OFFLINE', 'Backend unreachable')],
+    ['has refused the reading', new ApiError(500, 'INTERNAL_ERROR', 'Unexpected error')],
+  ])('reads the item again at the next status when it %s', async (_, reason) => {
+    items.mockRejectedValue(reason)
     const w = await open()
-    store.offline = true
-    await flushPromises()
-    expect(items).toHaveBeenCalledTimes(1)
+    expect(w.get('.overlay-content').text()).toBe(reason.message)
     items.mockResolvedValue(found(copy()))
-    store.offline = false
-    await flushPromises()
+    await answerStatus()
+    expect(items).toHaveBeenCalledTimes(2)
     expect(w.find('.error-text').exists()).toBe(false)
     expect(w.find('.tooltip').exists()).toBe(true)
   })
