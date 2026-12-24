@@ -54,7 +54,14 @@ const BER: ItemGroup = {
     rec(
       'Stash',
       { archived: true, folder: 'Mules', locationLabel: 'Tab 2' },
-      { name: 'Ber Rune', baseName: 'Ber Rune', category: 'rune', quality: 'normal', qualityLabel: 'Normal', quantity: 4 },
+      {
+        name: 'Ber Rune',
+        baseName: 'Ber Rune',
+        category: 'rune',
+        quality: 'normal',
+        qualityLabel: 'Normal',
+        quantity: 4,
+      },
     ),
   ],
 }
@@ -256,7 +263,7 @@ describe('messages in place of the results', () => {
 
 describe('quick filters', () => {
   const chips = (w: VueWrapper) => w.findAll('.filters button')
-  const pressed = (w: VueWrapper) => chips(w).filter((c) => c.attributes('aria-pressed') === 'true').map((c) => c.text())
+  const pressed = (w: VueWrapper) => w.findAll('.filters [aria-pressed="true"]').map((c) => c.text())
   const qualities = () => vi.mocked(api.items).mock.calls.map(([query]) => query.quality)
 
   it('offers them in order, All first and chosen', async () => {
