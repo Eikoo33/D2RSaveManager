@@ -1107,6 +1107,7 @@ const messages = {
   'overlay.opacity': 'Opacity',
   'overlay.startWithGame': 'Start the overlay with the game',
   'overlay.stopsWithGame': 'The overlay always stops when the game closes.',
+  'overlay.itemGone': 'This item is no longer in the saves.',
 }
 
 export type Key = keyof typeof messages

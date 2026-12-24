@@ -1261,6 +1261,7 @@ describe('vertical gold bar of a selection', () => {
       'FavouriteListMenu.vue .line.on',
       'FavouriteLists.vue .lists li.on',
       'FolderSidebar.vue li.active:not(.drop)',
+      'OverlayCard.vue .copies li[aria-current]',
       'QuestsPanel.vue tbody tr.selected > :first-child',
       'SkillDetails.vue .facts tr.shown > :first-child',
       'style.css #app .result:has(> .row.child.sel)',

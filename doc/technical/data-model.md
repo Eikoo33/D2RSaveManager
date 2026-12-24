@@ -611,7 +611,7 @@ ExportSheet     { sheet, label, items: ItemRecord[] }
 
 | Type | Field | Meaning |
 |---|---|---|
-| `ItemPage` | `codes` | the base types of the chosen category. Bases with the same name form one entry. Its key is their codes joined by ",". Empty without a category |
+| `ItemPage` | `codes` | the base types of the chosen categories. Bases with the same name form one entry. Its key is their codes joined by ",". Empty without a category |
 | `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>:<category key of the base>` (such as `runeword:spirit:shld`; [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) or `item:<id>` |
 | `ExportSheet` | `sheet` | `uniques`, `sets`, `runewords`, `rares`, `tempered`, `crafted`, `magic`, `normal`, `charms` or `materials` |
 | `ExportSheet` | `label` | the label of the sheet in the interface language |
