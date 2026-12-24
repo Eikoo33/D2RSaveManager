@@ -174,6 +174,18 @@ mod tests {
     }
 
     #[test]
+    fn the_log_file_is_rolled_at_the_size_of_the_property_in_megabytes() {
+        for (size, rolled) in [(1 << 19, false), (1 << 20, true)] {
+            let dir = TempDir::new().expect("temporary folder");
+            let logs = dir.path().join("logs");
+            fs::create_dir(&logs).unwrap();
+            fs::write(logs.join("d2r-overlay.log"), "x".repeat(size)).unwrap();
+            let _ = ended(dir.path(), &["--d2r.log.max-size-mb=1"], installed, Ok(()));
+            assert_eq!(logs.join("d2r-overlay.1.log").exists(), rolled, "{size}");
+        }
+    }
+
+    #[test]
     fn without_webview2_the_overlay_stops_before_its_windows() {
         let dir = TempDir::new().expect("temporary folder");
         let (code, launch, logs) = ended(dir.path(), &[], missing, Ok(()));
