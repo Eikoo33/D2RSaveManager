@@ -241,6 +241,7 @@ frontend/src/
                     searchOverlay() searches. QUICK_FILTERS: the requests of each filter
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
+  overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by OverlayCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
@@ -2102,7 +2103,7 @@ A stopped overlay gives no more commands.
 | `openSearch` | none | panel |
 | `contentHeight` | `height`, the height of the content in logical pixels | panel, card |
 
-The page does not send `contentHeight` yet. The study gives [the rules for the page](../design/overlay-study.md#the-page).
+The card already sends `contentHeight`. The panel does not send it yet. The study gives [the rules for the page](../design/overlay-study.md#the-page).
 
 `PageMessage::parse` refuses these texts:
 
@@ -2260,7 +2261,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, messages, time of the data |
 | Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its start with the game |
-| Overlay | `OverlayCard` | the card of an item in the overlay, empty for now. `CardTools` draws its ✕ |
+| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), then its copies. `CardTools` draws its ✕ |
+| Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | icon button of the head of a surface |

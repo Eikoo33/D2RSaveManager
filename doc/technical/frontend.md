@@ -4340,12 +4340,11 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/band` | `OverlayBand`: a dot, an arrow and the place of a count | 148 × 26 px |
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
-| `overlay.html#/card/<item id>` | `OverlayCard`: the card of an item | 304 px × its content |
+| `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
-- `encodeURIComponent` encodes the item id in the address. An empty or badly encoded id is not the address of a card.
+- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
-- The card is empty for now. It shows its frame and its title.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
 
@@ -4395,6 +4394,60 @@ The rows stay on screen until the answer comes. A failure removes them.
 
 **The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, which opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses it too.
 
+### Card of an item in the overlay
+
+`OverlayCard` receives the key of a row of the search results. It asks for the copies of this row with `api.items({ key })`. This request is `GET /api/items?key=<key>`, without any other parameter. It answers one row at most. The card never sends a blank key, because the search would then answer every item.
+
+What the card shows, from top to bottom:
+
+| Part | Component | Content |
+|---|---|---|
+| head | `OverlayPlace` | the owner and the place of the copy described, then the ✕ |
+| description | `ItemTooltip` | the first copy of the row, in the item language |
+| copies, when there are two or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
+
+- `aria-current` marks the copy described in the list of the copies.
+- `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
+- A single copy has no list. The head already gives its owner and its place.
+- When there is no copy to describe, the head shows the title `itemCard.label`.
+- The list shows five copies and a half, then it scrolls.
+
+**When the card reads its item.** The card reads its item in four cases:
+
+- The card opens.
+- The key changes. The previous item leaves at once.
+- `store.revision` changes. The item stays in view during the reading.
+- The last reading failed, and the backend answers its status (`store.status`). The reason of the failure does not matter. The error stays in view until the new answer.
+
+The card ignores the answer of an older reading.
+
+**What the card shows in place of an item:**
+
+| Case | Text |
+|---|---|
+| the first answer is not there yet | `loading` |
+| no copy is left, or the key is blank | `overlay.itemGone` |
+| the reading failed | the message of the error, in the class `.error-text` |
+
+**Keys that do not last.** Some keys can stop naming the item of the card:
+
+- **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left.
+- **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
+- **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. Another item of the saves can get the same identifier. The `id` of both items then changes:
+  - to `<ownerId>#<8 hex digits>` when several saves hold them;
+  - to `<ownerId>#<n>` when one save holds both.
+
+  The old key then names no row. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in two other cases:
+  - a duplicated item becomes the only one;
+  - a duplicated item goes to another owner.
+
+With any key other than `item:<owner>#<n>`, the card does not compare `contentHash`:
+
+- A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
+- A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
+
+**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the card is shown, then at each change. The height is in logical pixels, rounded up. It is the height that the card needs, not the height of its window. When the window is too low, the page scrolls.
+
 ### Settings view of the overlay
 
 (`OverlaySettings`, [`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01))
@@ -4423,8 +4476,11 @@ The rows stay on screen until the answer comes. A failure removes them.
 | `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
-| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | the choice of a result. `itemId` is the key of its group (`ItemGroup.key`) |
+| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | the choice of a result in the search |
 | `{"type":"closeCard"}` | close the card | the ✕ of the card |
+| `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the card, when it is shown and when its height changes |
+
+The `itemId` of `openCard` is the key of a row of the search results.
 
 A view never changes by itself after a message. The shell answers with a new address or with an order.
 
@@ -4455,7 +4511,8 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - While the overlay is folded, only `toggle` does something.
   - Folding closes the card.
   - The next opening shows the last view again: the search or the settings. The first opening shows the search.
-- An address or an order opens the page on a view, with what this view needs. For example, `#/card/<item id>` opens the panel and the card.
+- An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
+- `contentHeight` does nothing here. In one page, a surface already has the height of its content.
 - The views are the same components as in the windows. They only know `sendToShell`.
 
 ### Opacity of the surfaces

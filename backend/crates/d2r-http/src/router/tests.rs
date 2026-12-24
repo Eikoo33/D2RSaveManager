@@ -750,6 +750,14 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
             },
         ),
         (
+            "category=ring,char&quality=unique,normal",
+            ItemQuery {
+                category: text("ring,char"),
+                quality: text("unique,normal"),
+                ..default.clone()
+            },
+        ),
+        (
             "scope=active",
             ItemQuery {
                 scope: Scope::Active,

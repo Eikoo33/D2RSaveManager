@@ -15,6 +15,8 @@ export type PageMessage =
   | { type: 'openSettings' }
   | { type: 'openCard'; itemId: string }
   | { type: 'closeCard' }
+  /** height of the surface shown, in logical pixels: the window takes it (overlayHeight.ts) */
+  | { type: 'contentHeight'; height: number }
 
 /** what the window asks its page */
 export type ShellOrder = { type: 'showSearch' } | { type: 'showSettings' } | { type: 'showCard'; itemId: string }

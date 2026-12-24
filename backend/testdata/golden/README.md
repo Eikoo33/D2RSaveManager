@@ -43,7 +43,7 @@ Read by: `backend/crates/d2r-save/tests/golden_parse.rs` (`parse/`), `backend/cr
 
 ## API responses (`api/`)
 
-Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 227 names per language).
+Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 228 names per language).
 
 The inventory export is there for its JSON form and its two parameter errors only. The zip of CSV files and the `.xlsx` are binary, and the replay does not record binary answers. The tests of `d2r-http` and `d2r-server/tests/inventory_export.rs` check these two formats.
 
@@ -64,7 +64,7 @@ The inventory export is there for its JSON form and its two parameter errors onl
 - `GET`: `/api/status`, `/api/settings`, `/api/backup`, `/api/backup/runs` (with and without pagination, a page beyond the end), `/api/backup/copies` (the backup `20260101-ROTW`; the folder `notes`, the backup of another mode and the folder without a mode left out), `/api/backup/copies/20260101-ROTW/characters`, `/api/backup/copies/20260101-ROTW/character` (`Lydia` at the top and in `Archive`), `/api/scans` (with and without pagination, the largest page size, `hideUnchanged=true`), `/api/folders`, `/api/characters` (all, active, `Archive`, unknown folder), `/api/character` for each reference character, the archived `Lydia` included (and a lower-case name), `/api/stashes`, `/api/stash` for each stash (and an unknown stash: `200 []`), `/api/unique` (275, 367, 400), `/api/set` (two owned sets, a set with no copy);
 - `GET /api/items`:
   - the searched text: free text, AND, OR, exclusion, expression, unclosed quote, accents and case, owner, lone dash, no result;
-  - the filters: category, code, quality, scope, owner, ethereal, sockets, combination, key of a group;
+  - the filters: category, code, quality, scope, owner, ethereal, sockets, combination, key of a group, several qualities and several categories at once;
   - three sorts, pagination, a page beyond the end;
   - the items of the move buffer (`buffered=true`), once after the buffer is filled (`items-buffered`) and once after it is emptied (`items-buffered-empty`);
 - `scans-hide-unchanged` (`/api/scans` with `hideUnchanged=true`) hides no scan. The only scan of the replay changed something, so it stays. The tests of `d2r-app` and of the router check that a scan is hidden;

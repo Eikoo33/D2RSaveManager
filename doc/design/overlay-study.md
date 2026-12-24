@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists. Its search and its settings work. Its card is empty for now. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -232,19 +232,19 @@ The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartw
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html`, built by Vite after the first one | exists. `npm run build` writes it. It has a build of its own ([why](../technical/frontend.md#build-of-the-overlay-page)) |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per view, see the table of the views below | the first four exist. The card is empty. `#/hud` is to build |
+| Views | one address per view, see the table of the views below | the first four exist. The table below gives the state of each view |
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
 **The views.** `View` of `d2r-overlay` writes the first four addresses.
 
-| Address | What the view shows |
-|---|---|
-| `#/band` | the band |
-| `#/panel` | the search, in the panel |
-| `#/settings` | the settings, in the panel |
-| `#/card/<id>` | the card of an item. The id is encoded |
-| `#/hud` (proposed name) | the goals |
+| Address | What the view shows | State |
+|---|---|---|
+| `#/band` | the band | built, without its data. The count shows "–". The dot has no meaning yet |
+| `#/panel` | the search, in the panel | empty |
+| `#/settings` | the settings, in the panel | built |
+| `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results | built |
+| `#/hud` (proposed name) | the goals | to build |
 
 The page reuses these parts of the front end:
 
@@ -287,7 +287,7 @@ While the overlay is folded, only `toggle` and `contentHeight` have an effect:
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
 - `contentHeight` changes the height of a hidden window. The window stays hidden.
 
-**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The page does not send `contentHeight` yet. These rules will apply:
+**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The card already sends `contentHeight`. The panel does not send it yet. These rules apply:
 
 - The height is a positive integer, in logical pixels. A logical pixel is a CSS pixel of the page. The page rounds a decimal height up.
 - The page sends the height that its content needs, not the height of the window.
@@ -330,6 +330,7 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 - The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
 - The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
 - The panel and the band overlap. Which one is in front is an [open point](#open-points).
+- The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
 - A window larger than the screen takes the size of the screen.
 - When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
 
@@ -555,7 +556,7 @@ What these figures say:
 - A hidden window gives nothing back by itself.
 - At rest, the application page used 110 ms of processor in 6 s. That is about 2 % of one core.
 
-The card of the overlay is still empty. So the real memory of its pages is not known.
+Nobody has measured the memory of the overlay pages yet.
 
 ### Start-up
 
@@ -565,6 +566,17 @@ The card of the overlay is still empty. So the real memory of its pages is not k
 | WebView2 ready | 0.32 to 0.66 s more |
 | application page loaded | about 0.13 s more |
 | **total** | **0.5 to 1 s** |
+
+### Height of the cards
+
+Edge drew one card for each of 232 rows of search results. It ran without a window. The rows come from answers of `/items`. The golden files (`backend/testdata/golden/`) hold these answers. They are the reference answers of the API. A small server gave these answers in place of the backend.
+
+| Result | Value |
+|---|---|
+| cards higher than 728 | 5 of 232 |
+| highest card | 929, the runeword Ice with two copies |
+
+The heights are in logical pixels.
 
 ### Ways to lower the memory
 
@@ -665,7 +677,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
-| `card` | the search, the item card, the copies of a unique ([`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) or a runeword ([`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06)), the lines that differ between copies | two chosen values shown for each copy, the card window |
+| `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
 | `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 

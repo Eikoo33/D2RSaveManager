@@ -58,6 +58,8 @@ beforeEach(() => {
   localStorage.clear()
   Object.assign(config, { loaded: false, settings: null, backup: null, version: undefined })
   serve({}, 1)
+  // the card keeps its title while it waits for its item
+  vi.spyOn(api, 'items').mockReturnValue(new Promise(() => {}))
 })
 
 afterEach(() => {
@@ -124,6 +126,21 @@ describe('page of a window of the overlay', () => {
     expect(posted).toEqual([])
     await press('Escape')
     expect(posted).toEqual([{ type: 'fold' }])
+  })
+
+  it('reads the item of the card again when the status announces other saves', async () => {
+    vi.useFakeTimers()
+    nativeShell()
+    serve({}, 1, { revision: 'a' })
+    await open('#/card/unique%3A248')
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }]])
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(api.items).toHaveBeenCalledTimes(1)
+    serve({}, 1, { revision: 'b' })
+    vi.mocked(api.items).mockResolvedValue({ entries: [] } as unknown as ItemPage)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:248' }]])
+    expect(document.querySelector('.overlay-content')!.textContent).toContain('This item is no longer in the saves.')
   })
 
   it('listens to nothing any more once closed', async () => {

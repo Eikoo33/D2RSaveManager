@@ -214,14 +214,14 @@ flowchart TD
 | Crate | What it does with the category |
 |---|---|
 | `d2r-infra` | the favourites JSON store writes `category` as a free string ([`json_favourites_store.rs`](../../backend/crates/d2r-infra/src/json_favourites_store.rs)) |
-| `d2r-http` | `GET /api/items?category=` passes the string through ([`router.rs`](../../backend/crates/d2r-http/src/router.rs)). The contract test validates the golden files against `openapi.yaml` |
+| `d2r-http` | `GET /api/items?category=` passes the string through, one category or several separated by commas ([`router.rs`](../../backend/crates/d2r-http/src/router.rs)). The contract test validates the golden files against `openapi.yaml` |
 | `d2r-server` | nothing |
 
 ### Front / back interface
 
 | Element | Today | Changes when |
 |---|---|---|
-| `DescribedItem.category` / `categoryLabel` (`ItemRecord.item`), `SetMember.category`, `FavouriteItem.category`, `ItemPage.categories` (facet), `ItemPage.codes` (base types of the chosen category), query parameter `category` | `category` is the root type code, serialized by `impl Serialize for Category`. `categoryLabel` is the backend text in the **item language** | C: one more enum value in `openapi.yaml` (`Category`) and `data-model.md` |
+| `DescribedItem.category` / `categoryLabel` (`ItemRecord.item`), `SetMember.category`, `FavouriteItem.category`, `ItemPage.categories` (facet), `ItemPage.codes` (base types of the chosen categories), query parameter `category` | `category` is the root type code, serialized by `impl Serialize for Category`. `categoryLabel` is the backend text in the **item language** | C: one more enum value in `openapi.yaml` (`Category`) and `data-model.md` |
 | `DescribedItem.equipSlots`, `invWidth`, `invHeight`, `requiredClass`, `tier` | from the tables | never (values only) |
 | `hiddenItems`, `hiddenCells` of `CharacterDetail` / `StashDetail` | from `ItemBase.misc_item` | B: values only |
 | Golden files | `backend/testdata/golden/describe/*` and `api/*` hold the category of each item of the reference saves | when a reference item changes category, or a new category appears in a response |
@@ -287,7 +287,7 @@ Found by reading the code (2026-12-17).
 |---|---|---|
 | export | category `Misc` | normal quality → sheet "Runes, gems and materials"; other qualities → the sheet of the quality (`Sheet::of`, [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs)) |
 | collection | a weapon or armour type without `UICategory`, or whose `UICategory` has no string | its uniques go to a type group of the collection (table below). The test `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` of `d2r-core` `codec_tables.rs` fails first. Decide the type with the user |
-| search | `category=` value that is no category | no item matches (`category == item.category.code()`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search_items`). The answer is an empty page, without error |
+| search | `category=` value that is no category | the value keeps no item (`keeps(&categories, item.category.code())`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search_items`). Given alone, it answers an empty page, without error. In a list, the other values still keep their items |
 | facet order | category key not in `Category::PRIORITY` | it comes last (`ordered`, `unwrap_or(usize::MAX)`). This cannot happen with the enum |
 
 The type group of a unique in the collection, for a weapon or armour type:
@@ -492,7 +492,7 @@ Only when a response changes: case C, or a reference item changes category, size
    - `useReferenceValues`, in the same file, reads the base types with one search inside this category. Make it run one search per category. Keep the base types of each category apart.
    - `values` of [`ItemFilters.vue`](../../frontend/src/components/ItemFilters.vue) compares the chosen category with `SUB_TYPE_CATEGORY`. Make it accept the new category. Make it take the base types of the chosen category. `sizesToCome`, in the same function, also tests `SUB_TYPE_CATEGORY`: it waits for the base types of the next answer. Make it test the chosen category too.
    - The chip icons need no change: they take the selected category.
-   - The backend needs no change: it already returns `codes` for any category asked.
+   - The backend needs no change: it already returns `codes` for any categories asked.
    - Extend the tests of `components/ItemFilters.test.ts`: values at 0, sizes of the charms.
    - Extend the tests of `components/ItemsView.test.ts`, around the `.sub-types` tests. The chips appear for the category, not for another. The click sets `code`.
 2. **Status icons**: the backend chooses them by code, with `STAT_CODES` of [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) and its tests. Nothing to do on the front end, unless a new statistic needs a drawing (`STAT_BADGES` of `itemBadges.ts`).
