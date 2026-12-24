@@ -22,9 +22,9 @@ const OTHER_QUALITY_RANK: i64 = 99;
 /// The page of the items of `items` found by `query`, with their facets: those of the
 /// categories, qualities and base types are counted before the filter they choose from.
 pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
-    let category = not_blank(query.category.as_deref());
-    let quality = not_blank(query.quality.as_deref());
-    let codes = not_blank(query.code.as_deref()).map_or_else(Vec::new, split_codes);
+    let categories = listed(query.category.as_deref());
+    let qualities = listed(query.quality.as_deref());
+    let codes = listed(query.code.as_deref());
     let key = not_blank(query.key.as_deref());
     let mut facets = Facets::default();
     let mut found: Vec<&ItemRecord> = Vec::new();
@@ -34,10 +34,10 @@ pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
         .filter(|record| key.is_none_or(|key| key == group_key(record)));
     for record in records {
         let item = &record.item;
-        let in_category = category.is_none_or(|category| category == item.category.code());
-        let of_quality = quality.is_none_or(|quality| quality == quality_key(record));
-        facets.count(record, in_category, of_quality, category.is_some());
-        if in_category && of_quality && (codes.is_empty() || codes.contains(&item.code.as_str())) {
+        let in_category = keeps(&categories, item.category.code());
+        let of_quality = keeps(&qualities, quality_key(record));
+        facets.count(record, in_category, of_quality, !categories.is_empty());
+        if in_category && of_quality && keeps(&codes, &item.code) {
             found.push(record);
             facets.count_owner(record);
         }
@@ -150,7 +150,7 @@ struct Facets {
     bases: Vec<BaseType>,
 }
 
-/// A base type of the category asked: the bases of the same name (the grand charm `cm3` and
+/// A base type of the categories asked: the bases of the same name (the grand charm `cm3` and
 /// the Sunder charm `cs2`) make one.
 struct BaseType {
     name: String,
@@ -162,7 +162,7 @@ struct BaseType {
 
 impl Facets {
     /// Counts `record` in the facets of the categories if it is `of_quality`, of the qualities
-    /// if it is `in_category`, and of the base types if it is both and a category is `asked`.
+    /// if it is `in_category`, and of the base types if it is both and some category is `asked`.
     fn count(&mut self, record: &ItemRecord, in_category: bool, of_quality: bool, asked: bool) {
         let item = &record.item;
         if of_quality {
@@ -249,9 +249,17 @@ fn quality_key(record: &ItemRecord) -> &str {
     }
 }
 
-/// The codes of `text`, between commas, without the empty ones.
-fn split_codes(text: &str) -> Vec<&str> {
-    text.split(',').filter(|code| !code.is_empty()).collect()
+/// The values of the filter `text`, between commas, without the empty ones: none when it is
+/// missing or blank.
+fn listed(text: Option<&str>) -> Vec<&str> {
+    not_blank(text).map_or_else(Vec::new, |text| {
+        text.split(',').filter(|value| !value.is_empty()).collect()
+    })
+}
+
+/// Whether a filter on the values `asked` keeps `value`: one of them, or any if none is asked.
+fn keeps(asked: &[&str], value: &str) -> bool {
+    asked.is_empty() || asked.contains(&value)
 }
 
 /// Counts one more item for the value `key` of `facet`, labelled `label` when first met.
@@ -583,18 +591,76 @@ mod tests {
     }
 
     #[test]
-    fn codes_are_split_on_commas_without_the_empty_ones() {
-        // no code but empty ones (`,`) asks for no code
-        let found = [
-            Some("uap,r07"),
-            Some(","),
-            Some(",uap"),
-            Some("cm3,"),
-            Some("cm3,,"),
-            Some("uap,,r07"),
-        ]
-        .map(|code| entries(&filtered(&assorted(), [None, None, code])).len());
-        assert_eq!(found, [2, 8, 1, 2, 2, 2]);
+    fn several_qualities_keep_the_items_of_any_of_them() {
+        let page = filtered(&assorted(), [None, Some("runeword,magic"), None]);
+        assert_eq!(entries(&page), [["/Azula#3"], ["/Azula#6"], ["/Azula#2"]]);
+    }
+
+    #[test]
+    fn several_categories_keep_the_items_of_any_of_them_and_give_their_base_types() {
+        let page = filtered(&assorted(), [Some("weap,helm"), None, None]);
+        assert_eq!(entries(&page), [["/Azula#0"], ["/Azula#2"]]);
+        assert_eq!(
+            page.codes,
+            [facet("crs", "Crystal Sword", 1), facet("uap", "Shako", 1)]
+        );
+    }
+
+    #[test]
+    fn the_facets_of_a_list_ignore_it_but_follow_the_others() {
+        let lists = [Some("char,weap"), Some("runeword,unique"), None];
+        let page = filtered(&assorted(), lists);
+        assert_eq!(entries(&page), [["/Azula#4"], ["/Azula#2"], ["/Azula#5"]]);
+        assert_eq!(
+            page.categories,
+            [
+                facet("char", "Charms", 2),
+                facet("helm", "Helms", 1),
+                facet("weap", "Weapons", 1),
+            ]
+        );
+        assert_eq!(
+            page.qualities,
+            [
+                facet("unique", "Unique", 2),
+                facet("runeword", "Runeword", 1),
+                facet("magic", "Magic", 2),
+            ]
+        );
+        assert_eq!(
+            page.codes,
+            [
+                facet("cm3,cs2", "Grand Charm", 2),
+                facet("crs", "Crystal Sword", 1),
+            ]
+        );
+        assert_eq!(page.owners, [facet("/Azula", "Azula", 3)]);
+    }
+
+    #[test]
+    fn a_filter_is_split_on_commas_without_the_empty_values() {
+        // two values `a` and `b` of each filter: `a` alone keeps 1 item, both keep 2
+        let pairs = [["helm", "weap"], ["runeword", "normal"], ["uap", "r07"]];
+        for (filter, [a, b]) in pairs.into_iter().enumerate() {
+            let found = |text: String| {
+                let mut filters = [None; 3];
+                filters[filter] = Some(text.as_str());
+                filtered(&assorted(), filters).total
+            };
+            assert_eq!(found(format!("{a},{b}")), 2, "{a}");
+            // no value but empty ones asks for none
+            assert_eq!(found(",".to_owned()), 8, "{a}");
+            for list in [format!(",{a}"), format!("{a},"), format!("{a},,")] {
+                assert_eq!(found(list.clone()), 1, "{list}");
+            }
+            assert_eq!(found(format!("{a},,{b}")), 2, "{a}");
+            // a value given twice counts once, an unknown one keeps nothing
+            assert_eq!(found(format!("{a},{a}")), 1, "{a}");
+            assert_eq!(found(format!("nope,{a}")), 1, "{a}");
+            assert_eq!(found("nope".to_owned()), 0, "{a}");
+            // the spaces around a value count
+            assert_eq!(found(format!("{a}, {b}")), 1, "{a}");
+        }
     }
 
     /// Item `n` named `name`, held by `owner_name` (in `folder`, empty if active) at
