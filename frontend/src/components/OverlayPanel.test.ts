@@ -117,7 +117,7 @@ describe('search of the overlay', () => {
     await vi.advanceTimersByTimeAsync(219)
     expect(api.items).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
-    expect(vi.mocked(api.items).mock.calls).toEqual([[{ q: 'shako', quality: '', category: '', page: 0, size: 50 }]])
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ q: 'shako', page: 0, size: 100 }]])
     expect(names(w)).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
   })
 
@@ -276,54 +276,26 @@ describe('quick filters', () => {
     await type(w, 'shako')
     ;(chips(w)[i].element as HTMLElement).focus()
     await chips(w)[i].trigger('click')
-    expect(qualities()).toEqual(['', quality])
+    expect(qualities()).toEqual([undefined, quality])
     expect(pressed(w)).toEqual([chips(w)[i].text()])
     expect(document.activeElement).toBe(field(w).element)
     await chips(w)[0].trigger('click')
-    expect(qualities()).toEqual(['', quality, ''])
+    expect(qualities()).toEqual([undefined, quality, undefined])
   })
 
-  it('"Magic and rare" searches the two qualities and mixes their rows by name', async () => {
-    const DOOM: ItemGroup = { key: 'item:r1', items: [rec('Ilda', {}, { name: 'Doom Casque', quality: 'rare' })] }
-    const VIPER: ItemGroup = { key: 'item:r2', items: [rec('Ilda', {}, { name: 'Viper Shell', quality: 'rare' })] }
-    vi.mocked(api.items).mockImplementation(async ({ quality }) =>
-      quality === 'rare' ? page([DOOM, VIPER], 60) : page([LORE], 30),
-    )
-    const w = await open()
-    await chips(w)[4].trigger('click')
-    expect(api.items).not.toHaveBeenCalled()
-    await type(w, 'shako')
-    expect(qualities()).toEqual(['rare', 'magic'])
-    expect(names(w)).toEqual(['Doom Casque', 'Ornate Shako', 'Viper Shell'])
-    expect(w.get('.rows-shown').text()).toBe('3 of 90 rows shown')
-  })
-
-  // the quality "normal" is also the one of the runes and of the gems
-  it('"Bases" searches the weapons and the pieces of armour that are not magic', async () => {
+  // the quality "normal" is also the one of the runes and of the gems: a base has the type of a weapon or of an armour
+  it.each([
+    [4, 'Magic and rare', { quality: 'rare,magic' }],
+    [5, 'Bases', { quality: 'superior,normal,inferior', category: 'weap,tors,helm,shld,glov,boot,belt' }],
+  ])('filter %i, "%s", makes one search, sorted by quality, whose rows keep their order', async (i, _, asked) => {
     const w = await open()
     await type(w, 'shako')
-    vi.mocked(api.items).mockClear().mockResolvedValue(page([]))
-    await chips(w)[5].trigger('click')
+    vi.mocked(api.items).mockClear().mockResolvedValue(page([LORE, CREST, BER], 247))
+    await chips(w)[i].trigger('click')
     await flushPromises()
-    const asked = vi.mocked(api.items).mock.calls.map(([{ quality, category }]) => `${quality} ${category}`)
-    const types = ['weap', 'tors', 'helm', 'shld', 'glov', 'boot', 'belt']
-    expect(asked).toEqual(['superior', 'normal', 'inferior'].flatMap((q) => types.map((type) => `${q} ${type}`)))
-  })
-
-  it('shows the first 50 rows by name of a filter that makes several searches', async () => {
-    const some = (letter: string) =>
-      Array.from({ length: 30 }, (_, i): ItemGroup => {
-        const name = `${letter}${String(i).padStart(2, '0')}`
-        return { key: `item:${name}`, items: [rec(name, {}, { name })] }
-      })
-    vi.mocked(api.items).mockImplementation(async ({ quality }) => page(some(quality === 'rare' ? 'B' : 'a')))
-    const w = await open()
-    await chips(w)[4].trigger('click')
-    await type(w, 'shako')
-    expect(names(w)).toHaveLength(50)
-    expect(names(w)[0]).toBe('a00')
-    expect(names(w).at(-1)).toBe('B19')
-    expect(w.get('.rows-shown').text()).toBe('50 of 60 rows shown')
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ q: 'shako', ...asked, sort: 'quality', page: 0, size: 100 }]])
+    expect(names(w)).toEqual(['Ornate Shako', 'Harlequin Crest', 'Ber Rune ×4'])
+    expect(w.get('.rows-shown').text()).toBe('3 of 247 rows shown')
   })
 })
 
@@ -393,7 +365,7 @@ describe('data that changes, panel that closes', () => {
     vi.mocked(api.items).mockResolvedValue(page([BER, newCrest]))
     store.revision++
     await flushPromises()
-    expect(vi.mocked(api.items).mock.lastCall).toEqual([{ q: 'shako', quality: 'unique', category: '', page: 0, size: 50 }])
+    expect(vi.mocked(api.items).mock.lastCall).toEqual([{ q: 'shako', quality: 'unique', page: 0, size: 100 }])
     expect(chosen(w)).toEqual(['Harlequin Crest'])
     expect(rows(w)[1].get('.copies').text()).toBe('×6 copies')
     expect(field(w).element.value).toBe('shako')

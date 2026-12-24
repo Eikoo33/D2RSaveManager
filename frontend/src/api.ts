@@ -827,7 +827,7 @@ export interface ItemPage {
   categories: Facet[]
   qualities: Facet[]
   owners: Facet[]
-  /** base types of the chosen category (small / large / grand charm…), empty without a category */
+  /** base types of the chosen categories (small / large / grand charm…), empty without a category */
   codes?: Facet[]
 }
 
