@@ -4322,7 +4322,7 @@ The clickable search examples (`searchExamples` of the language) follow the item
 
 ## Page of the overlay
 
-`overlay.html` is the second page of the front end. The windows of the overlay above the game load it. The [study of the overlay](../design/overlay-study.md) describes these windows. `d2r-overlay.exe` is the program that opens them. It does not exist yet. The page already runs in an ordinary browser (see [development.md](../development/development.md#page-of-the-overlay-in-a-browser)).
+`overlay.html` is the second page of the front end. The windows of the overlay above the game load it. The [study of the overlay](../design/overlay-study.md) describes these windows. `d2r-overlay.exe` is the program that opens them. The page also runs in an ordinary browser (see [development.md](../development/development.md#page-of-the-overlay-in-a-browser)).
 
 - Its entry `overlay.ts` imports `OverlayApp`, then `style.css` and `textures.css`. Then it mounts `OverlayApp`.
 - The page has neither the tabs nor the header of the application. It shares modules with the application, for example `i18n.ts`, `store.ts` and `config.ts`. It also shares the component `CardTools`.

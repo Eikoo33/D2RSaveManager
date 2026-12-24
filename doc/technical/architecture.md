@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It prepares another process, the overlay above the game. It depends on no other crate of the workspace. It holds only the logic. No window exists yet.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. It talks to the backend over HTTP only, through the pages it shows. It reuses the configuration and the logs of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -82,7 +82,8 @@ graph TD
   core --> save
   replay["d2r-replay"] --> http
   xtask["xtask"] --> replay
-  overlay["d2r-overlay"]
+  overlay["d2r-overlay"] --> server
+  overlay --> infra
 ```
 
 ### Crates
@@ -95,7 +96,7 @@ graph TD
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
-| `d2r-overlay` | overlay above the game, a future separate process | logic of the overlay, without any window or executable yet: commands that each event gives, messages of the page, places of the windows, addresses of the views. Modules: [d2r-overlay modules](#d2r-overlay-modules) | — | `serde`, `serde_json`, `thiserror` |
+| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra` | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tracing` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
@@ -139,7 +140,9 @@ graph TD
 - **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
 - **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes). The domain and the use cases stay synchronous, and the server runs them on blocking threads.
 - **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes. Reading or moving files stays in `d2r-infra`.
-- **No `unsafe`** (`unsafe_code = forbid` for the whole workspace). System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
+- **No `unsafe`, except in one module.** System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
+  - The workspace sets `unsafe_code = forbid`. Every crate inherits it, except `d2r-overlay`.
+  - `d2r-overlay` sets `unsafe_code = deny`. Its module `win32` alone allows `unsafe`, for the Win32 calls of its windows. A test checks that no other file of the crate holds any.
 
 #### Texts of the backend
 
@@ -181,7 +184,8 @@ The tree gives the layout of the folders. The modules of each crate, and what ea
 
 ```
 backend/
-  Cargo.toml                workspace: version, edition 2024, licence, unsafe_code = forbid, profile `mutants`
+  Cargo.toml                workspace: version, edition 2024, licence, unsafe_code = forbid (d2r-overlay apart),
+                            profile `mutants`
   rust-toolchain.toml       stable toolchain; rust-toolchain-coverage.toml: pinned nightly for the coverage only
   deny.toml, about.toml, about.hbs   allowed licences (cargo deny), licence notice of the installer (cargo about)
   quality/                  ledgers of the gates (coverage-ledger.txt, mutants-survivors.txt, app-layers-ledger.txt) and
@@ -223,7 +227,7 @@ backend/
     d2r-http/     inbound HTTP adapter (axum Router)                               → d2r-http modules
     d2r-server/   assembly and life cycle                                          → d2r-server modules
       icons/                  d2r-save-manager.ico, tray-32.rgba (written by installer/windows/make_icon.py)
-    d2r-overlay/  logic of the overlay above the game, without any window          → d2r-overlay modules
+    d2r-overlay/  overlay above the game: logic, windows, executable               → d2r-overlay modules
     d2r-replay/   test bench of the API golden files                               → d2r-replay and xtask
   xtask/          development tasks                                                → d2r-replay and xtask
 
@@ -2055,12 +2059,30 @@ Assembly and life cycle.
 **`logging`.**
 
 - `dispatch` builds the subscriber. It writes each event to the console and to the rolled file, in the format of `d2r_app::logs::log_line`.
+- `LogFile` names the file. The backend writes `d2r-save-manager.log` (`NAME`), and the overlay writes `d2r-overlay.log`.
 - `dispatch` also gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`).
 - `masked` writes the folder of the user as `%USERPROFILE%` (`USER_PROFILE`) in every line. It does so only when the folder name ends there (`continues_a_name`).
 
 ### d2r-overlay modules
 
-This crate holds the logic of the overlay above the game. It opens no window. It reads no file and nothing from the game. The [study of the overlay](../design/overlay-study.md) describes the windows to build.
+This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing from the game. The [study of the overlay](../design/overlay-study.md) gives the reasons of its choices.
+
+```mermaid
+flowchart LR
+  main["main, desktop"] --> startup
+  startup -->|"Launch"| native
+  native -->|"message, click, shortcut"| event
+  event -->|"Event"| shell
+  shell --> overlay
+  overlay -->|"Command"| shell
+  shell -->|"trait OverlayWindows"| native
+  native -->|"trait Desktop"| desktop["desktop: Session"]
+  native --> guard["page_guard"]
+  native --> win32
+  desktop --> win32
+```
+
+The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
@@ -2068,6 +2090,29 @@ This crate holds the logic of the overlay above the game. It opens no window. It
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
+| `event` | functions `of_shortcut`, `of_page`, `of_window`, `registered` | turns a press of the shortcut, a message of a page, a click on the button of the band or the closing of a window into an `Event`. It logs a refused message and a refused shortcut |
+| `page_guard` | functions `may_load`, `refuse_new_window` | says whether a window may load an address: only those of the backend. It logs each refusal, without the path nor the query of the address |
+| `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs what fails and goes on |
+| `startup` | `run`, `Launch` | reads the configuration with `Config` of `d2r-server`, opens the log file, checks that WebView2 is there, then runs the windows |
+
+The windows:
+
+| Module | Main types | What it does |
+|---|---|---|
+| `native` | `run`, trait `Desktop` | creates the band, its button, the panel and the card with `tao`, their pages with `wry`, and runs the event loop. It implements `OverlayWindows` |
+| `desktop` | `Session`, `launch` | implements `Desktop` on the session of the user: shows the panel, gives it the keyboard, takes the shortcut with `global-hotkey` |
+| `win32` | functions `take_foreground`, `disable`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
+| `src/main.rs` | | `d2r-overlay.exe`, no console |
+
+**What the tests run.** The logic, `event`, `page_guard`, `shell` and `startup` are tested with fakes written by hand. `win32` is tested on message-only windows, which Windows never shows. No automatic test runs `desktop`, `take_foreground` nor `main`: they would take the keyboard of the user. The test of `native` keeps its windows hidden, and it is ignored by default.
+
+**Windows of `native`.**
+
+- The band is created visible. The mouse goes through it. Its page is disabled.
+- The button of the band is a transparent window without a page. A left click on it is the event of the message `toggle`.
+- The panel is created hidden, on the search.
+- The card window is created with its card and destroyed with it.
+- Closing any window stops the overlay, like the order "stop".
 
 The panel and the card start at their height in `Places`. This height is also their largest height.
 
@@ -2083,6 +2128,8 @@ The panel and the card start at their height in `Places`. This height is also th
 | folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit |
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
+
+Nothing sends the orders of the icon nor the loss of the backend yet.
 
 A stopped overlay gives no more commands.
 

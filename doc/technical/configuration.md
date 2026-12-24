@@ -103,7 +103,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
-The program of the overlay does not exist yet. This table gives the effect of each key today:
+The program of the overlay is started by hand for now. This table gives the effect of each key today:
 
 | Key | Effect today |
 |---|---|
@@ -250,6 +250,8 @@ The logs are written:
 - to the console of `d2r-server.exe`, and to the console of `d2r-save-manager.exe` only when its output is redirected;
 - to `logs/d2r-save-manager.log` in the data folder: a single file for the whole application.
 
+The overlay is another process. It writes its own file, `logs/d2r-overlay.log`, beside the first one. The format, the size and the number of files kept are the same. It always writes from the level `info`: the setting [`logLevel`](#loglevel) has no effect on it. The Log tab of the application does not show this file.
+
 The messages are short English sentences.
 
 ### Format of a line
@@ -287,6 +289,7 @@ A line that starts with a date is always a new event.
 | `history` | the histories of the scans and of the backups |
 | `http` | the requests received by the API |
 | `server` | the start, the stop, the timers, the notification-area icon |
+| `overlay` | the overlay above the game, in its own file |
 | `app` | everything else |
 
 ### Level
@@ -309,6 +312,16 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 
 | Event | Level | Line |
 |---|---|---|
+| The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
+| The stop of the overlay | `INFO` | `Overlay stopped` |
+| The shortcut that Windows refuses to the overlay. The overlay goes on without it | `WARN` | `Shortcut Ctrl + Space refused: another program uses it already`, or the error of Windows |
+| WebView2 not found at the start of the overlay, which stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
+| The windows of the overlay that cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
+| The foreground that Windows refuses to the panel, shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |
+| A page of the overlay that asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
+| A page of the overlay that asks for a new window | `WARN` | `New window refused: <scheme and host>` |
+| A message of a page of the overlay outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
+| A window of the overlay that cannot be changed. The overlay goes on | `ERROR` | `Cannot <show the panel, change the view of the panel or show the card> of the overlay: <error>` |
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
 | Another saves folder sent while one was given at the start | `INFO` | `Change of the saves folder ignored: it was given at the start` (category `settings`). Nothing is logged when the folder sent is the one in use |

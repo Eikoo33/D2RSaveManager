@@ -2553,6 +2553,9 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the dated collections turned off or on ([EF-COL-16](#ef-col-16)) | information |
   | the opacity of the overlay changed | information |
   | the start of the overlay with the game, turned off or on | information |
+  | the start and the stop of the overlay, in a file of its own | information |
+  | the shortcut or the keyboard refused to the overlay by Windows, an address or a message of its page refused | warning |
+  | the overlay that cannot start because WebView2 is missing | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
@@ -3306,7 +3309,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 ### 4.22 Overlay above the game
 
-The overlay is a small window above Diablo II: Resurrected. The program that opens it does not exist yet. Its page already runs in a browser.
+The overlay is a small window above Diablo II: Resurrected. The program that opens it is started by hand for now, from a local build. Its page also runs in a browser.
 
 - <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
 
