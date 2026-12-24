@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-23T22:38:24Z'
+updated_date: '2026-12-23T23:59:05Z'
 labels:
   - backend
   - frontend
@@ -14,6 +14,74 @@ dependencies:
   - TASK-177
 references:
   - doc/design/overlay-v1-mockup/README.md
+modified_files:
+  - CLAUDE.md
+  - backend/.cargo/mutants.toml
+  - backend/Cargo.lock
+  - backend/crates/d2r-app/src/facade/tests/settings_commands.rs
+  - backend/crates/d2r-app/src/settings.rs
+  - backend/crates/d2r-app/src/settings/settings_error_reports.rs
+  - backend/crates/d2r-app/src/settings/settings_store.rs
+  - backend/crates/d2r-app/src/testing/settings_store.rs
+  - backend/crates/d2r-core/translations/en.json
+  - backend/crates/d2r-core/translations/fr.json
+  - backend/crates/d2r-http/src/fakes.rs
+  - backend/crates/d2r-http/src/router.rs
+  - backend/crates/d2r-http/src/router/settings_update.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-http/src/views/state.rs
+  - backend/crates/d2r-infra/src/json_settings_store.rs
+  - backend/crates/d2r-overlay/Cargo.toml
+  - backend/crates/d2r-overlay/src/lib.rs
+  - backend/crates/d2r-overlay/src/overlay.rs
+  - backend/crates/d2r-overlay/src/page_message.rs
+  - backend/crates/d2r-overlay/src/placement.rs
+  - backend/crates/d2r-overlay/src/view.rs
+  - backend/testdata/golden/api/en/settings.json
+  - backend/testdata/golden/api/fr/settings.json
+  - backend/testdata/openapi.yaml
+  - doc/design/overlay-study.md
+  - doc/development/development.md
+  - doc/development/testing.md
+  - doc/functional/functional-specification.md
+  - doc/index.md
+  - doc/technical/api.md
+  - doc/technical/architecture.md
+  - doc/technical/configuration.md
+  - doc/technical/data-model.md
+  - doc/technical/frontend.md
+  - doc/technical/openapi.yaml
+  - doc/technical/ui-design.md
+  - frontend/overlay.html
+  - frontend/package.json
+  - frontend/src/components/OverlayApp.test.ts
+  - frontend/src/components/OverlayApp.vue
+  - frontend/src/components/OverlayBand.vue
+  - frontend/src/components/OverlayButton.vue
+  - frontend/src/components/OverlayCard.vue
+  - frontend/src/components/OverlayPanel.vue
+  - frontend/src/components/OverlaySettings.vue
+  - frontend/src/components/OverlayStage.vue
+  - frontend/src/components/OverlaySurface.vue
+  - frontend/src/components/OverlayTexture.vue
+  - frontend/src/locales/en.ts
+  - frontend/src/locales/fr.ts
+  - frontend/src/overlay.test.ts
+  - frontend/src/overlay.ts
+  - frontend/src/overlayFakeShell.test.ts
+  - frontend/src/overlayFakeShell.ts
+  - frontend/src/overlayHtml.test.ts
+  - frontend/src/overlayOpacity.test.ts
+  - frontend/src/overlayOpacity.ts
+  - frontend/src/overlayShell.test.ts
+  - frontend/src/overlayShell.ts
+  - frontend/src/overlayViews.test.ts
+  - frontend/src/overlayViews.ts
+  - frontend/src/style.css
+  - frontend/src/textures.css
+  - frontend/src/textures.test.ts
+  - frontend/vite.overlay.config.ts
+  - start.sh
 type: feature
 ordinal: 187000
 ---
@@ -56,14 +124,15 @@ First wave of the overlay above the game: the overlay opens in game from end to 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Waits for | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|---|
-| A | 1 | rust-developer | New crate `d2r-overlay`: the pure logic of the overlay, without a window (states folded, open, card, settings; messages of the page; orders of the tray icon; place of the windows) | | | | in progress |
-| A | 2 | rust-developer | Two settings in `settings.json`: opacity of the overlay and start with the game; settings route, `openapi.yaml`, golden files | | | | in progress |
-| A | 3 | frontend-developer | Second Vite entry `overlay.html`; bridge between the page and the window, with its fake; empty band and panel with the textures of the application; opacity applied to every surface | | | | in progress |
-| A | 4 | rust-developer, outside the repository | Keyboard trial on the throw-away prototype: give the keyboard to the panel without a simulated key, explain why the band took the keyboard; tried in game by the user | go-ahead of the user | | | to do |
+| A | 1 | rust-developer | New crate `d2r-overlay`: the pure logic of the overlay, without a window (states folded, open, card, settings; messages of the page; orders of the tray icon; place of the windows) | `8752f64c` `0574d3db` `61ac00ed` / `787632dc` | rust-test-runner: GATES OK, 3423 passed, 0 failed, 2 ignored; merged result 3430 passed | done |
+| A | 2 | rust-developer | Two settings in `settings.json`: opacity of the overlay and start with the game; settings route, `openapi.yaml`, golden files | `5149d9ee` `b80b04db` `2f30cbd0` `f7de3fe2` `68882472` / `6ee10191` | rust-test-runner: GATES OK, 3397 passed, 0 failed, 2 ignored; merged result 3430 passed | done |
+| A | 3 | frontend-developer | Second Vite entry `overlay.html`; bridge between the page and the window, with its fake; empty band and panel with the textures of the application; opacity applied to every surface | `0dca5e3f` `97d173e9` `8a51759c` `a9b6a353` `39774f93` `32fdd4c4` `9cf0ac52` `e678ba22` / `4116eda6` | frontend-test-runner: 4151 tests in 169 files, 100 % lines and branches, gate without gap, build green (before and after the merge) | done |
+| A | 4 | rust-developer, outside the repository | Keyboard trial on the throw-away prototype: give the keyboard to the panel without a simulated key, explain why the band took the keyboard; tried in game by the user | go-ahead of the user | | | in progress (go-ahead given on 2026-12-24) |
+| A | 1b | rust-developer | Follow-up of the logic after the decisions of 2026-12-24: reopening on the last view, the event names the window that sent the message, height of a window given by its page, documents aligned (the overlay always stops with the game) | 1 | | | in progress |
 | B | 5 | rust-developer | The real windows behind a trait: band, panel, card; transparency, always on top, Ctrl+Space, fold that gives the keyboard back; page limited to the address of the backend; WebView2 data folder in the data folder; `tao`, `wry`, `global-hotkey` added and their licences checked | 1, 4 | | | to do |
-| B | 6 | frontend-developer | Search in the panel: field, quick filters, results, choice with the arrows and Enter, freshness line, reading again when the revision changes | 3 | | | to do |
-| B | 7 | frontend-developer | Card of an item in its window, with its copies and their owners; one card at a time, which can be closed | 3 | | | to do |
-| B | 8 | frontend-developer | Settings view of the overlay: opacity and start with the game | 2, 3 | | | to do |
+| B | 6 | frontend-developer | Search in the panel: field, quick filters, results, choice with the arrows and Enter, freshness line, reading again when the revision changes | 3 | | | in progress |
+| B | 7 | frontend-developer | Card of an item in its window, with its copies and their owners; one card at a time, which can be closed | 3 | | | in progress |
+| B | 8 | frontend-developer | Settings view of the overlay: opacity and start with the game | 2, 3 | | | in progress |
 | C | 9 | rust-developer | Channel between the tray icon and the overlay (open the settings, stop); one instance of the overlay per data folder | 5 | | | to do |
 | C | 10 | rust-developer | Menu of the tray icon: start, stop, settings, state shown; start when the game starts and stop when it closes, according to the setting | 2, 9 | | | to do |
 | C | 11 | rust-developer | The overlay stops by itself when the backend no longer answers; a crash of the overlay is detected and logged | 9 | | | to do |
@@ -74,7 +143,7 @@ First wave of the overlay above the game: the overlay opens in game from end to 
 
 Events to log: overlay started, stopped, crashed; shortcut refused; WebView2 missing; overlay setting written; order received from the tray icon.
 
-Increments 1, 2 and 3 run in parallel, each in its own worktree created from `feature/overlay`. Increments 6, 7 and 8 start once 3 is merged. No window is opened on the user's desktop without their go-ahead (increments 4, 12, 13).
+Increments 1, 2 and 3 ran in parallel, each in its own worktree created from `feature/overlay`; the wording of each changed document was reviewed by doc-reviewer before the merge. Increments 6, 7, 8 and 1b run in parallel since their merge. Increment 8 also adds the two settings to the types of the front end and corrects the facts the reviewers found doubtful in the documents. No window is opened on the user's desktop without their go-ahead (increments 4, 12, 13).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -109,4 +178,39 @@ Scope of the first wave, decided by the user on 2026-12-23
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-23 | Increments table approved; increments 1, 2 and 3 launched | user |
+
+Decisions of 2026-12-24 (after increments 1, 2 and 3):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-24 | The overlay always stops when the game closes; the setting only decides whether it starts with the game | user |
+| 2026-12-24 | Folding closes a card that is not pinned; a pinned card stays shown. Wave 1 has no pinned card, so folding closes the card | user |
+| 2026-12-24 | Ctrl+Space reopens the overlay on the last view shown, not always the search | user |
+| 2026-12-24 | Opacity from 10 to 100 %, default 50 % | user |
+| 2026-12-24 | The page of the overlay has its own Vite build, run after the build of the application (one build with two entries changed the order of the style sheets of the application) | developer, accepted by the orchestrator |
+| 2026-12-24 | The event of a page names the window that sent it; each window may only send its own messages | orchestrator |
+| 2026-12-24 | A page gives the height of its content to its window, so that a window never covers the game with an empty transparent part | orchestrator |
+| 2026-12-24 | A value of the opacity outside its range in the file is brought back to the nearest limit; the API refuses it (400 `BAD_REQUEST`) | developer, accepted by the orchestrator |
+
+Still to confirm with the user: the golden lines follow the opacity (the mockup keeps them opaque); the settings replace the search in the panel through an icon button (the mockup has tabs); the page receives orders of the shell (`receive`) and also follows its address: one mechanism to keep.
+
+State saved on 2026-12-24 when the session stopped:
+
+| # | State | Commits |
+|---|---|---|
+| 4 | done: hand test in D2R by the user, 20 openings and 20 folds, the band never in front, no simulated key | outside the repository |
+| 1b | merged, runner green (3439 passed) | merge `3915e09c` |
+| 7a | merged, runner green (3436 passed on its branch) | merge `40ca6217` |
+| 8 | developer finished, documents reviewed; runner not green yet (stopped; its first full run failed, cause unknown) | branch `wt/t179-8`, `eaf920f1` |
+| 6 | unfinished, no report | branch `wt/t179-6`, `c89d2892` |
+| 7 | unfinished, saved as one `wip:` commit, never verified | branch `wt/t179-7`, `be4bdf38` |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-24 | `unsafe` is allowed in one module of the overlay only (the Win32 calls of its windows); forbidden everywhere else | user |
+| 2026-12-24 | The band is shown with a small button to open; the cursor of the game should stay over the band | user |
+| 2026-12-24 | When Windows refuses the foreground, the panel shows without the keyboard, with one log line; never a simulated key | user |
+| 2026-12-24 | The card loads its group with a new parameter `key` of `GET /api/items`; it describes the first copy of the group | orchestrator |
+
+Findings of the keyboard trial: the band took the keyboard on a click while the panel was in front; fixed by a non-focusable window, the container of its page disabled, and `MA_NOACTIVATE`; the panel takes the keyboard by its own `SetForegroundWindow` after a gesture, never by `set_focus` of `tao` (which may send a left Alt). Incident: during the first automated run, D2R very probably received a simulated Alt, because the driver did not stop when the user went back to the game.
 <!-- SECTION:NOTES:END -->

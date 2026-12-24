@@ -785,6 +785,13 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
             },
         ),
         (
+            "key=item:/Aaron%231",
+            ItemQuery {
+                key: text("item:/Aaron#1"),
+                ..default.clone()
+            },
+        ),
+        (
             "sort=owner",
             ItemQuery {
                 sort: Sort::Owner,
@@ -824,8 +831,8 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
         assert_eq!(answer.body, expected, "{query}");
         assert_ne!(answer.body, unfiltered, "{query} changes nothing");
     }
-    // unknown scope and sort: all the items, by name; empty page and size: their defaults
-    let lenient = "/api/items?scope=nope&sort=nope&page=&size=";
+    // unknown scope and sort: all the items, by name; empty key, page and size: their defaults
+    let lenient = "/api/items?scope=nope&sort=nope&key=&page=&size=";
     assert_eq!(get(&app, lenient).await.body, unfiltered);
     // a negative minimum of sockets keeps every item, like none
     for min in ["-2", "0"] {

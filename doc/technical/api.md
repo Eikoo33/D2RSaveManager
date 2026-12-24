@@ -225,7 +225,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | [`maxFloatingCards`](configuration.md#maxfloatingcards) | integer from 1, `10` by default | the highest number of floating cards open at the same time on one screen ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Served only: a change request ignores it |
 | [`overlayOpacity`](configuration.md#overlayopacity) | 10–100, `50` by default | the opacity of the surfaces of the overlay, in percent |
-| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts and stops with the game |
+| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts with the game. The overlay always stops when the game closes |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 The setting [`datedCollections`](configuration.md#datedcollections):
@@ -618,7 +618,7 @@ Refusals:
 
 ### Item search
 
-`GET /items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&sort=&page=&size=` answers an `ItemPage`.
+`GET /items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&key=&sort=&page=&size=` answers an `ItemPage`.
 
 | Parameter | Values | Meaning |
 |---|---|---|
@@ -626,6 +626,7 @@ Refusals:
 | `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside `category` |
 | `buffered` | `true`: only the items of the move buffer (see [Move buffer](#move-buffer)); `false` or absent: all | |
 | `minSockets` | integer; 0 or below filters nothing | the least number of sockets |
+| `key` | the `key` of a row, e.g. `unique:248`; blank or absent: all | only the copies of that row, see [One row by its key](#one-row-by-its-key) |
 | `page` | integer from 0, 0 by default | refused out of range, see [Page and size out of range](#page-and-size-out-of-range) |
 | `size` | integer from 1 to 1000, 100 by default | refused out of range |
 
@@ -651,6 +652,19 @@ In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder 
 | any other item | `item:<id>` |
 
 A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)).
+
+#### One row by its key
+
+`GET /items?key=<key>` answers the row whose `ItemGroup.key` is `<key>`. The row holds all its copies, in their usual order.
+
+- The server compares the key exactly. Capitals, accents and spaces count.
+- The answer stays an `ItemPage`, with one row at most.
+- An unknown key gives an empty page, not an error.
+- The other filters still apply. With `q`, only the copies that match the text stay.
+- The facets count the copies of the row only.
+- While the setting [`showMiscItems`](configuration.md#showmiscitems) is false, the key of a hidden item finds nothing ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
+- The key of a runeword holds its name in the item language. A key kept from another item language may find nothing.
+- The client percent-encodes the key in the address, like any parameter. It sends the `#` of `item:/Lydia#3be56f6e` as `%23`.
 
 ### Copies of a runeword
 

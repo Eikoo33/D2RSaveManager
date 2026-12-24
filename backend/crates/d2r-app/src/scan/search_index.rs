@@ -76,6 +76,8 @@ pub struct ItemQuery {
     /// `Some(ids)`: only the items whose identifier (`ItemRecord.id`) is in `ids`;
     /// otherwise, every item.
     pub ids: Option<BTreeSet<String>>,
+    /// Key of the only group (`ItemGroup.key`), compared as given; none or blank for all.
+    pub key: Option<String>,
     /// Order of the results.
     pub sort: Sort,
     /// Number of the page, from 0.

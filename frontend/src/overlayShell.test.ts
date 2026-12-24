@@ -11,6 +11,8 @@ function nativeShell() {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  // the panel keeps its last view once folded: back to the search
+  showView({ name: 'panel' })
   showView({ name: 'band' })
 })
 

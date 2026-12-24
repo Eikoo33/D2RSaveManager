@@ -1116,6 +1116,9 @@ const messages: Record<Key, string> = {
   'overlay.filter.bases': 'Bases',
   'overlay.readAt': 'Sauvegardes lues à {time}',
   'overlay.readOn': 'Sauvegardes lues le {date}',
+  'overlay.opacity': 'Opacité',
+  'overlay.startWithGame': "Lancer l'overlay avec le jeu",
+  'overlay.stopsWithGame': "L'overlay s'arrête toujours à la fermeture du jeu.",
 }
 
 export default {

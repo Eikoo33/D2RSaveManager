@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import { config } from '../config'
 import { lang } from '../i18n'
 import { applyOverlayOpacity } from '../overlayOpacity'
 import { followShell, hasNativeShell, sendToShell } from '../overlayShell'
 import { viewOf } from '../overlayViews'
-import { refreshStatus } from '../store'
+import { useStatusPolling } from '../statusPolling'
 import OverlayBand from './OverlayBand.vue'
 import OverlayCard from './OverlayCard.vue'
 import OverlayPanel from './OverlayPanel.vue'
@@ -23,9 +24,10 @@ function foldOnEscape(e: KeyboardEvent) {
   if (e.key === 'Escape') sendToShell({ type: 'fold' })
 }
 
-applyOverlayOpacity()
-// the status carries the language of the user
-void refreshStatus()
+// the status carries the language of the user, and the version of the settings: each window is a page of its own, which
+// learns there that another one saved the opacity
+useStatusPolling()
+watch(() => config.settings?.overlayOpacity, (percent) => applyOverlayOpacity(percent), { immediate: true })
 watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
 
 let stopFollowing: () => void

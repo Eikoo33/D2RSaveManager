@@ -613,7 +613,9 @@ For **B2 and beyond**, keep the value:
 
 **Filter**:
 
-1. a field of `ItemQuery` (`search_index.rs`, kept by `matching`);
+1. a field of `ItemQuery` (`search_index.rs`). One of two functions applies the filter:
+   - `search_items` (`item_search.rs`), when the filter reads the group key or a facet;
+   - `matching` (`search_index.rs`), in the other cases;
 2. a parameter of `ItemParams` and `items()` in `backend/crates/d2r-http/src/router.rs`. Typed parameters use `deserialize_with = "boolean"` / `"number"`, giving the existing 400 errors;
 3. tests in `router/tests.rs` (query parsing) and `item_search.rs` / `search_index.rs`;
 4. the parameter in `openapi.yaml` and `api.md`;
