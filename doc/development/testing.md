@@ -212,8 +212,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4187, in 171 files | 100% | empty |
-| Rust backend | 3430 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 4207, in 172 files | 100% | empty |
+| Rust backend | 3445 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -422,8 +422,9 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `isObserved(el)` tells whether the element is still watched.
 - `src/components/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
-  - As in an ordinary browser. There is no `window.ipc`. The fake shell opens and closes the surfaces.
+  - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
 - `src/components/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
+- `src/components/OverlaySettings.test.ts` tests the settings view in the page of the overlay. The mocks of the API keep the settings and their version, like the backend.
 - `src/overlayHtml.test.ts` guards the build of the overlay page. This build stays apart from the build of the application.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
@@ -518,8 +519,10 @@ A third test, `leaves the colour of a status mark to the mark itself, not to its
 | the order of the style sheets | `main.ts` and `overlay.ts` import `textures.css` on the line after `style.css` |
 | the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
 | the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider |
-| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field |
+| the elements of the overlay with a texture | each sample gets the tile expected: the band and the heads, their gold edge, the content of the panel, the head of a card, the content of a card |
+| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field, the band of the overlay itself |
 | the surfaces of the overlay | a surface has no background of its own. Only `OverlayTexture` reads `--overlay-opacity` |
+| the icon buttons of the overlay | the icon buttons of a head have no plate, even under the pointer |
 | the states | the pressed button, the height of a title strip and of a divider, the gold line of an open sub-tab, the open row of a side window |
 | the colours | the layer writes no text colour. Its other colours are the variables, black veils, white lights and the gold frame of the main button, the same as in `style.css` |
 

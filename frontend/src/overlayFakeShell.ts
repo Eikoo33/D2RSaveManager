@@ -9,29 +9,38 @@ import type { OverlayView } from './overlayViews'
 export const fakeShell = reactive({
   /** false: only the band shows */
   open: false,
-  /** what the panel shows: the search, or the settings */
+  /** what the panel shows: the search, or the settings. Folded, it keeps the last one for the next opening */
   content: 'panel' as 'panel' | 'settings',
   /** id of the item of the open card, one at a time */
   card: null as string | null,
 })
 
+function fold() {
+  fakeShell.open = false
+  fakeShell.card = null
+}
+
 /** shows a view alone, with what it needs around it: a card stands beside the open panel */
 export function showView(view: OverlayView) {
-  fakeShell.open = view.name !== 'band'
+  if (view.name === 'band') return fold()
+  fakeShell.open = true
   fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
   fakeShell.card = view.name === 'card' ? view.itemId : null
 }
 
 /**
  * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something; folding
- * closes the card and leaves the settings.
+ * closes the card, and the next opening shows the last view again, the search or the settings.
  */
 export function receiveMessage(message: PageMessage) {
-  if (message.type === 'toggle') return showView({ name: fakeShell.open ? 'band' : 'panel' })
-  if (!fakeShell.open) return
+  if (!fakeShell.open) {
+    fakeShell.open = message.type === 'toggle'
+    return
+  }
   switch (message.type) {
+    case 'toggle':
     case 'fold':
-      return showView({ name: 'band' })
+      return fold()
     case 'openSearch':
       fakeShell.content = 'panel'
       break

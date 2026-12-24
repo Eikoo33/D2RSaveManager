@@ -25,9 +25,14 @@ pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
     let category = not_blank(query.category.as_deref());
     let quality = not_blank(query.quality.as_deref());
     let codes = not_blank(query.code.as_deref()).map_or_else(Vec::new, split_codes);
+    let key = not_blank(query.key.as_deref());
     let mut facets = Facets::default();
     let mut found: Vec<&ItemRecord> = Vec::new();
-    for record in matching(items, query).into_iter().map(|item| &item.record) {
+    let records = matching(items, query)
+        .into_iter()
+        .map(|item| &item.record)
+        .filter(|record| key.is_none_or(|key| key == group_key(record)));
+    for record in records {
         let item = &record.item;
         let in_category = category.is_none_or(|category| category == item.category.code());
         let of_quality = quality.is_none_or(|quality| quality == quality_key(record));
@@ -700,6 +705,91 @@ mod tests {
             entries(&page),
             [vec!["/Azula#0", "/Azula#2"], vec!["/Azula#1"]]
         );
+    }
+
+    /// Search of the group `key` among the items whose text matches `q`.
+    fn of_key(items: &[IndexedItem], key: &str, q: Option<&str>) -> ItemPage {
+        search_items(
+            items,
+            &ItemQuery {
+                q: q.map(str::to_owned),
+                key: Some(key.to_owned()),
+                ..ItemQuery::default()
+            },
+        )
+    }
+
+    /// Two copies of a unique, a set item of the same number, a runeword in two weapons and a
+    /// shield, and two plain items.
+    fn keyed() -> Vec<IndexedItem> {
+        let runeword = |mut indexed: IndexedItem, category: Category| {
+            indexed.record.item.runeword = true;
+            indexed.record.item.category = category;
+            indexed
+        };
+        let mut items = vec![
+            held(0, "Shako", "Lydia", "Mules", "Inventory"),
+            held(1, "Shako", "Azula", "", "Stash"),
+            held(2, "Lidless Eye", "Azula", "", "Stash"),
+            runeword(held(3, "Spirit", "Lydia", "", "Stash"), Category::Weapon),
+            runeword(held(4, "Spirit", "Azula", "", "Stash"), Category::Shield),
+            runeword(held(5, "Spirit", "Azula", "", "Stash"), Category::Weapon),
+            held(6, "Jewel", "Azula", "", "Stash"),
+            held(7, "Jewel", "Azula", "", "Stash"),
+        ];
+        items[0].record.item.unique_id = Some(10);
+        items[1].record.item.unique_id = Some(10);
+        items[2].record.item.set_item_id = Some(10);
+        items
+    }
+
+    #[test]
+    fn a_key_keeps_every_copy_of_its_group_in_their_usual_order() {
+        for (key, copies) in [
+            ("unique:10", vec!["/Azula#1", "Mules/Lydia#0"]),
+            ("set:10", vec!["/Azula#2"]),
+            ("runeword:spirit:weap", vec!["/Azula#5", "/Lydia#3"]),
+            ("runeword:spirit:shld", vec!["/Azula#4"]),
+            ("item:/Azula#7", vec!["/Azula#7"]),
+        ] {
+            let page = of_key(&keyed(), key, None);
+            assert_eq!((page.total, page.entry_total), (copies.len(), 1), "{key}");
+            assert_eq!(page.entries[0].key, key);
+            assert_eq!(entries(&page), [copies], "{key}");
+        }
+    }
+
+    #[test]
+    fn the_facets_count_the_copies_of_the_key_only() {
+        let page = of_key(&keyed(), "runeword:spirit:shld", None);
+        assert_eq!(page.categories.len(), 1);
+        assert_eq!(page.qualities.len(), 1);
+        assert_eq!(page.owners, [facet("/Azula", "Azula", 1)]);
+    }
+
+    #[test]
+    fn a_key_is_compared_exactly_and_an_unknown_one_gives_an_empty_page() {
+        for key in ["unique:1", "unique:11", " unique:10", "UNIQUE:10", "nope"] {
+            let page = of_key(&keyed(), key, None);
+            assert_eq!((page.total, page.entry_total), (0, 0), "{key}");
+            assert!(page.entries.is_empty(), "{key}");
+        }
+    }
+
+    #[test]
+    fn a_blank_key_keeps_every_item() {
+        let all = search_items(&keyed(), &ItemQuery::default());
+        for key in ["", " "] {
+            assert_eq!(of_key(&keyed(), key, None), all, "{key:?}");
+        }
+    }
+
+    #[test]
+    fn a_key_and_a_text_keep_the_copies_that_match_both() {
+        let found = of_key(&keyed(), "unique:10", Some("lydia"));
+        assert_eq!(entries(&found), [["Mules/Lydia#0"]]);
+        let none = of_key(&keyed(), "unique:10", Some("spirit"));
+        assert_eq!(none.total, 0);
     }
 
     #[test]

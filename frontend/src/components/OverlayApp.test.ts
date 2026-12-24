@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type ItemPage, type Settings, type Status } from '../api'
+import { config } from '../config'
 import { showView } from '../overlayFakeShell'
 import type { ShellOrder } from '../overlayShell'
 import { store } from '../store'
@@ -15,6 +16,20 @@ async function open(hash = '') {
   await flushPromises()
   return w
 }
+
+/** settings of the overlay kept by the backend, at this version */
+function serve(settings: Partial<Settings>, settingsVersion: number, status: Partial<Status> = {}) {
+  vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', settingsVersion, ...status } as Status)
+  vi.spyOn(api, 'settings').mockResolvedValue({
+    overlayOpacity: 50,
+    overlayStartWithGame: true,
+    ...settings,
+    settingsVersion,
+  } as Settings)
+  vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion } as BackupOverview)
+}
+
+const opacity = () => document.documentElement.style.getPropertyValue('--overlay-opacity')
 
 /** the page runs in a window of the overlay: returns the messages it posts */
 function nativeShell() {
@@ -40,14 +55,18 @@ const order = async (o: ShellOrder) => {
 beforeEach(() => {
   store.status = null
   localStorage.clear()
-  vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
+  Object.assign(config, { loaded: false, settings: null, backup: null, version: undefined })
+  serve({}, 1)
   // the card keeps its title while it waits for its item
   vi.spyOn(api, 'items').mockReturnValue(new Promise(() => {}))
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   location.hash = ''
+  // the panel keeps its last view once folded: back to the search
+  showView({ name: 'panel' })
   showView({ name: 'band' })
   document.documentElement.removeAttribute('style')
 })
@@ -106,6 +125,21 @@ describe('page of a window of the overlay', () => {
     expect(posted).toEqual([])
     await press('Escape')
     expect(posted).toEqual([{ type: 'fold' }])
+  })
+
+  it('reads the item of the card again when the status announces other saves', async () => {
+    vi.useFakeTimers()
+    nativeShell()
+    serve({}, 1, { revision: 'a' })
+    await open('#/card/unique%3A248')
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }]])
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(api.items).toHaveBeenCalledTimes(1)
+    serve({}, 1, { revision: 'b' })
+    vi.mocked(api.items).mockResolvedValue({ entries: [] } as unknown as ItemPage)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:248' }]])
+    expect(document.querySelector('.overlay-content')!.textContent).toContain('This item is no longer in the saves.')
   })
 
   it('listens to nothing any more once closed', async () => {
@@ -192,8 +226,27 @@ describe('language and opacity', () => {
     expect(surfaces(await open('#/settings'))).toEqual(['band', 'Réglages'])
   })
 
-  it('draws its surfaces at 50 % by default', async () => {
+  it('draws its surfaces at 50 % as long as the settings are not read', async () => {
+    vi.mocked(api.settings).mockRejectedValue(new ApiError(0, 'OFFLINE', 'stopped'))
     await open()
-    expect(document.documentElement.style.getPropertyValue('--overlay-opacity')).toBe('0.5')
+    expect(opacity()).toBe('0.5')
+  })
+
+  it.each(['#/band', '#/panel', '#/settings', '#/card/a'])('draws %s at the opacity of the settings', async (hash) => {
+    nativeShell()
+    serve({ overlayOpacity: 80 }, 1)
+    await open(hash)
+    expect(opacity()).toBe('0.8')
+  })
+
+  // each window is a page of its own: only the version of the settings tells it that another one saved the opacity
+  it('takes the opacity saved by another window, at the next status', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    nativeShell()
+    serve({}, 1, { gameRunning: true })
+    await open('#/band')
+    serve({ overlayOpacity: 20 }, 2, { gameRunning: true })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(opacity()).toBe('0.2')
   })
 })

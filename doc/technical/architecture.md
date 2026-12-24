@@ -237,14 +237,15 @@ frontend/src/
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay
+  overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
+                    surfaces of the overlay
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by OverlayCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
   textures.css      texture layer, read right after style.css: stone, worn metal, ornament band and gold strip on
                     the page, the header, the windows, the title strips, the buttons, the grids of items, the
-                    floating cards and the dividers (see frontend.md, Texture layer)
+                    floating cards, the dividers and the surfaces of the overlay (see frontend.md, Texture layer)
   assets/fonts/     the fonts shipped with the application, each with its licence.
                     Titles and tabs: cinzel-var.ttf and cinzel-OFL.txt.
                     Text and numbers: sourcesans3-var.ttf and sourcesans3-OFL.txt
@@ -286,6 +287,8 @@ frontend/src/
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
+  statusPolling.ts  regular reading of the status (useStatusPolling). It reads the settings again when their version
+                    changed. It raises store.revision when the saves changed. Shared by App and OverlayApp
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel(). readBackups() drops the late answer or failure of an outdated read
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
@@ -1249,7 +1252,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `scan_history` | the history of the scans. `ScanFilter`: which scans a page shows, all of them, or only those with a change or with unreadable files |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
-| `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
+| `search_index` | the search index of the items. `ItemQuery`: its filters, its page (from 0) and its size (`ItemPageSize`). The filter `ids` keeps only the items named. The filter `key` keeps only the copies of one group |
 | `item_search` | the item search: facets, groups, sort, pages |
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
@@ -2062,29 +2065,58 @@ This crate holds the logic of the overlay above the game. It opens no window. It
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
+
+The panel and the card start at their height in `Places`. This height is also their largest height.
 
 **Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
 
 | State | Event | Commands, in their order |
 |---|---|---|
-| folded | the shortcut, or `toggle` from the band | show the panel |
-| open | the shortcut, `toggle` or `fold` | close the card if one is shown, hide the panel, then load the search again if the panel showed the settings |
+| folded | the shortcut or `toggle` | show the panel, on the last view it showed |
+| open | the shortcut, `toggle` or `fold` | close the card if one is shown, then hide the panel |
 | open | `openCard` | show the card, which replaces any card already shown |
 | open | `closeCard` | close the card if one is shown |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
+| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit |
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
 A stopped overlay gives no more commands.
 
+**Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. It also gives the windows that may send each message. A message from another window gives no command.
+
+| Message | Field | Windows that may send it |
+|---|---|---|
+| `toggle` | none | band |
+| `fold` | none | panel, card |
+| `openCard` | `itemId`, the id of an item | panel |
+| `closeCard` | none | panel, card |
+| `openSettings` | none | panel |
+| `openSearch` | none | panel |
+| `contentHeight` | `height`, the height of the content in logical pixels | panel, card |
+
+The card already sends `contentHeight`. The panel does not send it yet. The study gives [the rules for the page](../design/overlay-study.md#the-page).
+
+`PageMessage::parse` refuses these texts:
+
+| Text refused | Refusal (`RefusedMessage`) |
+|---|---|
+| a text that is not JSON, or a `type` outside the list | `Unknown` |
+| a field that no message has, or a field written twice | `Unknown` |
+| an `itemId` that is not a text | `Unknown` |
+| a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
+| `openCard` when its `itemId` is missing, empty or `null` | `Field` |
+| `contentHeight` when its `height` is missing or `null` | `Field` |
+| an `itemId` outside `openCard`, or a `height` outside `contentHeight` | `Field` |
+
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events.
 
 - `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
-- Only the shortcut, a click on the band and the icon produce this command.
+- Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
 - Folding always hides the panel. Hiding it gives the keyboard back to the game.
 
 These rules cover the commands. They do not prove what Windows does with them.
@@ -2220,10 +2252,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
 | Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
-| Overlay | `OverlayStage` | every surface of the overlay in one page, in an ordinary browser |
+| Overlay | `OverlayStage` | the overlay in an ordinary browser, in one page: the band, then only what is open |
 | Overlay | `OverlayBand` | the folded band |
 | Overlay | `OverlayPanel` | the search of the overlay, empty for now |
-| Overlay | `OverlaySettings` | the settings of the overlay, empty for now |
+| Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its start with the game |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), then its copies. `CardTools` draws its ✕ |
 | Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |

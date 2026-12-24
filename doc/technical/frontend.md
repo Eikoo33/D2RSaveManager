@@ -2048,6 +2048,9 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 | `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
+| `useStatusPolling()` | `statusPolling.ts` | reads the status regularly, then updates what follows it: the settings and `store.revision` |
+
+`App` and `OverlayApp`, the roots of the two pages, use `useStatusPolling`.
 
 `useCopiesLoading` is used by `UniquePanel` and `RunewordPanel` ([Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)). It:
 
@@ -2115,7 +2118,7 @@ The front end reads the settings once and keeps them in `config`, a reactive sta
 | `backup` | the backup settings of `GET /api/backup` |
 | `version` | the `settingsVersion` they were read at (see [api.md](api.md#version-of-the-settings)) |
 
-**When the configuration is read.** `App.vue` calls `ensureConfig(status.settingsVersion)` after each reading of the status:
+**When the configuration is read.** The application and the overlay both use `useStatusPolling` of `statusPolling.ts`. After each reading of the status, it calls `ensureConfig(status.settingsVersion)`:
 
 | Situation | What `ensureConfig` does |
 |---|---|
@@ -2133,7 +2136,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 
 | Function | Used by | What it keeps |
 |---|---|---|
-| `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker` | the `Settings` answered and their version. When the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
+| `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker`, `OverlaySettings` | the `Settings` answered and their version. When the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
 | `saveBackup(patch)` | `BackupSettings` | the backup settings answered and their version |
 
 **A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed)** (`settingsChanged(e)` recognises it):
@@ -2142,7 +2145,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 2. the error goes on to the form;
 3. the form shows the message of the backend in an error toast, and fills itself with the configuration read again. The Settings window keeps the fields that the user changed.
 
-`GameModePicker` puts its selectors back on the mode shown.
+`GameModePicker` puts its selectors back on the mode shown. `OverlaySettings` shows the message in its view, without a toast.
 
 **How each form follows the configuration kept:**
 
@@ -3773,7 +3776,7 @@ A floating card being moved has the class `dragging`, on `.floats` or on `.card-
 
 ### Texture layer
 
-(`textures.css`, imported by `main.ts` right after `style.css`)
+(`textures.css`, imported by `main.ts` and `overlay.ts` right after `style.css`)
 
 `textures.css` lays the textures over the rules of `style.css`. A texture is written in this file and nowhere else. The look, the table of the textured elements and the sources of the tiles are in [ui-design.md, Textures](ui-design.md#textures).
 
@@ -3782,7 +3785,8 @@ What the file holds:
 | Part | What it does |
 |---|---|
 | `--plate-top`, `--plate-bottom`, `--plate-relief` | variables of `:root`: the veil and the relief of the plate of a button. The hovered and pressed states only change these variables |
-| `#app .overlay-surface`, `.overlay-texture.metal`, `.stone`, `.ornament`, `.dark-stone` | the surfaces of the overlay, without background. The texture is on a layer under the texts (see [Opacity of the surfaces](#opacity-of-the-surfaces)) |
+| `#app .overlay-surface`, `#app .overlay-band` | the shadow of the surfaces of the overlay, and the dark shadow of their texts. A framed surface has no background |
+| `.overlay-texture.metal`, `.stone`, `.ornament`, `.dark-stone` | the textures of the overlay, on a layer under the texts. A framed surface has two of them: one for its head, one for its content (see [Opacity of the surfaces](#opacity-of-the-surfaces)) |
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
 | `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title`, `.card-band` | the ornament band of the title strips and of the title band of a card block |
@@ -4060,7 +4064,7 @@ Three toasts stay until closed:
 
 They can hold full paths.
 
-The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
+`useStatusPolling` (`statusPolling.ts`) reads the status every 10 s, or every 2 s while the game runs.
 
 ## REST client
 
@@ -4320,8 +4324,10 @@ The clickable search examples (`searchExamples` of the language) follow the item
 
 `overlay.html` is the second page of the front end. The windows of the overlay above the game load it. The [study of the overlay](../design/overlay-study.md) describes these windows. `d2r-overlay.exe` is the program that opens them. It does not exist yet. The page already runs in an ordinary browser (see [development.md](../development/development.md#page-of-the-overlay-in-a-browser)).
 
-- Its entry `overlay.ts` mounts `OverlayApp`, then reads `style.css` and `textures.css`. It loads nothing else of the application: no tab, no header.
-- `OverlayApp` reads the status once. The status gives the language of the user. While the backend does not answer, the page keeps the last known language.
+- Its entry `overlay.ts` imports `OverlayApp`, then `style.css` and `textures.css`. Then it mounts `OverlayApp`.
+- The page has neither the tabs nor the header of the application. It shares modules with the application, for example `i18n.ts`, `store.ts` and `config.ts`. It also shares the component `CardTools`.
+- `OverlayApp` reads the status regularly, like the application ([`useStatusPolling`](#shared-composables)). The status gives the language of the user. While the backend does not answer, the page keeps the last known language.
+- The settings follow the status ([Configuration kept by the front end](#configuration-kept-by-the-front-end)).
 - The page has no background. The class `overlay` of its `<html>` removes the background of `style.css`. The game shows around the surfaces.
 
 ### Views of the overlay
@@ -4338,7 +4344,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
-- The search and the settings are empty for now. They show their frame and their title.
+- The search is empty for now. It shows its frame and its title.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
 
@@ -4380,6 +4386,22 @@ The answer of an older reading is ignored.
 
 **Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the card is shown, then at each change. The height is in logical pixels, rounded up. It is the height that the card needs, not the one of its window. In a window that is too low, the page scrolls.
 
+### Settings view of the overlay
+
+(`OverlaySettings`, [`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01))
+
+| Field | Setting | When it is saved |
+|---|---|---|
+| a slider from 10 to 100 %, in steps of 5, with its value | [`overlayOpacity`](configuration.md#overlayopacity) | when the user releases the slider (event `change`) |
+| a checkbox, with a line of help | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | at the click |
+
+- The view shows no field until the settings are read. If the backend does not answer during that time, the view shows the text `offline` in red.
+- `chosen` holds the values chosen and not saved yet. The view shows them in place of the saved ones.
+- The view saves with `saveSettings` of `config.ts`. It sends only the values chosen.
+- One save runs at a time, because each save sends the version of the settings.
+- A choice made during a save waits. The next save sends it, with the last value of each field.
+- When a save is refused, the view shows the message of the backend in `.error-text`. It shows the saved values again. The message disappears at the next save.
+
 ### Bridge to the window
 
 `overlayShell.ts` is the only module that talks to the native shell. The shell is the program that owns the windows.
@@ -4389,7 +4411,7 @@ The answer of an older reading is ignored.
 | Message | What it asks | Who sends it |
 |---|---|---|
 | `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
-| `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the panel |
+| `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
 | `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card. `itemId` is the key of a row of the search results | nothing yet |
@@ -4412,24 +4434,48 @@ The page ignores any other order. An order does not change the address of the pa
 
 In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then receives the messages in place of the shell.
 
-- `OverlayStage` shows every surface in one page: the band at the top, the open panel under it, the card beside the panel.
+`OverlayStage` shows the open surfaces in one page:
+
+| Surface | Place | When it shows |
+|---|---|---|
+| the band | at the top | always |
+| the search or the settings | under the band | when the panel is open |
+| the card | beside the panel | when a card is open |
+
 - `fakeShell` holds what is open. `receiveMessage` does what a message asks.
 - The fake shell follows the rules of the shell:
   - While the overlay is folded, only `toggle` does something.
-  - Folding closes the card and leaves the settings. The next opening shows the search.
+  - Folding closes the card.
+  - The next opening shows the last view again: the search or the settings. The first opening shows the search.
 - An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
 - `contentHeight` does nothing: in one page, a surface already has the height of its content.
 - The views are the same components as in the windows. They only know `sendToShell`.
 
 ### Opacity of the surfaces
 
-`applyOverlayOpacity(value)` of `overlayOpacity.ts` writes the CSS variable `--overlay-opacity` on the root of the page. The value goes from 0.1 to 1. It is 0.5 by default. No setting changes it yet.
+`applyOverlayOpacity(percent)` of `overlayOpacity.ts` writes the CSS variable `--overlay-opacity` on the root of the page. `percent` goes from 10 to 100, like the setting [`overlayOpacity`](configuration.md#overlayopacity). The variable goes from 0.1 to 1. While the settings are not read, the opacity is 50 %.
+
+| When | Who calls it | Opacity written |
+|---|---|---|
+| the page starts, then each time the saved opacity changes | `OverlayApp`, in every view | the saved one |
+| the slider of the settings moves | `OverlaySettings` | the one of the slider |
+| the save of the opacity is refused | `OverlaySettings` | the saved one |
+| the settings view closes | `OverlaySettings` | the saved one |
+
+**The other windows.** Each window of the overlay is a page of its own. A page learns from the status that another one saved the opacity:
+
+1. The save raises the version of the settings by 1 (`settingsVersion` of the status).
+2. The other pages read the status every 2 s while the game runs, every 10 s otherwise.
+3. `ensureConfig` sees that this version differs from the one kept. It reads the settings again.
+4. `OverlayApp` applies the new opacity.
 
 Only `OverlayTexture` reads this variable. This component is the background of a surface, on a layer under its texts. The texts, the icons and the gold lines stay opaque.
 
 A new surface of the overlay follows two rules:
 
-1. It has no background of its own. It holds an `OverlayTexture`. It is positioned and isolated (`isolation: isolate`).
+1. It has no background of its own. It holds an `OverlayTexture` in an element that is positioned and isolated (`isolation: isolate`).
+   - In `OverlayBand`, this element is the band itself.
+   - In `OverlaySurface`, the head and the content are two such elements. Each one holds its own `OverlayTexture`.
 2. The tile of the texture is written in `textures.css`.
 
 ### Build of the overlay page

@@ -3308,6 +3308,26 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 The overlay is a small window above Diablo II: Resurrected. The program that opens it does not exist yet. Its page already runs in a browser.
 
+- <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
+
+  | Setting | Field | Default |
+  |---|---|---|
+  | "Opacity" / "Opacité" | a slider from 10 to 100 %, with its value | 50 % |
+  | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
+
+  - The opacity applies to every surface of the overlay. The texts, the images and the gold lines stay opaque.
+  - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
+  - The other windows of the overlay take the new opacity a few seconds later.
+  - A click on the checkbox saves it at once.
+  - A line under the checkbox says "The overlay always stops when the game closes." / "L'overlay s'arrête toujours à la fermeture du jeu.".
+  - When a save fails or is refused, the view shows the reason in red. The saved values show again.
+
+- <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
+
+  - The overlay opens on the last view shown. This view is the search or the settings.
+  - The first time, the overlay opens on the search.
+  - Folding the overlay closes the card of an item.
+
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. It opens beside the panel, one card at a time. Another item takes the place of the previous one.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character has the name of its folder.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). An item with several copies shows its first copy, active owners first.

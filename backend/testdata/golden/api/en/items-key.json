@@ -1,0 +1,425 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "key": "unique:248"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 4,
+      "entryTotal": 1,
+      "page": 0,
+      "size": 100,
+      "entries": [
+        {
+          "key": "unique:248",
+          "items": [
+            {
+              "id": "2f252ade",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 73,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 102,
+                "durability": 8,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 to All Skills",
+                  "+2 to all Attributes",
+                  "+142 to Life (Based on Character Level)",
+                  "+142 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "74% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Perfect Topaz",
+                    "baseName": "Perfect Topaz",
+                    "code": "gpy",
+                    "category": "gem",
+                    "categoryLabel": "Gems",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Head",
+              "x": 1,
+              "y": 0,
+              "contentHash": "b307c91df54e36aa",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "8fb545ff",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 141,
+                "durability": 9,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 to All Skills",
+                  "+2 to all Attributes",
+                  "+148 to Life (Based on Character Level)",
+                  "+148 to Mana (Based on Character Level)",
+                  "All Resistances +15",
+                  "Physical Damage Received Reduced by 10%",
+                  "50% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Um Rune",
+                    "baseName": "Um Rune",
+                    "code": "r22",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 47,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 4,
+              "y": 0,
+              "contentHash": "b54a13078736f228",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "ba22ab4f",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 112,
+                "durability": 11,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to All Skills",
+                  "+2 to all Attributes",
+                  "+148 to Life (Based on Character Level)",
+                  "+148 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "50% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-5",
+              "locationLabel": "Tab 5",
+              "x": 0,
+              "y": 4,
+              "contentHash": "a177cadc3f849992",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "8ad894b5",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 123,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "1% Chance to cast level 15 Fade when struck",
+                  "+2 to All Skills",
+                  "+49% Enhanced Damage",
+                  "Adds 10-30 damage",
+                  "-9% to Enemy Physical Damage Resistance",
+                  "+2 to all Attributes",
+                  "+135 to Life (Based on Character Level)",
+                  "+135 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "+3% to Experience Gained",
+                  "25% Extra Gold from Monsters",
+                  "85% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Protector's Stone",
+                    "baseName": "Jewel",
+                    "code": "cjw",
+                    "category": "jewl",
+                    "categoryLabel": "Jewels",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 99,
+                    "levelReq": 75,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "1% Chance to cast level 15 Fade when struck",
+                      "+49% Enhanced Damage",
+                      "Adds 10-30 damage",
+                      "-9% to Enemy Physical Damage Resistance",
+                      "+3% to Experience Gained",
+                      "25% Extra Gold from Monsters",
+                      "35% Better Chance of Getting Magic Items"
+                    ],
+                    "badges": [
+                      {
+                        "stat": "enhancedDamage",
+                        "property": 1,
+                        "value": 49
+                      },
+                      {
+                        "stat": "goldFind",
+                        "property": 5,
+                        "value": 25
+                      },
+                      {
+                        "stat": "magicFind",
+                        "property": 6,
+                        "value": 35
+                      }
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 424,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 4
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Head",
+              "x": 1,
+              "y": 0,
+              "contentHash": "fa2688a0bf5cce52",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "helm",
+          "label": "Helms",
+          "count": 4
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 4
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Shared stash SC",
+          "count": 2
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 1
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 1
+        }
+      ],
+      "codes": []
+    }
+  }
+}
