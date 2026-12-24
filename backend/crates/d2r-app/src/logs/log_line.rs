@@ -19,7 +19,7 @@ use crate::time::local_time::DateTime;
 /// target of the event, or one of its parents, gives it; [`OTHER_CATEGORY`] for any other
 /// target. An adapter of `d2r_infra` takes the category of the module of `d2r_app` whose port
 /// it serves.
-pub const CATEGORIES: [(&str, &str); 23] = [
+pub const CATEGORIES: [(&str, &str); 24] = [
     ("d2r_app::scan::scan_history", "history"),
     ("d2r_app::scan", "scan"),
     ("d2r_app::backup::git_sync", "git"),
@@ -43,6 +43,7 @@ pub const CATEGORIES: [(&str, &str); 23] = [
     ("d2r_infra::data_folder", "data"),
     ("d2r_http", "http"),
     ("d2r_server", "server"),
+    ("d2r_overlay", "overlay"),
 ];
 
 /// The category of the events of any target that [`CATEGORIES`] does not name.
@@ -222,6 +223,7 @@ mod tests {
             ("d2r_infra::versioned_json", "app"),
             ("d2r_infra::csv_zip_writer", "app"),
             ("d2r_app::scanner", "app"),
+            ("d2r_overlay::shell", "overlay"),
             ("d2r_app::backup_more", "app"),
             ("tower_http::trace", "app"),
         ] {
@@ -244,6 +246,7 @@ mod tests {
                 "history",
                 "http",
                 "move",
+                "overlay",
                 "scan",
                 "server",
                 "settings",
