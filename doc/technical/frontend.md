@@ -4354,8 +4354,17 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 **The request.** `searchOverlay()` calls `api.items`, like the Items tab, for the first page of 50 rows.
 
 - A blank text sends no request.
-- `QUICK_FILTERS` gives the qualities of each filter. The API takes one quality per request. "Magic and rare" therefore sends two requests, `rare` then `magic`. Their rows follow each other in this order.
-- The filter "Bases" of the mockup does not exist. The quality `normal` also holds the runes and the gems, and the API cannot leave them out.
+- `QUICK_FILTERS` gives the requests of each filter. The API takes one quality and one category per request.
+
+  | Filter | Requests |
+  |---|---|
+  | "All" | 1, without quality nor category |
+  | "Unique", "Set", "Runeword" | 1, with this quality |
+  | "Magic and rare" | 2, one per quality |
+  | "Bases" | 21, one for each of the 3 qualities (`superior`, `normal`, `inferior`) in each of the 7 categories |
+
+- The 7 categories of "Bases" are the weapons and the pieces of armour: `weap`, `tors`, `helm`, `shld`, `glov`, `boot`, `belt`. The quality `normal` alone would also give the runes and the gems.
+- The rows of several requests are mixed by name. The first 50 are kept.
 - A late answer is dropped (`requestId`).
 
 | When `OverlayPanel` searches | Why |

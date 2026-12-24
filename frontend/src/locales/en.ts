@@ -1108,6 +1108,7 @@ const messages = {
   'overlay.filter.set': 'Set',
   'overlay.filter.runeword': 'Runeword',
   'overlay.filter.magicRare': 'Magic and rare',
+  'overlay.filter.bases': 'Bases',
   'overlay.readAt': 'Saves read at {time}',
   'overlay.readOn': 'Saves read on {date}',
 }

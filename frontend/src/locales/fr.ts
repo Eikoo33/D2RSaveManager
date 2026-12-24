@@ -1113,6 +1113,7 @@ const messages: Record<Key, string> = {
   'overlay.filter.set': 'Ensemble',
   'overlay.filter.runeword': 'Mot runique',
   'overlay.filter.magicRare': 'Magique et rare',
+  'overlay.filter.bases': 'Bases',
   'overlay.readAt': 'Sauvegardes lues à {time}',
   'overlay.readOn': 'Sauvegardes lues le {date}',
 }

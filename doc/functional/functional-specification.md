@@ -3319,13 +3319,14 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     | "Unique" / "Unique" | the uniques |
     | "Set" / "Ensemble" | the set pieces |
     | "Runeword" / "Mot runique" | the runewords |
-    | "Magic and rare" / "Magique et rare" | the rare items, then the magic items |
+    | "Magic and rare" / "Magique et rare" | the magic items and the rare items |
+    | "Bases" / "Bases" | the weapons and the pieces of armour of superior, normal or inferior quality |
 
-    "All" is in the interface language. The four others are in the item language, like the quality of each row.
+    "All" is in the interface language. The five others are in the item language, like the quality of each row.
   - **Row**: the image, the name in the colour of its quality, the base and the quality.
     - One item: its owner, with its archive folder, then its location.
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other ones, as in "Eikar, Ilda, Lydia +2".
-  - **Number of rows**: the first 50 rows of the search are shown. "Magic and rare" shows up to 50 rare items and 50 magic items. When the search finds more, the foot says "50 of 247 rows shown" / "50 lignes affichées sur 247".
+  - **Number of rows**: the first 50 rows are shown, sorted by name. When the search finds more, the foot says "50 of 247 rows shown" / "50 lignes affichées sur 247".
   - **Choice**:
 
     | Action | What happens |

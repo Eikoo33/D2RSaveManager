@@ -1,21 +1,25 @@
 import { reactive } from 'vue'
 import { api, ApiError, type ItemPage } from './api'
+import { itemLang } from './i18n'
 import { store } from './store'
 
 /** rows asked: the list is for a quick look above the game, a more precise text gives the others */
 const PAGE_SIZE = 50
 
-/**
- * Quick filters, in the order of the panel, with the qualities that each one asks. The API takes one quality at a time:
- * a filter on two qualities makes two searches, whose rows follow each other. No filter "Bases": the quality `normal`
- * holds the runes and the gems too.
- */
+/** a search of the API: it takes one quality and one type of items at a time, empty for all of them */
+const of = (quality: string, category = '') => ({ quality, category })
+
+/** a base is a weapon or a piece of armour: the runes and the gems have the quality `normal` too */
+const BASE_CATEGORIES = ['weap', 'tors', 'helm', 'shld', 'glov', 'boot', 'belt']
+
+/** Quick filters, in the order of the panel, with the searches that each one makes. */
 export const QUICK_FILTERS = {
-  all: [''],
-  unique: ['unique'],
-  set: ['set'],
-  runeword: ['runeword'],
-  magicRare: ['rare', 'magic'],
+  all: [of('')],
+  unique: [of('unique')],
+  set: [of('set')],
+  runeword: [of('runeword')],
+  magicRare: [of('rare'), of('magic')],
+  bases: ['superior', 'normal', 'inferior'].flatMap((quality) => BASE_CATEGORIES.map((type) => of(quality, type))),
 }
 export type QuickFilter = keyof typeof QUICK_FILTERS
 
@@ -36,12 +40,15 @@ export const overlaySearch = reactive({
 
 let requestId = 0
 
+/** The first rows by name. The rows of several searches are mixed. */
 async function find(q: string) {
   const pages = await Promise.all(
-    QUICK_FILTERS[overlaySearch.filter].map((quality) => api.items({ q, quality, page: 0, size: PAGE_SIZE })),
+    QUICK_FILTERS[overlaySearch.filter].map((filter) => api.items({ q, ...filter, page: 0, size: PAGE_SIZE })),
   )
+  const entries = pages.flatMap((p) => p.entries)
+  if (pages.length > 1) entries.sort((a, b) => a.items[0].item.name.localeCompare(b.items[0].item.name, itemLang.value))
   return {
-    entries: pages.flatMap((p) => p.entries),
+    entries: entries.slice(0, PAGE_SIZE),
     entryTotal: pages.reduce((sum, p) => sum + p.entryTotal, 0),
   }
 }

@@ -645,7 +645,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | State | Exists | Missing |
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
-| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches, the filter "Bases" |
+| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
 | `card` | the search, the item card, the copies of a unique ([`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) or a runeword ([`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06)), the lines that differ between copies | two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
 | `settings` | the settings of the application | the settings of the overlay |

@@ -238,7 +238,7 @@ frontend/src/
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlaySearch.ts  search of the overlay: text, filter, chosen row, results, kept as long as the page.
-                    searchOverlay() searches. QUICK_FILTERS: the qualities of each filter
+                    searchOverlay() searches. QUICK_FILTERS: the requests of each filter
   overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
