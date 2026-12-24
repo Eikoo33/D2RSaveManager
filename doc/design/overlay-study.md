@@ -287,7 +287,7 @@ While the overlay is folded, only `toggle` and `contentHeight` have an effect:
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
 - `contentHeight` changes the height of a hidden window. The window stays hidden.
 
-**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The card already sends `contentHeight`. The panel does not send it yet. These rules apply:
+**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. Both send `contentHeight`. These rules apply:
 
 - The height is a positive integer, in logical pixels. A logical pixel is a CSS pixel of the page. The page rounds a decimal height up.
 - The page sends the height that its content needs, not the height of the window.

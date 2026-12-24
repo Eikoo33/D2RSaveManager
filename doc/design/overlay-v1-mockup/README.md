@@ -7,8 +7,7 @@ The state of each part of the overlay:
 | Part | State |
 |---|---|
 | the [page of the overlay](../../technical/frontend.md#page-of-the-overlay) | its views exist |
-| the search and the settings view | they work |
-| the card | empty for now |
+| the search, the settings view and the card | they work |
 | the [logic of the overlay](../../technical/architecture.md#d2r-overlay-modules) | written, in a crate of its own |
 | the windows above the game | none yet |
 

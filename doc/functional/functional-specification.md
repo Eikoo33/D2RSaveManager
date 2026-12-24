@@ -3339,14 +3339,15 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     | "Unique" / "Unique" | the uniques |
     | "Set" / "Ensemble" | the set pieces |
     | "Runeword" / "Mot runique" | the runewords |
-    | "Magic and rare" / "Magique et rare" | the magic items and the rare items |
-    | "Bases" / "Bases" | the weapons and the pieces of armour of superior, normal or inferior quality |
+    | "Magic and rare" / "Magique et rare" | the rare items, then the magic items |
+    | "Bases" / "Bases" | the weapons and the pieces of armour of superior quality, then normal, then inferior |
 
     "All" is in the interface language. The five others are in the item language, like the quality of each row.
   - **Row**: the image, the name in the colour of its quality, the base and the quality.
     - One item: its owner, with its archive folder, then its location.
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other ones, as in "Eikar, Ilda, Lydia +2".
-  - **Number of rows**: the first 50 rows are shown, sorted by name. When the search finds more, the foot says "50 of 247 rows shown" / "50 lignes affichées sur 247".
+  - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above.
+  - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247".
   - **Choice**:
 
     | Action | What happens |
@@ -3365,8 +3366,8 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     | the field is blank | "Type a name or a property." / "Saisissez un nom ou une propriété." |
     | nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
     | the game mode has no save | the message of the Items tab, which names the mode |
-    | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red. The search starts again by itself when the backend answers |
-    | the backend refuses the search | its message, in red |
+    | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red. The search starts again by itself every few seconds |
+    | the backend refuses the search | its message, in red. The search starts again by itself every few seconds |
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The card opens beside the panel. Only one card is open at a time. Another item takes the place of the previous one.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.

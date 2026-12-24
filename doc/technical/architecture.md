@@ -238,10 +238,11 @@ frontend/src/
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlaySearch.ts  search of the overlay: text, filter, chosen row, results, kept as long as the page.
-                    searchOverlay() searches. QUICK_FILTERS: the requests of each filter
+                    searchOverlay() searches. QUICK_FILTERS: what each filter asks
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
-  overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by OverlayCard
+  overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by
+                    OverlayPanel, OverlaySettings and OverlayCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
@@ -2103,7 +2104,7 @@ A stopped overlay gives no more commands.
 | `openSearch` | none | panel |
 | `contentHeight` | `height`, the height of the content in logical pixels | panel, card |
 
-The card already sends `contentHeight`. The panel does not send it yet. The study gives [the rules for the page](../design/overlay-study.md#the-page).
+The panel and the card send `contentHeight`. The study gives [the rules for the page](../design/overlay-study.md#the-page).
 
 `PageMessage::parse` refuses these texts:
 

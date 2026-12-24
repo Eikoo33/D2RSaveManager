@@ -4354,22 +4354,24 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 (`OverlayPanel`, `OverlayResult`, `overlaySearch.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03))
 
-`overlaySearch` holds the text, the filter, the chosen row, the results and the refusal of the backend. It is in a module, not in the component. So the search is still there when the panel closes, then opens again.
+`overlaySearch` holds the text, the filter, the chosen row, the results and the reason of a failure. It is in a module, not in the component. So the search is still there when the panel closes, then opens again.
 
-**The request.** `searchOverlay()` calls `api.items`, like the Items tab, for the first page of 50 rows.
+**The request.** `searchOverlay()` sends one request with `api.items`, like the Items tab. It asks for the first page of 100 rows.
 
 - A blank text sends no request.
-- `QUICK_FILTERS` gives the requests of each filter. The API takes one quality and one category per request.
+- `QUICK_FILTERS` gives the parameters that each filter adds:
 
-  | Filter | Requests |
-  |---|---|
-  | "All" | 1, without quality nor category |
-  | "Unique", "Set", "Runeword" | 1, with this quality |
-  | "Magic and rare" | 2, one per quality |
-  | "Bases" | 21, one for each of the 3 qualities (`superior`, `normal`, `inferior`) in each of the 7 categories |
+  | Filter | `quality` | `category` | `sort` |
+  |---|---|---|---|
+  | "All" | – | – | – |
+  | "Unique" | `unique` | – | – |
+  | "Set" | `set` | – | – |
+  | "Runeword" | `runeword` | – | – |
+  | "Magic and rare" | `rare,magic` | – | `quality` |
+  | "Bases" | `superior,normal,inferior` | `weap,tors,helm,shld,glov,boot,belt` | `quality` |
 
-- The 7 categories of "Bases" are the weapons and the pieces of armour: `weap`, `tors`, `helm`, `shld`, `glov`, `boot`, `belt`. The quality `normal` alone would also give the runes and the gems.
-- The rows of several requests are mixed by name. The first 50 are kept.
+- The categories of "Bases" are the weapons and the pieces of armour. The quality `normal` alone would also give the runes and the gems.
+- The backend sorts the rows ([Order of the rows](api.md#order-of-the-rows)). Without `sort`, it sorts them by name.
 - A late answer is dropped (`requestId`).
 
 | When `OverlayPanel` searches | Why |
@@ -4377,12 +4379,12 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | 220 ms after the last key | the text changed |
 | at the click on a filter | the filter changed |
 | when `store.revision` changes | the saves changed |
-| when `store.offline` becomes false | the backend answers again |
+| when the last search failed and the backend answers its status (`store.status`) | the backend may answer the search now |
 | when the panel shows | the saves may have changed while it was closed |
 
-[`useStatusPolling`](#shared-composables) changes `store.revision` and `store.offline`.
+[`useStatusPolling`](#shared-composables) changes `store.revision` and `store.status`.
 
-The rows stay on screen until the answer comes. A failure removes them.
+The rows stay on screen until the answer comes. A failed search removes them. Its message shows in their place until a search succeeds. When only the status gets no answer (`store.offline`), the text `offline` shows above the rows.
 
 **The keyboard.** The field always keeps it.
 
@@ -4446,7 +4448,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 - A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
 - A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
 
-**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the card is shown, then at each change. The height is in logical pixels, rounded up. It is the height that the card needs, not the height of its window. When the window is too low, the page scrolls.
+**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The search and the settings use it too. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window. When the window is too low, the page scrolls.
 
 ### Settings view of the overlay
 
@@ -4478,7 +4480,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
 | `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | the choice of a result in the search |
 | `{"type":"closeCard"}` | close the card | the ✕ of the card |
-| `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the card, when it is shown and when its height changes |
+| `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings and the card, when they are shown and when their height changes |
 
 The `itemId` of `openCard` is the key of a row of the search results.
 
