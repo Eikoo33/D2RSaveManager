@@ -29,12 +29,13 @@ let lastReading = 0
 let firstContent: string | undefined
 
 /**
- * whether the first copy read is still the item of the card. A key `item:<owner>#<number>` can name another item after
- * the next save: only the content tells it
+ * whether the first copy read is still the item of the card. A key `item:<owner>#<number>` holds the number of the item
+ * in its file, which the next save can give to another item: only the content tells it. Eight digits are not a number,
+ * but the identifier that the game gave to a duplicated item
  */
 function isSameItem([first]: ItemRecord[]) {
   firstContent ??= first?.contentHash
-  return !/^item:.*#/.test(props.itemId) || first?.contentHash === firstContent
+  return !/#\d{1,7}$/.test(props.itemId) || first?.contentHash === firstContent
 }
 
 async function read() {

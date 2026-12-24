@@ -44,6 +44,14 @@ describe('height of a surface of the overlay', () => {
     w.unmount()
   })
 
+  it('is not posted while it is 0, which the window refuses', () => {
+    const postMessage = vi.fn()
+    const { w, grow } = open(postMessage)
+    grow(0)
+    expect(postMessage).not.toHaveBeenCalled()
+    w.unmount()
+  })
+
   it('is no longer watched once the surface is closed', () => {
     const { w, isObserved } = open(vi.fn())
     const surface = w.element

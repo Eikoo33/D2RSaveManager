@@ -224,7 +224,13 @@ describe('key that the next save can give to another item', () => {
     expect(w.find('.tooltip').exists()).toBe(true)
   })
 
-  it.each(['item:1a2b3c4d', 'unique:248'])('follows a changed item under the lasting key %s', async (key) => {
+  // eight digits are the identifier that the game gave to a duplicated item, not its number in the file
+  it.each([
+    'item:1a2b3c4d',
+    'item:/Eikar#1a2b3c4d',
+    'item:/Eikar#12345678',
+    'unique:248',
+  ])('follows a changed item under the lasting key %s', async (key) => {
     const w = await open(key)
     items.mockResolvedValue(found(copy({ contentHash: 'bb', item: shako({ name: 'Changed' }) })))
     await reread()
@@ -239,6 +245,32 @@ describe('backend that does not answer', () => {
     const w = await open()
     expect(w.get('.overlay-content .error-text').text()).toBe('Backend unreachable')
     expect(w.get('h2').text()).toBe('Item card')
+  })
+
+  it('gives the reason in place of the item already shown, whose owner leaves the head', async () => {
+    items.mockResolvedValueOnce(found(copy()))
+    const w = await open()
+    expect(w.find('.tooltip').exists()).toBe(true)
+    await reread()
+    expect(w.get('.overlay-content').text()).toBe('Backend unreachable')
+    expect(w.get('.overlay-head').text()).not.toContain('Eikar')
+  })
+
+  it('leaves the reason as soon as the key changes', async () => {
+    const w = await open()
+    items.mockReturnValue(new Promise(() => {}))
+    await w.setProps({ itemId: 'item:9' })
+    expect(w.get('.overlay-content').text()).toBe('Loading…')
+  })
+
+  it('does not read an item already shown again when the backend is back', async () => {
+    items.mockResolvedValue(found(copy()))
+    await open()
+    store.offline = true
+    await flushPromises()
+    store.offline = false
+    await flushPromises()
+    expect(items).toHaveBeenCalledTimes(1)
   })
 
   it('reads the item again once the backend is back', async () => {

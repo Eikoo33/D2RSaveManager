@@ -4376,7 +4376,7 @@ The answer of an older reading is ignored.
 | no copy is left, or the key is blank | `overlay.itemGone` |
 | the reading failed | the message of the error, in the class `.error-text` |
 
-**Keys that do not last.** A key `item:<owner>#<number>` can name another item after the next save. The card then compares `contentHash` with its first reading. Another content counts as no copy left. The card follows the item of any other key, even when its content changes. The key of a runeword holds its name in the item language. After a change of this language, the card may find no copy left.
+**Keys that do not last.** A key `item:<owner>#<n>` can name another item after the next save: `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). The card then compares `contentHash` with its first reading. Another content counts as no copy left. The card follows the item of any other key, even when its content changes. The key of a duplicated item, `item:<owner>#<8 hex digits>`, is one of them. The key of a runeword holds its name in the item language. After a change of this language, the card may find no copy left.
 
 **Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the card is shown, then at each change. The height is in logical pixels, rounded up. It is the height that the card needs, not the one of its window. In a window that is too low, the page scrolls.
 
