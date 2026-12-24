@@ -644,7 +644,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
 | bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
 | title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
-| band and head of the panel of the overlay | `.overlay-texture.metal` | `metal-worn.webp`, closed by `gold-trim.webp` | 512 × 512 px, 128 × 3 px |
+| band and head of the panel of the overlay | `.overlay-texture.metal` | `metal-worn.webp`, under a dark veil (10 % black at the top, 45 % at the bottom), closed by `gold-trim.webp` | 512 × 512 px, 128 × 3 px |
 | content of the panel of the overlay | `.overlay-texture.stone` | `stone-window.webp` | 768 × 768 px |
 | head of a card of the overlay | `.overlay-texture.ornament` | `band-ornament.webp` | the height of the head |
 | content of a card of the overlay | `.overlay-texture.dark-stone` | `stone-page.webp`, under a dark veil | 512 × 512 px |
@@ -821,13 +821,20 @@ The panel shows the search or the settings.
 | the head of the card | the ornament band |
 | the content of the card | very dark stone |
 
-**Opacity.** Every surface is transparent. `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default.
+**Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
 - The opacity applies to the texture of a surface, with its gold strip.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
+
+**Settings.** The settings view has one row per setting. A `--border` line separates two rows.
+
+- The opacity is a slider. Its name is on the left and its value on the right.
+- The surfaces follow the slider at once. So the user judges the result above the game.
+- There is no "Save" button. A choice is saved as soon as it is made.
+- A refusal is a red line under the settings.
 
 **Buttons.** The band and the icon buttons have no plate, even under the pointer. A plate would be an opaque surface above the game.
 

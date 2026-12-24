@@ -81,6 +81,10 @@ export interface Settings {
   hardcore: boolean
   /** locked mode: the backend refuses to change gameKind / hardcore, the header no longer shows their selectors */
   gameModeLocked: boolean
+  /** opacity of the surfaces of the overlay above the game, in percent, from 10 to 100 */
+  overlayOpacity: number
+  /** the overlay starts with the game */
+  overlayStartWithGame: boolean
   /**
    * version of the settings returned; sent by a save of the settings, refused (SETTINGS_CHANGED) when they have changed
    * since

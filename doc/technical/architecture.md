@@ -237,13 +237,14 @@ frontend/src/
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlayOpacity.ts applyOverlayOpacity(): writes --overlay-opacity, the opacity of the surfaces of the overlay
+  overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
+                    surfaces of the overlay
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
   textures.css      texture layer, read right after style.css: stone, worn metal, ornament band and gold strip on
                     the page, the header, the windows, the title strips, the buttons, the grids of items, the
-                    floating cards and the dividers (see frontend.md, Texture layer)
+                    floating cards, the dividers and the surfaces of the overlay (see frontend.md, Texture layer)
   assets/fonts/     the fonts shipped with the application, each with its licence.
                     Titles and tabs: cinzel-var.ttf and cinzel-OFL.txt.
                     Text and numbers: sourcesans3-var.ttf and sourcesans3-OFL.txt
@@ -285,6 +286,8 @@ frontend/src/
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
+  statusPolling.ts  regular reading of the status (useStatusPolling). It reads the settings again when their version
+                    changed. It raises store.revision when the saves changed. Shared by App and OverlayApp
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel(). readBackups() drops the late answer or failure of an outdated read
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
@@ -2248,10 +2251,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
 | Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
-| Overlay | `OverlayStage` | every surface of the overlay in one page, in an ordinary browser |
+| Overlay | `OverlayStage` | the overlay in an ordinary browser, in one page: the band, then only what is open |
 | Overlay | `OverlayBand` | the folded band |
 | Overlay | `OverlayPanel` | the search of the overlay, empty for now |
-| Overlay | `OverlaySettings` | the settings of the overlay, empty for now |
+| Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its start with the game |
 | Overlay | `OverlayCard` | the card of an item in the overlay, empty for now. `CardTools` draws its ✕ |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |

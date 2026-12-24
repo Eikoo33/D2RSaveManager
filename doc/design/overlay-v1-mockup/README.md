@@ -1,6 +1,16 @@
 # Mockup of the first version of the overlay
 
-This folder holds the mockup of the first version of the overlay above the game. It belongs to the study of Backlog task TASK-148. Nothing of it is built.
+This folder holds the mockup of the first version of the overlay above the game. It belongs to the study of Backlog task TASK-148.
+
+The state of each part of the overlay:
+
+| Part | State |
+|---|---|
+| the [page of the overlay](../../technical/frontend.md#page-of-the-overlay) | its views exist |
+| the settings view | it works |
+| the search and the card | empty for now |
+| the [logic of the overlay](../../technical/architecture.md#d2r-overlay-modules) | written, in a crate of its own |
+| the windows above the game | none yet |
 
 The overlay is a small window of its own, above Diablo II: Resurrected. The player searches an item of the saves, judges a find and prepares the storage without leaving the game.
 
@@ -89,7 +99,6 @@ The state `card` shows the search with the card of an item. It is the best start
 
 | Point | Question |
 |---|---|
-| Range of the opacity setting | The mockup goes from 10 % to 100 %. Is this range right? |
 | Life bar of an enemy | The game may show it at the top centre of the screen, under the open band. Is the setting left / centre / right enough? |
 | Keyboard | Does the game get the keyboard back when the band folds? |
 | Reading | Do the texts read well above a bright scene of the game? |

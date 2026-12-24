@@ -3304,6 +3304,30 @@ The data of the application live in its data folder ([storage.md](../technical/s
     When the setting "Dated collections" is off, the message gives neither the dated collections nor the number of trophies, unless the user made a choice. The message stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
+### 4.22 Overlay above the game
+
+The overlay is a small window above Diablo II: Resurrected. The program that opens it does not exist yet. Its page already runs in a browser.
+
+- <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
+
+  | Setting | Field | Default |
+  |---|---|---|
+  | "Opacity" / "Opacité" | a slider from 10 to 100 %, with its value | 50 % |
+  | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
+
+  - The opacity applies to every surface of the overlay. The texts, the images and the gold lines stay opaque.
+  - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
+  - The other windows of the overlay take the new opacity a few seconds later.
+  - A click on the checkbox saves it at once.
+  - A line under the checkbox says "The overlay always stops when the game closes." / "L'overlay s'arrête toujours à la fermeture du jeu.".
+  - When a save fails or is refused, the view shows the reason in red. The saved values show again.
+
+- <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
+
+  - The overlay opens on the last view shown. This view is the search or the settings.
+  - The first time, the overlay opens on the search.
+  - Folding the overlay closes the card of an item.
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |

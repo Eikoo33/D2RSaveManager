@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists, but its views are empty. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes it. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists. Its settings work. Its search and its card are empty for now. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -555,7 +555,7 @@ What these figures say:
 - A hidden window gives nothing back by itself.
 - At rest, the application page used 110 ms of processor in 6 s. That is about 2 % of one core.
 
-No page of the overlay exists yet, so its own memory is not known.
+The search and the card of the overlay are still empty. So the real memory of its pages is not known.
 
 ### Start-up
 
@@ -667,7 +667,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)) | keeping the recent searches |
 | `card` | the search, the item card, the copies of a unique ([`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) or a runeword ([`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06)), the lines that differ between copies | two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
-| `settings` | the settings of the application | the settings of the overlay |
+| `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command arrives with the view or the function it needs.
 
