@@ -62,7 +62,8 @@ The domain knows neither HTTP, nor the files, nor the system.
         │ .d2s / .d2i saves        │     single instance, clean stop, --quit / --open,
         │ (reading; writing        │     two executables (d2r-server.exe, d2r-save-manager.exe)
         │ designed, not written)   │
-        └──────────────────────────┘     tooling: d2r-replay (golden files), xtask (gates, measure, compare)
+        └──────────────────────────┘     d2r-overlay: a separate process (d2r-overlay.exe), above the game
+                                         tooling: d2r-replay (golden files), xtask (gates, measure, compare)
 ```
 
 Dependencies between the crates of the workspace (the "Depends on" column of the table below):
