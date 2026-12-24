@@ -823,14 +823,14 @@ The panel shows the search or the settings.
 
 **Card of an item.** The card is 304 px wide. When the page scrolls, the scroll bar can take some of this width. The card is then narrower.
 
-The card has two parts, and a third one from two copies. From top to bottom:
+The card has up to three parts, from top to bottom:
 
 1. The head tells where the copy described is.
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner.
 2. The description is the one of the item card of the application.
-3. The copies come last. An item with a single copy does not have this part.
+3. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
    - Each copy has two lines, like the head. A hairline separates two copies.
 
@@ -842,7 +842,13 @@ The copy described stands out in the list of the copies:
 
 The list of the copies shows five copies and a half, then scrolls. The half copy tells that the list goes on.
 
-A message can take the place of the item: the loading, an item that is gone, or an error. It is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
+A message can take the place of the item in three cases:
+
+- the item is loading;
+- the item is gone;
+- an error occurred.
+
+The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 

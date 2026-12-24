@@ -232,7 +232,7 @@ The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartw
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html`, built by Vite after the first one | exists. `npm run build` writes it. It has a build of its own ([why](../technical/frontend.md#build-of-the-overlay-page)) |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per view, see the table of the views below | exists for the first four. The table of the views gives the state of each one |
+| Views | one address per view, see the table of the views below | the first four exist. The table below gives the state of each view |
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
@@ -240,7 +240,7 @@ The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartw
 
 | Address | What the view shows | State |
 |---|---|---|
-| `#/band` | the band | built, without its data: the count shows "–" and the dot has no meaning yet |
+| `#/band` | the band | built, without its data. The count shows "–". The dot has no meaning yet |
 | `#/panel` | the search, in the panel | empty |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results | built |
@@ -569,7 +569,7 @@ Nobody has measured the memory of the overlay pages yet.
 
 ### Height of the cards
 
-Edge drew the card of 232 rows of search results, without a window. The rows come from the answers of `/items` kept in the golden files, the reference answers of the API (`backend/testdata/golden/`). A small server gave these answers in place of the backend.
+Edge drew one card for each of 232 rows of search results. It ran without a window. The rows come from answers of `/items`. The golden files (`backend/testdata/golden/`) hold these answers. They are the reference answers of the API. A small server gave these answers in place of the backend.
 
 | Result | Value |
 |---|---|
@@ -677,7 +677,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)) | keeping the recent searches |
-| `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | these lines in the card of the overlay, two chosen values shown for each copy, the card window |
+| `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
 | `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 

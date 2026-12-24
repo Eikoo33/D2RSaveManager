@@ -4360,7 +4360,7 @@ What the card shows, from top to bottom:
 |---|---|---|
 | head | `OverlayPlace` | the owner and the place of the copy described, then the ✕ |
 | description | `ItemTooltip` | the first copy of the row, in the item language |
-| copies, from two copies | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
+| copies, when there are two or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
 
 - `aria-current` marks the copy described in the list of the copies.
 - `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
@@ -4389,10 +4389,15 @@ The card ignores the answer of an older reading.
 
 - **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left.
 - **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
+- **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. Another item of the saves can get the same identifier. The `id` of both items then changes:
+  - to `<ownerId>#<8 hex digits>` when several saves hold them;
+  - to `<ownerId>#<n>` when one save holds both.
 
-- **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. When another item of the saves gets the same identifier, the `id` of both items changes to `<ownerId>#<8 hex digits>`. It changes to `<ownerId>#<n>` when one save holds both. The old key then names no row. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in the other direction, when a duplicated item becomes the only one, and when a duplicated item goes to another owner.
+  The old key then names no row. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in two other cases:
+  - a duplicated item becomes the only one;
+  - a duplicated item goes to another owner.
 
-With any other key, the card does not compare `contentHash`:
+With any key other than `item:<owner>#<n>`, the card does not compare `contentHash`:
 
 - A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
 - A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.

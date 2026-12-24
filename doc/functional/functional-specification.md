@@ -3335,8 +3335,10 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." in these cases:
     - No copy is left.
-    - The number of the item in its save now belongs to another item. Only two kinds of items are known by their number: the items without an identifier in the game, like a rune or a gem, and the duplicates held by the same save.
-    - The item has become a duplicate of another item, or is no longer one. The item is still in the saves. A new search finds it.
+    - The number of the item in its save now belongs to another item. The card knows only two kinds of items by their number:
+      - the items without an identifier in the game, like a rune or a gem;
+      - the duplicates held by the same save.
+    - The item has become a duplicate of another item, or is no longer a duplicate. The item is still in the saves. A new search finds it.
     - The item is a duplicate and has changed owner. A new search finds it too.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
   - **Closing**: the ✕ closes the card. Escape folds the whole overlay. The card closes with it.
