@@ -115,6 +115,7 @@ graph TD
 - **No logic in the inbound adapters.**
   - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
   - Any other inbound adapter would call the same use cases.
+  - One exception: the overlay. `d2r-server` decides itself when to start it and stop it (`overlay_control`, `game_follower`). The overlay is a process beside the application, like the icon. No use case knows it. Only its setting and the state of the game come from `d2r-app`.
   - The assembly holds no logic either. The facade of `d2r-app` sequences the use cases (a scan, then its history). Its tests use the fakes of the ports.
 - **The API DTOs live in `d2r-app`**, each in the folder of its domain.
   - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.

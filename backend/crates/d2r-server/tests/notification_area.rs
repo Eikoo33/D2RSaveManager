@@ -59,7 +59,7 @@ fn the_icon_is_shown_in_the_notification_area_then_removed() {
         Arc::new(Idle),
         Arc::new(NoBrowser),
         Arc::new(OverlayControl::new(
-            Arc::new(Executable::beside(folder.path())),
+            Arc::new(Executable::beside(&folder.path().join("app.exe"))),
             "127.0.0.1:1".parse().unwrap(),
             &folder.path().join("settings.json"),
             folder.path(),
