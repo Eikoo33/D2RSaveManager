@@ -25,17 +25,20 @@ const described = computed(() => (failure.value ? undefined : copies.value?.[0])
 
 /** number of the last reading: the answer of an older one is out of date */
 let lastReading = 0
-/** content of the item first read under this key */
-let firstContent: string | undefined
+/** item first read under this key */
+let firstRead: ItemRecord | undefined
 
 /**
  * whether the first copy read is still the item of the card. A key `item:<owner>#<number>` holds the number of the item
- * in its file, which the next save can give to another item: only the content tells it. Eight digits are not a number,
- * but the identifier that the game gave to a duplicated item
+ * in its file, which the next save can give to another item: only the content tells it, or the code of a stack (runes,
+ * gems, materials), whose quantity changes. Eight digits are not a number, but the identifier that the game gave to a
+ * duplicated item
  */
 function isSameItem([first]: ItemRecord[]) {
-  firstContent ??= first?.contentHash
-  return !/#\d{1,7}$/.test(props.itemId) || first?.contentHash === firstContent
+  firstRead ??= first
+  if (!first || !/#\d{1,7}$/.test(props.itemId)) return true
+  const isStack = first.compact && first.item.quantity !== null
+  return first.contentHash === firstRead.contentHash || (isStack && first.item.code === firstRead.item.code)
 }
 
 async function read() {
@@ -57,7 +60,7 @@ watch(
   () => {
     copies.value = null
     failure.value = ''
-    firstContent = undefined
+    firstRead = undefined
     void read()
   },
   { immediate: true },

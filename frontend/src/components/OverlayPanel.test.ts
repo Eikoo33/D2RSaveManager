@@ -270,6 +270,25 @@ describe('messages in place of the results', () => {
     expect(w.get('.empty').text()).toBe(HELP)
   })
 
+  it.each(['', '  '])('leaves the reason of a failed search as soon as the field holds only "%s"', async (blank) => {
+    vi.mocked(api.items).mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'Unexpected error'))
+    const w = await open()
+    await type(w, 'shako')
+    await field(w).setValue(blank)
+    expect(w.find('.error-text').exists()).toBe(false)
+    expect(w.get('.empty').text()).toBe(HELP)
+  })
+
+  it('leaves the rows as soon as the field is emptied, and drops the search that was to start', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    await field(w).setValue('crest')
+    await field(w).setValue('')
+    expect(rows(w)).toEqual([])
+    await vi.advanceTimersByTimeAsync(220)
+    expect(api.items).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps the rows under the message when only the status gets no answer', async () => {
     const w = await open()
     await type(w, 'shako')
@@ -392,6 +411,44 @@ describe('choice of a result', () => {
     expect(chosen(w)).toEqual([])
     await press(w, 'Enter')
     expect(posted).toEqual([])
+  })
+})
+
+describe('chosen row that leaves the results', () => {
+  /** chooses the first row, gives other results by `leave`, then the first ones again */
+  async function comeBack(leave: (w: VueWrapper) => Promise<void>) {
+    const w = await open()
+    await type(w, 'shako')
+    await press(w, 'ArrowDown')
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
+    await leave(w)
+    vi.mocked(api.items).mockResolvedValue(page([CREST, LORE, BER]))
+    await type(w, 'shako')
+    expect(names(w)).toHaveLength(3)
+    return w
+  }
+
+  it('is no longer chosen when it comes back after results without it', async () => {
+    const posted = nativeShell()
+    const w = await comeBack(async (w) => {
+      vi.mocked(api.items).mockResolvedValue(page([LORE]))
+      await type(w, 'ornate')
+    })
+    expect(chosen(w)).toEqual([])
+    await press(w, 'Enter')
+    expect(posted).toEqual([])
+  })
+
+  it('is no longer chosen when it comes back after an emptied field', async () => {
+    expect(chosen(await comeBack((w) => type(w, '')))).toEqual([])
+  })
+
+  it('is still chosen after a search that failed', async () => {
+    const w = await comeBack(async (w) => {
+      vi.mocked(api.items).mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+      await type(w, 'shako ')
+    })
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
   })
 })
 

@@ -25,7 +25,10 @@ export type QuickFilter = keyof typeof QUICK_FILTERS
 export const overlaySearch = reactive({
   q: '',
   filter: 'all' as QuickFilter,
-  /** key of the chosen row (`ItemGroup.key`): it stays chosen as long as the results hold it */
+  /**
+   * key of the chosen row (`ItemGroup.key`): it stays chosen as long as the results hold it, and through a failed
+   * search
+   */
   selected: null as string | null,
   /** answer to the last search: null while the text is blank, before the first answer and after a failure */
   results: null as ItemPage | null,
@@ -46,5 +49,7 @@ export async function searchOverlay() {
   } catch (e) {
     error = (e as Error).message
   }
-  if (id === requestId) Object.assign(overlaySearch, { results, error })
+  if (id !== requestId) return
+  Object.assign(overlaySearch, { results, error })
+  if (!error && !results?.entries.some((g) => g.key === overlaySearch.selected)) overlaySearch.selected = null
 }

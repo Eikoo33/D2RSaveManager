@@ -24,9 +24,11 @@ onUnmounted(() => window.removeEventListener('focus', takeKeyboard))
 let timer: number | undefined
 watch(
   () => search.q,
-  () => {
+  (q) => {
     clearTimeout(timer)
-    timer = window.setTimeout(searchOverlay, 220)
+    // a blank text has nothing to wait for: the rows or the reason of a failure leave at once
+    if (q.trim()) timer = window.setTimeout(searchOverlay, 220)
+    else void searchOverlay()
   },
 )
 watch([() => search.filter, () => store.revision], () => void searchOverlay())
