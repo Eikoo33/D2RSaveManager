@@ -329,7 +329,7 @@ followFavourites()
 
 <template>
   <div class="layout" @keydown="onKey">
-    <ItemFilters :filters="query" :facets="result" @change="change" />
+    <ItemFilters :filters="query" :facets="result" :owner-name="labels.get(`owner:${query.owner}`)" @change="change" />
 
     <main class="results window">
       <h2 class="window-title">{{ t('tab.items') }}</h2>

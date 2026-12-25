@@ -1417,6 +1417,28 @@ describe('search', () => {
       expect(error(w).exists()).toBe(false)
     })
 
+    it.each([
+      ['fails', async () => Promise.reject(new Error('backend unreachable'))],
+      ['no longer offers it', async () => page([])],
+    ])('keeps the chosen owner in its list when the next search %s', async (_, next) => {
+      const owners = [{ key: 'c1', label: 'Lydia', count: 2 }]
+      items.mockResolvedValue({ ...page([[rec('a')]]), owners })
+      const w = await view()
+      const list = w.get<HTMLSelectElement>('select.owner')
+      const options = () => list.findAll('option').map((o) => o.text())
+      await list.setValue('c1')
+      await flushPromises()
+      expect(options()).toEqual(['All', 'Lydia (2)'])
+      items.mockImplementationOnce(next)
+      await newSearch(w)
+      expect(options()).toEqual(['All', 'Lydia'])
+      expect(list.element.selectedOptions[0]?.text.trim()).toBe('Lydia')
+      store.revision++
+      await flushPromises()
+      expect(lastQuery()).toEqual({ ...DEFAULTS, owner: 'c1', sort: 'owner' })
+      expect(options()).toEqual(['All', 'Lydia (2)'])
+    })
+
     it('offers to try again when the first search of the tab fails', async () => {
       items.mockRejectedValueOnce(new Error('backend unreachable'))
       const w = await view()
