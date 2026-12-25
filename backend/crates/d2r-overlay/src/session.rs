@@ -434,7 +434,7 @@ mod tests {
     const CREATE_BAND_PAGE: &str = "create the page of the band, Page(Band, Fold): \
                                     http://127.0.0.1:8080/overlay.html#/band";
     const CREATE_BUTTON: &str = "create the button at 940, 0, 40 x 26, visible";
-    const CREATE_PANEL: &str = "create the panel at 640, 0, 640 x 544, hidden, focusable";
+    const CREATE_PANEL: &str = "create the panel at 640, 26, 640 x 544, hidden, focusable";
     const CREATE_PANEL_PAGE: &str = "create the page of the panel, Page(Panel, Fold): \
                                      http://127.0.0.1:8080/overlay.html#/panel";
     const CREATE_CARD: &str = "create the card at 1296, 60, 304 x 728, visible";
@@ -542,7 +542,7 @@ mod tests {
         for created in [
             "create the band at 1809, 0, 148 x 26, visible",
             "create the button at 1890, 0, 40 x 26, visible",
-            "create the panel at 1440, 0, 640 x 544, hidden, focusable",
+            "create the panel at 1440, 39, 640 x 544, hidden, focusable",
             "create the card at 2424, 90, 304 x 728, visible",
         ] {
             assert!(

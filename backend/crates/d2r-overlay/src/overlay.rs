@@ -482,11 +482,11 @@ mod tests {
         let mut overlay = started_on(800, 400);
         assert_eq!(
             overlay.handle(content_height(Window::Panel, 500)),
-            [Command::ResizePanel(400.0)]
+            [Command::ResizePanel(374.0)]
         );
         assert_eq!(
             overlay.handle(content_height(Window::Card, 500)),
-            [Command::ResizeCard(400.0)]
+            [Command::ResizeCard(374.0)]
         );
     }
 
