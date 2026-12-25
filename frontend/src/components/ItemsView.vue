@@ -82,7 +82,10 @@ async function readFrom(first: number) {
     if (first) entries.value = [...entries.value, ...groups]
     else replaceEntries(groups)
   } catch (e) {
-    if (id === requestId) toastError(e)
+    if (id !== requestId) return
+    // the page asked for is not shown: the next new read leaves it out
+    askedPage = newSearch ? 0 : lastPage
+    toastError(e)
   } finally {
     if (id === requestId) loading.value = false
   }

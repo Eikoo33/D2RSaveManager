@@ -1423,6 +1423,34 @@ describe('search', () => {
       expect(w.find('.toolbar .faint').exists()).toBe(false)
     })
 
+    it('reads only the pages shown after a “Show more” that failed, then the page after them on a new click', async () => {
+      items.mockImplementation(async (p) => page([[rec(`p${p.page}`)]], { total: 3, entryTotal: 3 }))
+      const w = await view()
+      items.mockRejectedValueOnce(new Error('backend unreachable'))
+      await more(w).trigger('click')
+      await flushPromises()
+      items.mockClear()
+      await newScan()
+      expect(items.mock.calls.map(([p]) => p.page)).toEqual([0])
+      expect(rows(w)).toEqual(['p0 | Normal'])
+      await more(w).trigger('click')
+      await flushPromises()
+      expect(rows(w)).toEqual(['p0 | Normal', 'p1 | Normal'])
+    })
+
+    it('reads the first page alone after a new search that failed, whatever the pages shown', async () => {
+      items.mockImplementation(async (p) => page([[rec(`p${p.page}`)]], { total: 3, entryTotal: 3 }))
+      const w = await view()
+      await more(w).trigger('click')
+      await flushPromises()
+      items.mockRejectedValueOnce(new Error('backend unreachable'))
+      await newSearch(w)
+      items.mockClear()
+      await newScan()
+      expect(items.mock.calls.map(([p]) => p.page)).toEqual([0])
+      expect(rows(w)).toEqual(['p0 | Normal'])
+    })
+
     it('reads the first pages again too when “Show more” comes before the answer of the new read', async () => {
       let scan = 1
       const answer = async (n: number) => page([[rec(`p${n}`, { baseName: `scan ${scan}` })]], { total: 2, entryTotal: 2 })
