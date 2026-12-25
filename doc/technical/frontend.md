@@ -80,14 +80,16 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 | a reading fails after a later one has succeeded | nothing |
 | a reading fails, and no later one has succeeded | an error toast. The lists shown stay |
 
-`loading` is true while no list has been read yet and a reading runs. "Loading…" then shows. It shows again at the next reading when all the former ones have failed. When none runs any more, the text of an empty list shows:
+`loading` is true while a reading runs and no list has been read yet. "Loading…" then shows. If every reading has failed, "Loading…" shows again at the next one.
+
+When no reading runs any more, an empty list shows one of these texts:
 
 | View | Text |
 |---|---|
 | the Shared stash location | `noSaveInMode`, or `stash.none` |
 | the list of characters, with a room search | `chars.spaceNone` |
-| the list of characters, with a name, a class, or only the played characters or the mules | `chars.noMatch` |
-| the list of characters, without them | `noSaveInMode`, or `chars.empty` |
+| the list of characters, filtered by name or by class, or limited to the played characters or to the mules | `chars.noMatch` |
+| the list of characters, without any of these | `noSaveInMode`, or `chars.empty` |
 
 ### Escape and the character sheet
 
@@ -290,7 +292,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
-- "Loading…" shows while the first counts of the mules shown are read (`spaceLoading`). It stops as soon as the list has a mule to show. The filter by name counts. When it hides the mule with room, "Loading…" stays until the end of the reading, since this reading can still give another mule. A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if it has room for the chosen size.
+- "Loading…" shows while the first counts of the mules shown are read (`spaceLoading`). It stops as soon as the list has a mule to show. The filter by name can hide a mule with room. "Loading…" then stays until the end of the reading, because this reading can still give another mule. A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if it has room for the chosen size.
 - Two readings can cross. This happens when the folder, the class filter or the size changes, or after a scan.
 - The readings are numbered. `countedBy` keeps the number of the reading that gave the count of each mule. An older reading never replaces this count.
 - When an older reading gives a mule with room, this mule shows at once, without "Loading…".
@@ -494,7 +496,7 @@ In `main.results`, the list and the card of the chosen item stand side by side i
 | `facets` | the `qualities`, `categories`, `codes` and `owners` of the last results, or null | the values found, null before the first results and after a new search that failed |
 | event `change` | `Partial<ItemFilterValues>` | the filter that changes, alone, with its new value |
 
-While `facets` is null, the blocks Quality and Type are absent, and the list of the owners only offers "All". Their numbers would be those of another search. The active filters stay above the results, each with its ✕.
+While `facets` is null, the blocks Quality and Type are absent, and the list of the owners only offers "All". The numbers of these values would be those of another search. The active filters stay above the results, each with its ✕.
 
 ### Search and filters
 
