@@ -271,7 +271,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
-- "Loading…" shows only while a mule waits for its first count (`spaceLoading`).
+- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found waits alone: the list stays as it is, and the mule joins it once counted.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
 
@@ -532,11 +532,13 @@ Under the list, `.results-foot` stays visible:
 |---|---|---|---|---|
 | `search` | the user changes the text, a filter or the sort | the first one | shown | closed |
 | `showMore` | "Show more" | the next one, added to the list | shown | kept |
+| `showMore`, rows `outdated` | "Show more" before a successful `readAgain` | every page shown and the next one. They replace the list | shown | kept |
 | `readAgain` | `store.revision` changes, or the buffer changes under "In the buffer only" | every page shown | not shown | kept |
 
 - With `readAgain`, the rows stay until the answer. Vue then updates them in place, by their keys. So the list keeps its scroll position.
 - `readAgain` can start before the answer of a search or of "Show more". It then replaces that read, and reads the pages asked for. "searching…" stays until the answer of `readAgain`. If the replaced read was a new search (`newSearch`), the groups still close.
 - The user can click "Show more" before the answer of `readAgain`. The rows shown are then `outdated`. So `showMore` reads every page again, with the next one.
+- After a failure, the page asked for is forgotten. `askedPage` goes back to the last page shown, or to the first page when a new search failed. So the next `readAgain` adds no page.
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
 
@@ -635,8 +637,8 @@ The composable returns the answer (`info`) and the loading flag (`loading`), giv
 
 1. empties the answer when the key changes. It asks nothing while the key is null;
 2. loads again when the key changes and at each `store.revision` (a scan or a write). At a new revision, the former answer stays shown until the new one;
-3. shows the loading text while there is no answer yet. It drops an answer that arrives after the key changed;
-4. reports a failure with `toastError` (an error toast). What was shown stays.
+3. shows the loading text while there is no answer yet. Only the last request started counts. The answer or the failure of an older one is dropped, for the same key too;
+4. reports a failure with `toastError` (an error toast). The former answer of the same key stays shown. Without one, the block is empty.
 
 The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
@@ -678,7 +680,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 | a click on a banner (`toggleGroup`) | the key goes in or out | the key goes out |
 | a click on a row | no change | no change |
 | a new search | emptied | emptied |
-| the results read again after a scan | no change | no change |
+| the results read again after a scan, or after a change of the buffer under "In the buffer only" | no change | no change |
 
 A group that closes can take away the row that had the focus. The arrows would then no longer reach `.layout`. So `keepArrows` runs after each arrow. It gives the focus to the list when nothing has it any more.
 
@@ -2070,8 +2072,8 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 - calls `fetch(key())` when the key is not null, again on a new key and at each `store.revision`;
 - empties the answer on a new key only;
-- drops a late answer;
-- sends a failure to `toastError`.
+- drops the answer and the failure of an older request;
+- sends the failure of the last request to `toastError`.
 
 `useListKeys` is used by `SheetItems` and `ItemsView`. Its handler:
 

@@ -251,9 +251,9 @@ Which tab is shown:
   - Mercenary, when the character has no mercenary any more;
   - Skills or Quests, when the character has become a mule.
 
-While another character is read, every tab shows "Loading…" (`loading`). The Items tab shows it in its list, under its filter.
+While another character is read, every tab shows "Loading…" (`loading`). The first opening of the sheet is the same case. The Items tab shows it in its list, under its filter.
 
-When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the last character read. `load` compares it with the `id` of the character to read, to tell the two cases apart.
+When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the last character read with success. A failed reading does not change it. `load` compares it with the `id` of the character to read, to tell the two cases apart.
 
 ### Bar under the tabs
 
@@ -704,7 +704,7 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 | Prop, model or event | What it is |
 |---|---|
 | prop `items` | the items of the sheet |
-| prop `loading` | the items of another owner are being read |
+| prop `loading` | shows "Loading…" in the list. `CharacterDetail` sets it while [another character is read](#tabs-of-the-sheet). `StashDetail` sets it only until its first successful reading, and no longer when another stash is read |
 | prop `isCollapsed` | tells whether a group is folded |
 | prop `selected` | the chosen item |
 | prop `wearer` | the wearer of the chosen item, for its card |
