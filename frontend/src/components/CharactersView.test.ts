@@ -969,6 +969,15 @@ describe('Characters tab', () => {
       expect(empty(w)).toBe('No mule has room for a 2×4 item.')
     })
 
+    it('says that no character matches when the filter by name hides the mules that have room', async () => {
+      const w = await page()
+      await size(w, '2x2')
+      await w.get('.toolbar input[type="search"]').setValue('MuleC')
+      expect(empty(w)).toBe('No character matches.')
+      await size(w, '2x4')
+      expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+    })
+
     it('keeps the sheets read until the next scan', async () => {
       const w = await page()
       await size(w, '2x2')

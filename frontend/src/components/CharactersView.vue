@@ -404,7 +404,7 @@ function onMoved() {
         </div>
         <div v-else-if="ordered.length === 0" class="empty">
           {{
-            spaceSize
+            spaceSize && !folderMules.some(spaceFor)
               ? t('chars.spaceNone', { size: spaceSize.replace('x', '×') })
               : filter || classFilter >= 0 || kindFilter !== 'all'
                 ? t('chars.noMatch')
