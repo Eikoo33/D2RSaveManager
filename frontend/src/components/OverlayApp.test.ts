@@ -119,6 +119,15 @@ describe('page of a window of the overlay', () => {
     expect(surfaces(w)).toEqual(before)
   })
 
+  it.each([
+    ['#/band', 'Open or fold the overlay', 'up', 'M6 15l6-6 6 6'],
+    ['#/panel', 'Fold (Esc)', 'down', 'M6 9l6 6 6-6'],
+    ['#/settings', 'Fold (Esc)', 'down', 'M6 9l6 6 6-6'],
+  ])('at %s, the arrow of the button "%s" points %s', async (hash, label, _, arrow) => {
+    nativeShell()
+    expect(button(await open(hash), label).get('path').attributes('d')).toBe(arrow)
+  })
+
   it('asks the window to fold on Escape, and on no other key', async () => {
     const posted = nativeShell()
     await open('#/panel')
