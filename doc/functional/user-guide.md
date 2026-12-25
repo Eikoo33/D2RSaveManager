@@ -885,7 +885,7 @@ The Backups tab shows four windows on one screen:
 The setting **Dated backups kept per game mode** of the **Settings** window limits the number of dated backups (10 by default). Click **Save** after changing it. The application asks for a confirmation when fewer backups will be kept.
 
 - **Counted per game mode:** each game mode keeps its own most recent dated backups, up to this number. With 10, you can have 10 backups of Reign of the Warlock, 10 of Reign of the Warlock hardcore, 10 of Expansion and 10 of Expansion hardcore.
-- **When:** after each backup, automatic or started with **Back up now**, the older dated backups of each game mode are deleted. A backup that ends with an error deletes nothing, except when damaged character files are its only errors.
+- **When:** after each backup, automatic or started with **Back up now**, the older dated backups of each game mode are deleted. A backup that ends with an error deletes nothing. There is one exception: when damaged character files are its only errors, the older backups are still deleted.
 - **Deleted for good:** these older backups do not go to the Windows Recycle Bin. Before lowering the number, copy elsewhere the backups you want to keep.
 - **0 keeps everything:** with 0, or the field left empty, no backup is ever deleted this way.
 - **Never the backup just made:** the backup that was just written is always kept.

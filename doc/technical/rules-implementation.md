@@ -358,9 +358,9 @@ The log line of the backup gives the first cause, and the number of the other on
 3. It skips a character whose copy is not up to date: a file returned by `BackupTarget::copy_files`.
 4. It skips a character with the name of one of `SelectedFiles.undecoded`, whatever the case. The older copy may be the last readable one of that character.
 
-`BackupService` calls it only when each failure of `files_by_mode` is a content that cannot be read: `failures` is then as long as `undecoded`. A folder that cannot be listed, or a save that `SaveStore` cannot read, stops it.
+`BackupService` calls it only when each failure of `files_by_mode` is a content that cannot be read. `failures` is then as long as `undecoded`. `BackupService` does not call it when a folder cannot be listed, or when `SaveStore` cannot read a save or its date.
 
-**`remove_old_copies`** runs after a backup without error, or whose only failures are contents that cannot be read (`CopyReport::causes_count` equals the length of `undecoded`):
+**`remove_old_copies`** runs after a backup without error. It also runs when the only failures are contents that cannot be read. In both cases, `CopyReport::causes_count` equals the length of `undecoded`. Its steps:
 
 1. It lists the backup folder.
 2. It sorts its dated folders into groups with `backup::copies::backup_group`: one group per game mode, plus the folders without a mode.

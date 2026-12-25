@@ -693,11 +693,17 @@ What a backup copies:
 | a character save (`.d2s`) that cannot be read, and the files of that character in the same folder | nowhere. The backup ends with an error |
 | a Classic character, a character of an unknown game version, a shared stash of an archive folder, any other file | nowhere. This is not an error |
 
-**A save that cannot be read.** Its file cannot be opened, the date of its file cannot be read, or its content cannot be read. In the three cases:
+**A save that cannot be read.** There are three cases:
+
+- its file cannot be opened;
+- the date of its file cannot be read;
+- its content cannot be read.
+
+In each case:
 
 - The backup ends with an error. The history of the backups names the file and gives the reason. It lists 50 causes at most.
 - The result of the last backup and the log give the first cause only. The log adds the number of the other ones.
-- The other files of the saves are copied. The same name may be readable in another folder of the same mode. That character is then copied.
+- The other files of the saves are copied. When another folder of the same mode holds a readable character of the same name, that character is copied.
 
 What the backup still removes depends on the case:
 
@@ -749,7 +755,8 @@ The files of the other characters of that name are not copied. The choice is mad
 | a character that is no longer in the saves of the mode | its copy stays in the backup |
 | the copy of the character failed or was stopped | nothing of it is removed |
 | during the backup, a save could not be opened, or its date could not be read | nothing is removed in that backup: that save may be the most recent one |
-| during the backup, the content of a save could not be read | the copies of the characters of that name stay: one of them may be its last readable copy. The older copies of the other characters are removed |
+| during the backup, the content of a save could not be read: the characters of that name | their copies stay: one of them may be the last readable copy of that save |
+| during the backup, the content of a save could not be read: the other characters | their older copies are removed |
 | during the backup, a folder of the saves could not be listed | nothing is removed in that backup: a save of that folder may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
@@ -759,7 +766,7 @@ The files of the other characters of that name are not copied. The choice is mad
 
 ### Backups kept
 
-After each backup that ends without error, or whose only failures are saves whose content cannot be read, only the most recent dated folders are kept ([`RG-COP-08`](functional-specification.md#rg-cop-08), [`EF-COP-04`](functional-specification.md#ef-cop-04)). The number of backups kept is a setting, 10 by default:
+After each backup that ends without error, only the most recent dated folders are kept ([`RG-COP-08`](functional-specification.md#rg-cop-08), [`EF-COP-04`](functional-specification.md#ef-cop-04)). The rule also applies when the only failures of the backup are saves whose content cannot be read. The number of backups kept is a setting, 10 by default:
 
 | Group | Kept |
 |---|---|

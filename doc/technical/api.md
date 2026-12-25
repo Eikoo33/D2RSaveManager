@@ -380,7 +380,7 @@ It reschedules the daily backup and answers `BackupOverview`.
 
 #### Backups kept
 
-After each backup that ends without error, or whose only failures are saves whose content cannot be read, the oldest dated folders of the backup folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)):
+After each backup that ends without error, the oldest dated folders of the backup folder are deleted for good, without the Recycle Bin. The rule also applies when the only failures of the backup are saves whose content cannot be read. `keptCopies` folders remain in each group ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)):
 
 | Group | Folders |
 |---|---|
