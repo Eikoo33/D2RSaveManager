@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-24T08:34:51Z'
+updated_date: '2026-12-25T20:24:21Z'
 labels:
   - backend
   - frontend
@@ -131,11 +131,11 @@ First wave of the overlay above the game: the overlay opens in game from end to 
 | A | 1b | rust-developer | Follow-up of the logic after the decisions of 2026-12-24: reopening on the last view, the event names the window that sent the message, height of a window given by its page, documents aligned (the overlay always stops with the game) | 1 | / `3915e09c` | rust-test-runner: GATES OK, 3439 passed | done |
 | A | 7a | rust-developer | Parameter `key` of `GET /api/items`: one row of the search by its grouping key, for the card | 1 | `3abb7854` `44ad7297` / `40ca6217` | rust-test-runner: GATES OK, 3436 passed on its branch | done |
 | B | 6b | rust-developer | `quality` and `category` of `GET /api/items` take lists of values separated by commas, so that a quick filter makes one request sorted by quality | 7a | `773300e7` `318ce4eb` `84225b48` `51eb97cb` `28ada676` / `5987df25` | rust-test-runner: GATES OK, 3448 passed, 0 failed, 2 ignored | done |
-| B | 5 | rust-developer | The real windows behind a trait: band, button of the band, panel, card; transparency, always on top, Ctrl+Space, fold that gives the keyboard back; page limited to the address of the backend; WebView2 data folder in the data folder; `tao`, `wry`, `global-hotkey` added and their licences checked; then the code that cannot be covered without a window reduced to direct calls of the libraries | 1, 4 | `00baefbc` `5d9280c4` `9b889a01` `cd897e4d` `9d1a2c15` `b1ff1d5e` `ff90f38f` on `wt/t179-5` / not merged | developer's own run before the merge of `feature/overlay`: everything green except coverage (4 files: `native.rs` 149 lines and 8 branches, `desktop.rs` 30, `main.rs` 3, `win32.rs` 3), 3473 passed; no runner yet | in progress: reduction of the uncovered code decided, not started; no real window was ever opened |
-| B | 6 | frontend-developer | Search in the panel: field, six quick filters, results, choice with the arrows and Enter, freshness line, reading again when the revision changes, one request per filter, new try after a failed reading, height of the panel sent to its window | 3, 6b, 7 | `9e00bf44` `0f15988a` `ce06e504` `8bd00b90` `c89d2892` `d51539ae` `2284f9d1` `a6b352e9` `b605bf7e` `a4abd357` `45a94ed9` `415f5f78` `1786092e` `b0299500` `8c92489f` `2d9c04a0` on `wt/t179-6` / not merged | developer's own run: 4250 tests in 173 files, 100 %, build green; frontend-test-runner stopped before its verdict | developer finished, documents reviewed; waits for the runner, then the merge |
+| B | 5 | rust-developer | The real windows behind a trait: band, button of the band, panel, card; transparency, always on top, Ctrl+Space, fold that gives the keyboard back; page limited to the address of the backend; WebView2 data folder in the data folder; `tao`, `wry`, `global-hotkey` added and their licences checked; then the code that cannot be covered without a window reduced to direct calls of the libraries (`look.rs`, `session.rs` with the thin trait `System`) | 1, 4 | `00baefbc` `5d9280c4` `9b889a01` `cd897e4d` `9d1a2c15` `b1ff1d5e` `325ba9d2` `5b872924` `8940d283` `d603cf56` `5009dd44` `616e3bf8` / `744bd3a5` | rust-test-runner: GATES OK, 3503 passed, 0 failed, 3 ignored; four files of `d2r-overlay` in the coverage ledger (`native.rs`, `desktop.rs`, `main.rs`, `win32.rs`), lines approved by the user; mutations of the moved code: none missed | done; no real window was ever opened, `native_windows` stays ignored |
+| B | 6 | frontend-developer | Search in the panel: field, six quick filters, results, choice with the arrows and Enter, freshness line, reading again when the revision changes, one request per filter, new try after a failed reading, height of the panel sent to its window | 3, 6b, 7 | `9e00bf44` `0f15988a` `ce06e504` `8bd00b90` `c89d2892` `d51539ae` `2284f9d1` `a6b352e9` `b605bf7e` `a4abd357` `45a94ed9` `415f5f78` `1786092e` `b0299500` `8c92489f` `2d9c04a0` / `689b1a8f` | frontend-test-runner: 4250 tests in 173 files, 100 % lines and branches, gate without gap, build green (on its branch and on the merged result) | done |
 | B | 7 | frontend-developer | Card of an item in its window, with its copies and their owners; one card at a time, which can be closed; height of the card sent to its window; new try after a failed reading | 3, 7a | `be4bdf38` `c5d71485` `b417f6e8` `8f0948ab` `62d34e71` `63196baf` `c10dac65` `653be367` / `f730ea23` | frontend-test-runner: 4208 tests in 172 files, 100 % lines and branches, gate without gap, build green | done |
 | B | 8 | frontend-developer | Settings view of the overlay: opacity and start with the game; reading of the status shared by the application and the overlay page | 2, 3 | `fb620cec` `69f6a58b` `50983b48` `c758227e` `eaf920f1` `e54c24d5` / `685de3ed` | frontend-test-runner: 4170 tests in 170 files, 100 % lines and branches, gate without gap, build green (after a 90 s time limit for the test of the overlay entry, which timed out under load) | done |
-| C | 9 | rust-developer | Channel between the tray icon and the overlay (open the settings, stop); one instance of the overlay per data folder | 5 | | | to do |
+| C | 9 | rust-developer | Channel between the tray icon and the overlay (open the settings, stop); one instance of the overlay per data folder | 5 | on `wt/t179-9` | | in progress |
 | C | 10 | rust-developer | Menu of the tray icon: start, stop, settings, state shown; start when the game starts and stop when it closes, according to the setting | 2, 9 | | | to do |
 | C | 11 | rust-developer | The overlay stops by itself when the backend no longer answers; a crash of the overlay is detected and logged | 9 | | | to do |
 | D | 12 | user | Trial in game from a local build: the three display modes, the keyboard, the band, the search and the card | 5 to 11 | | | to do |
@@ -145,7 +145,7 @@ First wave of the overlay above the game: the overlay opens in game from end to 
 
 Events to log: overlay started, stopped, crashed; shortcut refused; WebView2 missing; overlay setting written; order received from the tray icon.
 
-Increments 1, 2 and 3 ran in parallel, each in its own worktree created from `feature/overlay`; the wording of each changed document was reviewed by doc-reviewer before the merge. Increments 6, 7, 8 and 1b ran in parallel after their merge, then 5, 6 and 6b. The merged result of `feature/overlay` (`f730ea23`) is not yet checked by the runners: expected 4208 front tests before increment 6, 3448 Rust tests. No window is opened on the user's desktop without their go-ahead (increments 4, 12, 13).
+Increments 1, 2 and 3 ran in parallel, each in its own worktree created from `feature/overlay`; the wording of each changed document was reviewed by doc-reviewer before the merge. Increments 6, 7, 8 and 1b ran in parallel after their merge, then 5, 6 and 6b. The merged result of `feature/overlay` was checked by the runners at `689b1a8f` (front 4250 tests in 173 files, Rust GATES OK with 3448 passed) and increment 5 on its branch merged with it (`616e3bf8`, Rust GATES OK with 3503 passed). No window is opened on the user's desktop without their go-ahead (increments 4, 12, 13).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -231,4 +231,14 @@ Decisions of 2026-12-24, second session:
 | 2026-12-24 | Search and card try a failed reading again at each status received; found as a defect of both views | developer, accepted by the orchestrator |
 
 Still to confirm with the user, besides the points above: the card says the item is gone when a plain item becomes a duplicate or back, or when a duplicate changes owner; the card has one frame and no gold background on the described copy; the nine choices of increment 5 (button of the band, panel over the band, card window created at each opening, own log file, no icon…); the schema `QualityFacetKey` of `openapi.yaml` is a dead-code candidate.
+
+Decisions of 2026-12-25:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-25 | The four lines of the coverage ledger are accepted: `native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs` of `d2r-overlay` only call `tao`, `wry`, `global-hotkey` and Win32 on real windows | user |
+| 2026-12-25 | Trying these tests on the GitHub CI is a task of its own (TASK-189, milestone 2.0) | user |
+| 2026-12-25 | Trait `Desktop`: `open` replaced by three gestures (`show`, `bring_to_front`, `give_keyboard`), so that their order is tested; closing order card, panel, band, button, then shortcut | developer, to confirm at the in-game trial |
+
+To show the user at the in-game trial, found by the reviewers: the open panel covers the button of the band, so a click on it cannot fold the panel; what a click in the card does to the keyboard is not tried; the Log tab offers the category `overlay` but does not read `d2r-overlay.log`; an invalid configuration of the overlay is written on a console the executable does not have. Facts of the documents found incomplete are kept for increment 14.
 <!-- SECTION:NOTES:END -->
