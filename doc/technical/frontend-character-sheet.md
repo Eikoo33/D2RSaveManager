@@ -257,7 +257,7 @@ While another character is read, every tab shows "Loading…" (`loading`). The f
 
 - the warning `CarryConflicts`;
 - the Mercenary tab;
-- the side windows;
+- the side windows. None is drawn while the sheet holds no character (`stats` is null, in `hasSide`), so neither after a failure;
 - the experience.
 
 During the reading, the Mercenary tab shows only if the new character has a mercenary. The list of characters gives this fact (`hasMercenary`). During the reading, the Items tab shows no docked card (`docked`).

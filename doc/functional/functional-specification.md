@@ -95,7 +95,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **In place**: what a view shows stays until the new data arrive. The new data then replace it at once. The view is never empty in between, and never shows "Loading…" / "Chargement…".
   - **Kept**: the scroll position, the open groups, the chosen item and its card stay.
   - **Card**: it closes when the new data no longer hold its item. In the Items tab, it also closes when its item no longer matches the filters, or is no longer in the rows shown. It stays when its item is in a closed group of these rows.
-  - **First display**: a view that has shown nothing yet can say "Loading…". So can the sheet of another character.
+  - **First display**: a view that has shown nothing yet can say "Loading…". So can the sheet of another character, and the pieces of another set.
   - **Crossed answers**: a late answer never replaces the data of a newer one. This holds for the list of characters, the sheet of a character, the free spots of the mules, the results of the Items tab and the pieces of a set.
   - **Another character or another set**: nothing of the former one stays during the reading. "Loading…" shows instead.
   - **Unreadable sheet of another character**: the interface shows an error message. The tabs of the sheet are then empty. The header keeps the name of the new character.
@@ -1027,9 +1027,13 @@ The interface is a web application, served on the user's machine by the backend,
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
   - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
-  - **After a new search that failed**: the interface shows an error message. The rows and the counts of the former search stay. The filters above them are those of the new search.
-    - If the former search still had rows to show, the foot keeps "Show more". This button runs the new search again. Its results replace the former rows.
-    - Otherwise, no button runs the new search again. It runs at the next change of a filter, or at the next scan that finds a change.
+  - **After a new search that failed**: an error message takes the place of the rows. Nothing of the former search stays: neither its rows, its counts nor the card of its item. The search window no longer shows the qualities and the types, whose numbers came from that search. The first search of the tab can fail too. The same message then shows.
+    - The button "Retry" / "Réessayer", under the message, runs the search again.
+    - The search also runs again in these cases:
+      - the text, a filter or the sort changes;
+      - a scan finds a change;
+      - an item enters or leaves the buffer, under "In the buffer only".
+  - **When the same results cannot be read again**, after a scan for example: the rows stay, and an error message shows.
   - **"Show more" just after typing**: the interface searches a new text after a short wait. During this wait, "Show more" searches the new text at once. Its results replace the former rows.
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.

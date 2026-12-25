@@ -1629,7 +1629,7 @@ Top → bottom:
    - then the small "Reset filters" button;
    - or "No filter." alone;
    - at the right end, the help line "Click a row to see the item. ↑ ↓ to navigate." (12.5 px). It goes under the filters when the width is too short.
-3. **Rows**: the rest of the height. They scroll. The card stands at their right.
+3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes their place. It holds the error in `.error-text`, then the small framed button "Retry", 12 px under it.
 4. **Foot** (13 px, `--muted`, 42 px high at least, a `--border` line above it): "7 of 7 rows shown", then the small "Show more" button while rows remain. The foot has the same height with and without the button.
 
 **Row.** A grid `36px · minmax(190px, 1.15fr) · minmax(0, 1.35fr) · minmax(150px, 0.9fr)`, gap 12, 46 px high at least, a `--border` line under it. Its cells:
