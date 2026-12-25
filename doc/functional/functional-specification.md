@@ -3319,7 +3319,7 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
-  - The opacity applies to the background of every surface of the overlay. The gold strip under the band and under the head of the panel takes it too.
+  - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
   - The light gold background of the chosen filter and of the chosen row does not follow the opacity.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
@@ -3350,7 +3350,7 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
 
     "All" is in the interface language. The five other filters are in the item language. The quality of each row is in the item language too.
   - **Row**: the image, the name in the colour of its quality, the base and the quality. A runeword is gold, like a unique. A rune is orange.
-    - The quantity follows the name when it is two or more: "Ber Rune ×4".
+    - A quantity of two or more follows the name: "Ber Rune ×4".
     - The base is absent when it has the same name as the item. It is also absent when the copies have different bases.
     - One item: its owner, with its archive folder, then its location.
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
@@ -3377,11 +3377,11 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message takes the place of the rows, except in one case. The backend stops answering while rows are shown: the rows stay, and the message is above them.
+    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay, and the message is above them.
     - A message in red takes the place of the other messages.
   - **Failed search**: it starts again by itself.
-    - The backend refuses the search: a new search starts every few seconds.
-    - The backend does not answer: a new search starts when it answers again.
+    - When the backend refuses the search, a new search starts every few seconds.
+    - When the backend does not answer, a new search starts once it answers again.
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The card opens beside the panel. Only one card is open at a time. Another item takes the place of the previous one.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
@@ -3394,9 +3394,9 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     | Item of the card | The card loses it when |
     |---|---|
     | an item without an identifier in the game, like a rune or a gem | its number in its save no longer names it, its content changes, or its character changes folder |
-    | a duplicate held by the same save as another one | the same cases |
-    | a duplicate held by another save than the other ones | it changes owner, or its character changes folder |
-    | an item that has an identifier in the game | it becomes a duplicate, or is no longer one |
+    | a duplicate, with another one in the same save | the same cases as in the row above |
+    | a duplicate, with the other ones in other saves | it changes owner, or its character changes folder |
+    | an item that has an identifier in the game | it becomes a duplicate, or is no longer a duplicate |
     | a runeword | the item language changes, and the runeword has another name in the new language |
 
     The first four rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.

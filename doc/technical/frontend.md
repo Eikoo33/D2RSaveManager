@@ -4438,7 +4438,7 @@ The card ignores the answer of an older reading.
 
 **Keys that do not last.** Some keys can stop naming the item of the card:
 
-- **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left. `<owner>` holds the folder of the character. So the key also names nothing once the character changes folder.
+- **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left. `<owner>` holds the folder of the character. When the character changes folder, the key names nothing any more.
 - **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
 - **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. Another item of the saves can get the same identifier. The `id` of both items then changes:
   - to `<ownerId>#<8 hex digits>` when several saves hold them;
@@ -4447,7 +4447,7 @@ The card ignores the answer of an older reading.
   The old key then names no row. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in three other cases:
   - a duplicated item becomes the only one;
   - a duplicated item goes to another owner;
-  - the character that holds a duplicated item changes folder, because `<ownerId>` holds the folder.
+  - a character with a duplicated item changes folder (`<ownerId>` holds the folder).
 
 With any key other than `item:<owner>#<n>`, the card does not compare `contentHash`:
 
@@ -4551,7 +4551,7 @@ Three places read this variable:
 
 The texts, the icons and the outlines stay opaque. The gold strip of a head is part of its texture, so it takes the opacity.
 
-Some backgrounds are a veil of gold that does not follow the opacity:
+Some backgrounds are a gold veil. The opacity does not change them:
 
 | Element | Veil |
 |---|---|

@@ -626,7 +626,7 @@ Refusals:
 | `category` | category keys (`DescribedItem.category`) separated by commas, e.g. `helm,tors` | the categories, see [Lists of values](#lists-of-values) |
 | `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside the categories of `category`, see [Lists of values](#lists-of-values) |
 | `quality` | quality keys separated by commas, e.g. `rare,magic` | the qualities, see [Lists of values](#lists-of-values) |
-| `scope` | `all` (default), `active` or `archived`; any other value: all | where the owners lie: `active` for the saves folder itself, `archived` for the archive folders, `all` for both |
+| `scope` | `all` (default), `active` or `archived`; any other value: all | the owners searched: `active` those of the saves folder itself, `archived` those of the archive folders, `all` both |
 | `owner` | the `ownerId` of an item, e.g. `Mules/Lydia`, compared exactly; blank or absent: all | the items of that character or shared stash |
 | `ethereal` | `true`: only the ethereal items; `false` or absent: all | |
 | `buffered` | `true`: only the items of the move buffer (see [Move buffer](#move-buffer)); `false` or absent: all | |
@@ -702,11 +702,11 @@ Without a category, `codes` is empty. The other filters apply to every facet.
 - The names are compared without accents nor capitals.
 - The order of the qualities is: unique, set, runeword, rare, crafted, magic, tempered, superior, normal, inferior, then unknown.
 - An item without a required level counts as level 0.
-- A row with several copies takes the place of the copy that comes first in the order asked by `sort`.
+- A row with several copies takes the place of its first copy in the order of `sort`.
 
-**Order of the copies in a row.** It does not depend on `sort`:
+**Order of the copies in a row.** `sort` does not change this order. The copies are sorted:
 
-1. the copies of active owners first, then those of archived owners;
+1. active owners first, then archived owners;
 2. by name of the owner, compared without accents nor capitals;
 3. by the text of the place (`locationLabel`).
 

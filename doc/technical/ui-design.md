@@ -865,14 +865,15 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - It has a magnifier and a `--gold-dim` outline.
    - It has a ✕ when it holds text.
    - Its outline is `--gold` when it has the keyboard.
-2. The quick filters are flat buttons, side by side. They go on to a second line when they do not fit on one.
+2. The quick filters are flat buttons, side by side. When one line is too short, they continue on a second line.
    - The chosen one has a `--gold` outline, a veil of 28 % gold and a `--gold-pale` text.
 3. The rows are the results. A row is about 48 px high.
    - The image comes first.
-   - The name follows, in the colour of its quality. A runeword is gold, like a unique. A rune is orange ([Item qualities](#item-qualities)). A quantity of two or more follows the name, in `--faint`.
+   - The name follows, in the colour of its quality ([Item qualities](#item-qualities)). A runeword is gold, like a unique. A rune is orange.
+   - A quantity of two or more follows the name, in `--faint`.
    - The owner is in the middle.
-   - The number of copies is on the right, from two copies.
-   - A second line is smaller, in `--muted`. It gives the base and the quality under the name. For a single item, it also gives the place under the owner.
+   - The number of copies is on the right, when there are at least two.
+   - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
 4. The foot says when the saves were read. When the search finds more rows than the list shows, the number of rows shown is on its right.
 
 Two rows stand out. The game shows through both.
