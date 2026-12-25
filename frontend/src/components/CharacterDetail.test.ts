@@ -1049,7 +1049,7 @@ describe('sheet of the character', () => {
         expect(listed(w)).toEqual(['Bouclier'])
       })
 
-      it('shows nothing of the former character when the one chosen cannot be read, like a first reading that fails', async () => {
+      it('shows nothing of the former character when the one chosen cannot be read, like a first failure', async () => {
         vi.mocked(api.character).mockResolvedValue({
           ...EMPTY_SHEET,
           items: [...ITEMS, SECOND_WEAPON, MERC_ITEM],
@@ -1098,7 +1098,7 @@ describe('sheet of the character', () => {
         expect(w.get('.list .empty').text()).toBe('Loading…')
       })
 
-      it('empties the selection when the late answer for the former character no longer holds a picked item', async () => {
+      it('empties the selection when a late answer for the former character lacks a picked item', async () => {
         const { pending, show } = await readings()
         togglePick({ ...ITEMS[1], ownerId: CHARACTER.id })
         await show(CHARACTER)

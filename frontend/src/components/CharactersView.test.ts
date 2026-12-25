@@ -829,7 +829,7 @@ describe('Characters tab', () => {
         return { w, answer }
       }
 
-      it('says "Loading…" until the mules of the folder shown are read, when those of another folder are read first', async () => {
+      it('says "Loading…" until the mules of the folder shown are read, those of another coming first', async () => {
         const { w, answer } = await twoFolders()
         await size(w, '2x2')
         await select(w, 'old')

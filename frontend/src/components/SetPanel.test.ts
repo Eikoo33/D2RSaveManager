@@ -214,7 +214,7 @@ describe('items of a set', () => {
     const NEWER = { ...SIGHT, members: SIGHT.members.slice(1) }
     const owned = (w: Awaited<ReturnType<typeof twoReads>>['w']) => w.get('.title .faint').text()
 
-    it('shows and keeps for later the answer of the last request, when an older one of the same set comes after', async () => {
+    it('shows and keeps the answer of the last request, when an older one of the same set comes after', async () => {
       const { w, set, older, newer } = await twoReads()
       newer.resolve(NEWER)
       await flushPromises()
@@ -229,7 +229,7 @@ describe('items of a set', () => {
       expect(set).toHaveBeenCalledTimes(3)
     })
 
-    it('says "Loading…" until the answer of the last request, when an older one of the same set comes first', async () => {
+    it('says "Loading…" until the answer of the last request, an older one of the same set coming first', async () => {
       const { w, older, newer } = await twoReads()
       older.resolve(SIGHT)
       await flushPromises()

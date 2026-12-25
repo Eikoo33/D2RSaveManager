@@ -377,7 +377,9 @@ function onMoved() {
       </div>
 
       <div class="grid-wrap scroll" :class="{ checking: selection.size > 0 }">
-        <div v-if="loading || (spaceSize && spaceLoading && ordered.length === 0)" class="empty">{{ t('loading') }}</div>
+        <div v-if="loading || (spaceSize && spaceLoading && ordered.length === 0)" class="empty">
+          {{ t('loading') }}
+        </div>
         <div v-else-if="ordered.length === 0" class="empty">
           {{
             spaceSize
