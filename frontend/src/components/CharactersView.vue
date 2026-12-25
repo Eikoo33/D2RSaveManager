@@ -31,7 +31,6 @@ const stashes = ref<StashInfo[]>([])
 /** item to select in the open sheet (navigation from another screen); seq starts the selection again */
 const focus = ref<{ itemId: string; seq: number } | null>(null)
 let focusSeq = 0
-const loading = ref(true)
 
 /**
  * Search for room on the mules: chosen item size ("2x2"), '' = none. The number of spots of each mule is computed as in
@@ -98,18 +97,20 @@ const spaceFor = (c: CharacterInfo) => spaceCounts.value.get(c.id)?.[spaceSize.v
 
 /** number of the last reading of the lists, and of the one whose lists are shown (0: none yet) */
 let lastReading = 0
-let shownReading = 0
+const shownReading = ref(0)
 /** readings of the lists that have not ended */
-let readings = 0
+const readings = ref(0)
+/** no list is shown yet, and one is awaited */
+const loading = computed(() => !shownReading.value && readings.value > 0)
 
 /** reads the lists; the answer and the failure that come after the answer of a later reading are dropped */
 async function load() {
   const reading = ++lastReading
-  readings++
+  readings.value++
   try {
     const [f, c, st] = await Promise.all([api.folders(), api.characters(), api.stashes()])
-    if (reading < shownReading) return
-    shownReading = reading
+    if (reading < shownReading.value) return
+    shownReading.value = reading
     folders.value = f
     characters.value = c
     stashes.value = st
@@ -119,10 +120,9 @@ async function load() {
     selection.value = new Set([...selection.value].filter((id) => ids.has(id)))
     if (opened.value) opened.value = c.find((x) => x.id === opened.value!.id) ?? null
   } catch (e) {
-    if (reading > shownReading) toastError(e)
+    if (reading > shownReading.value) toastError(e)
   } finally {
-    readings--
-    loading.value = !shownReading && readings > 0
+    readings.value--
   }
 }
 

@@ -329,6 +329,16 @@ describe('Characters tab', () => {
       expect(store.toasts).toEqual([])
     })
 
+    it('shows "Loading…" while the lists are read again after a reading that failed', async () => {
+      vi.mocked(api.characters).mockRejectedValueOnce(new Error('unreachable'))
+      const w = await page()
+      expect(empty(w)).toBe('No character in this folder.')
+      vi.mocked(api.characters).mockReturnValueOnce(new Promise(() => {}))
+      store.revision++
+      await flushPromises()
+      expect(empty(w)).toBe('Loading…')
+    })
+
     describe('crossed readings of the lists', () => {
       /** two readings of the lists, the second one after a scan: `requests` holds those of the characters */
       async function twoReadings() {
