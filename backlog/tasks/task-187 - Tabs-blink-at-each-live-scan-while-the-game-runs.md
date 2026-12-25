@@ -1,10 +1,10 @@
 ---
 id: TASK-187
 title: Tabs blink at each live scan while the game runs
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T23:28:30Z'
-updated_date: '2026-12-23T23:44:39Z'
+updated_date: '2026-12-25T20:13:26Z'
 labels:
   - frontend
 milestone: m-14
@@ -41,4 +41,6 @@ While D2R runs, the live scan rereads a changed save every few seconds, and the 
 
 <!-- SECTION:NOTES:BEGIN -->
 User report of 2026-12-24: every tab blinks a little, mainly Items and Collection.
+
+2026-12-25: fixed on the patch branch 1.8.x (user decision), work branch wt/t187 created from it; frontend-developer at work.
 <!-- SECTION:NOTES:END -->

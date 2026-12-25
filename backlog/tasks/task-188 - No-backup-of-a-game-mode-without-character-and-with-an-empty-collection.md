@@ -1,10 +1,10 @@
 ---
 id: TASK-188
 title: No backup of a game mode without character and with an empty collection
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T23:43:32Z'
-updated_date: '2026-12-23T23:44:39Z'
+updated_date: '2026-12-25T20:13:25Z'
 labels:
   - backend
 milestone: m-14
@@ -36,3 +36,20 @@ User report of 2026-12-24, on main: when the Expansion game mode has zero charac
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions at the start (2026-12-25):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-25 | An empty collection is left out only when its game mode has no character, active or archived; with at least one character it is copied as before | user |
+| 2026-12-25 | The dated collection in progress follows the same rule; the trophies are unchanged (copied when there is at least one) | user |
+| 2026-12-25 | A mode without character but with a shared stash file keeps its dated folder, the file copied as it is | user |
+| 2026-12-25 | Dated folders already written are left as they are; no cleaning | user |
+| 2026-12-25 | Same rule for every game mode; the Restore window and the count of kept backups do not change | orchestrator, from the answers |
+| 2026-12-25 | Fixed on the patch branch 1.8.x, created from the tag 1.8, for the release 1.8.1 | user |
+
+State: fix merged into 1.8.x (28539c34); rust-test-runner GATES OK, 3397 passed, 2 ignored; mutations of the diff: 17 mutants, none missed; documents reviewed by doc-reviewer. Choices of the developer still to confirm with the user: a mode whose only character cannot be read counts as without character; the INFO line comes at each backup and names only the modes that get no folder at all; a copy of the day already written stays, but its folder is no longer listed for that backup. Passages of the user guide to fix before the release.
+<!-- SECTION:NOTES:END -->
