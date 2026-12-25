@@ -21,6 +21,10 @@ examine_globs = [
 # The fakes of the ports (d2r-app, module `testing`) are test code: they are not mutated. The
 # capture of the logs (`testing/log_capture.rs`) and the bounded wait (`testing/bounded_wait.rs`)
 # are: they have their own tests.
+# The real windows of the overlay (d2r-overlay, `native.rs`), what they do on the desktop of the
+# user (`desktop.rs`) and its entry point (`main.rs`) only call tao, wry, global-hotkey and Win32.
+# Running them would open windows and take the keyboard of whoever uses the machine: their only
+# test is ignored, so each of their mutants would be missed.
 exclude_globs = [
     "xtask/src/main.rs",
     "crates/d2r-app/src/testing/backup_target.rs",
@@ -39,6 +43,12 @@ exclude_globs = [
     "crates/d2r-app/src/testing/save_store.rs",
     "crates/d2r-app/src/testing/settings_store.rs",
     "crates/d2r-app/src/testing/table_writer.rs",
+    "crates/d2r-overlay/src/desktop.rs",
+    "crates/d2r-overlay/src/main.rs",
+    "crates/d2r-overlay/src/native.rs",
 ]
+# The call that puts a window of the overlay in the foreground (d2r-overlay, `win32.rs`) has no
+# test: it would take the keyboard of whoever uses the machine. The rest of `win32.rs` is mutated.
+exclude_re = ["replace take_foreground -> bool"]
 # Lighter build profile, defined in Cargo.toml.
 profile = "mutants"
