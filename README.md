@@ -123,7 +123,7 @@ Full list: [user guide](doc/functional/user-guide.md#known-limitations).
 
 - **Backend**: Rust, Cargo workspace `backend/`, hexagonal architecture, axum (the HTTP server library).
 - **Front end**: Vue 3 / TypeScript, in `frontend/`.
-- **Strict TDD**: 100% of lines and branches, no surviving mutant, permissive licences only.
+- **Strict TDD**: 100% of lines and branches, no surviving mutant, permissive licences only. The 100% leaves out the overlay code that acts on the user's desktop.
 - The backend is in Rust from version 1.0. The Java backend of the earlier versions is on the `legacy` branch.
 
 Start with the [index of the documentation](doc/index.md): [overview](doc/technical/overview.md), [architecture](doc/technical/architecture.md), [REST API](doc/technical/api.md), [development](doc/development/development.md), [testing](doc/development/testing.md).

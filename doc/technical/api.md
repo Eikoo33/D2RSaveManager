@@ -624,8 +624,11 @@ Refusals:
 |---|---|---|
 | `q` | text | the searched text, see the syntax below |
 | `category` | category keys (`DescribedItem.category`) separated by commas, e.g. `helm,tors` | the categories, see [Lists of values](#lists-of-values) |
-| `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside the categories of `category` |
+| `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside the categories of `category`, see [Lists of values](#lists-of-values) |
 | `quality` | quality keys separated by commas, e.g. `rare,magic` | the qualities, see [Lists of values](#lists-of-values) |
+| `scope` | `all` (default), `active` or `archived`; any other value: all | the owners searched: `active` those of the saves folder itself, `archived` those of the archive folders, `all` both |
+| `owner` | the `ownerId` of an item, e.g. `Mules/Lydia`, compared exactly; blank or absent: all | the items of that character or shared stash |
+| `ethereal` | `true`: only the ethereal items; `false` or absent: all | |
 | `buffered` | `true`: only the items of the move buffer (see [Move buffer](#move-buffer)); `false` or absent: all | |
 | `minSockets` | integer; 0 or below filters nothing | the least number of sockets |
 | `key` | the `key` of a row, e.g. `unique:248`; blank or absent: all | only the copies of that row, see [One row by its key](#one-row-by-its-key) |
@@ -699,11 +702,17 @@ Without a category, `codes` is empty. The other filters apply to every facet.
 - The names are compared without accents nor capitals.
 - The order of the qualities is: unique, set, runeword, rare, crafted, magic, tempered, superior, normal, inferior, then unknown.
 - An item without a required level counts as level 0.
-- A row with several copies takes the place of its first copy.
+- A row with several copies takes the place of its first copy in the order of `sort`.
+
+**Order of the copies in a row.** `sort` does not change this order. The copies are sorted:
+
+1. active owners first, then archived owners;
+2. by name of the owner, compared without accents nor capitals;
+3. by the text of the place (`locationLabel`).
 
 #### One row by its key
 
-`GET /items?key=<key>` answers the row whose `ItemGroup.key` is `<key>`. The row holds all its copies, in their usual order.
+`GET /items?key=<key>` answers the row whose `ItemGroup.key` is `<key>`. The row holds all its copies, in the [order of the copies](#order-of-the-rows).
 
 - The server compares the key exactly. Capitals, accents and spaces count.
 - The answer stays an `ItemPage`, with one row at most.

@@ -296,7 +296,7 @@ Open it in an ordinary browser:
 | the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
 | the Vite development server | `http://localhost:5173/overlay.html` |
 
-An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page always shows the band. Under it, the page shows only what is open: the search or the settings, and the card.
+An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page always shows the band. The search or the settings open under the band. The card opens beside the search or the settings.
 
 | Action | What happens |
 |---|---|
