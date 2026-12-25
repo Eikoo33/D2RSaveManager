@@ -1,6 +1,7 @@
 //! The overlay follows the game: it starts with the game when the setting asks for it, and always
 //! stops when the game closes. Only the changes count: an overlay that the player stops, or that
-//! ends by itself, is not started again while the same game runs.
+//! ends by itself, is not started again while the same game runs. Its end is watched at the same
+//! pace.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -28,9 +29,10 @@ impl GameFollower {
         }
     }
 
-    /// Looks at the game, then starts or stops the overlay if the game started or closed since
-    /// the last look.
+    /// Looks at the end of the overlay, then at the game: starts or stops the overlay if the game
+    /// started or closed since the last look.
     pub fn look(&self) {
+        self.overlay.watch();
         let runs = self.app.game_running();
         match (self.game_ran.swap(runs, Ordering::SeqCst), runs) {
             (false, true) if self.app.overlay_starts_with_game() => {
@@ -143,6 +145,21 @@ mod tests {
         // started by hand, even outside the application
         let order = order_sent_by(followed.data.path(), || followed.look(false));
         assert_eq!(order, "stop");
+    }
+
+    #[test]
+    fn each_look_sees_an_overlay_that_crashed() {
+        let followed = followed(FakeApp::default());
+        followed.look(true);
+        followed.program.end(3);
+        let ((), logs) = captured(|| followed.look(true));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The overlay stopped without being asked (exit code: 3)".to_owned()
+            )]
+        );
     }
 
     #[test]

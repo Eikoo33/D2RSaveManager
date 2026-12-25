@@ -1,5 +1,5 @@
 //! The overlay above the game, as the application drives it: its program started with the
-//! properties of the backend, never twice on a data folder. Its orders go through
+//! properties of the backend, never twice on a data folder, and its end watched. Its orders go through
 //! [`crate::overlay_link`]; what is done and what fails is logged here.
 
 use std::io;
@@ -107,12 +107,19 @@ impl StoppedBy {
     }
 }
 
+/// An overlay started by the application.
+struct Launched {
+    process: Box<dyn StartedOverlay>,
+    /// The application asked it to stop: its end is expected.
+    stop_asked: bool,
+}
+
 /// The overlay of a data folder.
 pub struct OverlayControl {
     program: Arc<dyn OverlayProgram>,
     args: Vec<String>,
     data_dir: PathBuf,
-    launched: Mutex<Option<Box<dyn StartedOverlay>>>,
+    launched: Mutex<Option<Launched>>,
 }
 
 impl OverlayControl {
@@ -143,7 +150,7 @@ impl OverlayControl {
     }
 
     /// [`OverlayControl::running`], the process started by the application being `launched`.
-    fn runs(&self, launched: &mut Option<Box<dyn StartedOverlay>>) -> bool {
+    fn runs(&self, launched: &mut Option<Launched>) -> bool {
         // its process first: it only takes its lock a moment after its start
         alive(launched).is_some() || overlay_link::running(&self.data_dir).unwrap_or(false)
     }
@@ -158,7 +165,10 @@ impl OverlayControl {
         }
         match self.program.start(&self.args) {
             Ok(process) => {
-                *launched = Some(process);
+                *launched = Some(Launched {
+                    process,
+                    stop_asked: false,
+                });
                 tracing::info!("Overlay started {}", by.how());
             }
             Err(error) => tracing::warn!("Cannot start the overlay: {error}"),
@@ -169,14 +179,18 @@ impl OverlayControl {
     /// order is ended by force. It waits at most 2 s for the overlay to take the order.
     pub fn stop(&self, by: StoppedBy) {
         let why = by.why();
+        // before the order: the overlay may end as soon as it takes it
+        if let Some(overlay) = alive(&mut self.launched()) {
+            overlay.stop_asked = true;
+        }
         // without the lock on the process, which the icon also reads
         let delivery = overlay_link::send(&self.data_dir, TrayOrder::Stop);
         let mut launched = self.launched();
         match (delivery, alive(&mut launched)) {
             (Ok(Delivery::Received), _) => tracing::info!("Stop of the overlay asked: {why}"),
             // it does not listen yet, or no longer
-            (_, Some(process)) => {
-                process.end_by_force();
+            (_, Some(overlay)) => {
+                overlay.process.end_by_force();
                 tracing::warn!("Overlay ended by force, it took no order: {why}");
             }
             (Ok(Delivery::NotRunning), None) => {}
@@ -195,17 +209,29 @@ impl OverlayControl {
         }
     }
 
-    /// The process started by the application, none before its first start.
-    fn launched(&self) -> MutexGuard<'_, Option<Box<dyn StartedOverlay>>> {
+    /// Looks at the process started by the application: an end that nobody asked is logged, once.
+    pub fn watch(&self) {
+        alive(&mut self.launched());
+    }
+
+    /// The overlay started by the application, none once its end is seen.
+    fn launched(&self) -> MutexGuard<'_, Option<Launched>> {
         self.launched.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
-/// The process started by the application, if it still runs.
-fn alive(launched: &mut Option<Box<dyn StartedOverlay>>) -> Option<&mut Box<dyn StartedOverlay>> {
-    launched
-        .as_mut()
-        .and_then(|process| process.ended().is_none().then_some(process))
+/// The overlay started by the application, if it still runs. Its end is seen here, and logged when
+/// nobody asked for it.
+fn alive(launched: &mut Option<Launched>) -> Option<&mut Launched> {
+    if let Some(overlay) = launched
+        && let Some(status) = overlay.process.ended()
+    {
+        if !overlay.stop_asked {
+            tracing::warn!("The overlay stopped without being asked ({status})");
+        }
+        *launched = None;
+    }
+    launched.as_mut()
 }
 
 #[cfg(test)]
@@ -413,6 +439,53 @@ mod tests {
         let ((), logs) = captured(|| refusing_orders(dir.path(), || overlay.stop(StoppedBy::Menu)));
         assert_eq!(logs, [forced]);
         assert!(!overlay.running());
+    }
+
+    #[test]
+    fn an_end_that_nobody_asked_is_logged_once_with_its_exit_code_and_starts_nothing() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+        for (code, shown) in [(0xc000_0005, "exit code: 0xc0000005"), (0, "exit code: 0")] {
+            overlay.start(StartedBy::Menu);
+            assert_eq!(captured(|| overlay.watch()).1, []);
+            program.end(code);
+            let ((), logs) = captured(|| {
+                overlay.watch();
+                overlay.watch();
+            });
+            let text = format!("The overlay stopped without being asked ({shown})");
+            assert_eq!(logs, [logged(Level::WARN, &text)]);
+        }
+        assert_eq!(program.started(), 2);
+
+        // an order that comes after the end does not hide it
+        overlay.start(StartedBy::Menu);
+        program.end(3);
+        let ((), logs) = captured(|| overlay.stop(StoppedBy::GameClosed));
+        let text = "The overlay stopped without being asked (exit code: 3)";
+        assert_eq!(logs, [logged(Level::WARN, text)]);
+    }
+
+    #[test]
+    fn an_end_asked_by_an_order_or_forced_is_not_a_crash() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+
+        overlay.start(StartedBy::Game);
+        order_sent_by(dir.path(), || overlay.stop(StoppedBy::GameClosed));
+        program.end(0);
+        assert_eq!(captured(|| overlay.watch()).1, []);
+
+        overlay.start(StartedBy::Game);
+        overlay.stop(StoppedBy::Quit);
+        assert_eq!(captured(|| overlay.watch()).1, []);
+
+        // the next overlay is watched again
+        overlay.start(StartedBy::Menu);
+        program.end(1);
+        assert_eq!(captured(|| overlay.watch()).1.len(), 1);
     }
 
     #[test]
