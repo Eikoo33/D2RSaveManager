@@ -253,6 +253,8 @@ Which tab is shown:
 
 While another character is read, every tab shows "Loading…" (`loading`). The first opening of the sheet is the same case. The Items tab shows it in its list, under its filter.
 
+`load` empties the sheet before this reading (`fill(NOTHING_READ)`). So nothing of the former character stays: neither the warning `CarryConflicts`, the Mercenary tab, the side windows nor the experience. The Mercenary tab shows during the reading only when the list of characters says that the new character has a mercenary (`hasMercenary`). The Items tab shows no docked card (`docked`).
+
 When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the character whose data the sheet holds. It is empty when the sheet holds none. `load` compares it with the `id` of the character to read, to tell the two cases apart.
 
 Two readings can cross, and a reading can fail:
@@ -261,10 +263,10 @@ Two readings can cross, and a reading can fail:
 |---|---|
 | an older reading answers or fails after a newer one has started | drops this answer or this failure (`lastReading`) |
 | the character shown cannot be read again | keeps its data and shows an error toast |
-| another character cannot be read | empties every tab (`fill(NOTHING_READ)`), closes the cards and shows an error toast |
+| another character cannot be read | stays empty, closes the cards and shows an error toast |
 
 - When two readings cross, "Loading…" stays until the end of the last one.
-- A late answer still has one effect. It empties the move selection when a picked item has disappeared (`prunePicks`).
+- A late answer still has one effect. It empties the move selection when a picked item has disappeared (`prunePicks`). The sheet of a backup copy (`readOnly`) never calls `prunePicks`.
 - When another character cannot be read, the sheet is the same as after a first reading that fails. `shownId` is empty. So the next reading shows "Loading…", even for the character shown before.
 
 ### Bar under the tabs

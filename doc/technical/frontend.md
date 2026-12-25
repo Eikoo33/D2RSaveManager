@@ -70,6 +70,18 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
 
+### Reading of the lists
+
+`load` of `CharactersView` reads the folders, the characters and the shared stashes together. It runs when the tab opens and at each `store.revision`. The readings are numbered, because two of them can cross:
+
+| Case | What happens |
+|---|---|
+| a reading succeeds | its lists show, unless a later reading has already given its own (`shownReading`) |
+| a reading fails after a later one has succeeded | nothing |
+| another reading fails | an error toast. The lists shown stay |
+
+Until the first lists, "Loading…" stays while a reading runs. When none runs any more, all having failed, the text of an empty folder shows.
+
 ### Escape and the character sheet
 
 ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
@@ -271,11 +283,13 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
-- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if it has room for the chosen size.
+- "Loading…" shows while the first counts of the mules shown are read (`spaceLoading`), and no mule with room is known yet. A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if it has room for the chosen size.
 - Two readings can cross. This happens when the folder, the class filter or the size changes, or after a scan.
-- Every reading that succeeds gives its counts. When an older reading gives a mule with room, this mule shows at once, without "Loading…".
-- Only the end of the last reading ends "Loading…" (`lastSpaceSearch`). So the text "No mule has room…" never shows while the first counts of the list are still being read.
-- A reading that fails shows an error toast. The former counts stay.
+- The readings are numbered. `countedBy` keeps the number of the reading that gave the count of each mule. An older reading never replaces this count.
+- When an older reading gives a mule with room, this mule shows at once, without "Loading…".
+- `firstReadings` holds the readings that run and that started before any count of their mules. "Loading…" lasts while one of them reads a mule shown.
+- A reading that succeeds removes the older ones from `firstReadings`. A reading that fails removes itself alone. So "No mule has room…" does not show while an older reading can still give the first counts.
+- A reading that fails shows an error toast. The former counts stay. Without any count and without another reading, "No mule has room…" shows.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
 
@@ -538,7 +552,9 @@ Under the list, `.results-foot` stays visible:
 | `showMore` | "Show more" | the next one, added to the list | shown | kept |
 | `showMore`, rows `outdated` | "Show more", when `readAgain` has not succeeded yet | every page shown and the next one, in place of the list | shown | kept |
 | `showMore`, last search failed | "Show more", when no read has succeeded since a new search (`newSearch`) | the first one, through `search` | shown | closed |
+| `showMore`, text just typed | "Show more", during the 220 ms after a keystroke (`timer`) | the first one, through `search`, which cancels the wait | shown | closed |
 | `readAgain` | `store.revision` changes, or the buffer changes under "In the buffer only" | every page shown | not shown | kept |
+| `readAgain`, last search failed | the same, after a new search that failed | the first one | not shown | closed |
 
 - With `readAgain`, the rows stay until the answer. Vue then updates them in place, by their keys. So the list keeps its scroll position.
 - `readAgain` can start before the answer of a search or of "Show more". It then replaces that read, and reads the pages asked for. "searching…" stays until the answer of `readAgain`. If the replaced read was a new search (`newSearch`), the groups still close.
@@ -672,9 +688,10 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 - It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
 - Only the last request of each set since the last scan counts (`requests`). The panel drops the answer and the failure of an older request. It neither shows nor keeps this answer.
 - An answer can come once another set is shown. If it answers the last request of its set, the panel keeps it for later.
+- When the item changes to another set, the panel forgets at once the pieces of the former one (`lastKey`).
 - "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
 - At a new revision, the pieces shown stay until the new answer.
-- A failure shows an error toast. The pieces shown before stay.
+- A failure shows an error toast. The pieces of the same set, shown before, stay. Without them, the panel is empty.
 
 ### Keyboard
 
