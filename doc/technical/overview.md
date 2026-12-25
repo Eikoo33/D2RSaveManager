@@ -16,7 +16,7 @@ The [functional specification](../functional/functional-specification.md) detail
 | Element | Value |
 |---|---|
 | Backend | Rust, Cargo workspace `backend/`, hexagonal architecture (see [architecture.md](architecture.md)) |
-| Rust toolchain | stable toolchain pinned in `backend/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden |
+| Rust toolchain | stable toolchain pinned in `backend/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden except in one module of `d2r-overlay` |
 | HTTP | axum and tokio |
 | Platform | Windows only (target `x86_64-pc-windows-msvc`) |
 | Front | Vue 3.5 (Composition API, `<script setup>`), TypeScript, Vite 8. A single runtime dependency: `vue` |

@@ -119,6 +119,7 @@ fn start(
         return quit::quit(&LockedFolder(data_dir), QUIT_LIMIT, QUIT_PAUSE);
     }
     let file = LogFile {
+        name: logging::NAME,
         data_dir: &data_dir,
         max_bytes: u64::from(config.log_max_size_mb) << 20,
         kept: config.log_max_files as usize,

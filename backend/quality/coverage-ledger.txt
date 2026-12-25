@@ -6,3 +6,7 @@
 # No DEBT line (the gate refuses a justification starting with DEBT). An added line
 # requires a justification and the user's approval; a stale line must be removed (the gate
 # requires it).
+crates/d2r-overlay/src/desktop.rs | the desktop of the user: shows the panel, takes the keyboard and takes Ctrl + Space through tao, wry and global-hotkey; running it in a test would take the keyboard and the shortcut of whoever uses the machine; it decides nothing, its decisions are tested in session.rs, event.rs and startup.rs
+crates/d2r-overlay/src/main.rs | entry point of d2r-overlay.exe, a single call to launch; running it opens the overlay on the desktop of the user
+crates/d2r-overlay/src/native.rs | calls to tao, wry and Win32 that create and change real windows, without any branch; its only test, native_windows.rs, starts WebView2 on the desktop of the user and is ignored by default; its decisions are tested in session.rs and look.rs
+crates/d2r-overlay/src/win32.rs | take_foreground only, the call to SetForegroundWindow: a test would take the keyboard of whoever uses the machine; the rest of the file is tested on message-only windows

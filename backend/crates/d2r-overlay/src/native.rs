@@ -1,0 +1,182 @@
+//! The real windows of the overlay: `tao` creates them and runs their event loop, `wry` places a
+//! page of the backend in each one. Every function only passes a gesture of [`crate::session`],
+//! which decides, on to `tao`, `wry` or [`crate::win32`]. What the user can see or feel on the
+//! desktop goes through [`Desktop`].
+
+use tao::dpi::LogicalSize;
+use tao::event::Event as LoopEvent;
+use tao::event_loop::{EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
+use tao::platform::run_return::EventLoopExtRunReturn;
+use tao::platform::windows::{
+    EventLoopBuilderExtWindows, WindowBuilderExtWindows, WindowExtWindows,
+};
+use tao::window::{Window, WindowId};
+use windows::Win32::Foundation::HWND;
+use wry::{
+    NewWindowResponse, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows,
+    WebViewExtWindows,
+};
+
+use crate::look::{PageLook, WindowLook};
+use crate::overlay::Event;
+use crate::page_guard::refuse_new_window;
+use crate::placement::Screen;
+use crate::session::{Happened, Session, System};
+use crate::shell::Failure;
+use crate::startup::Launch;
+use crate::win32;
+
+/// What the windows do to the desktop of the user: being seen, taking the keyboard, taking a
+/// shortcut from the other programs. A test gives a desktop that does none of it.
+pub trait Desktop {
+    /// Whether the band, its button and the card are visible as soon as they are created.
+    const VISIBLE: bool;
+
+    /// The shortcut, taken until dropped.
+    type Shortcut;
+
+    /// Takes the shortcut: each press sends its event to `events`.
+    fn take_shortcut(
+        &self,
+        events: EventLoopProxy<Event>,
+    ) -> Result<Self::Shortcut, global_hotkey::Error>;
+
+    /// Shows `window`.
+    fn show(&self, window: &Window);
+
+    /// Puts `window` in the foreground. False when Windows refuses.
+    fn bring_to_front(&self, window: &Window) -> bool;
+
+    /// Gives the keyboard of its window to `page`.
+    fn give_keyboard(&self, page: &WebView) -> Result<(), Failure>;
+}
+
+/// The handle of `window` for the Win32 calls.
+pub(crate) fn handle(window: &Window) -> HWND {
+    HWND(window.hwnd() as *mut _)
+}
+
+/// Creates the windows of the overlay on `desktop`, then runs them until the overlay stops.
+pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
+    let mut event_loop = EventLoopBuilder::<Event>::with_user_event()
+        .with_any_thread(true)
+        .build();
+    let system = Native {
+        desktop,
+        // one folder and one set of processes of WebView2 for every window
+        context: WebContext::new(Some(launch.webview_dir.clone())),
+        events: event_loop.create_proxy(),
+    };
+    let mut session = Session::start(system, &event_loop, launch, D::VISIBLE)?;
+    event_loop.run_return(|event, target, flow| {
+        let happened = match event {
+            LoopEvent::UserEvent(event) => Happened::Event(event),
+            LoopEvent::WindowEvent {
+                window_id, event, ..
+            } => Happened::OfWindow(window_id, event),
+            _ => Happened::Other,
+        };
+        *flow = session.follow(happened, target);
+    });
+    Ok(())
+}
+
+/// The windows of `tao` and the pages of `wry`, on a desktop.
+struct Native<D> {
+    desktop: D,
+    context: WebContext,
+    events: EventLoopProxy<Event>,
+}
+
+impl<D: Desktop> System for Native<D> {
+    type Target = EventLoopWindowTarget<Event>;
+    type Window = Window;
+    type Id = WindowId;
+    type Page = WebView;
+    type Shortcut = D::Shortcut;
+
+    fn screen(&self, target: &Self::Target) -> Option<Screen> {
+        target.primary_monitor().map(|screen| Screen {
+            width: screen.size().width,
+            height: screen.size().height,
+            scale_factor: screen.scale_factor(),
+        })
+    }
+
+    fn window(&self, target: &Self::Target, look: WindowLook) -> Result<Window, Failure> {
+        Ok(look
+            .attributes
+            .with_skip_taskbar(look.skip_taskbar)
+            .with_undecorated_shadow(look.undecorated_shadow)
+            .build(target)?)
+    }
+
+    fn id(&self, window: &Window) -> WindowId {
+        window.id()
+    }
+
+    fn page(&mut self, window: &Window, look: PageLook) -> Result<WebView, Failure> {
+        let events = self.events.clone();
+        let messages = look.gate.clone();
+        Ok(WebViewBuilder::new_with_web_context(&mut self.context)
+            .with_transparent(look.transparent)
+            .with_focused(look.focused)
+            .with_devtools(look.devtools)
+            .with_hotkeys_zoom(look.hotkeys_zoom)
+            .with_default_context_menus(look.default_context_menus)
+            .with_browser_accelerator_keys(look.browser_accelerator_keys)
+            .with_ipc_handler(move |request| {
+                messages.received(request.body(), |event| {
+                    // refused once the loop has ended: nothing left to do
+                    let _ = events.send_event(event);
+                });
+            })
+            .with_navigation_handler(move |address| look.gate.may_load(&address))
+            .with_new_window_req_handler(|address, _| {
+                refuse_new_window(&address);
+                NewWindowResponse::Deny
+            })
+            .with_url(look.address)
+            .build(window)?)
+    }
+
+    fn let_mouse_through(&self, window: &Window) -> Result<(), Failure> {
+        Ok(window.set_ignore_cursor_events(true)?)
+    }
+
+    fn disable(&self, page: &WebView) {
+        win32::disable(page.hwnd());
+    }
+
+    fn never_activate(&self, window: &Window) -> bool {
+        win32::never_activate(handle(window))
+    }
+
+    fn take_shortcut(&self) -> Result<D::Shortcut, global_hotkey::Error> {
+        self.desktop.take_shortcut(self.events.clone())
+    }
+
+    fn show(&self, window: &Window) {
+        self.desktop.show(window);
+    }
+
+    fn hide(&self, window: &Window) {
+        window.set_visible(false);
+    }
+
+    fn bring_to_front(&self, window: &Window) -> bool {
+        self.desktop.bring_to_front(window)
+    }
+
+    fn give_keyboard(&self, page: &WebView) -> Result<(), Failure> {
+        self.desktop.give_keyboard(page)
+    }
+
+    fn load(&self, page: &WebView, address: &str) -> Result<(), Failure> {
+        Ok(page.load_url(address)?)
+    }
+
+    fn resize(&self, window: &Window, size: LogicalSize<f64>) {
+        window.set_inner_size(size);
+    }
+}

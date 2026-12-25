@@ -44,6 +44,8 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
       dated-collection-<suffix>-HHMMSS.json   the dated collection of a game mode deleted by the user, or replaced or ended by a restore or an import, or -HHMMSS-2.json, -3… when the name is taken
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
+    d2r-overlay.log          log of the overlay, rolled the same way
+  webview2/                  files of WebView2 for the overlay: its cache and the local storage of the pages
 ```
 
 ## History files
@@ -592,6 +594,8 @@ Deleting a list deletes its file. The items stay in their saves.
 - beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;
 - `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default).
 
+The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules. Each process renames its file when it is full. So two processes never write in the same file.
+
 | Crate | Module | What it does |
 |---|---|---|
 | `d2r-app` | `logs::log_line` | the format of a line, written and read back by the same module, and the table of the categories |
@@ -599,6 +603,14 @@ Deleting a list deletes its file. The items stay in their saves.
 | `d2r-infra` | `rolling_file` | the log file rolled by size |
 | `d2r-infra` | `log_folder` | reads the lines of the current file, then of the rolled ones |
 | `d2r-server` | `logging` | sets up the logs: console and file, level, masking of the folder of the user |
+
+## Files of WebView2
+
+WebView2 is the engine that shows the pages of the overlay. It keeps its cache and the local storage of the pages in the folder `webview2` of the data folder.
+
+- The overlay gives this folder to WebView2. By default, WebView2 would write beside the executable.
+- WebView2 creates the folder and manages its content. The application never reads it.
+- The folder can be deleted while the overlay is stopped. WebView2 creates it again.
 
 ## Export of the data
 
@@ -625,7 +637,7 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 
 - the move buffers (`move-buffer-<mode>.json`);
 - the versions set aside by a restore (`set-aside/`);
-- the logs (`logs/`), the lock and `known_hosts`;
+- the logs (`logs/`), the files of WebView2 (`webview2/`), the lock and `known_hosts`;
 - the temporary files of the writes (`.tmp`, `.renamed`), the lists of an older version left at the root of `favourites/` or in `favourites/warlock-hardcore/`, and any other file.
 
 **The manifest**, `manifest.json`, a compact JSON object:

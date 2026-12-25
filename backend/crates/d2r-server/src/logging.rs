@@ -28,10 +28,13 @@ pub const NAME: &str = "d2r-save-manager";
 /// The clock that times the logs, in the local time zone.
 pub type LogClock = Arc<dyn Clock + Send + Sync>;
 
-/// The log file: in the `logs` folder of `data_dir`, rolled beyond `max_bytes`, `kept` rolled
-/// files kept.
+/// The log file of a process: `<name>.log` in the `logs` folder of `data_dir`, rolled beyond
+/// `max_bytes`, `kept` rolled files kept.
 #[derive(Clone, Copy, Debug)]
 pub struct LogFile<'a> {
+    /// Its name, [`NAME`] for the backend. Two processes never share a file: each one renames
+    /// its own when it rolls.
+    pub name: &'a str,
     /// The data folder.
     pub data_dir: &'a Path,
     /// Size beyond which the file rolls.
@@ -70,12 +73,13 @@ pub fn dispatch(
     let mut refused = None;
     let file = file.and_then(
         |LogFile {
+             name,
              data_dir,
              max_bytes,
              kept,
          }| {
             let folder = logs_folder(data_dir);
-            RollingFile::open(&folder, NAME, max_bytes, kept)
+            RollingFile::open(&folder, name, max_bytes, kept)
                 .map_err(|error| refused = Some((folder, error)))
                 .ok()
         },
@@ -215,7 +219,7 @@ mod tests {
     use d2r_app::logs::log_line::{ReadLine, read_line};
     use d2r_app::logs::logs_dto::LogEntry;
 
-    use super::{LogClock, LogFile, dispatch, masked};
+    use super::{LogClock, LogFile, NAME, dispatch, masked};
     use tempfile::TempDir;
 
     /// A clock stopped at `millis`, `offset` seconds ahead of UTC.
@@ -246,6 +250,7 @@ mod tests {
     /// The log file of the data folder `dir`, rolled beyond 10 MiB.
     fn log_file(dir: &Path) -> Option<LogFile<'_>> {
         Some(LogFile {
+            name: NAME,
             data_dir: dir,
             max_bytes: 10 << 20,
             kept: 5,
@@ -328,6 +333,7 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         let (_, writer) = console(dir.path());
         let file = LogFile {
+            name: NAME,
             data_dir: dir.path(),
             max_bytes: 60,
             kept: 1,
@@ -350,6 +356,26 @@ mod tests {
             ["INFO  [server]     Third"]
         );
         assert!(!logs.join("d2r-save-manager.2.log").exists());
+    }
+
+    #[test]
+    fn each_process_writes_in_the_file_of_its_name() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (_, writer) = console(dir.path());
+        let file = LogFile {
+            name: "another-process",
+            ..log_file(dir.path()).unwrap()
+        };
+        let (logs, _) = dispatch(Some(file), writer, clock(0), None);
+        tracing::dispatcher::with_default(&logs, || tracing::info!("Started"));
+        drop(logs);
+
+        let logs = dir.path().join("logs");
+        assert_eq!(
+            untimed(&logs.join("another-process.log")),
+            ["INFO  [server]     Started"]
+        );
+        assert!(!logs.join("d2r-save-manager.log").exists());
     }
 
     #[test]

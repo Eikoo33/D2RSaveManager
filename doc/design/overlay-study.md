@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+The program `d2r-overlay.exe` exists. It opens the band, the panel and the card. Nobody has tried its windows in the game yet. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes its crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -104,7 +104,7 @@ The crates of the options not kept:
 
 1. **One interface to maintain.** The item card, the badges, the languages, the textures and the fonts exist already.
 2. **No new licence.** Tauri, the hand-drawn option and egui each need one.
-3. **No `unsafe` code.** The rule `unsafe_code = "forbid"` of the workspace holds. The prototype compiles with `#![forbid(unsafe_code)]`.
+3. **Little `unsafe` code.** The module `win32` of `d2r-overlay` holds all of it. This module makes the three Win32 calls that `tao` and `wry` do not offer (see [The keyboard pitfall](#the-keyboard-pitfall)). The rule `unsafe_code = "forbid"` holds in every other crate.
 4. **A small executable.** The prototype weighs 0.94 MB (measured).
 
 This option has two costs:
@@ -144,18 +144,18 @@ flowchart TB
         Icon["Notification-area icon"]
         Backend["Backend, port 8080"]
     end
-    subgraph Overlay["d2r-overlay.exe, to build"]
+    subgraph Overlay["d2r-overlay.exe"]
         Loop["Window loop and global shortcut"]
-        Band["Band window"]
+        Band["Band window and its button"]
         Panel["Panel window"]
-        Cards["Card windows"]
-        Hud["Goals and alert windows"]
+        Cards["Card window"]
+        Hud["Goals and alert windows, to build"]
     end
     Engine["WebView2 processes"]
     Player -->|"menu"| Icon
     Player -->|"shortcut, click"| Loop
     Player -->|"plays"| Game
-    Icon -->|"starts, stops, opens the settings"| Loop
+    Icon -.->|"to build: starts, stops, opens the settings"| Loop
     Loop --> Band
     Loop --> Panel
     Loop --> Cards
@@ -186,9 +186,11 @@ The existing icon of `d2r-save-manager.exe` is the only one. Its menu gets three
 
 | Command | What it does |
 |---|---|
-| start the overlay | starts `d2r-overlay.exe`. The address of the backend is an argument |
+| start the overlay | starts `d2r-overlay.exe` with three properties of the backend: `--d2r.address`, `--d2r.port` and `--d2r.settings-file` |
 | stop the overlay | stops that process |
 | open its settings | opens the settings view of the overlay |
+
+The overlay already reads these three properties.
 
 The menu also says whether the overlay runs.
 
@@ -224,6 +226,8 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 
 The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) only decides whether the overlay starts with the game. It has no effect on the stop.
 
+These starts and stops are to build. Today the overlay is started by hand. It stops when one of its windows is asked to close (see [development.md](../development/development.md#running-the-overlay)).
+
 `--quit` keeps its rule. It targets the backend of a data folder.
 
 ### The page
@@ -241,7 +245,7 @@ The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartw
 | Address | What the view shows | State |
 |---|---|---|
 | `#/band` | the band | built, without its data. The count shows "–". The dot has no meaning yet |
-| `#/panel` | the search, in the panel | empty |
+| `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results | built |
 | `#/hud` (proposed name) | the goals | to build |
@@ -287,11 +291,12 @@ While the overlay is folded, only `toggle` and `contentHeight` have an effect:
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
 - `contentHeight` changes the height of a hidden window. The window stays hidden.
 
-**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. Both send `contentHeight`. These rules apply:
+**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card sends it too. These rules apply:
 
 - The height is a positive integer, in logical pixels. A logical pixel is a CSS pixel of the page. The page rounds a decimal height up.
 - The page sends the height that its content needs, not the height of the window.
 - The page sends the height once its view is drawn. It sends it again each time the height changes. A hidden page sends it too.
+- The band and its button keep their height.
 - The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. Taller content scrolls inside the window.
 
 ### One small window per surface
@@ -305,14 +310,15 @@ Windows lets the mouse go through a whole window, or not at all. `tao` sets it w
 
 The small windows are therefore the only choice with this technology.
 
-The table gives the behaviour to build. Two parts of it are proposals, which nobody has decided:
+The first three windows exist. The goals and the alert are to build. Two parts of the table are proposals, which nobody has decided:
 
 - a card takes the keyboard when the player clicks in it;
 - the alert never takes the keyboard.
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
-| band | the folded overlay, at the top centre of the main screen. TASK-180 adds the choice of the place and of the screen | never | a click opens the panel |
+| band | the folded overlay, at the top centre of the main screen. TASK-180 adds the choice of the place and of the screen | never | goes through it |
+| button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
 | card | the card of an item. One card at a time in the first wave, then one window per card | when the player clicks in it | normal. Once the card is pinned, the mouse goes through it, according to a setting |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
@@ -323,13 +329,16 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 | Window | Width × height | Place |
 |---|---|---|
 | band | 148 × 26 | top centre |
+| button of the band | 40 × 26 | top centre, over the arrow of the band |
 | panel | 640 × 544 at most | top centre, at the same place as the band |
 | card | 304 × 728 at most | 16 to the right of the panel, 60 below the top of the screen |
 
 - The widths and the places come from the mockup.
 - The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
 - The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
-- The panel and the band overlap. Which one is in front is an [open point](#open-points).
+- The panel and the band overlap. When the panel opens, it comes in front of the band. It then covers the button of the band.
+- The overlay creates the card window when a card opens. It destroys this window when the card closes.
+- The reason is in `tao` (read in the sources). `tao` shows a new window without activating it. It activates a window that it shows again. A card window shown again would then take the keyboard from the search.
 - The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
 - A window larger than the screen takes the size of the screen.
 - When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
@@ -342,8 +351,12 @@ The table gives the behaviour to build. Two parts of it are proposals, which nob
 | above the game | `with_always_on_top(true)` | style `WS_EX_TOPMOST` |
 | not in the taskbar | `with_skip_taskbar(true)` | the taskbar does not list the window |
 | never the keyboard | `with_focusable(false)` | style `WS_EX_NOACTIVATE`. It is not enough: see [The keyboard pitfall](#the-keyboard-pitfall) |
+| mouse going through the band | `set_ignore_cursor_events(true)` | styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` |
+| place on the main screen | `with_position`, in physical pixels | the window opens on the main screen |
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `drag_window` | the window follows the mouse |
+
+`with_position` receives physical pixels. A place in logical pixels can belong to two screens of different scales. `tao` could then choose the wrong one.
 
 The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity is therefore a matter of CSS. The setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) gives its value, from 10 to 100 %. Each surface of the page draws itself at the chosen opacity.
 
@@ -351,12 +364,13 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 
 | Situation | Behaviour | Means |
 |---|---|---|
-| band folded | visible, never takes the keyboard. A click opens the panel | to find: the non-focusable window of the prototype took the keyboard |
-| opening | the shortcut, or a click on the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
+| band folded | visible, never takes the keyboard. A click on its button opens the panel | three measures: see [The keyboard pitfall](#the-keyboard-pitfall) |
+| opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
+| opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
 | folding | Escape, the shortcut or the arrow. The card closes too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken | the overlay reports it. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken | the log records the refusal. The overlay goes on without its shortcut. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
 
@@ -375,8 +389,13 @@ sequenceDiagram
     Note over Game: the game has the keyboard
     Player->>Win: Ctrl + Space
     Win->>Shell: global shortcut
-    Shell->>Win: show the panel and take the keyboard
-    Win-->>Game: loses the keyboard
+    Shell->>Win: show the panel and ask for the foreground
+    alt Windows accepts
+        Win-->>Game: loses the keyboard
+    else Windows refuses
+        Shell->>Shell: log the refusal, simulate no key
+        Note over Game: keeps the keyboard, the panel is shown
+    end
     Player->>Page: types a search
     Page->>Api: GET /api/items
     Api-->>Page: results
@@ -417,7 +436,8 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
-| files of WebView2 | a folder of the data folder |
+| files of WebView2 | the folder `webview2` of the data folder |
+| log of the overlay | `logs/d2r-overlay.log` of the data folder |
 
 The setup does not set the keys of the overlay. Its list `IsSetupKey` therefore does not change.
 
@@ -432,13 +452,13 @@ The player edits these settings in a view of the overlay.
 
 - By default, it creates this folder beside the executable (documented, and seen with the prototype).
 - It cannot write in `Program Files`. It then does not start (documented).
-- The overlay gives the folder with `WebContext::new` of `wry`.
+- The overlay gives the folder `webview2` of the data folder with `WebContext::new` of `wry`.
 - The [export of the data](../technical/storage.md#export-of-the-data) leaves this folder out. The export only takes the files it knows.
 - The setup would copy it when the user moves the data ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)).
 
 ### Security of the page
 
-The page comes from `127.0.0.1` only.
+The page comes from the backend only.
 
 | Setting of `wry` | Value | Effect |
 |---|---|---|
@@ -446,22 +466,32 @@ The page comes from `127.0.0.1` only.
 | `with_default_context_menus` | `false` | no menu on a right click |
 | `with_browser_accelerator_keys` | `false` | no browser shortcut, such as F5 or Ctrl + P |
 | `with_hotkeys_zoom` | `false` | no zoom by the keyboard |
-| `with_navigation_handler` | a function | refuses every address other than the backend |
-| `with_new_window_req_handler` | a function | refuses every new window |
-| `with_ipc_handler` | a function | accepts a closed list of messages, each one checked |
+| `with_navigation_handler` | a function | refuses every address other than the backend, and logs the refusal |
+| `with_new_window_req_handler` | a function | refuses every new window, and logs the refusal |
+| `with_ipc_handler` | a function | accepts a closed list of messages, each one checked. A refusal is logged |
+
+The log names the scheme and the host of a refused address. It never writes the credentials, the path nor the query of this address.
 
 The backend sends no security header with its pages, such as `Content-Security-Policy`. This is true of the whole application, not only of the overlay.
 
 ### Tests and coverage
 
-The rule of 100 % holds with the pattern of the notification-area icon. The logic is pure, and the window is behind a trait.
+The tests follow the pattern of the notification-area icon. The logic is pure. The windows are behind a trait.
+
+The rule of 100 % holds for everything that decides. Only the direct calls to the windows, to the shortcut and to the foreground stay out of the coverage and of the mutations. The [coverage ledger](../development/testing.md#the-ledgers) lists the four files that hold these calls. It gives a reason for each file.
 
 | Part | Test |
 |---|---|
 | logic: folded, open, cards, places, messages | pure functions, without a window |
-| adapter of `tao` and `wry` | behind a trait, with a fake written by hand |
-| real window | one integration test, alone in its process, like `notification_area.rs` of `d2r-server` |
+| properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
+| creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
+| calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
+| real windows | one integration test, `native_windows.rs`, alone in its process |
+| opening of the panel, shortcut | no automatic test. It would take the keyboard of the user. They are tried by hand |
+| no simulated key, `unsafe` code in one module | a test reads the sources (`sources.rs`) |
 | front end | Vitest, with the fake bridge |
+
+The windows of the test `native_windows.rs` stay hidden. This test starts WebView2 on the desktop of the user. It is therefore ignored by default.
 
 The presence of WebView2 on the machine of the CI is not verified.
 
@@ -611,16 +641,21 @@ The remedy has two parts:
 - `with_focused(false)` on the page too, not only on the window;
 - a non-focusable window for every surface that the player does not type in.
 
-**The band took the keyboard in the game.** This is a defect to explain in the first wave, with a test. The window of the band is non-focusable, and `with_focused(false)` is set on its page. The log of the prototype still shows three moments when the band had the keyboard:
+**The band took the keyboard in the game.** The window of the band was non-focusable, and `with_focused(false)` was set on its page. The log of the prototype still showed three moments when the band had the keyboard.
 
-| Moments | What the log shows |
-|---|---|
-| two | the panel is open, the band takes the keyboard, then the panel folds |
-| one | the panel has just folded, then the band takes the keyboard for a while |
+- The cause is a click on the band while the panel is in front. Both windows belong to one process. The style `WS_EX_NOACTIVATE` is then not enough.
+- Three measures together prevent it (measured with the prototype, and tested in game):
 
-- The first two look like a click on the band to fold the panel (deduced). A click on a web page would give it the keyboard, even in a non-focusable window.
-- At these two moments, the band still had the keyboard when the panel folded. The game did not get it back at once.
-- The log has no times. It does not say whether a click or the shortcut folded the panel.
+  | Measure | Effect |
+  |---|---|
+  | `with_focusable(false)` on the window | the style `WS_EX_NOACTIVATE` |
+  | `EnableWindow(false)` on the window that holds the page | the page receives neither the mouse nor the keyboard any more |
+  | the answer `MA_NOACTIVATE` to the message `WM_MOUSEACTIVATE` | Windows does not activate the window that receives the click |
+
+- The page of the band no longer sees the mouse. The window therefore reads the click, instead of the page.
+- In `d2r-overlay`, the mouse goes through the whole band. A second window receives the clicks on the arrow. This window is transparent and has no page. It takes the first and the third measure.
+- In the test in game, the panel opened 20 times and folded 20 times. The band never took the keyboard.
+- In this test, the band was a single window, which received the clicks. Nobody has tried the separate button in game.
 
 **The open panel sometimes loses the keyboard, then takes it again.** The cause is not known.
 
@@ -639,14 +674,22 @@ The prototype calls `set_focus` when the panel opens. After a refusal, the game 
 | the question about the foreground window | accepted: see [The overlay and its constraints](#the-overlay-and-its-constraints) |
 | the simulated Alt key | forbidden |
 
-The first wave has to give the keyboard to the panel by another way. A test checks that no key is sent.
+The overlay therefore never calls `set_focus` of `tao`. It opens the panel in three steps:
 
-A way to try (read in the sources, never tried):
+1. `set_visible(true)` of `tao` shows the panel.
+2. `SetForegroundWindow` asks Windows for the foreground. The module `win32` of the overlay makes this call.
+3. `focus` of `wry` gives the keyboard to the page. It sends no key.
 
-1. `set_visible(true)` of `tao` shows the panel with the Windows function `ShowWindow`. It asks for a normal display, which normally activates the window (deduced).
-2. `focus` of `wry` then gives the keyboard to the page. It sends no key.
+| Case | Answer of Windows | Proof |
+|---|---|---|
+| after the shortcut or a click | the panel gets the keyboard, 20 times out of 20 | tested in game, with the prototype |
+| without a gesture of the player | refused. The keys stay in the game | measured, with a window in place of the game |
 
-Windows can still refuse the foreground to the panel. What the overlay does then is to decide in the first wave.
+When Windows refuses, the panel is shown without the keyboard. The log records the refusal.
+
+A test checks that no source of the overlay calls `set_focus` or a function that sends keys.
+
+`tao` can send the message `Focused(false)` for the panel. This message does not mean that the panel lost the keyboard. The page of the panel took it. No rule relies on this message.
 
 ### What remains to measure
 
@@ -657,9 +700,8 @@ Windows can still refuse the foreground to the panel. What the overlay does then
 | panel destroyed, then created again | how much memory comes back, and how long does the reopening take? | TASK-177 |
 | `BroadcastChannel` and local storage between two windows | do the windows share a state without the process? | TASK-177 |
 | the keyboard lost by the open panel | what causes it? | TASK-177 |
-| the keyboard taken by the band | what causes it, and how to prevent it? | TASK-179 |
-| click on the band in game | does the panel open, and does the game stay as it is? | TASK-179 |
-| opening of the panel without `set_focus` | does the panel always get the keyboard in game? | TASK-179 |
+| click on the button of the band in game | does the panel open, and does the cursor of the game stay over the rest of the band? | TASK-179 |
+| opening of a card in game | does the search keep the keyboard, and how long does the card take to show? | TASK-179 |
 | bright scene, life bar of an enemy | do the texts read well, and does the band cover the bar? | no task yet |
 | `--disable-gpu` in game | do the transparency and the smoothness hold? | TASK-179 |
 | memory and start-up with the real pages | the real cost | TASK-186 |
@@ -863,7 +905,7 @@ The rules of the backend do not need the window. They can be built before it.
 
 The study found no event to log for the other waves.
 
-**The log file.** The events of the overlay get a category of their own. Where they are written is to decide. Today one process writes `d2r-save-manager.log` and renames it when it is full. Two processes on this file could disturb each other.
+**The log file.** The overlay writes its own file, `logs/d2r-overlay.log`, in the category `overlay`. The backend writes `d2r-save-manager.log` and renames it when it is full. Two processes on one file could disturb each other. The Log tab of the application reads the file of the backend only. The [table of the logs](../technical/configuration.md#what-the-logs-record) lists the events.
 
 ## Open points
 
@@ -871,9 +913,8 @@ Each point is asked at the start of its wave. The proposal is the starting point
 
 | Point | Proposal | Task |
 |---|---|---|
-| window in front when the panel is open: the panel or the band | none yet | TASK-179 |
-| panel that Windows refuses to put in the foreground | none yet | TASK-179 |
-| file that receives the log of the overlay | none yet | TASK-179 |
+| window in front when the panel is open: the panel or the band | the panel, as built. To confirm in game | TASK-179 |
+| log of the overlay in the Log tab of the application | the tab reads the file of the backend only, as built | TASK-179 |
 | number of open cards | 4 at most. The application has its own limit, [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), 10 by default | TASK-180 |
 | choice of the shortcut | Ctrl + Space stays the default | TASK-180 |
 | choice of the screen | the main screen stays the default | TASK-180 |
@@ -887,10 +928,10 @@ Each point is asked at the start of its wave. The proposal is the starting point
 
 | Risk | Level | Answer |
 |---|---|---|
-| the keyboard does not go back to the game | low when the panel has it: it goes back in the test. Medium when the band has it | a mandatory test of the overlay |
-| a window of the overlay takes the keyboard without being asked | medium: the band did it at three moments | a mandatory test, and the search for the cause in TASK-179 |
-| the game receives an Alt key when the panel opens | not known: read in the sources of `tao`, never observed | the overlay never simulates a key press. TASK-179 finds another way to open the panel, and tests it |
-| Windows refuses the foreground to the panel, and the keys stay in the game | not known: never observed | to try in game in TASK-179 |
+| the keyboard does not go back to the game | low when the panel has it: it goes back in the test. The band no longer takes it in the test | to try again in game with the real windows |
+| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the card: nobody tried it | to try in game in TASK-179 |
+| the game receives an Alt key when the panel opens | none: the overlay does not call the function of `tao` that sends it | a test reads the sources of the overlay |
+| Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |
 | the overlay costs frames | low with three small, nearly empty windows, judged by eye | small windows, then a counter with the real pages |
 | the memory during the game | medium | run only during the game, try `--disable-gpu`, measure the real pages |

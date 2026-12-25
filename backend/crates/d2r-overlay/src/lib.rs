@@ -1,16 +1,30 @@
-//! Logic of the overlay shown above the game, without any window: what each event does
-//! ([`Overlay`]), the messages of the page ([`PageMessage`]), the place of the windows
-//! ([`Places`]) and the address each window loads ([`View`]).
+//! The overlay shown above the game.
 //!
-//! The logic receives events and returns the commands to apply to the windows. It reads
-//! nothing from the game.
+//! Its logic has no window: what each event does ([`Overlay`]), the messages of the page
+//! ([`PageMessage`]), the place of the windows ([`Places`]) and the address each window loads
+//! ([`View`]). It receives events and returns the commands to apply to the windows. The module
+//! `session` creates these windows and moves them through a trait. The real ones are in
+//! [`native`].
+//!
+//! The overlay reads nothing from the game and never simulates a key.
 
+mod desktop;
+mod event;
+mod look;
+pub mod native;
 mod overlay;
+mod page_guard;
 mod page_message;
 mod placement;
+mod session;
+mod shell;
+pub mod startup;
 mod view;
+mod win32;
 
+pub use desktop::launch;
 pub use overlay::{Command, Event, Overlay, TrayOrder, Window};
 pub use page_message::{PageMessage, RefusedMessage};
 pub use placement::{Place, Places, Screen};
+pub use shell::Failure;
 pub use view::View;

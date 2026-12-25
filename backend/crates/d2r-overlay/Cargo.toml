@@ -6,12 +6,37 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
-[lints]
-workspace = true
+# The lints of the workspace, `unsafe_code` apart: `forbid` cannot be lowered, `deny` can. The module
+# `win32` alone allows it, for the Win32 calls that `tao` and `wry` do not offer.
+[lints.rust]
+unsafe_code = "deny"
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = "warn"
+cast_possible_truncation = "warn"
 
 [dependencies]
+# The configuration, the address of the interface and the logs, those of the backend.
+d2r-server = { path = "../d2r-server" }
+# The folder of the settings, which is the data folder.
+d2r-infra = { path = "../d2r-infra" }
+# The global shortcut.
+global-hotkey = "0.11.0"
 # The messages of the page, read from their JSON text.
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 # `Display` and `Error` of the refusals (English text for the logs)
 thiserror = "2.0.21"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+# The windows and their event loop.
+tao = { version = "0.38.0", default-features = false, features = ["rwh_06"] }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+# The Win32 calls of the module `win32`, in the version of `tao` and `wry` (their window handles).
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+# The page of each window, in WebView2.
+wry = { version = "0.58.2", default-features = false, features = ["os-webview"] }
+
+[dev-dependencies]
+d2r-app = { path = "../d2r-app", features = ["testing"] }
+tempfile = "3.27.0"
