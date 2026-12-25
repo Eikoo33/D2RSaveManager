@@ -5,32 +5,86 @@
 How a version of D2R Save Manager is published, from the request to the GitHub release.
 
 - A release is made on an explicit request only ("release X.Y").
-- It is always made from `main`.
+- A release `X.Y` is made from `main`.
+- A patch release `X.Y.Z` is made from its patch branch `X.Y.x` (see [Patch releases](#patch-releases)).
 - Pushing a tag publishes the release: there is no draft step.
 
 ## Versions and tags
 
-- **Version numbers**: `X.Y` (for example `1.0`, `1.1`), or `X.Y.Z` for a fix release (for example `0.15.1`).
+- **Version numbers**: `X.Y.Z`. `Z` is the number of a patch release.
+  - A release of `main` is written `X.Y` (for example `1.0`, `1.1`). It is the version `X.Y.0`.
+  - A patch release is written `X.Y.Z` (for example `1.8.1`).
 - **The tag carries the version**:
   - tag `X.Y` for version `X.Y.0`;
   - tag `X.Y.Z` for version `X.Y.Z`.
 
   The version is the `version` of `[workspace.package]` in `backend/Cargo.toml`. `release.yml` refuses a tag that does not match it.
-- **The tagged commit must be on `main`**: `release.yml` checks it and stops otherwise.
-- **Between two releases**, `main` carries the next version as a beta:
+- **The tagged commit must be on the branch of the release**: `main` for a tag `X.Y`, the patch branch `X.Y.x` for a tag `X.Y.Z`. `release.yml` checks it and stops otherwise.
+- **Between two releases**, a branch carries its next version as a beta:
 
-  | After the release | Beta on `main` | Example |
-  |---|---|---|
-  | `X.Y` or `X.Y.Z` | `X.(Y+1).0-beta` | `1.3.0-beta` after `1.2` |
-  | `X.Y`, when the request asks to move to the next major version afterwards | `(X+1).0.0-beta` | `2.0.0-beta` after `1.2` |
+  | Branch | After | Beta | Example |
+  |---|---|---|---|
+  | `main` | the release `X.Y` | `X.(Y+1).0-beta` | `1.3.0-beta` after `1.2` |
+  | `main` | the release `X.Y`, when the request asks to move to the next major version afterwards | `(X+1).0.0-beta` | `2.0.0-beta` after `1.2` |
+  | `X.Y.x` | its creation from the tag `X.Y` | `X.Y.1-beta` | `1.8.1-beta` on `1.8.x` |
+  | `X.Y.x` | the patch release `X.Y.Z` | `X.Y.(Z+1)-beta` | `1.8.2-beta` after `1.8.1` |
 
-  - The release bumps the beta to `X.Y.0` (step 2), then sets the next beta once pushed (step 7).
+  - The release bumps the beta to the version of the release (step 2), then sets the next beta once pushed (step 7).
+  - A patch release does not change the version of `main`.
   - The beta is never tagged: `release.yml` only accepts a tag that matches the version.
 - **History**: versions `0.1` to `0.17` belong to the Java backend. `1.0` is the first release of the Rust backend.
+
+## Patch releases
+
+A patch release fixes bugs of a version already published, without the work in progress of `main`.
+
+- A patch version does not exist by default. It is created on the user's request only.
+- Its branch is named `X.Y.x`, for example `1.8.x`. It is always created from the tag `X.Y`.
+- The branch carries the version `X.Y.1-beta` as soon as it is created.
+- A bug is fixed in a work branch created from `X.Y.x`, then merged back into it. The tests, the runners and the documents follow the same rules as on `main`.
+- The CI does not run on a push to `X.Y.x`. The release runs it through `release.yml`.
+- The branch stays alive after a release, for the next bugs. It is deleted on the user's request only.
+
+```mermaid
+flowchart LR
+    T[tag X.Y on main] --> B[branch X.Y.x<br/>X.Y.1-beta]
+    B --> F[fixes merged<br/>into X.Y.x]
+    F --> R[release X.Y.1<br/>tag on X.Y.x]
+    R --> N[X.Y.x moves to<br/>X.Y.2-beta]
+    R --> M[X.Y.x merged<br/>into main]
+```
+
+What differs from a release of `main`:
+
+| Step | Release `X.Y` | Patch release `X.Y.Z` |
+|---|---|---|
+| branch | `main` | `X.Y.x` |
+| Backlog milestone | `X.Y`, checked on `main` | `X.Y.Z`, checked on `X.Y.x`: the Backlog commits of `main` are merged into the branch first |
+| push | `main` and the tag `X.Y` | `X.Y.x` and the tag `X.Y.Z` |
+| next beta | `X.(Y+1).0-beta` on `main`, with its Backlog milestone | `X.Y.(Z+1)-beta` on `X.Y.x`, without a milestone |
+| afterwards | nothing | `X.Y.x` is merged into `main` (step 8) |
+
+### Creating the patch branch
+
+```bash
+./release.sh branch X.Y [--skip-checks | --no-commit]
+```
+
+1. The script refuses any change in the working tree, and a tag `X.Y` that does not exist locally.
+2. It creates the branch `X.Y.x` from the tag `X.Y` and switches to it. When the branch already exists, it must be the current branch.
+3. It requires the version `X.Y.0` in the files.
+4. It sets `X.Y.1-beta` in the files of step 2 of the procedure.
+5. It runs the checks.
+6. It commits `update: version X.Y.1-beta`. The commit stays local.
+
+`--no-commit` stops after the version change.
 
 ## The `release.sh` script
 
 `release.sh` sits at the root of the repository. It runs from WSL every mechanical step of the procedure below. Its checks are blocking. It asks for a confirmation before the push.
+
+- The version given chooses the branch: `X.Y` is released from `main`, `X.Y.Z` from `X.Y.x`.
+- In the commands below, `X.Y` stands for either form.
 
 - The documentation of the version is step 1: README title and history, version history entry, release note, Backlog tasks of the milestone set to Done. It is written beforehand, from the commits. The script checks it but does not write it.
 - It needs the `backlog` CLI (Backlog.md) on the `PATH`.
@@ -41,13 +95,14 @@ How a version of D2R Save Manager is published, from the request to the GitHub r
 ./release.sh prepare X.Y [--skip-checks]         # step 1 checked, step 2, PDF of the user guide, step 3
 ./release.sh publish X.Y [--yes] [--no-watch]    # step 4 (commit, tag, confirmation, push), step 5
 ./release.sh beta X.Y [--next-major] [--skip-checks | --no-commit]   # step 7, committed, never pushed
+./release.sh branch X.Y [--skip-checks | --no-commit]                # patch branch X.Y.x at X.Y.1-beta, committed, never pushed
 ```
 
 ### `prepare`
 
 It refuses:
 
-- a branch other than `main`;
+- a branch other than the branch of the release (`main`, or `X.Y.x` for a patch release);
 - a change outside `README.md`, `CLAUDE.md`, `llm.md`, `doc/` and `backlog/`;
 - a tag that already exists, locally or on the remote;
 - a missing or empty release note;
@@ -55,7 +110,7 @@ It refuses:
 - a README whose title is not `# D2R Save Manager — vX.Y`;
 - a README whose history does not start with `### X.Y`, or keeps more than three versions;
 - an identifier of the documentation that is not a link to its definition, an error code of the contract that `api.md` does not define, or a key of `settings.json` that `configuration.md` does not define. `python3 tools/doc_links.py` lists the problems (see [documentation.md](documentation.md#links-of-the-identifiers));
-- a missing Backlog milestone `X.Y` (a patch release `X.Y.Z` may have none);
+- a missing Backlog milestone of the version, on the branch of the release;
 - a task of that milestone that is not Done. The tasks are listed.
 
 Then:
@@ -79,23 +134,27 @@ The checks are step 3: `cargo xtask verify --without-mutants`, `npm run test:cov
 4. It shows the number of commits since the previous tag.
 5. It asks `Push now? [y/N]`. With `--yes`, there is no question.
    - If the push is declined, it stops. The commit and the tag stay local. It prints the commands to push them or to undo them.
-6. Once pushed, it follows `release.yml` with `gh` and prints the link of the release. With `--no-watch`, it does not follow the workflow.
+6. It pushes the branch of the release and the tag.
+7. Once pushed, it follows `release.yml` with `gh` and prints the link of the release. With `--no-watch`, it does not follow the workflow.
    - A failed workflow ends the script with the code 2.
+8. After a patch release, it reminds that `X.Y.x` is merged into `main` (step 8).
 
 ### `beta`
 
-1. It refuses a branch other than `main` and any change in the working tree.
+1. It refuses a branch other than the branch of the release, and any change in the working tree.
 2. It requires the version of the release in the files.
-3. It sets `X.(Y+1).0-beta` (`--next-major`: `(X+1).0.0-beta`).
-4. It creates the Backlog milestone `X.(Y+1)` (`(X+1).0` with `--next-major`) when it does not exist.
+3. It sets the next beta:
+   - `X.(Y+1).0-beta` after a release of `main` (`--next-major`: `(X+1).0.0-beta`);
+   - `X.Y.(Z+1)-beta` after a patch release. `--next-major` is refused.
+4. After a release of `main`, it creates the Backlog milestone `X.(Y+1)` (`(X+1).0` with `--next-major`) when it does not exist. After a patch release, it creates no milestone.
 5. It runs the checks.
-6. It commits `update: version X.(Y+1)-beta` with `backlog/`. The commit stays local.
+6. It commits `update: version X.(Y+1)-beta`, with `backlog/` on `main`. After a patch release, the commit is `update: version X.Y.(Z+1)-beta`. The commit stays local.
 
 `--no-commit` stops after the version change.
 
 ### Guard of the version files
 
-Before the bump, the script looks for the beta version (`X.Y.0-beta`) in every tracked text file. Each file that carries it must be one the script updates.
+Before the bump, the script looks for the beta version (`X.Y.0-beta`, or `X.Y.Z-beta` on a patch branch) in every tracked text file. Each file that carries it must be one the script updates.
 
 - Not searched:
   - `doc/versions/`;
@@ -138,8 +197,10 @@ The checks go through the test runners, as everywhere else:
 
 ## Procedure
 
+The steps are written for a release `X.Y` of `main`. For a patch release, read `X.Y.x` for `main` and `X.Y.Z` for `X.Y`. [Patch releases](#patch-releases) lists what differs. Step 8 only applies to a patch release.
+
 Before starting:
-- the working tree of `main` is clean;
+- the working tree of the branch of the release is clean;
 - only finished tasks go in. A task is finished when the runner has confirmed its final green;
 - work in progress stays out and is reported to the user.
 
@@ -260,6 +321,24 @@ Once the push of `main` and of the tag is done, `main` moves to the beta of the 
 4. commit on `main`: `update: version X.(Y+1)-beta`. It is pushed only on an explicit request, like any other commit. The next release request starts from it.
 
 Then report to the user, with the release link, the new beta version and the documents modified.
+
+### 8. Merge of a patch branch into `main`
+
+After a patch release only. `main` gets the fixes of `X.Y.x`.
+
+1. On `main`: `git merge --no-ff X.Y.x`.
+2. Conflicts are expected where both branches carry a version:
+
+   | File | What `main` keeps |
+   |---|---|
+   | the version files of step 2 | its own beta version |
+   | `README.md` | the title `vX.Y.Z` and the note `### X.Y.Z` at the top of its history, which keeps the last three versions |
+   | `doc/versions/version-history.md`, `doc/versions/release-notes/` | the entry and the note of `X.Y.Z`, added to its own |
+   | `frontend/public/user-guide.pdf` | the PDF regenerated on `main` (`npm run user-guide:pdf`) |
+   | `doc/development/testing.md` | the figures given by the runners on the merged result |
+
+3. The runners check the merged result (`cargo xtask verify --without-mutants`, then `npm run test:coverage` and `npm run build`).
+4. The merge is committed. It is pushed only on an explicit request, like any other commit of `main`.
 
 ## After the release
 

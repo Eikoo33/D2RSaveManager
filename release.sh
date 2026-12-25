@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
-# Automates the mechanical steps of a release (doc/development/release.md), from WSL, on `main`.
+# Automates the mechanical steps of a release (doc/development/release.md), from WSL: a release X.Y on `main`,
+# a patch release X.Y.Z on its branch `X.Y.x` (created from the tag X.Y by the command `branch`).
 # The documentation of the version (README title and history, version-history.md entry, release note
 # doc/versions/release-notes/<tag>.md, Backlog tasks of the milestone X.Y set to Done) is written beforehand: the script
-# checks it, it does not write it. It creates the next Backlog milestone; published milestones stay active, so that
-# `backlog browser` keeps showing them (an archived milestone disappears from it).
+# checks it, it does not write it. After a release of main it creates the next Backlog milestone; published milestones
+# stay active, so that `backlog browser` keeps showing them (an archived milestone disappears from it).
 #
-# Usage:
-#   ./release.sh X.Y [options]            the whole release: prepare, checks, publish, then the next beta
-#   ./release.sh prepare X.Y [options]    checks the documentation, bumps the version, Cargo.lock, user guide PDF
-#   ./release.sh publish X.Y [options]    commit "release: …", tag, confirmation, push of main and of the tag, workflow followed
-#   ./release.sh beta X.Y [options]       next beta version after the release X.Y, committed (never pushed)
+# Usage (VERSION is X.Y on main, X.Y.Z on the branch X.Y.x):
+#   ./release.sh VERSION [options]          the whole release: prepare, checks, publish, then the next beta
+#   ./release.sh prepare VERSION [options]  checks the documentation, bumps the version, Cargo.lock, user guide PDF
+#   ./release.sh publish VERSION [options]  commit "release: …", tag, confirmation, push of the branch and of the tag, workflow followed
+#   ./release.sh beta VERSION [options]     next beta version after the release, committed (never pushed)
+#   ./release.sh branch X.Y [options]       patch branch X.Y.x created from the tag X.Y, at version X.Y.1-beta, committed (never pushed)
 # Options:
 #   --skip-checks   do not run cargo xtask verify --without-mutants, npm run test:coverage, npm run build
 #                   (the checks are then run separately, by the test runners when Claude makes the release)
 #   --yes           push without asking for confirmation
 #   --no-watch      do not follow the release.yml workflow after the push
-#   --next-major    the next beta is (X+1).0.0-beta instead of X.(Y+1).0-beta
-#   --no-commit     beta only: bump the version without checks nor commit (checks and commit done separately)
+#   --next-major    the next beta is (X+1).0.0-beta instead of X.(Y+1).0-beta (release of main only)
+#   --no-commit     beta and branch only: bump the version without checks nor commit (checks and commit done separately)
 # Variables: RELEASE_REMOTE (push target, git@github.com:Eikoo33/D2RSaveManager.git by default),
 #            RELEASE_TRAILER (line appended to the commit messages, for example a Co-Authored-By line).
 set -euo pipefail
@@ -25,12 +27,12 @@ REMOTE="${RELEASE_REMOTE:-git@github.com:Eikoo33/D2RSaveManager.git}"
 
 die() { echo "✗ $*" >&2; exit 1; }
 step() { echo "▸ $*"; }
-usage() { sed -n '5,19p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '8,21p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 # ---- Arguments ----
 COMMAND=all TAG="" CHECKS=1 YES=0 WATCH=1 MAJOR=0 COMMIT=1
 case "${1:-}" in
-  prepare|publish|beta) COMMAND="$1"; shift ;;
+  prepare|publish|beta|branch) COMMAND="$1"; shift ;;
   -h|--help|"") usage 0 ;;
 esac
 for arg in "$@"; do
@@ -47,10 +49,24 @@ for arg in "$@"; do
 done
 [ -n "$TAG" ] || usage 1
 [[ "$TAG" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]] || die "version $TAG: expected X.Y or X.Y.Z"
-MAJ="${BASH_REMATCH[1]}" MIN="${BASH_REMATCH[2]}"
-VERSION="$MAJ.$MIN.${BASH_REMATCH[4]:-0}"   # tag 1.4 → version 1.4.0; tag 1.4.1 → 1.4.1
-if [ "$MAJOR" = 1 ]; then BETA_SHORT="$((MAJ + 1)).0"; else BETA_SHORT="$MAJ.$((MIN + 1))"; fi
-BETA="$BETA_SHORT.0-beta"
+MAJ="${BASH_REMATCH[1]}" MIN="${BASH_REMATCH[2]}" PATCH="${BASH_REMATCH[4]}"
+VERSION="$MAJ.$MIN.${PATCH:-0}"   # tag 1.4 → version 1.4.0; tag 1.4.1 → 1.4.1
+PATCH_BRANCH="$MAJ.$MIN.x"
+if [ "$COMMAND" = branch ]; then
+  # branch X.Y: the patch branch X.Y.x starts at X.Y.1-beta
+  [ -z "$PATCH" ] || die "branch $TAG: expected X.Y, the tag the patch branch is created from"
+  [ "$MAJOR" = 0 ] || die "--next-major does not apply to a patch branch"
+  BRANCH="$PATCH_BRANCH" BETA_SHORT="$MAJ.$MIN.1" BETA="$MAJ.$MIN.1-beta"
+elif [ -n "$PATCH" ]; then
+  # patch release X.Y.Z: made from the branch X.Y.x, which then moves to X.Y.(Z+1)-beta
+  [ "$PATCH" != 0 ] || die "version $TAG: the release X.Y.0 is tagged $MAJ.$MIN, on main"
+  [ "$MAJOR" = 0 ] || die "--next-major does not apply to a patch release"
+  BRANCH="$PATCH_BRANCH" BETA_SHORT="$MAJ.$MIN.$((PATCH + 1))" BETA="$MAJ.$MIN.$((PATCH + 1))-beta"
+else
+  BRANCH=main
+  if [ "$MAJOR" = 1 ]; then BETA_SHORT="$((MAJ + 1)).0"; else BETA_SHORT="$MAJ.$((MIN + 1))"; fi
+  BETA="$BETA_SHORT.0-beta"
+fi
 
 # ---- Tools: Node.js in ~/.local/opt, cargo.exe from the Windows profile, gh in ~/.local/opt/gh ----
 OPT="$HOME/.local/opt"
@@ -92,14 +108,17 @@ only_changes_in() {
   [ "${#bad[@]}" = 0 ] || die "changes outside the release, commit or set them aside first: ${bad[*]}"
 }
 
-require_main() {
-  [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "a release is made from main (current branch: $(git rev-parse --abbrev-ref HEAD))"
+# A release X.Y is made from main, a patch release X.Y.Z from its branch X.Y.x
+require_branch() {
+  local current
+  current="$(git rev-parse --abbrev-ref HEAD)"
+  [ "$current" = "$BRANCH" ] || die "the release $TAG is made from $BRANCH (current branch: $current)"
 }
 
 # Every tracked text file that carries the version must be one release.sh updates: a new one (another
 # manifest, an installer that stops reading Cargo.toml…) stops the release until it is added to
 # VERSION_FILES, set_version and doc/development/release.md (step 2). Binary files (the PDF) are left out.
-# Only run on a beta version (prepare): X.Y.0-beta is distinctive, while X.Y.0 also appears as an example
+# Only run on a beta version (prepare): X.Y.Z-beta is distinctive, while X.Y.Z also appears as an example
 # in code and documents, and as the version of dependencies in the lockfiles.
 check_version_files() {
   local v="$1" file known bad=()
@@ -161,12 +180,13 @@ milestone_id() {
   return 0
 }
 
-# Every task of the milestone of the release is Done; a patch release X.Y.Z may have no milestone.
+# Every task of the milestone of the release is Done. The Backlog lives on main: before a patch release, the Backlog
+# commits of main are merged into the branch X.Y.x, so that its milestone X.Y.Z is checked there too.
 check_milestone() {
   local id left
   id="$(milestone_id "$TAG")"
   if [ -z "$id" ]; then
-    [[ "$TAG" == *.*.* ]] && { step "No Backlog milestone $TAG (patch release)"; return; }
+    [ "$BRANCH" = main ] || die "no Backlog milestone \"$TAG\" on $BRANCH: merge the Backlog commits of main into $BRANCH first"
     die "no Backlog milestone \"$TAG\" (backlog milestone list --plain)"
   fi
   step "Backlog milestone $TAG ($id): every task Done"
@@ -200,7 +220,7 @@ checks_line() {
 
 # ---- prepare ----
 prepare() {
-  require_main
+  require_branch
   only_changes_in README.md CLAUDE.md llm.md 'doc/*' 'backlog/*'
   git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "the tag $TAG already exists locally"
   if git ls-remote --exit-code --tags "$REMOTE" "refs/tags/$TAG" >/dev/null 2>&1; then
@@ -226,7 +246,7 @@ prepare() {
 
 # ---- publish ----
 publish() {
-  require_main
+  require_branch
   check_version "$VERSION"
   only_changes_in README.md CLAUDE.md llm.md 'doc/*' 'backlog/*' "${VERSION_FILES[@]}" "$PDF"
   [ -s "doc/versions/release-notes/$TAG.md" ] || die "doc/versions/release-notes/$TAG.md is missing or empty"
@@ -254,19 +274,22 @@ EOF
   if [ -n "$previous" ]; then
     echo "Commits since $previous: $(git rev-list --count "$previous..HEAD")"
   fi
-  echo "Pushing main and the tag $TAG to $REMOTE publishes the GitHub release."
+  echo "Pushing $BRANCH and the tag $TAG to $REMOTE publishes the GitHub release."
   if [ "$YES" = 0 ]; then
     local answer
     read -r -p "Push now? [y/N] " answer
     if [[ ! "$answer" =~ ^[yYoO]$ ]]; then
-      echo "Not pushed. To push later: git push $REMOTE main $TAG"
+      echo "Not pushed. To push later: git push $REMOTE $BRANCH $TAG"
       echo "To undo: git tag -d $TAG && git reset --hard HEAD~1"
       exit 1
     fi
   fi
-  step "Push of main and of the tag $TAG"
-  git push "$REMOTE" main "$TAG"
+  step "Push of $BRANCH and of the tag $TAG"
+  git push "$REMOTE" "$BRANCH" "$TAG"
   watch_workflow
+  if [ "$BRANCH" != main ]; then
+    echo "Patch release: merge $BRANCH into main afterwards (doc/development/release.md, step 8)."
+  fi
 }
 
 watch_workflow() {
@@ -291,29 +314,54 @@ watch_workflow() {
 
 # ---- beta ----
 beta() {
-  require_main
+  require_branch
   only_changes_in
   [ "$(current_version)" = "$VERSION" ] || die "the next beta follows the release $VERSION (current version: $(current_version))"
   set_version "$BETA"
-  if [ -z "$(milestone_id "$BETA_SHORT")" ]; then
+  # A patch version exists only on the user's request: no milestone is created for the next one
+  if [ "$BRANCH" = main ] && [ -z "$(milestone_id "$BETA_SHORT")" ]; then
     step "Backlog milestone $BETA_SHORT created"
     backlog milestone add "$BETA_SHORT" -d "Next release ($BETA on main)." >/dev/null
   fi
+  commit_beta
+}
+
+# Commits the beta version just set (checks first), or leaves it to the caller with --no-commit
+commit_beta() {
+  local milestone=""
+  [ "$BRANCH" = main ] && milestone="- Backlog: milestone $BETA_SHORT"
   if [ "$COMMIT" = 0 ]; then
-    step "Version $BETA set, not committed (--no-commit): run the checks, then commit \"update: version $BETA_SHORT-beta\" with backlog/"
+    step "Version $BETA set, not committed (--no-commit): run the checks, then commit \"update: version $BETA_SHORT-beta\"${milestone:+ with backlog/}"
     return
   fi
   run_checks
-  git add -- "${VERSION_FILES[@]}" backlog
+  git add -- "${VERSION_FILES[@]}"
+  [ "$BRANCH" = main ] && git add -- backlog
   step "Commit \"update: version $BETA_SHORT-beta\" (not pushed)"
   git commit -q -F - <<EOF
 update: version $BETA_SHORT-beta
 
 - Version $BETA: backend/Cargo.toml and Cargo.lock, frontend/package.json and package-lock.json, both openapi.yaml
-- Backlog: milestone $BETA_SHORT
+$milestone
 $(checks_line)
 $(trailer)
 EOF
+}
+
+# ---- branch ----
+# Patch branch X.Y.x: created from the tag X.Y when it does not exist yet, then set to X.Y.1-beta
+branch() {
+  only_changes_in
+  git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || die "the tag $TAG does not exist locally: a patch branch starts from it"
+  if git rev-parse -q --verify "refs/heads/$BRANCH" >/dev/null; then
+    require_branch
+  else
+    step "Branch $BRANCH created from the tag $TAG"
+    git switch -q -c "$BRANCH" "$TAG"
+  fi
+  [ "$(current_version)" = "$VERSION" ] || die "the first beta of $BRANCH follows the release $VERSION (current version: $(current_version))"
+  set_version "$BETA"
+  commit_beta
 }
 
 WORKFLOW_FAILED=0
@@ -321,6 +369,7 @@ case "$COMMAND" in
   prepare) prepare; run_checks ;;
   publish) publish ;;
   beta) beta ;;
+  branch) branch ;;
   all) prepare; run_checks; publish; beta ;;
 esac
 [ "$WORKFLOW_FAILED" = 0 ] || exit 2

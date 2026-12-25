@@ -97,7 +97,10 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
   - A bug of a patch version is fixed in a worktree branch created from `X.Y.x` and merged back into it, with the same TDD, runners and documents as any work.
   - A release is made either from `main` or from `X.Y.x`. A release of `main` keeps the tag and the version `X.Y`. A release of `X.Y.x` has the tag and the version `X.Y.Z`. The rules "always from `main`" and "tagged `X.Y`" below hold for the releases of `main`.
   - A release of `X.Y.x` also merges that branch into `main`, so that `main` gets its fixes.
-  - `release.sh`, `release.yml` and `doc/development/release.md` still only know the tag `X.Y` on `main`: they are adapted, with the user's choices, before the first patch release.
+  - After a patch release `X.Y.Z`, the branch moves to `X.Y.(Z+1)-beta`; no Backlog milestone is created for it (user decision, 2026-12-25).
+  - No CI on a push to `X.Y.x`: the tag `X.Y.Z` runs `release.yml`, which calls `ci.yml` and checks that the tagged commit is on `X.Y.x` (user decision, 2026-12-25).
+  - The Backlog lives on `main`: before a patch release, the Backlog commits of `main` that set the tasks of the milestone `X.Y.Z` to Done are merged into `X.Y.x`, where `release.sh` checks the milestone (user decision, 2026-12-25).
+  - Commands: `./release.sh branch X.Y` creates the branch at `X.Y.1-beta`; `./release.sh prepare|publish|beta X.Y.Z` run on `X.Y.x`; the merge into `main` is step 8 of `doc/development/release.md` (section "Patch releases").
 - **Release** (request "release X.Y"), always from `main`, in this order, numbered like the steps of [doc/development/release.md](doc/development/release.md) (details, version files and failure handling there); the mechanical steps go through `release.sh` (`prepare --skip-checks`, runners, `publish --skip-checks --yes` on the explicit push request, `beta --no-commit`, runners, commit), with `RELEASE_TRAILER` set to the attribution line:
   1. check and update `README.md`, `doc/`, `llm.md` and `CLAUDE.md`:
      - README title at the new version;
