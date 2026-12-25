@@ -2103,6 +2103,8 @@ Tests:
 | `d2r-app` | `collection::collection_service::CollectionService::current` | the collection of a mode as `KnownCollections` holds it. It is read from the store the first time |
 | `d2r-app` | `backup::collection_copies::copy_collection` | copies the collection of a mode (below) |
 | `d2r-app` | `backup::collection_copies::copy_dated_collections` | copies the dated collection and the trophies of a mode, read through `DatedCollectionStore` (below) |
+| `d2r-app` | `backup::collection_copies::CopyTarget::leaves_out` | leaves out an empty collection of a mode without a character (below) |
+| `d2r-app` | `collection::mode_collection::Collection::is_empty` | says that a collection holds no find. The numbers of runes kept do not count |
 | `d2r-app` | `backup::collection_copies::CollectionCopy::fills_folder` | puts a mode without files in `BackupRun.target_dirs` when one of its three files was copied, unchanged or failed. The folder is then protected from the removal of the oldest backups |
 
 The port `CollectionCopyStore`:
@@ -2118,6 +2120,7 @@ The port `CollectionCopyStore`:
 | The collection | What happens |
 |---|---|
 | `NotStarted` | nothing |
+| empty, and `CopyTarget.has_character` is false | `CollectionCopy::LeftOut`: nothing copied. A `collection.json` of the day already written stays |
 | `Unreadable` | a `WARN`, nothing copied |
 | equal to the backup of the collection that `load_copy` reads | counted `CopyReport::add_unchanged` |
 | otherwise, written | `save_copy` writes `<dated folder>/collection.json` (`COPY_FILE`), counted `add_copied` with the name `<dated folder name>/collection.json` and its size |
@@ -2130,6 +2133,10 @@ Then it calls `copy_dated_collections`. It follows the same table for two more f
 | `collection-dated.json` (`DATED_COPY_FILE`) | `DatedCollectionStore::load_dated`, compared with `load_dated_copy` | `Absent` |
 | `collection-trophies.json` (`TROPHIES_COPY_FILE`) | `DatedCollectionStore::trophies`, compared with `load_trophies_copy` | an empty list |
 
+- `BackupService::run` sets `CopyTarget.has_character` when `ModeFiles.characters` of the mode is not empty. A mode with a shared stash alone has files but no character.
+- `copy_dated_collections` applies `leaves_out` to the finds of the dated collection (`DatedCollection::collection`). Its start snapshot and its pauses do not count. The trophies do not go through `leaves_out`.
+- `CollectionCopy::LeftOut` does not fill the dated folder. A mode whose folder nothing fills is not in `BackupRun.target_dirs`.
+- `BackupService::run` logs these modes in one `INFO` line per backup when one of their collections is `LeftOut`: `Game modes left out of the backup (<trigger>), without character and with an empty collection: <modes>`.
 - The three files share `copy_one`: read what is kept, compare with the file in the backup of the day, write, count.
 - `BackupService` copies from `SharedCollections.dated`, the same `DatedCollectionStore` as the scans.
 - The store logs a dated collection or trophies that cannot be read, when it reads them (`WARN`). `copy_one` adds no line for them (`Kept.unreadable_logged`). The global collection is read from memory, so `copy_one` logs it.
@@ -2141,8 +2148,8 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-app` `backup.rs` | each started mode backed up, with its counts; a mode with a collection and no save; the backup of the day kept or replaced; an unreadable collection not copied; a write that fails; no backup of the collections when the saves are not copied; the dated collection and the trophies backed up, a mode with only trophies, their logs |
-| `d2r-app` `backup/collection_copies.rs` | the dated collection and the trophies copied, unchanged, not copied when absent or unreadable, a write that fails, and their logs |
+| `d2r-app` `backup.rs` | each started mode backed up, with its counts; a mode with a collection and no save; a mode left out because its collection or its dated collection is empty, with its log; a shared stash alone without its empty collection; an empty collection kept with an archived character; the backup of the day kept when the collection is left out; the backup of the day kept or replaced; an unreadable collection not copied; a write that fails; no backup of the collections when the saves are not copied; the dated collection and the trophies backed up, a mode with only trophies, their logs |
+| `d2r-app` `backup/collection_copies.rs` | the dated collection and the trophies copied, unchanged, not copied when absent or unreadable, an empty dated collection left out without a character, a write that fails, and their logs |
 | `d2r-infra` `json_collection_store.rs` | a backup of a collection written in the format of the collections, its size, read back without a log; an unreadable one; one that cannot be written |
 | `d2r-infra` `json_collection_store/dated.rs` | a backup of a dated collection and of the trophies written in their format, their size, read back without a log; unreadable ones; ones that cannot be written |
 | `d2r-server` `services.rs` | the backup of the collection on the disk equals the collection file of the data folder. Nothing else is written in the saves folder |

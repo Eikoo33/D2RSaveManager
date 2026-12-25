@@ -689,10 +689,10 @@ What a backup copies:
 |---|---|
 | the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
 | a shared stash of the saves folder | the folder of its mode |
-| the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Backups of a collection](#backups-of-a-collection)) |
+| the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top. An empty collection of a mode without a character is not copied ([Backups of a collection](#backups-of-a-collection)) |
 | a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
 
-- Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection. A mode without any file nor started collection gets no folder.
+- Every backup, whatever triggers it, fills the folders of all the modes that have files, a collection to copy, a dated collection to copy or trophies. A mode without any of them gets no folder.
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
 - A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept), [`RG-COP-08`](functional-specification.md#rg-cop-08)).
 
@@ -775,7 +775,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 ### What is copied
 
 - The backup copies the whole saves folder, archive subfolders included, to `<backup folder>/YYYYMMDD-<mode>`. `YYYYMMDD` is today's local date. There is one folder per game mode ([`EF-COP-01`](functional-specification.md#ef-cop-01), [Backups per mode](#backups-per-mode)).
-- The collection of each mode whose collection is started is copied into the folder of its mode ([Backups of a collection](#backups-of-a-collection), [`EF-COL-10`](functional-specification.md#ef-col-10)).
+- The collection of each mode whose collection is started is copied into the folder of its mode, except an empty collection of a mode without a character ([Backups of a collection](#backups-of-a-collection), [`EF-COL-10`](functional-specification.md#ef-col-10)).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second ([`RG-COP-01`](functional-specification.md#rg-cop-01)).
 - The copy keeps the original date of the file ([`RG-COP-01`](functional-specification.md#rg-cop-01)).
 - A file that has disappeared from the saves stays in the day's backup ([`RG-COP-02`](functional-specification.md#rg-cop-02)). A backup removes only:
@@ -3791,7 +3791,10 @@ flowchart TD
     A[Backup of the saves] --> B{Collection, dated collection<br/>or trophies of the mode}
     B -- not started, or none --> N[Nothing]
     B -- unreadable --> W[Not copied, a warning in the log]
-    B -- started, or some --> C{Backup of the day<br/>holds the same?}
+    B -- some trophies --> C{Backup of the day<br/>holds the same?}
+    B -- a collection or<br/>a dated collection --> E{Empty, and the mode<br/>has no character?}
+    E -- yes --> L[Not copied]
+    E -- no --> C
     C -- yes --> U[Left as it is: counted unchanged]
     C -- no --> D[its file written<br/>in the dated folder of the mode]
     D -- written --> K[Counted copied]
@@ -3801,19 +3804,36 @@ flowchart TD
 | Case | What the backup does |
 |---|---|
 | the collection of the mode is not started | nothing, no log |
-| the collection is started | it is written as `collection.json` at the top of the dated folder of the day of its mode |
+| the collection is empty and the mode has no character | it is not copied |
+| the collection is started, and something was found or the mode has a character | it is written as `collection.json` at the top of the dated folder of the day of its mode |
 | the backup of the day already holds the same collection | it is left as it is |
 | the collection cannot be read | it is not copied. The good collection of the backup of the day stays. The log says so |
-| the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
+| the mode has no character nor shared stash, but a collection with at least one find | its dated folder is created, holding only `collection.json` |
+| the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash, without `collection.json` |
 
 The backup also copies the dated collection and the trophies of each mode, next to the collection:
 
 | Case | What the backup does |
 |---|---|
-| the mode has a dated collection | it is written as `collection-dated.json`, unless the backup of the day already holds the same one |
+| the dated collection is empty and the mode has no character | it is not copied |
+| the mode has another dated collection | it is written as `collection-dated.json`, unless the backup of the day already holds the same one |
 | the mode has trophies | they are written as `collection-trophies.json`, unless the backup of the day already holds the same ones |
 | the mode has no dated collection, or no trophy | no such file |
 | the dated collection or the trophies cannot be read | not copied. The file of the backup of the day stays. The log says so once |
+
+What "empty" and "character" mean here:
+
+- A collection, dated or not, is empty when it is started but holds no find.
+- A mode has a character when the backup takes at least one, in the saves folder or in an archive folder. A Classic character and a save that cannot be read do not count.
+- The shared stash is not a character. It is copied as it is, whatever it holds.
+
+When a mode has nothing to copy:
+
+- It gets no dated folder.
+- The log names it when an empty collection was left out.
+- A dated folder already written stays as it is.
+
+Other rules:
 
 - The collection copied is the one the application holds: the file of the data folder with what was recorded since.
 - A mode has one backup of its collection per day. It is deleted with its dated folder when the oldest backups are removed ([Backups kept](#backups-kept)).

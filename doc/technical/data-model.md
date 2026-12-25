@@ -746,7 +746,7 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 |---|---|
 | `startedAt` | same format as `ScanRun.startedAt` |
 | `triggerType` | `STARTUP`, `GAME_START`, `GAME`, `GAME_STOP`, `DAILY` or `MANUAL` |
-| `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`: one per game mode that had files. Empty when no mode had any |
+| `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`: one per game mode that had files or a collection copied. Empty when no mode had any |
 | `createdFolder` | this backup created at least one of these folders |
 | `copiedNames` | null if no file was copied. Otherwise the paths of the copied files, relative to the saves folder, one per line. Each path is added whole. Once the text reaches 3,900 UTF-16 units (the length JavaScript counts), a last line "…" is added, and the paths after it are dropped. The path that reaches the limit is kept, so the text can pass 3,900 units |
 | `error` | the blocking error, or the first failure on a file. It is the first item of `failures` |
