@@ -1107,6 +1107,25 @@ describe('sheet of the character', () => {
         }
       })
 
+      it.each(['Skills', 'Quests and Waypoints'])(
+        'opens the side window of the %s tab only once the sheet is read, not after a failure',
+        async (label) => {
+          const { w, pending, show } = await readings()
+          const side = () => [w.find('.preview-column').exists(), !w.get('.body').classes('whole')]
+          await show(BOB)
+          await openTab(w, label)
+          expect(side()).toEqual([false, false])
+          pending[0].reject(new Error('unreadable'))
+          await flushPromises()
+          expect(side()).toEqual([false, false])
+          await show(BOB)
+          await openTab(w, label)
+          pending[1].resolve(BOB_ITEMS)
+          await flushPromises()
+          expect(side()).toEqual([true, true])
+        },
+      )
+
       it('keeps the Mercenary tab while another character that has a mercenary is read', async () => {
         const { w, show } = await readings()
         await show({ ...BOB, hasMercenary: true })

@@ -293,12 +293,13 @@ const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill ===
 /** tabs that draw the items: their cards float */
 const FLOATING_TABS: Tab[] = ['overview', 'character', 'mercenary']
 const floats = computed(() => FLOATING_TABS.includes(shownTab.value))
-/** side window: skills, quests, auras if the mercenary has some */
+/** side window: skills, quests, auras if the mercenary has some; none as long as no character is read */
 const hasSide = computed(
   () =>
-    shownTab.value === 'skills' ||
-    shownTab.value === 'quests' ||
-    (shownTab.value === 'mercenary' && !!mercenary.value?.auras.length),
+    !!stats.value &&
+    (shownTab.value === 'skills' ||
+      shownTab.value === 'quests' ||
+      (shownTab.value === 'mercenary' && !!mercenary.value?.auras.length)),
 )
 
 // folded groups, choice remembered separately for the mules: by default the belt, and also the equipment for a mule
