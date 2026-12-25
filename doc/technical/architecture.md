@@ -2121,7 +2121,7 @@ The logic, without any window:
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
 | `channel` | `Channel`, function `listen` | listens on the named pipe of the data folder. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
-| `backend` | `Pace`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. It gives `Event::BackendLost` when the backend no longer answers, and logs it (rule below) |
+| `backend` | `Pace`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
@@ -2159,8 +2159,8 @@ Each function of the trait `System` is a single gesture: create, show, hide, loa
 
 - The request is `GET /api/settings`. This route does not wait for a scan.
 - The first byte of any answer is enough.
-- `PACE` gives the pause before each request, 5 s, and the longest wait for an answer, 5 s.
-- `LIMIT` gives the number of failures in a row that stop the overlay, 3. An answer sets the count back to zero.
+- `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer.
+- `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
 
 The study gives [the reasons for these values](../design/overlay-study.md#when-the-overlay-runs).
 

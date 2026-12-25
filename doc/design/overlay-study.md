@@ -258,21 +258,23 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 
 The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) only decides whether the overlay starts with the game. It has no effect on the stop.
 
-The stop when the backend no longer answers exists. The other starts and stops of the table are to build. Today the overlay is started by hand. It stops on the order `stop` of its pipe. It also stops when one of its windows is asked to close (see [development.md](../development/development.md#running-the-overlay)).
+The overlay already stops when the backend no longer answers. The other starts and stops of the table are to build. Today the overlay is started by hand. It stops on the order `stop` of its pipe. It also stops when one of its windows is asked to close (see [development.md](../development/development.md#running-the-overlay)).
 
 **When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
 
 | Point | Choice | Reason |
 |---|---|---|
-| request | `GET /api/settings` | this route is light. It never waits for a scan. `GET /api/status` can wait for one |
+| request | `GET /api/settings` | this route is light and never waits for a scan |
 | answer | any answer counts, even an error | a backend that refuses still runs |
 | pause before each request | 5 s | the overlay stops soon after the backend |
 | longest wait for an answer | 5 s | a frozen backend counts as lost |
-| failures in a row | 3 | a busy or restarted backend does not stop the overlay. One answer sets the count back to zero |
+| failures in a row | 3 | a busy or restarted backend does not stop the overlay |
 
+- One answer sets the count of failures back to zero.
+- `GET /api/status` does not suit, because it can wait for a scan.
 - The overlay stops about 20 s after the end of the backend. Windows takes about 2 s to refuse each request.
 - It stops about 30 s after the last answer of a frozen backend.
-- The rule is the same at the start. The first request leaves 5 s after the creation of the windows. A backend that is not ready yet has at least 15 s to answer.
+- The rule is the same at the start. The overlay sends its first request 5 s after the creation of the windows. A backend that is not ready yet has at least 15 s to answer.
 - A thread of its own sends the requests. The windows never wait for it.
 
 `--quit` keeps its rule. It targets the backend of a data folder.
