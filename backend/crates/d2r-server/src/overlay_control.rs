@@ -17,6 +17,9 @@ const PROGRAM: &str = "d2r-overlay.exe";
 
 /// Port to the program of the overlay.
 pub trait OverlayProgram: Send + Sync {
+    /// Whether the program is installed.
+    fn installed(&self) -> bool;
+
     /// Starts the overlay with the arguments `args`, without waiting for it.
     fn start(&self, args: &[String]) -> io::Result<Box<dyn StartedOverlay>>;
 }
@@ -41,6 +44,10 @@ impl Executable {
 }
 
 impl OverlayProgram for Executable {
+    fn installed(&self) -> bool {
+        self.0.is_file()
+    }
+
     /// Starts the program, which reads and writes nothing in the console of the application; its
     /// error names it.
     fn start(&self, args: &[String]) -> io::Result<Box<dyn StartedOverlay>> {
@@ -667,6 +674,7 @@ mod tests {
         // a program of Windows without any window, which lasts a minute
         let system = PathBuf::from(std::env::var("SystemRoot").unwrap()).join("System32");
         let ping = Executable(system.join("PING.EXE"));
+        assert!(ping.installed());
         let args = ["-n", "60", "127.0.0.1"].map(str::to_owned);
         let mut started = ping.start(&args).unwrap();
         assert!(started.ended().is_none());
@@ -708,6 +716,7 @@ mod tests {
     fn a_program_missing_on_the_disk_is_an_error_that_names_it() {
         let dir = TempDir::new().expect("temporary folder");
         let missing = Executable::beside(&dir.path().join("d2r-server.exe"));
+        assert!(!missing.installed());
         let error = missing.start(&[]).err().unwrap().to_string();
         let path = dir.path().join("d2r-overlay.exe").display().to_string();
         assert!(error.starts_with(&format!("{path}: ")), "{error}");

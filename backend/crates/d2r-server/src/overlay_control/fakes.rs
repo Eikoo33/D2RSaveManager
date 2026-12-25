@@ -12,6 +12,8 @@ use super::{OverlayControl, OverlayProgram, StartedOverlay};
 /// The program of the overlay: its starts recorded, its end decided by the test.
 #[derive(Default)]
 pub(crate) struct FakeProgram {
+    /// The program is not installed.
+    pub absent: bool,
     /// The program cannot be started.
     pub missing: bool,
     /// The arguments of each start.
@@ -40,6 +42,10 @@ impl FakeProgram {
 }
 
 impl OverlayProgram for FakeProgram {
+    fn installed(&self) -> bool {
+        !self.absent
+    }
+
     fn start(&self, args: &[String]) -> io::Result<Box<dyn StartedOverlay>> {
         if self.missing {
             return Err(io::Error::other("no such program"));
