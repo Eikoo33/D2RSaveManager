@@ -746,7 +746,7 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 |---|---|
 | `startedAt` | same format as `ScanRun.startedAt` |
 | `triggerType` | `STARTUP`, `GAME_START`, `GAME`, `GAME_STOP`, `DAILY` or `MANUAL` |
-| `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`. There is one per game mode that had files or a collection copied. Empty when no mode had either |
+| `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`. There is one per game mode that had something to copy, in the order of the modes. See below |
 | `createdFolder` | this backup created at least one of these folders |
 | `copiedNames` | null if no file was copied. Otherwise the paths of the copied files, relative to the saves folder, one per line. Each path is added whole. Once the text reaches 3,900 UTF-16 units (the length JavaScript counts), a last line "…" is added, and the paths after it are dropped. The path that reaches the limit is kept, so the text can pass 3,900 units |
 | `error` | the blocking error, or the first failure on a file. It is the first item of `failures` |
@@ -754,6 +754,18 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 | `gitStatus` | `NOTHING`, `COMMITTED`, `PUSHED` or `ERROR`. Null = git option disabled |
 | `gitCommit` | the short hash of the commit this backup created, or null |
 | `gitMessage` | the git error (output of the command), or "no remote branch" |
+
+The list `targetDirs` holds the dated folder of a mode in these cases:
+
+| The mode has | Its folder is in `targetDirs` |
+|---|---|
+| a character the backup can read, or a shared stash | yes |
+| a collection, a dated collection or trophies to copy | yes, whether the file was copied, was already up to date or failed to be copied |
+| only an empty collection, dated or not, and no character | no, even when the folder was written earlier in the day |
+| only collection files that cannot be read | no |
+
+- The list is empty when no mode is in a "yes" case, and when the backup could not start its copy (saves folder missing, backup folder inside it).
+- When a collection is copied: [Backups of a collection](../functional/business-rules.md#backups-of-a-collection).
 
 The list `failures`:
 

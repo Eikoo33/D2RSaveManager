@@ -3795,7 +3795,7 @@ flowchart TD
     B -- unreadable --> W[Not copied, a warning in the log]
     B -- some trophies --> C{Backup of the day<br/>holds the same?}
     B -- a collection or<br/>a dated collection --> E{Empty, and the mode<br/>has no character?}
-    E -- yes --> L[Not copied]
+    E -- yes --> L[Not copied: a backup<br/>made earlier in the day stays]
     E -- no --> C
     C -- yes --> U[Left as it is: counted unchanged]
     C -- no --> D[its file written<br/>in the dated folder of the mode]
@@ -3806,34 +3806,38 @@ flowchart TD
 | Case | What the backup does |
 |---|---|
 | the collection of the mode is not started | nothing, no log |
-| the collection is empty and the mode has no character | it is not copied |
+| the collection is empty and the mode has no character | it is not copied. A `collection.json` already in the backup of the day stays as it is |
 | the collection is started, and it holds at least one find or the mode has a character | it is written as `collection.json` at the top of the dated folder of the day of its mode |
 | the backup of the day already holds the same collection | it is left as it is |
 | the collection cannot be read | it is not copied. The good collection of the backup of the day stays. The log says so |
-| the mode has no character nor shared stash, but a collection with at least one find | its dated folder is created, holding only `collection.json` |
-| the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash, without `collection.json` |
+| the mode has no character nor shared stash, but a collection or a dated collection with at least one find, or trophies | its dated folder is created. It holds only the files of these three that are copied |
+| the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash. No `collection.json` is written. One already written that day stays as it is |
 
 The backup also copies the dated collection and the trophies of each mode, next to the collection:
 
 | Case | What the backup does |
 |---|---|
-| the dated collection is empty and the mode has no character | it is not copied |
+| the dated collection is empty and the mode has no character | it is not copied. A `collection-dated.json` already in the backup of the day stays as it is |
 | the mode has a dated collection, and it holds at least one find or the mode has a character | it is written as `collection-dated.json`, unless the backup of the day already holds the same one |
-| the mode has trophies | they are written as `collection-trophies.json`, unless the backup of the day already holds the same ones |
+| the mode has at least one trophy, with or without a character | the trophies are written as `collection-trophies.json`, unless the backup of the day already holds the same ones |
 | the mode has no dated collection, or no trophy | no such file |
 | the dated collection or the trophies cannot be read | not copied. The file of the backup of the day stays. The log says so once |
 
 What "empty" and "character" mean here:
 
-- A collection, dated or not, is empty when it is started but holds no find.
+- A collection, dated or not, is empty when it is started but holds no find. A find whose entry is no longer in the catalogue still counts.
 - A mode has a character when the backup takes at least one, in the saves folder or in an archive folder. A Classic character and a save that cannot be read do not count.
+- When the only character of a mode cannot be read, the mode is treated as a mode without a character. That backup ends with an error.
 - The shared stash is not a character. It is copied as it is, whatever it holds.
 
 When a mode has nothing to copy:
 
 - It gets no dated folder.
-- If an empty collection was left out, the log names the mode.
-- A dated folder already written stays as it is.
+- If an empty collection was left out, the log names the mode. It names it again at each backup.
+- Its dated folders already written are neither completed nor deleted for that reason. They still count among the [backups kept](#backups-kept).
+- The history of that backup does not name a dated folder of the mode, even when one was written earlier in the day.
+
+A mode that has something to copy keeps its dated folder, and the log does not name it as left out. Its dated folder of the day is completed as usual.
 
 Other rules:
 
