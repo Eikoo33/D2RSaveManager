@@ -28,6 +28,8 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 # `Display` and `Error` of the refusals (English text for the logs)
 thiserror = "2.0.21"
+# The named pipe of the orders of the notification-area icon.
+tokio = { version = "1.54.1", default-features = false, features = ["io-util", "net", "rt-multi-thread", "time"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 # The windows and their event loop.
 tao = { version = "0.38.0", default-features = false, features = ["rwh_06"] }

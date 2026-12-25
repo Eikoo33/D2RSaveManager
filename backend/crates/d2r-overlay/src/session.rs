@@ -467,6 +467,7 @@ mod tests {
         let launch = Launch {
             interface_url: "http://127.0.0.1:8080/".to_owned(),
             webview_dir: PathBuf::new(),
+            data_dir: PathBuf::new(),
         };
         (Session::start(system, &screen, &launch, visible), gestures)
     }

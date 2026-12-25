@@ -8,6 +8,7 @@
 //!
 //! The overlay reads nothing from the game and never simulates a key.
 
+mod channel;
 mod desktop;
 mod event;
 mod look;

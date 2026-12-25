@@ -17,6 +17,7 @@ use wry::{
     WebViewExtWindows,
 };
 
+use crate::channel;
 use crate::look::{PageLook, WindowLook};
 use crate::overlay::Event;
 use crate::page_guard::refuse_new_window;
@@ -61,6 +62,11 @@ pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
     let mut event_loop = EventLoopBuilder::<Event>::with_user_event()
         .with_any_thread(true)
         .build();
+    let events = event_loop.create_proxy();
+    let _channel = channel::listen(&launch.data_dir, move |event| {
+        // refused once the loop has ended: nothing left to do
+        let _ = events.send_event(event);
+    });
     let system = Native {
         desktop,
         // one folder and one set of processes of WebView2 for every window
