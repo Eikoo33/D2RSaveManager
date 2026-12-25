@@ -2,8 +2,9 @@
 //! character of a mode (`RG-ARC-01`), at the root and in the archive folders, and the shared
 //! stashes of the mode at the root. Nothing else is copied: a Classic character, a save that
 //! cannot be read or of an unknown game version (and its files), a shared stash of an archive
-//! folder, any other file. A name found in several folders of the saves in the same mode (the
-//! same name regardless of case) is taken once: the character whose save was modified last.
+//! folder, any other file. Of these, only a save that cannot be read is a failure. A name found
+//! in several folders of the saves in the same mode (the same name regardless of case) is taken
+//! once: the character whose save was modified last.
 
 use std::path::{Path, PathBuf};
 
@@ -42,7 +43,9 @@ pub struct KeptCharacter {
 }
 
 /// The files of `saves_dir` of each mode that has some, in the order of [`GameMode::ALL`], and
-/// the folders and saves that could not be listed or read, relative to `saves_dir`.
+/// the folders and saves that could not be listed or read, relative to `saves_dir`: a save whose
+/// file cannot be opened has the reason of the system, one whose content cannot be read the
+/// message of the scan ([`read_error_message`]) in `language`.
 ///
 /// The mode of a character is read from its save without its items
 /// ([`read_d2s_without_items`]): the game version and the hardcore flag lie before them, and
@@ -53,10 +56,12 @@ pub struct KeptCharacter {
 pub fn files_by_mode(
     store: &dyn SaveStore,
     saves_dir: &Path,
+    language: Language,
 ) -> (Vec<ModeFiles>, Vec<CopyFailure>) {
     let mut selection = Selection {
         store,
         saves_dir,
+        language,
         found: Vec::new(),
         characters: Vec::new(),
         failures: Vec::new(),
@@ -140,6 +145,8 @@ struct FoundCharacter {
 struct Selection<'a> {
     store: &'a dyn SaveStore,
     saves_dir: &'a Path,
+    /// The language of the reasons of the failures.
+    language: Language,
     /// The shared stashes taken so far, relative to the saves folder, each with its mode.
     found: Vec<(GameMode, PathBuf)>,
     /// The characters found so far, in order.
@@ -188,9 +195,9 @@ impl Selection<'_> {
     }
 
     /// Finds each character of the folder `folder` (relative), its files among `files`, with
-    /// the mode read in its save and the modification date of its save; a save whose file
-    /// or date cannot be read is a failure, and one that gives no mode ([`character_mode`]) is
-    /// ignored.
+    /// the mode read in its save and the modification date of its save; a save whose file,
+    /// date or content cannot be read is a failure, and one read without a supported mode
+    /// ([`character_mode`]) is ignored.
     fn characters(&mut self, folder: &Path, files: &[String]) {
         for save in files.iter().filter(|name| is_kind(name, "d2s")) {
             let relative = folder.join(save);
@@ -219,7 +226,7 @@ impl Selection<'_> {
                     }
                     Ok(None) => {}
                     Err(error) => {
-                        let reason = read_error_message(&error, Language::En);
+                        let reason = read_error_message(&error, self.language);
                         self.failures.push(failure(&relative, reason));
                     }
                 },
@@ -266,6 +273,7 @@ mod tests {
 
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_core::language::Language;
 
     use super::{KeptCharacter, ModeFiles, character_mode, files_by_mode};
     use crate::backup::CopyFailure;
@@ -322,7 +330,7 @@ mod tests {
             .with_file("Mules/lydia.ma0", Ok(b"map".to_vec()), 0)
             .with_file("Old/LYDIA.d2s", Ok(LYDIA.to_vec()), 150)
             .with_file("Hc/Lydia.d2s", Ok(HARDCORE.to_vec()), 50);
-        let (modes, failures) = files_by_mode(&store, SAVES.as_ref());
+        let (modes, failures) = files_by_mode(&store, SAVES.as_ref(), Language::En);
         let newest = ["Mules\\lydia.d2s", "Mules\\lydia.ma0"];
         assert_eq!(
             modes,
@@ -347,10 +355,10 @@ mod tests {
         let store = FakeStore::new(&[], &["B", "A"])
             .with_file("B/Lydia.d2s", Ok(LYDIA.to_vec()), 100)
             .with_file("A/Lydia.d2s", Ok(LYDIA.to_vec()), 100);
-        let (modes, _) = files_by_mode(&store, SAVES.as_ref());
+        let (modes, _) = files_by_mode(&store, SAVES.as_ref(), Language::En);
         assert_eq!(modes[0].characters, [kept("Lydia", "A", &["A/Lydia.d2s"])]);
         let store = store.with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 100);
-        let (modes, _) = files_by_mode(&store, SAVES.as_ref());
+        let (modes, _) = files_by_mode(&store, SAVES.as_ref(), Language::En);
         assert_eq!(modes, [lydia_alone()]);
     }
 
@@ -360,7 +368,7 @@ mod tests {
             .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 900)
             .with_broken("Lydia.d2s")
             .with_file("Mules/Lydia.d2s", Ok(LYDIA.to_vec()), 100);
-        let (modes, failures) = files_by_mode(&store, SAVES.as_ref());
+        let (modes, failures) = files_by_mode(&store, SAVES.as_ref(), Language::En);
         assert_eq!(
             modes[0].characters,
             [kept("Lydia", "Mules", &["Mules/Lydia.d2s"])]
@@ -396,7 +404,7 @@ mod tests {
             .with_file("saves/Mules/ModernSharedStashSoftCoreV2.d2i", "stash")
             .with_folder("saves/Expansion")
             .with_file("saves/Expansion/Hc.d2s", EXPANSION_HC);
-        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref());
+        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref(), Language::En);
         assert_eq!(
             modes,
             [
@@ -448,7 +456,7 @@ mod tests {
             .with_folder("saves/Deep/Deeper")
             .with_file("saves/Deep/Deeper/Lydia.d2s", LYDIA);
         assert_eq!(
-            files_by_mode(&disk, SAVES.as_ref()),
+            files_by_mode(&disk, SAVES.as_ref(), Language::En),
             (Vec::new(), Vec::new())
         );
     }
@@ -461,7 +469,7 @@ mod tests {
             .with_folder("saves/Mules")
             .with_file("saves/Mules/Broken.d2s", "not a save")
             .with_file("saves/Mules/Broken.key", "key");
-        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref());
+        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref(), Language::En);
         assert_eq!(
             failures,
             [CopyFailure {
@@ -482,7 +490,7 @@ mod tests {
             .with_file("saves/Lydia.d2s", LYDIA)
             .with_folder("saves/Mules")
             .with_unlistable("saves/Mules");
-        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref());
+        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref(), Language::En);
         assert_eq!(modes, [lydia_alone()]);
         let failure = |file: &str, reason: &str| CopyFailure {
             file: file.to_owned(),
@@ -504,7 +512,7 @@ mod tests {
             .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 0)
             .with_broken("Ghost.d2s")
             .with_broken("Lydia.key");
-        let (modes, failures) = files_by_mode(&store, SAVES.as_ref());
+        let (modes, failures) = files_by_mode(&store, SAVES.as_ref(), Language::En);
         assert_eq!(modes, [lydia_alone()]);
         assert_eq!(failures, []);
     }
@@ -514,7 +522,7 @@ mod tests {
         let disk = FakeDisk::default()
             .with_folder(SAVES)
             .with_unlistable(SAVES);
-        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref());
+        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref(), Language::En);
         assert_eq!(modes, []);
         assert_eq!(
             failures,

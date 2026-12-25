@@ -303,7 +303,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             // the saves are read under the lock of the writes, released before git, which
             // takes it itself
             let _writes = self.writes.hold();
-            let (modes, failures) = files_by_mode(&self.saves, &source);
+            let (modes, failures) = files_by_mode(&self.saves, &source, language);
             // the older copies are only looked for when every save was read: an unread one
             // may be the newest copy of a character
             let all_read = failures.is_empty();
@@ -517,7 +517,7 @@ fn failure_text(failure: &CopyFailure, language: Language) -> String {
 pub struct CopyFailure {
     /// The file, relative to the folder of the saves.
     pub file: String,
-    /// Reason given by the system.
+    /// Reason given by the system, or why the content of a save cannot be read.
     pub reason: String,
     /// Reason why the temporary file could not be deleted after the failure, none if it was.
     pub temporary_left: Option<String>,
@@ -997,14 +997,24 @@ mod tests {
 
     #[test]
     fn nothing_is_removed_when_some_saves_could_not_be_read() {
-        let disk = archived_since_the_last_copy()
-            .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
-            .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
-        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
-        let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
-        let run = service.run(BackupTrigger::Manual).expect("run");
-        assert_eq!((run.copied_files, run.failed_files), (1, 1));
-        assert_eq!(target.deleted(), Vec::<PathBuf>::new());
+        for disk in with_an_unread_save(archived_since_the_last_copy) {
+            let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+            let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+            let run = service.run(BackupTrigger::Manual).expect("run");
+            assert_eq!((run.copied_files, run.failed_files), (1, 1));
+            assert_eq!(target.deleted(), Vec::<PathBuf>::new());
+        }
+    }
+
+    /// The disk of `disk` with one more save: one whose file cannot be opened, then one whose
+    /// content cannot be read.
+    fn with_an_unread_save(disk: fn() -> FakeDisk) -> [FakeDisk; 2] {
+        [
+            disk()
+                .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
+                .with_unreadable("C:\\D2R\\saves\\Locked.d2s"),
+            disk().with_file("C:\\D2R\\saves\\Broken.d2s", "not a save"),
+        ]
     }
 
     /// [`two_modes`], with the backups of the day and older backups of both modes and without
@@ -1089,15 +1099,14 @@ mod tests {
 
     #[test]
     fn a_copy_with_an_error_deletes_no_backup() {
-        let disk = with_older_backups()
-            .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
-            .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
-        let target = FakeBackupTarget::default();
-        let run = keeping(1, &disk, &target)
-            .run(BackupTrigger::Manual)
-            .expect("run");
-        assert!(run.error.is_some());
-        assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+        for disk in with_an_unread_save(with_older_backups) {
+            let target = FakeBackupTarget::default();
+            let run = keeping(1, &disk, &target)
+                .run(BackupTrigger::Manual)
+                .expect("run");
+            assert!(run.error.is_some());
+            assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+        }
     }
 
     #[test]
@@ -1183,6 +1192,49 @@ mod tests {
                 ..warlock_run(BackupTrigger::Manual)
             }
         );
+    }
+
+    #[test]
+    fn a_save_whose_content_cannot_be_read_is_told_by_the_run_and_the_log_and_not_copied() {
+        let disk = saves()
+            .with_folder("C:\\D2R\\saves\\Mules")
+            .with_file("C:\\D2R\\saves\\Mules\\Broken.d2s", "not a save")
+            .with_file("C:\\D2R\\saves\\Mules\\Broken.key", "key");
+        for (language, cause) in [
+            ("en", "Mules\\Broken.d2s: Not a valid .d2s file"),
+            (
+                "fr",
+                "Mules\\Broken.d2s : Ce n'est pas un fichier .d2s valide",
+            ),
+        ] {
+            let configured = ConfiguredSettings {
+                language: language.to_owned(),
+                ..configured(COPIES, false)
+            };
+            let target = FakeBackupTarget::default();
+            let service = backups(&configured, &disk, &target, &no_git());
+            let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+            assert_eq!(
+                run,
+                Ok(BackupRun {
+                    created_folder: true,
+                    copied_files: 1,
+                    copied_bytes: 2,
+                    failed_files: 1,
+                    copied_names: Some("Lydia.d2s".to_owned()),
+                    error: Some(cause.to_owned()),
+                    failures: vec![cause.to_owned()],
+                    ..warlock_run(BackupTrigger::Manual)
+                })
+            );
+            assert_eq!(
+                logs,
+                [(
+                    Level::WARN,
+                    format!("Backup of the saves (MANUAL) to {WARLOCK_DAY}: {cause}")
+                )]
+            );
+        }
     }
 
     #[test]
