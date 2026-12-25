@@ -3,11 +3,14 @@
 //! follows the same rule on a file of its own ([`crate::overlay_link`]).
 
 use std::fs::{self, File};
-use std::io::{self, ErrorKind};
+use std::io::{self, ErrorKind, Read};
 use std::path::Path;
 
 /// Name of the lock file, in the data folder.
 const LOCK_FILE: &str = "d2r-save-manager.lock";
+
+/// The error of a read in a part of a file that another handle has locked.
+const ERROR_LOCK_VIOLATION: i32 = 33;
 
 /// The lock of the data folder, held until dropped.
 #[derive(Debug)]
@@ -46,23 +49,21 @@ pub fn held(data_dir: &Path) -> io::Result<bool> {
     held_file(data_dir, LOCK_FILE)
 }
 
-/// Whether a process holds the lock of the file `name` of `data_dir`; nothing is created.
+/// Whether a process holds the lock of the file `name` of `data_dir`; nothing is created. The
+/// lock is never taken, not even for an instant: a process that starts meanwhile gets it. The
+/// file is read instead, which Windows refuses while another handle holds the lock.
 pub(crate) fn held_file(data_dir: &Path, name: &str) -> io::Result<bool> {
-    let file = match File::options().write(true).open(data_dir.join(name)) {
+    let mut file = match File::open(data_dir.join(name)) {
         Ok(file) => file,
         // no process ever held it
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
         Err(error) => return Err(error),
     };
-    match file.try_lock() {
-        // free: released when `file` is dropped
-        Ok(()) => Ok(false),
-        Err(error) => {
-            let error = io::Error::from(error);
-            (error.kind() == ErrorKind::WouldBlock)
-                .then_some(true)
-                .ok_or(error)
-        }
+    match file.read(&mut [0]) {
+        Ok(_) => Ok(false),
+        Err(error) => (error.raw_os_error() == Some(ERROR_LOCK_VIOLATION))
+            .then_some(true)
+            .ok_or(error),
     }
 }
 
@@ -84,6 +85,8 @@ pub fn interface_url(address: &str, port: u16) -> String {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::thread;
 
     use super::{held, interface_url, lock};
     use tempfile::TempDir;
@@ -125,6 +128,26 @@ mod tests {
         assert!(!held(&data_dir).unwrap());
         // seeing it free leaves it free
         assert!(lock(&data_dir).unwrap().is_some());
+    }
+
+    #[test]
+    fn looking_at_the_lock_never_refuses_it_to_the_process_that_takes_it() {
+        let dir = TempDir::new().expect("temporary folder");
+        drop(lock(dir.path()).unwrap());
+        let taken = AtomicBool::new(false);
+        let refused = thread::scope(|scope| {
+            scope.spawn(|| {
+                while !taken.load(Ordering::SeqCst) {
+                    held(dir.path()).unwrap();
+                }
+            });
+            let refused = (0..2000)
+                .filter(|_| lock(dir.path()).unwrap().is_none())
+                .count();
+            taken.store(true, Ordering::SeqCst);
+            refused
+        });
+        assert_eq!(refused, 0);
     }
 
     #[test]
