@@ -471,12 +471,14 @@ The backend sends no security header with its pages, such as `Content-Security-P
 
 ### Tests and coverage
 
-The rule of 100 % holds with the pattern of the notification-area icon. The logic is pure, and the window is behind a trait.
+The pattern is that of the notification-area icon. The logic is pure, and the windows are behind a trait. The rule of 100 % holds for everything that decides. Only the direct calls to the windows, to the shortcut and to the foreground stay out of the coverage and of the mutations.
 
 | Part | Test |
 |---|---|
 | logic: folded, open, cards, places, messages | pure functions, without a window |
-| adapter of `tao` and `wry` | behind a trait, with a fake written by hand |
+| what each window and its page are (`look.rs`) | the properties are compared before any window is created |
+| creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
+| calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`) | no automatic test covers them. These files decide nothing |
 | real windows | one integration test, `native_windows.rs`, alone in its process. Its windows stay hidden. It is ignored by default, because it starts WebView2 on the desktop of the user |
 | opening of the panel, shortcut | no automatic test: it would take the keyboard of the user. They are tried by hand |
 | no simulated key, `unsafe` code in one module | a test reads the sources (`sources.rs`) |

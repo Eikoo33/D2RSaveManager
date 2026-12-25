@@ -2073,13 +2073,20 @@ This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothin
 flowchart LR
   main["main, desktop"] --> startup
   startup -->|"Launch"| native
-  native -->|"message, click, shortcut"| event
-  event -->|"Event"| shell
+  native -->|"what the event loop says"| session
+  session -->|"click, closing"| event
+  session -->|"Event"| shell
   shell --> overlay
   overlay -->|"Command"| shell
-  shell -->|"trait OverlayWindows"| native
-  native -->|"trait Desktop"| desktop["desktop: Session"]
-  native --> guard["page_guard"]
+  shell -->|"trait OverlayWindows"| session
+  session -->|"WindowLook, PageLook"| look
+  session -->|"trait System"| native
+  native -->|"message, address"| look
+  look -->|"message"| event
+  look -->|"address"| guard["page_guard"]
+  native -->|"trait Desktop"| desktop["desktop: UserDesktop"]
+  desktop -->|"shortcut"| event
+  native -->|"new window"| guard
   native --> win32
   desktop --> win32
 ```
@@ -2092,23 +2099,25 @@ The logic, without any window:
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
-| `event` | functions `of_shortcut`, `of_page`, `of_window`, `registered` | turns a press of the shortcut, a message of a page, a click on the button of the band or the closing of a window into an `Event`. It logs a refused message and a refused shortcut |
+| `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns a press of the shortcut, a message of a page, a click on the button of the band or the closing of a window into an `Event`. It logs a refused message and a refused shortcut |
 | `page_guard` | functions `may_load`, `refuse_new_window` | says whether a window may load an address: only those of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs what fails and goes on |
-| `startup` | `run`, `Launch` | reads the configuration with `Config` of `d2r-server`, opens the log file, checks that WebView2 is there, then runs the windows |
+| `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
+| `session` | `Session`, `Happened`, trait `System` | creates the windows in their order, then does what each event of the loop asks. It implements `OverlayWindows`. It acts on the windows through the trait `System`, whose functions are single gestures: create, show, hide, load, resize, give the keyboard |
+| `startup` | `run`, `Launch`, functions `arguments`, `variable` | reads the arguments and the environment variables. It reads the configuration with `Config` of `d2r-server`, opens the log file, checks that WebView2 is there, then runs the windows |
 
 The windows:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `native` | `run`, trait `Desktop` | creates the band, its button, the panel and the card with `tao`, their pages with `wry`, and runs the event loop. It implements `OverlayWindows` |
-| `desktop` | `Session`, `launch` | implements `Desktop` on the session of the user: shows the panel, gives it the keyboard, takes the shortcut with `global-hotkey` |
+| `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`: the windows with `tao`, their pages with `wry`. It decides nothing |
+| `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the session of the user: shows the panel, gives it the keyboard, takes the shortcut with `global-hotkey` |
 | `win32` | functions `take_foreground`, `disable`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
 
-**What the tests run.** The logic, `event`, `page_guard`, `shell` and `startup` are tested with fakes written by hand. `win32` is tested on message-only windows, which Windows never shows. No automatic test runs `desktop`, `take_foreground` nor `main`: they would take the keyboard of the user. The test of `native` keeps its windows hidden, and it is ignored by default.
+**What the tests run.** Every module of the first table is tested without any window. `shell` and `session` use fakes written by hand. `win32` is tested on message-only windows, which Windows never shows. No automatic test runs `desktop`, `take_foreground` nor `main`: they would take the keyboard of the user. The test of `native` keeps its windows hidden, and it is ignored by default. The mutations leave out `native`, `desktop`, `main` and `take_foreground`.
 
-**Windows of `native`.**
+**Windows created by `session`.**
 
 - The band is created visible. The mouse goes through it. Its page is disabled.
 - The button of the band is a transparent window without a page. A left click on it is the event of the message `toggle`.

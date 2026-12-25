@@ -132,7 +132,8 @@ The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in 
   - `profile = "mutants"` in `backend/.cargo/mutants.toml`, so every cargo-mutants run uses it.
 - **Scope**, in `backend/.cargo/mutants.toml`:
   - every crate of the workspace (`d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, `d2r-server`, `d2r-overlay`, `d2r-replay`) and `xtask`;
-  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs`, `bounded_wait.rs` and `trash.rs` stay in the scope.
+  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs`, `bounded_wait.rs` and `trash.rs` stay in the scope;
+  - except `native.rs`, `desktop.rs` and `main.rs` of `d2r-overlay`, and the function `take_foreground` of its `win32.rs` (`exclude_re`). They only call the windows and the desktop of the user. No automatic test runs them.
 - **Verdicts**:
 
   | cargo-mutants outcome | Meaning | Treatment |
@@ -215,7 +216,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 4208, in 172 files | 100% | empty |
-| Rust backend | 3473 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100% | empty (coverage, mutations and layers) |
+| Rust backend | 3503 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 

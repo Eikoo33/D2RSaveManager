@@ -94,13 +94,15 @@ mod tests {
 
     #[test]
     fn the_shortcut_acts_when_pressed_not_when_released() {
-        let sent = RefCell::new(vec![]);
-        let on_shortcut = on_shortcut(|event| sent.borrow_mut().push(event));
-        let id = shortcut().id();
-        for state in [HotKeyState::Released, HotKeyState::Pressed] {
-            on_shortcut(GlobalHotKeyEvent { id, state });
+        for (state, expected) in [
+            (HotKeyState::Pressed, &[Event::ShortcutPressed][..]),
+            (HotKeyState::Released, &[]),
+        ] {
+            let sent = RefCell::new(vec![]);
+            let id = shortcut().id();
+            on_shortcut(|event| sent.borrow_mut().push(event))(GlobalHotKeyEvent { id, state });
+            assert_eq!(*sent.borrow(), expected, "{state:?}");
         }
-        assert_eq!(*sent.borrow(), [Event::ShortcutPressed]);
     }
 
     #[test]
