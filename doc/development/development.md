@@ -572,10 +572,12 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
 
 ### `release.yml`
 
-`.github/workflows/release.yml` runs on the push of a version tag `X.Y`.
+`.github/workflows/release.yml` runs on the push of a version tag. The tag is `X.Y`, or `X.Y.Z` for a patch release.
 
 1. It checks the tag against `version` of `[workspace.package]` in `backend/Cargo.toml`.
-2. It checks that the tagged commit is on `main`, since a release is always made from `main`. Otherwise the workflow stops.
+2. It checks that the tagged commit is on the branch of the release. Otherwise the workflow stops.
+   - A tag `X.Y` must be on `main`.
+   - A tag `X.Y.Z` must be on the patch branch `X.Y.x`.
 3. The `version` job refuses a tag without the release note `doc/versions/release-notes/<tag>.md` (new features and bug fixes), unless the release already exists.
 4. It reruns the full CI: `ci.yml` called as `workflow_call`, with `mutations: false`. No full mutation run until further notice.
 5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.

@@ -489,9 +489,15 @@ Then commit every file it writes.
 
 ### Release
 
-`.github/workflows/release.yml` runs on the push of a tag `X.Y`.
+`.github/workflows/release.yml` runs on the push of a tag `X.Y`, or `X.Y.Z` for a patch release.
 
-1. The tag must match `X.Y.0` of `backend/Cargo.toml`. Its commit must be on `main`, because a release is always made from `main`.
+1. It checks the tag. The tag must match the version of `backend/Cargo.toml`. Its commit must be on the branch of the release.
+
+   | Tag | Version of `backend/Cargo.toml` | Branch of the release |
+   |---|---|---|
+   | `X.Y` | `X.Y.0` | `main` |
+   | `X.Y.Z` | `X.Y.Z` | the patch branch `X.Y.x` |
+
 2. It reruns the CI, without the full mutation run for now (`mutations: false`).
 3. It builds the setup on `windows-latest`: toolchain of `rust-toolchain.toml`, `cargo-about` 0.9.3, Node 22, Inno Setup.
 4. It publishes the release.
