@@ -757,6 +757,8 @@ The interface is a web application, served on the user's machine by the backend,
   - The mules are sorted from the most free to the least free. The "Sort" list is disabled during the room search.
   - A card shows the shape of the size and "N free spots" / "N places libres".
   - A row shows the shape and the number alone, just before the level. Its tooltip gives the full sentence.
+  - When no mule has room, the list says "No mule has room for a 2×2 item." / "Aucune mule n’a de place pour un objet 2×2.", with the chosen size.
+  - When the filter by name hides every mule that has room, the list says "No character matches." / "Aucun personnage ne correspond." instead.
 
 - <a id="rg-mule-01"></a>**RG-MULE-01** The computation takes into account the real size and position of each item.
   - Hidden items ([RG-OBJ-01](#rg-obj-01)), not listed, still occupy their cells.
@@ -1029,13 +1031,15 @@ The interface is a web application, served on the user's machine by the backend,
   - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
   - **After a new search that failed**: an error message takes the place of the rows. The same message shows when the first search of the tab fails.
     - The rows and the counts of the former search disappear. The card of its item closes.
+    - The foot stays, but it is empty.
     - The search window no longer shows the qualities and the types. Their numbers came from the former search.
+    - The list of the owners only offers "All" and the chosen owner. This owner stays chosen.
     - The button "Retry" / "Réessayer", under the message, runs the search again.
     - The search also runs again in these cases:
       - the text, a filter or the sort changes;
       - a scan finds a change;
       - an item enters or leaves the buffer, under "In the buffer only".
-  - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example.
+  - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example. The same applies when "Show more" fails.
   - **"Show more" just after typing**: the interface searches a new text after a short wait. During this wait, "Show more" searches the new text at once. Its results replace the former rows.
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.

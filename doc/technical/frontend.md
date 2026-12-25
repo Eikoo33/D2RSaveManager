@@ -82,14 +82,17 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 `loading` is true while a reading runs and no list has been read yet. "Loading…" then shows. If every reading has failed, "Loading…" shows again at the next one.
 
-When no reading runs any more, an empty list shows one of these texts:
+In the other cases, an empty list shows one of these texts. The text stays while the lists are read again:
 
 | View | Text |
 |---|---|
 | the Shared stash location | `noSaveInMode`, or `stash.none` |
-| the list of characters, with a room search | `chars.spaceNone` |
+| the list of characters, with a room search, when no mule has room | `chars.spaceNone` |
+| the list of characters, with a room search, when the filter by name hides the mules that have room | `chars.noMatch` |
 | the list of characters, filtered by name or by class, or limited to the played characters or to the mules | `chars.noMatch` |
 | the list of characters, without any of these | `noSaveInMode`, or `chars.empty` |
+
+In an archive folder, without a filter by name or by class, `chars.dropHint` follows the text.
 
 ### Escape and the character sheet
 
@@ -494,9 +497,10 @@ In `main.results`, the list and the card of the chosen item stand side by side i
 |---|---|---|
 | `filters` | `ItemFilterValues` | the values of the filters |
 | `facets` | the `qualities`, `categories`, `codes` and `owners` of the last results, or null | the values found, null before the first results and after a new search that failed |
+| `ownerName` | `string`, optional | the name of the chosen owner, which `ItemsView` keeps in `labels` |
 | event `change` | `Partial<ItemFilterValues>` | the filter that changes, alone, with its new value |
 
-While `facets` is null, the blocks Quality and Type are absent, and the list of the owners only offers "All". The numbers of these values would be those of another search. The active filters stay above the results, each with its ✕.
+While `facets` is null, the blocks Quality and Type are absent, and the list of the owners only offers "All" and the chosen owner. The numbers of these values would be those of another search. The active filters stay above the results, each with its ✕.
 
 ### Search and filters
 
@@ -522,7 +526,7 @@ While `facets` is null, the blocks Quality and Type are absent, and the list of 
 | at 0 | `zero` | no (`disabled`) |
 | chosen | `on` | yes, even at 0, so that a click removes it |
 
-The list of the owners only offers the owners of the results.
+The list of the owners offers the owners of the results. The chosen owner stays in the list even when the results do not hold it (`missingOwner`). It then has no number.
 
 **"In the buffer only"** / « Dans le tampon uniquement » (`items.bufferedOnly`), under "Ethereal only":
 
@@ -540,7 +544,7 @@ Above the list:
 | `.toolbar` | the count, "searching…" while a new search or "Show more" waits for its answer, the sort |
 | `.filter-strip` | the active filters, then the help line `items.listHelp` |
 
-- The count joins two texts. `items.count` gives the items, the `total` of the answer. `items.rows` gives the rows, its `entryTotal`. A group is one row, open or not. Before the first answer, and after a new search that failed, it shows "…".
+- The count joins two texts. `items.count` gives the items, the `total` of the answer. `items.rows` gives the rows, its `entryTotal`. A group is one row, open or not. Before the first answer, and after a new search that failed, it shows "… items".
 - `activeFilters` lists the filters that have a value, in the order of the search window. Each one is a `li` of a `.chip-list`. It holds the name of the filter when its value needs it, then the value, then a ✕ (`button.ghost.remove`, `items.removeFilter`).
 - The label of a chosen value comes from the results already read (`labels`). The last results may stop offering this value.
 - "Reset filters" (`items.reset`) follows them. Without any filter, `items.noFilter` stands there.
@@ -569,8 +573,9 @@ Under the list, `.results-foot` stays visible:
 - The user can click "Show more" before the answer of `readAgain`. The rows shown are then `outdated`. So `showMore` reads every page again, with the next one.
 - After a failure, the page asked for is forgotten. `askedPage` goes back to the last page shown, or to the first page when a new search failed. So the next `readAgain` adds no page.
 - After a new search that failed, `dropResults` empties the results, the rows and the chosen item. It keeps the message in `failure`. The list then shows this message in `.error-text`, with `role="alert"`, and the button "Retry" (`items.retry`). No toast shows.
-- "Retry" gives the focus to the list and calls `search`. While a search runs, the message is hidden. The next read that succeeds removes it.
-- When another read fails, `toastError` shows the error and the rows stay.
+- "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. It stays, with "Retry", while `readAgain` waits for its own. The next read that succeeds removes it.
+- `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
+- `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
 
