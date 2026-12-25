@@ -526,7 +526,7 @@ Under the list, `.results-foot` stays visible:
 
 ### Results read again
 
-`readFrom(first)` of `ItemsView` reads the pages from `first` to the last one asked for (`askedPage`), one call of `api.items` per page. Three functions call it:
+`readFrom(first)` of `ItemsView` reads the pages from `first` to the last one asked for (`askedPage`). It calls `api.items` once per page. Three functions call `readFrom`:
 
 | Function | When | Pages read | "searching…" | Open groups |
 |---|---|---|---|---|
@@ -535,10 +535,10 @@ Under the list, `.results-foot` stays visible:
 | `readAgain` | `store.revision` changes, or the buffer changes under "In the buffer only" | every page shown | not shown | kept |
 
 - With `readAgain`, the rows stay until the answer. Vue then updates them in place, by their keys. So the list keeps its scroll position.
-- A `readAgain` can start before the answer of a search or of "Show more". It then takes its place: it reads the pages asked for. "searching…" stays until its answer. After a new search (`newSearch`), the groups still close.
-- "Show more" can come before the answer of a `readAgain`. `showMore` then reads every page again, since the rows shown are `outdated`.
-- Only the last read started counts (`requestId`).
-- `foundAgain` finds the chosen item in the new results. It uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts), then looks for its own identifier in the hands of another owner. The card shows the item as it is now. It closes when the item is not found.
+- `readAgain` can start before the answer of a search or of "Show more". It then replaces that read, and reads the pages asked for. "searching…" stays until the answer of `readAgain`. If the replaced read was a new search (`newSearch`), the groups still close.
+- The user can click "Show more" before the answer of `readAgain`. The rows shown are then `outdated`. So `showMore` reads every page again, with the next one.
+- Only the answer of the last read started counts (`requestId`).
+- `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
 
 ### Results
 
@@ -633,9 +633,9 @@ An item is never both, so at most one of the two shows. `tCount` chooses the tex
 
 The composable returns the answer (`info`) and the loading flag (`loading`), given to `CopiesPanel`. It:
 
-1. empties the answer when the key changes, and asks nothing while the key is null;
+1. empties the answer when the key changes. It asks nothing while the key is null;
 2. loads again when the key changes and at each `store.revision` (a scan or a write). At a new revision, the former answer stays shown until the new one;
-3. shows the loading text while there is no answer yet, then drops an answer that arrives after the key changed;
+3. shows the loading text while there is no answer yet. It drops an answer that arrives after the key changed;
 4. reports a failure with `toastError` (an error toast). What was shown stays.
 
 The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:

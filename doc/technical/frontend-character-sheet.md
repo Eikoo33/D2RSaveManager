@@ -253,7 +253,7 @@ Which tab is shown:
 
 While another character is read, every tab shows "Loading…" (`loading`). The Items tab shows it in its list, under its filter.
 
-A new read of the character shown keeps the tab drawn until the answer. `load` tells the two cases apart by the `id` of the last sheet read (`shownId`).
+When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the last character read. `load` compares it with the `id` of the character to read, to tell the two cases apart.
 
 ### Bar under the tabs
 
@@ -1511,7 +1511,7 @@ What happens next:
 
 - The layout highlights the tile of `selected` only.
 - A click on a tile (`.tile`), on a link (`.link`) or on the tab bar (`.subtabs`) does not close the cards. A click elsewhere closes the cards without a pin. The choice of the weapon set is such a click.
-- `load` reads the sheet. It keeps the cards of the items still there, with `reread` of `useSheetCards`. `hold` runs first when another character is read.
+- `load` reads the sheet. When it reads another character, it first calls `hold` of `useSheetCards`. After the answer, it calls `reread` of `useSheetCards`, which keeps the cards of the items still there.
 - A card that grows stays inside the visible part of the sheet:
   - `useFloatingCards` raises a card that was never moved. It never raises it above `.subtabs`;
   - `useDraggableCard` brings back a card that was moved.
