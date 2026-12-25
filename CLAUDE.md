@@ -93,6 +93,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
 - **Patch versions `X.Y.Z`** (user rules, 2026-12-25): a version is `X.Y.Z`, where `Z` is the number of a patch release; release `X.Y` is `X.Y.0`.
   - A patch version does not exist by default: create one only when the user asks for it.
   - Its branch is `X.Y.x` (`1.8.x`), always created from the tag `X.Y`. The branch is kept alive after a release, for the next bugs: never delete it without the user's request.
+  - As soon as the branch `X.Y.x` is created, its version is `X.Y.1-beta` everywhere the version goes, until its release.
   - A bug of a patch version is fixed in a worktree branch created from `X.Y.x` and merged back into it, with the same TDD, runners and documents as any work.
   - A release is made either from `main` or from `X.Y.x`. A release of `main` keeps the tag and the version `X.Y`. A release of `X.Y.x` has the tag and the version `X.Y.Z`. The rules "always from `main`" and "tagged `X.Y`" below hold for the releases of `main`.
   - A release of `X.Y.x` also merges that branch into `main`, so that `main` gets its fixes.
