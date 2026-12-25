@@ -115,7 +115,7 @@ graph TD
 - **No logic in the inbound adapters.**
   - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
   - Any other inbound adapter would call the same use cases.
-  - There is one exception, the overlay. `d2r-server` itself decides when to start it and stop it (modules `overlay_control` and `game_follower`). The overlay is a process beside the application, like the icon. No use case knows it. Only its setting and the state of the game come from `d2r-app`.
+  - There is one exception, the overlay. `d2r-server` itself decides when to start it and stop it (modules `overlay_control` and `game_follower`). The overlay is another process. No use case knows it. Only its setting and the state of the game come from `d2r-app`.
   - The assembly holds no logic either. The facade of `d2r-app` sequences the use cases (a scan, then its history). Its tests use the fakes of the ports.
 - **The API DTOs live in `d2r-app`**, each in the folder of its domain.
   - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.
@@ -2098,9 +2098,10 @@ Assembly and life cycle.
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
 - `stop` and `open_settings` can wait 2 s. `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
-- `TrayLoop` calls `running` when the pointer is on the icon. This is a short read, without any wait.
+- `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits when `start` is launching the program, for the time Windows takes to create the process.
+- `stop` does nothing for an overlay already asked to stop, except a line in the log.
 
-**`game_follower`.** `GameFollower::look` first watches the end of the overlay. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. `serve` of `startup` starts this task only with the icon. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+**`game_follower`.** `GameFollower::look` first watches the end of the overlay. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. `serve` of `startup` starts this task only when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. It starts it even if Windows refuses the icon. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
 
 ### d2r-overlay modules
 
@@ -2229,7 +2230,7 @@ The panel and the card start at their height in `Places`. This height is also th
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
-The orders of the icon come from the module `channel`. The menu of the icon does not send them yet.
+The orders of the icon come from the module `channel`. The menu of the icon, the end of the game and Quit send them.
 
 The loss of the backend comes from the module `backend`.
 

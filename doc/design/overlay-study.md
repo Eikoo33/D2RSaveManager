@@ -147,6 +147,7 @@ flowchart TB
     end
     subgraph Overlay["d2r-overlay.exe"]
         Loop["Window loop and global shortcut"]
+        Watch["Watch of the backend, on its own thread"]
         Band["Band window and its button"]
         Panel["Panel window"]
         Cards["Card window"]
@@ -169,7 +170,8 @@ flowchart TB
     Cards --> Engine
     Hud --> Engine
     Engine -->|"page and /api, 127.0.0.1"| Backend
-    Loop -->|"does it still answer?"| Backend
+    Watch -->|"does it still answer?"| Backend
+    Watch -->|"no longer: stop"| Loop
     Game -->|"writes"| Saves
     Backend -->|"reads"| Saves
 ```
@@ -198,7 +200,7 @@ The existing icon of `d2r-save-manager.exe` is the only one. Its menu has three 
 - The application looks for `d2r-overlay.exe` beside its own executable.
 - A line of the menu says whether the overlay runs.
 - A command without effect in the current state is greyed. "Start the overlay" is greyed while the overlay runs. The other two are greyed while it does not run.
-- An overlay started by hand counts too. The menu sees it, stops it and opens its settings.
+- An overlay started without the application counts too. The menu sees it, stops it and opens its settings.
 - When the program cannot be started, the log says why. Nothing else changes.
 
 ### Channel between the processes
@@ -257,8 +259,8 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | Event | What happens |
 |---|---|
 | the game starts | the overlay starts when its setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) asks for it |
-| the game closes | the overlay always stops, even when the player started it by hand |
-| the player uses the menu of the icon | the overlay starts or stops by hand |
+| the game closes | the overlay always stops, even when the player started it from the menu or without the application |
+| the player uses the menu of the icon | the overlay starts or stops at once |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the icon stops the overlay first |
 
@@ -277,13 +279,15 @@ flowchart TB
     Setting -->|"no"| Wait
     Setting -->|"yes"| Runs{"An overlay already runs?"}
     Runs -->|"yes"| Wait
-    Runs -->|"no"| Start["Start the overlay"]
+    Runs -->|"no"| Start{"Can the program be started?"}
     Change -->|"it closed"| Stop["Send the order stop"]
     Stop --> Taken{"Order taken?"}
     Taken -->|"yes, or no overlay runs"| Wait
     Taken -->|"no, started by the application"| Force["End its process by force"]
-    Taken -->|"no, started by hand"| Refused["Log the failure"]
-    Start --> Wait
+    Taken -->|"no, started without the application"| Refused["Log the failure"]
+    Start -->|"yes, the overlay starts"| Wait
+    Start -->|"no"| Missing["Log the reason"]
+    Missing --> Wait
     Force --> Wait
     Refused --> Wait
     Wait --> Look
@@ -292,10 +296,22 @@ flowchart TB
 - Only a change of the game counts. An overlay that stops during the game is not started again before the next game.
 - A game that already runs when the application starts counts as a start of the game.
 - An overlay started without the game goes on until a game closes.
-- An overlay that has taken the order `stop` is never ended by force.
-- **Without the icon** ([`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`), the application neither starts nor stops the overlay. A test server therefore never opens it above the game of the person who plays.
+- An overlay that has taken the order `stop` is never ended by force. A second stop changes nothing while the overlay closes.
+- **Without the icon** ([`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`), the application neither starts nor stops the overlay. Only this property counts. When it is `true` and Windows refuses the icon, the overlay still follows the game. A test server therefore never opens it above the game of the person who plays.
 
-**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code. Such an end is a crash, or a window closed from outside. The application does not see the exit code of an overlay started by hand.
+**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
+
+Such an end has one of these causes:
+
+- a crash;
+- a window closed from outside;
+- a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
+- another overlay that took the lock first;
+- the backend that no longer answered for a while.
+
+The log of the overlay often gives the cause. It says nothing of a crash. The application does not see the exit code of an overlay started without it.
+
+**After `--quit` or Ctrl+C.** The application sends no order to the overlay. The overlay sees that the backend no longer answers. It then stops by itself, about 20 s later.
 
 **When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
 
@@ -314,7 +330,7 @@ flowchart TB
 - The rule is the same at the start. The overlay sends its first request 5 s after the creation of the windows. A backend that is not ready yet has at least 15 s to answer.
 - A thread of its own sends the requests. The windows never wait for it.
 
-`--quit` keeps its rule. It targets the backend of a data folder.
+`--quit` keeps its rule. It targets the backend of a data folder, not the overlay.
 
 ### The page
 
@@ -573,7 +589,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
 | calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
-| loss of the backend (`backend.rs`) | a fake backend on a free port, which answers, stays silent or closes the connection |
+| loss of the backend (`backend.rs`) | a fake backend on a free port, which answers, answers too late or closes the connection |
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
 | real windows | one integration test, `native_windows.rs`, alone in its process |

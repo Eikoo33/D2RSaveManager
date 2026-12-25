@@ -150,7 +150,7 @@ Details of some keys:
 | [`overlayOpacity`](#overlayopacity) | a change is logged at `INFO` |
 | [`overlayStartWithGame`](#overlaystartwithgame) | the overlay always stops when the game closes, whatever the value |
 | [`overlayStartWithGame`](#overlaystartwithgame) | read at each start of the game. A change during a game counts from the next one |
-| [`overlayStartWithGame`](#overlaystartwithgame) | no effect without the [notification-area icon](#notification-area-icon) |
+| [`overlayStartWithGame`](#overlaystartwithgame) | no effect when [`d2r.tray`](#notification-area-icon) is `false` |
 | [`overlayStartWithGame`](#overlaystartwithgame) | turning the key off or on is logged at `INFO` |
 | [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame) | not inputs of the scan: a change does not scan the saves again |
 
@@ -327,8 +327,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
 | The program of the overlay is missing or cannot be started | `WARN` | `Cannot start the overlay: <path of the program>: <error>` |
 | The application sends the order `stop`, and the overlay receives it | `INFO` | `Stop of the overlay asked: <menu of the notification-area icon, the application quits or the game closed>`. Nothing is logged when no overlay runs |
+| A stop is asked again while the overlay started by the application still closes | `INFO` | `Stop of the overlay already asked: <reason of the stop>` |
 | The overlay started by the application takes no order. The application ends its process | `WARN` | `Overlay ended by force, it took no order: <reason of the stop>` |
-| An overlay started by hand takes no order. It goes on | `WARN` | `Cannot stop the overlay (<reason of the stop>): <error>` |
+| An overlay started without the application takes no order. It goes on | `WARN` | `Cannot stop the overlay (<reason of the stop>): <error>` |
 | The menu of the icon opens the settings of the overlay | `INFO` | `Settings of the overlay asked`, or `Settings of the overlay not opened: it does not run` |
 | The overlay runs but does not take the order that opens its settings | `WARN` | `Cannot open the settings of the overlay: <error>` |
 | The overlay started by the application ends without being asked. It is not started again | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
@@ -485,5 +486,5 @@ Only one overlay runs per data folder too. It holds a lock of its own, on `d2r-o
 - Its menu holds: open the interface, back up now, rescan, the commands of the overlay, status of the game, of the overlay and of the last backup, open the logs folder, quit.
 - The commands of the overlay start it, stop it and open its settings (see [One icon](../design/overlay-study.md#one-icon)).
 - Quit stops the overlay first.
-- A failure to show the icon is logged and the server goes on without it.
+- A failure to show the icon is logged and the server goes on without it. The overlay still follows the game.
 - With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server. Otherwise the overlay would open above the game of the person who plays.

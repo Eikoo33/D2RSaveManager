@@ -324,7 +324,10 @@ The page has no background of its own. The browser shows its default colour behi
 
 The application can also start and stop it, with the game or from the menu of its icon (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)). The application takes the `d2r-overlay.exe` of its own folder. For a local build, this folder is `target/release/`.
 
-A backend started with `--d2r.tray=false` never starts the overlay. Without this property, a test server opens it as soon as the game runs.
+A backend started with `--d2r.tray=false` never starts the overlay. Without this property, a test server opens it with the game when both conditions are met:
+
+- [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) is `true`, its default value;
+- `d2r-overlay.exe` is beside the executable of the server.
 
 The overlay also stops by itself about 20 s after the end of the backend. Without any backend, it stops about 20 s after its start.
 
