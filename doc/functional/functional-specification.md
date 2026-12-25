@@ -92,6 +92,9 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-scan-06"></a>**EF-SCAN-06** An unchanged save (date, size) is not reread: it is taken from an in-memory cache. The cache does not survive a restart: every save is read again at start-up (about 40 ms for 91 files).
 
 - <a id="ef-scan-07"></a>**EF-SCAN-07** When a scan detects a change, the interface reloads by itself (revision number).
+  - **In place**: what a view shows stays until the new data arrive. It then changes without an empty view and without "Loading…" / "Chargement…" in between.
+  - **Kept**: the scroll position, the open groups, the chosen item and its card stay. A card closes only when its item is gone.
+  - **First display**: a view that has shown nothing yet can say "Loading…". So can the sheet of another character.
 
 - <a id="ef-scan-08"></a>**EF-SCAN-08** Each scan is recorded in the history, with:
   - its trigger;
@@ -1019,14 +1022,14 @@ The interface is a web application, served on the user's machine by the backend,
   - **Sort**: by name, quality, owner or required level.
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
-  - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list.
+  - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. They stay when a scan has the results read again.
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
   - **Open and close**: a click anywhere on the banner opens the group. Its copies are then listed under the banner. A second click closes it. The arrows of the keyboard open and close a group too ([EF-RECH-06](#ef-rech-06)).
   - **Opening by a click** chooses no copy. The card shown stays. Without a chosen item, the arrows go on from the group ([EF-RECH-06](#ef-rech-06)).
   - **Closing by a click** removes the choice when the group holds the chosen copy. The card then closes.
   - **Differences**: in an open group, some lines of the description are not the same on every copy. Each copy shows these lines under it. The defense and the properties are compared. The durability and the requirements are not.
-  - **New search**: it closes the groups.
+  - **New search**: it closes the groups. The same search read again after a scan leaves them open.
 
 - <a id="ef-rech-06"></a>**EF-RECH-06** Choice of an item in the results.
   - **Mouse**: a click on a row chooses its item and shows its card ([EF-RECH-10](#ef-rech-10)).

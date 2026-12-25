@@ -251,7 +251,9 @@ Which tab is shown:
   - Mercenary, when the character has no mercenary any more;
   - Skills or Quests, when the character has become a mule.
 
-While the sheet is read, every tab shows "Loading…" (`loading`). The Items tab shows it in its list, under its filter.
+While another character is read, every tab shows "Loading…" (`loading`). The Items tab shows it in its list, under its filter.
+
+A new read of the character shown keeps the tab drawn until the answer. `load` tells the two cases apart by the `id` of the last sheet read (`shownId`).
 
 ### Bar under the tabs
 
@@ -702,7 +704,7 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 | Prop, model or event | What it is |
 |---|---|
 | prop `items` | the items of the sheet |
-| prop `loading` | the sheet is being read |
+| prop `loading` | the items of another owner are being read |
 | prop `isCollapsed` | tells whether a group is folded |
 | prop `selected` | the chosen item |
 | prop `wearer` | the wearer of the chosen item, for its card |
@@ -1483,7 +1485,7 @@ The elements:
 | `.item-card` | the class of a card on this page: 300 px wide, 268 px in a window of 1300 px or less |
 
 - `.item-cards` is above the grids and below the menus and the windows (`z-index` 5).
-- It is not drawn while the sheet is read.
+- It is not drawn while another character is read.
 - Its key is the tab shown. So another tab draws the cards again, each one beside the layout of that tab. A card that the user has moved keeps its place.
 
 The props of each card:
@@ -1509,7 +1511,7 @@ What happens next:
 
 - The layout highlights the tile of `selected` only.
 - A click on a tile (`.tile`), on a link (`.link`) or on the tab bar (`.subtabs`) does not close the cards. A click elsewhere closes the cards without a pin. The choice of the weapon set is such a click.
-- `load` reads the sheet. It keeps the cards of the items still there, with `hold` and `reread` of `useSheetCards`.
+- `load` reads the sheet. It keeps the cards of the items still there, with `reread` of `useSheetCards`. `hold` runs first when another character is read.
 - A card that grows stays inside the visible part of the sheet:
   - `useFloatingCards` raises a card that was never moved. It never raises it above `.subtabs`;
   - `useDraggableCard` brings back a card that was moved.
