@@ -511,7 +511,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
 
 ### `release.yml`
 
-`.github/workflows/release.yml` runs on the push of a version tag: `X.Y`, or `X.Y.Z` for a patch release.
+`.github/workflows/release.yml` runs on the push of a version tag. The tag is `X.Y`, or `X.Y.Z` for a patch release.
 
 1. It checks the tag against `version` of `[workspace.package]` in `backend/Cargo.toml`.
 2. It checks that the tagged commit is on the branch of the release. Otherwise the workflow stops.
