@@ -42,7 +42,7 @@ const spaceSize = ref('')
 const spaceCounts = ref(new Map<string, Record<string, number>>())
 /** mules whose sheet has been read since the last scan (id) */
 let countedMules = new Set<string>()
-/** a mule waits for its first number of spots */
+/** no mule of the list has its number of spots yet: nothing to show */
 const spaceLoading = ref(false)
 const sizeKey = (w: number, h: number) => `${w}x${h}`
 watch(
@@ -54,7 +54,7 @@ async function loadSpaces(list: CharacterInfo[]) {
   const counted = countedMules
   const missing = list.filter((c) => isMule(c.name) && !counted.has(c.id))
   if (!spaceSize.value || missing.length === 0) return
-  spaceLoading.value = missing.some((c) => !spaceCounts.value.has(c.id))
+  spaceLoading.value = !list.some((c) => spaceCounts.value.has(c.id))
   try {
     const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
     const next = new Map(spaceCounts.value)
