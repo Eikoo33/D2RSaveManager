@@ -38,6 +38,8 @@ let newSearch = true
 let outdated = false
 /** a search or a page asked by the user is awaited; a new read after a scan does not tell it */
 const loading = ref(false)
+/** why the last new search failed: shown in place of the results, with a button that searches again */
+const failure = ref('')
 const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
 /** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
@@ -60,11 +62,10 @@ function search() {
 
 /**
  * the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated.
- * When the last search has failed, or waits for the end of the typing, the rows shown are those of the former one: it
- * searches instead
+ * While the text typed waits to be searched, the rows shown are those of the former one: it searches instead
  */
 function showMore() {
-  if (newSearch || timer) return search()
+  if (timer) return search()
   askedPage = lastPage + 1
   loading.value = true
   return readFrom(outdated ? 0 : askedPage)
@@ -93,15 +94,34 @@ async function readFrom(first: number) {
     if (id !== requestId) return
     // the page asked for is not shown: the next new read leaves it out
     askedPage = newSearch ? 0 : lastPage
-    toastError(e)
+    if (newSearch) dropResults((e as Error).message)
+    else toastError(e)
   } finally {
     if (id === requestId) loading.value = false
   }
 }
 
+/** a new search has failed: nothing of the former one stays under its filters */
+function dropResults(message: string) {
+  // the row that has the focus leaves with the others
+  if (listEl.value!.contains(document.activeElement)) listEl.value!.focus()
+  failure.value = message
+  result.value = null
+  entries.value = []
+  selected.value = null
+  toggled = null
+}
+
+/** the button leaves with the message, so the list takes the focus for the arrows */
+function retry() {
+  listEl.value!.focus()
+  void search()
+}
+
 /** replaces the rows: a new search closes the groups; the chosen item stays when it is still found */
 function replaceEntries(groups: ItemGroup[]) {
   entries.value = groups
+  failure.value = ''
   outdated = false
   if (resumeFrom()) void nextTick(keepFocus)
   if (newSearch) {
@@ -356,7 +376,11 @@ followFavourites()
       </div>
       <div class="card-beside">
         <div ref="listEl" class="list scroll" tabindex="-1">
-          <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
+          <div v-if="!loading && failure" class="empty">
+            <p class="error-text" role="alert">{{ failure }}</p>
+            <button class="small" @click="retry">{{ t('items.retry') }}</button>
+          </div>
+          <div v-else-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
             <!-- the whole line opens the group, its empty column of buttons included; the button serves the keyboard -->
             <div v-if="isGroup(g)" class="result item-line" @click="toggleGroup(g)">

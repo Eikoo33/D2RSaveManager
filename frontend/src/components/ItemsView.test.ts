@@ -222,8 +222,8 @@ describe('search', () => {
   }
   type W = Awaited<ReturnType<typeof view>>
   /** a search asked by the user, by another sort; a new scan reads the same search again */
-  async function newSearch(w: W) {
-    await w.get('.toolbar select').setValue('owner')
+  async function newSearch(w: W, sort = 'owner') {
+    await w.get('.toolbar select').setValue(sort)
     await flushPromises()
   }
   const text = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -1357,37 +1357,109 @@ describe('search', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
       expect(rows(w)).toEqual(['z | Normal'])
     })
+  })
 
-    describe('after a new search that failed', () => {
-      /** two pages of the former search are shown, the first one of the new search has failed; `scan` crosses it */
-      async function failedSearch(scan = false) {
-        items.mockImplementation(async (p) => page([[rec(`${p.sort}${p.page}`)]], { total: 4, entryTotal: 4 }))
-        const w = await view()
-        await w.get('.results-foot button').trigger('click')
-        await flushPromises()
-        if (scan) items.mockReturnValueOnce(new Promise(() => {}))
-        items.mockRejectedValueOnce(new Error('backend unreachable'))
-        await newSearch(w)
-        if (scan) store.revision++
-        await flushPromises()
-        expect(rows(w)).toEqual(['name0 | Normal', 'name1 | Normal'])
-        items.mockClear()
-        return w
-      }
+  describe('a new search that fails', () => {
+    const error = (w: W) => w.find('.list .error-text')
+    const retry = (w: W) => w.get('.list .empty button')
+    /** a page of two copies and of an item, the last one chosen, then the sort changes and the search fails */
+    async function failedSearch() {
+      items.mockResolvedValue(page([[rec('s1'), rec('s2')], [rec('b')]], { total: 9, entryTotal: 9 }))
+      const w = await view(document.body)
+      const row = w.get<HTMLElement>('.list .result:last-child .row')
+      row.element.focus()
+      await row.trigger('click')
+      items.mockRejectedValueOnce(new Error('backend unreachable'))
+      await newSearch(w)
+      items.mockClear()
+      return w
+    }
 
-      it.each([
-        ['', false],
-        [', even crossed by a new scan', true],
-      ])('“Show more” searches again, and its first page replaces the rows of the former search%s', async (_, scan) => {
-        const w = await failedSearch(scan)
-        await w.get('.results-foot button').trigger('click')
-        await flushPromises()
-        expect(rows(w)).toEqual(['owner0 | Normal'])
-        expect(items.mock.calls.map(([p]) => p.page)).toEqual([0])
-        await w.get('.results-foot button').trigger('click')
-        await flushPromises()
-        expect(rows(w)).toEqual(['owner0 | Normal', 'owner1 | Normal'])
-      })
+    it('empties the results and says why, without the counts, the card nor the values of the former search', async () => {
+      const w = await failedSearch()
+      expect(error(w).text()).toBe('backend unreachable')
+      expect(rows(w)).toEqual([])
+      expect(w.get('.list').text()).not.toContain('No item matches the search.')
+      expect(text(w.get('.toolbar').text())).toMatch(/^… items/)
+      expect(w.get('.results-foot').text()).toBe('')
+      expect(w.find('.card-column').exists()).toBe(false)
+      expect(w.find('.filters-window .chip').exists()).toBe(false)
+      expect(store.toasts).toEqual([])
+    })
+
+    it('gives the focus of the row that is gone to the list, not the one of another element', async () => {
+      const w = await failedSearch()
+      expect(document.activeElement).toBe(w.get('.list').element)
+      w.get<HTMLElement>('input[type=search]').element.focus()
+      items.mockRejectedValueOnce(new Error('backend unreachable'))
+      await newSearch(w, 'level')
+      expect(document.activeElement).toBe(w.get('input[type=search]').element)
+    })
+
+    it.each([
+      ['en', 'Retry'],
+      ['fr', 'Réessayer'],
+    ] as const)('“Retry” searches again, and gives the focus to the list (%s)', async (language, label) => {
+      const w = await failedSearch()
+      store.status = { ...store.status!, language }
+      await flushPromises()
+      expect(retry(w).text()).toBe(label)
+      expect(retry(w).classes()).toEqual(['small'])
+      const answer = deferred<ItemPage>()
+      items.mockReturnValueOnce(answer.promise)
+      await retry(w).trigger('click')
+      expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
+      expect(w.find('.list .empty').exists()).toBe(false)
+      expect(document.activeElement).toBe(w.get('.list').element)
+      answer.resolve(page([[rec('z')]]))
+      await flushPromises()
+      expect(rows(w)).toEqual(['z | Normal'])
+      expect(error(w).exists()).toBe(false)
+    })
+
+    it('offers to try again when the first search of the tab fails', async () => {
+      items.mockRejectedValueOnce(new Error('backend unreachable'))
+      const w = await view()
+      expect(error(w).text()).toBe('backend unreachable')
+      items.mockResolvedValueOnce(page([[rec('z')]]))
+      await retry(w).trigger('click')
+      await flushPromises()
+      expect(rows(w)).toEqual(['z | Normal'])
+    })
+
+    it('says the same when a new scan has crossed the search', async () => {
+      items.mockResolvedValue(page([[rec('a')]]))
+      const w = await view()
+      items.mockReturnValueOnce(new Promise(() => {})).mockRejectedValueOnce(new Error('backend unreachable'))
+      await newSearch(w)
+      store.revision++
+      await flushPromises()
+      expect(rows(w)).toEqual([])
+      expect(error(w).text()).toBe('backend unreachable')
+    })
+
+    it('leaves the message until the answer of the read that follows a scan', async () => {
+      const w = await failedSearch()
+      const answer = deferred<ItemPage>()
+      items.mockReturnValueOnce(answer.promise)
+      store.revision++
+      await flushPromises()
+      expect(error(w).exists()).toBe(true)
+      answer.resolve(page([[rec('z')]]))
+      await flushPromises()
+      expect(error(w).exists()).toBe(false)
+      expect(rows(w)).toEqual(['z | Normal'])
+    })
+
+    it('keeps the rows and shows a toast when the same search can no longer be read', async () => {
+      items.mockResolvedValue(page([[rec('a')]]))
+      const w = await view()
+      items.mockRejectedValueOnce(new Error('backend unreachable'))
+      store.revision++
+      await flushPromises()
+      expect(rows(w)).toEqual(['a | Normal'])
+      expect(error(w).exists()).toBe(false)
+      expect(store.toasts.map((t) => t.text)).toEqual(['backend unreachable'])
     })
   })
 
@@ -1588,7 +1660,7 @@ describe('search', () => {
       expect(store.toasts).toEqual([])
       second.reject(new Error('backend injoignable'))
       await flushPromises()
-      expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'backend injoignable']])
+      expect(w.get('.list .error-text').text()).toBe('backend injoignable')
       expect(w.find('.toolbar .faint').exists()).toBe(false)
     })
   })

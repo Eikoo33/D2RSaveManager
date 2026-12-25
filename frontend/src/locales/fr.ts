@@ -1041,6 +1041,7 @@ const messages: Record<Key, string> = {
   'sort.owner': 'Propriétaire',
   'sort.levelReq': 'Niveau requis',
   'items.none': 'Aucun objet ne correspond à la recherche.',
+  'items.retry': 'Réessayer',
   'badge.duplicateId':
     'Identifiant en double : un autre objet porte le même identifiant du jeu (objet dupliqué).',
   'badge.homonymCopies': '{n} exemplaires',
