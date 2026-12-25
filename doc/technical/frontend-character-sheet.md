@@ -253,7 +253,17 @@ Which tab is shown:
 
 While another character is read, every tab shows "Loading…" (`loading`). The first opening of the sheet is the same case. The Items tab shows it in its list, under its filter.
 
-When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the last character read with success. A failed reading does not change it. `load` compares it with the `id` of the character to read, to tell the two cases apart.
+When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the character whose data the sheet holds. It is empty when the sheet holds none. `load` compares it with the `id` of the character to read, to tell the two cases apart.
+
+Two readings can cross, and a reading can fail:
+
+| Case | What the sheet does |
+|---|---|
+| an older reading answers or fails after a newer one has started | drops it (`lastReading`). "Loading…" stays until the end of the last reading. A late answer still empties the move selection when a picked item has disappeared (`prunePicks`) |
+| the character shown cannot be read again | keeps its data, and shows an error toast |
+| another character cannot be read | empties every tab (`fill(NOTHING_READ)`), closes the cards and shows an error toast. The sheet is then the same as after a first reading that fails |
+
+After the last case, `shownId` is empty. So the next reading shows "Loading…", even for the character shown before.
 
 ### Bar under the tabs
 
@@ -721,7 +731,7 @@ Each sheet sets `loading` in its own case:
 | Sheet | When it sets `loading` |
 |---|---|
 | `CharacterDetail` | while [another character is read](#tabs-of-the-sheet) |
-| `StashDetail` | until its first successful reading, and no longer when another stash is read |
+| `StashDetail` | while a reading runs and none has succeeded yet (`!read && loading`). After a first reading that fails, "Loading…" goes away until the next reading. After a success, it no longer shows, even when another stash is read |
 
 The sheet (`CharacterDetail` or `StashDetail`) holds the filter, the folded groups and the chosen item. So they stay when the tab changes.
 

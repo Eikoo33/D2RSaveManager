@@ -271,7 +271,10 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
-- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found leaves the list as it is. The mule joins the list once counted.
+- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if the chosen size fits in it.
+- Two readings can cross. This happens when the folder, the class filter or the size changes, or after a scan. Every reading that succeeds gives its counts. Only the end of the last one ends "Loading…" (`lastSpaceSearch`). So the text "No mule has room…" never shows while the first counts of the list are still being read.
+- When an older reading gives a mule with room, this mule shows at once, without "Loading…".
+- A reading that fails shows an error toast. The former counts stay.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
 
@@ -522,7 +525,7 @@ Above the list:
 Under the list, `.results-foot` stays visible:
 
 - `items.rowsShown` with the rows shown and `entryTotal`, once the first answer is there;
-- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list.
+- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list. After a new search that failed, it searches again instead ([Results read again](#results-read-again)).
 
 ### Results read again
 
@@ -533,12 +536,14 @@ Under the list, `.results-foot` stays visible:
 | `search` | the user changes the text, a filter or the sort | the first one | shown | closed |
 | `showMore` | "Show more" | the next one, added to the list | shown | kept |
 | `showMore`, rows `outdated` | "Show more", when `readAgain` has not succeeded yet | every page shown and the next one, in place of the list | shown | kept |
+| `showMore`, last search failed | "Show more", when no read has succeeded since a new search (`newSearch`) | the first one, through `search` | shown | closed |
 | `readAgain` | `store.revision` changes, or the buffer changes under "In the buffer only" | every page shown | not shown | kept |
 
 - With `readAgain`, the rows stay until the answer. Vue then updates them in place, by their keys. So the list keeps its scroll position.
 - `readAgain` can start before the answer of a search or of "Show more". It then replaces that read, and reads the pages asked for. "searching…" stays until the answer of `readAgain`. If the replaced read was a new search (`newSearch`), the groups still close.
 - The user can click "Show more" before the answer of `readAgain`. The rows shown are then `outdated`. So `showMore` reads every page again, with the next one.
 - After a failure, the page asked for is forgotten. `askedPage` goes back to the last page shown, or to the first page when a new search failed. So the next `readAgain` adds no page.
+- After a new search that failed, the rows of the former search stay. The next read that succeeds replaces them. So the list never mixes the rows of two searches.
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
 
@@ -661,7 +666,14 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 - The global class `card-band` of `style.css` gives the band the display font.
 - `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
 
-`SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner.
+`SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner. It loads its set itself (`api.set(setKey)`) and does not use `useCopiesLoading`:
+
+- It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
+- Only the last request of each set since the last scan counts (`requests`). The panel drops the answer and the failure of an older request. It neither shows nor keeps this answer.
+- An answer can come once another set is shown. If it is the last one of its set, the panel keeps it for later.
+- "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
+- At a new revision, the pieces shown stay until the new answer.
+- A failure shows an error toast. The pieces shown before stay.
 
 ### Keyboard
 
@@ -3486,10 +3498,11 @@ A card keeps its place in two cases:
 
 **When another character is read**, `load` first calls `hold()`. The cards leave the page while its sheet is read:
 
-| Reading | The cards |
+| What happens next | The cards |
 |---|---|
-| it succeeds | they all close |
-| it fails | they come back at their places. The card that had the focus gets it back, unless another element took it meanwhile |
+| the reading succeeds | they all close |
+| the reading fails | they all close, since the sheet no longer shows their character |
+| the user chooses the former character again before the answer | they come back at their places after the new read of this character. The card that had the focus gets it back, unless another element took it meanwhile |
 
 `StashDetail` calls `reread`, without `hold`. Its grids and its cards stay drawn during the read.
 
