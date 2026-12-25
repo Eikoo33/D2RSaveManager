@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-The program `d2r-overlay.exe` exists. It opens the band, the panel and the card. Nobody has tried its windows in the game yet. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes its crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+The program `d2r-overlay.exe` exists. It opens the band, the panel and the card. The user has tried it above the game. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes its crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -58,7 +58,12 @@ The overlay is a set of small windows above the game. The player searches an ite
 
 The backend already looks for the process `D2R.exe` to know whether the game runs. It reads nothing inside that process. The overlay only reads the answer of the backend.
 
-**One question to Windows is accepted.** The window library asks Windows which window is in the foreground. That window can be the one of the game. The library only compares the answer with its own window. It reads nothing of the game and keeps nothing.
+**One question to Windows is accepted.** The question is: which window is in the foreground? That window can be the one of the game. The answer is only compared with the windows of the overlay. Nothing is read of the game, and nothing is kept.
+
+| Who asks | When | Why |
+|---|---|---|
+| the window library | in its function `set_focus`, which the overlay never calls | to know whether its window is already in front |
+| the overlay | every 100 ms, only while the panel is open | to [fold the panel](#automatic-folding) when the player goes back to the game |
 
 The data are as old as the last save written by the game. The overlay always shows when the saves were read.
 
@@ -104,7 +109,7 @@ The crates of the options not kept:
 
 1. **One interface to maintain.** The item card, the badges, the languages, the textures and the fonts exist already.
 2. **No new licence.** Tauri, the hand-drawn option and egui each need one.
-3. **Little `unsafe` code.** The module `win32` of `d2r-overlay` holds all of it. This module makes the three Win32 calls that `tao` and `wry` do not offer (see [The keyboard pitfall](#the-keyboard-pitfall)). The rule `unsafe_code = "forbid"` holds in every other crate.
+3. **Little `unsafe` code.** The module `win32` of `d2r-overlay` holds all of it. This module makes the four Win32 calls that `tao` and `wry` do not offer (see [The keyboard pitfall](#the-keyboard-pitfall) and [Automatic folding](#automatic-folding)). The rule `unsafe_code = "forbid"` holds in every other crate.
 4. **A small executable.** The prototype weighs 0.94 MB (measured).
 
 This option has two costs:
@@ -159,7 +164,7 @@ flowchart TB
     Player -->|"plays"| Game
     Backend -->|"the game starts or closes"| Control
     Icon -->|"start, stop, settings"| Control
-    Control -->|"starts it, watches its end"| Loop
+    Control -->|"starts it, watches its end, ends it by force if needed"| Loop
     Control -->|"pipe of the overlay: stops it, opens its settings"| Loop
     Loop --> Band
     Loop --> Panel
@@ -197,11 +202,13 @@ The existing icon of `d2r-save-manager.exe` is the only one. Its menu has three 
 | stop the overlay | sends the order `stop` to the overlay |
 | open its settings | sends the order `open-settings` to the overlay |
 
-- The application looks for `d2r-overlay.exe` beside its own executable.
+- The application looks for `d2r-overlay.exe` beside its own executable. It looks once, when it starts.
+- Without this program, the menu has no command and no line on the overlay. The application does not follow the game for the overlay. The log says so once, at the start.
+- A program installed later is seen at the next start of the application.
 - A line of the menu says whether the overlay runs.
 - A command without effect in the current state is greyed. "Start the overlay" is greyed while the overlay runs. The other two are greyed while it does not run.
 - An overlay started without the application counts too. The menu sees it, stops it and opens its settings.
-- When the program cannot be started, the log says why. Nothing else changes.
+- When the program is there but cannot be started, the log says why. Nothing else changes.
 
 ### Channel between the processes
 
@@ -259,12 +266,15 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | Event | What happens |
 |---|---|
 | the game starts | the overlay starts when its setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) asks for it |
-| the game closes | the overlay always stops, even when the player started it from the menu or without the application |
-| the player uses the menu of the icon | the overlay starts or stops at once |
+| the game closes | the application asks the overlay to stop, even when the player started it from the menu or without the application |
+| the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
+| the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
 | the backend no longer answers | the overlay stops by itself |
-| the player quits the application from its icon | the icon stops the overlay first |
+| the player quits the application from its icon | the application stops the overlay, then quits |
 
 The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) only decides whether the overlay starts with the game. It has no effect on the stop.
+
+This table assumes that `d2r-overlay.exe` is installed. Without it, the application does nothing for the overlay (see [One icon](#one-icon)).
 
 The overlay also stops when one of its windows is asked to close (see [development.md](../development/development.md#running-the-overlay)).
 
@@ -272,32 +282,62 @@ The overlay also stops when one of its windows is asked to close (see [developme
 flowchart TB
     Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked?"}
     Ended -->|"yes"| Warn["Log its exit code. Do not start it again"]
-    Ended -->|"no"| Change{"What changed for the game?"}
-    Warn --> Change
+    Ended -->|"no"| Late{"Does it still run 5 s after its stop was asked?"}
+    Late -->|"yes"| ForceLate["End its process by force"]
+    Late -->|"no"| Change
+    Warn --> Change{"What changed for the game?"}
+    ForceLate --> Change
     Change -->|"nothing"| Wait["Wait 1 s"]
     Change -->|"it started"| Setting{"overlayStartWithGame?"}
     Setting -->|"no"| Wait
     Setting -->|"yes"| Runs{"An overlay already runs?"}
     Runs -->|"yes"| Wait
     Runs -->|"no"| Start{"Can the program be started?"}
-    Change -->|"it closed"| Stop["Send the order stop"]
-    Stop --> Taken{"Order taken?"}
-    Taken -->|"yes, or no overlay runs"| Wait
-    Taken -->|"no, started by the application"| Force["End its process by force"]
-    Taken -->|"no, started without the application"| Refused["Log the failure"]
+    Change -->|"it closed"| Stop["Stop the overlay: see the next diagram"]
+    Stop --> Wait
     Start -->|"yes, the overlay starts"| Wait
     Start -->|"no"| Missing["Log the reason"]
     Missing --> Wait
-    Force --> Wait
-    Refused --> Wait
     Wait --> Look
 ```
 
 - Only a change of the game counts. An overlay that stops during the game is not started again before the next game.
 - A game that already runs when the application starts counts as a start of the game.
 - An overlay started without the game goes on until a game closes.
-- An overlay that has taken the order `stop` is never ended by force. A second stop changes nothing while the overlay closes.
-- **Without the icon** ([`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`), the application neither starts nor stops the overlay. A test server started this way therefore never opens it above the game of the person who plays. Only this property counts. When it is `true` and Windows refuses the icon, the overlay still follows the game.
+- **With [`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`**, the application neither starts nor stops the overlay. A test server started this way therefore never opens it above the game of the person who plays. Only this property counts, not the icon shown. When it is `true` and Windows refuses the icon, the overlay still follows the game.
+
+**A stop.** The menu, the end of the game and Quit stop the overlay in the same way:
+
+```mermaid
+flowchart TB
+    Asked["Stop asked by the menu, the end of the game or Quit"] --> Mine{"Did the application start the overlay?"}
+    Mine -->|"yes"| Second{"Was its stop already asked?"}
+    Second -->|"yes"| Log["Log it. Send nothing"]
+    Second -->|"no"| Order["Send the order stop"]
+    Mine -->|"no"| Order2["Send the order stop, if an overlay runs"]
+    Order --> Taken{"Order taken within 2 s?"}
+    Taken -->|"yes"| Closing{"Has it ended within 5 s?"}
+    Log --> Closing
+    Taken -->|"no"| Force["End its process by force"]
+    Closing -->|"yes"| Done["Stopped"]
+    Closing -->|"no"| Force
+    Force --> Done
+    Order2 --> Taken2{"Order taken within 2 s?"}
+    Taken2 -->|"yes"| Alone["The overlay stops by itself"]
+    Taken2 -->|"no"| Refused["Log the failure. The overlay goes on"]
+```
+
+| Point | Overlay started by the application | Overlay started without it |
+|---|---|---|
+| it takes no order for 2 s | its process is ended by force | the log says so. The overlay goes on, even after the end of the game |
+| it takes the order but does not end | its process is ended by force, 5 s after its stop was asked | the application does nothing more |
+| a second stop | it sends nothing and gives no more time | it sends the order again |
+
+- An overlay that has just been started may not hold its lock yet. It cannot receive an order: its process is ended by force at once.
+- The 5 s start when the stop is asked. The wait for the order counts in them.
+- The application looks every second. The end by force can therefore come 1 s later.
+- **Quit** waits for the end of an overlay started by the application. It waits 5 s at most, then ends the overlay by force. It only waits for the order to be taken when the overlay was started without the application.
+- `--quit` and Ctrl+C do not wait. An overlay frozen at this moment is not ended by force.
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
 
@@ -305,6 +345,7 @@ Such an end has one of these causes:
 
 - a crash;
 - a window closed from outside;
+- a process ended from outside, for example by the Task Manager;
 - a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
 - another overlay that took the lock first;
 - the backend that no longer answered for a while.
@@ -313,6 +354,8 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 
 **After `--quit` or Ctrl+C.** The application sends no order to the overlay. The overlay sees that the backend no longer answers. It then stops by itself, about 20 s later.
 
+**When the application starts again within a few seconds.** The overlay does not have the time to see that the backend is lost. It goes on. For the new application, it is an overlay started without it: it is never ended by force, and an end that nobody asked for is not logged.
+
 **When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
 
 | Point | Choice | Reason |
@@ -320,7 +363,8 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 | request | `GET /api/settings` | this route is light and never waits for a scan |
 | answer | any answer counts, even an error | a backend that refuses still runs |
 | pause before each request | 5 s | the overlay stops soon after the backend |
-| longest wait for an answer | 5 s | a frozen backend counts as lost |
+| longest wait for an answer, once connected | 5 s | a frozen backend counts as lost |
+| longest wait for the connection | none of its own | Windows refuses by itself a port where nobody listens |
 | failures in a row | 3 | a busy or restarted backend does not stop the overlay |
 
 - One answer sets the count of failures back to zero.
@@ -349,7 +393,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 | `#/band` | the band | built, without its data. The count shows "–". The dot has no meaning yet |
 | `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
-| `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results | built |
+| `#/card/<key>` | the card of a row of the search results. The key is the one of this row, encoded | built |
 | `#/hud` (proposed name) | the goals | to build |
 
 The page reuses these parts of the front end:
@@ -382,7 +426,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"fold"}` | fold the panel | panel, card |
 | `{"type":"openSearch"}` | show the search in the panel | panel |
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
-| `{"type":"openCard","itemId":"<id>"}` | show the card of this item | panel |
+| `{"type":"openCard","itemId":"<key>"}` | show the card of the row of this key, such as `item:/Eikar#0` or `unique:7` | panel |
 | `{"type":"closeCard"}` | close the card | panel, card |
 | `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card |
 
@@ -432,18 +476,30 @@ The first three windows exist. The goals and the alert are to build. Two parts o
 |---|---|---|
 | band | 148 × 26 | top centre |
 | button of the band | 40 × 26 | top centre, over the arrow of the band |
-| panel | 640 × 544 at most | top centre, at the same place as the band |
+| panel | 640 × 544 at most | centred, right under the band |
 | card | 304 × 728 at most | 16 to the right of the panel, 60 below the top of the screen |
 
-- The widths and the places come from the mockup.
+- The widths come from the mockup. So does the place of the card.
 - The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
 - The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
-- The panel and the band overlap. When the panel opens, it comes in front of the band. It then covers the button of the band.
+- The band, the panel and the card never overlap. The button of the band can therefore be clicked while the panel is open.
 - The overlay creates the card window when a card opens. It destroys this window when the card closes.
 - The reason is in `tao` (read in the sources). `tao` shows a new window without activating it. It activates a window that it shows again. A card window shown again would then take the keyboard from the search.
 - The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
-- A window larger than the screen takes the size of the screen.
-- When the card lacks room, `Places` moves it back inside the screen. The card can then cover a part of the panel.
+
+**On a small screen.** The sizes of this table are those of the screen in logical pixels. A screen of 1920 × 1080 at a Windows scale of 200 % has 960 × 540.
+
+| Screen | What `Places` does |
+|---|---|
+| at least 1280 wide | nothing: the panel is centred and the card fits beside it |
+| 960 to 1280 wide | it moves the panel to the left, just enough for the card. The panel stays under the band |
+| less than 960 wide | it narrows the panel, the gap and the card in the same proportion |
+| less than 788 high | it moves the card up, no higher than the bottom of the band |
+| less than 754 high | it also shortens the card |
+| less than 570 high | it also shortens the panel |
+
+- The panel has the same place with or without a card.
+- `Places` keeps every window inside the screen.
 
 ### Window properties
 
@@ -470,7 +526,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
-| folding | Escape, the shortcut or the arrow. The card closes too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
+| folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The card closes too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken | the log records the refusal. The overlay goes on without its shortcut. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
@@ -507,11 +563,35 @@ sequenceDiagram
     else the shortcut
         Player->>Win: Ctrl + Space
         Win->>Shell: global shortcut
+    else a click in the game
+        Player->>Game: clicks
+        Game-->>Win: takes the foreground
+        Shell->>Win: which window is in the foreground?
+        Win-->>Shell: another application, twice in a row
     end
     Shell->>Win: hide the panel
-    Win-->>Game: gets the keyboard back
+    Win-->>Game: gets the keyboard back, or keeps it
     Note over Game: no click needed
 ```
+
+### Automatic folding
+
+The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game, as with Escape. The card closes too.
+
+While the panel is open, the overlay asks Windows every 100 ms which window is in the foreground. It folds the panel when two looks in a row find another application. A click in the game therefore folds the panel after 100 to 200 ms.
+
+| Window in the foreground | What happens |
+|---|---|
+| the panel, the card, the band or the button of the band | the panel stays open |
+| a window of another application, at one look only | the panel stays open. The loss may last an instant |
+| a window of another application, at two looks in a row | the panel folds |
+| none | this look does not count. Windows gives this answer while the foreground changes |
+| another application since the opening of the panel | the panel stays open: Windows has not given it the foreground yet, or has refused it. The player folds it |
+
+- Any other application counts, not only the game. Alt + Tab folds the panel too.
+- A new opening starts from nothing. What was seen before does not count. The order "open the settings" of the icon counts as an opening.
+- A folded overlay looks at nothing.
+- The message `Focused` of `tao` cannot serve. `tao` sends `Focused(false)` at the opening of the panel, when its page takes the keyboard (seen with the prototype). It sends nothing when the panel then loses the foreground (read in the sources).
 
 **Rules for the tests.** A test checks each of these rules:
 
@@ -593,6 +673,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
 | real windows | one integration test, `native_windows.rs`, alone in its process |
+| automatic folding (`overlay.rs`, `session.rs`) | the fake system gives the time and the window in the foreground. No real click was tried |
 | opening of the panel, shortcut | no automatic test. It would take the keyboard of the user. They are tried by hand |
 | no simulated key, `unsafe` code in one module | a test reads the sources (`sources.rs`) |
 | front end | Vitest, with the fake bridge |
@@ -688,11 +769,22 @@ What these figures say:
 - About two thirds of the memory go to the graphics process.
 - The same page took 277 MB, then 365 MB. One measurement is not enough to give a figure.
 - Transparency adds no visible cost.
-- `--disable-gpu` divides the memory by two or three. This argument of the browser engine moves the drawing to the processor.
+- `--disable-gpu` divides the memory of this page by two or three. In the game, the gain is much smaller (see below). This argument of the browser engine moves the drawing to the processor.
 - A hidden window gives nothing back by itself.
 - At rest, the application page used 110 ms of processor in 6 s. That is about 2 % of one core.
 
-Nobody has measured the memory of the overlay pages yet.
+**Overlay in the game.** The user ran the overlay above the game, with its real pages, in the normal mode then with `--disable-gpu`. One more page was open in the second case.
+
+| Case | Private memory | Graphics process | Working set |
+|---|---|---|---|
+| normal mode | 225 MB | 112 MB | 430 MB |
+| with `--disable-gpu` | 196 MB | 15 MB | 561 MB |
+
+- The graphics process nearly disappears, but the pages become heavier. The gain is small.
+- The working set grows.
+- The user saw no difference in the transparency nor in the smoothness.
+
+**Decision:** the overlay keeps the normal mode. No setting changes it.
 
 ### Start-up
 
@@ -718,7 +810,7 @@ The heights are in logical pixels.
 
 | Way | What it does | State |
 |---|---|---|
-| `--disable-gpu` | removes most of the graphics process | measured: 117 MB. The transparency and the cost of the drawing in this mode are not verified. TASK-179 tries it in game |
+| `--disable-gpu` | removes most of the graphics process | not kept. In the game, it takes 29 MB off the private memory and adds 131 MB to the working set (see [Memory](#memory)) |
 | low memory level, `set_memory_usage_level` of `wry` | asks WebView2 to give memory back. The page goes on | documented as a best effort, not measured |
 | suspending the hidden page | the page stops | not measured. `wry` does not offer it on Windows, see below |
 | destroying the panel at each fold | gives back the page process | not measured. A reopening of about 0.5 s is expected |
@@ -763,7 +855,7 @@ The remedy has two parts:
 - In the test in game, the panel opened 20 times and folded 20 times. The band never took the keyboard.
 - In this test, the band was a single window, which received the clicks. Nobody has tried the separate button in game.
 
-**The open panel sometimes loses the keyboard, then takes it again.** The cause is not known.
+**The open panel sometimes loses the keyboard, then takes it again.** The cause is not known. The [automatic folding](#automatic-folding) therefore waits for two looks in a row.
 
 ### A key sent by the window library
 
@@ -809,8 +901,7 @@ A test checks that no source of the overlay calls `set_focus` or a function that
 | click on the button of the band in game | does the panel open, and does the cursor of the game stay over the rest of the band? | TASK-179 |
 | opening of a card in game | does the search keep the keyboard, and how long does the card take to show? | TASK-179 |
 | bright scene, life bar of an enemy | do the texts read well, and does the band cover the bar? | no task yet |
-| `--disable-gpu` in game | do the transparency and the smoothness hold? | TASK-179 |
-| memory and start-up with the real pages | the real cost | TASK-186 |
+| start-up with the real pages, and memory over a long game | the real cost | TASK-186 |
 | frame rate with a counter | the real cost for the game | TASK-186 |
 
 The study found no reliable source on the frame rate cost of a WebView2 window above a game.
@@ -1004,14 +1095,14 @@ The rules of the backend do not need the window. They can be built before it.
 
 | Task | Events |
 |---|---|
-| TASK-179 | overlay started, stopped or crashed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
+| TASK-179 | overlay started, stopped, ended by force or crashed. Program of the overlay not installed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
 | TASK-180 | settings of the overlay written. Item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 
 The study found no event to log for the other waves.
 
-**The log file.** The overlay writes its own file, `logs/d2r-overlay.log`, in the category `overlay`. The backend writes `d2r-save-manager.log` and renames it when it is full. Two processes on one file could disturb each other. The Log tab of the application reads the file of the backend only. The application also writes in the file of the backend what it does with the overlay. It writes the starts, the orders and an end that nobody asked for. The [table of the logs](../technical/configuration.md#what-the-logs-record) lists the events.
+**The log file.** The overlay writes its own file, `logs/d2r-overlay.log`, in the category `overlay`. The backend writes `d2r-save-manager.log` and renames it when it is full. Two processes on one file could disturb each other. The Log tab of the application reads the file of the backend only. The application also writes in the file of the backend what it does with the overlay. It writes the starts, the orders, the ends by force and an end that nobody asked for. The [table of the logs](../technical/configuration.md#what-the-logs-record) lists the events.
 
 ## Open points
 
@@ -1019,7 +1110,6 @@ Each point is asked at the start of its wave. The proposal is the starting point
 
 | Point | Proposal | Task |
 |---|---|---|
-| window in front when the panel is open: the panel or the band | the panel, as built. To confirm in game | TASK-179 |
 | log of the overlay in the Log tab of the application | the tab reads the file of the backend only, as built | TASK-179 |
 | number of open cards | 4 at most. The application has its own limit, [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), 10 by default | TASK-180 |
 | choice of the shortcut | Ctrl + Space stays the default | TASK-180 |
@@ -1040,7 +1130,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |
 | the overlay costs frames | low with three small, nearly empty windows, judged by eye | small windows, then a counter with the real pages |
-| the memory during the game | medium | run only during the game, try `--disable-gpu`, measure the real pages |
+| the memory during the game | medium: 225 MB of private memory measured with the real pages | run only during the game. `--disable-gpu` brings too little |
 | the terms of use of the game | to read: no official text was found on this case | read them before the release. The overlay neither reads nor changes the game |
 | the detection of the runs is wrong | high: no reliable sign is known | the count is only proposed, and the count by hand always exists |
 | rules written from memory | medium | a rule has a source, or it does not enter |
