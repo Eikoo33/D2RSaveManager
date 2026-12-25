@@ -253,7 +253,14 @@ Which tab is shown:
 
 While another character is read, every tab shows "Loading…" (`loading`). The first opening of the sheet is the same case. The Items tab shows it in its list, under its filter.
 
-`load` empties the sheet before this reading (`fill(NOTHING_READ)`). So nothing of the former character stays: neither the warning `CarryConflicts`, the Mercenary tab, the side windows nor the experience. The Mercenary tab shows during the reading only when the list of characters says that the new character has a mercenary (`hasMercenary`). The Items tab shows no docked card (`docked`).
+`load` empties the sheet before this reading (`fill(NOTHING_READ)`). So nothing of the former character stays. This holds for:
+
+- the warning `CarryConflicts`;
+- the Mercenary tab;
+- the side windows;
+- the experience.
+
+During the reading, the Mercenary tab shows only if the new character has a mercenary. The list of characters gives this fact (`hasMercenary`). During the reading, the Items tab shows no docked card (`docked`).
 
 When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the character whose data the sheet holds. It is empty when the sheet holds none. `load` compares it with the `id` of the character to read, to tell the two cases apart.
 
