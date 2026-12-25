@@ -331,14 +331,16 @@ The mule pattern is the setting [`muleRegex`](configuration.md#muleregex).
 
 A `.bak` or a `.tmp` of the item move is never one of them. A name can be found in several folders of a mode. `files_by_mode` then keeps the character whose `.d2s` is the most recent (date read by `SaveStore::metadata`). At the same date, it keeps the first found.
 
-Each character save goes through `character_mode`, which decodes it without its items (`read_d2s_without_items`):
+`files_by_mode` reads each character save, then gives it to `character_mode`. This function decodes the save without its items (`read_d2s_without_items`):
 
 | Result | What `files_by_mode` does |
 |---|---|
-| `SaveStore` cannot read the file or its date | a `CopyFailure`. Its `reason` is the one of the system (`SaveStoreError::reason`) |
-| `character_mode` gives an error (`ReadError`): the content cannot be read | a `CopyFailure`. Its `reason` is the message of `error_messages::read_error_message`, in the interface language. The scan shows the same one in `CharacterInfo.error` |
+| `SaveStore` cannot read the file or its date | a `CopyFailure`, whose `reason` is the one of the system (`SaveStoreError::reason`) |
+| `character_mode` gives an error (`ReadError`): the content cannot be read | a `CopyFailure`, whose `reason` is the message of `error_messages::read_error_message` |
 | `character_mode` gives `Ok(None)`: a Classic character, or an unknown game version | nothing: the save is ignored |
 | `character_mode` gives `Ok(Some(mode))` | the files of the character go to the mode |
+
+The message of `read_error_message` is in the interface language. The scan shows the same one in `CharacterInfo.error`.
 
 `BackupService::run` adds these failures to the `CopyReport`, like those of the copies. They end up in `BackupRun.error`, `failures` and `failedFiles`, and in the log line of the backup.
 

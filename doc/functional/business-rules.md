@@ -697,17 +697,17 @@ What a backup copies:
 
 - The history of the backups and the log name the file and give the reason.
 - The other files of the saves are copied.
-- While such a save is there, a backup removes nothing: neither an [older copy of a character](#one-copy-of-a-character-per-backup-of-the-day) nor [the oldest backups](#backups-kept).
+- While such a save is there, a backup removes nothing. The [older copies of a character](#one-copy-of-a-character-per-backup-of-the-day) stay. [The oldest backups](#backups-kept) stay too.
 
-The content cannot be read when the application fails on what comes before the items. Examples:
+To know the mode, the backup reads the part of the save before the items. The content cannot be read when this reading fails. Examples:
 
 - the file is damaged or cut;
 - its save format is older than 97;
 - a patch of the game changed the save format, and the application does not know the new one yet.
 
-A save whose items alone cannot be read still gives its mode: it is copied like any other.
+When only the items cannot be read, the save still gives its mode. The backup copies it like any other save.
 
-Source: a choice of the user. A Classic character or a character of an unknown game version has a healthy file, in a mode the application does not support. It is left out without an error, by choice of the user too.
+Source: a choice of the user. The file of a Classic character, or of a character of an unknown game version, is healthy. The application does not support its mode. The backup leaves it out without an error. This is a choice of the user too.
 
 Other rules:
 
@@ -737,7 +737,8 @@ The files of the other characters of that name are not copied. The choice is mad
 | a character archived, given back to the game or moved to another archive folder since the last backup of the day | its older copy leaves the backup of the day |
 | a character that is no longer in the saves of the mode | its copy stays in the backup |
 | the copy of the character failed or was stopped | nothing of it is removed |
-| a save could not be read (its file or its content), or a folder of the saves could not be listed, during the backup | nothing is removed in that backup: that save, or a save of that folder, may be the most recent one |
+| during the backup, a save could not be read (its file or its content) | nothing is removed in that backup: that save may be the most recent one |
+| during the backup, a folder of the saves could not be listed | nothing is removed in that backup: a save of that folder may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
 - Only the dated folder of the day is cleaned this way. The backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).

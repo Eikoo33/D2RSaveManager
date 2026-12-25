@@ -1150,8 +1150,8 @@ The interface is a web application, served on the user's machine by the backend,
   - It also copies there the collection of each game mode whose collection is started. It copies the dated collection and the trophies of each mode too ([EF-COL-10](#ef-col-10)).
   - An empty collection, dated or not, is not copied when its mode has no character.
   - A mode with nothing to back up gets no dated folder.
-  - A character save that cannot be read is a failure of the backup. Its file cannot be opened, or its content cannot be read. None of the files of that character is copied. The other files are copied.
-  - The backup then ends with an error. The state, the history ([EF-COP-03](#ef-cop-03)) and the log give the file and the reason. For a content that cannot be read, the reason is the one the scan gives, in the interface language: "Not a valid .d2s file" / "Ce n'est pas un fichier .d2s valide", for example.
+  - A character save that cannot be read is a failure of the backup. This is the case when its file cannot be opened, or when its content cannot be read. None of the files of that character is copied. The other files are copied.
+  - The backup then ends with an error. The state, the history ([EF-COP-03](#ef-cop-03)) and the log give the file and the reason. When the content cannot be read, the reason is the one the scan gives, in the interface language. Example: "Not a valid .d2s file" / "Ce n'est pas un fichier .d2s valide".
   - A Classic character, or a character of an unknown game version, is not copied. This is not a failure: the backup says nothing.
 
 - <a id="ef-cop-02"></a>**EF-COP-02** Triggers, only if automatic backup is enabled and a folder is chosen:
@@ -1267,7 +1267,9 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-cop-07"></a>**RG-COP-07** One copy of a character per dated backup of the day. In the dated folder of the day of a game mode, a character has a single copy: the most recent one. The character is recognised by its name, whatever the case.
   - When the same name is in several folders of the saves, only the character saved most recently is copied. At the same date, the active character comes first, then the archive folders in the order of their names.
   - After a backup, the files of that character lying in another folder of the dated backup of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last backup of the day.
-  - A character that is no longer in the saves stays in the dated backup. Nothing is removed for a character whose copy failed, nor when a save could not be read, or a folder of the saves could not be listed, during the backup. A save could not be read when its file does not open or when its content cannot be read.
+  - A character that is no longer in the saves stays in the dated backup.
+  - Nothing is removed for a character whose copy failed.
+  - Nothing is removed when, during the backup, a save could not be read or a folder of the saves could not be listed. A save cannot be read when its file does not open, or when its content cannot be read.
   - The dated backups of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="rg-cop-08"></a>**RG-COP-08** Dated backups kept. After each backup that ends without error, whatever triggered it, the oldest dated backups are deleted, so that each group keeps at most the number of dated backups of the setting ([EF-COP-04](#ef-cop-04)).
@@ -2520,7 +2522,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | Event | Level |
   |---|---|
   | each scan, each backup of the saves, each change of settings | information |
-  | a backup of the saves that ends with an error, with its first cause: for example a character save that cannot be read ([EF-COP-01](#ef-cop-01)) | warning |
+  | a backup of the saves that ends with an error. The log gives its first cause, for example a character save that cannot be read ([EF-COP-01](#ef-cop-01)) | warning |
   | a change of the game mode shown, its lock and its unlock | information |
   | the settings file that cannot be read just before a save. The number of floating cards in memory is kept ([`EF-PERS-12`](#ef-pers-12)) | warning |
   | a change of settings refused because they changed elsewhere since the page read them ([EF-REG-03](#ef-reg-03)) | information |
