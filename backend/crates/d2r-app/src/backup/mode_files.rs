@@ -8,12 +8,15 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::game_mode::GameMode;
+use d2r_core::language::Language;
 use d2r_core::save_files::{base_name, extension, is_character_extension, may_be_archive_folder};
 use d2r_save::character::read_d2s_without_items;
+use d2r_save::error::ReadError;
 
 use crate::backup::CopyFailure;
+use crate::error_messages::read_error_message;
 use crate::save_files::{eq_ignore_case, file_name};
-use crate::save_store::{EntryKind, SaveStore, SaveStoreError};
+use crate::save_store::{EntryKind, SaveStore};
 use crate::time::timestamp::Timestamp;
 
 /// The files of one mode, relative to the saves folder.
@@ -162,7 +165,8 @@ impl Selection<'_> {
         let entries = match self.store.list_with_kinds(&self.saves_dir.join(folder)) {
             Ok(entries) => entries,
             Err(error) => {
-                self.failures.push(failure(folder, &error));
+                self.failures
+                    .push(failure(folder, error.reason().to_owned()));
                 return None;
             }
         };
@@ -196,8 +200,8 @@ impl Selection<'_> {
                 Ok((bytes, modified))
             });
             match read {
-                Ok((bytes, modified)) => {
-                    if let Some(mode) = character_mode(&bytes) {
+                Ok((bytes, modified)) => match character_mode(&bytes) {
+                    Ok(Some(mode)) => {
                         let name = base_name(save);
                         self.characters.push(FoundCharacter {
                             mode,
@@ -213,18 +217,28 @@ impl Selection<'_> {
                             },
                         });
                     }
-                }
-                Err(error) => self.failures.push(failure(&relative, &error)),
+                    Ok(None) => {}
+                    Err(error) => {
+                        let reason = read_error_message(&error, Language::En);
+                        self.failures.push(failure(&relative, reason));
+                    }
+                },
+                Err(error) => self
+                    .failures
+                    .push(failure(&relative, error.reason().to_owned())),
             }
         }
     }
 }
 
-/// The mode of the character saved in `bytes`, none if it cannot be read, or if its game
-/// version is no supported kind of game (a Classic character, an unknown version).
-pub(crate) fn character_mode(bytes: &[u8]) -> Option<GameMode> {
-    let character = read_d2s_without_items(bytes).ok()?;
-    GameMode::of_character(character.game_version, character.hardcore)
+/// The mode of the character saved in `bytes`, none if its game version is no supported kind of
+/// game (a Classic character, an unknown version); an error if its content cannot be read.
+pub(crate) fn character_mode(bytes: &[u8]) -> Result<Option<GameMode>, ReadError> {
+    let character = read_d2s_without_items(bytes)?;
+    Ok(GameMode::of_character(
+        character.game_version,
+        character.hardcore,
+    ))
 }
 
 /// Whether the file `name` has the extension `kind`, regardless of case.
@@ -237,11 +251,11 @@ pub(crate) fn is_file_of(name: &str, character: &str) -> bool {
     eq_ignore_case(base_name(name), character) && is_character_extension(extension(name))
 }
 
-/// The failure `error` on `path`, relative to the saves folder.
-fn failure(path: &Path, error: &SaveStoreError) -> CopyFailure {
+/// The failure on `path`, relative to the saves folder, for the reason `reason`.
+fn failure(path: &Path, reason: String) -> CopyFailure {
     CopyFailure {
         file: path.display().to_string(),
-        reason: error.reason().to_owned(),
+        reason,
         temporary_left: None,
     }
 }
@@ -253,7 +267,7 @@ mod tests {
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
 
-    use super::{KeptCharacter, ModeFiles, files_by_mode};
+    use super::{KeptCharacter, ModeFiles, character_mode, files_by_mode};
     use crate::backup::CopyFailure;
     use crate::testing::disk::FakeDisk;
     use crate::testing::save_store::FakeStore;
@@ -265,6 +279,8 @@ mod tests {
     const CLASSIC: &[u8] = include_bytes!("../../../../testdata/saves/TestClassic.d2s");
 
     const SAVES: &str = "saves";
+    /// Position of the game version in a save of format 104 or later.
+    const GAME_VERSION_OFFSET: usize = 248;
 
     fn paths(files: &[&str]) -> Vec<PathBuf> {
         files.iter().map(PathBuf::from).collect()
@@ -415,13 +431,16 @@ mod tests {
     }
 
     #[test]
-    fn a_character_without_a_supported_mode_and_its_files_are_not_taken() {
+    fn a_character_without_a_supported_mode_and_its_files_are_not_taken_nor_a_failure() {
+        let mut unknown = LYDIA.to_vec();
+        unknown[GAME_VERSION_OFFSET] = 7;
+        assert_eq!(character_mode(&unknown), Ok(None));
         let disk = FakeDisk::default()
             .with_folder(SAVES)
             .with_file("saves/Classic.d2s", CLASSIC)
             .with_file("saves/Classic.key", "key")
-            .with_file("saves/Broken.d2s", "not a save")
-            .with_file("saves/Broken.key", "key")
+            .with_file("saves/Unknown.d2s", unknown)
+            .with_file("saves/Unknown.key", "key")
             .with_folder("saves/Folder.d2s")
             .with_folder("saves/.git")
             .with_file("saves/.git/Hidden.d2s", LYDIA)
@@ -432,6 +451,26 @@ mod tests {
             files_by_mode(&disk, SAVES.as_ref()),
             (Vec::new(), Vec::new())
         );
+    }
+
+    #[test]
+    fn a_save_whose_content_cannot_be_read_is_a_failure_and_its_files_are_not_taken() {
+        let disk = FakeDisk::default()
+            .with_folder(SAVES)
+            .with_file("saves/Lydia.d2s", LYDIA)
+            .with_folder("saves/Mules")
+            .with_file("saves/Mules/Broken.d2s", "not a save")
+            .with_file("saves/Mules/Broken.key", "key");
+        let (modes, failures) = files_by_mode(&disk, SAVES.as_ref());
+        assert_eq!(
+            failures,
+            [CopyFailure {
+                file: "Mules\\Broken.d2s".to_owned(),
+                reason: "Not a valid .d2s file".to_owned(),
+                temporary_left: None,
+            }]
+        );
+        assert_eq!(modes, [lydia_alone()]);
     }
 
     #[test]
