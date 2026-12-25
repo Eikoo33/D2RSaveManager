@@ -172,7 +172,7 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
     locationLabel: 'Inventory',
     x: 0,
     y: 0,
-    contentHash: '0000000000000000',
+    contentHash: `content of ${id}`,
     compact: false,
     duplicateId: false,
     ...other,
@@ -221,6 +221,11 @@ describe('search', () => {
     return w
   }
   type W = Awaited<ReturnType<typeof view>>
+  /** a search asked by the user, by another sort; a new scan reads the same search again */
+  async function newSearch(w: W) {
+    await w.get('.toolbar select').setValue('owner')
+    await flushPromises()
+  }
   const text = (s: string) => s.replace(/\s+/g, ' ').trim()
   const lastQuery = () => items.mock.calls.at(-1)![0]
   const chip = (w: W, label: string) => w.findAll('.chip').find((c) => text(c.text()).startsWith(label + ' '))!
@@ -885,8 +890,7 @@ describe('search', () => {
       await w.get('.group-row').trigger('click')
       expect(w.findAll('.row.child')).toHaveLength(2)
       await w.findAll('.row.child')[1].trigger('click')
-      store.revision++
-      await flushPromises()
+      await newSearch(w)
       expect(w.findAll('.row.child')).toHaveLength(0)
       // the copy shown is still found: the closed banner carries the selection
       expect(w.get('.group-row').classes('sel')).toBe(true)
@@ -990,8 +994,7 @@ describe('search', () => {
       it('a group opened by an arrow, closed by new results then opened by a click, stays open', async () => {
         const w = await around('a')
         await key(w, 'ArrowDown')
-        store.revision++
-        await flushPromises()
+        await newSearch(w)
         expect(opened(w)).toEqual([false])
         await w.get('.group-row').trigger('click')
         for (let i = 0; i < 3; i++) await key(w, 'ArrowDown')
@@ -1003,8 +1006,7 @@ describe('search', () => {
         const w = await around('a')
         await key(w, 'ArrowDown')
         await key(w, 'ArrowDown')
-        store.revision++
-        await flushPromises()
+        await newSearch(w)
         expect(selected(w)).toBe('s2')
         await key(w, 'ArrowDown')
         expect(selected(w)).toBe('s3')
@@ -1124,8 +1126,7 @@ describe('search', () => {
       it('goes on from the group wherever the focus is, and after new results that keep it', async () => {
         const w = await clicked(ROWS, 1)
         searchField(w).focus()
-        store.revision++
-        await flushPromises()
+        await newSearch(w)
         expect(opened(w)).toEqual([false])
         await key(w, 'ArrowDown')
         expect(selected(w)).toBe('b')
@@ -1205,8 +1206,7 @@ describe('search', () => {
         items.mockResolvedValue(page([[rec('a')], [rec('s1'), rec('s2')], [rec('b')]]))
         const w = await chosen(0)
         await key(w, 'ArrowDown')
-        store.revision++
-        await flushPromises()
+        await newSearch(w)
         await close(w)
         expect(document.activeElement).toBe(w.get('.group-row').element)
         await key(w, 'ArrowDown')
@@ -1219,8 +1219,7 @@ describe('search', () => {
         const w = await view(document.body)
         await w.get('.group-row').trigger('click')
         await w.findAll('.row.child')[1].trigger('click')
-        store.revision++
-        await flushPromises()
+        await newSearch(w)
         expect(w.find('.row.child').exists()).toBe(false)
         await close(w)
         expect(document.activeElement).toBe(w.get('.list').element)
@@ -1340,10 +1339,124 @@ describe('search', () => {
       await w.get('.results-foot button').trigger('click')
       await flushPromises()
       items.mockResolvedValueOnce(page([[rec('z')]], { total: 2, entryTotal: 2 }))
+      await newSearch(w)
+      expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
+      expect(rows(w)).toEqual(['z | Normal'])
+    })
+  })
+
+  describe('results read again after a new scan', () => {
+    const more = (w: W) => w.get('.results-foot button')
+    const opened = (w: W) => w.findAll('.group-row').map((b) => b.attributes('aria-expanded') === 'true')
+    const chosen = (w: W) => w.findAll('.row.sel').map(names)
+    const elements = (w: W) => w.findAll('.list, .list .row').map((r) => r.element)
+    async function newScan() {
       store.revision++
       await flushPromises()
-      expect(lastQuery()).toEqual(DEFAULTS)
-      expect(rows(w)).toEqual(['z | Normal'])
+    }
+
+    it('leaves the page as it is until the answer: rows, open group, card, no “searching…”', async () => {
+      const results = () => page([[rec('a')], [rec('s1'), rec('s2')]], { entryTotal: 5 })
+      items.mockImplementation(async () => results())
+      const w = await view()
+      await w.get('.group-row').trigger('click')
+      await w.findAll('.row.child')[1].trigger('click')
+      const before = w.get('.results').html()
+      const shown = elements(w)
+      const reread = deferred<ItemPage>()
+      items.mockReturnValueOnce(reread.promise)
+      await newScan()
+      expect(w.get('.results').html()).toBe(before)
+      reread.resolve(results())
+      await flushPromises()
+      expect(w.get('.results').html()).toBe(before)
+      expect(elements(w)).toEqual(shown)
+    })
+
+    it('keeps the text of a search that finds nothing', async () => {
+      const w = await view()
+      items.mockReturnValueOnce(new Promise(() => {}))
+      await newScan()
+      expect(w.get('.list .empty').text()).toBe('No item matches the search.')
+    })
+
+    it('a group opened by an arrow still closes when an arrow leaves it', async () => {
+      Element.prototype.scrollIntoView = () => {}
+      items.mockImplementation(async () => page([[rec('s1'), rec('s2')], [rec('b')]]))
+      const w = await view()
+      const down = () => w.get('.layout').trigger('keydown', { key: 'ArrowDown' })
+      await down()
+      await newScan()
+      expect(opened(w)).toEqual([true])
+      await down()
+      await down()
+      expect(chosen(w)).toEqual(['b | Normal'])
+      expect(opened(w)).toEqual([false])
+    })
+
+    it('reads again every page shown, and keeps the item chosen on the last one', async () => {
+      const pages = [[[rec('a')], [rec('b')]], [[rec('c')]]]
+      items.mockImplementation(async (p) => page(pages[p.page as number], { total: 9, entryTotal: 9 }))
+      const w = await view()
+      await more(w).trigger('click')
+      await flushPromises()
+      await w.findAll('.list .row')[2].trigger('click')
+      items.mockClear()
+      pages[0][0] = [rec('z')]
+      await newScan()
+      expect(items.mock.calls.map(([p]) => p)).toEqual([DEFAULTS, { ...DEFAULTS, page: 1 }])
+      expect(rows(w)).toEqual(['z | Normal', 'b | Normal', 'c | Normal'])
+      expect(chosen(w)).toEqual(['c | Normal'])
+      pages.push([[rec('d')]])
+      await more(w).trigger('click')
+      await flushPromises()
+      expect(rows(w)).toEqual(['z | Normal', 'b | Normal', 'c | Normal', 'd | Normal'])
+    })
+
+    it('brings the rows asked by “Show more” when the scan comes before their answer', async () => {
+      items.mockImplementation(async (p) => page([[rec(`p${p.page}`)]], { total: 2, entryTotal: 2 }))
+      const w = await view()
+      items.mockReturnValueOnce(new Promise(() => {}))
+      await more(w).trigger('click')
+      await newScan()
+      expect(rows(w)).toEqual(['p0 | Normal', 'p1 | Normal'])
+      expect(w.find('.toolbar .faint').exists()).toBe(false)
+    })
+
+    it('closes the groups when the scan comes before the answer of a new search', async () => {
+      items.mockImplementation(async () => page([[rec('s1'), rec('s2')]]))
+      const w = await view()
+      await w.get('.group-row').trigger('click')
+      items.mockReturnValueOnce(new Promise(() => {}))
+      await newSearch(w)
+      expect(opened(w)).toEqual([true])
+      await newScan()
+      expect(opened(w)).toEqual([false])
+    })
+
+    it('shows the chosen item as it is now on its card, even in the hands of another owner', async () => {
+      items.mockResolvedValue(page([[rec('a')]]))
+      const w = await view()
+      await w.get('.list .row').trigger('click')
+      expect(preview(w)[0]).toBe('Owner: Lydia')
+      items.mockResolvedValue(page([[rec('a', {}, { ownerId: 'c2', ownerName: 'Azula' })]]))
+      await newScan()
+      expect(preview(w)[0]).toBe('Owner: Azula')
+    })
+
+    it('finds a chosen item without identifier by its place and its content, its number having changed', async () => {
+      const compact = (id: string, x: number) =>
+        rec(id, {}, { location: 'stash', x, y: 0, contentHash: `hash ${x}` })
+      items.mockResolvedValue(page([[compact('c1#4', 1)], [compact('c1#5', 2)]]))
+      const w = await view()
+      await w.findAll('.list .row')[0].trigger('click')
+      items.mockResolvedValue(page([[compact('c1#4', 2)], [compact('c1#6', 1)]]))
+      await newScan()
+      expect(chosen(w)).toEqual(['c1#6 | Normal'])
+      items.mockResolvedValue(page([[compact('c1#6', 2)]]))
+      await newScan()
+      expect(chosen(w)).toEqual([])
+      expect(w.find('.card-column').exists()).toBe(false)
     })
   })
 
