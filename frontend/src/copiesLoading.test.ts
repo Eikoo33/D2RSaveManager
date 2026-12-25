@@ -74,6 +74,17 @@ describe('useCopiesLoading', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
+  it('forgets the answer of the former key at once when the key changes', async () => {
+    state.key = 'a'
+    const w = mount(Loaded)
+    await flushPromises()
+    const second = deferred<string>()
+    fetch.mockReturnValueOnce(second.promise)
+    state.key = 'b'
+    await flushPromises()
+    expect(w.vm.info).toBeNull()
+  })
+
   it('ignores an answer that arrives after a change of key', async () => {
     const old = deferred<string>()
     fetch.mockReturnValueOnce(old.promise)
