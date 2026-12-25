@@ -176,12 +176,16 @@ impl OverlayControl {
     }
 
     /// Stops the overlay, whoever started it. An overlay started by the application that takes no
-    /// order is ended by force. It waits at most 2 s for the overlay to take the order.
+    /// order is ended by force. One already asked to stop is left to close. It waits at most 2 s for the overlay to take the order.
     pub fn stop(&self, by: StoppedBy) {
         let why = by.why();
         // before the order: the overlay may end as soon as it takes it
-        if let Some(overlay) = alive(&mut self.launched()) {
-            overlay.stop_asked = true;
+        if let Some(overlay) = alive(&mut self.launched())
+            && std::mem::replace(&mut overlay.stop_asked, true)
+        {
+            // it no longer listens while it closes: a second order would find it silent
+            tracing::info!("Stop of the overlay already asked: {why}");
+            return;
         }
         // without the lock on the process, which the icon also reads
         let delivery = overlay_link::send(&self.data_dir, TrayOrder::Stop);
@@ -484,6 +488,27 @@ mod tests {
         overlay.start(StartedBy::Menu);
         program.end(1);
         assert_eq!(captured(|| overlay.watch()).1.len(), 1);
+    }
+
+    #[test]
+    fn an_overlay_that_took_the_order_and_still_closes_is_not_ended_by_a_second_stop() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+        overlay.start(StartedBy::Menu);
+        order_sent_by(dir.path(), || overlay.stop(StoppedBy::Menu));
+
+        // it no longer listens, but its process has not ended yet
+        let ((), logs) = captured(|| overlay.stop(StoppedBy::Quit));
+
+        assert_eq!(
+            logs,
+            [logged(
+                Level::INFO,
+                "Stop of the overlay already asked: the application quits"
+            )]
+        );
+        assert!(overlay.running());
     }
 
     #[test]

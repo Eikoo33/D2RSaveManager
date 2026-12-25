@@ -232,7 +232,7 @@ async fn serve(
             &config.settings_file,
             data_dir,
         ));
-        // without the icon nothing starts the overlay: not even a test while the user plays
+        // with `d2r.tray` off nothing starts the overlay: not even a test while the user plays
         let follower = GameFollower::new(services.clone(), Arc::clone(&overlay));
         tasks.spawn(follow(Arc::new(follower), LONGEST_SLEEP));
         (session.tray)(Tray::new(
