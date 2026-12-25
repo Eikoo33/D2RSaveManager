@@ -128,6 +128,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use d2r_app::testing::bounded_wait::received;
+    use tokio::io::AsyncReadExt;
     use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
 
     use super::{Delivery, LIMIT, TrayOrder, lock, pipe_name, running, send, send_within};
@@ -214,22 +215,11 @@ mod tests {
     }
 
     /// What the next client of `pipe` writes, until it closes.
-    async fn written(pipe: &NamedPipeServer) -> Vec<u8> {
+    async fn written(mut pipe: NamedPipeServer) -> Vec<u8> {
         pipe.connect().await.unwrap();
         let mut message = vec![];
-        loop {
-            pipe.readable().await.unwrap();
-            let mut part = [0; 64];
-            match pipe.try_read(&mut part) {
-                Ok(0) => return message,
-                Ok(read) => message.extend_from_slice(&part[..read]),
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
-                Err(error) => {
-                    assert_eq!(error.kind(), io::ErrorKind::BrokenPipe, "{error}");
-                    return message;
-                }
-            }
-        }
+        pipe.read_to_end(&mut message).await.unwrap();
+        message
     }
 
     #[test]
@@ -240,7 +230,7 @@ mod tests {
             let message = on_runtime(async {
                 let pipe = listening(dir.path());
                 assert_eq!(send(dir.path(), order).unwrap(), Delivery::Received);
-                tokio::time::timeout(Duration::from_secs(5), written(&pipe))
+                tokio::time::timeout(Duration::from_secs(5), written(pipe))
                     .await
                     .expect("a client of the pipe")
             });
@@ -266,7 +256,7 @@ mod tests {
 
         let message = on_runtime(async {
             let pipe = listening(dir.path());
-            tokio::time::timeout(Duration::from_secs(5), written(&pipe))
+            tokio::time::timeout(Duration::from_secs(5), written(pipe))
                 .await
                 .expect("a client of the pipe")
         });

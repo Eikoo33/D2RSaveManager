@@ -116,7 +116,9 @@ async fn read_order(pipe: NamedPipeServer) -> Result<TrayOrder, Refusal> {
 mod tests {
     use std::cell::RefCell;
     use std::fs::File;
+    use std::future::poll_fn;
     use std::io::{ErrorKind, Write};
+    use std::pin::pin;
     use std::sync::mpsc;
     use std::time::Duration;
 
@@ -154,8 +156,10 @@ mod tests {
         let ((), logs) = captured(|| {
             on_runtime(async {
                 let pipe = options().create(&name).unwrap();
-                let serving = serve(&name, pipe, |event| events.borrow_mut().push(event));
-                let clients = async {
+                let mut serving = pin!(serve(&name, pipe, |event| {
+                    events.borrow_mut().push(event);
+                }));
+                let mut clients = pin!(async {
                     for (message, closed) in messages {
                         let mut client = connected(&name).await;
                         client.write_all(message).unwrap();
@@ -166,13 +170,14 @@ mod tests {
                     while events.borrow().last() != last.as_ref() {
                         tokio::time::sleep(Duration::from_millis(1)).await;
                     }
-                };
-                tokio::select! {
-                    ended = serving => panic!("{ended:?}"),
-                    done = tokio::time::timeout(Duration::from_secs(10), clients) => {
-                        done.expect("the orders received");
-                    }
-                }
+                });
+                let both = poll_fn(|context| {
+                    assert!(serving.as_mut().poll(context).is_pending());
+                    clients.as_mut().poll(context)
+                });
+                tokio::time::timeout(Duration::from_secs(10), both)
+                    .await
+                    .expect("the orders received");
             });
         });
         (events.into_inner(), logs)
