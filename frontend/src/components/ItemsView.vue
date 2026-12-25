@@ -55,8 +55,12 @@ function search() {
   return readFrom(0)
 }
 
-/** the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated */
+/**
+ * the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated.
+ * When the last search has failed, the rows shown are those of the former one: it searches again instead
+ */
 function showMore() {
+  if (newSearch) return search()
   askedPage = lastPage + 1
   loading.value = true
   return readFrom(outdated ? 0 : askedPage)

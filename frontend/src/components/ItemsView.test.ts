@@ -1343,6 +1343,38 @@ describe('search', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
       expect(rows(w)).toEqual(['z | Normal'])
     })
+
+    describe('after a new search that failed', () => {
+      /** two pages of the former search are shown, the first one of the new search has failed; `scan` crosses it */
+      async function failedSearch(scan = false) {
+        items.mockImplementation(async (p) => page([[rec(`${p.sort}${p.page}`)]], { total: 4, entryTotal: 4 }))
+        const w = await view()
+        await w.get('.results-foot button').trigger('click')
+        await flushPromises()
+        if (scan) items.mockReturnValueOnce(new Promise(() => {}))
+        items.mockRejectedValueOnce(new Error('backend unreachable'))
+        await newSearch(w)
+        if (scan) store.revision++
+        await flushPromises()
+        expect(rows(w)).toEqual(['name0 | Normal', 'name1 | Normal'])
+        items.mockClear()
+        return w
+      }
+
+      it.each([
+        ['', false],
+        [', even crossed by a new scan', true],
+      ])('“Show more” searches again, and its first page replaces the rows of the former search%s', async (_, scan) => {
+        const w = await failedSearch(scan)
+        await w.get('.results-foot button').trigger('click')
+        await flushPromises()
+        expect(rows(w)).toEqual(['owner0 | Normal'])
+        expect(items.mock.calls.map(([p]) => p.page)).toEqual([0])
+        await w.get('.results-foot button').trigger('click')
+        await flushPromises()
+        expect(rows(w)).toEqual(['owner0 | Normal', 'owner1 | Normal'])
+      })
+    })
   })
 
   describe('results read again after a new scan', () => {
