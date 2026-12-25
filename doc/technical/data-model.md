@@ -776,7 +776,7 @@ The list `failures`:
 | Case | Content |
 |---|---|
 | the saves folder is missing, or the backup folder is inside it | that one reason |
-| the backup ran | the reasons that stopped the backup into a dated folder, each one once. They are not counted in `failedFiles`. Then the failure of each file, in the order of the backup |
+| the backup ran | the reasons that stopped the backup into a dated folder, each one once. They are not counted in `failedFiles`. Then the failure of each file, in the order of the backup: `<file>: <reason>`. A character save that cannot be read is one of them, whether its file does not open or its content cannot be read |
 | more than 50 causes | the first 50, then a last item "…". `failedFiles` still counts every file |
 | a backup recorded before this list existed | its `error` alone, even when several files failed |
 

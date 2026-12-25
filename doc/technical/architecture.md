@@ -2316,7 +2316,7 @@ flowchart LR
       - the files of each readable character. `d2r_save::read_d2s_without_items` reads its mode and stops before the items;
       - the shared stashes of the root. Their mode comes from their name.
 
-      Hidden folders, Classic characters, saves that cannot be read and every other file are left out.
+      Hidden folders, Classic characters, characters of an unknown game version, saves that cannot be read and every other file are left out. A folder that cannot be listed and a save that cannot be read are failures of the backup. Such a save has a file that does not open or a content that cannot be decoded.
    2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
    4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied, when `files_by_mode` gave no failure (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).

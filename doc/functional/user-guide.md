@@ -857,9 +857,8 @@ Each backup also copies the collections of each game mode into the dated folder 
 - **An empty collection** is a collection, dated or not, in which nothing has been found yet. It is not copied when its mode has no character.
 - **A mode without a character:** its trophies are still copied, and so is a collection that is not empty. The **Restore** window then lists its backup with no character.
 - **A mode with nothing to back up** gets no dated folder. The log says so when the reason is an empty collection.
-- **A character that cannot be read** is not copied, and does not count as a character of the mode:
-  - when its file cannot be opened, for example because another program locks it, the backup ends with an error;
-  - when its file opens but its content is damaged, the backup skips it without a message. The same goes for a Classic character and for a character of an unknown version of the game.
+- **A character that cannot be read** is not copied, and does not count as a character of the mode. Its file is locked by another program, or its content is damaged. The backup then ends with an error. The error names the file and gives the reason (see [Troubleshooting](#troubleshooting)).
+- **A Classic character, or a character of an unknown version of the game,** is not copied either, and does not count. The backup skips it without a message.
 - **A backup of the collections made earlier in the day** stays, even when the collection is no longer copied.
 - **An unreadable file is not copied:** the last readable copy of that day is kept, and the log says so.
 - **To restore a backup of the collection:** see [Restoring a backup of the collection](#restoring-a-backup-of-the-collection).
@@ -1126,13 +1125,18 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **"The trophies cannot be read."** The file `collection/<mode>-trophies.json` of the data folder is damaged. No trophy is added to it. A dated collection complete meanwhile stays as it is. Nothing is lost: it becomes a trophy at the first scan after the file can be read again.
 - **A dated collection cannot start.** The tab gives the reason. The most common ones: a save of the mode cannot be read (the message names it), no save of the mode is found, or a dated collection is already in progress. The table of [Dated collections](#dated-collections) lists every case.
 - **The dated collections have disappeared from the Collection tab.** The setting **Dated collections** is off in ⚙ Settings. Your dated collection and your trophies are kept. Tick the setting again to see them.
+- **A backup ends with an error that names a character file.** The backup could not read this file: another program locks it, or its content is damaged. The error is under **Back up now**, in the **History** window of the Backups tab and in the log. It gives the file and the reason, for example "Lydia.d2s: Not a valid .d2s file".
+  - The files of this character are not copied. The other characters are.
+  - The error comes back at each backup while the file cannot be read. Meanwhile, no older backup is deleted.
+  - Close the program that locks the file. If the file is damaged, restore the character from an earlier backup, or move the file out of the saves folder.
 - **Another problem, or a question.** ⓘ **About** in the header, then **Report a problem or ask a question**: it opens the issues of the GitHub repository, where you can describe it.
 
 ## Known limitations
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
 - Classic characters (the game without its expansions) are not supported, by choice: the game gives them no shared stash, so no way to pass items between characters, which is what the application is for. Their saves are ignored: never listed, never backed up by the application.
-- A save that cannot be read and a shared stash file lying in an archive folder are not backed up either.
+- A save that cannot be read is not backed up either: the backup ends with an error that names it.
+- A shared stash file lying in an archive folder is not backed up, without a message.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are not offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
 - The statistics of a character and of its mercenary leave out passive skills and auras.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.

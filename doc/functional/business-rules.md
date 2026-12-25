@@ -690,7 +690,20 @@ What a backup copies:
 | the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
 | a shared stash of the saves folder | the folder of its mode |
 | the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Backups of a collection](#backups-of-a-collection)) |
-| a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
+| a character save (`.d2s`) that cannot be read, and the other files of that character | nowhere. The backup ends with an error |
+| a Classic character, a character of an unknown game version, a shared stash of an archive folder, any other file | nowhere. This is not an error |
+
+**A save that cannot be read.** Its file cannot be opened, or its content cannot be read. The backup handles the two cases the same way:
+
+- The history of the backups and the log name the file and give the reason.
+- The other files of the saves are copied.
+- While such a save is there, a backup removes nothing: neither an [older copy of a character](#one-copy-of-a-character-per-backup-of-the-day) nor [the oldest backups](#backups-kept).
+
+The content cannot be read in two cases. The file is damaged before its items, or it is in a save format older than 97. A save whose items alone cannot be read still gives its mode: it is copied like any other.
+
+Source: a choice of the user. A Classic character or a character of an unknown game version has a healthy file, in a mode the application does not support. It is left out without an error, by choice of the user too.
+
+Other rules:
 
 - An empty collection, dated or not, is not copied when its mode has no character.
 - Every backup, whatever triggers it, fills the folder of each mode that has something to copy: files, a collection, a dated collection or trophies.
@@ -718,8 +731,7 @@ The files of the other characters of that name are not copied. The choice is mad
 | a character archived, given back to the game or moved to another archive folder since the last backup of the day | its older copy leaves the backup of the day |
 | a character that is no longer in the saves of the mode | its copy stays in the backup |
 | the copy of the character failed or was stopped | nothing of it is removed |
-| a save could not be opened, or a folder of the saves could not be listed, during the backup | nothing is removed in that backup: that save, or a save of that folder, may be the most recent one |
-| a save opens, but its content cannot be read | it is ignored. It does not prevent the removal |
+| a save could not be read (its file or its content), or a folder of the saves could not be listed, during the backup | nothing is removed in that backup: that save, or a save of that folder, may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
 - Only the dated folder of the day is cleaned this way. The backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).
@@ -3834,8 +3846,8 @@ What "empty" and "character" mean here:
 | Character that does not count | What the backup does |
 |---|---|
 | its save cannot be opened, or the date of its save cannot be read | it counts a failure: the backup ends with an error |
-| its save opens, but its content cannot be read | it ignores the character, without an error nor a line in the log |
-| a Classic character | the same |
+| its save opens, but its content cannot be read | the same |
+| a Classic character | it ignores the character, without an error nor a line in the log |
 | a character of an unknown game version | the same |
 
 When a mode has nothing to copy:
