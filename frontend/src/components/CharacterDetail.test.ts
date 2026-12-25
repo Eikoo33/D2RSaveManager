@@ -1049,6 +1049,55 @@ describe('sheet of the character', () => {
         expect(listed(w)).toEqual(['Bouclier'])
       })
 
+      it('shows nothing of the former character when the one chosen cannot be read, like a first reading that fails', async () => {
+        vi.mocked(api.character).mockResolvedValue({
+          ...EMPTY_SHEET,
+          items: [...ITEMS, SECOND_WEAPON, MERC_ITEM],
+          hiddenItems: [full('Arrows', 'equipped')],
+          hiddenCells: [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }],
+          inventoryCarryConflicts: [{ itemIds: ['Anneau', 'Jah'] }],
+          stats: WEARER_STATS,
+          mercenaryStats: MERC,
+          mercenary: INFO,
+          experience: { experience: 5, levelExperience: 1, nextLevelExperience: 9 },
+          quests: [{ act: 1, quests: [], waypoints: [] }],
+          skills: { trees: [{ name: 'Fire Spells', skills: [] }], itemSkills: [], bonuses: [[], []] },
+        } as never)
+        const w = await overview()
+        vi.mocked(api.character).mockRejectedValue(new Error('unreadable'))
+        await w.setProps({ character: BOB })
+        await flushPromises()
+        const first = await overview(BOB)
+        expect(store.toasts.map((t) => t.text)).toEqual(['unreadable', 'unreadable'])
+        expect(overviewLayout(w).props()).toEqual(overviewLayout(first).props())
+        for (const label of tabLabels(first)) {
+          await openTab(w, label)
+          await openTab(first, label)
+          expect(w.html(), label).toBe(first.html())
+        }
+        await openTab(w, 'Skills')
+        expect(w.getComponent({ name: 'SkillTreesPanel' }).props('skills').trees).toEqual([])
+        expect(tabLabels(w)).toEqual(tabLabels(first))
+      })
+
+      it('keeps the sheet when the character shown can no longer be read', async () => {
+        const { w, pending, show } = await readings()
+        await show(CHARACTER)
+        pending[0].reject(new Error('unreadable'))
+        await flushPromises()
+        expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
+      })
+
+      it('says "Loading…" for the former character chosen again after the failure of another one', async () => {
+        const { w, pending, show } = await readings()
+        await show(BOB)
+        pending[0].reject(new Error('unreadable'))
+        await flushPromises()
+        expect(w.get('.list .empty').text()).toBe('No items')
+        await show(CHARACTER)
+        expect(w.get('.list .empty').text()).toBe('Loading…')
+      })
+
       it('empties the selection when the late answer for the former character no longer holds a picked item', async () => {
         const { pending, show } = await readings()
         togglePick({ ...ITEMS[1], ownerId: CHARACTER.id })
@@ -1859,18 +1908,39 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     expect(card(w).element).toBe(shown)
   })
 
-  it('goes away while another character is read, and comes back at its place with the focus if that fails', async () => {
-    const w = await overview()
-    await open(w, 'Épée')
-    const place = card(w).attributes('style')
-    let fail!: (e: Error) => void
-    vi.mocked(api.character).mockReturnValue(new Promise((_, reject) => (fail = reject)))
-    await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
-    expect(card(w).exists()).toBe(false)
-    fail(new Error('unreadable'))
-    await flushPromises()
-    expect(card(w).attributes('style')).toBe(place)
-    expect(document.activeElement).toBe(card(w).element)
+  describe('while another character is read', () => {
+    const BOB = { ...CHARACTER, id: '/Bob', name: 'Bob' }
+    /** the card of the sword is open, then another character is read: `fail` ends this reading */
+    async function other() {
+      const w = await overview()
+      await open(w, 'Épée')
+      const place = card(w).attributes('style')
+      let fail!: (e: Error) => void
+      vi.mocked(api.character).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+      await w.setProps({ character: BOB })
+      expect(card(w).exists()).toBe(false)
+      return { w, place, fail }
+    }
+
+    it('goes away, and closes if that fails', async () => {
+      const { w, fail } = await other()
+      fail(new Error('unreadable'))
+      await flushPromises()
+      expect(card(w).exists()).toBe(false)
+      expect(w.find('.tile').exists()).toBe(false)
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(w.find('.tile[title="Épée"]').exists()).toBe(true)
+      expect(card(w).exists()).toBe(false)
+    })
+
+    it('comes back at its place with the focus when its character is chosen again before the answer', async () => {
+      const { w, place } = await other()
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(card(w).attributes('style')).toBe(place)
+      expect(document.activeElement).toBe(card(w).element)
+    })
   })
 
   it('stops listening to the page once the sheet is closed', async () => {

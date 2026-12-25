@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import {
   api,
   type CarryConflict,
+  type CharacterDetail as CharacterSheet,
   type CharacterExperience,
   type CharacterInfo,
   type CharacterStats,
@@ -98,7 +99,7 @@ const quests = ref<QuestAct[]>([])
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
 /** a character is read for the first time: a new read of the one shown keeps the sheet drawn until its answer */
 const loading = ref(false)
-/** id of the character whose sheet was read last */
+/** id of the character whose sheet was read last, '' when the sheet holds none */
 let shownId = ''
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
@@ -136,6 +137,35 @@ if (!readOnly) {
 const read = (folder: string, name: string) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
+/** what the tabs show of a character; no statistics as long as it has not been read */
+type SheetContent = Omit<CharacterSheet, 'character' | 'stats'> & { stats: CharacterStats | null }
+/** what the sheet shows when its character has not been read */
+const NOTHING_READ: SheetContent = {
+  items: [],
+  hiddenCells: [],
+  hiddenItems: [],
+  inventoryCarryConflicts: [],
+  stats: null,
+  mercenaryStats: null,
+  mercenary: null,
+  experience: null,
+  quests: [],
+  skills: { trees: [], itemSkills: [], bonuses: [[], []] },
+}
+
+function fill(sheet: SheetContent) {
+  items.value = sheet.items
+  hiddenCells.value = sheet.hiddenCells
+  hiddenItems.value = sheet.hiddenItems
+  carryConflicts.value = sheet.inventoryCarryConflicts
+  stats.value = sheet.stats
+  mercenaryStats.value = sheet.mercenaryStats
+  mercenary.value = sheet.mercenary
+  experience.value = sheet.experience
+  quests.value = sheet.quests
+  skills.value = sheet.skills
+}
+
 /** number of the last reading: the answer and the failure of an older one do not change the sheet */
 let lastReading = 0
 
@@ -153,19 +183,17 @@ async function load() {
     if (!readOnly) prunePicks(id, all)
     if (reading !== lastReading) return
     shownId = id
-    items.value = res.items
-    hiddenCells.value = res.hiddenCells
-    hiddenItems.value = res.hiddenItems
-    carryConflicts.value = res.inventoryCarryConflicts
-    stats.value = res.stats
-    mercenaryStats.value = res.mercenaryStats
-    mercenary.value = res.mercenary
-    experience.value = res.experience
-    quests.value = res.quests
-    skills.value = res.skills
+    fill(res)
     reread(all)
   } catch (e) {
-    if (reading === lastReading) toastError(e)
+    if (reading !== lastReading) return
+    toastError(e)
+    // the sheet still holds the character read before: nothing of it stays under the name of this one
+    if (id !== shownId) {
+      shownId = ''
+      fill(NOTHING_READ)
+      reread([])
+    }
   } finally {
     if (reading === lastReading) loading.value = false
   }
