@@ -495,6 +495,10 @@ followFavourites()
   margin-left: auto;
   font-size: 12.5px;
 }
+/* the message of a search that failed, above its button */
+.empty .error-text {
+  margin: 0 0 12px;
+}
 /* the focus given to the list only serves the arrows: the selected row is the mark */
 .list:focus {
   outline: none;

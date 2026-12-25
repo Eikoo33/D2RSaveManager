@@ -1375,7 +1375,7 @@ describe('search', () => {
       return w
     }
 
-    it('empties the results and says why, without the counts, the card nor the values of the former search', async () => {
+    it('empties the results and says why, without the counts, the card nor the chips of the former one', async () => {
       const w = await failedSearch()
       expect(error(w).text()).toBe('backend unreachable')
       expect(rows(w)).toEqual([])
