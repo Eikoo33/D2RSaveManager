@@ -1150,8 +1150,10 @@ The interface is a web application, served on the user's machine by the backend,
   - It also copies there the collection of each game mode whose collection is started. It copies the dated collection and the trophies of each mode too ([EF-COL-10](#ef-col-10)).
   - An empty collection, dated or not, is not copied when its mode has no character.
   - A mode with nothing to back up gets no dated folder.
-  - A character save that cannot be read is a failure of the backup. This is the case when its file cannot be opened, or when its content cannot be read. None of the files of that character is copied. The other files are copied.
-  - The backup then ends with an error. The state, the history ([EF-COP-03](#ef-cop-03)) and the log give the file and the reason. When the content cannot be read, the reason is the one the scan gives, in the interface language. Example: "Not a valid .d2s file" / "Ce n'est pas un fichier .d2s valide".
+  - A character save that cannot be read is a failure of the backup. This is the case when its file cannot be opened, when the date of its file cannot be read, or when its content cannot be read. The content is what comes before the items: a save whose items alone cannot be read is copied.
+  - The files of that character in the same folder are not copied. The other files are copied. The same name may be readable in another folder of the same mode. That character is then copied.
+  - The backup then ends with an error. The history gives each file with its reason, up to 50 causes. The result of the last backup and the log give the first cause only ([EF-COP-03](#ef-cop-03)). The log adds the number of the other ones.
+  - When the content cannot be read, the reason is the one the scan gives, in the interface language. Example: "Not a valid .d2s file" / "Ce n'est pas un fichier .d2s valide".
   - A Classic character, or a character of an unknown game version, is not copied. This is not a failure: the backup says nothing.
 
 - <a id="ef-cop-02"></a>**EF-COP-02** Triggers, only if automatic backup is enabled and a folder is chosen:
@@ -1269,10 +1271,11 @@ The interface is a web application, served on the user's machine by the backend,
   - After a backup, the files of that character lying in another folder of the dated backup of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last backup of the day.
   - A character that is no longer in the saves stays in the dated backup.
   - Nothing is removed for a character whose copy failed.
-  - Nothing is removed when, during the backup, a save could not be read or a folder of the saves could not be listed. A save cannot be read when its file does not open, or when its content cannot be read.
+  - Nothing is removed when, during the backup, a save could not be opened, its date could not be read, or a folder of the saves could not be listed.
+  - When the content of a save cannot be read, the copies of the characters of that name stay. The older copies of the other characters are removed.
   - The dated backups of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
-- <a id="rg-cop-08"></a>**RG-COP-08** Dated backups kept. After each backup that ends without error, whatever triggered it, the oldest dated backups are deleted, so that each group keeps at most the number of dated backups of the setting ([EF-COP-04](#ef-cop-04)).
+- <a id="rg-cop-08"></a>**RG-COP-08** Dated backups kept. After each backup that ends without error, or whose only failures are saves whose content cannot be read, the oldest dated backups are deleted, so that each group keeps at most the number of dated backups of the setting ([EF-COP-04](#ef-cop-04)).
 
   | Group | Dated folders | Kept |
   |---|---|---|
@@ -1282,7 +1285,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Deleted for good**: a dated backup removed this way does not go to the Windows Recycle Bin.
   - **The dated backup just written** is never deleted.
   - **0** keeps every dated backup.
-  - **A backup that ends with an error** deletes nothing.
+  - **Whatever triggered the backup**, the rule is the same.
+  - **A backup with any other failure** deletes nothing.
+  - **A save whose content cannot be read** does not protect the older backups. The last readable copy of its character is deleted with its dated backup, like any other.
   - **Anything else in the backup folder** is left alone: only a folder whose name is exactly a valid date, with or without the suffix of a mode, is counted and deleted.
   - **A dated backup that cannot be deleted** does not make the backup of the saves fail. It is written to the log, like each removal ([EF-JRN-01](#ef-jrn-01)).
 
@@ -2521,8 +2526,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
 
   | Event | Level |
   |---|---|
-  | each scan, each backup of the saves, each change of settings | information |
-  | a backup of the saves that ends with an error. The log gives its first cause, for example a character save that cannot be read ([EF-COP-01](#ef-cop-01)) | warning |
+  | each scan, each backup of the saves that ends without error, each change of settings | information |
+  | a backup of the saves that ends with an error. The log gives its first cause and the number of the other ones. Example of a cause: a character save that cannot be read ([EF-COP-01](#ef-cop-01)) | warning |
   | a change of the game mode shown, its lock and its unlock | information |
   | the settings file that cannot be read just before a save. The number of floating cards in memory is kept ([`EF-PERS-12`](#ef-pers-12)) | warning |
   | a change of settings refused because they changed elsewhere since the page read them ([EF-REG-03](#ef-reg-03)) | information |

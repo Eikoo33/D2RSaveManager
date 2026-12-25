@@ -781,8 +781,8 @@ The list `failures`:
 | a backup recorded before this list existed | its `error` alone, even when several files failed |
 
 - `failedFiles` does not count the reasons that stopped the backup into a dated folder.
-- The failure of a file is written `<file>: <reason>`.
-- A character save that cannot be read is the failure of a file. Either its file does not open, or its content cannot be read.
+- The failure of a file is written `<file>: <reason>` in English, `<file> : <reason>` in French. When its temporary file could not be deleted, the text also says so, with the reason.
+- A character save that cannot be read is the failure of a file. Its file does not open, its date cannot be read, or its content cannot be read.
 - Each cause is 1,000 characters at most.
 
 ```ts

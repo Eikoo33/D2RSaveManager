@@ -380,7 +380,7 @@ It reschedules the daily backup and answers `BackupOverview`.
 
 #### Backups kept
 
-After each backup that ends without error, the oldest dated folders of the backup folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)):
+After each backup that ends without error, or whose only failures are saves whose content cannot be read, the oldest dated folders of the backup folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)):
 
 | Group | Folders |
 |---|---|
@@ -389,7 +389,7 @@ After each backup that ends without error, the oldest dated folders of the backu
 
 - Only a folder whose name is a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file is left alone.
 - The newest are kept, by the date of their name. A folder written by the backup that just ran is never deleted.
-- `keptCopies` at `0` keeps everything. A backup that ends with an error deletes nothing.
+- `keptCopies` at `0` keeps everything. A backup with any other failure deletes nothing.
 - A folder that cannot be deleted is logged (`WARN`) and does not make the backup fail.
 
 ### Folder names

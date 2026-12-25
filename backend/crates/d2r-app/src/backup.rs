@@ -10,11 +10,10 @@
 //! dated folder too ([`collection_copies`]), with its dated collection and its trophies, except
 //! an empty collection of a mode without character; this gives a mode without files a folder of
 //! its own. After a copy without error, or whose only failures are saves whose content cannot be
-//! read, the oldest dated folders of each mode are deleted,
-//! beyond the number of backups kept of the settings (`kept_copies`). The saves and the copies
-//! are read through the `SaveStore` port, the copies written and deleted through the
-//! `BackupTarget` port, whose adapters live in `d2r-infra`. The API DTOs of the dated backups
-//! and of the restore are in [`restore_dto`].
+//! read, the oldest dated folders of each mode are deleted, beyond the number of backups kept of
+//! the settings (`kept_copies`). The saves and the copies are read through the `SaveStore` port,
+//! the copies written and deleted through the `BackupTarget` port, whose adapters live in
+//! `d2r-infra`. The API DTOs of the dated backups and of the restore are in [`restore_dto`].
 
 mod backup_error_reports;
 pub mod backup_history;
