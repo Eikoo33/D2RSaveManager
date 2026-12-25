@@ -2077,7 +2077,7 @@ components:
           type: string
           description: 'default commit message template in the interface language, used when gitMessage is sent empty'
         gitSshKey: { type: string, description: 'SSH private key for the push, "" = the machine''s ssh' }
-        keptCopies: { type: integer, format: int32, minimum: 0, description: 'number of dated backups kept of each game mode (and of the dated folders without a mode) after a backup without error, or whose only failures are saves whose content cannot be read, the oldest deleted for good; 0 = all kept' }
+        keptCopies: { type: integer, format: int32, minimum: 0, description: 'number of dated backups kept of each game mode, and of the dated folders without a mode. The oldest are deleted for good after a backup without error. They are also deleted when the only failures are saves whose content cannot be read. 0 = all kept' }
         running: { type: boolean }
         gameRunning: { type: boolean }
         nextDailyAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }

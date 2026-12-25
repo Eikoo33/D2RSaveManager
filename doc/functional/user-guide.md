@@ -858,7 +858,7 @@ Each backup also copies the collections of each game mode into the dated folder 
 - **An unreadable collection file is not copied:** its last readable copy of that day is kept, and the log says so.
 - **A mode without a character:** its trophies are still copied, and so is a collection that is not empty. The **Restore** window then lists its backup with no character.
 - **A mode with nothing to back up** gets no dated folder. The log says so when the reason is an empty collection.
-- **A character that cannot be read** is not copied, and does not count as a character of the mode. This happens, for example, when another program locks its file, or when the start of the file is damaged. The backup then ends with an error (see [Troubleshooting](#troubleshooting)).
+- **A character that cannot be read** is not copied, and does not count as a character of the mode. This happens, for example, when another program locks its file, when the start of the file is damaged, or when the application does not know its save format. The backup then ends with an error (see [Troubleshooting](#troubleshooting)).
 - **A Classic character, or a character of an unknown version of the game,** is not copied either, and does not count. The backup skips it without a message.
 - **A backup of the collections made earlier in the day** stays, even when the collection is no longer copied.
 - **To restore a backup of the collection:** see [Restoring a backup of the collection](#restoring-a-backup-of-the-collection).
@@ -885,7 +885,7 @@ The Backups tab shows four windows on one screen:
 The setting **Dated backups kept per game mode** of the **Settings** window limits the number of dated backups (10 by default). Click **Save** after changing it. The application asks for a confirmation when fewer backups will be kept.
 
 - **Counted per game mode:** each game mode keeps its own most recent dated backups, up to this number. With 10, you can have 10 backups of Reign of the Warlock, 10 of Reign of the Warlock hardcore, 10 of Expansion and 10 of Expansion hardcore.
-- **When:** after each backup, automatic or started with **Back up now**, the older dated backups of each game mode are deleted. A backup that ends with an error deletes nothing. There is one exception: when damaged character files are its only errors, the older backups are still deleted.
+- **When:** after each backup, automatic or started with **Back up now**, the older dated backups of each game mode are deleted. A backup that ends with an error deletes nothing. There is one exception: when its only errors are character files that are damaged or in an unknown save format, the older backups are still deleted.
 - **Deleted for good:** these older backups do not go to the Windows Recycle Bin. Before lowering the number, copy elsewhere the backups you want to keep.
 - **0 keeps everything:** with 0, or the field left empty, no backup is ever deleted this way.
 - **Never the backup just made:** the backup that was just written is always kept.
@@ -1125,11 +1125,12 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **"The trophies cannot be read."** The file `collection/<mode>-trophies.json` of the data folder is damaged. No trophy is added to it. A dated collection complete meanwhile stays as it is. Nothing is lost: it becomes a trophy at the first scan after the file can be read again.
 - **A dated collection cannot start.** The tab gives the reason. The most common ones: a save of the mode cannot be read (the message names it), no save of the mode is found, or a dated collection is already in progress. The table of [Dated collections](#dated-collections) lists every case.
 - **The dated collections have disappeared from the Collection tab.** The setting **Dated collections** is off in ⚙ Settings. Your dated collection and your trophies are kept. Tick the setting again to see them.
-- **A backup ends with an error that names a character file.** The backup could not read this file. For example, another program locks it, or the start of the file is damaged. The error gives the file and the reason, for example "Lydia.d2s: Not a valid .d2s file". The **History** window of the Backups tab lists the errors, up to 50. The line under **Back up now** and the log give only the first one.
+- **A backup ends with an error that names a character file.** The backup could not read this file. For example, another program locks it, the start of the file is damaged, or the application does not know its save format. The error gives the file and the reason, for example "Lydia.d2s: Not a valid .d2s file". The **History** window of the Backups tab lists the errors, up to 50. The line under **Back up now** and the log give only the first one.
   - The files of this character are not copied. The other characters are copied.
   - The error comes back at each backup while the file cannot be read.
-  - When the file is damaged, the older backups are still deleted, beyond the number kept. The last good copy of this character can then be deleted too. Restore it, or copy it elsewhere, before that.
-  - When the file is locked, no older backup is deleted.
+  - The save format is unknown when the save is too old (before version 97), or when a patch of the game changed the format. A patch can affect all your characters at once. Update the application.
+  - When the only errors are damaged files or unknown formats, the older backups are still deleted, beyond the number kept. The last good copy of a character can then be deleted too. Copy it elsewhere before that.
+  - With any other error, for example a locked file, no older backup is deleted.
   - Close the program that locks the file. If the file is damaged, restore the character from an earlier backup, or move the file out of the saves folder.
 - **Another problem, or a question.** ⓘ **About** in the header, then **Report a problem or ask a question**: it opens the issues of the GitHub repository, where you can describe it.
 

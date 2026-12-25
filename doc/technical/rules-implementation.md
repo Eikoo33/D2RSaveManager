@@ -347,7 +347,7 @@ The message of `read_error_message` is in the interface language. The scan shows
 
 - `failures` holds the causes, 50 at most, then "…";
 - `error` holds the first one only;
-- `failedFiles` counts them all.
+- `failedFiles` counts every failure of a file or a folder, even beyond 50. It does not count the reasons that stopped the copy of a mode (`CopyReport::add_aborted`).
 
 The log line of the backup gives the first cause, and the number of the other ones.
 

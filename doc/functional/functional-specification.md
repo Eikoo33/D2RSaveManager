@@ -1151,7 +1151,7 @@ The interface is a web application, served on the user's machine by the backend,
   - An empty collection, dated or not, is not copied when its mode has no character.
   - A mode with nothing to back up gets no dated folder.
   - A character save that cannot be read is a failure of the backup. This is the case when its file cannot be opened, when the date of its file cannot be read, or when its content cannot be read. The content is what comes before the items. A save whose items alone cannot be read is copied.
-  - The files of that character in the same folder are not copied. The other files are copied. When another folder of the same mode holds a readable character of the same name, that character is copied.
+  - The files of that character in the same folder are not copied. The other files are copied. When another folder holds a readable character of the same name, that character is copied into the dated folder of its own mode, whatever this mode is.
   - The backup then ends with an error. The history gives each file with its reason, up to 50 causes. The result of the last backup and the log give the first cause only ([EF-COP-03](#ef-cop-03)). The log adds the number of the other ones.
   - When the content cannot be read, the reason is the one the scan gives, in the interface language. Example: "Not a valid .d2s file" / "Ce n'est pas un fichier .d2s valide".
   - A Classic character, or a character of an unknown game version, is not copied. This is not a failure: the backup says nothing.
@@ -1275,7 +1275,7 @@ The interface is a web application, served on the user's machine by the backend,
     - a save could not be opened;
     - the date of a save could not be read;
     - a folder of the saves could not be listed.
-  - When the content of a save cannot be read, the copies of the characters of that name stay. The older copies of the other characters are removed.
+  - When the content of a save cannot be read, the copies of the characters of that name stay in every game mode, because the mode of that save is unknown. The older copies of the other characters are removed.
   - The dated backups of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="rg-cop-08"></a>**RG-COP-08** Dated backups kept. After each backup that ends without error, the oldest dated backups are deleted. Each group keeps at most the number of dated backups of the setting ([EF-COP-04](#ef-cop-04)). The rule also applies when the only failures of the backup are saves whose content cannot be read.

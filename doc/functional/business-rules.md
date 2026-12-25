@@ -703,7 +703,7 @@ In each case:
 
 - The backup ends with an error. The history of the backups names the file and gives the reason. It lists 50 causes at most.
 - The result of the last backup and the log give the first cause only. The log adds the number of the other ones.
-- The other files of the saves are copied. When another folder of the same mode holds a readable character of the same name, that character is copied.
+- The other files of the saves are copied. When another folder holds a readable character of the same name, that character is copied into the folder of its own mode, whatever this mode is.
 
 What the backup still removes depends on the case:
 
@@ -713,6 +713,8 @@ What the backup still removes depends on the case:
 | a save that cannot be opened, or whose date cannot be read | none is removed | none is removed |
 | a folder of the saves that cannot be listed | none is removed | none is removed |
 | the copy of a file, a collection included | removed, except those of the character not copied | none is removed |
+| the copy of a mode, stopped before its end: for example, its dated folder cannot be created | removed for the characters copied before the stop, and in the other modes | none is removed |
+| the whole backup: the saves folder is missing, or the backup folder is inside it | none is removed | none is removed |
 
 With several failures, a removal takes place only when each of them allows it.
 
@@ -755,7 +757,7 @@ The files of the other characters of that name are not copied. The choice is mad
 | a character that is no longer in the saves of the mode | its copy stays in the backup |
 | the copy of the character failed or was stopped | nothing of it is removed |
 | during the backup, a save could not be opened, or its date could not be read | nothing is removed in that backup: that save may be the most recent one |
-| during the backup, the content of a save could not be read: the characters of that name | their copies stay: one of them may be the last readable copy of that save |
+| during the backup, the content of a save could not be read: the characters of that name | their copies stay in every mode, because the mode of that save is unknown: one of them may be the last readable copy of that save |
 | during the backup, the content of a save could not be read: the other characters | their older copies are removed |
 | during the backup, a folder of the saves could not be listed | nothing is removed in that backup: a save of that folder may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
