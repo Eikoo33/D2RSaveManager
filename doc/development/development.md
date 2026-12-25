@@ -335,6 +335,7 @@ An invalid value of another property of the backend also stops the overlay.
 | Point | Detail |
 |---|---|
 | log | `logs/d2r-overlay.log`, in the folder of the settings file |
+| second start | on the same settings folder, a second overlay ends at once. The log says it |
 | shortcut | Ctrl + Space. No other program receives it while the overlay runs |
 | need | WebView2. Windows 11 has it |
 

@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. It talks to the backend over HTTP only, through the pages it shows. It reuses the configuration and the logs of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The notification-area icon can send it orders through a named pipe. It reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -97,7 +97,7 @@ graph TD
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
-| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra` | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tracing` |
+| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra` | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
@@ -2038,6 +2038,7 @@ Assembly and life cycle.
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
+| `overlay_link` | what the icon and the overlay share: the lock of the overlay, the name of its pipe, its orders (below) |
 | `logging` | the logs: `dispatch`, `masked` (below) |
 | `browser` | opens the interface in the default browser; `InExplorer`, the adapter of `FolderOpener`, creates a folder then opens it with the same program (`explorer.exe`) |
 | `tray` | the menu of the icon |
@@ -2070,6 +2071,16 @@ Assembly and life cycle.
 - `dispatch` also gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`).
 - `masked` writes the folder of the user as `%USERPROFILE%` (`USER_PROFILE`) in every line. It does so only when the folder name ends there (`continues_a_name`).
 
+**`overlay_link`.** This module is in `d2r-server` because `d2r-overlay` depends on `d2r-server`, never the reverse. It logs nothing: each side logs what it does with the answers.
+
+| Item | What it does |
+|---|---|
+| `TrayOrder` | the closed list of the orders. `TrayOrder::message` gives the text of an order. `TrayOrder::of_message` reads it, and accepts nothing else |
+| `pipe_name` | the name of the pipe of the overlay for a data folder. `quit::hash_of` gives the hash that both pipes share |
+| `send` | writes an order in the pipe. It answers a `Delivery`: `Received` or `NotRunning`. It waits 2 s at most for an overlay that runs but does not take the order, then fails |
+| `lock` | the lock of the overlay, on the file `d2r-overlay.lock`. `single_instance` holds the locks of both programs |
+| `running` | whether an overlay runs on a data folder. It reads the lock. It starts nothing and creates nothing |
+
 ### d2r-overlay modules
 
 This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing from the game. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
@@ -2079,6 +2090,8 @@ flowchart LR
   main["main, desktop"] --> startup
   startup -->|"Launch"| native
   native -->|"what the event loop says"| session
+  icon["overlay_link::send of d2r-server"] -->|"named pipe"| channel
+  channel -->|"order of the icon"| native
   session -->|"click, closing"| event
   session -->|"Event"| shell
   shell --> overlay
@@ -2105,6 +2118,7 @@ The logic, without any window:
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
+| `channel` | `Channel`, function `listen` | listens on the named pipe of the data folder. It turns each order of the icon into an `Event`. It logs the orders received, the texts refused and a pipe that cannot be created |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
@@ -2125,8 +2139,9 @@ Each function of the trait `System` is a single gesture: create, show, hide, loa
 1. It reads the arguments and the environment variables.
 2. It reads the configuration with `Config` of `d2r-server`.
 3. It opens the log file.
-4. It checks that WebView2 is there.
-5. It runs the windows.
+4. It takes the lock of the data folder. If another overlay holds it, it ends with success, without any window.
+5. It checks that WebView2 is there.
+6. It listens on the pipe of the icon, then runs the windows. The lock is held until they stop.
 
 The windows:
 
@@ -2141,7 +2156,7 @@ The windows:
 
 | Code | Tests |
 |---|---|
-| every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand |
+| every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand. Those of `channel` use real named pipes, named after a temporary folder |
 | `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows |
 | `native` | one test, ignored by default. It keeps its windows hidden |
 | `desktop`, `take_foreground`, `main` | no automatic test. Running this code would take the keyboard of the user |
@@ -2172,7 +2187,9 @@ The panel and the card start at their height in `Places`. This height is also th
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
-Nothing sends the orders of the icon nor the loss of the backend yet.
+The orders of the icon come from the module `channel`. The menu of the icon does not send them yet.
+
+Nothing sends the loss of the backend yet.
 
 A stopped overlay gives no more commands.
 

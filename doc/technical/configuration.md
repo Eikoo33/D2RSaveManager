@@ -314,6 +314,11 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 |---|---|---|
 | The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
+| A second overlay is started on the same data folder. It ends without any window | `INFO` | `The overlay already runs on this data folder` |
+| The lock of the overlay cannot be taken. The overlay stops | `ERROR` | `Cannot lock the data folder of the overlay: <error>` |
+| The overlay receives an order of the notification-area icon | `INFO` | `Order of the notification-area icon received: <open-settings or stop>` |
+| The overlay refuses what is written on the pipe of the icon | `WARN` | `Order of the notification-area icon refused: <reason>`. The reason is `unknown order`, `not whole within 1s` or the error of Windows. The text refused is never written |
+| The pipe of the icon cannot be opened, or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
 | Windows refuses the shortcut to the overlay. The overlay goes on without it | `WARN` | `Shortcut Ctrl + Space refused: another program uses it already`, or the error of Windows |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
 | The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
@@ -463,6 +468,8 @@ A second launch on the same folder starts nothing:
 
 1. it opens the interface of the running one in the default browser, at `http://<d2r.address>:<d2r.port>/` of its own configuration. A generic address `0.0.0.0` / `::` becomes `127.0.0.1` / `::1`;
 2. it ends with success.
+
+The overlay follows the same rule with a lock of its own, `d2r-overlay.lock`. A second overlay opens nothing and ends with success.
 
 ## Notification-area icon
 

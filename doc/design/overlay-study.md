@@ -155,7 +155,8 @@ flowchart TB
     Player -->|"menu"| Icon
     Player -->|"shortcut, click"| Loop
     Player -->|"plays"| Game
-    Icon -.->|"to build: starts, stops, opens the settings"| Loop
+    Icon -.->|"to build: starts it"| Loop
+    Icon -.->|"named pipe: stops it, opens its settings. Its menu is to build"| Loop
     Loop --> Band
     Loop --> Panel
     Loop --> Cards
@@ -196,21 +197,47 @@ The menu also says whether the overlay runs.
 
 ### Channel between the processes
 
-Two processes of one machine can talk through a named pipe. This is a channel of Windows, opened by its name like a file.
+Two processes of one machine can talk through a named pipe. This is a channel of Windows, opened by its name like a file. The application has two of them.
 
-**What exists.** The backend creates one pipe per data folder. Its name is `\\.\pipe\d2r-save-manager-` followed by a hash of the path of the folder. The module `quit` of `d2r-server` writes it. The document [Windows installer](../installation/windows-installer.md#--quit) describes it.
+**The pipe of `--quit`.** The backend creates one pipe per data folder. Its name is `\\.\pipe\d2r-save-manager-` followed by a hash of the path of the folder. The module `quit` of `d2r-server` writes it. The document [Windows installer](../installation/windows-installer.md#--quit) describes it.
 
 - The pipe carries no message. A connection alone asks the backend to stop.
 - Only `--quit` uses it.
 - `--open` does not use it. A second launch opens the interface in the browser by itself, at the address of its own configuration.
 
-**What is to build.** The order "open the settings" goes from the icon to the overlay. The proposal is a second pipe:
+**The pipe of the overlay.** The orders of the icon go to the overlay through a second pipe. Its name is `\\.\pipe\d2r-overlay-` followed by the same hash. Two installations therefore do not mix.
 
-- the overlay listens on it, and the icon connects to it;
-- it carries a message, from a closed list of orders;
-- its name comes from the data folder, like the first one. Two installations therefore do not mix.
+The overlay listens on it. The icon connects to it, writes one order, then closes it. The whole text written is the order:
+
+| Text | What the overlay does |
+|---|---|
+| `open-settings` | it opens the panel on the settings |
+| `stop` | it stops |
+
+- The overlay refuses any other text and logs the refusal. The log never holds the text itself.
+- The overlay reads 64 bytes at most.
+- The icon has 1 s to write its order and to close the pipe. After that, the overlay refuses the order and goes on.
+- The pipe only takes writes. Windows allows them to the user of the overlay and to the administrators.
+- If the pipe cannot be created, the overlay logs it and goes on without the orders of the icon.
+
+The icon learns what became of its order:
+
+| Answer | When |
+|---|---|
+| received | the whole order is in the pipe of an overlay that listens. The overlay does not confirm that it has carried it out |
+| not running | no overlay runs on the data folder |
+| failure | the overlay runs but takes no order for 2 s, or Windows refuses the pipe |
+
+The menu of the icon does not send these orders yet. The function that sends them is ready (`send` of the module `overlay_link`, see [d2r-server modules](../technical/architecture.md#d2r-server-modules)).
 
 A pipe is better than an HTTP route here. Any web page could call an HTTP route.
+
+### One overlay per data folder
+
+The overlay holds a lock on the file `d2r-overlay.lock` of the data folder while it runs. The backend has its own lock file, so both run together.
+
+- A second overlay on the same folder creates no window. It logs a line and ends with success.
+- The lock also tells whether the overlay runs. The menu of the icon will read it. Reading it starts nothing and sends nothing.
 
 ### When the overlay runs
 
@@ -226,7 +253,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 
 The setting [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) only decides whether the overlay starts with the game. It has no effect on the stop.
 
-These starts and stops are to build. Today the overlay is started by hand. It stops when one of its windows is asked to close (see [development.md](../development/development.md#running-the-overlay)).
+These starts and stops are to build. Today the overlay is started by hand. It stops on the order `stop` of its pipe. It also stops when one of its windows is asked to close (see [development.md](../development/development.md#running-the-overlay)).
 
 `--quit` keeps its rule. It targets the backend of a data folder.
 
@@ -438,6 +465,7 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
 | files of WebView2 | the folder `webview2` of the data folder |
 | log of the overlay | `logs/d2r-overlay.log` of the data folder |
+| lock of the running overlay | `d2r-overlay.lock` of the data folder |
 
 The setup does not set the keys of the overlay. Its list `IsSetupKey` therefore does not change.
 
@@ -486,6 +514,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
 | calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
+| orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | real windows | one integration test, `native_windows.rs`, alone in its process |
 | opening of the panel, shortcut | no automatic test. It would take the keyboard of the user. They are tried by hand |
 | no simulated key, `unsafe` code in one module | a test reads the sources (`sources.rs`) |
@@ -898,7 +927,7 @@ The rules of the backend do not need the window. They can be built before it.
 
 | Task | Events |
 |---|---|
-| TASK-179 | overlay started, stopped or crashed. Shortcut refused. WebView2 missing. Settings of the overlay written |
+| TASK-179 | overlay started, stopped or crashed. Second start refused. Order of the icon received or refused. Pipe that cannot be created. Shortcut refused. WebView2 missing. Settings of the overlay written |
 | TASK-180 | settings of the overlay written. Item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
