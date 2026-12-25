@@ -31,7 +31,7 @@ pub enum TrayAction {
     OverlaySettings,
     /// Opens the folder of the logs in the file explorer.
     OpenLogs,
-    /// Stops the backend, like Ctrl+C.
+    /// Stops the overlay, then the backend like Ctrl+C.
     Quit,
 }
 
@@ -160,6 +160,7 @@ impl Tray {
             TrayAction::OpenLogs => self.app.open_logs_folder(),
             TrayAction::Quit => {
                 tracing::info!("Quit asked from the notification area");
+                self.overlay.stop(StoppedBy::Quit);
                 (self.quit)();
             }
         }
@@ -182,7 +183,7 @@ mod tests {
     use super::fakes::{FakeApp, FakeBrowser, tray, tray_with};
     use super::{TrayAction, TrayTexts};
     use crate::overlay_control::fakes::{FakeProgram, control};
-    use crate::overlay_link::fakes::order_sent_by;
+    use crate::overlay_link::fakes::{order_sent_by, refusing_orders};
     use tempfile::TempDir;
 
     #[test]
@@ -348,6 +349,33 @@ mod tests {
         assert_eq!(order(TrayAction::StopOverlay), "stop");
         program.end(0);
         assert_eq!(shown(), (false, "Overlay non lancé"));
+    }
+
+    #[test]
+    fn quit_stops_the_overlay_first_and_quits_even_if_it_takes_no_order() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::default();
+        let overlay = Arc::new(control(&program, "127.0.0.1:8080", dir.path()));
+        let (tray, _, quit) = tray_with(FakeApp::default(), &Arc::default(), overlay, "[::1]:1");
+        let info = |text: &str| (Level::INFO, text.to_owned());
+        let asked = info("Quit asked from the notification area");
+
+        let (order, logs) = captured(|| order_sent_by(dir.path(), || tray.run(TrayAction::Quit)));
+        assert_eq!(order, "stop");
+        assert_eq!(
+            logs,
+            [
+                asked.clone(),
+                info("Stop of the overlay asked: the application quits")
+            ]
+        );
+        assert!(quit.swap(false, Ordering::SeqCst));
+
+        let ((), logs) = captured(|| refusing_orders(dir.path(), || tray.run(TrayAction::Quit)));
+        assert_eq!(logs[0], asked);
+        let refused = "Cannot stop the overlay (the application quits): ";
+        assert!(logs[1].1.starts_with(refused), "{logs:?}");
+        assert!(quit.load(Ordering::SeqCst));
     }
 
     #[test]

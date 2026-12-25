@@ -87,6 +87,8 @@ impl StartedBy {
 pub enum StoppedBy {
     /// The menu of the notification-area icon.
     Menu,
+    /// The application, which quits from the same menu.
+    Quit,
 }
 
 impl StoppedBy {
@@ -94,6 +96,7 @@ impl StoppedBy {
     fn why(self) -> &'static str {
         match self {
             StoppedBy::Menu => "menu of the notification-area icon",
+            StoppedBy::Quit => "the application quits",
         }
     }
 }
