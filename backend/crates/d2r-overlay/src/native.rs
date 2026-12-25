@@ -3,6 +3,8 @@
 //! which decides, on to `tao`, `wry` or [`crate::win32`]. What the user can see or feel on the
 //! desktop goes through [`Desktop`].
 
+use std::time::Instant;
+
 use tao::dpi::LogicalSize;
 use tao::event::Event as LoopEvent;
 use tao::event_loop::{EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
@@ -190,5 +192,17 @@ impl<D: Desktop> System for Native<D> {
 
     fn resize(&self, window: &Window, size: LogicalSize<f64>) {
         window.set_inner_size(size);
+    }
+
+    fn now(&self) -> Instant {
+        Instant::now()
+    }
+
+    fn handle(&self, window: &Window) -> isize {
+        window.hwnd()
+    }
+
+    fn foreground(&self) -> Option<isize> {
+        win32::foreground()
     }
 }
