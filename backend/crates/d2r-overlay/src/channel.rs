@@ -47,7 +47,7 @@ fn open(data_dir: &Path, send: impl Fn(Event) + Send + 'static) -> io::Result<Ch
         // the first instance of the pipe: no other process listens in its place
         options().first_pipe_instance(true).create(&name)?
     };
-    runtime.spawn(async move { logged(serve(&name, pipe, send).await) });
+    runtime.spawn(async move { logged(serve(&name, pipe, Box::new(send)).await) });
     Ok(Channel { _runtime: runtime })
 }
 
@@ -79,11 +79,12 @@ enum Refusal {
 }
 
 /// Gives to `send` the event of each order written on the pipe `name`, whose first instance is
-/// `pipe`, one client at a time.
+/// `pipe`, one client at a time. It only ends with the error that keeps it from listening. Not
+/// generic, so that its coverage is that of a single function.
 async fn serve(
     name: &str,
     mut pipe: NamedPipeServer,
-    send: impl Fn(Event),
+    send: Box<dyn Fn(Event) + Send + '_>,
 ) -> io::Result<Infallible> {
     loop {
         pipe.connect().await?;
@@ -119,7 +120,7 @@ mod tests {
     use std::future::poll_fn;
     use std::io::{ErrorKind, Write};
     use std::pin::pin;
-    use std::sync::mpsc;
+    use std::sync::{Mutex, mpsc};
     use std::time::Duration;
 
     use d2r_app::testing::bounded_wait::received as awaited;
@@ -147,7 +148,7 @@ mod tests {
     fn events_of(messages: &[(&[u8], bool)]) -> (Vec<Event>, Vec<Logged>) {
         let dir = TempDir::new().expect("temporary folder");
         let name = pipe_name(dir.path()).unwrap();
-        let events = RefCell::new(vec![]);
+        let events = Mutex::new(vec![]);
         let kept = RefCell::new(vec![]);
         let last = messages
             .last()
@@ -156,9 +157,8 @@ mod tests {
         let ((), logs) = captured(|| {
             on_runtime(async {
                 let pipe = options().create(&name).unwrap();
-                let mut serving = pin!(serve(&name, pipe, |event| {
-                    events.borrow_mut().push(event);
-                }));
+                let send = Box::new(|event| events.lock().unwrap().push(event));
+                let mut serving = pin!(serve(&name, pipe, send));
                 let mut clients = pin!(async {
                     for (message, closed) in messages {
                         let mut client = connected(&name).await;
@@ -167,7 +167,7 @@ mod tests {
                             kept.borrow_mut().push(client);
                         }
                     }
-                    while events.borrow().last() != last.as_ref() {
+                    while events.lock().unwrap().last() != last.as_ref() {
                         tokio::time::sleep(Duration::from_millis(1)).await;
                     }
                 });
@@ -180,7 +180,7 @@ mod tests {
                     .expect("the orders received");
             });
         });
-        (events.into_inner(), logs)
+        (events.into_inner().unwrap(), logs)
     }
 
     fn on_runtime<T>(future: impl Future<Output = T>) -> T {
@@ -286,5 +286,21 @@ mod tests {
             overlay_link::send(dir.path(), TrayOrder::Stop).unwrap();
             awaited(&events, "the order");
         }
+    }
+
+    #[test]
+    fn the_listening_ends_with_the_error_that_refuses_the_next_clients() {
+        let dir = TempDir::new().expect("temporary folder");
+        let name = pipe_name(dir.path()).unwrap();
+        let ended = on_runtime(async {
+            // no second instance can be created for the next client
+            let pipe = options().max_instances(1).create(&name).unwrap();
+            let _client = connected(&name).await;
+            let serving = serve(&name, pipe, Box::new(drop));
+            tokio::time::timeout(Duration::from_secs(10), serving).await
+        });
+        const PIPE_BUSY: i32 = 231;
+        let error = ended.expect("the end of the listening").unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(PIPE_BUSY), "{error}");
     }
 }
