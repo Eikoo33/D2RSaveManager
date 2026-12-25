@@ -161,6 +161,11 @@ impl Collection {
         self.finds.iter().map(|(key, find)| (key.as_str(), find))
     }
 
+    /// Whether nothing was ever found.
+    pub fn is_empty(&self) -> bool {
+        self.finds.is_empty()
+    }
+
     /// The number of each rune the last recorded scan saw; none before the first one.
     pub fn rune_counts(&self) -> Option<&RuneCounts> {
         self.rune_counts.as_ref()
@@ -276,6 +281,7 @@ mod tests {
         let collection = Collection::start(at(0));
         assert_eq!(collection.started_at(), at(0));
         assert_eq!(collection.finds().count(), 0);
+        assert!(collection.is_empty());
         assert_eq!(collection.find("rune:r01"), None);
         assert_eq!(collection.novelties(catalogue()), 0);
         assert_eq!(collection.rune_counts(), None);
@@ -304,6 +310,7 @@ mod tests {
                 novelty: true,
             })
         );
+        assert!(!collection.is_empty());
         assert_eq!(collection.novelties(catalogue()), 1);
     }
 
