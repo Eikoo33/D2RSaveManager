@@ -265,7 +265,8 @@ Example:
 - Each file is rewritten only when what it copies differs from it.
 - What cannot be read never replaces its file in the backup. The backup of the day keeps it as it is.
 - Each file counts as one file of the backup: copied, unchanged or failed. A file that fails makes the backup fail.
-- A mode with nothing but a dated collection or trophies gets its dated folder too.
+- A mode gets its dated folder even when one of these files is the only thing to copy.
+- An empty collection, dated or not, is not copied when its mode has no character. A file already in the backup of the day stays.
 
 **Restore of a backup.** The user can restore a backup of the collection of the mode shown ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11), rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
 
