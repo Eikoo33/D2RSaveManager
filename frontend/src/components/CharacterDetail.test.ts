@@ -1080,6 +1080,39 @@ describe('sheet of the character', () => {
         expect(tabLabels(w)).toEqual(tabLabels(first))
       })
 
+      it('shows nothing of the former character while another one is read, like the first opening', async () => {
+        vi.mocked(api.character).mockResolvedValue({
+          ...EMPTY_SHEET,
+          items: [...ITEMS, SECOND_WEAPON, MERC_ITEM],
+          inventoryCarryConflicts: [{ itemIds: ['Anneau', 'Jah'] }],
+          stats: WEARER_STATS,
+          mercenaryStats: MERC,
+          mercenary: INFO,
+          experience: { experience: 5, levelExperience: 1, nextLevelExperience: 9 },
+          skills: { trees: [{ name: 'Fire Spells', skills: [] }], itemSkills: [], bonuses: [[], []] },
+        } as never)
+        const w = await sheet()
+        await w.findAll('.list .item')[1].trigger('click')
+        expect(w.find('.carry-conflict').exists()).toBe(true)
+        expect(tabLabels(w)).toContain('Mercenary')
+        vi.mocked(api.character).mockReturnValue(new Promise(() => {}))
+        await w.setProps({ character: BOB })
+        expect(w.find('.carry-conflict').exists()).toBe(false)
+        expect(tabLabels(w)).not.toContain('Mercenary')
+        const first = await overview(BOB)
+        for (const label of tabLabels(first)) {
+          await openTab(w, label)
+          await openTab(first, label)
+          expect(w.html(), label).toBe(first.html())
+        }
+      })
+
+      it('keeps the Mercenary tab while another character that has a mercenary is read', async () => {
+        const { w, show } = await readings()
+        await show({ ...BOB, hasMercenary: true })
+        expect(tabLabels(w)).toContain('Mercenary')
+      })
+
       it('keeps the sheet when the character shown can no longer be read', async () => {
         const { w, pending, show } = await readings()
         await show(CHARACTER)

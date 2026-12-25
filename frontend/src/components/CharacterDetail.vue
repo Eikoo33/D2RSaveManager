@@ -99,7 +99,7 @@ const quests = ref<QuestAct[]>([])
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
 /** a character is read for the first time: a new read of the one shown keeps the sheet drawn until its answer */
 const loading = ref(false)
-/** id of the character whose sheet was read last, '' when the sheet holds none */
+/** id of the character that the sheet holds, '' when it holds none */
 let shownId = ''
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
@@ -122,6 +122,8 @@ const body = ref<HTMLElement | null>(null)
  * the chosen item, shared by every tab
  */
 const { cards, selected, closeDocked, tabChanged, hold: holdCards, reread, bind: bindCard } = useSheetCards(body, bar)
+/** chosen item of the Items tab: none while another character is read, the cards being then those of the former one */
+const docked = computed(() => (loading.value ? null : selected.value))
 /** free spots hovered in the free space strip, shown in green in the layout of the Overview */
 const highlight = ref<Spot[]>([])
 /** text of the filter, shared by the Overview, which dims its tiles, and by the Items tab */
@@ -173,7 +175,10 @@ async function load() {
   const reading = ++lastReading
   const { id, folder, name } = props.character
   if (id !== shownId) {
+    // nothing of the former character stays under the name of this one
     holdCards()
+    shownId = ''
+    fill(NOTHING_READ)
     loading.value = true
   }
   try {
@@ -188,12 +193,8 @@ async function load() {
   } catch (e) {
     if (reading !== lastReading) return
     toastError(e)
-    // the sheet still holds the character read before: nothing of it stays under the name of this one
-    if (id !== shownId) {
-      shownId = ''
-      fill(NOTHING_READ)
-      reread([])
-    }
+    // the cards held are those of the former character
+    if (!shownId) reread([])
   } finally {
     if (reading === lastReading) loading.value = false
   }
@@ -497,8 +498,8 @@ async function restore() {
           :items="items"
           :loading="loading"
           :is-collapsed="isCollapsed"
-          :selected="selected"
-          :wearer="selected ? wearerOf(selected) : undefined"
+          :selected="docked"
+          :wearer="docked ? wearerOf(docked) : undefined"
           :read-only="readOnly"
           @select="selected = $event"
           @close="closeDocked"
