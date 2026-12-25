@@ -331,15 +331,36 @@ The mule pattern is the setting [`muleRegex`](configuration.md#muleregex).
 
 A `.bak` or a `.tmp` of the item move is never one of them. A name can be found in several folders of a mode. `files_by_mode` then keeps the character whose `.d2s` is the most recent (date read by `SaveStore::metadata`). At the same date, it keeps the first found.
 
+`files_by_mode` reads each character save, then gives it to `character_mode`. This function decodes the save without its items (`read_d2s_without_items`):
+
+| Result | What `files_by_mode` does |
+|---|---|
+| `SaveStore` cannot list the saves folder or an archive folder | a `CopyFailure` for the folder, whose `reason` is the one of the system |
+| `SaveStore` cannot read the file or its date | a `CopyFailure`, whose `reason` is the one of the system (`SaveStoreError::reason`) |
+| `character_mode` gives an error (`ReadError`): the content cannot be read | a `CopyFailure`, whose `reason` is the message of `error_messages::read_error_message`. The name of the character also goes into `SelectedFiles.undecoded` |
+| `character_mode` gives `Ok(None)`: a Classic character, or an unknown game version | nothing: the save is ignored |
+| `character_mode` gives `Ok(Some(mode))` | the files of the character go to the mode |
+
+The message of `read_error_message` is in the interface language. The scan shows the same one in `CharacterInfo.error`.
+
+`BackupService::run` adds these failures to the `CopyReport`, like those of the copies. They end up in three fields of `BackupRun`:
+
+- `failures` holds the causes, 50 at most, then "…";
+- `error` holds the first one only;
+- `failedFiles` counts every failure of a file or a folder, even beyond 50. It does not count the reasons that stopped the copy of a mode (`CopyReport::add_aborted`).
+
+The log line of the backup gives the first cause, and the number of the other ones.
+
 **`remove_older_copies`** runs after the copy of a mode:
 
 1. It lists the dated folder of the day and its sub-folders.
 2. It removes the files of each character kept that lie in another folder, through `BackupTarget::delete_file`.
 3. It skips a character whose copy is not up to date: a file returned by `BackupTarget::copy_files`.
+4. It skips a character with the name of one of `SelectedFiles.undecoded`, whatever the case. The older copy may be the last readable one of that character.
 
-`BackupService` does not call it when `files_by_mode` gave failures: a file or a folder the disk could not read. A save ignored because `character_mode` gives `None` is not a failure.
+`BackupService` calls it only when each failure of `files_by_mode` is a content that cannot be read. `failures` is then as long as `undecoded`. `BackupService` does not call it when a folder cannot be listed, or when `SaveStore` cannot read a save or its date.
 
-**`remove_old_copies`** runs after a backup without error:
+**`remove_old_copies`** runs after a backup without error. It also runs when the only failures are contents that cannot be read. In both cases, `CopyReport::causes_count` equals the length of `undecoded`. Its steps:
 
 1. It lists the backup folder.
 2. It sorts its dated folders into groups with `backup::copies::backup_group`: one group per game mode, plus the folders without a mode.
@@ -2135,8 +2156,8 @@ Then it calls `copy_dated_collections`. It follows the same table for two more f
 
 - `BackupService::run` sets `CopyTarget.has_character` to true when `ModeFiles.characters` of the mode is not empty. A mode with only a shared stash has files but no character.
 - `files_by_mode` puts in `ModeFiles.characters` only the characters whose save gives a supported game mode. `has_character` is false for a mode without such a character. The other characters are of two kinds:
-  - `SaveStore` cannot read the file or its date. The save goes to the failures of the backup, which ends with an error.
-  - `character_mode` gives `None`. The content cannot be read, the character is a Classic one, or its game version is unknown. The save is ignored, without a failure nor a log line.
+  - The file, its date or its content cannot be read. The save goes to the failures of the backup, which ends with an error ([Saves backup](#saves-backup)).
+  - `character_mode` gives `Ok(None)`. The character is a Classic one, or its game version is unknown. The save is ignored, without a failure nor a log line.
 - `copy_dated_collections` applies `leaves_out` to the finds of the dated collection (`DatedCollection::collection`). The start snapshot and the pauses of that collection do not matter. `leaves_out` never applies to the trophies. They are copied even when the dated collection is `LeftOut`.
 - `BackupService::run` puts the dated folder of a mode in `BackupRun.target_dirs` in two cases:
   - `files_by_mode` gave files for the mode, from a readable character or a shared stash. The result of their copy does not matter.

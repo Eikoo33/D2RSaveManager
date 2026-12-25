@@ -186,7 +186,7 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
                 day: request.day.to_owned(),
             });
         };
-        if character_mode(&self.store.read(save)?) != Some(mode) {
+        if character_mode(&self.store.read(save)?) != Ok(Some(mode)) {
             tracing::info!(
                 "Restore of {} from the backup {} refused: its save is not of the game mode \
                  shown ({mode})",

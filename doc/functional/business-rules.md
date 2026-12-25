@@ -690,7 +690,45 @@ What a backup copies:
 | the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
 | a shared stash of the saves folder | the folder of its mode |
 | the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Backups of a collection](#backups-of-a-collection)) |
-| a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
+| a character save (`.d2s`) that cannot be read, and the files of that character in the same folder | nowhere. The backup ends with an error |
+| a Classic character, a character of an unknown game version, a shared stash of an archive folder, any other file | nowhere. This is not an error |
+
+**A save that cannot be read.** There are three cases:
+
+- its file cannot be opened;
+- the date of its file cannot be read;
+- its content cannot be read.
+
+In each case:
+
+- The backup ends with an error. The history of the backups names the file and gives the reason. It lists 50 causes at most.
+- The result of the last backup and the log give the first cause only. The log adds the number of the other ones.
+- The other files of the saves are copied. When another folder holds a readable character of the same name, that character is copied into the folder of its own mode, whatever this mode is.
+
+What the backup still removes depends on the case:
+
+| What failed in the backup | [Older copies of the day](#one-copy-of-a-character-per-backup-of-the-day) | [Oldest backups](#backups-kept) |
+|---|---|---|
+| only the content of one or more saves | removed, except those of a character of the same name as such a save | removed |
+| a save that cannot be opened, or whose date cannot be read | none is removed | none is removed |
+| a folder of the saves that cannot be listed | none is removed | none is removed |
+| the copy of a file, a collection included | removed, except those of the character not copied | none is removed |
+| the copy of a mode, stopped before its end: for example, its dated folder cannot be created | removed for the characters copied before the stop, and in the other modes | none is removed |
+| the whole backup: the saves folder is missing, or the backup folder is inside it | none is removed | none is removed |
+
+With several failures, a removal takes place only when each of them allows it.
+
+To know the mode, the backup reads the part of the save before the items. The content cannot be read when this reading fails. Examples:
+
+- the file is damaged or cut before its items;
+- its save format is older than 97;
+- a patch of the game changed what comes before the items, and the application does not know the new format yet.
+
+When only the items cannot be read, the save still gives its mode. The backup copies it like any other save.
+
+Source: a choice of the user. The file of a Classic character, or of a character of an unknown game version, is healthy. The application does not support its mode. The backup leaves it out without an error. This is a choice of the user too.
+
+Other rules:
 
 - An empty collection, dated or not, is not copied when its mode has no character.
 - Every backup, whatever triggers it, fills the folder of each mode that has something to copy: files, a collection, a dated collection or trophies.
@@ -718,8 +756,10 @@ The files of the other characters of that name are not copied. The choice is mad
 | a character archived, given back to the game or moved to another archive folder since the last backup of the day | its older copy leaves the backup of the day |
 | a character that is no longer in the saves of the mode | its copy stays in the backup |
 | the copy of the character failed or was stopped | nothing of it is removed |
-| a save could not be opened, or a folder of the saves could not be listed, during the backup | nothing is removed in that backup: that save, or a save of that folder, may be the most recent one |
-| a save opens, but its content cannot be read | it is ignored. It does not prevent the removal |
+| during the backup, a save could not be opened, or its date could not be read | nothing is removed in that backup: that save may be the most recent one |
+| during the backup, the content of a save could not be read: the characters of that name | their copies stay in every mode, because the mode of that save is unknown: one of them may be the last readable copy of that save |
+| during the backup, the content of a save could not be read: the other characters | their older copies are removed |
+| during the backup, a folder of the saves could not be listed | nothing is removed in that backup: a save of that folder may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
 - Only the dated folder of the day is cleaned this way. The backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).
@@ -728,7 +768,7 @@ The files of the other characters of that name are not copied. The choice is mad
 
 ### Backups kept
 
-After each backup that ends without error, only the most recent dated folders are kept ([`RG-COP-08`](functional-specification.md#rg-cop-08), [`EF-COP-04`](functional-specification.md#ef-cop-04)). The number of backups kept is a setting, 10 by default:
+After each backup that ends without error, only the most recent dated folders are kept ([`RG-COP-08`](functional-specification.md#rg-cop-08), [`EF-COP-04`](functional-specification.md#ef-cop-04)). The rule also applies when the only failures of the backup are saves whose content cannot be read. The number of backups kept is a setting, 10 by default:
 
 | Group | Kept |
 |---|---|
@@ -739,7 +779,8 @@ After each backup that ends without error, only the most recent dated folders ar
 - A setting of 0 keeps every backup.
 - A folder the backup just wrote is never deleted.
 - Only a folder whose name is exactly a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file of the backup folder is left alone.
-- A backup that ended with an error deletes nothing.
+- A backup with any other failure deletes nothing.
+- A save whose content cannot be read does not protect the older backups. The last readable copy of its character is deleted with its dated folder, like any other.
 - A folder that cannot be deleted is logged. The backup does not fail for it.
 
 ### Deleting a backup
@@ -3834,8 +3875,8 @@ What "empty" and "character" mean here:
 | Character that does not count | What the backup does |
 |---|---|
 | its save cannot be opened, or the date of its save cannot be read | it counts a failure: the backup ends with an error |
-| its save opens, but its content cannot be read | it ignores the character, without an error nor a line in the log |
-| a Classic character | the same |
+| its save opens, but its content cannot be read | the same |
+| a Classic character | it ignores the character, without an error nor a line in the log |
 | a character of an unknown game version | the same |
 
 When a mode has nothing to copy:
