@@ -793,7 +793,7 @@ The screens are checked at 1440 px and at 1100 px of width. Under that, the head
 
 ### Scrolling and empty lists
 
-- Every part that scrolls shows a thin gold bar: `scrollbar-width: thin`, thumb `--gold-deep` on a near-black track `#0a0908`. The rule is on every element.
+- Every part that scrolls shows a thin gold bar: `scrollbar-width: thin`, thumb `--gold-deep` on a near-black track `#0a0908`. The rule is on every element. The page of the overlay is the exception: it has no bar around its surfaces ([Surfaces of the overlay](#surfaces-of-the-overlay)).
 - Scrolling areas carry the class `.scroll` (`overflow: auto`), or are the `.window-body` of a window.
 - An empty list shows a centred muted text (`.empty`).
 - When the mode shown has no save at all, that text names the mode instead: "No save in Reign of the Warlock, Hardcore."
@@ -821,7 +821,7 @@ The panel shows the search or the settings.
 | the head of the card | the ornament band |
 | the content of the card | very dark stone |
 
-**Card of an item.** The card is 304 px wide. When the page scrolls, the scroll bar can take some of this width. The card is then narrower.
+**Card of an item.** The card is 304 px wide.
 
 The card has up to three parts, from top to bottom:
 
@@ -885,6 +885,8 @@ Two rows stand out. The game shows through both.
 
 Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
 
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Only two lists scroll with a bar: the results and the copies of a card. A card higher than its window scrolls with the wheel, without a bar.
+
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 
 **Settings.** The settings view has one row per setting. A `--border` line separates two rows.
@@ -893,6 +895,8 @@ Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
 - The surfaces follow the slider at once. So the user judges the result above the game.
 - There is no "Save" button. A choice is saved as soon as it is made.
 - A refusal is a red line under the settings.
+
+**Arrows.** The arrow of the band points up, whether the panel is open or folded. The arrow of the button "Fold (Esc)" / "Replier (Échap)" points down. This button is in the head of the search and of the settings.
 
 **Buttons.** The band and the icon buttons have no plate, even under the pointer. A plate would be an opaque surface above the game.
 

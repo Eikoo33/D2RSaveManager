@@ -3332,7 +3332,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - The light gold background of the chosen filter and of the chosen row does not follow the opacity.
+  - Three light gold backgrounds do not follow the opacity: the chosen filter, the chosen row and the row under the pointer.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
   - A click on the checkbox saves it at once.
@@ -3368,6 +3368,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
   - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above.
   - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247".
+  - **Scrolling**: only the list of the rows scrolls. The panel has no scroll bar around it.
   - **Choice**:
 
     | Action | What happens |
@@ -3378,6 +3379,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
   - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
+  - **Choice lost**: a row that leaves the results is no longer chosen, even when it comes back later. An emptied field loses the choice too. A failed search keeps it.
   - **Reopening**: the text and the filter are still there.
   - **Messages**:
 
@@ -3389,8 +3391,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay, and the message is above them.
+    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search, and the message is above them.
     - A message in red takes the place of the other messages.
+    - When the field becomes blank, the rows and the reason of a failed search leave at once.
   - **Failed search**: it starts again by itself.
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
@@ -3405,13 +3408,16 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Item of the card | The card loses it when |
     |---|---|
-    | an item without an identifier in the game, like a rune or a gem | its number in its save no longer names it, its content changes, or its character changes folder |
-    | a duplicate, with another one in the same save | the same cases as in the row above |
+    | an item without an identifier in the game, like a rune or a gem | its number in its save no longer names it, or its character changes folder |
+    | a duplicate, with another one in the same save | the same cases as in the row above, or its content changes |
     | a duplicate, with the other ones in other saves | it changes owner, or its character changes folder |
-    | an item that has an identifier in the game | it becomes a duplicate, or is no longer a duplicate |
+    | an item that has an identifier in the game | it becomes a duplicate |
+    | a duplicate | it is no longer a duplicate |
     | a runeword | the item language changes, and the runeword has another name in the new language |
 
-    The first four rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
+    The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
+
+    The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
   - **Closing**: the ✕ closes the card. Escape folds the whole overlay. The card closes with it.
 

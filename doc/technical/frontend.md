@@ -4337,7 +4337,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 | Address | Component | Width × height |
 |---|---|---|
-| `overlay.html#/band` | `OverlayBand`: a dot, an arrow and the place of a count | 148 × 26 px |
+| `overlay.html#/band` | `OverlayBand`: a dot, an arrow that points up and the place of a count | 148 × 26 px |
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
@@ -4377,6 +4377,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | When `OverlayPanel` searches | Why |
 |---|---|
 | 220 ms after the last key | the text changed |
+| at once, when the text becomes blank | the rows and the message leave without delay. No request is sent |
 | at the click on a filter | the filter changed |
 | when `store.revision` changes | the saves changed |
 | when the last search failed and the backend answers its status (`store.status`) | the backend may answer the search now |
@@ -4396,6 +4397,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 - A click on a filter or on the ✕ gives the focus back to the field. A press on a row leaves the focus in the field.
 - The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen row.
 - `useListKeys` moves the choice. The first copy of a group stands for its row.
+- `overlaySearch.selected` holds the key of the chosen row. `searchOverlay()` empties it when the new results do not hold this key, or when the text is blank. A failed search keeps it.
 - Enter sends the message `openCard` with the key of the chosen row. Without a chosen row, it sends nothing.
 - The field has the type `text`, not `search`. Escape folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
 
@@ -4438,7 +4440,7 @@ The card ignores the answer of an older reading.
 
 **Keys that do not last.** Some keys can stop naming the item of the card:
 
-- **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left. `<owner>` holds the folder of the character. When the character changes folder, the key names nothing any more.
+- **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left. There is one exception: a stack of compact items, whose `quantity` changes its `contentHash`. The card keeps it as long as `item.code` is the same. `<owner>` holds the folder of the character. When the character changes folder, the key names nothing any more.
 - **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
 - **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. Another item of the saves can get the same identifier. The `id` of both items then changes:
   - to `<ownerId>#<8 hex digits>` when several saves hold them;
@@ -4454,7 +4456,9 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 - A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
 - A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
 
-**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window. When the window is too low, the page scrolls.
+**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
+
+**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the exact size of its surface, so it has no room for a bar. Without this rule, a window too low for an instant would show a vertical bar. This bar takes some of the width, so a horizontal bar shows too. The horizontal bar takes some of the height, and both bars then stay. In a window that is really too low, the page still scrolls, without a bar. The lists inside a surface keep their own bar.
 
 ### Settings view of the overlay
 
@@ -4549,7 +4553,7 @@ Three places read this variable:
 | the button rule of the overlay, in `textures.css` | the stone plate of a text button, on its `::before` layer |
 | `--overlay-veil`, in `textures.css` | the dark background of a field or of a quick filter that is not chosen |
 
-The texts, the icons and the outlines stay opaque. The gold strip of a head is part of its texture, so it takes the opacity.
+The texts, the icons and the outlines stay opaque. The gold strip is part of the texture `metal`, so it takes the opacity. This texture is the one of the band and of the head of the panel. The head of the card has no gold strip.
 
 Some backgrounds are a gold veil. The opacity does not change them:
 

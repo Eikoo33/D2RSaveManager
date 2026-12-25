@@ -301,8 +301,10 @@ An ordinary browser does not have the windows of the overlay. The [fake shell](.
 | Action | What happens |
 |---|---|
 | a click on the band | the panel opens on its last view: the search or the settings |
-| a second click on the band | the panel folds |
-| Escape | the panel folds |
+| a click on a result, or Enter on the chosen result | its card opens beside the panel |
+| the ✕ of the card | the card closes |
+| a second click on the band | the panel folds, and the card closes |
+| Escape | the panel folds, and the card closes |
 
 The addresses `overlay.html#/panel`, `#/settings` and `#/card/<key>` open the page on a view. They are useful to take a screenshot.
 

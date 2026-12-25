@@ -638,7 +638,20 @@ Refusals:
 
 In the example of `category`, `helm` stands for the helms and `tors` for the body armours. In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
+**Syntax of `q`.** It is normalised without accents or capitals. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
+
+It searches these texts:
+
+| Part | Texts searched |
+|---|---|
+| the item | the name, the base, the code of the base, the category, the quality |
+| its lines | the properties, the set bonuses |
+| an ethereal item | the word "ethereal" |
+| an item with sockets | the word "socketed", and the number of sockets ("4 sockets") |
+| each socketed item | the same texts as the item |
+| the owner | its name, the location of the item, the class of the character |
+| an archived owner | its archive folder |
+
 
 | Example | Meaning |
 |---|---|
