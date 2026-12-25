@@ -94,7 +94,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-scan-07"></a>**EF-SCAN-07** When a scan detects a change, the interface reloads by itself (revision number).
   - **In place**: what a view shows stays until the new data arrive. The new data then replace it at once. The view is never empty in between, and never shows "Loading…" / "Chargement…".
   - **Kept**: the scroll position, the open groups, the chosen item and its card stay.
-  - **Card**: it stays as long as its item is in what is read again. In the Items tab, it also closes when its item no longer matches the filters, or is no longer in the rows shown.
+  - **Card**: it closes when the new data no longer hold its item. In the Items tab, it also closes when its item no longer matches the filters, or is no longer in the rows shown.
   - **First display**: a view that has shown nothing yet can say "Loading…". So can the sheet of another character.
 
 - <a id="ef-scan-08"></a>**EF-SCAN-08** Each scan is recorded in the history, with:
@@ -1030,7 +1030,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Opening by a click** chooses no copy. The card shown stays. Without a chosen item, the arrows go on from the group ([EF-RECH-06](#ef-rech-06)).
   - **Closing by a click** removes the choice when the group holds the chosen copy. The card then closes.
   - **Differences**: in an open group, some lines of the description are not the same on every copy. Each copy shows these lines under it. The defense and the properties are compared. The durability and the requirements are not.
-  - **New search**: it closes the groups. When the same search is read again, the groups stay open. This is the case after a scan, and after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
+  - **New search**: it closes the groups. The same search is read again after a scan, and after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)). The groups then stay open.
 
 - <a id="ef-rech-06"></a>**EF-RECH-06** Choice of an item in the results.
   - **Mouse**: a click on a row chooses its item and shows its card ([EF-RECH-10](#ef-rech-10)).

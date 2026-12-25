@@ -704,7 +704,7 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 | Prop, model or event | What it is |
 |---|---|
 | prop `items` | the items of the sheet |
-| prop `loading` | shows "Loading…" in the list. `CharacterDetail` sets it while [another character is read](#tabs-of-the-sheet). `StashDetail` sets it only until its first successful reading, and no longer when another stash is read |
+| prop `loading` | shows "Loading…" in the list (cases below) |
 | prop `isCollapsed` | tells whether a group is folded |
 | prop `selected` | the chosen item |
 | prop `wearer` | the wearer of the chosen item, for its card |
@@ -715,6 +715,13 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 | event `select` | an item was chosen |
 | event `toggleGroup` | the title of a group was clicked |
 | event `close` | the ✕ of the card was clicked |
+
+Each sheet sets `loading` in its own case:
+
+| Sheet | When it sets `loading` |
+|---|---|
+| `CharacterDetail` | while [another character is read](#tabs-of-the-sheet) |
+| `StashDetail` | until its first successful reading, and no longer when another stash is read |
 
 The sheet (`CharacterDetail` or `StashDetail`) holds the filter, the folded groups and the chosen item. So they stay when the tab changes.
 

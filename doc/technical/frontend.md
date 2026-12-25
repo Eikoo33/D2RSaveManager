@@ -271,7 +271,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
-- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found waits alone: the list stays as it is, and the mule joins it once counted.
+- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found leaves the list as it is. The mule joins the list once counted.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
 
@@ -532,7 +532,7 @@ Under the list, `.results-foot` stays visible:
 |---|---|---|---|---|
 | `search` | the user changes the text, a filter or the sort | the first one | shown | closed |
 | `showMore` | "Show more" | the next one, added to the list | shown | kept |
-| `showMore`, rows `outdated` | "Show more" before a successful `readAgain` | every page shown and the next one. They replace the list | shown | kept |
+| `showMore`, rows `outdated` | "Show more", when `readAgain` has not succeeded yet | every page shown and the next one, in place of the list | shown | kept |
 | `readAgain` | `store.revision` changes, or the buffer changes under "In the buffer only" | every page shown | not shown | kept |
 
 - With `readAgain`, the rows stay until the answer. Vue then updates them in place, by their keys. So the list keeps its scroll position.
@@ -637,8 +637,10 @@ The composable returns the answer (`info`) and the loading flag (`loading`), giv
 
 1. empties the answer when the key changes. It asks nothing while the key is null;
 2. loads again when the key changes and at each `store.revision` (a scan or a write). At a new revision, the former answer stays shown until the new one;
-3. shows the loading text while there is no answer yet. Only the last request started counts. The answer or the failure of an older one is dropped, for the same key too;
-4. reports a failure with `toastError` (an error toast). The former answer of the same key stays shown. Without one, the block is empty.
+3. shows the loading text while there is no answer yet;
+4. reports a failure with `toastError` (an error toast). The former answer of the same key stays shown. Without a former answer, the block is empty.
+
+Only the last request started counts. The composable drops the answer or the failure of an older one, even when both have the same key.
 
 The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
