@@ -269,7 +269,7 @@ mod tests {
     use std::rc::Rc;
 
     use d2r_app::testing::log_capture::{Logged, captured};
-    use tao::dpi::{LogicalSize, PhysicalPosition, Position, Size};
+    use tao::dpi::{LogicalSize, PhysicalPosition};
     use tao::event::{ElementState, MouseButton, WindowEvent};
     use tao::event_loop::ControlFlow;
     use tracing::Level;
@@ -356,12 +356,8 @@ mod tests {
         /// take the keyboard.
         fn window(&self, _: &Option<Screen>, look: WindowLook) -> Result<Part, Failure> {
             let window = look.attributes.window;
-            let Some(Position::Physical(PhysicalPosition { x, y })) = window.position else {
-                panic!("no physical position: {window:?}");
-            };
-            let Some(Size::Logical(LogicalSize { width, height })) = window.inner_size else {
-                panic!("no logical size: {window:?}");
-            };
+            let PhysicalPosition { x, y } = window.position.unwrap().to_physical::<i32>(1.0);
+            let LogicalSize { width, height } = window.inner_size.unwrap().to_logical::<f64>(1.0);
             let name = NAMES[self.created.get().min(3)];
             self.created.set(self.created.get() + 1);
             let seen = if window.visible { "visible" } else { "hidden" };
