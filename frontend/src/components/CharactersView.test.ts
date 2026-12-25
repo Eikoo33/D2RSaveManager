@@ -329,6 +329,62 @@ describe('Characters tab', () => {
       expect(store.toasts).toEqual([])
     })
 
+    it('shows "Loading…" while the lists are read again after a reading that failed', async () => {
+      vi.mocked(api.characters).mockRejectedValueOnce(new Error('unreachable'))
+      const w = await page()
+      expect(empty(w)).toBe('No character in this folder.')
+      vi.mocked(api.characters).mockReturnValueOnce(new Promise(() => {}))
+      store.revision++
+      await flushPromises()
+      expect(empty(w)).toBe('Loading…')
+    })
+
+    describe('crossed readings of the lists', () => {
+      /** two readings of the lists, the second one after a scan: `requests` holds those of the characters */
+      async function twoReadings() {
+        type Request = { resolve: (list: CharacterInfo[]) => void; reject: (e: Error) => void }
+        const requests: Request[] = []
+        vi.mocked(api.characters).mockImplementation(
+          () => new Promise((resolve, reject) => requests.push({ resolve, reject })),
+        )
+        const w = await page()
+        store.revision++
+        await flushPromises()
+        expect(requests).toHaveLength(2)
+        const answer = async (i: number, name: string) => {
+          requests[i].resolve([character(name)])
+          await flushPromises()
+        }
+        const fail = async (i: number) => {
+          requests[i].reject(new Error('unreachable'))
+          await flushPromises()
+        }
+        return { w, answer, fail }
+      }
+
+      it('keeps the lists of the last reading when an older one answers after it', async () => {
+        const { w, answer } = await twoReadings()
+        await answer(1, 'Newer')
+        await answer(0, 'Older')
+        expect(names(w)).toEqual(['Newer'])
+      })
+
+      it('says nothing of the failure of an older reading once the lists are read', async () => {
+        const { answer, fail } = await twoReadings()
+        await answer(1, 'Newer')
+        await fail(0)
+        expect(store.toasts).toEqual([])
+      })
+
+      it('says "Loading…" when the last reading fails before an older one, then shows the older one', async () => {
+        const { w, answer, fail } = await twoReadings()
+        await fail(1)
+        expect(empty(w)).toBe('Loading…')
+        await answer(0, 'Older')
+        expect(names(w)).toEqual(['Older'])
+      })
+    })
+
     it('goes back to the active folder when the folder shown no longer exists', async () => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       characters([character('Azula'), character('Olga', { folder: 'old', archived: true })])
@@ -807,8 +863,117 @@ describe('Characters tab', () => {
       expect(empty(w)).toBe('Loading…')
     })
 
+    describe('crossed readings', () => {
+      type Sheet = Awaited<ReturnType<typeof api.character>>
+      /** folder "old" with a mule too; the requests wait for `answer` or `fail` */
+      async function twoFolders() {
+        const folders = [...FOLDERS, { ...FOLDERS[0], name: 'old', label: 'old', active: false }]
+        vi.mocked(api.folders).mockResolvedValue(folders)
+        characters([character('MuleA'), character('MuleB', { id: 'old/MuleB', folder: 'old', archived: true })])
+        const read = detail.getMockImplementation()!
+        const pending: { name: string; resolve: (sheet: Sheet) => void; reject: (e: Error) => void }[] = []
+        detail.mockImplementation(
+          (_folder, name) => new Promise((resolve, reject) => pending.push({ name, resolve, reject })),
+        )
+        const w = await page()
+        const take = (name: string, last: boolean) => {
+          const of = pending.filter((p) => p.name === name)
+          const request = of[last ? of.length - 1 : 0]
+          pending.splice(pending.indexOf(request), 1)
+          return request
+        }
+        /** answers the oldest request of this mule, or the last one, with `holes` free 2×2 spots */
+        async function answer(name: string, { last = false, holes = HOLES[name] } = {}) {
+          take(name, last).resolve({ ...(await read('', name)), hiddenCells: fullBut(holes) })
+          await flushPromises()
+        }
+        /** the last request of this mule fails */
+        async function fail(name: string) {
+          take(name, true).reject(new Error('unreadable'))
+          await flushPromises()
+        }
+        return { w, answer, fail }
+      }
+
+      it('says "Loading…" until the mules of the folder shown are read, those of another coming first', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '2x2')
+        await select(w, 'old')
+        await answer('MuleA')
+        expect(empty(w)).toBe('Loading…')
+        await answer('MuleB')
+        expect(names(w)).toEqual(['MuleB'])
+      })
+
+      it('shows the mules already counted of a folder while those of another folder are read', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '2x4')
+        await answer('MuleA')
+        await select(w, 'old')
+        await select(w, '')
+        expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+      })
+
+      it('says "Loading…", not that no mule has room, while the same folder is read again', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '1x1')
+        await size(w, '2x4')
+        await answer('MuleA')
+        expect(empty(w)).toBe('Loading…')
+        await answer('MuleA')
+        expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+      })
+
+      it('keeps the number of spots read after a scan when a reading started before it answers last', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '2x2')
+        store.revision++
+        await flushPromises()
+        await answer('MuleA', { last: true, holes: 3 })
+        expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('3 free spots')
+        await answer('MuleA', { holes: 1 })
+        expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('3 free spots')
+      })
+
+      it('says "Loading…" when the last reading fails while an older one of the same folder runs', async () => {
+        const { w, answer, fail } = await twoFolders()
+        await size(w, '1x1')
+        await size(w, '2x4')
+        await fail('MuleA')
+        expect(empty(w)).toBe('Loading…')
+        await answer('MuleA')
+        expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+      })
+
+      it('says that no mule has room at the last answer, without waiting for an older reading', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '1x1')
+        await size(w, '2x4')
+        await answer('MuleA', { last: true })
+        expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+      })
+
+      it('shows the mules with room alone as soon as an older reading of the same folder gives them', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '1x1')
+        await size(w, '2x2')
+        await answer('MuleA')
+        expect(names(w)).toEqual(['MuleA'])
+        expect(w.find('.grid-wrap .empty').exists()).toBe(false)
+      })
+    })
+
     it('says that no mule has room', async () => {
       const w = await page()
+      await size(w, '2x4')
+      expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+    })
+
+    it('says that no character matches when the filter by name hides the mules that have room', async () => {
+      const w = await page()
+      await size(w, '2x2')
+      await w.get('.toolbar input[type="search"]').setValue('MuleC')
+      expect(empty(w)).toBe('No character matches.')
       await size(w, '2x4')
       expect(empty(w)).toBe('No mule has room for a 2×4 item.')
     })

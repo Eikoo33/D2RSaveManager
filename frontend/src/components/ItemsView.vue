@@ -38,6 +38,8 @@ let newSearch = true
 let outdated = false
 /** a search or a page asked by the user is awaited; a new read after a scan does not tell it */
 const loading = ref(false)
+/** why the last new search failed: shown in place of the results, with a button that searches again */
+const failure = ref('')
 const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
 /** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
@@ -45,18 +47,25 @@ const labels = reactive(new Map<string, string>())
 /** group whose banner was clicked last (group key): without a chosen item, the arrows go on from it */
 let toggled: string | null = null
 let requestId = 0
+/** the text typed waits to be searched: the rows shown are those of the former text */
 let timer: number | undefined
 
-/** the first page of a new search */
+/** the first page of a new search, with the text typed so far */
 function search() {
+  clearTimeout(timer)
+  timer = undefined
   askedPage = 0
   newSearch = true
   loading.value = true
   return readFrom(0)
 }
 
-/** the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated */
+/**
+ * the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated.
+ * While the text typed waits to be searched, the rows shown are those of the former one: it searches instead
+ */
 function showMore() {
+  if (timer) return search()
   askedPage = lastPage + 1
   loading.value = true
   return readFrom(outdated ? 0 : askedPage)
@@ -85,15 +94,34 @@ async function readFrom(first: number) {
     if (id !== requestId) return
     // the page asked for is not shown: the next new read leaves it out
     askedPage = newSearch ? 0 : lastPage
-    toastError(e)
+    if (newSearch) dropResults((e as Error).message)
+    else toastError(e)
   } finally {
     if (id === requestId) loading.value = false
   }
 }
 
+/** a new search has failed: nothing of the former one stays under its filters */
+function dropResults(message: string) {
+  // the row that has the focus leaves with the others
+  if (listEl.value!.contains(document.activeElement)) listEl.value!.focus()
+  failure.value = message
+  result.value = null
+  entries.value = []
+  selected.value = null
+  toggled = null
+}
+
+/** the button leaves with the message, so the list takes the focus for the arrows */
+function retry() {
+  listEl.value!.focus()
+  void search()
+}
+
 /** replaces the rows: a new search closes the groups; the chosen item stays when it is still found */
 function replaceEntries(groups: ItemGroup[]) {
   entries.value = groups
+  failure.value = ''
   outdated = false
   if (resumeFrom()) void nextTick(keepFocus)
   if (newSearch) {
@@ -301,7 +329,7 @@ followFavourites()
 
 <template>
   <div class="layout" @keydown="onKey">
-    <ItemFilters :filters="query" :facets="result" @change="change" />
+    <ItemFilters :filters="query" :facets="result" :owner-name="labels.get(`owner:${query.owner}`)" @change="change" />
 
     <main class="results window">
       <h2 class="window-title">{{ t('tab.items') }}</h2>
@@ -348,7 +376,11 @@ followFavourites()
       </div>
       <div class="card-beside">
         <div ref="listEl" class="list scroll" tabindex="-1">
-          <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
+          <div v-if="!loading && failure" class="empty">
+            <p class="error-text" role="alert">{{ failure }}</p>
+            <button class="small" @click="retry">{{ t('items.retry') }}</button>
+          </div>
+          <div v-else-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
             <!-- the whole line opens the group, its empty column of buttons included; the button serves the keyboard -->
             <div v-if="isGroup(g)" class="result item-line" @click="toggleGroup(g)">
@@ -462,6 +494,10 @@ followFavourites()
 .filter-strip .help {
   margin-left: auto;
   font-size: 12.5px;
+}
+/* the message of a search that failed, above its button */
+.empty .error-text {
+  margin: 0 0 12px;
 }
 /* the focus given to the list only serves the arrows: the selected row is the mark */
 .list:focus {

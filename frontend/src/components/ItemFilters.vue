@@ -15,6 +15,8 @@ const props = defineProps<{
   filters: ItemFilterValues
   /** values offered by the last results; none before the first ones */
   facets: Pick<ItemPage, 'qualities' | 'categories' | 'codes' | 'owners'> | null
+  /** name of the chosen owner, which the last results may not offer */
+  ownerName?: string
 }>()
 const emit = defineEmits<{ change: [change: Partial<ItemFilterValues>] }>()
 
@@ -30,6 +32,8 @@ const ethereal = field('ethereal')
 const buffered = field('buffered')
 const minSockets = field('minSockets')
 const owner = field('owner')
+/** the chosen owner stays in the list, without a number, when the results do not offer it */
+const missingOwner = computed(() => owner.value && !props.facets?.owners.some((o) => o.key === owner.value))
 
 const searchInput = ref<HTMLInputElement | null>(null)
 onMounted(() => searchInput.value!.focus())
@@ -167,6 +171,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             {{ t('items.owner') }}
             <select v-model="owner" class="owner">
               <option value="">{{ t('items.all') }}</option>
+              <option v-if="missingOwner" :value="owner">{{ ownerName }}</option>
               <option v-for="o in facets?.owners ?? []" :key="o.key" :value="o.key">
                 {{ o.label }} ({{ o.count }})
               </option>

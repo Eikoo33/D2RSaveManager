@@ -94,8 +94,11 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-scan-07"></a>**EF-SCAN-07** When a scan detects a change, the interface reloads by itself (revision number).
   - **In place**: what a view shows stays until the new data arrive. The new data then replace it at once. The view is never empty in between, and never shows "Loading…" / "Chargement…".
   - **Kept**: the scroll position, the open groups, the chosen item and its card stay.
-  - **Card**: it closes when the new data no longer hold its item. In the Items tab, it also closes when its item no longer matches the filters, or is no longer in the rows shown.
-  - **First display**: a view that has shown nothing yet can say "Loading…". So can the sheet of another character.
+  - **Card**: it closes when the new data no longer hold its item. In the Items tab, it also closes when its item no longer matches the filters, or is no longer in the rows shown. It stays when its item is in a closed group of these rows.
+  - **First display**: a view that has shown nothing yet can say "Loading…". The sheet of another character and the pieces of another set can say it too.
+  - **Crossed answers**: a late answer never replaces the data of a newer one. This holds for the list of characters, the sheet of a character, the free spots of the mules, the results of the Items tab and the pieces of a set.
+  - **Another character or another set**: nothing of the former one stays during the reading. "Loading…" shows instead.
+  - **Unreadable sheet of another character**: the interface shows an error message. The tabs of the sheet are then empty. The header keeps the name of the new character.
 
 - <a id="ef-scan-08"></a>**EF-SCAN-08** Each scan is recorded in the history, with:
   - its trigger;
@@ -754,6 +757,8 @@ The interface is a web application, served on the user's machine by the backend,
   - The mules are sorted from the most free to the least free. The "Sort" list is disabled during the room search.
   - A card shows the shape of the size and "N free spots" / "N places libres".
   - A row shows the shape and the number alone, just before the level. Its tooltip gives the full sentence.
+  - When no mule has room, the list says "No mule has room for a 2×2 item." / "Aucune mule n’a de place pour un objet 2×2.", with the chosen size.
+  - When the filter by name hides every mule that has room, the list says "No character matches." / "Aucun personnage ne correspond." instead.
 
 - <a id="rg-mule-01"></a>**RG-MULE-01** The computation takes into account the real size and position of each item.
   - Hidden items ([RG-OBJ-01](#rg-obj-01)), not listed, still occupy their cells.
@@ -1015,7 +1020,7 @@ The interface is a web application, served on the user's machine by the backend,
   | minimum number of sockets | 1 to 6 | no |
   | owner | the owners of the items found | yes |
 
-  - **A value without item**: the search may find no item of a quality, of a type or of a size of charm. This value keeps its place, dimmed, with the number 0. It cannot be clicked, unless it is the chosen value. The list of the owners only holds the owners of the items found.
+  - **A value without item**: the search may find no item of a quality, of a type or of a size of charm. This value keeps its place, dimmed, with the number 0. It cannot be clicked, unless it is the chosen value. The list of the owners holds the owners of the items found. The chosen owner stays in the list, without a number, even when no item found is his.
   - **Chosen value**: outlined in gold. A second click on a quality, a type or a size removes it.
   - **Reset**: "Reset filters" is above the results ([EF-RECH-08](#ef-rech-08)).
 
@@ -1024,6 +1029,18 @@ The interface is a web application, served on the user's machine by the backend,
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
   - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
+  - **After a new search that failed**: an error message takes the place of the rows. The same message shows when the first search of the tab fails.
+    - The rows and the counts of the former search disappear. The card of its item closes.
+    - The foot stays, but it is empty.
+    - The search window no longer shows the qualities and the types. Their numbers came from the former search.
+    - The list of the owners only offers "All" and the chosen owner. This owner stays chosen.
+    - The button "Retry" / "Réessayer", under the message, runs the search again.
+    - The search also runs again in these cases:
+      - the text, a filter or the sort changes;
+      - a scan finds a change;
+      - an item enters or leaves the buffer, under "In the buffer only".
+  - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example. The same applies when "Show more" fails.
+  - **"Show more" just after typing**: the interface searches a new text after a short wait. During this wait, "Show more" searches the new text at once. Its results replace the former rows.
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
   - **Open and close**: a click anywhere on the banner opens the group. Its copies are then listed under the banner. A second click closes it. The arrows of the keyboard open and close a group too ([EF-RECH-06](#ef-rech-06)).

@@ -253,7 +253,30 @@ Which tab is shown:
 
 While another character is read, every tab shows "Loading…" (`loading`). The first opening of the sheet is the same case. The Items tab shows it in its list, under its filter.
 
-When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the last character read with success. A failed reading does not change it. `load` compares it with the `id` of the character to read, to tell the two cases apart.
+`load` empties the sheet before this reading (`fill(NOTHING_READ)`). So nothing of the former character stays. This holds for:
+
+- the warning `CarryConflicts`;
+- the Mercenary tab;
+- the side windows;
+- the experience.
+
+No side window is drawn while the sheet holds no character. `hasSide` is then false, because `stats` is null. This is also the case after the reading of another character has failed.
+
+During the reading, the Mercenary tab shows only if the new character has a mercenary. The list of characters gives this fact (`hasMercenary`). During the reading, the Items tab shows no docked card (`docked`).
+
+When the character shown is read again, the tab stays drawn until the answer. `shownId` holds the `id` of the character whose data the sheet holds. It is empty when the sheet holds none. `load` compares it with the `id` of the character to read, to tell the two cases apart.
+
+Two readings can cross, and a reading can fail:
+
+| Case | What the sheet does |
+|---|---|
+| an older reading answers or fails after a newer one has started | drops this answer or this failure (`lastReading`) |
+| the character shown cannot be read again | keeps its data and shows an error toast |
+| another character cannot be read | stays empty, closes the cards and shows an error toast |
+
+- When two readings cross, "Loading…" stays until the end of the last one.
+- A late answer still has one effect. It empties the move selection when a picked item has disappeared (`prunePicks`). The sheet of a backup copy (`readOnly`) never calls `prunePicks`.
+- When another character cannot be read, the sheet is the same as after a first reading that fails. `shownId` is empty. So the next reading shows "Loading…", even for the character shown before.
 
 ### Bar under the tabs
 
@@ -721,7 +744,9 @@ Each sheet sets `loading` in its own case:
 | Sheet | When it sets `loading` |
 |---|---|
 | `CharacterDetail` | while [another character is read](#tabs-of-the-sheet) |
-| `StashDetail` | until its first successful reading, and no longer when another stash is read |
+| `StashDetail` | while a reading runs and none has succeeded yet (`!read && loading`) |
+
+In `StashDetail`, a first reading that fails takes "Loading…" away until the next reading. After a success, "Loading…" no longer shows, even when another stash is read.
 
 The sheet (`CharacterDetail` or `StashDetail`) holds the filter, the folded groups and the chosen item. So they stay when the tab changes.
 
