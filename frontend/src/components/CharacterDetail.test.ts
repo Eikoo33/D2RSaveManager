@@ -986,6 +986,80 @@ describe('sheet of the character', () => {
       expect(tabPanel(w).text()).toBe('')
     })
 
+    describe('crossed readings and failures', () => {
+      const BOB = { ...CHARACTER, id: '/Bob', name: 'Bob' }
+      const BOB_ITEMS = [full('Bouclier', 'inventory')]
+      type Reading = { name: string; resolve: (items: ItemRecord[]) => void; reject: (e: Error) => void }
+      /** Items tab of a character read, then each reading waits: `readings` holds them in their order */
+      async function readings() {
+        const w = await sheet()
+        const pending: Reading[] = []
+        vi.mocked(api.character).mockImplementation(
+          (_folder, name) =>
+            new Promise((resolve, reject) =>
+              pending.push({ name, reject, resolve: (items) => resolve({ ...EMPTY_SHEET, items } as never) }),
+            ),
+        )
+        /** shows this character, without waiting for the answer */
+        async function show(character: CharacterInfo) {
+          await w.setProps({ character: { ...character } })
+          await openTab(w, 'Items')
+        }
+        return { w, pending, show }
+      }
+
+      it('keeps the sheet of the character shown when the answer for the former one comes after', async () => {
+        const { w, pending, show } = await readings()
+        await show(CHARACTER)
+        await show(BOB)
+        pending[1].resolve(BOB_ITEMS)
+        await flushPromises()
+        pending[0].resolve(ITEMS)
+        await flushPromises()
+        expect(listed(w)).toEqual(['Bouclier'])
+      })
+
+      it('shows "Loading…" until its answer when the one for the former character comes first', async () => {
+        const { w, pending, show } = await readings()
+        await show(CHARACTER)
+        await show(BOB)
+        pending[0].resolve(ITEMS)
+        await flushPromises()
+        expect(w.get('.list .empty').text()).toBe('Loading…')
+      })
+
+      it('says nothing of a failure for the former character', async () => {
+        const { w, pending, show } = await readings()
+        await show(CHARACTER)
+        await show(BOB)
+        pending[0].reject(new Error('former'))
+        await flushPromises()
+        expect(store.toasts).toEqual([])
+        expect(w.get('.list .empty').text()).toBe('Loading…')
+      })
+
+      it('keeps the last answer for the same character when an older one comes after', async () => {
+        const { w, pending, show } = await readings()
+        await show(CHARACTER)
+        await show(CHARACTER)
+        pending[1].resolve(BOB_ITEMS)
+        await flushPromises()
+        pending[0].resolve(ITEMS)
+        await flushPromises()
+        expect(listed(w)).toEqual(['Bouclier'])
+      })
+
+      it('empties the selection when the late answer for the former character no longer holds a picked item', async () => {
+        const { pending, show } = await readings()
+        togglePick({ ...ITEMS[1], ownerId: CHARACTER.id })
+        await show(CHARACTER)
+        await show(BOB)
+        pending[0].resolve([])
+        await flushPromises()
+        expect(pickCount()).toBe(0)
+      })
+    })
+
     it('reads the items again, the chosen one staying chosen while it is there', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')

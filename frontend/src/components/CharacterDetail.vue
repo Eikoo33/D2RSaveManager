@@ -136,7 +136,11 @@ if (!readOnly) {
 const read = (folder: string, name: string) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
+/** number of the last reading: the answer and the failure of an older one do not change the sheet */
+let lastReading = 0
+
 async function load() {
+  const reading = ++lastReading
   const { id, folder, name } = props.character
   if (id !== shownId) {
     holdCards()
@@ -144,6 +148,10 @@ async function load() {
   }
   try {
     const res = await read(folder, name)
+    const all = [...res.items, ...res.hiddenItems]
+    // even a late answer tells that a picked item has disappeared
+    if (!readOnly) prunePicks(id, all)
+    if (reading !== lastReading) return
     shownId = id
     items.value = res.items
     hiddenCells.value = res.hiddenCells
@@ -155,13 +163,11 @@ async function load() {
     experience.value = res.experience
     quests.value = res.quests
     skills.value = res.skills
-    const all = [...res.items, ...res.hiddenItems]
     reread(all)
-    if (!readOnly) prunePicks(id, all)
   } catch (e) {
-    toastError(e)
+    if (reading === lastReading) toastError(e)
   } finally {
-    loading.value = false
+    if (reading === lastReading) loading.value = false
   }
 }
 
