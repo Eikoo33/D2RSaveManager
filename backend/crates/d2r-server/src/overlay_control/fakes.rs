@@ -49,6 +49,10 @@ impl StartedOverlay for FakeStarted {
     fn ended(&mut self) -> Option<ExitStatus> {
         self.0.lock().unwrap().map(ExitStatus::from_raw)
     }
+
+    fn end_by_force(&mut self) {
+        *self.0.lock().unwrap() = Some(1);
+    }
 }
 
 /// The control of the overlay `program` on the data folder `data_dir`, for a backend listening

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::overlay_link;
+use crate::overlay_link::{self, Delivery, TrayOrder};
 
 /// File name of the program of the overlay, beside the executable of the application.
 const PROGRAM: &str = "d2r-overlay.exe";
@@ -23,6 +23,9 @@ pub trait OverlayProgram: Send + Sync {
 pub trait StartedOverlay: Send {
     /// How the process ended, none while it runs.
     fn ended(&mut self) -> Option<ExitStatus>;
+
+    /// Ends the process at once.
+    fn end_by_force(&mut self);
 }
 
 /// The program of the overlay on the disk.
@@ -56,6 +59,11 @@ impl StartedOverlay for Child {
     fn ended(&mut self) -> Option<ExitStatus> {
         self.try_wait().ok().flatten()
     }
+
+    /// The only refusal of Windows is for a process that has just ended.
+    fn end_by_force(&mut self) {
+        let _ = self.kill();
+    }
 }
 
 /// What starts the overlay.
@@ -70,6 +78,22 @@ impl StartedBy {
     fn how(self) -> &'static str {
         match self {
             StartedBy::Menu => "from the menu of the notification-area icon",
+        }
+    }
+}
+
+/// What stops the overlay.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StoppedBy {
+    /// The menu of the notification-area icon.
+    Menu,
+}
+
+impl StoppedBy {
+    /// Why the overlay is stopped (English text for the logs).
+    fn why(self) -> &'static str {
+        match self {
+            StoppedBy::Menu => "menu of the notification-area icon",
         }
     }
 }
@@ -112,10 +136,7 @@ impl OverlayControl {
     /// [`OverlayControl::running`], the process started by the application being `launched`.
     fn runs(&self, launched: &mut Option<Box<dyn StartedOverlay>>) -> bool {
         // its process first: it only takes its lock a moment after its start
-        launched
-            .as_mut()
-            .is_some_and(|process| process.ended().is_none())
-            || overlay_link::running(&self.data_dir).unwrap_or(false)
+        alive(launched).is_some() || overlay_link::running(&self.data_dir).unwrap_or(false)
     }
 
     /// Starts the overlay, unless it already runs. Its start and its failure are logged.
@@ -135,10 +156,47 @@ impl OverlayControl {
         }
     }
 
+    /// Stops the overlay, whoever started it. An overlay started by the application that takes no
+    /// order is ended by force. It waits at most 2 s for the overlay to take the order.
+    pub fn stop(&self, by: StoppedBy) {
+        let why = by.why();
+        // without the lock on the process, which the icon also reads
+        let delivery = overlay_link::send(&self.data_dir, TrayOrder::Stop);
+        let mut launched = self.launched();
+        match (delivery, alive(&mut launched)) {
+            (Ok(Delivery::Received), _) => tracing::info!("Stop of the overlay asked: {why}"),
+            // it does not listen yet, or no longer
+            (_, Some(process)) => {
+                process.end_by_force();
+                tracing::warn!("Overlay ended by force, it took no order: {why}");
+            }
+            (Ok(Delivery::NotRunning), None) => {}
+            (Err(error), None) => tracing::warn!("Cannot stop the overlay ({why}): {error}"),
+        }
+    }
+
+    /// Opens the settings of the overlay. It waits at most 2 s for the overlay to take the order.
+    pub fn open_settings(&self) {
+        match overlay_link::send(&self.data_dir, TrayOrder::OpenSettings) {
+            Ok(Delivery::Received) => tracing::info!("Settings of the overlay asked"),
+            Ok(Delivery::NotRunning) => {
+                tracing::info!("Settings of the overlay not opened: it does not run");
+            }
+            Err(error) => tracing::warn!("Cannot open the settings of the overlay: {error}"),
+        }
+    }
+
     /// The process started by the application, none before its first start.
     fn launched(&self) -> MutexGuard<'_, Option<Box<dyn StartedOverlay>>> {
         self.launched.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+/// The process started by the application, if it still runs.
+fn alive(launched: &mut Option<Box<dyn StartedOverlay>>) -> Option<&mut Box<dyn StartedOverlay>> {
+    launched
+        .as_mut()
+        .and_then(|process| process.ended().is_none().then_some(process))
 }
 
 #[cfg(test)]
@@ -147,6 +205,7 @@ pub(crate) mod fakes;
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
+    use std::process::ExitStatus;
     use std::sync::Arc;
     use std::thread;
     use std::time::Duration;
@@ -156,8 +215,11 @@ mod tests {
     use tracing::Level;
 
     use super::fakes::{FakeProgram, control};
-    use super::{Executable, OverlayProgram, StartedBy};
-    use crate::overlay_link;
+    use super::{Executable, OverlayProgram, StartedBy, StartedOverlay, StoppedBy};
+    use crate::overlay_link::{
+        self,
+        fakes::{order_sent_by, refusing_orders},
+    };
 
     /// An event of the log.
     fn logged(level: Level, text: &str) -> Logged {
@@ -255,6 +317,107 @@ mod tests {
     }
 
     #[test]
+    fn the_orders_of_the_menu_are_sent_to_the_overlay_and_logged() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+
+        let (order, logs) =
+            captured(|| order_sent_by(dir.path(), || overlay.stop(StoppedBy::Menu)));
+        assert_eq!(order, "stop");
+        assert_eq!(
+            logs,
+            [logged(
+                Level::INFO,
+                "Stop of the overlay asked: menu of the notification-area icon"
+            )]
+        );
+
+        let (order, logs) = captured(|| order_sent_by(dir.path(), || overlay.open_settings()));
+        assert_eq!(order, "open-settings");
+        assert_eq!(logs, [logged(Level::INFO, "Settings of the overlay asked")]);
+    }
+
+    #[test]
+    fn without_an_overlay_nothing_is_stopped_and_the_settings_are_not_opened() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+
+        assert_eq!(captured(|| overlay.stop(StoppedBy::Menu)).1, []);
+        assert_eq!(
+            captured(|| overlay.open_settings()).1,
+            [logged(
+                Level::INFO,
+                "Settings of the overlay not opened: it does not run"
+            )]
+        );
+        // the program is never started by an order
+        assert_eq!(program.started(), 0);
+    }
+
+    #[test]
+    fn an_order_that_the_overlay_refuses_is_logged() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+
+        let ((), logs) = captured(|| {
+            refusing_orders(dir.path(), || {
+                overlay.stop(StoppedBy::Menu);
+                overlay.open_settings();
+            });
+        });
+
+        assert_eq!(logs.len(), 2, "{logs:?}");
+        for ((level, text), start) in logs.iter().zip([
+            "Cannot stop the overlay (menu of the notification-area icon): ",
+            "Cannot open the settings of the overlay: ",
+        ]) {
+            assert_eq!(*level, Level::WARN);
+            assert!(
+                text.starts_with(start) && text.len() > start.len(),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_overlay_started_by_the_application_that_takes_no_order_is_ended_by_force() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+        let forced = logged(
+            Level::WARN,
+            "Overlay ended by force, it took no order: menu of the notification-area icon",
+        );
+
+        // it does not run on the data folder yet: it still starts
+        overlay.start(StartedBy::Menu);
+        let ((), logs) = captured(|| overlay.stop(StoppedBy::Menu));
+        assert_eq!(logs, [forced.clone()]);
+        assert!(!overlay.running());
+
+        // it refuses the order
+        overlay.start(StartedBy::Menu);
+        let ((), logs) = captured(|| refusing_orders(dir.path(), || overlay.stop(StoppedBy::Menu)));
+        assert_eq!(logs, [forced]);
+        assert!(!overlay.running());
+    }
+
+    #[test]
+    fn a_program_started_can_be_ended_by_force() {
+        // a program of Windows without any window, which lasts a minute
+        let system = PathBuf::from(std::env::var("SystemRoot").unwrap()).join("System32");
+        let ping = Executable(system.join("PING.EXE"));
+        let args = ["-n", "60", "127.0.0.1"].map(str::to_owned);
+        let mut started = ping.start(&args).unwrap();
+        assert!(started.ended().is_none());
+        started.end_by_force();
+        assert!(ended(&mut *started).is_some());
+    }
+
+    #[test]
     fn the_program_of_the_overlay_is_beside_the_executable_of_the_application() {
         let Executable(path) = Executable::beside(Path::new(r"C:\app\d2r-save-manager.exe"));
         assert_eq!(path, Path::new(r"C:\app\d2r-overlay.exe"));
@@ -266,15 +429,22 @@ mod tests {
         Executable(PathBuf::from(std::env::var("ComSpec").unwrap()))
     }
 
+    /// How `started` ends, none if it still runs after five seconds.
+    fn ended(started: &mut dyn StartedOverlay) -> Option<ExitStatus> {
+        (0..500).find_map(|_| {
+            thread::sleep(Duration::from_millis(10));
+            started.ended()
+        })
+    }
+
     #[test]
     fn a_program_started_gets_its_arguments_and_gives_its_exit_code() {
         let args = ["/d", "/c", "exit", "3"].map(str::to_owned);
         let mut started = interpreter().start(&args).unwrap();
-        let ended = (0..500).find_map(|_| {
-            thread::sleep(Duration::from_millis(10));
-            started.ended()
-        });
-        assert_eq!(ended.and_then(|status| status.code()), Some(3));
+        assert_eq!(
+            ended(&mut *started).and_then(|status| status.code()),
+            Some(3)
+        );
     }
 
     #[test]
