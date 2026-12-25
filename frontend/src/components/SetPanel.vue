@@ -27,13 +27,14 @@ watch(
   },
 )
 
-/** loads the items of the set shown; an answer that comes once another set is shown is kept for later */
+/** key of the set loaded last */
+let lastKey: string | null | undefined
+/** loads the items of the set shown, another set forgetting at once those of the former one; an answer that comes once another set is shown is kept for later */
 async function load() {
   const key = props.item.setKey
-  if (!key) {
-    info.value = null
-    return
-  }
+  if (key !== lastKey) info.value = null
+  lastKey = key
+  if (!key) return
   const cached = cache.get(key)
   if (cached) {
     info.value = cached

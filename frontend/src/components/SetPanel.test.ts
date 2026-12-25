@@ -200,6 +200,33 @@ describe('items of a set', () => {
     expect(set).toHaveBeenCalledTimes(2)
   })
 
+  describe('another set', () => {
+    /** the pieces of the set 3 are shown, then an item of the set 4, whose answer is awaited */
+    async function otherSet() {
+      const answer = deferred<SetInfo>()
+      vi.spyOn(api, 'set').mockResolvedValueOnce(SIGHT).mockReturnValueOnce(answer.promise)
+      const w = mount(SetPanel, { props: { item: item('3') } })
+      await flushPromises()
+      await w.setProps({ item: item('4') })
+      return { w, answer }
+    }
+
+    it('says "Loading…" in place of the pieces of the former set', async () => {
+      const { w } = await otherSet()
+      expect(w.get('.set-panel').text()).toBe('Loading…')
+    })
+
+    it('shows no piece when it cannot be read, and those of the former set again with its item', async () => {
+      const { w, answer } = await otherSet()
+      answer.reject(new Error('unreadable'))
+      await flushPromises()
+      expect(w.get('.set-panel').text()).toBe('')
+      await w.setProps({ item: item('3') })
+      expect(w.get('.title .q-set').text()).toBe("Cathan's Traps")
+      expect(api.set).toHaveBeenCalledTimes(2)
+    })
+  })
+
   describe('crossed answers', () => {
     /** set 3 read twice: the item is shown, then the saves change before the first answer */
     async function twoReads() {
