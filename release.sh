@@ -186,7 +186,7 @@ check_milestone() {
   local id left
   id="$(milestone_id "$TAG")"
   if [ -z "$id" ]; then
-    [ "$BRANCH" = main ] || die "no Backlog milestone \"$TAG\" on $BRANCH: merge the Backlog commits of main into $BRANCH first"
+    [ "$BRANCH" = main ] || die "no Backlog milestone \"$TAG\" on $BRANCH: copy the board of main first (git checkout main -- backlog, committed alone)"
     die "no Backlog milestone \"$TAG\" (backlog milestone list --plain)"
   fi
   step "Backlog milestone $TAG ($id): every task Done"
