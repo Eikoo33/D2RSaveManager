@@ -337,7 +337,7 @@ A `.bak` or a `.tmp` of the item move is never one of them. A name can be found 
 2. It removes the files of each character kept that lie in another folder, through `BackupTarget::delete_file`.
 3. It skips a character whose copy is not up to date: a file returned by `BackupTarget::copy_files`.
 
-`BackupService` does not call it when the reading of the saves had failures.
+`BackupService` does not call it when `files_by_mode` gave failures: a file or a folder the disk could not read. A save ignored because `character_mode` gives `None` is not a failure.
 
 **`remove_old_copies`** runs after a backup without error:
 
@@ -2134,7 +2134,9 @@ Then it calls `copy_dated_collections`. It follows the same table for two more f
 | `collection-trophies.json` (`TROPHIES_COPY_FILE`) | `DatedCollectionStore::trophies`, compared with `load_trophies_copy` | an empty list |
 
 - `BackupService::run` sets `CopyTarget.has_character` to true when `ModeFiles.characters` of the mode is not empty. A mode with only a shared stash has files but no character.
-- `files_by_mode` puts in `ModeFiles.characters` only the characters whose save it could read. A save that cannot be read goes to the failures of the backup. So `has_character` is false for a mode whose only character cannot be read. The backup then ends with an error.
+- `files_by_mode` puts in `ModeFiles.characters` only the characters whose save gives a supported game mode. `has_character` is false for a mode without such a character. The other characters are of two kinds:
+  - `SaveStore` cannot read the file or its date. The save goes to the failures of the backup, which ends with an error.
+  - `character_mode` gives `None`. The content cannot be read, the character is a Classic one, or its game version is unknown. The save is ignored, without a failure nor a log line.
 - `copy_dated_collections` applies `leaves_out` to the finds of the dated collection (`DatedCollection::collection`). The start snapshot and the pauses of that collection do not matter. `leaves_out` never applies to the trophies. They are copied even when the dated collection is `LeftOut`.
 - `BackupService::run` puts the dated folder of a mode in `BackupRun.target_dirs` in two cases:
   - `files_by_mode` gave files for the mode, from a readable character or a shared stash. The result of their copy does not matter.

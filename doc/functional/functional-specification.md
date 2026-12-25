@@ -1264,7 +1264,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-cop-07"></a>**RG-COP-07** One copy of a character per dated backup of the day. In the dated folder of the day of a game mode, a character has a single copy: the most recent one. The character is recognised by its name, whatever the case.
   - When the same name is in several folders of the saves, only the character saved most recently is copied. At the same date, the active character comes first, then the archive folders in the order of their names.
   - After a backup, the files of that character lying in another folder of the dated backup of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last backup of the day.
-  - A character that is no longer in the saves stays in the dated backup. Nothing is removed for a character whose copy failed, nor when a save could not be read during the backup.
+  - A character that is no longer in the saves stays in the dated backup. Nothing is removed for a character whose copy failed, nor when a save could not be opened, or a folder of the saves could not be listed, during the backup. A save that opens but whose content cannot be read does not prevent the removal.
   - The dated backups of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="rg-cop-08"></a>**RG-COP-08** Dated backups kept. After each backup that ends without error, whatever triggered it, the oldest dated backups are deleted, so that each group keeps at most the number of dated backups of the setting ([EF-COP-04](#ef-cop-04)).
@@ -3029,7 +3029,14 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - A collection is empty when it is started but nothing was found. A find that is no longer in the catalogue still counts.
   - An empty dated collection follows the same rule: it is not copied when the mode has no character.
   - A character counts when the backup can read it. It can be in the saves folder or in an archive folder.
-  - When the only character of a mode cannot be read, the mode is treated as a mode without a character. That backup ends with an error.
+  - A character the backup cannot read, or of no supported game mode, does not count. When a mode has no other character, it is treated as a mode without a character. What the backup says depends on the case:
+
+    | Character | What the backup says |
+    |---|---|
+    | its save cannot be opened, or the date of its save cannot be read | the backup ends with an error |
+    | its save opens, but its content cannot be read | nothing: no error, no line in the log |
+    | a Classic character, or a character of an unknown game version | nothing: no error, no line in the log |
+
   - When the dated folder of a mode is not filled because its collection is empty, the log names the mode. It names it again at each backup. It does not name a mode whose dated folder is filled.
   - The rule is the same for every game mode.
   - A dated collection or trophies that cannot be read are written to the log once per backup.

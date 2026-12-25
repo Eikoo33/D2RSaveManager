@@ -857,7 +857,9 @@ Each backup also copies the collections of each game mode into the dated folder 
 - **An empty collection** is a collection, dated or not, in which nothing has been found yet. It is not copied when its mode has no character.
 - **A mode without a character:** its trophies are still copied, and so is a collection that is not empty. The **Restore** window then lists its backup with no character.
 - **A mode with nothing to back up** gets no dated folder. The log says so when the reason is an empty collection.
-- **A character that cannot be read** does not count as a character of the mode. The backup then ends with an error.
+- **A character that cannot be read** is not copied, and does not count as a character of the mode:
+  - when its file cannot be opened, for example because another program locks it, the backup ends with an error;
+  - when its file opens but its content is damaged, the backup skips it without a message. The same goes for a Classic character and for a character of an unknown version of the game.
 - **A backup of the collections made earlier in the day** stays, even when the collection is no longer copied.
 - **An unreadable file is not copied:** the last readable copy of that day is kept, and the log says so.
 - **To restore a backup of the collection:** see [Restoring a backup of the collection](#restoring-a-backup-of-the-collection).

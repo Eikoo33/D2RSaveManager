@@ -184,8 +184,9 @@ impl Selection<'_> {
     }
 
     /// Finds each character of the folder `folder` (relative), its files among `files`, with
-    /// the mode read in its save and the modification date of its save; a save whose content
-    /// or date cannot be read is a failure.
+    /// the mode read in its save and the modification date of its save; a save whose file
+    /// or date cannot be read is a failure, and one that gives no mode ([`character_mode`]) is
+    /// ignored.
     fn characters(&mut self, folder: &Path, files: &[String]) {
         for save in files.iter().filter(|name| is_kind(name, "d2s")) {
             let relative = folder.join(save);

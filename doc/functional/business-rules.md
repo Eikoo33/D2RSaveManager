@@ -718,7 +718,8 @@ The files of the other characters of that name are not copied. The choice is mad
 | a character archived, given back to the game or moved to another archive folder since the last backup of the day | its older copy leaves the backup of the day |
 | a character that is no longer in the saves of the mode | its copy stays in the backup |
 | the copy of the character failed or was stopped | nothing of it is removed |
-| a save or a folder of the saves could not be read during the backup | nothing is removed in that backup: the save that could not be read may be the most recent one |
+| a save could not be opened, or a folder of the saves could not be listed, during the backup | nothing is removed in that backup: that save, or a save of that folder, may be the most recent one |
+| a save opens, but its content cannot be read | it is ignored. It does not prevent the removal |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
 - Only the dated folder of the day is cleaned this way. The backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).
@@ -3826,9 +3827,16 @@ The backup also copies the dated collection and the trophies of each mode, next 
 What "empty" and "character" mean here:
 
 - A collection, dated or not, is empty when it is started but holds no find. A find whose entry is no longer in the catalogue still counts.
-- A mode has a character when the backup takes at least one, in the saves folder or in an archive folder. A Classic character and a save that cannot be read do not count.
-- When the only character of a mode cannot be read, the mode is treated as a mode without a character. That backup ends with an error.
+- A mode has a character when the backup takes at least one, in the saves folder or in an archive folder. The characters of the table below do not count, and their files are not copied.
+- When a mode has only such characters, it is treated as a mode without a character.
 - The shared stash is not a character. It is copied as it is, whatever it holds.
+
+| Character that does not count | What the backup does |
+|---|---|
+| its save cannot be opened, or the date of its save cannot be read | it counts a failure: the backup ends with an error |
+| its save opens, but its content cannot be read | it ignores the character, without an error nor a line in the log |
+| a Classic character | the same |
+| a character of an unknown game version | the same |
 
 When a mode has nothing to copy:
 
