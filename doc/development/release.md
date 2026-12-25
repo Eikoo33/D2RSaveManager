@@ -44,6 +44,7 @@ A patch release fixes bugs of a published version. It does not contain the work 
 - A patch version exists only when the user asks for it.
 - Its branch is named `X.Y.x`, for example `1.8.x`. It is always created from the tag `X.Y`.
 - The branch carries the version `X.Y.1-beta` as soon as it is created.
+- The branch is created as soon as the Backlog milestone `X.Y.1` is declared, without waiting for the first fix.
 - Each bug is fixed in a work branch created from `X.Y.x`. The work branch is then merged back into `X.Y.x`.
 - The tests, the runners and the documents follow the same rules as on `main`.
 - The CI does not run on a push to `X.Y.x`. The release runs it through `release.yml`.
