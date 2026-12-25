@@ -854,7 +854,8 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
-- It also applies to the dark background of the search field and of the quick filters.
+- It also applies to the dark background of the search field and of the quick filters that are not chosen.
+- It does not apply to the gold veils: the chosen quick filter, the chosen row and the row under the pointer.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
@@ -864,12 +865,15 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - It has a magnifier and a `--gold-dim` outline.
    - It has a ✕ when it holds text.
    - Its outline is `--gold` when it has the keyboard.
-2. The quick filters are flat buttons in one row. The chosen one has a `--gold` outline, a light gold veil and a `--gold-pale` text.
+2. The quick filters are flat buttons, side by side. They go on to a second line when they do not fit on one.
+   - The chosen one has a `--gold` outline, a veil of 28 % gold and a `--gold-pale` text.
 3. The rows are the results. A row is about 48 px high.
-   - The image comes first, then the name in the colour of its quality.
-   - The owner is in the middle. The number of copies is on the right.
-   - The second line is smaller, in `--muted`.
-4. The foot says when the saves were read. The number of rows shown is on its right.
+   - The image comes first.
+   - The name follows, in the colour of its quality. A runeword and a rune have a colour of their own ([Item qualities](#item-qualities)). A quantity of two or more follows the name, in `--faint`.
+   - The owner is in the middle.
+   - The number of copies is on the right, from two copies.
+   - A second line is smaller, in `--muted`. It gives the base and the quality under the name. For a single item, it also gives the place under the owner.
+4. The foot says when the saves were read. When the search finds more rows than the list shows, the number of rows shown is on its right.
 
 Two rows stand out. The game shows through both.
 
