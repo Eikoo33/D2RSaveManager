@@ -42,10 +42,16 @@ const spaceSize = ref('')
 const spaceCounts = ref(new Map<string, Record<string, number>>())
 /** mules whose sheet has been read since the last scan (id) */
 let countedMules = new Set<string>()
-/** the mules shown are read, and none of them had its number of spots before: nobody knows yet whether one has room */
-const spaceLoading = ref(false)
-/** number of the last search for room: the end of an older one does not end the loading */
-let lastSpaceSearch = 0
+/** number of the reading that gave the number of spots of each mule (id): an older one does not replace it */
+const countedBy = new Map<string, number>()
+/** number of the last reading of the sheets */
+let lastSpaceReading = 0
+/** readings that run, started without any number of spots for their mules (ids) */
+const firstReadings = ref<{ reading: number; mules: Set<string> }[]>([])
+/** the first numbers of spots of the mules shown are being read: nobody knows yet whether one has room */
+const spaceLoading = computed(() =>
+  firstReadings.value.some(({ mules }) => folderMules.value.some((c) => mules.has(c.id))),
+)
 const sizeKey = (w: number, h: number) => `${w}x${h}`
 watch(
   () => store.revision,
@@ -55,23 +61,27 @@ async function loadSpaces(list: CharacterInfo[]) {
   // those of the last scan when the reading starts: a later one makes the sheets out of date
   const counted = countedMules
   const missing = list.filter((c) => isMule(c.name) && !counted.has(c.id))
-  const search = ++lastSpaceSearch
-  const reads = !!spaceSize.value && missing.length > 0
-  spaceLoading.value = reads && !list.some((c) => spaceCounts.value.has(c.id))
-  if (!reads) return
+  if (!spaceSize.value || missing.length === 0) return
+  const reading = ++lastSpaceReading
+  if (!list.some((c) => spaceCounts.value.has(c.id)))
+    firstReadings.value.push({ reading, mules: new Set(missing.map((c) => c.id)) })
   try {
     const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
     const next = new Map(spaceCounts.value)
     missing.forEach((c, i) => {
+      if (reading < (countedBy.get(c.id) ?? 0)) return
+      countedBy.set(c.id, reading)
       const fs = freeSpace(details[i].items, details[i].hiddenCells)
       next.set(c.id, Object.fromEntries(fs.fits.map((f) => [sizeKey(f.w, f.h), f.n])))
       counted.add(c.id)
     })
     spaceCounts.value = next
+    // the older readings have nothing more to tell of the mules shown
+    firstReadings.value = firstReadings.value.filter((r) => r.reading > reading)
   } catch (e) {
     toastError(e)
   } finally {
-    if (search === lastSpaceSearch) spaceLoading.value = false
+    firstReadings.value = firstReadings.value.filter((r) => r.reading !== reading)
   }
 }
 /** shape of the chosen size, for the badge of the cards and of the rows */
@@ -86,9 +96,20 @@ const shapeCells = computed(() => {
 /** number of spots of the chosen size on a mule; undefined until its sheet is read */
 const spaceFor = (c: CharacterInfo) => spaceCounts.value.get(c.id)?.[spaceSize.value]
 
+/** number of the last reading of the lists, and of the one whose lists are shown (0: none yet) */
+let lastReading = 0
+let shownReading = 0
+/** readings of the lists that have not ended */
+let readings = 0
+
+/** reads the lists; the answer and the failure that come after the answer of a later reading are dropped */
 async function load() {
+  const reading = ++lastReading
+  readings++
   try {
     const [f, c, st] = await Promise.all([api.folders(), api.characters(), api.stashes()])
+    if (reading < shownReading) return
+    shownReading = reading
     folders.value = f
     characters.value = c
     stashes.value = st
@@ -98,9 +119,10 @@ async function load() {
     selection.value = new Set([...selection.value].filter((id) => ids.has(id)))
     if (opened.value) opened.value = c.find((x) => x.id === opened.value!.id) ?? null
   } catch (e) {
-    toastError(e)
+    if (reading > shownReading) toastError(e)
   } finally {
-    loading.value = false
+    readings--
+    loading.value = !shownReading && readings > 0
   }
 }
 
