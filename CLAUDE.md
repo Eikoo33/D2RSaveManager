@@ -94,7 +94,8 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
   - A patch version does not exist by default: create one only when the user asks for it.
   - Its branch is `X.Y.x` (`1.8.x`), always created from the tag `X.Y`. The branch is kept alive after a release, for the next bugs: never delete it without the user's request.
   - A bug of a patch version is fixed in a worktree branch created from `X.Y.x` and merged back into it, with the same TDD, runners and documents as any work.
-  - A release is made either from `main` (tag `X.Y`) or from `X.Y.x` (tag `X.Y.Z`): the rules "always from `main`" and "tagged `X.Y`" below hold for the releases of `main`.
+  - A release is made either from `main` or from `X.Y.x`. A release of `main` keeps the tag and the version `X.Y`. A release of `X.Y.x` has the tag and the version `X.Y.Z`. The rules "always from `main`" and "tagged `X.Y`" below hold for the releases of `main`.
+  - A release of `X.Y.x` also merges that branch into `main`, so that `main` gets its fixes.
   - `release.sh`, `release.yml` and `doc/development/release.md` still only know the tag `X.Y` on `main`: they are adapted, with the user's choices, before the first patch release.
 - **Release** (request "release X.Y"), always from `main`, in this order, numbered like the steps of [doc/development/release.md](doc/development/release.md) (details, version files and failure handling there); the mechanical steps go through `release.sh` (`prepare --skip-checks`, runners, `publish --skip-checks --yes` on the explicit push request, `beta --no-commit`, runners, commit), with `RELEASE_TRAILER` set to the attribution line:
   1. check and update `README.md`, `doc/`, `llm.md` and `CLAUDE.md`:
