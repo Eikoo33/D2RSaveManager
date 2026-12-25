@@ -156,7 +156,7 @@ flowchart TB
     Player -->|"shortcut, click"| Loop
     Player -->|"plays"| Game
     Icon -.->|"to build: starts it"| Loop
-    Icon -.->|"named pipe: stops it, opens its settings. Its menu is to build"| Loop
+    Icon -.->|"named pipe: stops it, opens its settings. The menu of the icon is to build"| Loop
     Loop --> Band
     Loop --> Panel
     Loop --> Cards
@@ -197,7 +197,7 @@ The menu also says whether the overlay runs.
 
 ### Channel between the processes
 
-Two processes of one machine can talk through a named pipe. This is a channel of Windows, opened by its name like a file. The application has two of them.
+Two processes of one machine can talk through a named pipe. This is a channel of Windows, opened by its name like a file. The application has two named pipes.
 
 **The pipe of `--quit`.** The backend creates one pipe per data folder. Its name is `\\.\pipe\d2r-save-manager-` followed by a hash of the path of the folder. The module `quit` of `d2r-server` writes it. The document [Windows installer](../installation/windows-installer.md#--quit) describes it.
 
@@ -217,24 +217,26 @@ The overlay listens on it. The icon connects to it, writes one order, then close
 - The overlay refuses any other text and logs the refusal. The log never holds the text itself.
 - The overlay reads 64 bytes at most.
 - The icon has 1 s to write its order and to close the pipe. After that, the overlay refuses the order and goes on.
-- The pipe only takes writes. Windows allows them to the user of the overlay and to the administrators.
+- The pipe only takes writes. Windows lets the user of the overlay and the administrators write.
 - If the pipe cannot be created, the overlay logs it and goes on without the orders of the icon.
 
 The icon learns what became of its order:
 
 | Answer | When |
 |---|---|
-| received | the whole order is in the pipe of an overlay that listens. The overlay does not confirm that it has carried it out |
+| received | the whole order is in the pipe of an overlay that listens |
 | not running | no overlay runs on the data folder |
 | failure | the overlay runs but takes no order for 2 s, or Windows refuses the pipe |
 
-The menu of the icon does not send these orders yet. The function that sends them is ready (`send` of the module `overlay_link`, see [d2r-server modules](../technical/architecture.md#d2r-server-modules)).
+"Received" does not mean "done". The overlay does not confirm that it has carried out the order.
+
+The menu of the icon does not send these orders yet. The function that sends them is ready. It is `send`, in the module `overlay_link` (see [d2r-server modules](../technical/architecture.md#d2r-server-modules)).
 
 A pipe is better than an HTTP route here. Any web page could call an HTTP route.
 
 ### One overlay per data folder
 
-The overlay holds a lock on the file `d2r-overlay.lock` of the data folder while it runs. The backend has its own lock file, so both run together.
+The overlay holds a lock on the file `d2r-overlay.lock` of the data folder while it runs. The backend has its own lock file. The overlay and the backend can therefore run together.
 
 - A second overlay on the same folder creates no window. It logs a line and ends with success.
 - The lock also tells whether the overlay runs. The menu of the icon will read it. Reading it starts nothing and sends nothing.

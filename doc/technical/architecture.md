@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The notification-area icon can send it orders through a named pipe. It reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The notification-area icon can send it orders through a named pipe. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -2071,14 +2071,14 @@ Assembly and life cycle.
 - `dispatch` also gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`).
 - `masked` writes the folder of the user as `%USERPROFILE%` (`USER_PROFILE`) in every line. It does so only when the folder name ends there (`continues_a_name`).
 
-**`overlay_link`.** This module is in `d2r-server` because `d2r-overlay` depends on `d2r-server`, never the reverse. It logs nothing: each side logs what it does with the answers.
+**`overlay_link`.** This module is in `d2r-server` because `d2r-overlay` depends on `d2r-server`, never the reverse. It logs nothing. Each side logs what it does with the answers.
 
 | Item | What it does |
 |---|---|
-| `TrayOrder` | the closed list of the orders. `TrayOrder::message` gives the text of an order. `TrayOrder::of_message` reads it, and accepts nothing else |
+| `TrayOrder` | the closed list of the orders. `TrayOrder::message` gives the text of an order. `TrayOrder::of_message` finds the order of a text. It accepts no other text |
 | `pipe_name` | the name of the pipe of the overlay for a data folder. `quit::hash_of` gives the hash that both pipes share |
-| `send` | writes an order in the pipe. It answers a `Delivery`: `Received` or `NotRunning`. It waits 2 s at most for an overlay that runs but does not take the order, then fails |
-| `lock` | the lock of the overlay, on the file `d2r-overlay.lock`. `single_instance` holds the locks of both programs |
+| `send` | writes an order in the pipe. It answers a `Delivery`: `Received` or `NotRunning`. When the overlay runs but does not take the order, `send` waits 2 s at most, then fails |
+| `lock` | the lock of the overlay, on the file `d2r-overlay.lock`. The module `single_instance` has the code of this lock and of the lock of the backend |
 | `running` | whether an overlay runs on a data folder. It reads the lock. It starts nothing and creates nothing |
 
 ### d2r-overlay modules
@@ -2118,7 +2118,7 @@ The logic, without any window:
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
-| `channel` | `Channel`, function `listen` | listens on the named pipe of the data folder. It turns each order of the icon into an `Event`. It logs the orders received, the texts refused and a pipe that cannot be created |
+| `channel` | `Channel`, function `listen` | listens on the named pipe of the data folder. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
@@ -2139,9 +2139,10 @@ Each function of the trait `System` is a single gesture: create, show, hide, loa
 1. It reads the arguments and the environment variables.
 2. It reads the configuration with `Config` of `d2r-server`.
 3. It opens the log file.
-4. It takes the lock of the data folder. If another overlay holds it, it ends with success, without any window.
+4. It takes the lock of the data folder. If another overlay holds this lock, the new one opens no window and ends with success.
 5. It checks that WebView2 is there.
-6. It listens on the pipe of the icon, then runs the windows. The lock is held until they stop.
+6. It listens on the pipe of the overlay.
+7. It runs the windows. It holds the lock until they stop.
 
 The windows:
 

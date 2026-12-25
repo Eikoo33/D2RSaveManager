@@ -2554,9 +2554,10 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the opacity of the overlay changed | information |
   | the start of the overlay with the game, turned off or on | information |
   | the start and the stop of the overlay, in a file of its own | information |
-  | a second overlay started on the same data folder, which ends at once | information |
+  | a second overlay that ends at once, because one already runs on the same data folder | information |
   | an order of the notification-area icon received by the overlay | information |
-  | an order refused by the overlay, or the orders of the icon that it cannot receive | warning |
+  | an order of the notification-area icon refused by the overlay | warning |
+  | the overlay that cannot receive the orders of the notification-area icon | warning |
   | the shortcut or the keyboard that Windows refuses to the overlay | warning |
   | an address or a message of the page of the overlay, refused | warning |
   | the overlay that cannot start because WebView2 is missing or because its data folder cannot be locked | error |
