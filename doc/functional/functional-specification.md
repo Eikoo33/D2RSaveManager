@@ -3349,7 +3349,7 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     | "Bases" / "Bases" | the weapons and the pieces of armour of superior quality, then normal, then inferior |
 
     "All" is in the interface language. The five other filters are in the item language. The quality of each row is in the item language too.
-  - **Row**: the image, the name in the colour of its quality, the base and the quality. A runeword and a rune have a colour of their own.
+  - **Row**: the image, the name in the colour of its quality, the base and the quality. A runeword is gold, like a unique. A rune is orange.
     - The quantity follows the name when it is two or more: "Ber Rune ×4".
     - The base is absent when it has the same name as the item. It is also absent when the copies have different bases.
     - One item: its owner, with its archive folder, then its location.

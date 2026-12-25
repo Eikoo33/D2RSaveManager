@@ -702,7 +702,7 @@ Without a category, `codes` is empty. The other filters apply to every facet.
 - The names are compared without accents nor capitals.
 - The order of the qualities is: unique, set, runeword, rare, crafted, magic, tempered, superior, normal, inferior, then unknown.
 - An item without a required level counts as level 0.
-- A row with several copies takes the place of the copy that comes first in this order.
+- A row with several copies takes the place of the copy that comes first in the order asked by `sort`.
 
 **Order of the copies in a row.** It does not depend on `sort`:
 

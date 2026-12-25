@@ -869,7 +869,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - The chosen one has a `--gold` outline, a veil of 28 % gold and a `--gold-pale` text.
 3. The rows are the results. A row is about 48 px high.
    - The image comes first.
-   - The name follows, in the colour of its quality. A runeword and a rune have a colour of their own ([Item qualities](#item-qualities)). A quantity of two or more follows the name, in `--faint`.
+   - The name follows, in the colour of its quality. A runeword is gold, like a unique. A rune is orange ([Item qualities](#item-qualities)). A quantity of two or more follows the name, in `--faint`.
    - The owner is in the middle.
    - The number of copies is on the right, from two copies.
    - A second line is smaller, in `--muted`. It gives the base and the quality under the name. For a single item, it also gives the place under the owner.
