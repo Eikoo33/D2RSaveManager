@@ -824,6 +824,48 @@ describe('Characters tab', () => {
       expect(detail).toHaveBeenCalledTimes(8)
     })
 
+    it('keeps the mules and their counts shown while a new scan has their sheets read again', async () => {
+      const w = await page()
+      await size(w, '1x1')
+      const shown = names(w)
+      expect(shown).not.toEqual([])
+      const row = card(w, 'MuleA').element
+      detail.mockReturnValue(new Promise(() => {}))
+      store.revision++
+      await flushPromises()
+      expect(detail).toHaveBeenCalledTimes(8)
+      expect(w.find('.grid-wrap .empty').exists()).toBe(false)
+      expect(names(w)).toEqual(shown)
+      expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('4 free spots')
+      expect(card(w, 'MuleA').element).toBe(row)
+    })
+
+    /** a scan finds one more mule, whose sheet is not answered yet */
+    async function newMule() {
+      characters([character('MuleA'), character('MuleB'), character('MuleE')])
+      detail.mockReturnValue(new Promise(() => {}))
+      store.revision++
+      await flushPromises()
+      expect(detail).toHaveBeenLastCalledWith('', 'MuleE')
+    }
+
+    it('leaves the list as it is while a mule that a scan has just found waits for its count', async () => {
+      const w = await page()
+      await size(w, '2x2')
+      const row = card(w, 'MuleA').element
+      await newMule()
+      expect(w.find('.grid-wrap .empty').exists()).toBe(false)
+      expect(names(w)).toEqual(['MuleB', 'MuleA'])
+      expect(card(w, 'MuleA').element).toBe(row)
+    })
+
+    it('keeps the text of a size that fits nowhere while a new mule waits for its count', async () => {
+      const w = await page()
+      await size(w, '2x4')
+      await newMule()
+      expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+    })
+
     it('only reads the mules of the filtered class', async () => {
       const w = await page()
       await filterClass(w, 4)

@@ -16,6 +16,7 @@ import FavouriteMark from './FavouriteMark.vue'
 import { copyDifferences } from '../copyDifferences'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
+import { rereadItem } from '../rereadItem'
 import { noSaveInMode } from '../gameMode'
 
 const PAGE_SIZE = 150
@@ -28,7 +29,14 @@ const entries = ref<ItemGroup[]>([])
 const expanded = ref(new Set<string>())
 /** open groups that an arrow opened (group key): an arrow that leaves one closes it; a click opens for good */
 const openedByArrow = new Set<string>()
-const page = ref(0)
+/** last page shown, and last one asked for: ahead of it while “Show more” waits for its answer */
+let lastPage = 0
+let askedPage = 0
+/** the results awaited are those of another search than the one shown */
+let newSearch = true
+/** the saves or the buffer have changed since the rows shown were read */
+let outdated = false
+/** a search or a page asked by the user is awaited; a new read after a scan does not tell it */
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
@@ -39,31 +47,69 @@ let toggled: string | null = null
 let requestId = 0
 let timer: number | undefined
 
-async function search(reset = true) {
-  const id = ++requestId
+/** the first page of a new search */
+function search() {
+  askedPage = 0
+  newSearch = true
   loading.value = true
+  return readFrom(0)
+}
+
+/** the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated */
+function showMore() {
+  askedPage = lastPage + 1
+  loading.value = true
+  return readFrom(outdated ? 0 : askedPage)
+}
+
+/** the same search, after a change of the saves or of the buffer: the results shown stay until the answer */
+function readAgain() {
+  outdated = true
+  return readFrom(0)
+}
+
+/** reads the pages from `first` to the last one asked for: from the first one, they replace the list */
+async function readFrom(first: number) {
+  const id = ++requestId
   try {
-    const p = reset ? 0 : page.value + 1
-    const res = await api.items({ ...query, page: p, size: PAGE_SIZE })
+    const pages = Array.from({ length: askedPage - first + 1 }, (_, i) => first + i)
+    const read = await Promise.all(pages.map((page) => api.items({ ...query, page, size: PAGE_SIZE })))
     if (id !== requestId) return
-    result.value = res
-    rememberLabels(res)
-    page.value = p
-    entries.value = reset ? res.entries : [...entries.value, ...res.entries]
-    if (reset) {
-      if (resumeFrom()) void nextTick(keepFocus)
-      expanded.value = new Set()
-      openedByArrow.clear()
-      if (selected.value && !res.entries.some((g) => g.items.some((r) => r.id === selected.value!.id))) {
-        selected.value = null
-        toggled = null
-      }
-    }
+    result.value = read[0]
+    rememberLabels(read[0])
+    lastPage = askedPage
+    const groups = read.flatMap((res) => res.entries)
+    if (first) entries.value = [...entries.value, ...groups]
+    else replaceEntries(groups)
   } catch (e) {
-    if (id === requestId) toastError(e)
+    if (id !== requestId) return
+    // the page asked for is not shown: the next new read leaves it out
+    askedPage = newSearch ? 0 : lastPage
+    toastError(e)
   } finally {
     if (id === requestId) loading.value = false
   }
+}
+
+/** replaces the rows: a new search closes the groups; the chosen item stays when it is still found */
+function replaceEntries(groups: ItemGroup[]) {
+  entries.value = groups
+  outdated = false
+  if (resumeFrom()) void nextTick(keepFocus)
+  if (newSearch) {
+    newSearch = false
+    expanded.value = new Set()
+    openedByArrow.clear()
+  }
+  if (!selected.value) return
+  selected.value = foundAgain(selected.value)
+  if (!selected.value) toggled = null
+}
+
+/** the item in the new results, null when they do not hold it; its own identifier follows it to another owner */
+function foundAgain(item: ItemRecord): ItemRecord | null {
+  const found = rereadItem(item, navigable.value)
+  return found ?? navigable.value.find((r) => r.id === item.id && !r.id.includes('#')) ?? null
 }
 
 function rememberLabels({ qualities, categories, codes = [], owners }: ItemPage) {
@@ -86,12 +132,12 @@ watch(
   },
   () => search(),
 )
-watch(() => store.revision, () => search())
+watch(() => store.revision, readAgain)
 // "In the buffer only": an item that enters or leaves the buffer changes the results
 watch(
   () => moveBuffer.entries.map((e) => e.itemId).join('|'),
   () => {
-    if (query.buffered) search()
+    if (query.buffered) void readAgain()
   },
 )
 
@@ -363,7 +409,7 @@ followFavourites()
             {{ tCount('items.rowsShown', result.entryTotal, { shown: entries.length, total: result.entryTotal }) }}
           </span>
           {{ ' ' }}
-          <button v-if="entries.length < result.entryTotal" class="small" :disabled="loading" @click="search(false)">
+          <button v-if="entries.length < result.entryTotal" class="small" :disabled="loading" @click="showMore">
             {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
           </button>
         </template>

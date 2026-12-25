@@ -35,26 +35,33 @@ const loading = ref(true)
 
 /**
  * Search for room on the mules: chosen item size ("2x2"), '' = none. The number of spots of each mule is computed as in
- * its free space panel (freeSpace.ts), from its sheet; the sheets read are kept until the next scan.
+ * its free space panel (freeSpace.ts), from its sheet. The sheets are read again after each scan; the former numbers
+ * stay shown until then.
  */
 const spaceSize = ref('')
 const spaceCounts = ref(new Map<string, Record<string, number>>())
+/** mules whose sheet has been read since the last scan (id) */
+let countedMules = new Set<string>()
+/** no mule of the list has its number of spots yet: nothing to show */
 const spaceLoading = ref(false)
 const sizeKey = (w: number, h: number) => `${w}x${h}`
 watch(
   () => store.revision,
-  () => (spaceCounts.value = new Map()),
+  () => (countedMules = new Set()),
 )
 async function loadSpaces(list: CharacterInfo[]) {
-  const missing = list.filter((c) => isMule(c.name) && !spaceCounts.value.has(c.id))
+  // those of the last scan when the reading starts: a later one makes the sheets out of date
+  const counted = countedMules
+  const missing = list.filter((c) => isMule(c.name) && !counted.has(c.id))
   if (!spaceSize.value || missing.length === 0) return
-  spaceLoading.value = true
+  spaceLoading.value = !list.some((c) => spaceCounts.value.has(c.id))
   try {
     const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
     const next = new Map(spaceCounts.value)
     missing.forEach((c, i) => {
       const fs = freeSpace(details[i].items, details[i].hiddenCells)
       next.set(c.id, Object.fromEntries(fs.fits.map((f) => [sizeKey(f.w, f.h), f.n])))
+      counted.add(c.id)
     })
     spaceCounts.value = next
   } catch (e) {

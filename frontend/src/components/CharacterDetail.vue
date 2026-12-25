@@ -96,7 +96,10 @@ const experience = ref<CharacterExperience | null>(null)
 const quests = ref<QuestAct[]>([])
 /** skill trees and skills of the items: the Skills tab */
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
+/** a character is read for the first time: a new read of the one shown keeps the sheet drawn until its answer */
 const loading = ref(false)
+/** id of the character whose sheet was read last */
+let shownId = ''
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
 /** there is a weapon set to choose: the second one holds an item, quiver included; a mule shows no equipment */
@@ -134,10 +137,14 @@ const read = (folder: string, name: string) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
 async function load() {
-  holdCards()
-  loading.value = true
+  const { id, folder, name } = props.character
+  if (id !== shownId) {
+    holdCards()
+    loading.value = true
+  }
   try {
-    const res = await read(props.character.folder, props.character.name)
+    const res = await read(folder, name)
+    shownId = id
     items.value = res.items
     hiddenCells.value = res.hiddenCells
     hiddenItems.value = res.hiddenItems
@@ -150,7 +157,7 @@ async function load() {
     skills.value = res.skills
     const all = [...res.items, ...res.hiddenItems]
     reread(all)
-    if (!readOnly) prunePicks(props.character.id, all)
+    if (!readOnly) prunePicks(id, all)
   } catch (e) {
     toastError(e)
   } finally {
@@ -526,8 +533,8 @@ async function restore() {
           @pick="selectItem"
         />
       </div>
-      <!-- not while the sheet is read: the layout beside which they float is not there. Another tab draws them again:
-           each one finds its place beside the layout of that tab -->
+      <!-- not while another character is read: the layout beside which they float is not there. Another tab draws them
+           again: each one finds its place beside the layout of that tab -->
       <div v-if="floats && !loading" :key="shownTab" class="item-cards">
         <ItemCardColumn
           v-for="card in cards"
