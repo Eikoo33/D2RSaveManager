@@ -67,7 +67,8 @@ Both executables accept it. It asks the instance running on the same data folder
 | 1 | it still runs after 10 s, or the request failed |
 
 - A pipe and not an HTTP route, because any web page could call an HTTP route.
-- `--quit` does not stop the overlay above the game. Only Quit in the menu of the icon stops it first. After `--quit`, the overlay stops by itself, about 20 s later. The overlay has its own pipe, `\\.\pipe\d2r-overlay-<same hash>` (see [Channel between the processes](../design/overlay-study.md#channel-between-the-processes)).
+- `--quit` does not stop the overlay above the game. The overlay then stops by itself, about 20 s later. Only Quit in the menu of the icon stops it first.
+- The overlay has its own pipe, `\\.\pipe\d2r-overlay-<same hash>` (see [Channel between the processes](../design/overlay-study.md#channel-between-the-processes)).
 - `--quit` starts no server, scan or backup, and writes its logs to the console only.
 - A second `--quit` sent at the same time waits for the stop already asked.
 - If the pipe cannot be created, the instance logs it and keeps serving.

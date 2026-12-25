@@ -3423,8 +3423,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game closes | the overlay stops, whatever the setting and however it was started |
   | the user quits the application from its icon | the overlay stops first |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
-  | the application is frozen | the overlay stops by itself, about 30 s after the last answer. A short silence does not stop it |
+  | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
 
+  - A short silence of the application does not stop the overlay.
   - The menu of the notification-area icon has three commands:
 
     | Command | Can be chosen |
@@ -3437,7 +3438,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - A line of the menu says "Overlay running" / "Overlay lancé" or "Overlay not running" / "Overlay non lancé".
   - A game that already runs when the application starts counts as a start of the game.
   - When the overlay stops during the game, the application does not start it again. The user can start it from the menu.
-  - When the notification-area icon is turned off at the start of the application, the application neither starts nor stops the overlay.
+  - The notification-area icon can be turned off at the start of the application. The application then neither starts nor stops the overlay.
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 ## 5. Interface: screens

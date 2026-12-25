@@ -297,7 +297,7 @@ flowchart TB
 - A game that already runs when the application starts counts as a start of the game.
 - An overlay started without the game goes on until a game closes.
 - An overlay that has taken the order `stop` is never ended by force. A second stop changes nothing while the overlay closes.
-- **Without the icon** ([`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`), the application neither starts nor stops the overlay. Only this property counts. When it is `true` and Windows refuses the icon, the overlay still follows the game. A test server therefore never opens it above the game of the person who plays.
+- **Without the icon** ([`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`), the application neither starts nor stops the overlay. A test server started this way therefore never opens it above the game of the person who plays. Only this property counts. When it is `true` and Windows refuses the icon, the overlay still follows the game.
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
 

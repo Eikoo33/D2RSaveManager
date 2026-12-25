@@ -2098,10 +2098,10 @@ Assembly and life cycle.
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
 - `stop` and `open_settings` can wait 2 s. `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
-- `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits when `start` is launching the program, for the time Windows takes to create the process.
-- `stop` does nothing for an overlay already asked to stop, except a line in the log.
+- `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits while `start` launches the program. This wait lasts the time Windows takes to create the process.
+- When the overlay was already asked to stop, `stop` only writes a line in the log.
 
-**`game_follower`.** `GameFollower::look` first watches the end of the overlay. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. `serve` of `startup` starts this task only when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. It starts it even if Windows refuses the icon. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+**`game_follower`.** `GameFollower::look` first watches the end of the overlay. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. `serve` of `startup` starts this task only when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. The task starts even if Windows refuses the icon. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
 
 ### d2r-overlay modules
 
