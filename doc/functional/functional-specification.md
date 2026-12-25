@@ -1144,6 +1144,8 @@ The interface is a web application, served on the user's machine by the backend,
   - The archives are included, the hidden folders excluded.
   - `YYYYMMDD` is the local date of the day. The folders and what goes into each are in [`RG-MOD-10`](#rg-mod-10).
   - It also copies there the collection of each game mode whose collection is started. It copies the dated collection and the trophies of each mode too ([EF-COL-10](#ef-col-10)).
+  - When a mode has no character, its empty collection is not copied.
+  - A mode with nothing to back up gets no dated folder.
 
 - <a id="ef-cop-02"></a>**EF-COP-02** Triggers, only if automatic backup is enabled and a folder is chosen:
   - at application startup;
@@ -2560,6 +2562,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an import of the data refused: not an export, a file that cannot be read, a backup, a deletion of a backup, another import or a restore of the collection running | information |
   | an import of the data stopped by a file that cannot be written, with the files written before it | error |
   | the collections a backup copied, by game mode ([EF-COL-10](#ef-col-10)) | information |
+  | the game modes a backup leaves out because they have no character and their collection is empty ([EF-COL-10](#ef-col-10)) | information |
   | a collection a backup cannot read and does not copy ([EF-COL-10](#ef-col-10)) | warning |
   | a backup of a collection that fails ([EF-COL-10](#ef-col-10)) | warning |
   | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside ([EF-COL-11](#ef-col-11)) | information |
@@ -2664,7 +2667,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
   | Expansion, softcore | `YYYYMMDD-EXPANSION` |
   | Expansion, hardcore | `YYYYMMDD-EXPANSION-HC` |
 
-  - Every backup, whatever triggers it, fills the folders of all the modes that have files, a started collection, a dated collection or trophies.
+  - Every backup, whatever triggers it, fills the folder of each mode that has something to copy: files, a collection, a dated collection or trophies. [EF-COL-10](#ef-col-10) says when a collection is copied.
   - Where each content goes:
 
     | Content | Goes to |
@@ -3010,11 +3013,21 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | Case | What happens |
   |---|---|
   | the collection is not started | nothing |
-  | the collection is started | it is copied. When the collection changed since, it replaces the backup of the collection of the day |
+  | the collection is started, and it holds at least one find or the mode has a character | it is copied. When the collection changed since, it replaces the backup of the collection of the day |
   | the collection cannot be read | it is not copied, so the good backup of the collection of the day stays. The log says so |
-  | the mode has no character nor shared stash | its dated folder is still created, holding only the collection |
-  | the mode has a dated collection, or trophies | they are copied too, next to the collection, with the same rules |
+  | the collection is empty and the mode has no character | it is not copied |
+  | the mode has no character nor shared stash, and its collection holds at least one find | its dated folder is still created, holding only the collection |
+  | the mode has a dated collection | it is copied too, next to the collection, with the same rules |
+  | the mode has trophies | they are copied too, next to the collection, even without a character |
+  | the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash, without the collection |
+  | the mode has nothing to copy | it gets no dated folder |
 
+  - A collection is empty when it is started but nothing was found.
+  - An empty dated collection follows the same rule: it is not copied when the mode has no character.
+  - A character counts when the backup can read it. It can be in the saves folder or in an archive folder.
+  - The log names each mode left out because of an empty collection.
+  - The rule is the same for every game mode.
+  - The dated folders already written are not changed.
   - A dated collection or trophies that cannot be read are written to the log once per backup.
   - Each mode has one backup of the collection per day. It is deleted with its dated folder when the oldest dated backups are removed ([RG-COP-08](#rg-cop-08)).
   - The history of the backups counts it like a file: copied, up to date or failed ([EF-COP-03](#ef-cop-03)). When the backup of the collection fails, the backup of the saves ends with an error.
