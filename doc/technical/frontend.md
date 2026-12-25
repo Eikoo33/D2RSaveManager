@@ -82,7 +82,9 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 `loading` is true while a reading runs and no list has been read yet. "Loading…" then shows. If every reading has failed, "Loading…" shows again at the next one.
 
-In the other cases, an empty list shows one of these texts. The text stays while the lists are read again:
+With a room search, "Loading…" also shows while the first counts are read (`spaceLoading`).
+
+In the other cases, an empty list shows one of these texts:
 
 | View | Text |
 |---|---|
@@ -92,7 +94,7 @@ In the other cases, an empty list shows one of these texts. The text stays while
 | the list of characters, filtered by name or by class, or limited to the played characters or to the mules | `chars.noMatch` |
 | the list of characters, without any of these | `noSaveInMode`, or `chars.empty` |
 
-In an archive folder, without a filter by name or by class, `chars.dropHint` follows the text.
+The text stays while the lists are read again. In an archive folder, without a filter by name or by class, `chars.dropHint` follows the text.
 
 ### Escape and the character sheet
 
@@ -500,7 +502,7 @@ In `main.results`, the list and the card of the chosen item stand side by side i
 | `ownerName` | `string`, optional | the name of the chosen owner, which `ItemsView` keeps in `labels` |
 | event `change` | `Partial<ItemFilterValues>` | the filter that changes, alone, with its new value |
 
-While `facets` is null, the blocks Quality and Type are absent, and the list of the owners only offers "All" and the chosen owner. The numbers of these values would be those of another search. The active filters stay above the results, each with its ✕.
+While `facets` is null, the blocks Quality and Type are absent. The list of the owners only offers "All" and the chosen owner. The numbers of the other values would be those of another search. The active filters stay above the results, each with its ✕.
 
 ### Search and filters
 
@@ -573,7 +575,7 @@ Under the list, `.results-foot` stays visible:
 - The user can click "Show more" before the answer of `readAgain`. The rows shown are then `outdated`. So `showMore` reads every page again, with the next one.
 - After a failure, the page asked for is forgotten. `askedPage` goes back to the last page shown, or to the first page when a new search failed. So the next `readAgain` adds no page.
 - After a new search that failed, `dropResults` empties the results, the rows and the chosen item. It keeps the message in `failure`. The list then shows this message in `.error-text`, with `role="alert"`, and the button "Retry" (`items.retry`). No toast shows.
-- "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. It stays, with "Retry", while `readAgain` waits for its own. The next read that succeeds removes it.
+- "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. The message and "Retry" stay while `readAgain` waits for its answer. The next read that succeeds removes them.
 - `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
 - `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
 - Only the answer of the last read started counts (`requestId`).

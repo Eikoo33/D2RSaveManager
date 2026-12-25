@@ -1020,7 +1020,7 @@ The interface is a web application, served on the user's machine by the backend,
   | minimum number of sockets | 1 to 6 | no |
   | owner | the owners of the items found | yes |
 
-  - **A value without item**: the search may find no item of a quality, of a type or of a size of charm. This value keeps its place, dimmed, with the number 0. It cannot be clicked, unless it is the chosen value. The list of the owners only holds the owners of the items found.
+  - **A value without item**: the search may find no item of a quality, of a type or of a size of charm. This value keeps its place, dimmed, with the number 0. It cannot be clicked, unless it is the chosen value. The list of the owners holds the owners of the items found. The chosen owner stays in the list, without a number, even when no item found is his.
   - **Chosen value**: outlined in gold. A second click on a quality, a type or a size removes it.
   - **Reset**: "Reset filters" is above the results ([EF-RECH-08](#ef-rech-08)).
 
