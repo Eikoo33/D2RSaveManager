@@ -638,7 +638,7 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 
 - the move buffers (`move-buffer-<mode>.json`);
 - the versions set aside by a restore (`set-aside/`);
-- the logs (`logs/`), the files of WebView2 (`webview2/`), the lock and `known_hosts`;
+- the logs (`logs/`), the files of WebView2 (`webview2/`), the two locks (`d2r-save-manager.lock` and `d2r-overlay.lock`) and `known_hosts`;
 - the temporary files of the writes (`.tmp`, `.renamed`), the lists of an older version left at the root of `favourites/` or in `favourites/warlock-hardcore/`, and any other file.
 
 **The manifest**, `manifest.json`, a compact JSON object:

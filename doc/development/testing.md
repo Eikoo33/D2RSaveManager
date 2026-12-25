@@ -20,7 +20,7 @@ How we test, what blocks a change, and who does what. The build commands are in 
 5. **Determinism**: the gates depend neither on real saves nor on the network.
    - The measurements on real saves (`measure_scan` and `measure_store_queries`) are ignored by default. They are run separately, on a copy, and do not count towards the gates.
    - The test of the real windows of the overlay (`d2r-overlay/tests/native_windows.rs`) is ignored too. It starts WebView2 on the desktop of the user. See [Running the overlay](development.md#running-the-overlay).
-   - No automatic test starts `d2r-overlay.exe`: its panel takes the keyboard.
+   - No automatic test starts `d2r-overlay.exe`: its panel takes the keyboard. The tests of `d2r-server` give the application a fake program (`overlay_control/fakes.rs`), or turn the icon off (`D2R_TRAY=false`).
    - A Rust test never reads a file outside `backend/`: cargo-mutants tests a copy of `backend/` alone.
 
 ## The gates
@@ -217,7 +217,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 4250, in 173 files | 100% | empty |
-| Rust backend | 3522 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Rust backend | 3547 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -333,6 +333,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - Other fakes:
   - the router of `d2r-http` is tested on `FakeApp`, a fake of the application facade;
   - the icon on `tray/fakes.rs`, fakes of the ports of its menu;
+  - the overlay seen by the application on `overlay_control/fakes.rs` (its program) and `overlay_link/fakes.rs` (the end of the pipe that receives the orders);
   - `xtask` on `fakes.rs`.
 - Logs are checked with `testing::log_capture`, a hand-written `tracing` subscriber, mutated like the code.
   - `captured` gives the level and the message of each event.
@@ -394,7 +395,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 #### Processes and windows
 
 - `winit` allows one event loop per process, so a test that runs a real loop is alone in its test file.
-- The tests that start the backend pass `D2R_TRAY=false` (or a fake), so that no icon stays in the notification area.
+- The tests that start the backend pass `D2R_TRAY=false` (or a fake), so that no icon stays in the notification area. Without the icon, the backend never starts the overlay either.
 - No test listens on port 8080, opens a real browser or sends a real console signal.
 
 #### A stopped server

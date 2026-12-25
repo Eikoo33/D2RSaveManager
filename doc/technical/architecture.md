@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The notification-area icon can send it orders through a named pipe. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. `d2r-server` starts it, and sends it orders through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -25,7 +25,7 @@ The crate `d2r-overlay` is outside these zones. It is another process, the overl
 |---|---|
 | HTTP | `Application` and its command traits |
 | timers | `Jobs` |
-| notification-area icon | `TrayFacade` |
+| notification-area icon, and the overlay that follows the game | `TrayFacade` |
 
 - These ports are defined by the application, in `d2r_app::inbound`.
 - They are implemented by its facade, `d2r_app::facade::AppFacade`, which composes the use cases.
@@ -38,8 +38,8 @@ The domain knows neither HTTP, nor the files, nor the system.
         ┌───────────────────────┬──────────────────────┬───────────────────────┐
         │ d2r-http (axum)       │ d2r-server: timers   │ d2r-server: icon of   │
         │ /api routes, JSON,    │ scan, live scan,     │ the notification area │
-        │ { code, message, … }  │ backups              │ (open, rescan, back   │
-        │ errors                │                      │ up, quit)             │
+        │ { code, message, … }  │ backups, overlay     │ (open, rescan, back   │
+        │ errors                │ with the game        │ up, overlay, quit)    │
         └───────────┬───────────┴──────────┬───────────┴───────────┬───────────┘
                     ▼                      ▼                       ▼
         ┌──────────────────────────────────────────────────────────────────────┐
@@ -96,7 +96,7 @@ graph TD
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
-| `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
+| `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
 | `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra` | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
@@ -1189,7 +1189,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 | `CollectionCommands` | HTTP, routes `/api/collection…` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown (below). Part of Application |
 | `DataCommands` | HTTP, routes `/api/data/export`, `/api/data/import/inspect`, `/api/data/import` | the export and the import of the data (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
-| `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
+| `TrayFacade` and its `LastCopy` | icon, overlay | what the menu of the icon reads and runs, `open_logs_folder` included. `overlay_starts_with_game` reads the setting for the overlay |
 
 `RestoreCommands`:
 
@@ -2034,11 +2034,13 @@ Assembly and life cycle.
 | `services` | `ServerPorts<C>`, `services`, `services_at`: the construction of the application facade, no logic (below) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
-| `startup` | launch, `--open` |
+| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay |
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
 | `overlay_link` | what the icon and the overlay share: the lock of the overlay, the name of its pipe, its orders (below) |
+| `overlay_control` | starts the overlay, stops it, opens its settings and watches its end (below) |
+| `game_follower` | makes the overlay follow the game (below) |
 | `logging` | the logs: `dispatch`, `masked` (below) |
 | `browser` | opens the interface in the default browser; `InExplorer`, the adapter of `FolderOpener`, creates a folder then opens it with the same program (`explorer.exe`) |
 | `tray` | the menu of the icon |
@@ -2079,7 +2081,25 @@ Assembly and life cycle.
 | `pipe_name` | the name of the pipe of the overlay for a data folder. `quit::hash_of` gives the hash that both pipes share |
 | `send` | writes an order in the pipe. It answers a `Delivery`: `Received` or `NotRunning`. When the overlay runs but does not take the order, `send` waits 2 s at most, then fails |
 | `lock` | the lock of the overlay, on the file `d2r-overlay.lock`. The module `single_instance` has the code of this lock and of the lock of the backend |
-| `running` | whether an overlay runs on a data folder. It reads the lock. It starts nothing and creates nothing |
+| `running` | whether an overlay runs on a data folder. It looks at the lock without taking it (`single_instance::held_file`). It starts nothing and creates nothing |
+
+**`overlay_control`.** `OverlayControl` holds the overlay of the data folder. The menu of the icon (`Tray`) and `GameFollower` share it. It logs what it does, in the category `server`.
+
+| Item | What it does |
+|---|---|
+| `OverlayProgram`, `StartedOverlay` | the port to the program: start it, read how it ended, end it by force |
+| `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application |
+| `OverlayControl::running` | whether the overlay runs: the process it started, or the lock of the overlay |
+| `OverlayControl::start` | starts the program with `--d2r.address`, `--d2r.port` and `--d2r.settings-file`, unless an overlay already runs. The port is the one the server listens on |
+| `OverlayControl::stop` | sends the order `stop`. An overlay it started that does not take the order is ended by force |
+| `OverlayControl::open_settings` | sends the order `open-settings` |
+| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked |
+| `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
+
+- `stop` and `open_settings` can wait 2 s. `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
+- `TrayLoop` calls `running` when the pointer is on the icon. This is a short read, without any wait.
+
+**`game_follower`.** `GameFollower::look` watches the end of the overlay, then compares the game with the previous look. `follow` runs it every second on a blocking thread. `serve` of `startup` starts this task with the icon only. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
 
 ### d2r-overlay modules
 
@@ -2090,7 +2110,7 @@ flowchart LR
   main["main, desktop"] --> startup
   startup -->|"Launch"| native
   native -->|"what the event loop says"| session
-  icon["overlay_link::send of d2r-server"] -->|"named pipe"| channel
+  icon["overlay_link::send of d2r-server"] -->|"pipe of the overlay"| channel
   channel -->|"order of the icon"| native
   session -->|"click, closing"| event
   session -->|"Event"| shell
@@ -2118,7 +2138,7 @@ The logic, without any window:
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
-| `channel` | `Channel`, function `listen` | listens on the named pipe of the data folder. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created |
+| `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
