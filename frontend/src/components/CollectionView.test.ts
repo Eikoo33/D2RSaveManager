@@ -218,7 +218,7 @@ describe('page of the Collection tab', () => {
     await flushPromises()
     expect(w.get('.found').text()).toContain('2 / 688')
     expect(w.findAll('button.tile')).toHaveLength(2)
-    expect(kept()).toEqual(before)
+    expect(kept().every((el, i) => el === before[i])).toBe(true)
   })
 
   it('failed reading: the message of the error, in place of the collection read before', async () => {

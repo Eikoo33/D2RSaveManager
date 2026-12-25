@@ -1370,7 +1370,7 @@ describe('search', () => {
       reread.resolve(results())
       await flushPromises()
       expect(w.get('.results').html()).toBe(before)
-      expect(elements(w)).toEqual(shown)
+      expect(elements(w).every((el, i) => el === shown[i])).toBe(true)
     })
 
     it('keeps the text of a search that finds nothing', async () => {
@@ -1421,6 +1421,19 @@ describe('search', () => {
       await newScan()
       expect(rows(w)).toEqual(['p0 | Normal', 'p1 | Normal'])
       expect(w.find('.toolbar .faint').exists()).toBe(false)
+    })
+
+    it('reads the first pages again too when “Show more” comes before the answer of the new read', async () => {
+      let scan = 1
+      const answer = async (n: number) => page([[rec(`p${n}`, { baseName: `scan ${scan}` })]], { total: 2, entryTotal: 2 })
+      items.mockImplementation((p) => answer(p.page as number))
+      const w = await view()
+      items.mockReturnValueOnce(new Promise(() => {}))
+      await newScan()
+      scan = 2
+      await more(w).trigger('click')
+      await flushPromises()
+      expect(rows(w)).toEqual(['p0 | scan 2 · Normal', 'p1 | scan 2 · Normal'])
     })
 
     it('closes the groups when the scan comes before the answer of a new search', async () => {

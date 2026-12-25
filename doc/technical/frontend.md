@@ -536,6 +536,7 @@ Under the list, `.results-foot` stays visible:
 
 - With `readAgain`, the rows stay until the answer. Vue then updates them in place, by their keys. So the list keeps its scroll position.
 - A `readAgain` can start before the answer of a search or of "Show more". It then takes its place: it reads the pages asked for. "searching…" stays until its answer. After a new search (`newSearch`), the groups still close.
+- "Show more" can come before the answer of a `readAgain`. `showMore` then reads every page again, since the rows shown are `outdated`.
 - Only the last read started counts (`requestId`).
 - `foundAgain` finds the chosen item in the new results. It uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts), then looks for its own identifier in the hands of another owner. The card shows the item as it is now. It closes when the item is not found.
 

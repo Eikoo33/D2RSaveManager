@@ -34,6 +34,8 @@ let lastPage = 0
 let askedPage = 0
 /** the results awaited are those of another search than the one shown */
 let newSearch = true
+/** the saves or the buffer have changed since the rows shown were read */
+let outdated = false
 /** a search or a page asked by the user is awaited; a new read after a scan does not tell it */
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
@@ -53,15 +55,18 @@ function search() {
   return readFrom(0)
 }
 
-/** the page after the last one shown, added to the list */
+/** the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated */
 function showMore() {
   askedPage = lastPage + 1
   loading.value = true
-  return readFrom(askedPage)
+  return readFrom(outdated ? 0 : askedPage)
 }
 
 /** the same search, after a change of the saves or of the buffer: the results shown stay until the answer */
-const readAgain = () => readFrom(0)
+function readAgain() {
+  outdated = true
+  return readFrom(0)
+}
 
 /** reads the pages from `first` to the last one asked for: from the first one, they replace the list */
 async function readFrom(first: number) {
@@ -86,6 +91,7 @@ async function readFrom(first: number) {
 /** replaces the rows: a new search closes the groups; the chosen item stays when it is still found */
 function replaceEntries(groups: ItemGroup[]) {
   entries.value = groups
+  outdated = false
   if (resumeFrom()) void nextTick(keepFocus)
   if (newSearch) {
     newSearch = false
