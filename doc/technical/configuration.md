@@ -103,13 +103,6 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
-The program of the overlay is started by hand for now. This table gives the effect of each key today:
-
-| Key | Effect today |
-|---|---|
-| [`overlayOpacity`](#overlayopacity) | the page of the overlay takes this opacity |
-| [`overlayStartWithGame`](#overlaystartwithgame) | none |
-
 Each key has one anchor in the table below. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
 | Where in the interface | Label in the interface (en) | Key | Meaning |
@@ -156,6 +149,8 @@ Details of some keys:
 | [`overlayOpacity`](#overlayopacity) | the API refuses a value below `10` or above `100` (see [api.md](api.md#settings)) |
 | [`overlayOpacity`](#overlayopacity) | a change is logged at `INFO` |
 | [`overlayStartWithGame`](#overlaystartwithgame) | the overlay always stops when the game closes, whatever the value |
+| [`overlayStartWithGame`](#overlaystartwithgame) | read at each start of the game. A change during a game counts from the next one |
+| [`overlayStartWithGame`](#overlaystartwithgame) | no effect when [`d2r.tray`](#notification-area-icon) is `false` |
 | [`overlayStartWithGame`](#overlaystartwithgame) | turning the key off or on is logged at `INFO` |
 | [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame) | not inputs of the scan: a change does not scan the saves again |
 
@@ -288,7 +283,7 @@ A line that starts with a date is always a new event.
 | `data` | the export and the import of the data of the data folder |
 | `history` | the histories of the scans and of the backups |
 | `http` | the requests received by the API |
-| `server` | the start, the stop, the timers, the notification-area icon |
+| `server` | the start, the stop, the timers, the notification-area icon, the start and the stop of the overlay by the application |
 | `overlay` | the overlay above the game, in its own file |
 | `app` | everything else |
 
@@ -318,8 +313,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A second overlay starts on the same data folder. It ends without any window | `INFO` | `The overlay already runs on this data folder` |
 | The lock of the overlay cannot be taken. The overlay stops | `ERROR` | `Cannot lock the data folder of the overlay: <error>` |
 | The overlay receives an order of the notification-area icon | `INFO` | `Order of the notification-area icon received: <open-settings or stop>` |
-| The overlay refuses a message written on the named pipe of the icon | `WARN` | `Order of the notification-area icon refused: <reason>`. The reason is `unknown order`, `not whole within 1s` or the error of Windows. The line never holds the refused text |
-| The named pipe of the icon cannot be opened or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
+| The overlay refuses a message written on its pipe | `WARN` | `Order of the notification-area icon refused: <reason>`. The reason is `unknown order`, `not whole within 1s` or the error of Windows. The line never holds the refused text |
+| The pipe of the overlay cannot be opened or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
 | Windows refuses the shortcut to the overlay. The overlay goes on without it | `WARN` | `Shortcut Ctrl + Space refused: another program uses it already`, or the error of Windows |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
 | The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
@@ -328,6 +323,17 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
 | A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
 | A window of the overlay cannot be changed. The overlay goes on | `ERROR` | `Cannot <show the panel, change the view of the panel or show the card> of the overlay: <error>` |
+| The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game`. The category is `server`, as for the next lines on the overlay |
+| The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
+| The program of the overlay is missing or cannot be started | `WARN` | `Cannot start the overlay: <path of the program>: <error>` |
+| The application sends the order `stop`, and the overlay receives it | `INFO` | `Stop of the overlay asked: <menu of the notification-area icon, the application quits or the game closed>`. Nothing is logged when no overlay runs |
+| A stop is asked again while the overlay started by the application still closes | `INFO` | `Stop of the overlay already asked: <reason of the stop>` |
+| The overlay started by the application takes no order. The application ends its process | `WARN` | `Overlay ended by force, it took no order: <reason of the stop>` |
+| An overlay started without the application takes no order. It goes on | `WARN` | `Cannot stop the overlay (<reason of the stop>): <error>` |
+| The menu of the icon opens the settings of the overlay | `INFO` | `Settings of the overlay asked`, or `Settings of the overlay not opened: it does not run` |
+| The overlay runs but does not take the order that opens its settings | `WARN` | `Cannot open the settings of the overlay: <error>` |
+| The overlay started by the application ends without being asked. It is not started again | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
+| A look at the game for the overlay fails. The next ones go on | `WARN` | `Check of the game for the overlay failed: <error>` |
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
 | Another saves folder sent while one was given at the start | `INFO` | `Change of the saves folder ignored: it was given at the start` (category `settings`). Nothing is logged when the folder sent is the one in use |
@@ -476,5 +482,9 @@ Only one overlay runs per data folder too. It holds a lock of its own, on `d2r-o
 
 `d2r.tray` / `D2R_TRAY` (`true` by default).
 
-- Its menu follows the interface [`language`](#language): open the interface, back up now, rescan, status of the game and of the last backup, open the logs folder, quit.
-- A failure to show the icon is logged and the server goes on without it.
+- Its menu follows the interface [`language`](#language).
+- Its menu holds: open the interface, back up now, rescan, the commands of the overlay, status of the game, of the overlay and of the last backup, open the logs folder, quit.
+- The commands of the overlay start it, stop it and open its settings (see [One icon](../design/overlay-study.md#one-icon)).
+- Quit stops the overlay first.
+- A failure to show the icon is logged and the server goes on without it. The overlay still follows the game.
+- With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server. Otherwise the overlay would open above the game of the person who plays.

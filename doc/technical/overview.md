@@ -40,7 +40,7 @@ Browser ──/api──▶ d2r-server (axum) ──▶ d2r-http router ──�
 timers ─▶ ScanScheduler ─▶ RecordedScans ─▶ SaveLibrary.refresh ─▶ d2r-save (read_d2s / read_d2i) ─▶ d2r-core (describe) ─▶ snapshot + index
                                          └─▶ ScanHistory ─▶ history/scans.json (before the call returns)
 timers ─▶ BackupScheduler ─▶ RecordedBackups ─▶ BackupService ─▶ <backup folder>/YYYYMMDD-<mode> (new or modified files) ─▶ GitSync ─▶ history/backups.json
-notification-area icon ─▶ the same facade (open, back up, rescan, status, quit)
+notification-area icon ─▶ the same facade (open, back up, rescan, status, quit), and the overlay (start, stop, settings)
 ```
 
 | Component of the flow | What it does |

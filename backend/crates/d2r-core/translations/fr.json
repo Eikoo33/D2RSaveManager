@@ -336,6 +336,11 @@
   "tray.noBackup": "Aucun backup",
   "tray.open": "Ouvrir D2R Save Manager",
   "tray.openLogs": "Ouvrir le dossier des journaux",
+  "tray.overlayNotRunning": "Overlay non lancé",
+  "tray.overlayRunning": "Overlay lancé",
+  "tray.overlaySettings": "Réglages de l'overlay",
+  "tray.overlayStart": "Lancer l'overlay",
+  "tray.overlayStop": "Arrêter l'overlay",
   "tray.quit": "Quitter",
   "tray.rescan": "Rescanner"
 }

@@ -119,8 +119,10 @@ fn write(name: &str, order: TrayOrder) -> io::Result<()> {
 }
 
 #[cfg(test)]
+pub(crate) mod fakes;
+
+#[cfg(test)]
 mod tests {
-    use std::future::Future;
     use std::io;
     use std::path::Path;
     use std::sync::mpsc;
@@ -128,9 +130,9 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use d2r_app::testing::bounded_wait::received;
-    use tokio::io::AsyncReadExt;
-    use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
+    use tokio::net::windows::named_pipe::ServerOptions;
 
+    use super::fakes::{listening, on_runtime, written};
     use super::{Delivery, LIMIT, TrayOrder, lock, pipe_name, running, send, send_within};
     use crate::quit::ERROR_PIPE_BUSY;
     use crate::{quit, single_instance};
@@ -196,30 +198,6 @@ mod tests {
             Delivery::NotRunning
         );
         assert!(!data_dir.exists());
-    }
-
-    /// Runs `future` on a runtime of the current thread.
-    fn on_runtime<T>(future: impl Future<Output = T>) -> T {
-        tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-            .unwrap()
-            .block_on(future)
-    }
-
-    /// The pipe that the overlay of `data_dir` listens on.
-    fn listening(data_dir: &Path) -> NamedPipeServer {
-        ServerOptions::new()
-            .create(pipe_name(data_dir).unwrap())
-            .unwrap()
-    }
-
-    /// What the next client of `pipe` writes, until it closes.
-    async fn written(mut pipe: NamedPipeServer) -> Vec<u8> {
-        pipe.connect().await.unwrap();
-        let mut message = vec![];
-        pipe.read_to_end(&mut message).await.unwrap();
-        message
     }
 
     #[test]

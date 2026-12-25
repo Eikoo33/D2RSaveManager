@@ -2554,6 +2554,12 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the opacity of the overlay changed | information |
   | the start of the overlay with the game, turned off or on | information |
   | the start and the stop of the overlay, in a file of its own | information |
+  | the overlay started or stopped by the application, with the reason: the menu of the icon, the game or Quit ([EF-OVL-05](#ef-ovl-05)) | information |
+  | a start of the overlay asked while one already runs, or a stop asked a second time | information |
+  | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
+  | the overlay that the application cannot start or stop, or that takes no order | warning |
+  | an overlay started by the application that ends without being asked, with its exit code | warning |
+  | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
   | a second overlay that ends at once, because one already runs on the same data folder | information |
   | an order of the notification-area icon received by the overlay | information |
@@ -3315,7 +3321,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 ### 4.22 Overlay above the game
 
-The overlay is a small window above Diablo II: Resurrected. The program that opens it is started by hand for now, from a local build. Its page also runs in a browser.
+The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The setup does not install it yet. Its program comes from a local build. Its page also runs in a browser.
 
 - <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
 
@@ -3339,7 +3345,6 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   - The first time, the overlay opens on the search.
   - Folding the overlay closes the card of an item.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
-  - The overlay stops by itself when the application no longer answers. It waits about 20 s before it stops. A short silence of the application does not stop it.
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
   - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
@@ -3409,6 +3414,32 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
     The first four rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
   - **Closing**: the ✕ closes the card. Escape folds the whole overlay. The card closes with it.
+
+- <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
+
+  | Event | What happens |
+  |---|---|
+  | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
+  | the game closes | the overlay stops, whatever the setting and however it was started |
+  | the user quits the application from its icon | the overlay stops first |
+  | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
+  | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
+
+  - A short silence of the application does not stop the overlay.
+  - The menu of the notification-area icon has three commands:
+
+    | Command | Can be chosen |
+    |---|---|
+    | "Start the overlay" / "Lancer l'overlay" | while the overlay does not run |
+    | "Stop the overlay" / "Arrêter l'overlay" | while the overlay runs |
+    | "Overlay settings" / "Réglages de l'overlay" | while the overlay runs |
+
+  - A command that cannot be chosen is greyed.
+  - A line of the menu says "Overlay running" / "Overlay lancé" or "Overlay not running" / "Overlay non lancé".
+  - A game that already runs when the application starts counts as a start of the game.
+  - When the overlay stops during the game, the application does not start it again. The user can start it from the menu.
+  - The notification-area icon can be turned off at the start of the application. The application then neither starts nor stops the overlay.
+  - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 ## 5. Interface: screens
 

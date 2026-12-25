@@ -3,10 +3,12 @@
 
 pub mod browser;
 pub mod config;
+pub mod game_follower;
 #[cfg(test)]
 mod http_client;
 pub mod logging;
 pub mod notification_area;
+pub mod overlay_control;
 pub mod overlay_link;
 pub mod quit;
 pub mod server;
