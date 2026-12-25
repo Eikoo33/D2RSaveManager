@@ -807,6 +807,67 @@ describe('Characters tab', () => {
       expect(empty(w)).toBe('Loading…')
     })
 
+    describe('crossed readings', () => {
+      type Sheet = Awaited<ReturnType<typeof api.character>>
+      /** folder "old" with a mule too; `answer(name)` gives the sheet of each request of this mule, in their order */
+      async function twoFolders() {
+        const folders = [...FOLDERS, { ...FOLDERS[0], name: 'old', label: 'old', active: false }]
+        vi.mocked(api.folders).mockResolvedValue(folders)
+        characters([character('MuleA'), character('MuleB', { id: 'old/MuleB', folder: 'old', archived: true })])
+        const read = detail.getMockImplementation()!
+        const pending: { name: string; resolve: (sheet: Sheet) => void }[] = []
+        detail.mockImplementation((_folder, name) => new Promise((resolve) => pending.push({ name, resolve })))
+        const w = await page()
+        async function answer(name: string) {
+          const [request] = pending.splice(
+            pending.findIndex((p) => p.name === name),
+            1,
+          )
+          request.resolve(await read('', name))
+          await flushPromises()
+        }
+        return { w, answer }
+      }
+
+      it('says "Loading…" until the mules of the folder shown are read, when those of another folder are read first', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '2x2')
+        await select(w, 'old')
+        await answer('MuleA')
+        expect(empty(w)).toBe('Loading…')
+        await answer('MuleB')
+        expect(names(w)).toEqual(['MuleB'])
+      })
+
+      it('shows the mules already counted of a folder while those of another folder are read', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '2x4')
+        await answer('MuleA')
+        await select(w, 'old')
+        await select(w, '')
+        expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+      })
+
+      it('says "Loading…", not that no mule has room, while the same folder is read again', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '1x1')
+        await size(w, '2x4')
+        await answer('MuleA')
+        expect(empty(w)).toBe('Loading…')
+        await answer('MuleA')
+        expect(empty(w)).toBe('No mule has room for a 2×4 item.')
+      })
+
+      it('shows the mules with room alone as soon as an older reading of the same folder gives them', async () => {
+        const { w, answer } = await twoFolders()
+        await size(w, '1x1')
+        await size(w, '2x2')
+        await answer('MuleA')
+        expect(names(w)).toEqual(['MuleA'])
+        expect(w.find('.grid-wrap .empty').exists()).toBe(false)
+      })
+    })
+
     it('says that no mule has room', async () => {
       const w = await page()
       await size(w, '2x4')

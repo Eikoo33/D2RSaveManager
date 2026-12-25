@@ -42,8 +42,10 @@ const spaceSize = ref('')
 const spaceCounts = ref(new Map<string, Record<string, number>>())
 /** mules whose sheet has been read since the last scan (id) */
 let countedMules = new Set<string>()
-/** no mule of the list has its number of spots yet: nothing to show */
+/** the mules shown are read, and none of them had its number of spots before: nobody knows yet whether one has room */
 const spaceLoading = ref(false)
+/** number of the last search for room: the end of an older one does not end the loading */
+let lastSpaceSearch = 0
 const sizeKey = (w: number, h: number) => `${w}x${h}`
 watch(
   () => store.revision,
@@ -53,8 +55,10 @@ async function loadSpaces(list: CharacterInfo[]) {
   // those of the last scan when the reading starts: a later one makes the sheets out of date
   const counted = countedMules
   const missing = list.filter((c) => isMule(c.name) && !counted.has(c.id))
-  if (!spaceSize.value || missing.length === 0) return
-  spaceLoading.value = !list.some((c) => spaceCounts.value.has(c.id))
+  const search = ++lastSpaceSearch
+  const reads = !!spaceSize.value && missing.length > 0
+  spaceLoading.value = reads && !list.some((c) => spaceCounts.value.has(c.id))
+  if (!reads) return
   try {
     const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
     const next = new Map(spaceCounts.value)
@@ -67,7 +71,7 @@ async function loadSpaces(list: CharacterInfo[]) {
   } catch (e) {
     toastError(e)
   } finally {
-    spaceLoading.value = false
+    if (search === lastSpaceSearch) spaceLoading.value = false
   }
 }
 /** shape of the chosen size, for the badge of the cards and of the rows */
@@ -373,7 +377,7 @@ function onMoved() {
       </div>
 
       <div class="grid-wrap scroll" :class="{ checking: selection.size > 0 }">
-        <div v-if="loading || (spaceSize && spaceLoading)" class="empty">{{ t('loading') }}</div>
+        <div v-if="loading || (spaceSize && spaceLoading && ordered.length === 0)" class="empty">{{ t('loading') }}</div>
         <div v-else-if="ordered.length === 0" class="empty">
           {{
             spaceSize
