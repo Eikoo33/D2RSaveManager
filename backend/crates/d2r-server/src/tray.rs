@@ -11,6 +11,7 @@ use d2r_app::inbound::TrayFacade;
 use d2r_core::translations::{text, text_with};
 
 use crate::browser::Browser;
+use crate::overlay_control::{OverlayControl, StartedBy, StoppedBy};
 use crate::single_instance::interface_url;
 
 /// What the menu of the icon offers.
@@ -22,27 +23,43 @@ pub enum TrayAction {
     BackupNow,
     /// Scans the saves again.
     Rescan,
+    /// Starts the overlay above the game.
+    StartOverlay,
+    /// Stops the overlay.
+    StopOverlay,
+    /// Opens the settings of the overlay.
+    OverlaySettings,
     /// Opens the folder of the logs in the file explorer.
     OpenLogs,
     /// Stops the backend, like Ctrl+C.
     Quit,
 }
 
-/// The texts of the menu, in the language of the interface.
+/// The texts of the menu, in the language of the interface, and the state its commands follow.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TrayTexts {
+    /// The overlay runs: it can be stopped, not started.
+    pub overlay_running: bool,
     /// Opens the interface.
     pub open: &'static str,
     /// Backs up now.
     pub backup_now: &'static str,
     /// Scans again.
     pub rescan: &'static str,
+    /// Starts the overlay.
+    pub start_overlay: &'static str,
+    /// Stops the overlay.
+    pub stop_overlay: &'static str,
+    /// Opens the settings of the overlay.
+    pub overlay_settings: &'static str,
     /// Opens the folder of the logs.
     pub open_logs: &'static str,
     /// Stops the backend.
     pub quit: &'static str,
     /// Whether the game is running.
     pub game: &'static str,
+    /// Whether the overlay is running.
+    pub overlay: &'static str,
     /// The last copy.
     pub last_copy: String,
 }
@@ -54,29 +71,32 @@ pub type ShowTray = Box<dyn FnOnce(Tray) -> Box<dyn Send> + Send>;
 pub struct Tray {
     app: Arc<dyn TrayFacade>,
     browser: Arc<dyn Browser + Send + Sync>,
+    overlay: Arc<OverlayControl>,
     url: String,
     quit: Box<dyn Fn() + Send + Sync>,
 }
 
 impl Tray {
-    /// The menu of `app` served on `listening`, opened in `browser`; `quit` asks the backend
-    /// to stop.
+    /// The menu of `app` served on `listening`, opened in `browser`, and of `overlay`; `quit`
+    /// asks the backend to stop.
     pub fn new(
         app: Arc<dyn TrayFacade>,
         browser: Arc<dyn Browser + Send + Sync>,
+        overlay: Arc<OverlayControl>,
         listening: SocketAddr,
         quit: Box<dyn Fn() + Send + Sync>,
     ) -> Tray {
         Tray {
             app,
             browser,
+            overlay,
             url: interface_url(&listening.ip().to_string(), listening.port()),
             quit,
         }
     }
 
     /// The texts of the menu, in the language of the interface read now: its actions, the
-    /// game, then the last copy.
+    /// game, the overlay, then the last copy.
     pub fn texts(&self) -> TrayTexts {
         let language = self.app.interface_language();
         let label = |key| text(language, key);
@@ -84,6 +104,12 @@ impl Tray {
             label("tray.gameRunning")
         } else {
             label("tray.gameNotRunning")
+        };
+        let overlay_running = self.overlay.running();
+        let overlay = if overlay_running {
+            label("tray.overlayRunning")
+        } else {
+            label("tray.overlayNotRunning")
         };
         let last_copy = self.app.last_copy().map_or_else(
             || label("tray.noBackup").to_owned(),
@@ -102,12 +128,17 @@ impl Tray {
             },
         );
         TrayTexts {
+            overlay_running,
             open: label("tray.open"),
             backup_now: label("tray.backupNow"),
             rescan: label("tray.rescan"),
+            start_overlay: label("tray.overlayStart"),
+            stop_overlay: label("tray.overlayStop"),
+            overlay_settings: label("tray.overlaySettings"),
             open_logs: label("tray.openLogs"),
             quit: label("tray.quit"),
             game,
+            overlay,
             last_copy,
         }
     }
@@ -123,6 +154,9 @@ impl Tray {
                 }
             },
             TrayAction::Rescan => self.app.rescan_now(),
+            TrayAction::StartOverlay => self.overlay.start(StartedBy::Menu),
+            TrayAction::StopOverlay => self.overlay.stop(StoppedBy::Menu),
+            TrayAction::OverlaySettings => self.overlay.open_settings(),
             TrayAction::OpenLogs => self.app.open_logs_folder(),
             TrayAction::Quit => {
                 tracing::info!("Quit asked from the notification area");
@@ -145,8 +179,11 @@ mod tests {
     use d2r_app::time::local_time::DateTime;
     use tracing::Level;
 
-    use super::fakes::{FakeApp, FakeBrowser, tray};
+    use super::fakes::{FakeApp, FakeBrowser, tray, tray_with};
     use super::{TrayAction, TrayTexts};
+    use crate::overlay_control::fakes::{FakeProgram, control};
+    use crate::overlay_link::fakes::order_sent_by;
+    use tempfile::TempDir;
 
     #[test]
     fn the_status_shows_the_game_and_the_last_copy_in_local_time() {
@@ -164,12 +201,17 @@ mod tests {
         assert_eq!(
             tray.texts(),
             TrayTexts {
+                overlay_running: false,
                 open: "Open D2R Save Manager",
                 backup_now: "Back up now",
                 rescan: "Rescan",
+                start_overlay: "Start the overlay",
+                stop_overlay: "Stop the overlay",
+                overlay_settings: "Overlay settings",
                 open_logs: "Open the logs folder",
                 quit: "Quit",
                 game: "Game running",
+                overlay: "Overlay not running",
                 last_copy: "Last backup: 2026-01-01 14:05".to_owned(),
             }
         );
@@ -219,12 +261,17 @@ mod tests {
         assert_eq!(
             tray.texts(),
             TrayTexts {
+                overlay_running: false,
                 open: "Ouvrir D2R Save Manager",
                 backup_now: "Faire un backup maintenant",
                 rescan: "Rescanner",
+                start_overlay: "Lancer l'overlay",
+                stop_overlay: "Arrêter l'overlay",
+                overlay_settings: "Réglages de l'overlay",
                 open_logs: "Ouvrir le dossier des journaux",
                 quit: "Quitter",
                 game: "Jeu lancé",
+                overlay: "Overlay non lancé",
                 last_copy: "Dernier backup : 2026-01-01 14:05 (échec)".to_owned(),
             }
         );
@@ -277,6 +324,30 @@ mod tests {
         assert!(logs.is_empty(), "{logs:?}");
         assert!(browser.opened.lock().unwrap().is_empty());
         assert!(!quit.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn the_menu_starts_the_overlay_shows_that_it_runs_and_sends_it_its_orders() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = Arc::new(control(&program, "127.0.0.1:8080", dir.path()));
+        let (tray, app, _) = tray_with(FakeApp::default(), &Arc::default(), overlay, "[::1]:1");
+
+        tray.run(TrayAction::StartOverlay);
+        assert_eq!(program.started(), 1);
+        let shown = || {
+            let texts = tray.texts();
+            (texts.overlay_running, texts.overlay)
+        };
+        assert_eq!(shown(), (true, "Overlay running"));
+        app.french.store(true, Ordering::SeqCst);
+        assert_eq!(shown(), (true, "Overlay lancé"));
+
+        let order = |action| order_sent_by(dir.path(), || tray.run(action));
+        assert_eq!(order(TrayAction::OverlaySettings), "open-settings");
+        assert_eq!(order(TrayAction::StopOverlay), "stop");
+        program.end(0);
+        assert_eq!(shown(), (false, "Overlay non lancé"));
     }
 
     #[test]

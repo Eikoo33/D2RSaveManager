@@ -9,7 +9,9 @@ use d2r_app::testing::log_capture::captured;
 use d2r_core::language::Language;
 use d2r_server::browser::Browser;
 use d2r_server::notification_area;
+use d2r_server::overlay_control::{Executable, OverlayControl};
 use d2r_server::tray::Tray;
+use tempfile::TempDir;
 
 /// An application whose menu is never used.
 struct Idle;
@@ -47,9 +49,17 @@ impl Browser for NoBrowser {
 fn the_icon_is_shown_in_the_notification_area_then_removed() {
     let runtime = tokio::runtime::Runtime::new().unwrap();
     let _context = runtime.enter();
+    // an empty folder: no program of the overlay there, and nothing starts it
+    let folder = TempDir::new().unwrap();
     let tray = Tray::new(
         Arc::new(Idle),
         Arc::new(NoBrowser),
+        Arc::new(OverlayControl::new(
+            Arc::new(Executable::beside(folder.path())),
+            "127.0.0.1:1".parse().unwrap(),
+            &folder.path().join("settings.json"),
+            folder.path(),
+        )),
         "127.0.0.1:1".parse().unwrap(),
         Box::new(|| {}),
     );

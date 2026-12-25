@@ -73,9 +73,13 @@ struct TrayMenu {
     open: MenuItem,
     backup_now: MenuItem,
     rescan: MenuItem,
+    start_overlay: MenuItem,
+    stop_overlay: MenuItem,
+    overlay_settings: MenuItem,
     open_logs: MenuItem,
     quit: MenuItem,
     game: MenuItem,
+    overlay: MenuItem,
     last_copy: MenuItem,
 }
 
@@ -88,10 +92,14 @@ impl TrayMenu {
             open: item(true),
             backup_now: item(true),
             rescan: item(true),
+            start_overlay: item(true),
+            stop_overlay: item(true),
+            overlay_settings: item(true),
             open_logs: item(true),
             quit: item(true),
             // the status: lines that cannot be chosen
             game: item(false),
+            overlay: item(false),
             last_copy: item(false),
         };
         menu.menu
@@ -100,7 +108,12 @@ impl TrayMenu {
                 &menu.backup_now,
                 &menu.rescan,
                 &PredefinedMenuItem::separator(),
+                &menu.start_overlay,
+                &menu.stop_overlay,
+                &menu.overlay_settings,
+                &PredefinedMenuItem::separator(),
                 &menu.game,
+                &menu.overlay,
                 &menu.last_copy,
                 &PredefinedMenuItem::separator(),
                 &menu.open_logs,
@@ -111,15 +124,23 @@ impl TrayMenu {
         menu
     }
 
-    /// Shows the texts of `tray`: the status, and the language of the interface.
+    /// Shows the texts of `tray`: the status, and the language of the interface. A command of the
+    /// overlay that has no effect in its state is greyed.
     fn refresh(&self, tray: &Tray) {
         let texts = tray.texts();
         self.open.set_text(texts.open);
         self.backup_now.set_text(texts.backup_now);
         self.rescan.set_text(texts.rescan);
+        self.start_overlay.set_text(texts.start_overlay);
+        self.start_overlay.set_enabled(!texts.overlay_running);
+        self.stop_overlay.set_text(texts.stop_overlay);
+        self.stop_overlay.set_enabled(texts.overlay_running);
+        self.overlay_settings.set_text(texts.overlay_settings);
+        self.overlay_settings.set_enabled(texts.overlay_running);
         self.open_logs.set_text(texts.open_logs);
         self.quit.set_text(texts.quit);
         self.game.set_text(texts.game);
+        self.overlay.set_text(texts.overlay);
         self.last_copy.set_text(texts.last_copy);
     }
 
@@ -129,6 +150,9 @@ impl TrayMenu {
             (&self.open, TrayAction::Open),
             (&self.backup_now, TrayAction::BackupNow),
             (&self.rescan, TrayAction::Rescan),
+            (&self.start_overlay, TrayAction::StartOverlay),
+            (&self.stop_overlay, TrayAction::StopOverlay),
+            (&self.overlay_settings, TrayAction::OverlaySettings),
             (&self.open_logs, TrayAction::OpenLogs),
             (&self.quit, TrayAction::Quit),
         ]
@@ -292,8 +316,11 @@ mod tests {
     use winit::window::WindowId;
 
     use super::{NotificationArea, ShownIcon, TrayEvent, TrayLoop, TrayMenu, app_icon, show_with};
-    use crate::tray::Tray;
-    use crate::tray::fakes::{FakeApp, FakeBrowser, tray};
+    use crate::overlay_control::fakes::{FakeProgram, control};
+    use crate::overlay_link::fakes::order_sent_by;
+    use crate::tray::fakes::{FakeApp, FakeBrowser, tray, tray_with};
+    use crate::tray::{Tray, TrayAction};
+    use tempfile::TempDir;
 
     /// What the fake area saw: the texts and the ids of the items of the menu.
     type Shown = Vec<(String, MenuId)>;
@@ -463,6 +490,33 @@ mod tests {
         assert!(removed.lock().unwrap().is_some());
     }
 
+    #[test]
+    fn the_commands_of_the_overlay_follow_its_state() {
+        let data = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = Arc::new(control(&program, "127.0.0.1:18191", data.path()));
+        let browser = Arc::default();
+        let (tray, _, _) = tray_with(FakeApp::default(), &browser, overlay, "127.0.0.1:18191");
+        let menu = TrayMenu::new(&tray);
+        let enabled = || {
+            [
+                &menu.start_overlay,
+                &menu.stop_overlay,
+                &menu.overlay_settings,
+            ]
+            .map(|item| item.is_enabled())
+        };
+        assert_eq!(enabled(), [true, false, false]);
+
+        tray.run(TrayAction::StartOverlay);
+        menu.refresh(&tray);
+        assert_eq!(enabled(), [false, true, true]);
+
+        program.end(0);
+        menu.refresh(&tray);
+        assert_eq!(enabled(), [true, false, false]);
+    }
+
     // a single test runs the loop: winit allows one event loop per process
     #[test]
     fn the_menu_runs_its_actions_until_the_icon_is_dropped() {
@@ -489,7 +543,10 @@ mod tests {
             game_running: true,
             ..FakeApp::default()
         };
-        let (menu, app, quit) = tray(app, &browser, "127.0.0.1:18191");
+        let data = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = Arc::new(control(&program, "127.0.0.1:18191", data.path()));
+        let (menu, app, quit) = tray_with(app, &browser, overlay, "127.0.0.1:18191");
         // not dropped if the test fails: a loop that would not end must not hold the test
         let shown = ManuallyDrop::new(show(fake, menu));
         let items = seen.recv_timeout(Duration::from_secs(5)).unwrap();
@@ -502,7 +559,12 @@ mod tests {
                 "Back up now",
                 "Rescan",
                 "-",
+                "Start the overlay",
+                "Stop the overlay",
+                "Overlay settings",
+                "-",
                 "Game running",
+                "Overlay not running",
                 "No backup yet",
                 "-",
                 "Open the logs folder",
@@ -525,10 +587,18 @@ mod tests {
         wait_until(asked("backup"));
         events.send_event(chosen(id(2))).unwrap();
         wait_until(asked("rescan"));
-        events.send_event(chosen(id(7))).unwrap();
+        events.send_event(chosen(id(12))).unwrap();
         wait_until(asked("logs"));
-        // a status line or an unknown item does nothing
+        // the overlay: started, then its orders
         events.send_event(chosen(id(4))).unwrap();
+        wait_until(|| program.started() == 1);
+        for (index, order) in [(6, "open-settings"), (5, "stop")] {
+            let choose = || events.send_event(chosen(id(index))).unwrap();
+            assert_eq!(order_sent_by(data.path(), choose), order);
+        }
+        // a status line or an unknown item does nothing
+        events.send_event(chosen(id(8))).unwrap();
+        events.send_event(chosen(id(9))).unwrap();
         events.send_event(chosen(MenuId::new("unknown"))).unwrap();
         // the pointer on the icon reads the status again, in the language of the interface
         app.asked.lock().unwrap().clear();
@@ -541,7 +611,7 @@ mod tests {
         pending.icon.send(entered).unwrap();
         events.send_event(chosen(MenuId::new("elsewhere"))).unwrap();
         wait_until(asked("status"));
-        events.send_event(chosen(id(8))).unwrap();
+        events.send_event(chosen(id(13))).unwrap();
         wait_until(|| quit.load(Ordering::SeqCst));
         assert_eq!(*app.asked.lock().unwrap(), ["status"]);
         assert_eq!(*removed.lock().unwrap(), None);
@@ -555,7 +625,12 @@ mod tests {
                     "Faire un backup maintenant",
                     "Rescanner",
                     "-",
+                    "Lancer l'overlay",
+                    "Arrêter l'overlay",
+                    "Réglages de l'overlay",
+                    "-",
                     "Jeu lancé",
+                    "Overlay lancé",
                     "Aucun backup",
                     "-",
                     "Ouvrir le dossier des journaux",

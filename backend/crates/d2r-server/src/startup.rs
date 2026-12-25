@@ -27,6 +27,7 @@ use crate::browser::{self, Browser, InExplorer};
 use crate::config::Config;
 use crate::logging::{self, LogClock, LogFile, install_globally};
 use crate::notification_area;
+use crate::overlay_control::{Executable, OverlayControl, OverlayProgram};
 use crate::quit::{self, LockedFolder, until_asked};
 use crate::server::{Server, app};
 use crate::services::{Probe, Services, services};
@@ -52,15 +53,29 @@ pub fn launch() -> ExitCode {
         .skip(1)
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect();
+    let application = std::env::current_exe().unwrap_or_default();
     run(
         &args,
         &|name| std::env::var(name).ok(),
         Arc::new(ProcessProbe::d2r()),
         install_globally,
-        Arc::new(browser::DEFAULT),
-        Box::new(notification_area::show),
+        Session {
+            browser: Arc::new(browser::DEFAULT),
+            tray: Box::new(notification_area::show),
+            overlay: Arc::new(Executable::beside(&application)),
+        },
         until_console_stops,
     )
+}
+
+/// What the backend opens in the session of the user.
+pub struct Session {
+    /// The browser of the user.
+    pub browser: Arc<dyn Browser + Send + Sync>,
+    /// Shows the notification-area icon.
+    pub tray: ShowTray,
+    /// The program of the overlay above the game.
+    pub overlay: Arc<dyn OverlayProgram>,
 }
 
 /// Runs the backend configured by the arguments `args` (without the name of the program) and
@@ -70,19 +85,18 @@ pub fn launch() -> ExitCode {
 /// given by `shutdown` for the address listened on completes. Failure if the configuration
 /// is invalid or if the address cannot be listened on.
 /// A backend already running on the same data folder is not started again: its interface
-/// is given to `browser` instead. With `--open`, the interface of the backend started is
-/// given to `browser` once it listens.
+/// is given to the browser of `session` instead. With `--open`, the interface of the backend
+/// started is given to this browser once it listens.
 pub fn run<F: Future + Send + 'static>(
     args: &[String],
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
     install_logs: fn(Dispatch),
-    browser: Arc<dyn Browser + Send + Sync>,
-    tray: ShowTray,
+    session: Session,
     shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
 ) -> ExitCode {
     let shutdown: Shutdown = Box::new(move |listening| Box::pin(discard(shutdown(listening))));
-    start(args, env, probe, install_logs, browser, tray, shutdown)
+    start(args, env, probe, install_logs, session, shutdown)
 }
 
 /// The shutdown of the server, given the address listened on.
@@ -95,8 +109,7 @@ fn start(
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
     install_logs: fn(Dispatch),
-    browser: Arc<dyn Browser + Send + Sync>,
-    tray: ShowTray,
+    session: Session,
     shutdown: Shutdown,
 ) -> ExitCode {
     let home = std::env::home_dir().unwrap_or_default();
@@ -134,7 +147,7 @@ fn start(
         Ok(None) => {
             let url = interface_url(&config.address, config.port);
             tracing::info!("Already running on this data folder: opening {url}");
-            browser.open(&url);
+            session.browser.open(&url);
             return ExitCode::SUCCESS;
         }
         Err(error) => {
@@ -143,7 +156,7 @@ fn start(
             return ExitCode::FAILURE;
         }
     };
-    let folders = Arc::new(InExplorer(browser.clone()));
+    let folders = Arc::new(InExplorer(session.browser.clone()));
     let trash = Arc::new(RecycleBin);
     let services = Arc::new(services(&config, probe, log_levels, folders, trash));
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -152,9 +165,7 @@ fn start(
         .expect("the runtime of the server");
     // dropping the runtime waits for the scan or the copy in progress
     let open = args.iter().any(|arg| arg == "--open");
-    runtime.block_on(serve(
-        &config, &data_dir, open, services, browser, tray, shutdown,
-    ))
+    runtime.block_on(serve(&config, &data_dir, open, services, session, shutdown))
 }
 
 /// The console of the logs: the standard output.
@@ -167,8 +178,8 @@ fn clock() -> LogClock {
     Arc::new(SystemClock::local())
 }
 
-/// Listens following `config`, opens the interface in `browser` if `open`, starts the
-/// schedulers of `services` and their timers, shows the icon of `tray` if the configuration
+/// Listens following `config`, opens the interface in the browser of `session` if `open`, starts the
+/// schedulers of `services` and their timers, shows the icon of `session` if the configuration
 /// asks for it, then serves until the future given by `shutdown` completes, the icon asks to
 /// quit or `--quit` connects to the pipe of `data_dir`.
 async fn serve(
@@ -176,8 +187,7 @@ async fn serve(
     data_dir: &Path,
     open: bool,
     services: Arc<Services>,
-    browser: Arc<dyn Browser + Send + Sync>,
-    tray: ShowTray,
+    session: Session,
     shutdown: Shutdown,
 ) -> ExitCode {
     let server = match Server::bind(&config.address, config.port).await {
@@ -191,7 +201,7 @@ async fn serve(
     let listening = server.local_addr();
     tracing::info!("Listening on http://{listening}");
     if open {
-        browser.open(&interface_url(
+        session.browser.open(&interface_url(
             &listening.ip().to_string(),
             listening.port(),
         ));
@@ -214,9 +224,16 @@ async fn serve(
     let quit = Arc::new(Notify::new());
     let icon = config.tray.then(|| {
         let asked = Arc::clone(&quit);
-        tray(Tray::new(
+        let overlay = Arc::new(OverlayControl::new(
+            session.overlay,
+            listening,
+            &config.settings_file,
+            data_dir,
+        ));
+        (session.tray)(Tray::new(
             services.clone(),
-            browser,
+            session.browser,
+            overlay,
             listening,
             Box::new(move || asked.notify_one()),
         ))
@@ -269,10 +286,11 @@ mod tests {
     use d2r_app::game_process::GameProbe;
     use tracing::Dispatch;
 
-    use super::run;
+    use super::{Session, run};
     use crate::browser::Browser;
     use crate::config::Config;
     use crate::http_client::{Response, request};
+    use crate::overlay_control::fakes::FakeProgram;
     use crate::tray::{ShowTray, TrayAction};
     use tempfile::TempDir;
 
@@ -348,6 +366,16 @@ mod tests {
         }
     }
 
+    /// A session whose browser adds to `opened` the addresses it is given, whose icon is shown by
+    /// `show` and which has no program of the overlay.
+    fn session(opened: Opened, show: ShowTray) -> Session {
+        Session {
+            browser: Arc::new(Recording(opened)),
+            tray: show,
+            overlay: Arc::new(FakeProgram::default()),
+        }
+    }
+
     /// Runs the backend with `variables` until `shutdown` completes, on a thread with the
     /// stack of the main thread of Windows. The port they give must be `port` (none if they
     /// are invalid), checked before: a test never listens on a port it did not choose.
@@ -406,8 +434,7 @@ mod tests {
                     &|name| variables.get(name).cloned(),
                     Arc::new(NoGame),
                     log_probe,
-                    Arc::new(Recording(opened)),
-                    show,
+                    session(opened, show),
                     shutdown,
                 );
                 let _ = done.send(());
@@ -484,8 +511,7 @@ mod tests {
                     &|name| variables.get(name).cloned(),
                     Arc::new(NoGame),
                     install_on_thread,
-                    Arc::new(Recording(Opened::default())),
-                    icon(TrayAction::Quit, &Arc::default()),
+                    session(Opened::default(), icon(TrayAction::Quit, &Arc::default())),
                     future::ready,
                 )
             })
@@ -529,8 +555,7 @@ mod tests {
                     &|name| variables.get(name).cloned(),
                     Arc::new(NoGame),
                     install_on_thread,
-                    Arc::new(Recording(Opened::default())),
-                    icon(TrayAction::Quit, &Arc::default()),
+                    session(Opened::default(), icon(TrayAction::Quit, &Arc::default())),
                     future::ready,
                 )
             })

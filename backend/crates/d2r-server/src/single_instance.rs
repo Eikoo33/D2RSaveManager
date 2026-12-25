@@ -59,12 +59,11 @@ pub(crate) fn held_file(data_dir: &Path, name: &str) -> io::Result<bool> {
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
         Err(error) => return Err(error),
     };
-    match file.read(&mut [0]) {
-        Ok(_) => Ok(false),
-        Err(error) => (error.raw_os_error() == Some(ERROR_LOCK_VIOLATION))
+    file.read(&mut [0]).map(|_| false).or_else(|error| {
+        (error.raw_os_error() == Some(ERROR_LOCK_VIOLATION))
             .then_some(true)
-            .ok_or(error),
-    }
+            .ok_or(error)
+    })
 }
 
 /// The address of the interface of a backend listening on `address` and `port`; listening on

@@ -206,6 +206,7 @@ pub(crate) mod fakes;
 mod tests {
     use std::path::{Path, PathBuf};
     use std::process::ExitStatus;
+    use std::slice;
     use std::sync::Arc;
     use std::thread;
     use std::time::Duration;
@@ -395,7 +396,7 @@ mod tests {
         // it does not run on the data folder yet: it still starts
         overlay.start(StartedBy::Menu);
         let ((), logs) = captured(|| overlay.stop(StoppedBy::Menu));
-        assert_eq!(logs, [forced.clone()]);
+        assert_eq!(logs, slice::from_ref(&forced));
         assert!(!overlay.running());
 
         // it refuses the order
