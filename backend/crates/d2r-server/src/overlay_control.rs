@@ -411,10 +411,8 @@ mod tests {
             "Cannot open the settings of the overlay: ",
         ]) {
             assert_eq!(*level, Level::WARN);
-            assert!(
-                text.starts_with(start) && text.len() > start.len(),
-                "{text}"
-            );
+            let error = text.strip_prefix(start).expect(text);
+            assert_ne!(error, "");
         }
     }
 
