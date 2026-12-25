@@ -123,12 +123,14 @@ mod tests {
     use std::future::Future;
     use std::io;
     use std::path::Path;
+    use std::sync::mpsc;
     use std::thread;
     use std::time::{Duration, Instant};
 
+    use d2r_app::testing::bounded_wait::received;
     use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
 
-    use super::{Delivery, TrayOrder, lock, pipe_name, running, send, send_within};
+    use super::{Delivery, LIMIT, TrayOrder, lock, pipe_name, running, send, send_within};
     use crate::quit::ERROR_PIPE_BUSY;
     use crate::{quit, single_instance};
     use tempfile::TempDir;
@@ -246,6 +248,14 @@ mod tests {
         }
     }
 
+    /// The answer of [`send_within`] for an order: one that never comes fails the test.
+    fn answer_within(limit: Duration, data_dir: &Path) -> io::Result<Delivery> {
+        let (answer, answers) = mpsc::channel();
+        let data_dir = data_dir.to_path_buf();
+        thread::spawn(move || answer.send(send_within(limit, &data_dir, TrayOrder::Stop)));
+        received(&answers, "the answer")
+    }
+
     #[test]
     fn an_order_waits_for_an_overlay_that_starts() {
         let dir = TempDir::new().expect("temporary folder");
@@ -272,7 +282,7 @@ mod tests {
         let limit = Duration::from_millis(50);
         let refused = |reason: i32| {
             let start = Instant::now();
-            let error = send_within(limit, dir.path(), TrayOrder::Stop).unwrap_err();
+            let error = answer_within(limit, dir.path()).unwrap_err();
             assert_eq!(error.raw_os_error(), Some(reason), "{error}");
             assert!(start.elapsed() >= limit, "{error}");
         };
@@ -300,7 +310,7 @@ mod tests {
                 .create(pipe_name(dir.path()).unwrap())
                 .unwrap();
             let start = Instant::now();
-            let error = send(dir.path(), TrayOrder::Stop).unwrap_err();
+            let error = answer_within(LIMIT, dir.path()).unwrap_err();
             assert_eq!(error.kind(), io::ErrorKind::PermissionDenied, "{error}");
             assert!(start.elapsed() < Duration::from_secs(1));
         });
