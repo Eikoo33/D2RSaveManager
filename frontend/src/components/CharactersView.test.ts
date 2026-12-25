@@ -824,6 +824,22 @@ describe('Characters tab', () => {
       expect(detail).toHaveBeenCalledTimes(8)
     })
 
+    it('keeps the mules and their counts shown while a new scan has their sheets read again', async () => {
+      const w = await page()
+      await size(w, '1x1')
+      const shown = names(w)
+      expect(shown).not.toEqual([])
+      const row = card(w, 'MuleA').element
+      detail.mockReturnValue(new Promise(() => {}))
+      store.revision++
+      await flushPromises()
+      expect(detail).toHaveBeenCalledTimes(8)
+      expect(w.find('.grid-wrap .empty').exists()).toBe(false)
+      expect(names(w)).toEqual(shown)
+      expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('4 free spots')
+      expect(card(w, 'MuleA').element).toBe(row)
+    })
+
     it('only reads the mules of the filtered class', async () => {
       const w = await page()
       await filterClass(w, 4)
