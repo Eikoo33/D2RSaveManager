@@ -4387,7 +4387,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | Case | What the panel shows |
 |---|---|
 | the answer has not come yet | the rows already on screen |
-| the search failed | its message, in place of the rows, until a search succeeds |
+| the search failed | its message, in place of the rows, until a search succeeds or the text becomes blank |
 | only the status gets no answer (`store.offline`) | the text `offline`, above the rows |
 
 **The keyboard.** The field always keeps the keyboard.
@@ -4396,6 +4396,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 - A click on a filter or on the ✕ gives the focus back to the field. A press on a row leaves the focus in the field.
 - The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen row.
 - `useListKeys` moves the choice. The first copy of a group stands for its row.
+- Enter sends the message `openCard` with the key of the chosen row. Without a chosen row, it sends nothing.
 - The field has the type `text`, not `search`. Escape folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
 
 **The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too.
@@ -4437,15 +4438,16 @@ The card ignores the answer of an older reading.
 
 **Keys that do not last.** Some keys can stop naming the item of the card:
 
-- **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left.
+- **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item. So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left. `<owner>` holds the folder of the character. So the key also names nothing once the character changes folder.
 - **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
 - **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. Another item of the saves can get the same identifier. The `id` of both items then changes:
   - to `<ownerId>#<8 hex digits>` when several saves hold them;
   - to `<ownerId>#<n>` when one save holds both.
 
-  The old key then names no row. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in two other cases:
+  The old key then names no row. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in three other cases:
   - a duplicated item becomes the only one;
-  - a duplicated item goes to another owner.
+  - a duplicated item goes to another owner;
+  - the character that holds a duplicated item changes folder, because `<ownerId>` holds the folder.
 
 With any key other than `item:<owner>#<n>`, the card does not compare `contentHash`:
 
@@ -4545,9 +4547,16 @@ Three places read this variable:
 |---|---|
 | `OverlayTexture` | the texture of a surface, on a layer under its texts |
 | the button rule of the overlay, in `textures.css` | the stone plate of a text button, on its `::before` layer |
-| `--overlay-veil`, in `textures.css` | the dark background of a field or of a quick filter |
+| `--overlay-veil`, in `textures.css` | the dark background of a field or of a quick filter that is not chosen |
 
-The texts, the icons and the gold lines stay opaque.
+The texts, the icons and the outlines stay opaque. The gold strip of a head is part of its texture, so it takes the opacity.
+
+Some backgrounds are a veil of gold that does not follow the opacity:
+
+| Element | Veil |
+|---|---|
+| the chosen quick filter, the chosen row | 28 % |
+| the row under the pointer | 12 % |
 
 A new surface of the overlay follows two rules:
 
