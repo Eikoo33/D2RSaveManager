@@ -296,7 +296,7 @@ Open it in an ordinary browser:
 | the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
 | the Vite development server | `http://localhost:5173/overlay.html` |
 
-An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page always shows the band. Under it, the page shows only what is open: the search or the settings, and the card.
+An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page always shows the band. The search or the settings open under the band. The card opens beside the search or the settings.
 
 | Action | What happens |
 |---|---|
@@ -325,6 +325,8 @@ The page has no background of its own. The browser shows its default colour behi
 The application can also start and stop it, with the game or from the menu of its icon (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)). The application takes the `d2r-overlay.exe` of its own folder. For a local build, this folder is `target/release/`.
 
 A backend started with `--d2r.tray=false` never starts the overlay. Without this property, a test server opens it as soon as the game runs.
+
+The overlay also stops by itself about 20 s after the end of the backend. Without any backend, it stops about 20 s after its start.
 
 The overlay reads these properties, or their variables, as the backend does:
 

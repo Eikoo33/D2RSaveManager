@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. `d2r-server` starts the overlay. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend whether it still answers. `d2r-server` starts the overlay. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -97,7 +97,7 @@ graph TD
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
-| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra` | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing` |
+| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon, the watch of the backend. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra` | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `tracing-subscriber` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
@@ -243,8 +243,8 @@ frontend/src/
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlaySearch.ts  search of the overlay: text, filter, chosen row, results. The page keeps them until it
-                    closes. searchOverlay() searches. QUICK_FILTERS: what each filter asks
+  overlaySearch.ts  search of the overlay: text, filter, chosen row, results, reason of a failure. The page keeps them
+                    until it closes. searchOverlay() searches. QUICK_FILTERS: what each filter asks
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by
@@ -2113,6 +2113,8 @@ flowchart LR
   native -->|"what the event loop says"| session
   icon["overlay_link::send of d2r-server"] -->|"pipe of the overlay"| channel
   channel -->|"order of the icon"| native
+  server["HTTP server of the backend"] -->|"answers, or not"| backend
+  backend -->|"loss of the backend"| native
   session -->|"click, closing"| event
   session -->|"Event"| shell
   shell --> overlay
@@ -2139,7 +2141,8 @@ The logic, without any window:
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
-| `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created |
+| `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
+| `backend` | `Pace`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
@@ -2160,10 +2163,27 @@ Each function of the trait `System` is a single gesture: create, show, hide, loa
 1. It reads the arguments and the environment variables.
 2. It reads the configuration with `Config` of `d2r-server`.
 3. It opens the log file.
-4. It takes the lock of the data folder. If another overlay holds this lock, the new one opens no window and ends with success.
+4. It takes the lock of the data folder. It holds the lock until the windows stop. Two cases stop it here, without any window:
+   - another overlay holds this lock: it ends with success;
+   - the lock cannot be taken: it logs an `ERROR` line and ends with a failure.
 5. It checks that WebView2 is there.
-6. It listens on the pipe of the overlay.
-7. It runs the windows. It holds the lock until they stop.
+6. It calls `native::run`, which runs the windows until they stop.
+
+`native::run` then does this:
+
+1. It listens on the pipe of the overlay (`channel::listen`). The overlay goes on without the pipe if it cannot be opened. It also goes on if the pipe stops working later.
+2. It creates the windows (`Session::start`).
+3. It watches the backend (`backend::watch`).
+4. It runs the event loop.
+
+**Loss of the backend.** `watch` starts a thread. This thread does not block the event loop. `until_lost` waits, sends a request with `answer`, then starts again.
+
+- The request is `GET /api/settings`. This route does not wait for a scan.
+- The first byte of any answer is enough.
+- `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer.
+- `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
+
+The study gives [the reasons for these values](../design/overlay-study.md#when-the-overlay-runs).
 
 The windows:
 
@@ -2178,7 +2198,7 @@ The windows:
 
 | Code | Tests |
 |---|---|
-| every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand. Those of `channel` use real named pipes, named after a temporary folder |
+| every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand. Those of `channel` use real named pipes, named after a temporary folder. Those of `backend` use a fake backend on a free port |
 | `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows |
 | `native` | one test, ignored by default. It keeps its windows hidden |
 | `desktop`, `take_foreground`, `main` | no automatic test. Running this code would take the keyboard of the user |
@@ -2211,7 +2231,7 @@ The panel and the card start at their height in `Places`. This height is also th
 
 The orders of the icon come from the module `channel`. The menu of the icon does not send them yet.
 
-Nothing sends the loss of the backend yet.
+The loss of the backend comes from the module `backend`.
 
 A stopped overlay gives no more commands.
 
@@ -2221,7 +2241,7 @@ A stopped overlay gives no more commands.
 |---|---|---|
 | `toggle` | none | band |
 | `fold` | none | panel, card |
-| `openCard` | `itemId`, the id of an item | panel |
+| `openCard` | `itemId`, the key of a row of the search results | panel |
 | `closeCard` | none | panel, card |
 | `openSettings` | none | panel |
 | `openSearch` | none | panel |

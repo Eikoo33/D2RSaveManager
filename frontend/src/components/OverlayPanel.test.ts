@@ -259,6 +259,27 @@ describe('messages in place of the results', () => {
     await answerStatus()
     expect(api.items).toHaveBeenCalledTimes(3)
   })
+
+  it('leaves the reason of a failed search once the field is emptied', async () => {
+    vi.mocked(api.items).mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'Unexpected error'))
+    const w = await open()
+    await type(w, 'shako')
+    expect(w.get('.error-text').text()).toBe('Unexpected error')
+    await type(w, '')
+    expect(w.find('.error-text').exists()).toBe(false)
+    expect(w.get('.empty').text()).toBe(HELP)
+  })
+
+  it('keeps the rows under the message when only the status gets no answer', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    store.offline = true
+    await flushPromises()
+    expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
+    expect(names(w)).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
+    expect(w.get('.results').isVisible()).toBe(true)
+    expect(api.items).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('quick filters', () => {

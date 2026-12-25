@@ -169,6 +169,7 @@ flowchart TB
     Cards --> Engine
     Hud --> Engine
     Engine -->|"page and /api, 127.0.0.1"| Backend
+    Loop -->|"does it still answer?"| Backend
     Game -->|"writes"| Saves
     Backend -->|"reads"| Saves
 ```
@@ -224,6 +225,7 @@ The overlay listens on it. The icon connects to it, writes one order, then close
 - The icon has 1 s to write its order and to close the pipe. After that, the overlay refuses the order and goes on.
 - The pipe only takes writes. Windows lets the user of the overlay and the administrators write.
 - If the pipe cannot be created, the overlay logs it and goes on without the orders of the icon.
+- If the pipe stops working later, the overlay does the same.
 
 The icon learns what became of its order:
 
@@ -244,6 +246,7 @@ A pipe is better than an HTTP route here. Any web page could call an HTTP route.
 The overlay holds a lock on the file `d2r-overlay.lock` of the data folder while it runs. The backend has its own lock file. The overlay and the backend can therefore run together.
 
 - A second overlay on the same folder creates no window. It logs a line and ends with success.
+- If the lock cannot be taken for another reason, the overlay creates no window. It logs the error and ends with a failure.
 - The lock also tells whether the overlay runs. The menu of the icon reads it. Reading it starts nothing and sends nothing.
 - The application never takes the lock to look at it. It reads a byte of the file. Windows refuses this read while another process holds the lock. An overlay that starts at this moment therefore gets its lock.
 
@@ -293,6 +296,23 @@ flowchart TB
 - **Without the icon** ([`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`), the application neither starts nor stops the overlay. A test server therefore never opens it above the game of the person who plays.
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code. Such an end is a crash, or a window closed from outside. The application does not see the exit code of an overlay started by hand.
+
+**When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
+
+| Point | Choice | Reason |
+|---|---|---|
+| request | `GET /api/settings` | this route is light and never waits for a scan |
+| answer | any answer counts, even an error | a backend that refuses still runs |
+| pause before each request | 5 s | the overlay stops soon after the backend |
+| longest wait for an answer | 5 s | a frozen backend counts as lost |
+| failures in a row | 3 | a busy or restarted backend does not stop the overlay |
+
+- One answer sets the count of failures back to zero.
+- `GET /api/status` does not suit, because it can wait for a scan.
+- The overlay stops about 20 s after the end of the backend. Windows takes about 2 s to refuse each request.
+- It stops about 30 s after the last answer of a frozen backend.
+- The rule is the same at the start. The overlay sends its first request 5 s after the creation of the windows. A backend that is not ready yet has at least 15 s to answer.
+- A thread of its own sends the requests. The windows never wait for it.
 
 `--quit` keeps its rule. It targets the backend of a data folder.
 
@@ -553,6 +573,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
 | calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
+| loss of the backend (`backend.rs`) | a fake backend on a free port, which answers, stays silent or closes the connection |
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
 | real windows | one integration test, `native_windows.rs`, alone in its process |
@@ -967,7 +988,7 @@ The rules of the backend do not need the window. They can be built before it.
 
 | Task | Events |
 |---|---|
-| TASK-179 | overlay started, stopped or crashed. Second start refused. Order of the icon received or refused. Pipe that cannot be created. Shortcut refused. WebView2 missing. Settings of the overlay written |
+| TASK-179 | overlay started, stopped or crashed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
 | TASK-180 | settings of the overlay written. Item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |

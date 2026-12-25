@@ -2557,13 +2557,14 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay started or stopped by the application, with the reason: the menu of the icon, the game or Quit ([EF-OVL-05](#ef-ovl-05)) | information |
   | the overlay that the application cannot start or stop, or that takes no order | warning |
   | the overlay that ends without being asked, with its exit code | warning |
+  | the overlay that stops because the application no longer answers | information |
   | a second overlay that ends at once, because one already runs on the same data folder | information |
   | an order of the notification-area icon received by the overlay | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | the shortcut or the keyboard that Windows refuses to the overlay | warning |
   | an address or a message of the page of the overlay, refused | warning |
-  | the overlay that cannot start because WebView2 is missing or because its data folder cannot be locked | error |
+  | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its windows cannot be created | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
@@ -3323,10 +3324,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   | Setting | Field | Default |
   |---|---|---|
-  | "Opacity" / "Opacité" | a slider from 10 to 100 %, with its value | 50 % |
+  | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
-  - The opacity applies to every surface of the overlay. The texts, the images and the gold lines stay opaque.
+  - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
+  - The texts, the images and the outlines stay opaque.
+  - The light gold background of the chosen filter and of the chosen row does not follow the opacity.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
   - A click on the checkbox saves it at once.
@@ -3339,6 +3342,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The first time, the overlay opens on the search.
   - Folding the overlay closes the card of an item.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
+  - The overlay stops by itself when the application no longer answers. It waits about 20 s before it stops. A short silence of the application does not stop it.
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
   - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
@@ -3355,7 +3359,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | "Bases" / "Bases" | the weapons and the pieces of armour of superior quality, then normal, then inferior |
 
     "All" is in the interface language. The five other filters are in the item language. The quality of each row is in the item language too.
-  - **Row**: the image, the name in the colour of its quality, the base and the quality.
+  - **Row**: the image, the name in the colour of its quality, the base and the quality. A runeword is gold, like a unique. A rune is orange.
+    - A quantity of two or more follows the name: "Ber Rune ×4".
+    - The base is absent when it has the same name as the item. It is also absent when the copies have different bases.
     - One item: its owner, with its archive folder, then its location.
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
   - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above.
@@ -3369,30 +3375,41 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a click on a row | the row is chosen and its card opens |
 
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
-  - **New data**: when the saves change, the results are read again. The text, the filter and the chosen row stay.
+  - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
   - **Reopening**: the text and the filter are still there.
-  - **Messages** in place of the rows:
+  - **Messages**:
 
     | Case | Message |
     |---|---|
     | the field is blank | "Type a name or a property." / "Saisissez un nom ou une propriété." |
-    | nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
-    | the game mode has no save | the message of the Items tab, which names the mode |
-    | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red. The search starts again by itself every few seconds |
-    | the backend refuses the search | its message, in red. The search starts again by itself every few seconds |
+    | the field holds a text, and nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
+    | the field holds a text, and the game mode has no save | the message of the Items tab, which names the mode |
+    | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
+    | the backend refuses the search | its message, in red |
+
+    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay, and the message is above them.
+    - A message in red takes the place of the other messages.
+  - **Failed search**: it starts again by itself.
+    - When the backend refuses the search, a new search starts every few seconds.
+    - When the backend does not answer, a new search starts once it answers again.
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The card opens beside the panel. Only one card is open at a time. Another item takes the place of the previous one.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
-  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." in these cases:
-    - No copy is left.
-    - The number of the item in its save now belongs to another item. The card knows only two kinds of items by their number:
-      - the items without an identifier in the game, like a rune or a gem;
-      - the duplicates held by the same save.
-    - The item has become a duplicate of another item, or is no longer a duplicate. The item is still in the saves. A new search finds it.
-    - The item is a duplicate and has changed owner. A new search finds it too.
+  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.
+  - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
+
+    | Item of the card | The card loses it when |
+    |---|---|
+    | an item without an identifier in the game, like a rune or a gem | its number in its save no longer names it, its content changes, or its character changes folder |
+    | a duplicate, with another one in the same save | the same cases as in the row above |
+    | a duplicate, with the other ones in other saves | it changes owner, or its character changes folder |
+    | an item that has an identifier in the game | it becomes a duplicate, or is no longer a duplicate |
+    | a runeword | the item language changes, and the runeword has another name in the new language |
+
+    The first four rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
   - **Closing**: the ✕ closes the card. Escape folds the whole overlay. The card closes with it.
 
@@ -3495,7 +3512,9 @@ API errors are rendered in the interface language.
   | the page is pressed outside the window | the window closes |
   | it closes | the focus returns to the control that opened it. Without that control, it goes to the window underneath |
 
-- <a id="enf-07"></a>**ENF-07 Quality**: 100% line and branch coverage, and mutation tests on the backend: parsers, code that writes to disk, domain and use cases (see [testing.md](../development/testing.md)).
+- <a id="enf-07"></a>**ENF-07 Quality** (see [testing.md](../development/testing.md)):
+  - 100% line and branch coverage. The only exception is the code of the overlay that acts on the desktop of the user.
+  - Mutation tests on the backend: parsers, code that writes to disk, domain and use cases.
 
 - <a id="enf-08"></a>**ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 

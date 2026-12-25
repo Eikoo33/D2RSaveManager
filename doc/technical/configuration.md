@@ -309,6 +309,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 |---|---|---|
 | The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
+| The backend no longer answers. The overlay stops | `INFO` | `The backend no longer answers, the overlay stops: <error of the last request>` |
 | A second overlay starts on the same data folder. It ends without any window | `INFO` | `The overlay already runs on this data folder` |
 | The lock of the overlay cannot be taken. The overlay stops | `ERROR` | `Cannot lock the data folder of the overlay: <error>` |
 | The overlay receives an order of the notification-area icon | `INFO` | `Order of the notification-area icon received: <open-settings or stop>` |
