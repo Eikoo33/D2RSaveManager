@@ -19,7 +19,8 @@ use tracing_subscriber::fmt::writer::BoxMakeWriter;
 use crate::shell::Failure;
 
 /// Name of the log file of the overlay, `d2r-overlay.log` (then `.1.log`… once rolled), beside
-/// that of the backend: two processes never write in one file, which each would rename.
+/// that of the backend: the two would rename a shared file under each other. A second overlay
+/// still writes its few lines in this file, as it opens its logs before it finds the lock taken.
 const LOG_NAME: &str = "d2r-overlay";
 
 /// Folder of the data folder where WebView2 keeps its files (its cache, the local storage of the
