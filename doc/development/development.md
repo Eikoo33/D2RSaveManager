@@ -222,7 +222,7 @@ The lints are those of the workspace (`backend/Cargo.toml`). Every crate inherit
 | `clippy::cast_possible_truncation` | no `as` that may truncate |
 
 - `cargo.exe clippy --fix --allow-no-vcs --workspace --all-targets` rewrites the `unreachable_pub` findings. `--allow-no-vcs` is needed in a git worktree, which cargo does not recognise as a repository.
-- `d2r-overlay` writes the same lints in its own `Cargo.toml`. A module cannot lower `forbid`, but it can lower `deny`. The module `win32` does it with `#![allow(unsafe_code)]`. A lint added to the workspace is added there too.
+- `d2r-overlay` writes the same lints in its own `Cargo.toml`. A module cannot lower `forbid`, but it can lower `deny`. The module `win32` lowers it with `#![allow(unsafe_code)]`. When you add a lint to the workspace, add it there too.
 - Instead of a truncating `as`:
   - a number of bits read from a save goes through `BitReader::read_bits_u8::<N>` or `read_bits_u16::<N>` of `d2r-save`. `BitReader` is the bit reader of the save format. The bound of these reads is checked at compile time;
   - elsewhere, `From` / `try_from`.
@@ -310,7 +310,7 @@ The page has no background of its own. The browser shows its default colour behi
 
 ### Running the overlay
 
-`d2r-overlay.exe` opens the overlay above the other windows. Its panel takes the keyboard. Do not start it while someone plays on the machine without their agreement.
+`d2r-overlay.exe` opens the overlay above the other windows. Its panel takes the keyboard. If someone plays on the machine, start it only with their agreement.
 
 1. Build it: `cargo.exe build --release -p d2r-overlay`.
 2. Start a backend with a compiled front end (`--d2r.web-dir`), on a copy of the saves (see [Running without touching the real saves](#running-without-touching-the-real-saves)).
@@ -322,14 +322,23 @@ The page has no background of its own. The browser shows its default colour behi
 
 4. Stop it: `taskkill.exe /IM d2r-overlay.exe`. This asks its windows to close, and the overlay then stops.
 
+The overlay reads these properties, or their variables, as the backend does:
+
+- `--d2r.address`
+- `--d2r.port`
+- `--d2r.settings-file`
+- `--d2r.log.max-size-mb`
+- `--d2r.log.max-files`
+
+An invalid value of another property of the backend also stops the overlay.
+
 | Point | Detail |
 |---|---|
-| properties read | `--d2r.address`, `--d2r.port`, `--d2r.settings-file`, `--d2r.log.max-size-mb`, `--d2r.log.max-files`, or their variables, as for the backend. An invalid value of another property of the backend also stops the overlay |
 | log | `logs/d2r-overlay.log`, in the folder of the settings file |
 | shortcut | Ctrl + Space. No other program receives it while the overlay runs |
-| need | WebView2, which Windows 11 has |
+| need | WebView2. Windows 11 has it |
 
-**The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window, takes the keyboard nor the shortcut. Run it only with the agreement of whoever uses the machine:
+**The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window. It takes neither the keyboard nor the shortcut. Run it only with the agreement of whoever uses the machine:
 
 ```bash
 cargo.exe test -p d2r-overlay --test native_windows -- --ignored

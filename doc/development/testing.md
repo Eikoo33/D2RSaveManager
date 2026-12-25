@@ -19,7 +19,7 @@ How we test, what blocks a change, and who does what. The build commands are in 
    - So a small drop of the score cannot go unnoticed, and the ledger can only shrink.
 5. **Determinism**: the gates depend neither on real saves nor on the network.
    - The measurements on real saves (`measure_scan` and `measure_store_queries`) are ignored by default. They are run separately, on a copy, and do not count towards the gates.
-   - The test of the real windows of the overlay (`d2r-overlay/tests/native_windows.rs`) is ignored too: it starts WebView2 on the desktop of the user. See [Running the overlay](development.md#running-the-overlay).
+   - The test of the real windows of the overlay (`d2r-overlay/tests/native_windows.rs`) is ignored too. It starts WebView2 on the desktop of the user. See [Running the overlay](development.md#running-the-overlay).
    - No automatic test starts `d2r-overlay.exe`: its panel takes the keyboard.
    - A Rust test never reads a file outside `backend/`: cargo-mutants tests a copy of `backend/` alone.
 

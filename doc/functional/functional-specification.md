@@ -2554,7 +2554,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the opacity of the overlay changed | information |
   | the start of the overlay with the game, turned off or on | information |
   | the start and the stop of the overlay, in a file of its own | information |
-  | the shortcut or the keyboard refused to the overlay by Windows, an address or a message of its page refused | warning |
+  | the shortcut or the keyboard that Windows refuses to the overlay | warning |
+  | an address or a message of the page of the overlay, refused | warning |
   | the overlay that cannot start because WebView2 is missing | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |

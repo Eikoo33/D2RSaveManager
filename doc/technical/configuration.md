@@ -250,7 +250,7 @@ The logs are written:
 - to the console of `d2r-server.exe`, and to the console of `d2r-save-manager.exe` only when its output is redirected;
 - to `logs/d2r-save-manager.log` in the data folder: a single file for the whole application.
 
-The overlay is another process. It writes its own file, `logs/d2r-overlay.log`, beside the first one. The format, the size and the number of files kept are the same. It always writes from the level `info`: the setting [`logLevel`](#loglevel) has no effect on it. The Log tab of the application does not show this file.
+The overlay is another process. It writes its own file, `logs/d2r-overlay.log`, beside the first one. The format, the size and the number of files kept are the same. The overlay always writes from the level `info`. The setting [`logLevel`](#loglevel) has no effect on it. The Log tab of the application does not show this file.
 
 The messages are short English sentences.
 
@@ -314,14 +314,14 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 |---|---|---|
 | The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
-| The shortcut that Windows refuses to the overlay. The overlay goes on without it | `WARN` | `Shortcut Ctrl + Space refused: another program uses it already`, or the error of Windows |
-| WebView2 not found at the start of the overlay, which stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
-| The windows of the overlay that cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
-| The foreground that Windows refuses to the panel, shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |
-| A page of the overlay that asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
-| A page of the overlay that asks for a new window | `WARN` | `New window refused: <scheme and host>` |
-| A message of a page of the overlay outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
-| A window of the overlay that cannot be changed. The overlay goes on | `ERROR` | `Cannot <show the panel, change the view of the panel or show the card> of the overlay: <error>` |
+| Windows refuses the shortcut to the overlay. The overlay goes on without it | `WARN` | `Shortcut Ctrl + Space refused: another program uses it already`, or the error of Windows |
+| WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
+| The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
+| Windows refuses the foreground to the panel. The panel is shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |
+| A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
+| A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
+| A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
+| A window of the overlay cannot be changed. The overlay goes on | `ERROR` | `Cannot <show the panel, change the view of the panel or show the card> of the overlay: <error>` |
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
 | Another saves folder sent while one was given at the start | `INFO` | `Change of the saves folder ignored: it was given at the start` (category `settings`). Nothing is logged when the folder sent is the one in use |

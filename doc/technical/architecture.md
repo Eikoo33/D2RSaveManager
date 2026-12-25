@@ -143,7 +143,7 @@ graph TD
 - **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes. Reading or moving files stays in `d2r-infra`.
 - **No `unsafe`, except in one module.** System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
   - The workspace sets `unsafe_code = forbid`. Every crate inherits it, except `d2r-overlay`.
-  - `d2r-overlay` sets `unsafe_code = deny`. Its module `win32` alone allows `unsafe`, for the Win32 calls of its windows. A test checks that no other file of the crate holds any.
+  - `d2r-overlay` sets `unsafe_code = deny`. Only its module `win32` allows `unsafe`, for the Win32 calls of the windows. A test checks that no other file of the crate holds `unsafe` code.
 
 #### Texts of the backend
 
@@ -2066,13 +2066,13 @@ Assembly and life cycle.
 **`logging`.**
 
 - `dispatch` builds the subscriber. It writes each event to the console and to the rolled file, in the format of `d2r_app::logs::log_line`.
-- `LogFile` names the file. The backend writes `d2r-save-manager.log` (`NAME`), and the overlay writes `d2r-overlay.log`.
+- `LogFile` names the file. The backend writes `d2r-save-manager.log` (`NAME`). The overlay writes `d2r-overlay.log`.
 - `dispatch` also gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`).
 - `masked` writes the folder of the user as `%USERPROFILE%` (`USER_PROFILE`) in every line. It does so only when the folder name ends there (`continues_a_name`).
 
 ### d2r-overlay modules
 
-This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing from the game. The [study of the overlay](../design/overlay-study.md) gives the reasons of its choices.
+This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing from the game. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
 
 ```mermaid
 flowchart LR
@@ -2104,31 +2104,58 @@ The logic, without any window:
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view and encodes the id of an item in it |
-| `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns a press of the shortcut, a message of a page, a click on the button of the band or the closing of a window into an `Event`. It logs a refused message and a refused shortcut |
-| `page_guard` | functions `may_load`, `refuse_new_window` | says whether a window may load an address: only those of the backend. It logs each refusal, without the path nor the query of the address |
-| `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs what fails and goes on |
+| `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
+| `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
+| `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
-| `session` | `Session`, `Happened`, trait `System` | creates the windows in their order, then does what each event of the loop asks. It implements `OverlayWindows`. It acts on the windows through the trait `System`, whose functions are single gestures: create, show, hide, load, resize, give the keyboard |
-| `startup` | `run`, `Launch`, functions `arguments`, `variable` | reads the arguments and the environment variables. It reads the configuration with `Config` of `d2r-server`, opens the log file, checks that WebView2 is there, then runs the windows |
+| `session` | `Session`, `Happened`, trait `System` | creates the windows in their order, then does what each event of the loop asks. It implements `OverlayWindows`. It acts on the windows through the trait `System` |
+| `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
+
+`event` makes an `Event` from each of these:
+
+- a press of the shortcut;
+- a message of a page;
+- a click on the button of the band;
+- the closing of a window.
+
+Each function of the trait `System` is a single gesture: create, show, hide, load, resize, give the keyboard.
+
+`startup` starts the overlay in this order:
+
+1. It reads the arguments and the environment variables.
+2. It reads the configuration with `Config` of `d2r-server`.
+3. It opens the log file.
+4. It checks that WebView2 is there.
+5. It runs the windows.
 
 The windows:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`: the windows with `tao`, their pages with `wry`. It decides nothing |
-| `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the session of the user: shows the panel, gives it the keyboard, takes the shortcut with `global-hotkey` |
+| `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`, with `tao` for the windows and `wry` for their pages. It decides nothing |
+| `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcut with `global-hotkey` |
 | `win32` | functions `take_foreground`, `disable`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
 
-**What the tests run.** Every module of the first table is tested without any window. `shell` and `session` use fakes written by hand. `win32` is tested on message-only windows, which Windows never shows. No automatic test runs `desktop`, `take_foreground` nor `main`: they would take the keyboard of the user. The test of `native` keeps its windows hidden, and it is ignored by default. The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [coverage ledger](../development/testing.md#the-ledgers) lists the files of this code.
+**What the tests run.**
+
+| Code | Tests |
+|---|---|
+| every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand |
+| `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows |
+| `native` | one test, ignored by default. It keeps its windows hidden |
+| `desktop`, `take_foreground`, `main` | no automatic test. Running this code would take the keyboard of the user |
+
+The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [coverage ledger](../development/testing.md#the-ledgers) lists the files of this code.
 
 **Windows created by `session`.**
 
 - The band is created visible. The mouse goes through it. Its page is disabled.
-- The button of the band is a transparent window without a page. A left click on it is the event of the message `toggle`.
+- The button of the band is a transparent window without a page. A left click on it gives the same event as the message `toggle`.
 - The panel is created hidden, on the search.
-- The card window is created with its card and destroyed with it.
-- Closing any window stops the overlay, like the order "stop".
+- The window of the card is created with the card and destroyed with it.
+
+Closing any window stops the overlay, like the order "stop".
 
 The panel and the card start at their height in `Places`. This height is also their largest height.
 

@@ -594,7 +594,7 @@ Deleting a list deletes its file. The items stay in their saves.
 - beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;
 - `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default).
 
-The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules. Two processes never write in one file, because each one renames its file when it is full.
+The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules. Each process renames its file when it is full. So two processes never write in the same file.
 
 | Crate | Module | What it does |
 |---|---|---|
