@@ -857,7 +857,7 @@ Each backup also copies the collections of each game mode into the dated folder 
 - **An empty collection** is a collection, dated or not, in which nothing has been found yet. It is not copied when its mode has no character.
 - **A mode without a character:** its trophies are still copied, and so is a collection that is not empty. The **Restore** window then lists its backup with no character.
 - **A mode with nothing to back up** gets no dated folder. The log says so when the reason is an empty collection.
-- **A character that cannot be read** is not copied, and does not count as a character of the mode. Its file is locked by another program, or its content is damaged. The backup then ends with an error. The error names the file and gives the reason (see [Troubleshooting](#troubleshooting)).
+- **A character that cannot be read** is not copied, and does not count as a character of the mode. For example, its file is locked by another program, or its content is damaged. The backup then ends with an error. The error names the file and gives the reason (see [Troubleshooting](#troubleshooting)).
 - **A Classic character, or a character of an unknown version of the game,** is not copied either, and does not count. The backup skips it without a message.
 - **A backup of the collections made earlier in the day** stays, even when the collection is no longer copied.
 - **An unreadable file is not copied:** the last readable copy of that day is kept, and the log says so.
@@ -1125,7 +1125,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **"The trophies cannot be read."** The file `collection/<mode>-trophies.json` of the data folder is damaged. No trophy is added to it. A dated collection complete meanwhile stays as it is. Nothing is lost: it becomes a trophy at the first scan after the file can be read again.
 - **A dated collection cannot start.** The tab gives the reason. The most common ones: a save of the mode cannot be read (the message names it), no save of the mode is found, or a dated collection is already in progress. The table of [Dated collections](#dated-collections) lists every case.
 - **The dated collections have disappeared from the Collection tab.** The setting **Dated collections** is off in ⚙ Settings. Your dated collection and your trophies are kept. Tick the setting again to see them.
-- **A backup ends with an error that names a character file.** The backup could not read this file: another program locks it, or its content is damaged. The error is under **Back up now**, in the **History** window of the Backups tab and in the log. It gives the file and the reason, for example "Lydia.d2s: Not a valid .d2s file".
+- **A backup ends with an error that names a character file.** The backup could not read this file. For example, another program locks it, or its content is damaged. The error is under **Back up now**, in the **History** window of the Backups tab and in the log. It gives the file and the reason, for example "Lydia.d2s: Not a valid .d2s file".
   - The files of this character are not copied. The other characters are.
   - The error comes back at each backup while the file cannot be read. Meanwhile, no older backup is deleted.
   - Close the program that locks the file. If the file is damaged, restore the character from an earlier backup, or move the file out of the saves folder.

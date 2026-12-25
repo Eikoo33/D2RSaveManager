@@ -699,7 +699,13 @@ What a backup copies:
 - The other files of the saves are copied.
 - While such a save is there, a backup removes nothing: neither an [older copy of a character](#one-copy-of-a-character-per-backup-of-the-day) nor [the oldest backups](#backups-kept).
 
-The content cannot be read in two cases. The file is damaged before its items, or it is in a save format older than 97. A save whose items alone cannot be read still gives its mode: it is copied like any other.
+The content cannot be read when the application fails on what comes before the items. Examples:
+
+- the file is damaged or cut;
+- its save format is older than 97;
+- a patch of the game changed the save format, and the application does not know the new one yet.
+
+A save whose items alone cannot be read still gives its mode: it is copied like any other.
 
 Source: a choice of the user. A Classic character or a character of an unknown game version has a healthy file, in a mode the application does not support. It is left out without an error, by choice of the user too.
 
