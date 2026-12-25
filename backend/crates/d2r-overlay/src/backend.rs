@@ -79,7 +79,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use d2r_app::testing::bounded_wait::received as awaited;
-    use d2r_app::testing::log_capture::captured;
+    use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
 
     use super::{Pace, answer, until_lost, watch};
@@ -130,10 +130,21 @@ mod tests {
         (address, requests)
     }
 
+    /// What is logged until the backend at `address` is lost. A backend never lost fails the test,
+    /// it does not hang it.
+    fn logs_until_lost(address: SocketAddr, pace: Pace) -> Vec<Logged> {
+        let (lost, logs) = mpsc::channel();
+        thread::spawn(move || {
+            let ((), logs) = captured(|| until_lost(&address.to_string(), pace));
+            let _ = lost.send(logs);
+        });
+        awaited(&logs, "the loss of the backend")
+    }
+
     #[test]
     fn a_backend_that_leaves_three_requests_without_an_answer_is_lost() {
         let (address, requests) = fake(&[]);
-        let ((), logs) = captured(|| until_lost(&address.to_string(), QUICK));
+        let logs = logs_until_lost(address, QUICK);
         let request = [
             "GET /api/settings HTTP/1.1".to_owned(),
             format!("Host: {address}"),
@@ -155,7 +166,7 @@ mod tests {
         const BUSY: Reply = Reply::Answer("HTTP/1.1 503 Service Unavailable\r\n\r\n");
         const NOTHING: Reply = Reply::Nothing;
         let (address, requests) = fake(&[NOTHING, NOTHING, OK, NOTHING, NOTHING, BUSY]);
-        let ((), logs) = captured(|| until_lost(&address.to_string(), QUICK));
+        let logs = logs_until_lost(address, QUICK);
         assert_eq!(requests.try_iter().count(), 9);
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
@@ -167,7 +178,7 @@ mod tests {
             patience: Duration::from_millis(100),
             ..QUICK
         };
-        let ((), logs) = captured(|| until_lost(&address.to_string(), pace));
+        let logs = logs_until_lost(address, pace);
         assert_eq!(requests.try_iter().count(), 3);
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
@@ -180,7 +191,7 @@ mod tests {
             ..QUICK
         };
         let start = Instant::now();
-        until_lost(&address.to_string(), pace);
+        logs_until_lost(address, pace);
         assert!(start.elapsed() >= 3 * pace.pause, "{:?}", start.elapsed());
     }
 
