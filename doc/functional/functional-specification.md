@@ -3317,7 +3317,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 ### 4.22 Overlay above the game
 
-The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The setup does not install it yet: its program comes from a local build. Its page also runs in a browser.
+The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The setup does not install it yet. Its program comes from a local build. Its page also runs in a browser.
 
 - <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
 
@@ -3415,7 +3415,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - A command that cannot be chosen is greyed.
   - A line of the menu says "Overlay running" / "Overlay lancé" or "Overlay not running" / "Overlay non lancé".
   - A game that already runs when the application starts counts as a start of the game.
-  - An overlay that stops during the game is not started again by the application. The user can start it from the menu.
+  - When the overlay stops during the game, the application does not start it again. The user can start it from the menu.
   - Without the notification-area icon, the application neither starts nor stops the overlay.
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
 

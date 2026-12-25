@@ -194,10 +194,10 @@ The existing icon of `d2r-save-manager.exe` is the only one. Its menu has three 
 | stop the overlay | sends the order `stop` to the overlay |
 | open its settings | sends the order `open-settings` to the overlay |
 
-- `d2r-overlay.exe` is looked for beside the executable of the application.
+- The application looks for `d2r-overlay.exe` beside its own executable.
 - A line of the menu says whether the overlay runs.
 - A command without effect in the current state is greyed. "Start the overlay" is greyed while the overlay runs. The other two are greyed while it does not run.
-- An overlay started by hand counts too: the menu sees it, stops it and opens its settings.
+- An overlay started by hand counts too. The menu sees it, stops it and opens its settings.
 - When the program cannot be started, the log says why. Nothing else changes.
 
 ### Channel between the processes
@@ -245,11 +245,11 @@ The overlay holds a lock on the file `d2r-overlay.lock` of the data folder while
 
 - A second overlay on the same folder creates no window. It logs a line and ends with success.
 - The lock also tells whether the overlay runs. The menu of the icon reads it. Reading it starts nothing and sends nothing.
-- Looking at the lock never takes it. The application reads a byte of the file: Windows refuses this read while another process holds the lock. An overlay that starts at this moment therefore gets its lock.
+- The application never takes the lock to look at it. It reads a byte of the file. Windows refuses this read while another process holds the lock. An overlay that starts at this moment therefore gets its lock.
 
 ### When the overlay runs
 
-The backend already knows whether the game runs. The field `gameRunning` of `GET /api/status` says it. The module `game_follower` of `d2r-server` looks at it every second. The answer about the game is up to 3 s old.
+The backend already knows whether the game runs. The field `gameRunning` of `GET /api/status` says it. The module `game_follower` of `d2r-server` looks at the game every second. The answer it gets is up to 3 s old.
 
 | Event | What happens |
 |---|---|
@@ -265,7 +265,7 @@ The overlay also stops when one of its windows is asked to close (see [developme
 
 ```mermaid
 flowchart TB
-    Look["Every second: look at the overlay, then at the game"] --> Ended{"The overlay started by the application has ended, and nobody asked for it?"}
+    Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked?"}
     Ended -->|"yes"| Warn["Log its exit code. Do not start it again"]
     Ended -->|"no"| Change{"What changed for the game?"}
     Warn --> Change
@@ -292,7 +292,7 @@ flowchart TB
 - An overlay that has taken the order `stop` is never ended by force.
 - **Without the icon** ([`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`), the application neither starts nor stops the overlay. A test server therefore never opens it above the game of the person who plays.
 
-**An end that nobody asked.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code. This is a crash, or a window closed from outside. The application does not see the exit code of an overlay started by hand.
+**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code. Such an end is a crash, or a window closed from outside. The application does not see the exit code of an overlay started by hand.
 
 `--quit` keeps its rule. It targets the backend of a data folder.
 
@@ -974,7 +974,7 @@ The rules of the backend do not need the window. They can be built before it.
 
 The study found no event to log for the other waves.
 
-**The log file.** The overlay writes its own file, `logs/d2r-overlay.log`, in the category `overlay`. The backend writes `d2r-save-manager.log` and renames it when it is full. Two processes on one file could disturb each other. The Log tab of the application reads the file of the backend only. The application writes in this file what it does with the overlay: starts, orders, an end that nobody asked. The [table of the logs](../technical/configuration.md#what-the-logs-record) lists the events.
+**The log file.** The overlay writes its own file, `logs/d2r-overlay.log`, in the category `overlay`. The backend writes `d2r-save-manager.log` and renames it when it is full. Two processes on one file could disturb each other. The Log tab of the application reads the file of the backend only. The application also writes in the file of the backend what it does with the overlay. It writes the starts, the orders and an end that nobody asked for. The [table of the logs](../technical/configuration.md#what-the-logs-record) lists the events.
 
 ## Open points
 

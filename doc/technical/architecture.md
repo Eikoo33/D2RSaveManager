@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. `d2r-server` starts it, and sends it orders through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. `d2r-server` starts the overlay. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -115,7 +115,7 @@ graph TD
 - **No logic in the inbound adapters.**
   - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
   - Any other inbound adapter would call the same use cases.
-  - One exception: the overlay. `d2r-server` decides itself when to start it and stop it (`overlay_control`, `game_follower`). The overlay is a process beside the application, like the icon. No use case knows it. Only its setting and the state of the game come from `d2r-app`.
+  - There is one exception, the overlay. `d2r-server` itself decides when to start it and stop it (modules `overlay_control` and `game_follower`). The overlay is a process beside the application, like the icon. No use case knows it. Only its setting and the state of the game come from `d2r-app`.
   - The assembly holds no logic either. The facade of `d2r-app` sequences the use cases (a scan, then its history). Its tests use the fakes of the ports.
 - **The API DTOs live in `d2r-app`**, each in the folder of its domain.
   - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.
@@ -2084,7 +2084,7 @@ Assembly and life cycle.
 | `lock` | the lock of the overlay, on the file `d2r-overlay.lock`. The module `single_instance` has the code of this lock and of the lock of the backend |
 | `running` | whether an overlay runs on a data folder. It looks at the lock without taking it (`single_instance::held_file`). It starts nothing and creates nothing |
 
-**`overlay_control`.** `OverlayControl` holds the overlay of the data folder. The menu of the icon (`Tray`) and `GameFollower` share it. It logs what it does, in the category `server`.
+**`overlay_control`.** `OverlayControl` holds the overlay of the data folder. The menu of the icon (`Tray`) and `GameFollower` share it. `OverlayControl` logs what it does, in the category `server`.
 
 | Item | What it does |
 |---|---|
@@ -2092,15 +2092,15 @@ Assembly and life cycle.
 | `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application |
 | `OverlayControl::running` | whether the overlay runs: the process it started, or the lock of the overlay |
 | `OverlayControl::start` | starts the program with `--d2r.address`, `--d2r.port` and `--d2r.settings-file`, unless an overlay already runs. The port is the one the server listens on |
-| `OverlayControl::stop` | sends the order `stop`. An overlay it started that does not take the order is ended by force |
+| `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
 | `OverlayControl::open_settings` | sends the order `open-settings` |
-| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked |
+| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
 - `stop` and `open_settings` can wait 2 s. `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
 - `TrayLoop` calls `running` when the pointer is on the icon. This is a short read, without any wait.
 
-**`game_follower`.** `GameFollower::look` watches the end of the overlay, then compares the game with the previous look. `follow` runs it every second on a blocking thread. `serve` of `startup` starts this task with the icon only. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+**`game_follower`.** `GameFollower::look` first watches the end of the overlay. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. `serve` of `startup` starts this task only with the icon. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
 
 ### d2r-overlay modules
 

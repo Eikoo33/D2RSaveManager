@@ -322,7 +322,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
 | A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
 | A window of the overlay cannot be changed. The overlay goes on | `ERROR` | `Cannot <show the panel, change the view of the panel or show the card> of the overlay: <error>` |
-| The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game` (category `server`, like the next lines on the overlay) |
+| The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game`. The category is `server`, as for the next lines on the overlay |
 | The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
 | The program of the overlay is missing or cannot be started | `WARN` | `Cannot start the overlay: <path of the program>: <error>` |
 | The application sends the order `stop`, and the overlay receives it | `INFO` | `Stop of the overlay asked: <menu of the notification-area icon, the application quits or the game closed>`. Nothing is logged when no overlay runs |
@@ -480,8 +480,9 @@ Only one overlay runs per data folder too. It holds a lock of its own, on `d2r-o
 
 `d2r.tray` / `D2R_TRAY` (`true` by default).
 
-- Its menu follows the interface [`language`](#language): open the interface, back up now, rescan, the commands of the overlay, status of the game, of the overlay and of the last backup, open the logs folder, quit.
+- Its menu follows the interface [`language`](#language).
+- Its menu holds: open the interface, back up now, rescan, the commands of the overlay, status of the game, of the overlay and of the last backup, open the logs folder, quit.
 - The commands of the overlay start it, stop it and open its settings (see [One icon](../design/overlay-study.md#one-icon)).
 - Quit stops the overlay first.
 - A failure to show the icon is logged and the server goes on without it.
-- With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server: the overlay would open above the game of the person who plays.
+- With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server. Otherwise the overlay would open above the game of the person who plays.

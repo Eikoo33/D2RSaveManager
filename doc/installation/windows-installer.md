@@ -89,7 +89,8 @@ Both executables accept it.
 ### Notification-area icon
 
 - Its menu: open the interface, back up now, rescan, start or stop the overlay, open its settings, status (game, overlay, last backup), open the logs folder, quit.
-- The program of the overlay, `d2r-overlay.exe`, is looked for beside the executable. The setup does not install it yet. Each start of the overlay then fails, and the log says so.
+- The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder.
+- The setup does not install this program yet. Without it, each start of the overlay fails. The log says so.
 - The menu is in the interface language.
 - Setting `d2r.tray`: see [configuration.md](../technical/configuration.md#notification-area-icon).
 
