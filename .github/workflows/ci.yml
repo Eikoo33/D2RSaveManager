@@ -1,5 +1,6 @@
 # Continuous integration: checks the Rust backend and the front end on every push to main and on every pull
-# request that targets main; no other branch runs it (user rule, 2026-12-10). The gates are those of
+# request that targets main; no other branch runs it (user rule, 2026-12-10), a patch branch X.Y.x included
+# (user decision, 2026-12-25: its release runs this workflow through release.yml). The gates are those of
 # doc/development/testing.md:
 # - front end (Ubuntu): `npm run test:coverage` (Vitest + coverage-ledger.txt ledger), then `npm run build`
 #   (vue-tsc + Vite);
