@@ -186,6 +186,16 @@ struct Windows<S: System> {
     system: S,
 }
 
+impl<S: System> Windows<S> {
+    /// Gives the window of `surface`, if it exists, this size in logical pixels.
+    fn resize(&self, surface: Option<&Surface<S>>, width: f64, height: f64) {
+        if let Some(surface) = surface {
+            let size = LogicalSize::new(width, height);
+            self.system.resize(&surface.window, size);
+        }
+    }
+}
+
 /// The windows during an event of the loop, which `target` belongs to: a window can only be
 /// created with it.
 struct OnTarget<'a, S: System> {
@@ -239,25 +249,14 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn resize_panel(&mut self, height: f64) {
-        let Windows {
-            panel,
-            places,
-            system,
-            ..
-        } = &*self.windows;
-        system.resize(&panel.window, LogicalSize::new(places.panel.width, height));
+        let Windows { panel, places, .. } = &*self.windows;
+        self.windows.resize(Some(panel), places.panel.width, height);
     }
 
     fn resize_card(&mut self, height: f64) {
-        let Windows {
-            card,
-            places,
-            system,
-            ..
-        } = &*self.windows;
-        if let Some(card) = card {
-            system.resize(&card.window, LogicalSize::new(places.card.width, height));
-        }
+        let Windows { card, places, .. } = &*self.windows;
+        self.windows
+            .resize(card.as_ref(), places.card.width, height);
     }
 }
 
