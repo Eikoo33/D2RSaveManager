@@ -322,6 +322,8 @@ The page has no background of its own. The browser shows its default colour behi
 
 4. Stop it: `taskkill.exe /IM d2r-overlay.exe`. This asks its windows to close, and the overlay then stops.
 
+The overlay also stops by itself about 20 s after the end of the backend. Without any backend, it stops about 20 s after its start.
+
 The overlay reads these properties, or their variables, as the backend does:
 
 - `--d2r.address`
