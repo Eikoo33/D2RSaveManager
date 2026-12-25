@@ -259,11 +259,13 @@ Two readings can cross, and a reading can fail:
 
 | Case | What the sheet does |
 |---|---|
-| an older reading answers or fails after a newer one has started | drops it (`lastReading`). "Loading…" stays until the end of the last reading. A late answer still empties the move selection when a picked item has disappeared (`prunePicks`) |
-| the character shown cannot be read again | keeps its data, and shows an error toast |
-| another character cannot be read | empties every tab (`fill(NOTHING_READ)`), closes the cards and shows an error toast. The sheet is then the same as after a first reading that fails |
+| an older reading answers or fails after a newer one has started | drops this answer or this failure (`lastReading`) |
+| the character shown cannot be read again | keeps its data and shows an error toast |
+| another character cannot be read | empties every tab (`fill(NOTHING_READ)`), closes the cards and shows an error toast |
 
-After the last case, `shownId` is empty. So the next reading shows "Loading…", even for the character shown before.
+- When two readings cross, "Loading…" stays until the end of the last one.
+- A late answer still has one effect. It empties the move selection when a picked item has disappeared (`prunePicks`).
+- When another character cannot be read, the sheet is the same as after a first reading that fails. `shownId` is empty. So the next reading shows "Loading…", even for the character shown before.
 
 ### Bar under the tabs
 
@@ -731,7 +733,9 @@ Each sheet sets `loading` in its own case:
 | Sheet | When it sets `loading` |
 |---|---|
 | `CharacterDetail` | while [another character is read](#tabs-of-the-sheet) |
-| `StashDetail` | while a reading runs and none has succeeded yet (`!read && loading`). After a first reading that fails, "Loading…" goes away until the next reading. After a success, it no longer shows, even when another stash is read |
+| `StashDetail` | while a reading runs and none has succeeded yet (`!read && loading`) |
+
+In `StashDetail`, a first reading that fails takes "Loading…" away until the next reading. After a success, "Loading…" no longer shows, even when another stash is read.
 
 The sheet (`CharacterDetail` or `StashDetail`) holds the filter, the folded groups and the chosen item. So they stay when the tab changes.
 

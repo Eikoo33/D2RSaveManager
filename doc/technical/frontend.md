@@ -271,9 +271,10 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
-- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if the chosen size fits in it.
-- Two readings can cross. This happens when the folder, the class filter or the size changes, or after a scan. Every reading that succeeds gives its counts. Only the end of the last one ends "Loading…" (`lastSpaceSearch`). So the text "No mule has room…" never shows while the first counts of the list are still being read.
-- When an older reading gives a mule with room, this mule shows at once, without "Loading…".
+- "Loading…" shows only while no mule of the list has a count yet (`spaceLoading`). A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if it has room for the chosen size.
+- Two readings can cross. This happens when the folder, the class filter or the size changes, or after a scan.
+- Every reading that succeeds gives its counts. When an older reading gives a mule with room, this mule shows at once, without "Loading…".
+- Only the end of the last reading ends "Loading…" (`lastSpaceSearch`). So the text "No mule has room…" never shows while the first counts of the list are still being read.
 - A reading that fails shows an error toast. The former counts stay.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
@@ -670,7 +671,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 
 - It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
 - Only the last request of each set since the last scan counts (`requests`). The panel drops the answer and the failure of an older request. It neither shows nor keeps this answer.
-- An answer can come once another set is shown. If it is the last one of its set, the panel keeps it for later.
+- An answer can come once another set is shown. If it answers the last request of its set, the panel keeps it for later.
 - "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
 - At a new revision, the pieces shown stay until the new answer.
 - A failure shows an error toast. The pieces shown before stay.
@@ -3502,7 +3503,9 @@ A card keeps its place in two cases:
 |---|---|
 | the reading succeeds | they all close |
 | the reading fails | they all close, since the sheet no longer shows their character |
-| the user chooses the former character again before the answer | they come back at their places after the new read of this character. The card that had the focus gets it back, unless another element took it meanwhile |
+| the user chooses the former character again before the answer | they come back at their places after the new read of this character |
+
+When the cards come back, the card that had the focus gets it back, unless another element took it meanwhile.
 
 `StashDetail` calls `reread`, without `hold`. Its grids and its cards stay drawn during the read.
 
