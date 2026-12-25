@@ -3810,7 +3810,7 @@ flowchart TD
 | the collection is started, and it holds at least one find or the mode has a character | it is written as `collection.json` at the top of the dated folder of the day of its mode |
 | the backup of the day already holds the same collection | it is left as it is |
 | the collection cannot be read | it is not copied. The good collection of the backup of the day stays. The log says so |
-| the mode has no character nor shared stash, but a collection or a dated collection with at least one find, or trophies | its dated folder is created. It holds only the files of these three that are copied |
+| the mode has no character nor shared stash, but it has trophies or a collection, dated or not, with at least one find | its dated folder is created. It holds only the files of the collections and of the trophies copied |
 | the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash. No `collection.json` is written. One already written that day stays as it is |
 
 The backup also copies the dated collection and the trophies of each mode, next to the collection:
@@ -3834,10 +3834,10 @@ When a mode has nothing to copy:
 
 - It gets no dated folder.
 - If an empty collection was left out, the log names the mode. It names it again at each backup.
-- Its dated folders already written are neither completed nor deleted for that reason. They still count among the [backups kept](#backups-kept).
+- The backup adds nothing to its dated folders already written. It does not delete them for that reason either. They still count among the [backups kept](#backups-kept).
 - The history of that backup does not name a dated folder of the mode, even when one was written earlier in the day.
 
-A mode that has something to copy keeps its dated folder, and the log does not name it as left out. Its dated folder of the day is completed as usual.
+When a mode has something to copy, it gets its dated folder. A dated folder already written that day is completed as usual. The log does not name the mode as left out.
 
 Other rules:
 

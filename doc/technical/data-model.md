@@ -760,12 +760,13 @@ The list `targetDirs` holds the dated folder of a mode in these cases:
 | The mode has | Its folder is in `targetDirs` |
 |---|---|
 | a character the backup can read, or a shared stash | yes |
-| a collection, a dated collection or trophies to copy | yes, whether the file was copied, was already up to date or failed to be copied |
+| a collection, a dated collection or trophies to copy | yes, even when the file was already up to date or its copy failed |
 | only an empty collection, dated or not, and no character | no, even when the folder was written earlier in the day |
 | only collection files that cannot be read | no |
 
-- The list is empty when no mode is in a "yes" case, and when the backup could not start its copy (saves folder missing, backup folder inside it).
-- When a collection is copied: [Backups of a collection](../functional/business-rules.md#backups-of-a-collection).
+- The list is empty when no mode is in a "yes" case.
+- It is also empty when the backup could not start its copy: the saves folder is missing, or the backup folder is inside it.
+- [Backups of a collection](../functional/business-rules.md#backups-of-a-collection) tells when a collection is copied.
 
 The list `failures`:
 

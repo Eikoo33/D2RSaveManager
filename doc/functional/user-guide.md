@@ -813,7 +813,7 @@ It stays on screen until you close it with ✕.
 
 - **Nothing is lost:** the collection replaced is set aside in the `set-aside` folder of the data folder. So is a dated collection in progress that the restore replaces or ends. The message gives their paths.
 - **An unreadable backup of the collection** is listed as such and cannot be chosen.
-- **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first. The collection may also be empty in a game mode without a character: it is backed up once it has a find or the mode has a character.
+- **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first. The collection may also be empty, in a game mode without a character. It is backed up once you find something or the mode has a character.
 - **Refused while a backup, a deletion of a backup, an import of the data or another restore is running:** wait for its end, then restore again.
 - **The setting Dated collections off:** the window and the message say nothing of the dated collections. The restore still brings them back. It still asks which one you keep when needed.
 - **After the restore:** the next scan adds what your saves hold and the backup did not have. A dated collection put back can be chosen in the list at once.
@@ -849,13 +849,13 @@ Each backup also copies the collections of each game mode into the dated folder 
 
 | File of the backup | What it holds |
 |---|---|
-| `collection.json` | the global collection, once it is started. Not copied when it is empty and the mode has no character |
-| `collection-dated.json` | the dated collection, when the mode has one. Not copied when it is empty and the mode has no character |
+| `collection.json` | the global collection, once it is started |
+| `collection-dated.json` | the dated collection, when the mode has one |
 | `collection-trophies.json` | the trophies, when the mode has at least one |
 
 - **One backup of the collections per day:** when a collection has changed, a later backup of the same day replaces its file.
-- **An empty collection** is a collection in which nothing has been found yet.
-- **A mode without a character:** its empty collections are not copied. Its other collections and its trophies are. The **Restore** window then lists its backup with no character.
+- **An empty collection** is a collection, dated or not, in which nothing has been found yet. It is not copied when its mode has no character.
+- **A mode without a character:** its trophies are still copied, and so is a collection that is not empty. The **Restore** window then lists its backup with no character.
 - **A mode with nothing to back up** gets no dated folder. The log says so when the reason is an empty collection.
 - **A character that cannot be read** does not count as a character of the mode. The backup then ends with an error.
 - **A backup of the collections made earlier in the day** stays, even when the collection is no longer copied.
