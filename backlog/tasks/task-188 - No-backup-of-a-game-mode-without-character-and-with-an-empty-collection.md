@@ -4,7 +4,7 @@ title: No backup of a game mode without character and with an empty collection
 status: In Progress
 assignee: []
 created_date: '2026-12-23T23:43:32Z'
-updated_date: '2026-12-25T20:13:25Z'
+updated_date: '2026-12-25T21:07:49Z'
 labels:
   - backend
 milestone: m-14
@@ -52,4 +52,15 @@ Decisions at the start (2026-12-25):
 | 2026-12-25 | Fixed on the patch branch 1.8.x, created from the tag 1.8, for the release 1.8.1 | user |
 
 State: fix merged into 1.8.x (28539c34); rust-test-runner GATES OK, 3397 passed, 2 ignored; mutations of the diff: 17 mutants, none missed; documents reviewed by doc-reviewer. Choices of the developer still to confirm with the user: a mode whose only character cannot be read counts as without character; the INFO line comes at each backup and names only the modes that get no folder at all; a copy of the day already written stays, but its folder is no longer listed for that backup. Passages of the user guide to fix before the release.
+
+Choices of the developer confirmed by the user on 2026-12-25, no code changed:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-25 | A mode whose only character cannot be read counts as without character; confirmed again once known that a damaged content raises no error (that silence is TASK-191) | user |
+| 2026-12-25 | The INFO line of the modes left out is written at each backup | user |
+| 2026-12-25 | The line names only the modes that get no dated folder at all | user |
+| 2026-12-25 | A copy of the day already written stays; the backup that leaves the collection out does not list its folder | user |
+
+Documents completed and merged into 1.8.x (4f87a207): exact cases in the specification, the business rules and their implementation, description of targetDirs in openapi.yaml, four passages of the user guide. The PDF of the user guide is regenerated at the release.
 <!-- SECTION:NOTES:END -->

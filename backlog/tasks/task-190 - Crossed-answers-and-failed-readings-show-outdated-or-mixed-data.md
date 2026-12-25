@@ -1,9 +1,10 @@
 ---
 id: TASK-190
 title: Crossed answers and failed readings show outdated or mixed data
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-25T20:40:04Z'
+updated_date: '2026-12-25T21:07:47Z'
 labels:
   - frontend
 milestone: m-14
@@ -37,3 +38,9 @@ Found while fixing TASK-187 (views read again in place), by reading the code of 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-25: work branch wt/t190 from 1.8.x (7c3ba1de), frontend-developer at work. For the failed reading of another character and for Show more after a failed new search, the developer takes the simplest behaviour and lists it as a choice to confirm with the user.
+<!-- SECTION:NOTES:END -->

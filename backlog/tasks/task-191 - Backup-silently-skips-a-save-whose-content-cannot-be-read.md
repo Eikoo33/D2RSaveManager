@@ -1,9 +1,10 @@
 ---
 id: TASK-191
 title: Backup silently skips a save whose content cannot be read
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-25T21:00:44Z'
+updated_date: '2026-12-25T21:07:46Z'
 labels:
   - backend
 milestone: m-14
@@ -35,3 +36,18 @@ Found while reviewing the documents of TASK-188, by reading backup/mode_files.rs
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions at the start (2026-12-25):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-25 | Report only: the files of a save whose content cannot be read are still copied nowhere | user |
+| 2026-12-25 | It is reported as a failure of the backup: the backup ends with errors, its history names the file and the reason, the log writes it | user |
+| 2026-12-25 | A Classic character and a character of an unknown game version stay ignored as today, without a failure nor a message | user |
+| 2026-12-25 | Unchanged from TASK-188: such a character does not count as a character of its mode | user |
+
+Work branch wt/t191 from 1.8.x (4f87a207), rust-developer at work.
+<!-- SECTION:NOTES:END -->
