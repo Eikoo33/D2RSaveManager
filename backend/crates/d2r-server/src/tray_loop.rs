@@ -611,6 +611,8 @@ mod tests {
         pending.icon.send(entered).unwrap();
         events.send_event(chosen(MenuId::new("elsewhere"))).unwrap();
         wait_until(asked("status"));
+        // Quit waits for the end of the overlay
+        program.end(0);
         events.send_event(chosen(id(13))).unwrap();
         wait_until(|| quit.load(Ordering::SeqCst));
         assert_eq!(*app.asked.lock().unwrap(), ["status"]);

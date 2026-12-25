@@ -4,6 +4,7 @@ use std::io;
 use std::os::windows::process::ExitStatusExt;
 use std::path::Path;
 use std::process::ExitStatus;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use super::{OverlayControl, OverlayProgram, StartedOverlay};
@@ -17,12 +18,19 @@ pub(crate) struct FakeProgram {
     pub starts: Mutex<Vec<Vec<String>>>,
     /// The exit code of the overlay started last, none while it runs.
     pub ended: Arc<Mutex<Option<u32>>>,
+    /// The number of ends by force.
+    pub forced: Arc<AtomicUsize>,
 }
 
 impl FakeProgram {
     /// The number of starts.
     pub(crate) fn started(&self) -> usize {
         self.starts.lock().unwrap().len()
+    }
+
+    /// The number of ends by force.
+    pub(crate) fn forced(&self) -> usize {
+        self.forced.load(Ordering::SeqCst)
     }
 
     /// The overlay started last ends with `code`.
@@ -38,20 +46,27 @@ impl OverlayProgram for FakeProgram {
         }
         self.starts.lock().unwrap().push(args.to_vec());
         *self.ended.lock().unwrap() = None;
-        Ok(Box::new(FakeStarted(Arc::clone(&self.ended))))
+        Ok(Box::new(FakeStarted {
+            ended: Arc::clone(&self.ended),
+            forced: Arc::clone(&self.forced),
+        }))
     }
 }
 
 /// The overlay started by [`FakeProgram`].
-struct FakeStarted(Arc<Mutex<Option<u32>>>);
+struct FakeStarted {
+    ended: Arc<Mutex<Option<u32>>>,
+    forced: Arc<AtomicUsize>,
+}
 
 impl StartedOverlay for FakeStarted {
     fn ended(&mut self) -> Option<ExitStatus> {
-        self.0.lock().unwrap().map(ExitStatus::from_raw)
+        self.ended.lock().unwrap().map(ExitStatus::from_raw)
     }
 
+    /// The process ends later, when the test decides it: Windows takes a moment too.
     fn end_by_force(&mut self) {
-        *self.0.lock().unwrap() = Some(1);
+        self.forced.fetch_add(1, Ordering::SeqCst);
     }
 }
 

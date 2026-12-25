@@ -31,7 +31,7 @@ pub enum TrayAction {
     OverlaySettings,
     /// Opens the folder of the logs in the file explorer.
     OpenLogs,
-    /// Stops the overlay, then the backend like Ctrl+C.
+    /// Stops the overlay, waits for its end, then stops the backend like Ctrl+C.
     Quit,
 }
 
@@ -160,7 +160,7 @@ impl Tray {
             TrayAction::OpenLogs => self.app.open_logs_folder(),
             TrayAction::Quit => {
                 tracing::info!("Quit asked from the notification area");
-                self.overlay.stop(StoppedBy::Quit);
+                self.overlay.stop_and_wait();
                 (self.quit)();
             }
         }
@@ -174,6 +174,8 @@ pub(crate) mod fakes;
 mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
+    use std::thread;
+    use std::time::Duration;
 
     use d2r_app::inbound::LastCopy;
     use d2r_app::testing::log_capture::captured;
@@ -376,6 +378,30 @@ mod tests {
         let refused = "Cannot stop the overlay (the application quits): ";
         assert!(logs[1].1.starts_with(refused), "{logs:?}");
         assert!(quit.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn quit_asks_the_backend_to_stop_once_the_overlay_has_ended() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = Arc::new(control(&program, "127.0.0.1:8080", dir.path()));
+        let (tray, _, quit) = tray_with(FakeApp::default(), &Arc::default(), overlay, "[::1]:1");
+        tray.run(TrayAction::StartOverlay);
+
+        let quit_before_the_end = thread::scope(|scope| {
+            let ending = scope.spawn(|| {
+                thread::sleep(Duration::from_millis(200));
+                let already = quit.load(Ordering::SeqCst);
+                program.end(0);
+                already
+            });
+            order_sent_by(dir.path(), || tray.run(TrayAction::Quit));
+            ending.join().unwrap()
+        });
+
+        assert!(!quit_before_the_end);
+        assert!(quit.load(Ordering::SeqCst));
+        assert_eq!(program.forced(), 0);
     }
 
     #[test]
