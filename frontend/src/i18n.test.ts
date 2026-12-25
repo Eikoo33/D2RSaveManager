@@ -6,6 +6,7 @@ import {
   formatDay,
   formatDays,
   formatDayOf,
+  formatHour,
   formatTime,
   formatDuration,
   formatNumber,
@@ -188,9 +189,11 @@ describe('formats', () => {
     const ms = new Date(2026, 11, 7, 15, 4, 9).getTime()
     settings('fr')
     expect(formatTime(ms)).toBe('15:04:09')
+    expect(formatHour(ms)).toBe('15:04')
     expect(formatDayOf(ms)).toBe('07/12/2026')
     settings('en')
     expect(formatTime(ms)).toBe('03:04:09 PM')
+    expect(formatHour(ms)).toBe('03:04 PM')
     expect(formatDayOf(ms)).toBe('12/07/2026')
   })
 

@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-The program `d2r-overlay.exe` exists. It opens the band, the panel and the card. Nobody has tried its windows in the game yet. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes its crate. The page of the overlay exists. Its settings work. Its card shows an item. Its search is empty for now. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+The program `d2r-overlay.exe` exists. It opens the band, the panel and the card. Nobody has tried its windows in the game yet. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes its crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -243,7 +243,7 @@ These starts and stops are to build. Today the overlay is started by hand. It st
 | Address | What the view shows | State |
 |---|---|---|
 | `#/band` | the band | built, without its data. The count shows "–". The dot has no meaning yet |
-| `#/panel` | the search, in the panel | empty |
+| `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<id>` | the card of an item. The id is the encoded key of a row of the search results | built |
 | `#/hud` (proposed name) | the goals | to build |
@@ -289,7 +289,7 @@ While the overlay is folded, only `toggle` and `contentHeight` have an effect:
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
 - `contentHeight` changes the height of a hidden window. The window stays hidden.
 
-**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The card already sends `contentHeight`. The panel does not send it yet. These rules apply:
+**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card sends it too. These rules apply:
 
 - The height is a positive integer, in logical pixels. A logical pixel is a CSS pixel of the page. The page rounds a decimal height up.
 - The page sends the height that its content needs, not the height of the window.
@@ -471,14 +471,14 @@ The backend sends no security header with its pages, such as `Content-Security-P
 
 ### Tests and coverage
 
-The pattern is that of the notification-area icon. The logic is pure, and the windows are behind a trait. The rule of 100 % holds for everything that decides. Only the direct calls to the windows, to the shortcut and to the foreground stay out of the coverage and of the mutations.
+The pattern is that of the notification-area icon. The logic is pure, and the windows are behind a trait. The rule of 100 % holds for everything that decides. Only the direct calls to the windows, to the shortcut and to the foreground stay out of the coverage and of the mutations. The [coverage ledger](../development/testing.md#the-ledgers) lists their four files, each with its reason.
 
 | Part | Test |
 |---|---|
 | logic: folded, open, cards, places, messages | pure functions, without a window |
 | what each window and its page are (`look.rs`) | the properties are compared before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
-| calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`) | no automatic test covers them. These files decide nothing |
+| calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
 | real windows | one integration test, `native_windows.rs`, alone in its process. Its windows stay hidden. It is ignored by default, because it starts WebView2 on the desktop of the user |
 | opening of the panel, shortcut | no automatic test: it would take the keyboard of the user. They are tried by hand |
 | no simulated key, `unsafe` code in one module | a test reads the sources (`sources.rs`) |
@@ -706,7 +706,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | State | Exists | Missing |
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
-| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)) | keeping the recent searches |
+| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
 | `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
 | `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |

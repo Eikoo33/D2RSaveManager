@@ -107,6 +107,11 @@ export function formatTime(ms: number): string {
   return new Date(ms).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
+/** local time of an instant, without its seconds: 15:04, 03:04 PM */
+export function formatHour(ms: number): string {
+  return new Date(ms).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+}
+
 /** local day of an instant, in the date format of the language: 07/12/2026 */
 export function formatDayOf(ms: number): string {
   return new Date(ms).toLocaleDateString(locale.value, { day: '2-digit', month: '2-digit', year: 'numeric' })

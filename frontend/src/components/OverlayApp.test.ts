@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type BackupOverview, type ItemPage, type Settings, type Status } from '../api'
 import { config } from '../config'
 import { showView } from '../overlayFakeShell'
+import { overlaySearch } from '../overlaySearch'
 import type { ShellOrder } from '../overlayShell'
 import { store } from '../store'
 import OverlayApp from './OverlayApp.vue'
@@ -38,9 +39,9 @@ function nativeShell() {
   return posted
 }
 
-/** surfaces shown, in the order of the page: the band, then the title of each framed one */
+/** surfaces shown, in the order of the page: the band, then the name of each framed one */
 const surfaces = (w: VueWrapper) =>
-  w.findAll('.overlay-band, .overlay-surface').map((s) => (s.classes('overlay-band') ? 'band' : s.get('h2').text()))
+  w.findAll('.overlay-band, .overlay-surface').map((s) => (s.classes('overlay-band') ? 'band' : s.attributes('aria-label')))
 
 const button = (w: VueWrapper, label: string) => w.get(`button[aria-label="${label}"]`)
 const press = async (key: string) => {
@@ -248,5 +249,75 @@ describe('language and opacity', () => {
     serve({ overlayOpacity: 20 }, 2, { gameRunning: true })
     await vi.advanceTimersByTimeAsync(2000)
     expect(opacity()).toBe('0.2')
+  })
+})
+
+describe('search that follows the status', () => {
+  const answer = (name: string) =>
+    ({ entries: [{ key: `item:${name}`, items: [{ id: name, item: { name } }] }], entryTotal: 1 }) as ItemPage
+  const names = (w: VueWrapper) => w.findAll('.item-name').map((n) => n.text())
+
+  /** window of the search, on the results of a text already typed */
+  async function openSearch() {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    nativeShell()
+    Object.assign(overlaySearch, { q: 'shako', filter: 'all', results: null, selected: null, error: '' })
+    vi.spyOn(api, 'items').mockResolvedValue(answer('Old'))
+    serve({}, 1, { gameRunning: true, revision: 'r1', gameModes: [] })
+    const w = await open('#/panel')
+    expect(names(w)).toEqual(['Old'])
+    return w
+  }
+  afterEach(() => Object.assign(overlaySearch, { q: '', results: null }))
+
+  it('searches again when the status announces other saves, and only then', async () => {
+    const w = await openSearch()
+    vi.mocked(api.items).mockClear().mockResolvedValue(answer('New'))
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(api.items).not.toHaveBeenCalled()
+    serve({}, 1, { gameRunning: true, revision: 'r2', gameModes: [] })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(api.items).toHaveBeenCalledTimes(1)
+    expect(names(w)).toEqual(['New'])
+  })
+
+  it('says that the backend stopped, then shows its results again once the status answers', async () => {
+    const w = await openSearch()
+    vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'stopped'))
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
+    serve({}, 1, { gameRunning: true, revision: 'r1', gameModes: [] })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(w.find('.error-text').exists()).toBe(false)
+    expect(names(w)).toEqual(['Old'])
+    expect(api.items).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('card opened from the search', () => {
+  afterEach(() => Object.assign(overlaySearch, { q: '', results: null, selected: null }))
+
+  it('is the one of the result chosen, whose key it reads', async () => {
+    const crest = {
+      key: 'unique:248',
+      items: ['Eikar', 'Ilda'].map((ownerName) => ({
+        id: ownerName,
+        ownerId: `/${ownerName}`,
+        ownerName,
+        item: { name: 'Harlequin Crest', quality: 'unique', properties: [], setBonuses: [], socketed: [] },
+      })),
+    }
+    vi.spyOn(api, 'items').mockResolvedValue({ entries: [crest], entryTotal: 1 } as unknown as ItemPage)
+    serve({}, 1, { gameModes: [] })
+    Object.assign(overlaySearch, { q: 'shako', filter: 'all', results: null, selected: null, error: '' })
+    const w = await open('#/panel')
+    expect(surfaces(w)).toEqual(['band', 'Search'])
+    await w.get('input').trigger('keydown', { key: 'ArrowDown' })
+    await w.get('input').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
+    expect(api.items).toHaveBeenLastCalledWith({ key: 'unique:248' })
+    expect(w.get('.card .tooltip .name').text()).toBe('Harlequin Crest')
+    expect(w.findAll('.card .copies li')).toHaveLength(2)
   })
 })
