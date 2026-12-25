@@ -2554,9 +2554,13 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the opacity of the overlay changed | information |
   | the start of the overlay with the game, turned off or on | information |
   | the start and the stop of the overlay, in a file of its own | information |
+  | a second overlay that ends at once, because one already runs on the same data folder | information |
+  | an order of the notification-area icon received by the overlay | information |
+  | an order of the notification-area icon refused by the overlay | warning |
+  | the overlay that cannot receive the orders of the notification-area icon | warning |
   | the shortcut or the keyboard that Windows refuses to the overlay | warning |
   | an address or a message of the page of the overlay, refused | warning |
-  | the overlay that cannot start because WebView2 is missing | error |
+  | the overlay that cannot start because WebView2 is missing or because its data folder cannot be locked | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
@@ -3331,6 +3335,7 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - Folding the overlay closes the card of an item.
+  - Only one overlay runs per data folder. A second one opens no window and ends at once.
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
   - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.

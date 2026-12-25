@@ -6,6 +6,8 @@
 //! or the order "open the settings" of the notification-area icon. Hiding the panel is what gives the keyboard back
 //! to the game.
 
+pub use d2r_server::overlay_link::TrayOrder;
+
 use crate::page_message::PageMessage;
 use crate::placement::Places;
 use crate::view::View;
@@ -32,15 +34,6 @@ pub enum Window {
     Panel,
     /// The card of an item.
     Card,
-}
-
-/// An order of the menu of the notification-area icon.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum TrayOrder {
-    /// Opens the settings of the overlay.
-    OpenSettings,
-    /// Stops the overlay.
-    Stop,
 }
 
 /// What to do to the windows.

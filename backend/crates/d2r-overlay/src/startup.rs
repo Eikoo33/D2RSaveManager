@@ -1,5 +1,5 @@
-//! Start of the overlay: its configuration, read like that of the backend, its logs, the search
-//! for WebView2, then its windows until they stop.
+//! Start of the overlay: its configuration, read like that of the backend, its logs, the lock of
+//! its data folder, the search for WebView2, then its windows until they stop.
 
 use std::ffi::OsString;
 use std::io;
@@ -11,6 +11,7 @@ use d2r_infra::json_settings_store::JsonSettingsStore;
 use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LogFile};
+use d2r_server::overlay_link;
 use d2r_server::single_instance::interface_url;
 use tracing::Dispatch;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
@@ -32,6 +33,8 @@ pub struct Launch {
     pub interface_url: String,
     /// The folder where WebView2 keeps its files, in the data folder.
     pub webview_dir: PathBuf,
+    /// The data folder, whose pipe carries the orders of the notification-area icon.
+    pub data_dir: PathBuf,
 }
 
 /// The arguments of the program among those the system gives, whose first one is its name.
@@ -51,7 +54,8 @@ pub(crate) fn variable(name: &str) -> Option<String> {
 /// the environment variables read by `env`: the properties of the backend, so that both find the
 /// same address and the same data folder. Its logs are given to `install_logs`, `engine` answers
 /// the version of WebView2, and `show` runs the windows until they stop. Failure if the
-/// configuration is invalid, if WebView2 is missing or if the windows cannot be created.
+/// configuration is invalid, if WebView2 is missing or if the windows cannot be created. A second
+/// overlay on the same data folder ends at once, with success and without any window.
 pub(crate) fn run(
     args: &[String],
     env: &dyn Fn(&str) -> Option<String>,
@@ -83,6 +87,18 @@ pub(crate) fn run(
         max_bytes: u64::from(config.log_max_size_mb) << 20,
         kept: config.log_max_files as usize,
     }));
+    // held until the windows stop
+    let _instance = match overlay_link::lock(&data_dir) {
+        Ok(Some(instance)) => instance,
+        Ok(None) => {
+            tracing::info!("The overlay already runs on this data folder");
+            return ExitCode::SUCCESS;
+        }
+        Err(error) => {
+            tracing::error!("Cannot lock the data folder of the overlay: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
     if let Err(error) = engine() {
         tracing::error!("WebView2 is missing, the overlay cannot start: {error}");
         return ExitCode::FAILURE;
@@ -90,6 +106,7 @@ pub(crate) fn run(
     let launch = Launch {
         interface_url: interface_url(&config.address, config.port),
         webview_dir: data_dir.join(WEBVIEW_DIR),
+        data_dir,
     };
     match show(&launch) {
         Ok(()) => {
@@ -112,6 +129,7 @@ mod tests {
     use std::process::ExitCode;
 
     use d2r_app::testing::log_capture::{Logged, captured};
+    use d2r_server::overlay_link;
     use tempfile::TempDir;
     use tracing::{Dispatch, Level};
 
@@ -149,6 +167,7 @@ mod tests {
                 given.set(Some(Launch {
                     interface_url: launch.interface_url.clone(),
                     webview_dir: launch.webview_dir.clone(),
+                    data_dir: launch.data_dir.clone(),
                 }));
                 shown
             })
@@ -190,6 +209,7 @@ mod tests {
                 Some(Launch {
                     interface_url: interface_url.to_owned(),
                     webview_dir: dir.path().join("webview2"),
+                    data_dir: dir.path().to_path_buf(),
                 })
             );
             assert_eq!(logs, [(Level::INFO, "Overlay stopped".to_owned())]);
@@ -258,5 +278,56 @@ mod tests {
             [(Level::ERROR, "Invalid value of d2r.port: 'no'".to_owned())]
         );
         assert!(!dir.path().join("logs").exists());
+    }
+
+    #[test]
+    fn a_second_overlay_on_the_same_data_folder_stops_without_any_window() {
+        let dir = TempDir::new().expect("temporary folder");
+        let first = overlay_link::lock(dir.path()).unwrap().unwrap();
+        let (code, launch, logs) = ended(dir.path(), &[], installed, Ok(()));
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert_eq!(launch, None);
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                "The overlay already runs on this data folder".to_owned()
+            )]
+        );
+
+        drop(first);
+        let (_, launch, _) = ended(dir.path(), &[], installed, Ok(()));
+        assert!(launch.is_some());
+    }
+
+    #[test]
+    fn a_data_folder_that_cannot_be_locked_stops_the_overlay_before_its_windows() {
+        let dir = TempDir::new().expect("temporary folder");
+        // a folder where the lock file would be
+        fs::create_dir(dir.path().join("d2r-overlay.lock")).unwrap();
+        let (code, launch, logs) = ended(dir.path(), &[], installed, Ok(()));
+        assert_eq!(code, ExitCode::FAILURE);
+        assert_eq!(launch, None);
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        assert_eq!(logs[0].0, Level::ERROR);
+        let start = "Cannot lock the data folder of the overlay: ";
+        assert!(logs[0].1.starts_with(start), "{logs:?}");
+    }
+
+    #[test]
+    fn the_overlay_is_seen_running_as_long_as_its_windows() {
+        let dir = TempDir::new().expect("temporary folder");
+        let settings = dir.path().join("settings.json");
+        let args = [format!("--d2r.settings-file={}", settings.display())];
+        let running = || overlay_link::running(dir.path()).unwrap();
+        let seen = Cell::new(false);
+        let _ = captured(|| {
+            run(&args, &|_| None, log_probe, installed, |_| {
+                seen.set(running());
+                Ok(())
+            })
+        });
+        assert!(seen.get());
+        assert!(!running());
     }
 }

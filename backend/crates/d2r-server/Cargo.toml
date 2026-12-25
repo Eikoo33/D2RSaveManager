@@ -41,7 +41,7 @@ tempfile = "3.27.0"
 # and the `.xlsx`, itself a zip.
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 d2r-app = { path = "../d2r-app", features = ["testing"] }
-tokio = { version = "1.54.1", default-features = false, features = ["macros", "sync"] }
+tokio = { version = "1.54.1", default-features = false, features = ["io-util", "macros", "sync"] }
 
 [build-dependencies]
 # The icon of the project embedded in both executables (build.rs, resources.rc).

@@ -122,6 +122,7 @@ fn the_hidden_windows_follow_the_events_and_the_messages_of_their_pages() {
     let launch = Launch {
         interface_url: format!("http://{address}/"),
         webview_dir: dir.path().join("webview2"),
+        data_dir: dir.path().to_path_buf(),
     };
     let (events_given, events) = mpsc::channel();
     let (opened, openings) = mpsc::channel();
