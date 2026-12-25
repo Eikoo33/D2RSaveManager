@@ -3,6 +3,7 @@
 
 pub mod browser;
 pub mod config;
+pub mod game_follower;
 #[cfg(test)]
 mod http_client;
 pub mod logging;

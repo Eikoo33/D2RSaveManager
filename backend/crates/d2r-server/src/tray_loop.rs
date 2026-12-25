@@ -300,7 +300,7 @@ fn run_loop<A, H>(
 #[cfg(test)]
 mod tests {
     use std::mem::ManuallyDrop;
-    use std::sync::atomic::Ordering;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex, mpsc};
     use std::time::Duration;
 
@@ -540,7 +540,7 @@ mod tests {
         // the icon, its menu, then its actions
         let (fake, seen, pending, removed) = area(false);
         let app = FakeApp {
-            game_running: true,
+            game_running: AtomicBool::new(true),
             ..FakeApp::default()
         };
         let data = TempDir::new().expect("temporary folder");

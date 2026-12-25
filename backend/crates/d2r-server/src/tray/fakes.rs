@@ -17,7 +17,11 @@ use crate::overlay_control::fakes::control;
 /// The application: its answers set by the test, what the menu asked recorded.
 #[derive(Default)]
 pub(crate) struct FakeApp {
-    pub game_running: bool,
+    pub game_running: AtomicBool,
+    /// Looking for the game panics.
+    pub broken_probe: bool,
+    /// The overlay does not start with the game.
+    pub overlay_by_hand: bool,
     pub last_copy: Option<LastCopy>,
     pub no_backup_folder: bool,
     /// The interface is in French, English otherwise.
@@ -29,7 +33,8 @@ pub(crate) struct FakeApp {
 impl TrayFacade for FakeApp {
     fn game_running(&self) -> bool {
         self.asked.lock().unwrap().push("status");
-        self.game_running
+        assert!(!self.broken_probe, "no process can be listed");
+        self.game_running.load(Ordering::SeqCst)
     }
 
     fn last_copy(&self) -> Option<LastCopy> {
@@ -42,6 +47,10 @@ impl TrayFacade for FakeApp {
         } else {
             Language::En
         }
+    }
+
+    fn overlay_starts_with_game(&self) -> bool {
+        !self.overlay_by_hand
     }
 
     fn backup_now(&self) -> Result<(), BackupError> {

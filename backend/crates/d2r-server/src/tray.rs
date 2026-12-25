@@ -173,7 +173,7 @@ pub(crate) mod fakes;
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
-    use std::sync::atomic::Ordering;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
     use d2r_app::inbound::LastCopy;
     use d2r_app::testing::log_capture::captured;
@@ -190,7 +190,7 @@ mod tests {
     fn the_status_shows_the_game_and_the_last_copy_in_local_time() {
         let browser = Arc::default();
         let app = FakeApp {
-            game_running: true,
+            game_running: AtomicBool::new(true),
             // 2026-01-01T14:05:00 local time
             last_copy: Some(LastCopy {
                 at: DateTime::of(1_767_276_300_000),
@@ -250,7 +250,7 @@ mod tests {
     fn the_texts_follow_the_language_of_the_interface() {
         let browser = Arc::default();
         let app = FakeApp {
-            game_running: true,
+            game_running: AtomicBool::new(true),
             last_copy: Some(LastCopy {
                 at: DateTime::of(1_767_276_300_000),
                 failed: true,

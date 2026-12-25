@@ -29,6 +29,10 @@ impl TrayFacade for Idle {
         Language::En
     }
 
+    fn overlay_starts_with_game(&self) -> bool {
+        false
+    }
+
     fn backup_now(&self) -> Result<(), BackupError> {
         Ok(())
     }

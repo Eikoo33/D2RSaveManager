@@ -71,6 +71,8 @@ impl StartedOverlay for Child {
 pub enum StartedBy {
     /// The menu of the notification-area icon.
     Menu,
+    /// The start of the game.
+    Game,
 }
 
 impl StartedBy {
@@ -78,6 +80,7 @@ impl StartedBy {
     fn how(self) -> &'static str {
         match self {
             StartedBy::Menu => "from the menu of the notification-area icon",
+            StartedBy::Game => "with the game",
         }
     }
 }
@@ -89,6 +92,8 @@ pub enum StoppedBy {
     Menu,
     /// The application, which quits from the same menu.
     Quit,
+    /// The end of the game.
+    GameClosed,
 }
 
 impl StoppedBy {
@@ -97,6 +102,7 @@ impl StoppedBy {
         match self {
             StoppedBy::Menu => "menu of the notification-area icon",
             StoppedBy::Quit => "the application quits",
+            StoppedBy::GameClosed => "the game closed",
         }
     }
 }

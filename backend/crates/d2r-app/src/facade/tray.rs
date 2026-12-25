@@ -27,6 +27,10 @@ impl<P: Ports> TrayFacade for AppFacade<P> {
         self.settings.current().language
     }
 
+    fn overlay_starts_with_game(&self) -> bool {
+        self.settings.current().overlay_start_with_game
+    }
+
     fn backup_now(&self) -> Result<(), BackupError> {
         self.run_backup(BackupTrigger::Manual)
     }

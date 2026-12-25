@@ -25,6 +25,7 @@ use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
 use crate::browser::{self, Browser, InExplorer};
 use crate::config::Config;
+use crate::game_follower::{GameFollower, follow};
 use crate::logging::{self, LogClock, LogFile, install_globally};
 use crate::notification_area;
 use crate::overlay_control::{Executable, OverlayControl, OverlayProgram};
@@ -36,7 +37,8 @@ use crate::stop_signal::until_console_stops;
 use crate::timer::{repeat, run_start, startup_backup_failed, startup_scan_failed};
 use crate::tray::{ShowTray, Tray};
 
-/// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.
+/// Longest sleep of the timers of the schedulers: how late a new interval is seen at most. It is
+/// also the pause between two looks at the game for the overlay.
 const LONGEST_SLEEP: Duration = Duration::from_secs(1);
 
 /// Longest wait of `--quit` for the backend to stop: the time the installer gives it before
@@ -230,6 +232,9 @@ async fn serve(
             &config.settings_file,
             data_dir,
         ));
+        // without the icon nothing starts the overlay: not even a test while the user plays
+        let follower = GameFollower::new(services.clone(), Arc::clone(&overlay));
+        tasks.spawn(follow(Arc::new(follower), LONGEST_SLEEP));
         (session.tray)(Tray::new(
             services.clone(),
             session.browser,
@@ -294,11 +299,12 @@ mod tests {
     use crate::tray::{ShowTray, TrayAction};
     use tempfile::TempDir;
 
-    struct NoGame;
+    /// The game, running or not.
+    struct Game(bool);
 
-    impl GameProbe for NoGame {
+    impl GameProbe for Game {
         fn is_running(&self) -> bool {
-            false
+            self.0
         }
     }
 
@@ -432,7 +438,7 @@ mod tests {
                 let code = run(
                     &args,
                     &|name| variables.get(name).cloned(),
-                    Arc::new(NoGame),
+                    Arc::new(Game(false)),
                     log_probe,
                     session(opened, show),
                     shutdown,
@@ -509,7 +515,7 @@ mod tests {
                 run(
                     &args,
                     &|name| variables.get(name).cloned(),
-                    Arc::new(NoGame),
+                    Arc::new(Game(false)),
                     install_on_thread,
                     session(Opened::default(), icon(TrayAction::Quit, &Arc::default())),
                     future::ready,
@@ -553,7 +559,7 @@ mod tests {
                 run(
                     &args,
                     &|name| variables.get(name).cloned(),
-                    Arc::new(NoGame),
+                    Arc::new(Game(false)),
                     install_on_thread,
                     session(Opened::default(), icon(TrayAction::Quit, &Arc::default())),
                     future::ready,
@@ -690,6 +696,44 @@ mod tests {
         assert!(gone.load(Ordering::SeqCst));
         // the menu opens the interface on the address listened on
         assert_eq!(*opened.lock().unwrap(), [format!("http://{addr}/")]);
+    }
+
+    /// The number of starts of the overlay by a backend with the variable `D2R_TRAY` at `tray`,
+    /// the game running, once `enough` of them are seen or after a while.
+    fn starts_of_the_overlay(tray: &str, enough: usize) -> usize {
+        let dir = TempDir::new().expect("temporary folder");
+        let mut variables = variables(&dir, "0");
+        variables.insert("D2R_TRAY".to_owned(), tray.to_owned());
+        let program = Arc::new(FakeProgram::default());
+        let seen = Arc::clone(&program);
+        let mut session = session(
+            Opened::default(),
+            icon(TrayAction::OpenLogs, &Arc::default()),
+        );
+        session.overlay = program.clone();
+        let code = run(
+            &[],
+            &|name| variables.get(name).cloned(),
+            Arc::new(Game(true)),
+            log_probe,
+            session,
+            move |_| async move {
+                for _ in 0..100 {
+                    if seen.started() < enough {
+                        tokio::time::sleep(Duration::from_millis(10)).await;
+                    }
+                }
+            },
+        );
+        assert_eq!(code, ExitCode::SUCCESS);
+        program.started()
+    }
+
+    #[test]
+    fn the_overlay_starts_with_the_game_but_never_without_the_icon() {
+        assert_eq!(starts_of_the_overlay("true", 1), 1);
+        // a backend of a test, or without a session
+        assert_eq!(starts_of_the_overlay("false", 1), 0);
     }
 
     #[test]
