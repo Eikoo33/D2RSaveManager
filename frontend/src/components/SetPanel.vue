@@ -17,11 +17,17 @@ const loading = ref(false)
 
 // one answer per set, forgotten at each new scan
 const cache = new Map<string, SetInfo>()
+/** last request of each set since the last scan: the answer and the failure of an older one are dropped */
+const requests = new Map<string, Promise<SetInfo>>()
 watch(
   () => store.revision,
-  () => cache.clear(),
+  () => {
+    cache.clear()
+    requests.clear()
+  },
 )
 
+/** loads the items of the set shown; an answer that comes once another set is shown is kept for later */
 async function load() {
   const key = props.item.setKey
   if (!key) {
@@ -34,14 +40,19 @@ async function load() {
     return
   }
   loading.value = true
+  const request = api.set(key)
+  requests.set(key, request)
+  const isLast = () => requests.get(key) === request
+  const isShown = () => props.item.setKey === key
   try {
-    const res = await api.set(key)
+    const res = await request
+    if (!isLast()) return
     cache.set(key, res)
-    if (props.item.setKey === key) info.value = res
+    if (isShown()) info.value = res
   } catch (e) {
-    toastError(e)
+    if (isLast()) toastError(e)
   } finally {
-    loading.value = false
+    if (isLast() && isShown()) loading.value = false
   }
 }
 watch(() => [props.item.setKey, store.revision], load, { immediate: true })
