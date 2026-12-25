@@ -3328,6 +3328,47 @@ The overlay is a small window above Diablo II: Resurrected. The program that ope
   - The first time, the overlay opens on the search.
   - Folding the overlay closes the card of an item.
 
+- <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
+  - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
+  - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing.
+  - **Quick filters**, one at a time:
+
+    | Filter | Items shown |
+    |---|---|
+    | "All" / "Tous" | every item |
+    | "Unique" / "Unique" | the uniques |
+    | "Set" / "Ensemble" | the set pieces |
+    | "Runeword" / "Mot runique" | the runewords |
+    | "Magic and rare" / "Magique et rare" | the rare items, then the magic items |
+    | "Bases" / "Bases" | the weapons and the pieces of armour of superior quality, then normal, then inferior |
+
+    "All" is in the interface language. The five other filters are in the item language. The quality of each row is in the item language too.
+  - **Row**: the image, the name in the colour of its quality, the base and the quality.
+    - One item: its owner, with its archive folder, then its location.
+    - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
+  - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above.
+  - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247".
+  - **Choice**:
+
+    | Action | What happens |
+    |---|---|
+    | ↑ / ↓ | the choice moves from row to row. The first press chooses the first row |
+    | Enter | the card of the chosen row opens. Without a chosen row, nothing happens |
+    | a click on a row | the row is chosen and its card opens |
+
+  - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
+  - **New data**: when the saves change, the results are read again. The text, the filter and the chosen row stay.
+  - **Reopening**: the text and the filter are still there.
+  - **Messages** in place of the rows:
+
+    | Case | Message |
+    |---|---|
+    | the field is blank | "Type a name or a property." / "Saisissez un nom ou une propriété." |
+    | nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
+    | the game mode has no save | the message of the Items tab, which names the mode |
+    | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red. The search starts again by itself every few seconds |
+    | the backend refuses the search | its message, in red. The search starts again by itself every few seconds |
+
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The card opens beside the panel. Only one card is open at a time. Another item takes the place of the previous one.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.

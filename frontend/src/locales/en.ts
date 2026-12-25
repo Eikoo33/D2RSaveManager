@@ -1104,6 +1104,13 @@ const messages = {
   // overlay above the game (overlay.html)
   'overlay.toggle': 'Open or fold the overlay',
   'overlay.fold': 'Fold (Esc)',
+  'overlay.filter.unique': 'Unique',
+  'overlay.filter.set': 'Set',
+  'overlay.filter.runeword': 'Runeword',
+  'overlay.filter.magicRare': 'Magic and rare',
+  'overlay.filter.bases': 'Bases',
+  'overlay.readAt': 'Saves read at {time}',
+  'overlay.readOn': 'Saves read on {date}',
   'overlay.opacity': 'Opacity',
   'overlay.startWithGame': 'Start the overlay with the game',
   'overlay.stopsWithGame': 'The overlay always stops when the game closes.',

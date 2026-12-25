@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists. Its settings work. Its card shows an item. Its search is empty for now. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+No window of the overlay exists yet. The crate `d2r-overlay` holds only its logic. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes this crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -287,7 +287,7 @@ While the overlay is folded, only `toggle` and `contentHeight` have an effect:
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
 - `contentHeight` changes the height of a hidden window. The window stays hidden.
 
-**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The card already sends `contentHeight`. The panel does not send it yet. These rules apply:
+**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. Both send `contentHeight`. These rules apply:
 
 - The height is a positive integer, in logical pixels. A logical pixel is a CSS pixel of the page. The page rounds a decimal height up.
 - The page sends the height that its content needs, not the height of the window.
@@ -676,7 +676,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | State | Exists | Missing |
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
-| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)) | keeping the recent searches |
+| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
 | `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
 | `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |

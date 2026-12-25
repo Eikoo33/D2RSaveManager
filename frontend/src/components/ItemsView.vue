@@ -14,6 +14,7 @@ import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
 import { copyDifferences } from '../copyDifferences'
+import { groupBase, groupOwners } from '../itemGroups'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
 import { noSaveInMode } from '../gameMode'
@@ -151,20 +152,7 @@ const isGroup = (g: ItemGroup) => g.items.length > 1
 const differences = computed(
   () => new Map(entries.value.filter((g) => expanded.value.has(g.key)).flatMap((g) => [...copyDifferences(g.items)])),
 )
-/** base type of the banner, only if all the copies share it (a runeword can have different bases) */
-function bannerBase(g: ItemGroup): string {
-  const first = g.items[0].item
-  if (first.baseName === first.name) return ''
-  return g.items.every((r) => r.item.baseName === first.baseName) ? first.baseName : ''
-}
 const groupSelected = (g: ItemGroup) => !!selected.value && g.items.some((r) => r.id === selected.value!.id)
-/** owners of a group, without duplicates, for the summary of the banner (the first 3, then "+N") */
-function ownersSummary(g: ItemGroup) {
-  const seen = new Map<string, ItemRecord>()
-  for (const r of g.items) if (!seen.has(r.ownerId)) seen.set(r.ownerId, r)
-  const owners = [...seen.values()]
-  return { shown: owners.slice(0, 3), more: Math.max(0, owners.length - 3) }
-}
 /** items found and rows that show them: a group is one row, whatever its copies unfolded */
 const counts = computed(() => {
   if (!result.value) return t('items.count', { n: '…' })
@@ -321,18 +309,18 @@ followFavourites()
                     <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
                   </div>
                   <div class="faint small">
-                    {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                    {{ groupBase(g) ? groupBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
                   </div>
                 </div>
                 <div class="col-props" />
                 <div class="col-owner">
                   <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
                   <div class="faint small owners-summary">
-                    <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
+                    <template v-for="(o, i) in groupOwners(g).shown" :key="o.ownerId">
                       <template v-if="i">, </template>
                       <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
                     </template>
-                    <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
+                    <template v-if="groupOwners(g).more"> +{{ groupOwners(g).more }}</template>
                   </div>
                 </div>
               </button>

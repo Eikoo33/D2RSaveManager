@@ -34,10 +34,12 @@ const rules = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, bod
 /** rules that draw a background on an element, hovered or pressed included */
 const painting = rules.filter(({ body }) => /(?:^|[;\s])background(?:-image)?:/.test(body))
 
-/** texts of the backgrounds that the layer gives to an element */
-const paint = (element: Element) =>
+/** texts of the backgrounds that the layer gives to an element, or to its layer `::before` */
+const paint = (element: Element, pseudo: '' | '::before' = '') =>
   painting
-    .filter(({ selector }) => element.matches(selector.replace(/:hover|:active|:not\(:disabled\)/g, '')))
+    .filter(({ selector }) => (selector.match(/::[\w-]+$/)?.[0] ?? '') === pseudo)
+    .map(({ selector, body }) => ({ selector: selector.replace(/::[\w-]+$|:hover|:active|:not\(:disabled\)/g, ''), body }))
+    .filter(({ selector }) => element.matches(selector))
     .map(({ body }) => body)
     .join('\n')
 
@@ -210,10 +212,41 @@ describe('surfaces of the overlay', () => {
     )
   })
 
-  it('reads one opacity, written once, on the layer of the texture', () => {
-    const uses = Object.entries(files).filter(([, text]) => /^\s*opacity: var\(--overlay-opacity\);/m.test(text))
+  it('reads one opacity: on the layer of a texture, on the plate of a button and in the veil', () => {
+    const uses = Object.entries(files).filter(([, text]) => text.includes('var(--overlay-opacity)'))
     expect(uses.map(([path]) => path)).toEqual(['./components/OverlayTexture.vue'])
-    expect(`${base}${layer}`).not.toContain('--overlay-opacity')
+    expect(files['./components/OverlayTexture.vue']).toContain('\n  opacity: var(--overlay-opacity);')
+    expect(base).not.toContain('--overlay-opacity')
+    const reading = rules.filter(({ body }) => body.includes('var(--overlay-opacity)'))
+    expect(reading.map(({ selector }) => selector.replace(/:not\((?!\.views).*\)/, ''))).toEqual([
+      '#app .overlay-surface',
+      '#app .overlay-surface :not(.views) > :is(button, a.button)::before',
+    ])
+    expect(reading[0].body).toContain(
+      '--overlay-veil: color-mix(in srgb, var(--well) calc(var(--overlay-opacity) * 70%), transparent);',
+    )
+    expect(reading[1].body).toMatch(/\sopacity: var\(--overlay-opacity\);/)
+  })
+
+  const surface = (html: string) => sample(`<section class="overlay-surface"><div>${html}</div></section>`)
+
+  it.each(['<button data-it></button>', '<button class="small" data-it></button>', '<a class="button" data-it></a>'])(
+    'lays the plate of %s on a layer of its own, that takes the opacity',
+    (html) => {
+      const button = surface(html)
+      // the last rule wins: it has the weight of the one of the application, and comes after it
+      expect(paint(button)).toMatch(/background: none;\s*$/)
+      expect(paint(button, '::before')).toContain('textures/stone-button.')
+      expect(paint(sample(html), '::before')).toBe('')
+    },
+  )
+
+  it('leaves flat, in the overlay too, the buttons without a plate in the application', () => {
+    const lists = rules
+      .filter(({ selector }) => selector.includes(':is(button, a.button):not([role'))
+      .map(({ selector }) => selector.match(/:not\((\[role[^)]*)\)/)![1])
+    expect(lists).toHaveLength(3)
+    expect(new Set(lists).size).toBe(1)
   })
 })
 

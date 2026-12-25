@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type BackupOverview, type Settings, type Status } from '../api'
 import { config } from '../config'
 import { showView } from '../overlayFakeShell'
+import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import OverlayApp from './OverlayApp.vue'
 
@@ -64,6 +65,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   location.hash = ''
   showView({ name: 'panel' })
   showView({ name: 'band' })
@@ -215,5 +217,17 @@ describe('refused save', () => {
     await w.get('button[aria-label="Search"]').trigger('click')
     await flushPromises()
     expect(pageOpacity()).toBe('0.5')
+  })
+})
+
+describe('window of the settings', () => {
+  it('receives the height of the settings', async () => {
+    const postMessage = vi.fn()
+    vi.stubGlobal('ipc', { postMessage })
+    const { resized } = stubResizeObserver()
+    const surface = (await open()).get('.overlay-surface').element
+    vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 230 } as DOMRect)
+    resized(surface)
+    expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":230}']])
   })
 })

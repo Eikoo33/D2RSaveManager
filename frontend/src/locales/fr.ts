@@ -1109,6 +1109,13 @@ const messages: Record<Key, string> = {
   // overlay above the game (overlay.html)
   'overlay.toggle': "Ouvrir ou replier l'overlay",
   'overlay.fold': 'Replier (Échap)',
+  'overlay.filter.unique': 'Unique',
+  'overlay.filter.set': 'Ensemble',
+  'overlay.filter.runeword': 'Mot runique',
+  'overlay.filter.magicRare': 'Magique et rare',
+  'overlay.filter.bases': 'Bases',
+  'overlay.readAt': 'Sauvegardes lues à {time}',
+  'overlay.readOn': 'Sauvegardes lues le {date}',
   'overlay.opacity': 'Opacité',
   'overlay.startWithGame': "Lancer l'overlay avec le jeu",
   'overlay.stopsWithGame': "L'overlay s'arrête toujours à la fermeture du jeu.",
