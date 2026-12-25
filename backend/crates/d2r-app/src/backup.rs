@@ -9,7 +9,8 @@
 //! once it is copied (`older_copies`). The started collection of each mode is copied into its
 //! dated folder too ([`collection_copies`]), with its dated collection and its trophies, except
 //! an empty collection of a mode without character; this gives a mode without files a folder of
-//! its own. After a copy without error, the oldest dated folders of each mode are deleted,
+//! its own. After a copy without error, or whose only failures are saves whose content cannot be
+//! read, the oldest dated folders of each mode are deleted,
 //! beyond the number of backups kept of the settings (`kept_copies`). The saves and the copies
 //! are read through the `SaveStore` port, the copies written and deleted through the
 //! `BackupTarget` port, whose adapters live in `d2r-infra`. The API DTOs of the dated backups
@@ -49,7 +50,7 @@ use crate::backup::collection_copies::{
 };
 use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::backup::kept_copies::remove_old_copies;
-use crate::backup::mode_files::files_by_mode;
+use crate::backup::mode_files::{SelectedFiles, files_by_mode};
 use crate::backup::older_copies::remove_older_copies;
 use crate::collection::collection_service::SharedCollections;
 use crate::save_store::{FileMetadata, SaveStore};
@@ -291,6 +292,8 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
         let mut created_folder = false;
         let mut filled = Vec::new();
         let mut written = Vec::new();
+        // whether the copy went to its end, but for saves whose content cannot be read
+        let mut complete = false;
         let failures = if !self.saves.is_directory(&source) {
             vec![text_with(
                 language,
@@ -303,10 +306,14 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             // the saves are read under the lock of the writes, released before git, which
             // takes it itself
             let _writes = self.writes.hold();
-            let (modes, failures) = files_by_mode(&self.saves, &source, language);
-            // the older copies are only looked for when every save was read: an unread one
-            // may be the newest copy of a character
-            let all_read = failures.is_empty();
+            let SelectedFiles {
+                modes,
+                failures,
+                undecoded,
+            } = files_by_mode(&self.saves, &source, language);
+            // the older copies are only looked for when every folder was listed and every save
+            // opened: one that was not may hold the newest copy of any character
+            let all_opened = failures.len() == undecoded.len();
             failures
                 .into_iter()
                 .for_each(|failure| report.add_failed(failure));
@@ -323,13 +330,14 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     let not_copied =
                         self.target
                             .copy_files(&source, &files.files, &target, &mut report);
-                    if all_read {
+                    if all_opened {
                         remove_older_copies(
                             &self.saves,
                             &self.target,
                             &target,
                             &files.characters,
                             &not_copied,
+                            &undecoded,
                         );
                     }
                 }
@@ -388,11 +396,11 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     left_out.join("; ")
                 );
             }
+            complete = report.causes_count() == undecoded.len();
             report.causes(language)
         };
         let error = failures.first();
-        // the older backups are only deleted after a copy without error
-        if error.is_none() {
+        if complete {
             remove_old_copies(
                 &self.saves,
                 &self.target,
@@ -996,25 +1004,59 @@ mod tests {
     }
 
     #[test]
-    fn nothing_is_removed_when_some_saves_could_not_be_read() {
-        for disk in with_an_unread_save(archived_since_the_last_copy) {
+    fn nothing_is_removed_when_some_saves_could_not_be_opened() {
+        for (disk, failed) in [
+            (with_locked(archived_since_the_last_copy()), 1),
+            (with_locked(with_broken(archived_since_the_last_copy())), 2),
+        ] {
             let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
             let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
             let run = service.run(BackupTrigger::Manual).expect("run");
-            assert_eq!((run.copied_files, run.failed_files), (1, 1));
+            assert_eq!((run.copied_files, run.failed_files), (1, failed));
             assert_eq!(target.deleted(), Vec::<PathBuf>::new());
         }
     }
 
-    /// The disk of `disk` with one more save: one whose file cannot be opened, then one whose
-    /// content cannot be read.
-    fn with_an_unread_save(disk: fn() -> FakeDisk) -> [FakeDisk; 2] {
-        [
-            disk()
-                .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
-                .with_unreadable("C:\\D2R\\saves\\Locked.d2s"),
-            disk().with_file("C:\\D2R\\saves\\Broken.d2s", "not a save"),
-        ]
+    /// `disk` with one more save, whose file cannot be opened.
+    fn with_locked(disk: FakeDisk) -> FakeDisk {
+        disk.with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
+            .with_unreadable("C:\\D2R\\saves\\Locked.d2s")
+    }
+
+    /// `disk` with one more save, whose content cannot be read.
+    fn with_broken(disk: FakeDisk) -> FakeDisk {
+        disk.with_file("C:\\D2R\\saves\\Broken.d2s", "not a save")
+    }
+
+    #[test]
+    fn a_save_whose_content_cannot_be_read_keeps_no_older_copy_of_the_other_characters() {
+        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let disk = with_broken(archived_since_the_last_copy());
+        let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+        let run = service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!((run.copied_files, run.failed_files), (1, 1));
+        assert_eq!(
+            target.deleted(),
+            [
+                PathBuf::from("C:\\copies\\20261210-ROTW\\Lydia.d2s"),
+                PathBuf::from("C:\\copies\\20261210-ROTW\\lydia.key"),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_copy_of_the_day_of_a_character_whose_save_cannot_be_read_stays_despite_a_homonym() {
+        let disk = archived_since_the_last_copy()
+            .with_file("C:\\D2R\\saves\\LYDIA.d2s", "not a save")
+            .with_file("C:\\D2R\\saves\\Mules\\Ilda.d2s", LYDIA);
+        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+        let run = service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!((run.copied_files, run.failed_files), (2, 1));
+        assert_eq!(
+            target.deleted(),
+            [PathBuf::from("C:\\copies\\20261210-ROTW\\Ilda.d2s")]
+        );
     }
 
     /// [`two_modes`], with the backups of the day and older backups of both modes and without
@@ -1098,8 +1140,51 @@ mod tests {
     }
 
     #[test]
+    fn the_older_backups_are_still_deleted_when_only_the_content_of_saves_cannot_be_read() {
+        let target = FakeBackupTarget::default();
+        let run = keeping(1, &with_broken(with_older_backups()), &target)
+            .run(BackupTrigger::Manual)
+            .expect("run");
+        assert_eq!(
+            run.failures,
+            ["Broken.d2s: Not a valid .d2s file".to_owned()]
+        );
+        assert_eq!(
+            target.deleted_folders(),
+            [
+                "C:\\copies\\20261209-ROTW",
+                "C:\\copies\\20261208-ROTW",
+                "C:\\copies\\20261209-EXPANSION",
+                "C:\\copies\\20251230",
+            ]
+            .map(PathBuf::from)
+        );
+    }
+
+    #[test]
+    fn a_copy_that_failed_deletes_no_backup_even_with_a_save_whose_content_cannot_be_read() {
+        for aborted in [false, true] {
+            let target = FakeBackupTarget::default().answering(move |target, report| {
+                if aborted {
+                    report.add_aborted("disk full".to_owned());
+                } else {
+                    failing(None)(target, report);
+                }
+            });
+            let run = keeping(1, &with_broken(with_older_backups()), &target)
+                .run(BackupTrigger::Manual)
+                .expect("run");
+            assert!(run.failures.len() > 1);
+            assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+        }
+    }
+
+    #[test]
     fn a_copy_with_an_error_deletes_no_backup() {
-        for disk in with_an_unread_save(with_older_backups) {
+        for disk in [
+            with_locked(with_older_backups()),
+            with_locked(with_broken(with_older_backups())),
+        ] {
             let target = FakeBackupTarget::default();
             let run = keeping(1, &disk, &target)
                 .run(BackupTrigger::Manual)
