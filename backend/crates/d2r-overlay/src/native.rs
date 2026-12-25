@@ -17,6 +17,7 @@ use wry::{
     WebViewExtWindows,
 };
 
+use crate::backend;
 use crate::channel;
 use crate::look::{PageLook, WindowLook};
 use crate::overlay::Event;
@@ -74,6 +75,11 @@ pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
         events: event_loop.create_proxy(),
     };
     let mut session = Session::start(system, &event_loop, launch, D::VISIBLE)?;
+    let events = event_loop.create_proxy();
+    backend::watch(&launch.interface_url, backend::PACE, move |event| {
+        // refused once the loop has ended: nothing left to do
+        let _ = events.send_event(event);
+    });
     event_loop.run_return(|event, target, flow| {
         let happened = match event {
             LoopEvent::UserEvent(event) => Happened::Event(event),
