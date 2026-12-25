@@ -301,6 +301,20 @@ describe('search', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, q: 'shako' })
     })
 
+    it('“Show more” clicked before the end of the wait searches the new text at once, in place of the rows', async () => {
+      items.mockImplementation(async (p) => page([[rec(`${p.q}${p.page}`)]], { total: 3, entryTotal: 3 }))
+      const w = await view()
+      await w.get('input[type=search]').setValue('sha')
+      await w.get('.results-foot button').trigger('click')
+      await flushPromises()
+      expect(rows(w)).toEqual(['sha0 | Normal'])
+      await vi.advanceTimersByTimeAsync(220)
+      expect(items).toHaveBeenCalledTimes(2)
+      await w.get('.results-foot button').trigger('click')
+      await flushPromises()
+      expect(rows(w)).toEqual(['sha0 | Normal', 'sha1 | Normal'])
+    })
+
     it('an example fills the search field', async () => {
       const w = await view()
       await w.findAll('.examples button')[1].trigger('click')

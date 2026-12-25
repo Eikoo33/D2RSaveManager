@@ -45,10 +45,13 @@ const labels = reactive(new Map<string, string>())
 /** group whose banner was clicked last (group key): without a chosen item, the arrows go on from it */
 let toggled: string | null = null
 let requestId = 0
+/** the text typed waits to be searched: the rows shown are those of the former text */
 let timer: number | undefined
 
-/** the first page of a new search */
+/** the first page of a new search, with the text typed so far */
 function search() {
+  clearTimeout(timer)
+  timer = undefined
   askedPage = 0
   newSearch = true
   loading.value = true
@@ -57,10 +60,11 @@ function search() {
 
 /**
  * the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated.
- * When the last search has failed, the rows shown are those of the former one: it searches again instead
+ * When the last search has failed, or waits for the end of the typing, the rows shown are those of the former one: it
+ * searches instead
  */
 function showMore() {
-  if (newSearch) return search()
+  if (newSearch || timer) return search()
   askedPage = lastPage + 1
   loading.value = true
   return readFrom(outdated ? 0 : askedPage)
