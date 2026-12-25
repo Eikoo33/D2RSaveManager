@@ -262,6 +262,24 @@ describe('sheet of the character', () => {
       expect(w.get('.list .item.sel').text()).toContain('Anneau')
     })
 
+    it.each(['Overview', 'Character', 'Skills', 'Quests and Waypoints', 'Items'])(
+      'keeps the %s tab drawn while the same character is read again',
+      async (label) => {
+        const quests = [{ act: 1, quests: [], waypoints: [] }]
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests } as never)
+        const w = await overview()
+        await openTab(w, label)
+        const { innerHTML } = tabPanel(w).element
+        const nodes = [...tabPanel(w).element.querySelectorAll('*')]
+        expect(nodes).not.toEqual([])
+        vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
+        await w.setProps({ character: { ...CHARACTER } })
+        expect(tabPanel(w).text()).not.toContain('Loading…')
+        expect(tabPanel(w).element.innerHTML).toBe(innerHTML)
+        expect([...tabPanel(w).element.querySelectorAll('*')].every((el, i) => el === nodes[i])).toBe(true)
+      },
+    )
+
     it('goes back to the Overview when another character is shown, not when the same one is read again', async () => {
       const w = await sheet()
       await w.setProps({ character: { ...CHARACTER } })
@@ -1757,12 +1775,28 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     })
   })
 
-  it('goes away while the character is read again', async () => {
+  it('stays while the character is read again', async () => {
     const w = await overview()
     await open(w, 'Épée')
+    const shown = card(w).element
     vi.mocked(api.character).mockReturnValue(new Promise(() => {}))
     await w.setProps({ character: { ...CHARACTER } })
+    expect(card(w).exists()).toBe(true)
+    expect(card(w).element).toBe(shown)
+  })
+
+  it('goes away while another character is read, and comes back at its place with the focus if that fails', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    const place = card(w).attributes('style')
+    let fail!: (e: Error) => void
+    vi.mocked(api.character).mockReturnValue(new Promise((_, reject) => (fail = reject)))
+    await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
     expect(card(w).exists()).toBe(false)
+    fail(new Error('unreadable'))
+    await flushPromises()
+    expect(card(w).attributes('style')).toBe(place)
+    expect(document.activeElement).toBe(card(w).element)
   })
 
   it('stops listening to the page once the sheet is closed', async () => {
