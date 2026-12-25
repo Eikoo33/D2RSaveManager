@@ -1148,7 +1148,7 @@ The interface is a web application, served on the user's machine by the backend,
   - The archives are included, the hidden folders excluded.
   - `YYYYMMDD` is the local date of the day. The folders and what goes into each are in [`RG-MOD-10`](#rg-mod-10).
   - It also copies there the collection of each game mode whose collection is started. It copies the dated collection and the trophies of each mode too ([EF-COL-10](#ef-col-10)).
-  - When a mode has no character, its empty collection is not copied.
+  - An empty collection, dated or not, is not copied when its mode has no character.
   - A mode with nothing to back up gets no dated folder.
 
 - <a id="ef-cop-02"></a>**EF-COP-02** Triggers, only if automatic backup is enabled and a folder is chosen:
@@ -1264,7 +1264,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-cop-07"></a>**RG-COP-07** One copy of a character per dated backup of the day. In the dated folder of the day of a game mode, a character has a single copy: the most recent one. The character is recognised by its name, whatever the case.
   - When the same name is in several folders of the saves, only the character saved most recently is copied. At the same date, the active character comes first, then the archive folders in the order of their names.
   - After a backup, the files of that character lying in another folder of the dated backup of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last backup of the day.
-  - A character that is no longer in the saves stays in the dated backup. Nothing is removed for a character whose copy failed, nor when a save could not be read during the backup.
+  - A character that is no longer in the saves stays in the dated backup. Nothing is removed for a character whose copy failed, nor when a save could not be opened, or a folder of the saves could not be listed, during the backup. A save that opens but whose content cannot be read does not prevent the removal.
   - The dated backups of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="rg-cop-08"></a>**RG-COP-08** Dated backups kept. After each backup that ends without error, whatever triggered it, the oldest dated backups are deleted, so that each group keeps at most the number of dated backups of the setting ([EF-COP-04](#ef-cop-04)).
@@ -2566,7 +2566,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an import of the data refused: not an export, a file that cannot be read, a backup, a deletion of a backup, another import or a restore of the collection running | information |
   | an import of the data stopped by a file that cannot be written, with the files written before it | error |
   | the collections a backup copied, by game mode ([EF-COL-10](#ef-col-10)) | information |
-  | the game modes a backup leaves out because they have no character and their collection is empty ([EF-COL-10](#ef-col-10)) | information |
+  | the game modes a backup leaves out because they have no character and their collection is empty, at each backup ([EF-COL-10](#ef-col-10)) | information |
   | a collection a backup cannot read and does not copy ([EF-COL-10](#ef-col-10)) | warning |
   | a backup of a collection that fails ([EF-COL-10](#ef-col-10)) | warning |
   | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside ([EF-COL-11](#ef-col-11)) | information |
@@ -3020,22 +3020,37 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | the collection is started, and it holds at least one find or the mode has a character | it is copied. When the collection changed since, it replaces the backup of the collection of the day |
   | the collection cannot be read | it is not copied, so the good backup of the collection of the day stays. The log says so |
   | the collection is empty and the mode has no character | it is not copied |
-  | the mode has no character nor shared stash, and its collection holds at least one find | its dated folder is still created, holding only the collection |
+  | the mode has no character nor shared stash, but it has trophies or a collection, dated or not, with at least one find | its dated folder is still created. It holds only the collections and the trophies copied |
   | the mode has a dated collection | it is copied too, next to the collection, with the same rules |
-  | the mode has trophies | they are copied too, next to the collection, even without a character |
-  | the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash, without the collection |
+  | the mode has at least one trophy | the trophies are copied too, next to the collection, even without a character. When they changed since or cannot be read, the rules of the collection apply |
+  | the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash. The empty collection is not copied |
   | the mode has nothing to copy | it gets no dated folder |
 
-  - A collection is empty when it is started but nothing was found.
+  - A collection is empty when it is started but nothing was found. A find that is no longer in the catalogue still counts.
   - An empty dated collection follows the same rule: it is not copied when the mode has no character.
   - A character counts when the backup can read it. It can be in the saves folder or in an archive folder.
-  - The log names each mode left out because of an empty collection.
+  - A character the backup cannot read, or of no supported game mode, does not count. When a mode has no other character, it is treated as a mode without a character. What the backup says depends on the case:
+
+    | Character | What the backup says |
+    |---|---|
+    | its save cannot be opened, or the date of its save cannot be read | the backup ends with an error |
+    | its save opens, but its content cannot be read | nothing: no error, no line in the log |
+    | a Classic character, or a character of an unknown game version | nothing: no error, no line in the log |
+
+  - When the dated folder of a mode is not filled because its collection is empty, the log names the mode. It names it again at each backup. It does not name a mode whose dated folder is filled.
   - The rule is the same for every game mode.
-  - The dated folders already written are not changed.
   - A dated collection or trophies that cannot be read are written to the log once per backup.
   - Each mode has one backup of the collection per day. It is deleted with its dated folder when the oldest dated backups are removed ([RG-COP-08](#rg-cop-08)).
   - The history of the backups counts it like a file: copied, up to date or failed ([EF-COP-03](#ef-cop-03)). When the backup of the collection fails, the backup of the saves ends with an error.
   - Nothing is written in the saves folder.
+
+  **What is already in the backup folder.** A mode can lose its last character after a backup of the day. Its empty collection is then no longer copied:
+
+  | Already written | What the next backups do |
+  |---|---|
+  | the backup of the empty collection, made earlier in the day | it stays as it is |
+  | the dated folders of a mode that has nothing left to copy | they add nothing to them. They do not delete them for that reason either. The history of these backups does not name the folder of the mode |
+  | the dated folder of the day of a mode that still has something to copy | it is completed as usual |
 
 - <a id="ef-col-11"></a>**EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown ([EF-COL-10](#ef-col-10)), newest first. Each one shows its day, when the collection was started and the number of entries found. When it cannot be read, it says so. It also shows when its dated collection was started, whether it cannot be read, and the number of its trophies. It says when one of its trophies ends the dated collection in progress. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
 

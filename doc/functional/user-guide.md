@@ -304,7 +304,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **Backup folders at hand:** open the backup folder, or the folder of one dated backup, in the Windows Explorer; delete a dated backup you no longer need, which goes to the Windows Recycle Bin.
 - **History:** backups and scans each have their own history, viewable in the interface.
-- **Collections kept with the backups:** each backup also copies the collection of each game mode, its dated collection and its trophies. The backup of a collection can be put back from the Collection tab.
+- **Collections kept with the backups:** each backup also copies the collection, the dated collection and the trophies of a game mode, when there is something to keep. The backup of a collection can be put back from the Collection tab.
 - **Export and import of the data:** the settings, the collections, the dated collections, the trophies, the favourite lists and the histories go into one zip file, from ⚙ Settings. The file can be imported on this computer or on another one.
 
 **Languages**
@@ -409,7 +409,7 @@ Classic, the game without its expansions, is not supported: the application exis
 | moving items | never between two modes: such a move is refused, and the reason names both modes |
 | dead hardcore character | no item leaves it nor enters it |
 | buffer and favourite lists | each mode has its own; switching loses nothing |
-| backups | each mode has its own dated folder, `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` or `YYYYMMDD-EXPANSION-HC`; every backup fills them all |
+| backups | each mode has its own dated folder, `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` or `YYYYMMDD-EXPANSION-HC`; every backup fills the folder of each mode that has something to back up |
 | restores | only the backups of the mode shown are offered |
 | archiving | it covers every mode |
 | archive folder | its count is that of the mode shown; a folder that only holds saves of other modes cannot be deleted |
@@ -776,7 +776,7 @@ What you find during the pause never counts in the dated collection, even after 
 
 #### Restoring a backup of the collection
 
-Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection of each game mode, its dated collection and its trophies. If a collection is lost or damaged, you can restore it from a backup.
+Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection, the dated collection and the trophies of each game mode. An empty collection is not kept when its mode has no character. If a collection is lost or damaged, you can restore it from a backup.
 
 1. Open the **Collection** tab of the game mode.
 2. In the list **Collection shown**, choose **Global collection**. The button of the next step is disabled while another collection is shown.
@@ -813,7 +813,7 @@ It stays on screen until you close it with ✕.
 
 - **Nothing is lost:** the collection replaced is set aside in the `set-aside` folder of the data folder. So is a dated collection in progress that the restore replaces or ends. The message gives their paths.
 - **An unreadable backup of the collection** is listed as such and cannot be chosen.
-- **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first.
+- **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first. The collection may also be empty, in a game mode without a character. It is backed up once you find something or the mode has a character.
 - **Refused while a backup, a deletion of a backup, an import of the data or another restore is running:** wait for its end, then restore again.
 - **The setting Dated collections off:** the window and the message say nothing of the dated collections. The restore still brings them back. It still asks which one you keep when needed.
 - **After the restore:** the next scan adds what your saves hold and the backup did not have. A dated collection put back can be chosen in the list at once.
@@ -854,7 +854,13 @@ Each backup also copies the collections of each game mode into the dated folder 
 | `collection-trophies.json` | the trophies, when the mode has at least one |
 
 - **One backup of the collections per day:** when a collection has changed, a later backup of the same day replaces its file.
-- **A mode without a character:** when a mode has a collection but no save, its dated folder is still created. It then holds only the collection files, and the **Restore** window lists it with no character.
+- **An empty collection** is a collection, dated or not, in which nothing has been found yet. It is not copied when its mode has no character.
+- **A mode without a character:** its trophies are still copied, and so is a collection that is not empty. The **Restore** window then lists its backup with no character.
+- **A mode with nothing to back up** gets no dated folder. The log says so when the reason is an empty collection.
+- **A character that cannot be read** is not copied, and does not count as a character of the mode:
+  - when its file cannot be opened, for example because another program locks it, the backup ends with an error;
+  - when its file opens but its content is damaged, the backup skips it without a message. The same goes for a Classic character and for a character of an unknown version of the game.
+- **A backup of the collections made earlier in the day** stays, even when the collection is no longer copied.
 - **An unreadable file is not copied:** the last readable copy of that day is kept, and the log says so.
 - **To restore a backup of the collection:** see [Restoring a backup of the collection](#restoring-a-backup-of-the-collection).
 
