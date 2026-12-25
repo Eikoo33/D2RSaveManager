@@ -1,15 +1,25 @@
 //! What the windows and the shortcut say, turned into the events of the overlay
 //! ([`crate::overlay::Event`]).
 
-use global_hotkey::HotKeyState;
+use global_hotkey::hotkey::{Code, HotKey, Modifiers};
+use global_hotkey::{GlobalHotKeyEvent, HotKeyState};
 use tao::event::{ElementState, MouseButton, WindowEvent};
 
 use crate::overlay::{Event, TrayOrder, Window};
 use crate::page_message::PageMessage;
 
-/// The event of the shortcut: its press only, not its release.
-pub(crate) fn of_shortcut(state: HotKeyState) -> Option<Event> {
-    (state == HotKeyState::Pressed).then_some(Event::ShortcutPressed)
+/// The shortcut that opens and folds the overlay: Ctrl + Space.
+pub(crate) fn shortcut() -> HotKey {
+    HotKey::new(Some(Modifiers::CONTROL), Code::Space)
+}
+
+/// What the shortcut calls: its press, not its release, gives its event to `send`.
+pub(crate) fn on_shortcut(send: impl Fn(Event)) -> impl Fn(GlobalHotKeyEvent) {
+    move |key| {
+        if key.state == HotKeyState::Pressed {
+            send(Event::ShortcutPressed);
+        }
+    }
 }
 
 /// The shortcut registered by the system, none if it is refused: the refusal is logged, and the
@@ -60,24 +70,37 @@ pub(crate) fn of_window(on_button: bool, event: &WindowEvent<'_>) -> Option<Even
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+
     use d2r_app::testing::log_capture::captured;
     use global_hotkey::hotkey::{Code, HotKey, Modifiers};
-    use global_hotkey::{Error, HotKeyState};
+    use global_hotkey::{Error, GlobalHotKeyEvent, HotKeyState};
     use tao::event::{ElementState, MouseButton, WindowEvent};
     use tracing::Level;
 
-    use super::{of_page, of_shortcut, of_window, registered};
+    use super::{of_page, of_window, on_shortcut, registered, shortcut};
     use crate::overlay::{Event, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::win32::samples::mouse;
 
     #[test]
+    fn the_shortcut_is_ctrl_and_space_once_per_press() {
+        let HotKey {
+            mods, key, repeat, ..
+        } = shortcut();
+        assert_eq!((mods, key), (Modifiers::CONTROL, Code::Space));
+        assert!(!repeat);
+    }
+
+    #[test]
     fn the_shortcut_acts_when_pressed_not_when_released() {
-        assert_eq!(
-            of_shortcut(HotKeyState::Pressed),
-            Some(Event::ShortcutPressed)
-        );
-        assert_eq!(of_shortcut(HotKeyState::Released), None);
+        let sent = RefCell::new(vec![]);
+        let on_shortcut = on_shortcut(|event| sent.borrow_mut().push(event));
+        let id = shortcut().id();
+        for state in [HotKeyState::Released, HotKeyState::Pressed] {
+            on_shortcut(GlobalHotKeyEvent { id, state });
+        }
+        assert_eq!(*sent.borrow(), [Event::ShortcutPressed]);
     }
 
     #[test]

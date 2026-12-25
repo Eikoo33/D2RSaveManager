@@ -2,18 +2,21 @@
 //!
 //! Its logic has no window: what each event does ([`Overlay`]), the messages of the page
 //! ([`PageMessage`]), the place of the windows ([`Places`]) and the address each window loads
-//! ([`View`]). It receives events and returns the commands to apply to the windows, which are
-//! behind a trait. The real windows are in [`native`].
+//! ([`View`]). It receives events and returns the commands to apply to the windows. The module
+//! `session` creates these windows and moves them through a trait. The real ones are in
+//! [`native`].
 //!
 //! The overlay reads nothing from the game and never simulates a key.
 
 mod desktop;
 mod event;
+mod look;
 pub mod native;
 mod overlay;
 mod page_guard;
 mod page_message;
 mod placement;
+mod session;
 mod shell;
 pub mod startup;
 mod view;

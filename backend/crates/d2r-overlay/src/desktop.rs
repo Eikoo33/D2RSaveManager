@@ -5,22 +5,20 @@
 use std::process::ExitCode;
 
 use d2r_server::logging::install_globally;
-use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager};
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
 use wry::WebView;
 
-use crate::event::of_shortcut;
 use crate::native::{self, Desktop, handle};
 use crate::overlay::Event;
 use crate::shell::Failure;
-use crate::{startup, win32};
+use crate::{event, startup, win32};
 
 /// The desktop of the Windows session.
-struct Session;
+struct UserDesktop;
 
-impl Desktop for Session {
+impl Desktop for UserDesktop {
     const VISIBLE: bool = true;
 
     type Shortcut = GlobalHotKeyManager;
@@ -30,34 +28,36 @@ impl Desktop for Session {
         events: EventLoopProxy<Event>,
     ) -> Result<GlobalHotKeyManager, global_hotkey::Error> {
         let manager = GlobalHotKeyManager::new()?;
-        manager.register(HotKey::new(Some(Modifiers::CONTROL), Code::Space))?;
-        GlobalHotKeyEvent::set_event_handler(Some(move |key: GlobalHotKeyEvent| {
-            let _ = of_shortcut(key.state).map(|event| events.send_event(event));
-        }));
+        manager.register(event::shortcut())?;
+        GlobalHotKeyEvent::set_event_handler(Some(event::on_shortcut(move |event| {
+            // refused once the loop has ended: nothing left to do
+            let _ = events.send_event(event);
+        })));
         Ok(manager)
     }
 
+    fn show(&self, window: &Window) {
+        window.set_visible(true);
+    }
+
     /// Never `Window::set_focus` of `tao`: it sends a left Alt when Windows refuses.
-    fn open(&self, panel: &Window, page: &WebView) -> Result<bool, Failure> {
-        panel.set_visible(true);
-        let given = win32::take_foreground(handle(panel));
-        page.focus()?;
-        Ok(given)
+    fn bring_to_front(&self, window: &Window) -> bool {
+        win32::take_foreground(handle(window))
+    }
+
+    fn give_keyboard(&self, page: &WebView) -> Result<(), Failure> {
+        Ok(page.focus()?)
     }
 }
 
 /// Runs the overlay of the executable, configured by its arguments and its environment, until
 /// it stops.
 pub fn launch() -> ExitCode {
-    let args: Vec<String> = std::env::args_os()
-        .skip(1)
-        .map(|arg| arg.to_string_lossy().into_owned())
-        .collect();
     startup::run(
-        &args,
-        &|name| std::env::var(name).ok(),
+        &startup::arguments(std::env::args_os()),
+        &startup::variable,
         install_globally,
         wry::webview_version,
-        |launch| native::run(Session, launch),
+        |launch| native::run(UserDesktop, launch),
     )
 }

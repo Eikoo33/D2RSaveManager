@@ -1,6 +1,7 @@
 //! The real windows of the overlay, hidden from start to end, on pages served by the test. Alone
 //! in its process: the loop, WebView2 and the shortcut belong to the whole process.
 
+use std::cell::Cell;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener};
 use std::sync::mpsc::{self, Sender};
@@ -27,9 +28,11 @@ struct Opened {
 }
 
 /// A desktop where nothing is ever seen: no window is shown, neither the keyboard nor the
-/// shortcut is taken. Each opening asked is sent to `opened`.
+/// shortcut is taken. Each opening asked is sent to `opened`, once its page gets the keyboard.
 struct Hidden {
     events: Sender<EventLoopProxy<Event>>,
+    /// Whether the panel is visible and its height, read when it had to be shown.
+    shown: Cell<(bool, f64)>,
     opened: Sender<Opened>,
 }
 
@@ -43,14 +46,23 @@ impl Desktop for Hidden {
         Ok(())
     }
 
-    fn open(&self, panel: &Window, page: &WebView) -> Result<bool, Failure> {
-        let size = panel.inner_size().to_logical::<f64>(panel.scale_factor());
+    fn show(&self, window: &Window) {
+        let size = window.inner_size().to_logical::<f64>(window.scale_factor());
+        self.shown.set((window.is_visible(), size.height.round()));
+    }
+
+    fn bring_to_front(&self, _: &Window) -> bool {
+        true
+    }
+
+    fn give_keyboard(&self, page: &WebView) -> Result<(), Failure> {
+        let (visible, height) = self.shown.get();
         self.opened.send(Opened {
-            visible: panel.is_visible(),
-            height: size.height.round(),
+            visible,
+            height,
             address: page.url()?,
         })?;
-        Ok(true)
+        Ok(())
     }
 }
 
@@ -138,6 +150,7 @@ fn the_hidden_windows_follow_the_events_and_the_messages_of_their_pages() {
     });
     let desktop = Hidden {
         events: events_given,
+        shown: Cell::new((true, 0.0)),
         opened,
     };
     let (ended, logs) = captured(|| run(desktop, &launch));

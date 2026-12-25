@@ -1,6 +1,7 @@
 //! Start of the overlay: its configuration, read like that of the backend, its logs, the search
 //! for WebView2, then its windows until they stop.
 
+use std::ffi::OsString;
 use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -31,6 +32,19 @@ pub struct Launch {
     pub interface_url: String,
     /// The folder where WebView2 keeps its files, in the data folder.
     pub webview_dir: PathBuf,
+}
+
+/// The arguments of the program among those the system gives, whose first one is its name.
+pub(crate) fn arguments(given: impl Iterator<Item = OsString>) -> Vec<String> {
+    given
+        .skip(1)
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect()
+}
+
+/// The environment variable `name`, none if it is missing or is not a text.
+pub(crate) fn variable(name: &str) -> Option<String> {
+    std::env::var(name).ok()
 }
 
 /// Runs the overlay configured by the arguments `args` (without the name of the program) and
@@ -92,6 +106,7 @@ pub(crate) fn run(
 #[cfg(test)]
 mod tests {
     use std::cell::Cell;
+    use std::ffi::OsString;
     use std::fs;
     use std::path::Path;
     use std::process::ExitCode;
@@ -100,7 +115,7 @@ mod tests {
     use tempfile::TempDir;
     use tracing::{Dispatch, Level};
 
-    use super::{Launch, run};
+    use super::{Launch, arguments, run, variable};
     use crate::shell::Failure;
 
     /// Logs a probe line through the logs given by the overlay (the subscriber of a test is not
@@ -139,6 +154,23 @@ mod tests {
             })
         });
         (code, given.into_inner(), logs)
+    }
+
+    #[test]
+    fn the_arguments_are_those_after_the_name_of_the_program() {
+        let given = ["d2r-overlay.exe", "--d2r.port=18192", "--d2r.address=::1"];
+        assert_eq!(
+            arguments(given.map(OsString::from).into_iter()),
+            ["--d2r.port=18192", "--d2r.address=::1"]
+        );
+    }
+
+    #[test]
+    fn a_variable_is_read_in_the_environment_of_the_process() {
+        // set by Cargo for its tests
+        let folder = env!("CARGO_MANIFEST_DIR");
+        assert_eq!(variable("CARGO_MANIFEST_DIR").as_deref(), Some(folder));
+        assert_eq!(variable("D2R_OVERLAY_NO_SUCH_VARIABLE"), None);
     }
 
     #[test]
