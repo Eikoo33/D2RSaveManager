@@ -29,7 +29,10 @@ watch(
 
 /** key of the set loaded last */
 let lastKey: string | null | undefined
-/** loads the items of the set shown, another set forgetting at once those of the former one; an answer that comes once another set is shown is kept for later */
+/**
+ * loads the items of the set shown. Another set forgets at once those of the former one; an answer that comes once
+ * another set is shown is kept for later
+ */
 async function load() {
   const key = props.item.setKey
   if (key !== lastKey) info.value = null

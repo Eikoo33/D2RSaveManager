@@ -366,7 +366,7 @@ describe('Characters tab', () => {
         expect(store.toasts).toEqual([])
       })
 
-      it('says "Loading…" when the last reading fails before an older one, then shows the lists of this one', async () => {
+      it('says "Loading…" when the last reading fails before an older one, then shows the older one', async () => {
         const { w, answer, fail } = await twoReadings()
         await fail(1)
         expect(empty(w)).toBe('Loading…')

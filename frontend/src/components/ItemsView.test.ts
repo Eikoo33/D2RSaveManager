@@ -301,7 +301,7 @@ describe('search', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, q: 'shako' })
     })
 
-    it('“Show more” clicked before the end of the wait searches the new text at once, in place of the rows', async () => {
+    it('“Show more” clicked during the wait searches the new text at once, in place of the rows', async () => {
       items.mockImplementation(async (p) => page([[rec(`${p.q}${p.page}`)]], { total: 3, entryTotal: 3 }))
       const w = await view()
       await w.get('input[type=search]').setValue('sha')
