@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/catalogue",
+    "params": {
+      "q": "bing sz wang"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "key": "unique:163",
+        "kind": "unique",
+        "name": "Bing Sz Wang",
+        "baseName": "Dacian Falx",
+        "code": "9cm",
+        "category": "weap",
+        "uniqueId": 163,
+        "setItemId": null,
+        "runes": [],
+        "state": "missing",
+        "copyCount": 0
+      }
+    ]
+  }
+}

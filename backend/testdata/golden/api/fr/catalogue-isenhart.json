@@ -1,0 +1,68 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/catalogue",
+    "params": {
+      "q": "isenhart"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "key": "set:13",
+        "kind": "setItem",
+        "name": "Torche d’Isenhart",
+        "baseName": "Épée large",
+        "code": "bsd",
+        "category": "weap",
+        "uniqueId": null,
+        "setItemId": 13,
+        "runes": [],
+        "state": "owned",
+        "copyCount": 2
+      },
+      {
+        "key": "set:14",
+        "kind": "setItem",
+        "name": "Parade d’Isenhart",
+        "baseName": "Bouclier gothique",
+        "code": "gts",
+        "category": "shld",
+        "uniqueId": null,
+        "setItemId": 14,
+        "runes": [],
+        "state": "owned",
+        "copyCount": 1
+      },
+      {
+        "key": "set:15",
+        "kind": "setItem",
+        "name": "Coffre d’Isenhart",
+        "baseName": "Cuirasse",
+        "code": "brs",
+        "category": "tors",
+        "uniqueId": null,
+        "setItemId": 15,
+        "runes": [],
+        "state": "notOwned",
+        "copyCount": 0
+      },
+      {
+        "key": "set:16",
+        "kind": "setItem",
+        "name": "Cornes d’Isenhart",
+        "baseName": "Heaume complet",
+        "code": "fhl",
+        "category": "helm",
+        "uniqueId": null,
+        "setItemId": 16,
+        "runes": [],
+        "state": "notOwned",
+        "copyCount": 0
+      }
+    ]
+  }
+}

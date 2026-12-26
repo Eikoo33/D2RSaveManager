@@ -4,6 +4,7 @@
 use std::sync::Mutex;
 
 use d2r_app::collection::backup_copies::CollectionCopyError;
+use d2r_app::collection::catalogue_dto::CatalogueMatch;
 use d2r_app::collection::collection_dto::{
     CollectionBackup, CollectionRestored, CollectionState, CollectionView, DatedOutcome,
     OriginLabels,
@@ -25,6 +26,7 @@ use super::FakeApp;
 #[derive(Debug, PartialEq)]
 pub(crate) enum CollectionCommand {
     View,
+    SearchCatalogue(String),
     MarkSeen,
     Novelties(GameMode),
     Copies,
@@ -42,6 +44,8 @@ pub(crate) struct FakeCollections {
     pub refusal: Mutex<Option<CollectionError>>,
     /// The collection answered, made anew at each read.
     pub view: fn() -> CollectionView,
+    /// The entries of the catalogue found by a search, made anew at each search.
+    pub catalogue: fn() -> Vec<CatalogueMatch>,
     /// The novelties cleared by the next clearing.
     pub seen: usize,
     /// The novelties of each mode, none for the others.
@@ -67,6 +71,7 @@ impl Default for FakeCollections {
         FakeCollections {
             refusal: Mutex::default(),
             view: not_started,
+            catalogue: Vec::new,
             seen: 0,
             novelties: Vec::new(),
             copy_refusal: Mutex::default(),
@@ -161,6 +166,16 @@ impl CollectionCommands for FakeApp {
             .unwrap()
             .push(CollectionCommand::View);
         (collections.view)()
+    }
+
+    fn search_catalogue(&self, text: &str) -> Vec<CatalogueMatch> {
+        let collections = &self.collections;
+        collections
+            .received
+            .lock()
+            .unwrap()
+            .push(CollectionCommand::SearchCatalogue(text.to_owned()));
+        (collections.catalogue)()
     }
 
     fn mark_collection_seen(&self) -> Result<usize, CollectionError> {

@@ -1,7 +1,8 @@
 //! The Collection tab: the collection of the game mode shown, its wall of entries in four
 //! categories, where each entry owned lies, and its statistics.
 
-use d2r_core::codec_tables::Category;
+use d2r_core::codec_tables::{Category, ItemBase};
+use d2r_core::collection_catalogue::{CatalogueEntry, EntryKind};
 use d2r_core::game_mode::GameMode;
 use serde::Serialize;
 
@@ -88,6 +89,22 @@ pub struct CollectionEntry {
     pub key: String,
     /// Name, in the language of the items.
     pub name: String,
+    /// What shows its picture.
+    #[serde(flatten)]
+    pub picture: EntryPicture,
+    /// Missing, owned or no longer owned.
+    pub state: EntryState,
+    /// The find; none for a missing entry.
+    pub find: Option<EntryFind>,
+    /// The copies the last scan sees, active owners first, then by owner name; empty unless
+    /// the entry is owned.
+    pub copies: Vec<CollectionCopy>,
+}
+
+/// What shows the picture of an entry.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EntryPicture {
     /// Code of the base, for its picture; none for a runeword.
     pub code: Option<String>,
     /// Category of the base, for its pictogram; none for a runeword.
@@ -99,13 +116,25 @@ pub struct CollectionEntry {
     /// Codes of the runes of a runeword, in the order they go into the item: its picture.
     /// Empty for the other entries.
     pub runes: Vec<String>,
-    /// Missing, owned or no longer owned.
-    pub state: EntryState,
-    /// The find; none for a missing entry.
-    pub find: Option<EntryFind>,
-    /// The copies the last scan sees, active owners first, then by owner name; empty unless
-    /// the entry is owned.
-    pub copies: Vec<CollectionCopy>,
+}
+
+impl EntryPicture {
+    /// What shows the picture of `entry`, whose base is `base`.
+    pub(crate) fn of(entry: &CatalogueEntry, base: Option<&ItemBase>) -> EntryPicture {
+        let (unique_id, set_item_id, runes) = match &entry.kind {
+            EntryKind::Unique { id, .. } => (Some(*id), None, Vec::new()),
+            EntryKind::SetItem { id, .. } => (None, Some(*id), Vec::new()),
+            EntryKind::Rune => (None, None, Vec::new()),
+            EntryKind::Runeword { runes, .. } => (None, None, runes.clone()),
+        };
+        EntryPicture {
+            code: entry.code.clone(),
+            category: base.map(|base| base.category),
+            unique_id,
+            set_item_id,
+            runes,
+        }
+    }
 }
 
 /// State of an entry.
@@ -118,6 +147,18 @@ pub enum EntryState {
     Owned,
     /// Found, but no copy is in the last scan any more.
     NotOwned,
+}
+
+impl EntryState {
+    /// State of an entry, `found` in the collection or not, whose last scan sees a copy or not
+    /// (`held`).
+    pub(crate) fn of(found: bool, held: bool) -> EntryState {
+        match (found, held) {
+            (false, _) => EntryState::Missing,
+            (true, true) => EntryState::Owned,
+            (true, false) => EntryState::NotOwned,
+        }
+    }
 }
 
 /// The find of an entry.
@@ -270,8 +311,8 @@ mod tests {
 
     use super::{
         CollectionBackup, CollectionCopy, CollectionEntry, CollectionGroup, CollectionRestored,
-        CollectionState, CollectionView, DatedOutcome, EntryFind, EntryState, FindOrigin,
-        OriginLabels, ProgressPoint, RecentFind,
+        CollectionState, CollectionView, DatedOutcome, EntryFind, EntryPicture, EntryState,
+        FindOrigin, OriginLabels, ProgressPoint, RecentFind,
     };
     use crate::scan::items_dto::OwnerKind;
     use crate::scan::sets_and_uniques_dto::SetOwner;
@@ -334,11 +375,13 @@ mod tests {
         let owned = CollectionEntry {
             key: "rune:r07".to_owned(),
             name: "Tal Rune".to_owned(),
-            code: Some("r07".to_owned()),
-            category: Some(Category::Rune),
-            unique_id: None,
-            set_item_id: None,
-            runes: Vec::new(),
+            picture: EntryPicture {
+                code: Some("r07".to_owned()),
+                category: Some(Category::Rune),
+                unique_id: None,
+                set_item_id: None,
+                runes: Vec::new(),
+            },
             state: EntryState::Owned,
             find: Some(EntryFind {
                 found_at: Timestamp::from_millis(1_767_225_600_000),
@@ -357,11 +400,13 @@ mod tests {
         let missing = CollectionEntry {
             key: "runeword:spirit".to_owned(),
             name: "Spirit".to_owned(),
-            code: None,
-            category: None,
-            unique_id: Some(3),
-            set_item_id: Some(4),
-            runes: vec!["r07".to_owned(), "r10".to_owned()],
+            picture: EntryPicture {
+                code: None,
+                category: None,
+                unique_id: Some(3),
+                set_item_id: Some(4),
+                runes: vec!["r07".to_owned(), "r10".to_owned()],
+            },
             state: EntryState::Missing,
             find: None,
             copies: Vec::new(),

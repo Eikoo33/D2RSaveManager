@@ -267,6 +267,7 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/collection/restore",
             with_body(collection::restore),
         ),
+        read("/api/catalogue", collection::catalogue),
         route(Method::GET, "/api/data/export", download(data::export_data)),
         route(
             Method::POST,

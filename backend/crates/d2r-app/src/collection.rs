@@ -7,6 +7,9 @@
 //! - `collection_service`: the use cases. They start the global collection of a mode by the
 //!   take-over of what exists, record the finds of each scan, and count and clear the novelties;
 //! - `collection_view`: the view of a collection for the Collection tab;
+//! - `catalogue_search`: the entries of the catalogue found by name, owned or not, each with its
+//!   number of copies and its state in the collection;
+//! - `catalogue_dto`: the API DTOs of this search;
 //! - `collection_dto`: the API DTOs of the Collection tab, of the backup of a collection and of
 //!   its restore;
 //! - `copy_store`: the port to the copies of the collections that the backups make;
@@ -20,6 +23,8 @@
 //! - `start_snapshot`: what the saves of a mode held when a dated collection started;
 
 pub mod backup_copies;
+pub mod catalogue_dto;
+pub(crate) mod catalogue_search;
 pub mod collection_dto;
 mod collection_error_reports;
 pub mod collection_service;

@@ -12,7 +12,7 @@ use crate::backup::BackupTrigger;
 use crate::backup::restore_error::RestoreError;
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_dto::{
-    CollectionBackup, CollectionRestored, CollectionState, DatedOutcome,
+    CollectionBackup, CollectionRestored, CollectionState, DatedOutcome, EntryState,
 };
 use crate::collection::mode_collection::{Collection, Origin};
 use crate::collection::rune_counts::RuneCounts;
@@ -26,8 +26,8 @@ use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
 use super::{
-    COPIES, EIKAR, MINUTE, STASH, T0, runes_found, scan_settings, with_collection_copies,
-    with_lydia,
+    COPIES, EIKAR, MINUTE, STASH, T0, choose_mode, runes_found, scan_settings,
+    with_collection_copies, with_lydia,
 };
 
 #[test]
@@ -145,6 +145,23 @@ fn each_scan_records_the_finds_of_a_mode_not_shown_as_when_it_is_shown() {
         "{logged:?}"
     );
     assert_eq!(facade.collection_novelties(warlock), 549);
+}
+
+#[test]
+fn the_catalogue_of_the_mode_shown_is_searched_with_its_copies_and_its_collection() {
+    let fixture = with_lydia("fr");
+    let facade = fixture.facade();
+    let gheed = || {
+        let found = facade.search_catalogue("fortune gheed");
+        assert_eq!(found.len(), 1);
+        (found[0].name.clone(), found[0].state, found[0].copy_count)
+    };
+    // Lydia holds it: the first scan took over the collection of her mode
+    let name = "Fortune de Gheed".to_owned();
+    assert_eq!(gheed(), (name.clone(), Some(EntryState::Owned), 1));
+    // the Expansion has no save, so no collection either
+    choose_mode(&facade, GameKind::Expansion, false);
+    assert_eq!(gheed(), (name, None, 0));
 }
 
 #[test]
