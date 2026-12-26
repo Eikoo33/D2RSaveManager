@@ -1,5 +1,5 @@
-/* part of the card of the overlay that a tab shows (the copies, the pieces of the set): its title, then a list that
-   scrolls. OverlayCard and OverlayCardSet load this file in their scope */
+/* part of the card of the overlay that a tab shows (the copies, the rolls, the pieces of the set): its title, then a
+   list that scrolls. OverlayCard and OverlayCardSet load this file in their scope */
 /* message in place of the item, or of a part */
 .note {
   margin: 0;

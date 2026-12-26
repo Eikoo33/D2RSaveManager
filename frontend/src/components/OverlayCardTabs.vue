@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { t } from '../i18n'
 
-/** what a tab of the card shows: the copies of the item, or the pieces of its set */
-export type CardTab = 'copies' | 'set'
+/** what a tab of the card shows: the copies of the item, its rolls, or the pieces of its set */
+export type CardTab = 'copies' | 'rolls' | 'set'
 
 /**
  * Tab bar of the card of the overlay, under its buttons. The mouse alone chooses a tab: the window of the card never

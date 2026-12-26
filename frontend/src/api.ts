@@ -347,6 +347,24 @@ export interface DescribedItem {
   equipSlots: number[]
   /** statistic icons chosen by the backend, in their display order; missing when there is none */
   badges?: ItemStatBadge[]
+  /** values that the game picked in a range when it made the unique or set item; missing when there is none */
+  rolls?: RolledValue[]
+}
+
+/** value picked by the game in a range of its tables */
+export interface RolledValue {
+  /** list of the item that shows the value; `sockets`: the number of sockets of the item */
+  place: 'properties' | 'setBonuses' | 'sockets'
+  /** index of its line in this list, missing when no line shows it */
+  line?: number
+  /** value of the item without what its sockets add, null when the item does not have the property */
+  value: number | null
+  /** ends of the range; `max` is the best one, even in a negative range */
+  min: number
+  max: number
+  inRange: boolean
+  /** text of the value alone, only without `line` and never for `sockets` */
+  text?: string
 }
 
 /** statistic shown by an icon in the lists of items */

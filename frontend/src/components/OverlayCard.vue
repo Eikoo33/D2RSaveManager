@@ -15,12 +15,13 @@ import OverlayCardSet from './OverlayCardSet.vue'
 import OverlayCardTabs, { type CardTab } from './OverlayCardTabs.vue'
 import OverlayPlace from './OverlayPlace.vue'
 import OverlaySurface from './OverlaySurface.vue'
+import RollsList from './RollsList.vue'
 
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
  * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
- * its buttons, then the part of the open tab: the copies when there are several, the pieces of the set of the item.
- * There is no tab bar for a single part. The card is read again at each revision.
+ * its buttons, then the part of the open tab: the copies when there are several, its rolls, the pieces of its
+ * set. There is no tab bar for a single part. The card is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
  * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
  * mouse goes through the window to the game: the card then has no button.
@@ -98,12 +99,14 @@ watch(
 const tabs = computed(() => {
   const shown: CardTab[] = []
   if (copies.value && copies.value.length > 1) shown.push('copies')
+  if (described.value?.item.rolls) shown.push('rolls')
   if (described.value?.item.setKey) shown.push('set')
   return shown
 })
 /** tab chosen last. It stays chosen when the card takes another item, or for the time that its tab is gone */
 const chosen = ref<CardTab>('copies')
 const tab = computed(() => (tabs.value.includes(chosen.value) ? chosen.value : tabs.value[0]))
+const rollCount = computed(() => described.value!.item.rolls!.length)
 /** what a tab shows is a panel for the screen readers; without a bar, it is a part of the card like the others */
 const panelRole = computed(() => (tabs.value.length > 1 ? 'tabpanel' : undefined))
 
@@ -111,6 +114,7 @@ const surface = useTemplateRef('surface')
 const text = useTemplateRef('text')
 const actions = useTemplateRef('actions')
 const list = useTemplateRef<HTMLElement>('list')
+const rolls = useTemplateRef('rolls')
 const setPart = useTemplateRef('setPart')
 /** root element of a component of the card */
 const rootOf = (component: Readonly<Ref<{ $el: HTMLElement } | null>>) =>
@@ -119,6 +123,7 @@ usePostedHeight(rootOf(surface), [
   rootOf(text),
   rootOf(actions),
   list,
+  rootOf(rolls),
   computed(() => setPart.value?.pieces),
 ])
 </script>
@@ -158,6 +163,10 @@ usePostedHeight(rootOf(surface), [
             </li>
           </ul>
         </div>
+      </section>
+      <section v-else-if="tab === 'rolls'" :role="panelRole" class="card-part">
+        <h3 class="sub-title">{{ tCount('rolls.count', rollCount, { n: rollCount }) }}</h3>
+        <div class="scroll"><RollsList ref="rolls" :item="described.item" /></div>
       </section>
       <OverlayCardSet
         v-else-if="tab === 'set'"
