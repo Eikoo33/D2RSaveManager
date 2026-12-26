@@ -793,7 +793,7 @@ The screens are checked at 1440 px and at 1100 px of width. Under that, the head
 
 ### Scrolling and empty lists
 
-- Every part that scrolls shows a thin gold bar: `scrollbar-width: thin`, thumb `--gold-deep` on a near-black track `#0a0908`. The rule is on every element. The page of the overlay is the exception: it has no bar around its surfaces ([Surfaces of the overlay](#surfaces-of-the-overlay)).
+- Every part that scrolls shows a thin gold bar: `scrollbar-width: thin`, thumb `--gold-deep` on a near-black track `#0a0908`. The rule is on every element. The overlay is the exception. Its page has no bar around the surfaces ([Surfaces of the overlay](#surfaces-of-the-overlay)).
 - Scrolling areas carry the class `.scroll` (`overflow: auto`), or are the `.window-body` of a window.
 - An empty list shows a centred muted text (`.empty`).
 - When the mode shown has no save at all, that text names the mode instead: "No save in Reign of the Warlock, Hardcore."

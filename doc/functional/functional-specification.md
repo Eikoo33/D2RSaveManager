@@ -3442,7 +3442,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
   - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
-  - **Choice lost**: a row that leaves the results is no longer chosen, even when it comes back later. An emptied field loses the choice too. A failed search keeps it.
+  - **Choice lost**: a row that leaves the results is no longer chosen. When it comes back later, it is not chosen again. An emptied field loses the choice too. A failed search keeps it.
   - **Reopening**: the text and the filter are still there.
   - **Messages**:
 
@@ -3454,7 +3454,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search, and the message is above them.
+    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search. The message is above them.
     - A message in red takes the place of the other messages.
     - When the field becomes blank, the rows and the reason of a failed search leave at once.
   - **Failed search**: it starts again by itself.
