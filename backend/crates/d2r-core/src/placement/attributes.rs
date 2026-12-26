@@ -314,7 +314,7 @@ impl WearerProfile {
         item: &Item,
         others: impl Iterator<Item = (usize, &'a Item)>,
     ) -> bool {
-        let required = required_attributes(CodecTables::game(kind), item);
+        let required = required_attributes(ItemDescriber::game(kind), item);
         if required.strength.or(required.dexterity).is_none() {
             return true;
         }
@@ -431,10 +431,9 @@ fn source_stats<'a>(
     let mut raw: Vec<(ItemSource, Vec<ItemStat>)> = Vec::new();
     let describer = ItemDescriber::game(kind);
     for &(index, item) in &active {
-        let socketed = property_stats(describer, socketed_properties(describer, item));
         raw.push((
             ItemSource::Item { index },
-            stats_of(item).cloned().chain(socketed).collect(),
+            given_stats(describer, item).collect(),
         ));
         let bonuses: Vec<ItemStat> = own_set_bonuses(kind, item, &worn_pieces).cloned().collect();
         if !bonuses.is_empty() {
@@ -500,7 +499,7 @@ pub(crate) fn mercenary_skill_bonuses(
 }
 
 /// The stats `properties` give, read in the tables of `describer`.
-pub(crate) fn property_stats<'a>(
+fn property_stats<'a>(
     describer: ItemDescriber<'a>,
     properties: impl IntoIterator<Item = &'a Property> + 'a,
 ) -> impl Iterator<Item = ItemStat> + 'a {
@@ -536,7 +535,7 @@ fn resolve<'a>(kind: GameKind, stats: impl Iterator<Item = &'a ItemStat>, level:
 
 /// The properties the runes and gems in the sockets of `item` give it (`gems.txt` of
 /// `describer`), by what `item` is: a weapon, a shield, otherwise an armour.
-pub(crate) fn socketed_properties<'a>(
+fn socketed_properties<'a>(
     describer: ItemDescriber<'a>,
     item: &'a Item,
 ) -> impl Iterator<Item = &'a Property> + 'a {
@@ -646,9 +645,20 @@ fn own_set_bonuses<'a>(
         .flat_map(|(_, stats)| stats)
 }
 
-/// The stats an active `item` gives: its own, those of its runeword and those of the items
-/// in its sockets.
-pub(crate) fn stats_of(item: &Item) -> impl Iterator<Item = &ItemStat> {
+/// Every stat `item` gives, set bonuses excepted: its own, those of its runeword, those of the jewels in its
+/// sockets, then those of the gems and runes in its sockets, read in the tables of
+/// `describer`.
+pub(crate) fn given_stats<'a>(
+    describer: ItemDescriber<'a>,
+    item: &'a Item,
+) -> impl Iterator<Item = ItemStat> + 'a {
+    let gems_and_runes = property_stats(describer, socketed_properties(describer, item));
+    saved_stats(item).cloned().chain(gems_and_runes)
+}
+
+/// The stats saved with `item`: its own, those of its runeword and those of the items in its
+/// sockets (a gem or a rune saves none).
+fn saved_stats(item: &Item) -> impl Iterator<Item = &ItemStat> {
     item.stats
         .iter()
         .chain(&item.runeword_stats)
@@ -1206,6 +1216,13 @@ mod tests {
             worn("kri", 4, &[(STRENGTH, 5)]),
         ];
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn a_hel_rune_makes_its_holder_count_for_a_wearer_its_base_is_too_demanding_for() {
+        // a Kriss requires 45 dexterity, 36 with the -20 % of a Hel: its Fal gives 10 strength
+        let items = vec![socketed("kri", 4, &["r15", "r19"])];
+        assert_eq!(of(&character(items)), attributes((82, 92), (40, 40)));
     }
 
     #[test]

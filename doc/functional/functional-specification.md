@@ -880,11 +880,15 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-obj-03"></a>**RG-OBJ-03** The required strength, dexterity and class are the game's.
   - **Strength and dexterity**:
     1. the requirement of the base, from the game's tables of the bases;
-    2. changed by the "Requirements ±x%" / "Conditions requises : ±x%" of the item, of its runeword and of the jewels in its sockets (truncated toward 0);
+    2. changed by the "Requirements ±x%" / "Conditions requises : ±x%" of the item, of its runeword and of the jewels, runes and gems in its sockets (truncated toward 0);
     3. then 10 less for an ethereal item, at least 0;
     4. then the highest with its socketed items.
 
-    No requirement when 0. The order of steps 2 and 3 is a hypothesis to check in the game: see the Backlog task TASK-30. The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity).
+    No requirement when 0. The game confirms the order of steps 2 and 3. Two cases are deduced from the game, to check:
+    - a Hel rune in the socket of an item without a runeword;
+    - the −15 % of a Hel rune in a helm, a body armour or a shield.
+
+    The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity).
   - **Class**: the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language.
   - **Shown**: the card of the item shows them ([`EF-OBJ-05`](#ef-obj-05)). Fields of the API: [data-model.md](../technical/data-model.md).
   - **Move warnings**: the strength and dexterity warnings of the move compare with these values ([`RG-DEP-08`](#rg-dep-08)).

@@ -12,7 +12,7 @@ use super::stats::Properties;
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
-use crate::placement::attributes::{property_stats, socketed_properties, stats_of};
+use crate::placement::attributes::given_stats;
 use crate::placement::equipment::{accepted_slot_numbers, required_class_id};
 use crate::skills_and_classes::class_name;
 use crate::translations;
@@ -138,8 +138,7 @@ impl ItemDescriber<'_> {
             _ => (None, None),
         };
 
-        let gems_and_runes = property_stats(*self, socketed_properties(*self, item));
-        let stats: Vec<ItemStat> = stats_of(item).cloned().chain(gems_and_runes).collect();
+        let stats: Vec<ItemStat> = given_stats(*self, item).collect();
         let set_bonuses = item
             .set_bonus_stats
             .iter()
@@ -156,7 +155,7 @@ impl ItemDescriber<'_> {
         let RequiredAttributes {
             strength: strength_req,
             dexterity: dexterity_req,
-        } = required_attributes(self.codec, item);
+        } = required_attributes(*self, item);
         let required_class = required_class_id(&base.type_code).map(|id| RequiredClass {
             id,
             name: class_name(self.strings, id, language),
@@ -866,6 +865,40 @@ mod tests {
         };
         let shako = socketed(item("uap", NORMAL), vec![jewel(-15), jewel(-5)]);
         assert_eq!(attributes(&shako), (Some(40), None));
+    }
+
+    #[test]
+    fn the_requirement_percent_of_the_hel_rune_of_a_runeword_lowers_its_holder() {
+        // Breath of the Dying (Vex, Hel, El, Eld, Zod, Eth) in an ethereal War Pike (7p7,
+        // reqstr 165, reqdex 106): 165 - 33 - 10 and 106 - 21.2 - 10, as the game shows
+        let runes = ["r26", "r15", "r01", "r02", "r33", "r05"];
+        let breath_of_the_dying = socketed(
+            Item {
+                flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_ETHEREAL | FLAG_RUNEWORD),
+                ..item("7p7", NORMAL)
+            },
+            runes.map(|code| item(code, NORMAL)).to_vec(),
+        );
+        assert_eq!(attributes(&breath_of_the_dying), (Some(122), Some(75)));
+    }
+
+    #[test]
+    fn a_hel_rune_lowers_its_holder_without_a_runeword_by_the_kind_of_the_holder() {
+        // gems.txt: -20 % in a weapon, -15 % in an armour or a shield, summed with the others
+        let with_hel = |code| socketed(item(code, NORMAL), vec![item("r15", NORMAL)]);
+        // 7p7 (War Pike): 165 - 33 and 106 - 21.2
+        assert_eq!(attributes(&with_hel("7p7")), (Some(132), Some(85)));
+        // uap (Shako): 50 - 7.5; uit (Monarch): 156 - 23.4
+        assert_eq!(attributes(&with_hel("uap")), (Some(43), None));
+        assert_eq!(attributes(&with_hel("uit")), (Some(133), None));
+        // two Hel and a jewel of -5 % in a War Pike, -45 %: 165 - 74.25 and 106 - 47.7
+        let jewel = Item {
+            stats: vec![stat(ITEM_REQ_PERCENT, -5)],
+            ..item("jew", MAGIC)
+        };
+        let hel = || item("r15", NORMAL);
+        let pike = socketed(item("7p7", NORMAL), vec![hel(), jewel, hel()]);
+        assert_eq!(attributes(&pike), (Some(91), Some(59)));
     }
 
     #[test]
