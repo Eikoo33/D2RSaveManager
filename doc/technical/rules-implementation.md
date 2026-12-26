@@ -1111,8 +1111,10 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
 | `in_hands` | the weapon on each of the two slots, among the items that count |
-| `held_weapons` | the usable weapon of each hand of the character. `single_weapon` keeps the case of one weapon, `character_weapons` the case of two |
-| `mercenary_weapon` | the weapon of the mercenary, and the statistics of its items that count for its hits. With two weapons, it is the one of the right hand |
+| `held_weapons` | the usable weapon of each hand of the character |
+| `single_weapon` | the weapon of `held_weapons` when there is only one |
+| `character_weapons` | the weapons of `held_weapons` when there are two |
+| `mercenary_weapon` | the weapon of the mercenary, and the statistics of its items that count for its hits. With two weapons, it gives the weapon of the right hand |
 | `weapon_damage` | the damages of the character with a given weapon. It takes the percents of the masteries as an argument |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
@@ -1125,7 +1127,13 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
 
-`physical` and `poison` apply the same rules to every wearer: a character with bare hands, with one or two weapons, and a mercenary. `attack::mercenary_attack_rating` reads its statistics from `mercenary_weapon` too.
+`physical` and `poison` apply the same rules to every wearer:
+
+- a character with bare hands;
+- a character with one weapon or with two;
+- a mercenary.
+
+`attack::mercenary_attack_rating` also reads its statistics from `mercenary_weapon`.
 
 ### Mastery of a weapon
 
@@ -1137,11 +1145,17 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
 | `passives::WeaponMastery` | the result: `attack_rating` and `damage`, one line per skill |
 | `CodecTables::is_type` | whether an item type is a given type or descends from it (`itemtypes.txt`) |
 | `with_skills::character_with_skills` | the attack rating and the damage with the mastery of the only weapon |
-| `two_weapons::character_two_weapons` | the same for each of two weapons |
+| `two_weapons::character_two_weapons` | the attack rating and the damage with the mastery of each of two weapons |
 
 - `weapon_mastery` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
 - `weapon_mastery` reads neither the statistics of the thrown weapons nor `passivereqweaponcount`.
-- The tests of `with_skills.rs` check one weapon, bare hands, a weapon that cannot be used, a weapon of another type, a throwing knife and Levitate.
+- The tests of `with_skills.rs` check these cases:
+  - one weapon;
+  - bare hands;
+  - a weapon that the character cannot use;
+  - a weapon of another type;
+  - a throwing knife;
+  - Levitate.
 
 ### Two weapons in hand
 
@@ -1155,7 +1169,7 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `damage::character_weapons` | the usable weapon of each hand |
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
-| `placement::attributes::mercenary_hit_totals` | the same for a mercenary with two weapons |
+| `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for a mercenary with two weapons |
 | `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
 | `damage::weapon_damage` | the damages of a weapon |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |

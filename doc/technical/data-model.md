@@ -19,7 +19,7 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/saves_dto.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
-| `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `WeaponStatsWithSkills`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack`, the damages of `d2r_core::statistics::damage` the lines of `d2r_core::statistics::advanced`, the values of `d2r_core::statistics::with_skills` and those of `d2r_core::statistics::two_weapons` |
+| `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `WeaponStatsWithSkills`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack`, the damages of `d2r_core::statistics::damage`, the lines of `d2r_core::statistics::advanced`, the values of `d2r_core::statistics::with_skills` and those of `d2r_core::statistics::two_weapons` |
 | `backend/crates/d2r-app/src/scan/items_dto.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `backend/crates/d2r-app/src/archive/archive_dto.rs` | `MoveResult` |
@@ -420,7 +420,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 | an element of `withSkills` | null when the skills change no value with this weapon set. Both elements are null when the save could not be read |
 | `resistances` | the resistances with the skills, capped. Null for an element that no skill raises |
 | `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `stamina` is the maximum stamina. `attackRating` counts the mastery of the only weapon that the character can use |
-| `damage` | every damage that is not 0, when the mastery of the only weapon that the character can use changes them. Null otherwise. With a weapon in each hand, it is null and the masteries are in `twoWeapons` |
+| `damage` | every damage that is not 0, with the mastery of the only weapon that the character can use. Null when no mastery changes them. Null with a weapon in each hand. The masteries are then in `twoWeapons` |
 | `advanced` | only the lines that the skills change or add. Each one replaces the line of `CharacterStats.advanced` with the same `stat` and `layer`. When `CharacterStats.advanced` has no such line, the line comes from the skills alone |
 | `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each skill has its own `skill` line |
 
@@ -610,7 +610,11 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `skill` | physical only, and only in a `withSkills`: the damage a mastery gives |
 | `rounding` | the rounding of the physical damage and of the poison damage |
 
-- `name`: the name of the item (`item`, `ownSetBonus`), of the set (`setBonus`) or of the skill (`skill`), in the item language. Null otherwise.
+- `name`: a name in the item language, by `kind`:
+  - `item`, `ownSetBonus`: the name of the item;
+  - `setBonus`: the name of the set;
+  - `skill`: the name of the skill;
+  - the other kinds: null.
 - `itemId`: as in `SourceLine`.
 - `pieces`: `setBonus` only.
 - `level`: `skill` only. It is the level of the skill. The other lines have no `level`.

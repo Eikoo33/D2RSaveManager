@@ -572,8 +572,9 @@ This field gives the values that the passive skills of the character change ([`R
 
 - `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. `stamina` is the maximum stamina.
 - `attackRating` counts the mastery of the weapon when the character can use one weapon only.
-- `damage` is the full list of the `DamageLine`s when the mastery of this weapon changes them. Otherwise it is null. The mastery only changes the physical damage, by a line of kind `skill`.
-- With a weapon in each hand, no mastery is in this field. `damage` is null. The masteries are in [`twoWeapons`](#twoweapons-of-stats).
+- `damage` is the full list of the `DamageLine`s when the mastery of this weapon changes them. Otherwise it is null.
+- The mastery only changes the physical damage. Its line has the kind `skill`.
+- With a weapon in each hand, this field counts no mastery. `damage` is null. The masteries are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.

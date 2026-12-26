@@ -2332,10 +2332,16 @@ The physical damage is computed in four steps.
 The weapon:
 
 - it is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see [Active items](#active-items)). Otherwise there is no weapon;
-- a Barbarian can hold two swords ([What each kind wears](#what-each-kind-wears)). The weapon is then the one of the right hand. The statistics of the other sword that act on the hits do not count, as for a character with [two weapons](#two-weapons-in-hand). To give one damage only is a choice of the application. What the game shows for two swords is to check;
 - without a weapon, there is no attribute bonus;
 - its own enhanced damage is `item_mindamage_percent` on the minimum and `item_maxdamage_percent` on the maximum, those of its source: its statistics, its runeword, its socketed items and runes;
 - an ethereal weapon has half more base damage, rounded down, before its enhanced damage.
+
+A Barbarian can hold two swords ([What each kind wears](#what-each-kind-wears)):
+
+- The weapon is then the one of the right hand.
+- The statistics of the other sword that act on the hits do not count. The rule is the same for a character with [two weapons](#two-weapons-in-hand).
+- The application gives one damage only. This is a choice of the application.
+- What the game shows for two swords is to check.
 
 The base damage of the weapon, in `weapons.txt`:
 
@@ -2376,7 +2382,7 @@ Other readings give the same damage of Valhara. They are to check in the game:
 
 **Step 4: the normal damage.** The normal damage (`item_normaldamage`, "+400 Damage" of the runeword Grief) is added after the percents. No percent raises it. It is in the line of the item that gives it.
 
-- A capture of the game confirms this step for a character with [two weapons](#values-of-two-weapons), Picsou. It shows what the Character screen displays, not what a hit does.
+- A capture of the game confirms this step for Picsou, who holds [two weapons](#values-of-two-weapons). The capture shows what the Character screen displays, not what a hit does.
 - With one weapon, with bare hands and for a mercenary, this step is deduced from that capture. It is to check.
 
 **Not counted.**
@@ -2404,7 +2410,7 @@ Their per level maximums (`op` 2) are resolved as for the other statistics.
 The same rule applies to a mercenary and to a character.
 
 1. Add the damages per frame of the sources (`poisonmindam`, `poisonmaxdam`). They are in 256ths.
-2. Take the average length of the sources that have one (`poisonlength`). It is in whole frames, rounded down.
+2. Average the lengths of the sources (`poisonlength`). A source without a length is left out. The average is in whole frames, rounded down.
 3. Compute the damage: `sum × average length / 256`, rounded down.
 
 - The length shown is the average length in seconds of 25 frames, rounded down.
@@ -2497,8 +2503,10 @@ What supports the rules of this computation:
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the capture of Valhara |
 | the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items. The exact limits of the exception are to check |
 | the maximum damage per level counts as flat damage | confirmed by the capture of Valhara. Her bow has 270 at level 90 |
-| the percent of the mastery is added to the other percents | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand): 48 % for the strength and 53 % for Blade Mastery give 201 %. The two percents multiplied would give 226 %. To check with one weapon |
+| the percent of the mastery is added to the other percents | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon |
 | the normal damage is added after the percents | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon and with bare hands |
+
+The capture of Picsou shows that the percent of the mastery is added. He has 48 % for the strength and 53 % for Blade Mastery. Added, the two percents give 201 %. Multiplied, they would give 226 %.
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). Two captures of the game confirm the sum of the fire, cold and lightning damages for a character. The table below names them. The magic damage is to check. The poison damage of a character with one weapon or bare hands is to check too.
 
@@ -2576,14 +2584,16 @@ The capture shows a character with two weapons. With one weapon, the four rules 
 
 The capture shows Blade Mastery only. The other masteries have the same two statistics. They are to check.
 
-**Levitate** has the column `passivereqweaponcount` at 1: it asks for one weapon. A Warlock cannot hold two. A bow or a crossbow is a weapon too, so Levitate counts for it. This is to check.
+**Levitate** asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
 
-**Example to check.** Picsou with weapon set I and Grief as his only weapon: attack rating 1742 and damage 541–632, as with his two weapons. A shield can add its own bonuses.
+**Example to check.** With weapon set I and Grief as his only weapon, Picsou would have an attack rating of 1742 and a damage of 541–632. Grief has the same values when he holds his two weapons. A shield can add its own bonuses.
 
 **What a mastery gives and the application does not count:**
 
 - the critical chance (`passive_mastery_melee_crit`), for every mastery of the table. No value of the sheet shows it;
-- the lower requirements of the items (`passive_mastery_item_req_percent`), for Levitate. So the application can say that a Warlock cannot use a weapon that he can use in the game. This is to check.
+- the lower requirements of the items (`passive_mastery_item_req_percent`), for Levitate.
+
+The application does not lower these requirements. So it can say that a Warlock cannot use a weapon, while he can use it in the game. This is to check.
 
 **What has no mastery:**
 
@@ -2593,7 +2603,13 @@ The capture shows Blade Mastery only. The other masteries have the same two stat
 | a weapon the character cannot use | none: the character has the values of its bare hands | deduced from the game, to check |
 | a weapon at the moment it is thrown | none: the sheet does not give the throwing damage | a limit of the application. See Throwing Mastery below |
 
-**Weapons that can be thrown.** The sheet gives their values in the hand. Their types descend from those of the other weapons (`itemtypes.txt`). So Blade Mastery counts for a throwing knife, Axe Mastery for a throwing axe and Spear Mastery for a javelin. This is to check.
+**Weapons that can be thrown.** The sheet gives their values in the hand. Their types descend from those of the other weapons (`itemtypes.txt`). So the masteries of these other weapons count for them. This is to check.
+
+| Weapon | Mastery that counts |
+|---|---|
+| a throwing knife | Blade Mastery |
+| a throwing axe | Axe Mastery |
+| a javelin | Spear Mastery |
 
 **Throwing Mastery** (`passiveitype` `thro`) does not count. No value of the sheet shows what it gives:
 
@@ -3553,7 +3569,7 @@ A passive skill or an aura gives statistics to its wearer. `skills.txt` holds th
 
 #### Columns of a skill
 
-Source: `skills.txt`. Each kind of game has its own table. The kinds are the Expansion and Reign of the Warlock. The two tables have the same columns, except `periodicClearAura`. Only Reign of the Warlock has it, and the application does not read it. The numbered columns have the same first and last numbers in both. Example: `Param1` to `Param20`.
+Source: `skills.txt`. Each kind of game has its own table. The kinds are the Expansion and Reign of the Warlock. The two tables have the same columns, except `periodicClearAura`. Only Reign of the Warlock has it. The application does not read it. The numbered columns have the same first and last numbers in both. Example: `Param1` to `Param20`.
 
 | Columns | What they hold |
 |---|---|

@@ -426,7 +426,7 @@ The interface is a web application, served on the user's machine by the backend,
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)");
       - the physical damage with its sources (base, items, strength…);
       - the total.
-    - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. They are to check in the game for a mercenary.
+    - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. These two rules are to check in the game for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
   - **Two swords**: a Barbarian can hold two. Its attack rating and its damage are those of the sword of its right hand. What the game shows is to check.
   - **Layout**:
@@ -617,7 +617,7 @@ The interface is a web application, served on the user's machine by the backend,
     - Increased Speed: the sheet has no value that it changes;
     - the skills that give a statistic to the summoned creatures, such as Summon Resist;
     - the skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
-  - **Known difference**: the application gives a higher mana regeneration than the game to a character whose items raise the skill Warmth. A character with Warmth that no item raises was not checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
+  - **Known difference**: the items of a character can raise its skill Warmth. The application then gives a higher mana regeneration than the game. A character with Warmth that no item raises was not checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its statistics count no skill.
   - **Interface**: the tabs of the sheet do not show the values with the skills yet (Backlog task TASK-27).
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
@@ -695,13 +695,13 @@ The interface is a web application, served on the user's machine by the backend,
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)).
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each.
-  - **Bare hands**: a character without a weapon that it can use has the damage of its bare hands. No mastery raises it.
-  - **Mastery of the weapon**: it counts for the weapons of its type. It gives a second value to the attack rating and to the damage, "with the skills". This is the value that the game shows. Its detail has a line for the mastery, with its level.
+  - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it.
+  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". This is the value that the game shows. Its detail has a line for the mastery, with its level.
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first. This order is to check in the game.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of each weapon counts for this weapon alone.
     - The detail of these values has the same lines as with one weapon.
-    - **Interface**: the tab does not show these values yet (Backlog task TASK-196). The line of the attack rating shows one value. It counts the items, both weapons included, and no skill. The line of the damage shows a dash. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
+    - **Interface**: the tab does not show these values yet (Backlog task TASK-196). The line of the attack rating shows one value. It counts the items, both weapons included. It counts no skill. The line of the damage shows a dash. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
   - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
   - **To check in the game**:
 
@@ -3552,7 +3552,7 @@ API errors are rendered in the interface language.
 
 - The statistics of a character leave out some skills and every aura. The list is in [`RG-PERS-03`](#rg-pers-03).
 - The statistics of a mercenary leave out every skill and every aura ([`RG-PERS-03`](#rg-pers-03)).
-- The mana regeneration of a character whose items raise the skill Warmth is higher than in the game ([`RG-PERS-03`](#rg-pers-03)).
+- When the items of a character raise its skill Warmth, its mana regeneration is higher than in the game ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
 - The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 
