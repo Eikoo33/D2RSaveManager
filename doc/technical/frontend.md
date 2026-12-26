@@ -4647,7 +4647,7 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 - `shortcutSent` says whether the last save carried the shortcut. If it did, the message shows under the field of the shortcut, not under the settings. The message also disappears at the next capture.
 - The radio buttons are transparent, not removed. So the arrows of the keyboard go from one place to the next.
 - The labels of the radio buttons show the state. The label of the chosen place has a gold veil of 28 %, like the chosen quick filter. The opacity does not change this veil.
-- The page only saves the place and the shortcut. The program of the overlay reads them by itself and follows them within about 5 s (see [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) and [Keyboard and mouse](../design/overlay-study.md#keyboard-and-mouse)).
+- The page only saves the place and the shortcut. The program of the overlay reads them by itself. It follows a change within about 5 s. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) and [Keyboard and mouse](../design/overlay-study.md#keyboard-and-mouse).
 - There is no setting for the screen.
 
 #### Capture of the shortcut

@@ -3576,8 +3576,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - a click on the card does nothing. It does not reach the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first.
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
-    - Every open card goes with it. These are the pinned cards.
-    - A card keeps the same place on the new screen, whether the user has moved it or not. If it would leave this screen, it moves just enough to be whole inside.
+    - Every open card goes with it. Only pinned cards are still open at that moment.
+    - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
     - A card that is too high or too wide for the new screen becomes smaller.
   - **Move**: the user drags a card by its head. The card stays inside its screen. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.

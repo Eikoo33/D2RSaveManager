@@ -2128,7 +2128,13 @@ The task starts even if Windows refuses the icon.
 
 ### d2r-overlay modules
 
-This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing inside the game. It only asks Windows about the windows and the screens: which window is in the foreground, which one is the one of the game, where it is, and which screens exist. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
+This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing inside the game. It only asks Windows about the windows and the screens:
+
+- which window is in the foreground;
+- which window is the one of the game, and where it is;
+- which screens exist.
+
+The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
 
 ```mermaid
 flowchart LR
@@ -2169,7 +2175,7 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay and its cards. The overlay is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay, and the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The address of a pinned card ends with `/pinned` |
 | `event` | functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
@@ -2207,7 +2213,7 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 
 1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
 2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the cards.
-3. If the window is not one of these, `Session` asks whether it is one of the game. It keeps the last window asked about, with the answer (`last_asked`). It asks again when the foreground goes to another window that is not one of the overlay. The next opening of the panel forgets the answer.
+3. If the window is not one of these, `Session` asks whether it is one of the game. The field `last_asked` keeps this window and the answer. `Session` asks again only for another window. A window of the overlay does not count as another one. The next opening of the panel forgets the answer.
 4. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Game`, `Other` or `None`.
 5. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
 
@@ -2229,7 +2235,7 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player.
 6. `Shell` moves each card, then resizes it. It then shows the panel.
 
-All the windows are on one screen. `Session` keeps one `Monitor` for all of them, and `Overlay` keeps one `Places`. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
+All the windows are on one screen. `Session` keeps one `Monitor` for all of them. `Overlay` keeps one `Places`. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
 
 `Monitor` holds the place of a screen on the desktop. `Monitor::places` gives the places of the windows on this screen, for one `OverlayPlace`. `look::corner` adds this place to the place of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
 
