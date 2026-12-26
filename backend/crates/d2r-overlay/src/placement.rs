@@ -1,4 +1,4 @@
-//! The place of the windows of the overlay on the main screen.
+//! The place of the windows of the overlay on their screen.
 
 /// Width and height of the band.
 const BAND: (f64, f64) = (148.0, 26.0);
@@ -13,7 +13,7 @@ const CARD_GAP: f64 = 16.0;
 /// Distance between the top of the screen and the card.
 const CARD_TOP: f64 = 60.0;
 
-/// The main screen, whose top left corner is the origin of the places.
+/// The screen of the overlay, whose top left corner is the origin of the places.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Screen {
     /// Width in physical pixels.

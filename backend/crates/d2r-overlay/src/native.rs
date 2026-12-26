@@ -5,9 +5,10 @@
 
 use std::time::Instant;
 
-use tao::dpi::LogicalSize;
+use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::Event as LoopEvent;
 use tao::event_loop::{EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
+use tao::monitor::MonitorHandle;
 use tao::platform::run_return::EventLoopExtRunReturn;
 use tao::platform::windows::{
     EventLoopBuilderExtWindows, WindowBuilderExtWindows, WindowExtWindows,
@@ -21,7 +22,7 @@ use wry::{
 
 use crate::backend;
 use crate::channel;
-use crate::game_window::{self, UserWindows};
+use crate::game_window::{self, Area, Monitor, UserWindows};
 use crate::look::{PageLook, WindowLook};
 use crate::overlay::Event;
 use crate::page_guard::refuse_new_window;
@@ -59,6 +60,15 @@ pub trait Desktop {
 /// The handle of `window` for the Win32 calls.
 pub(crate) fn handle(window: &Window) -> HWND {
     HWND(window.hwnd() as *mut _)
+}
+
+/// The size and the scale of `monitor`.
+fn screen(monitor: &MonitorHandle) -> Screen {
+    Screen {
+        width: monitor.size().width,
+        height: monitor.size().height,
+        scale_factor: monitor.scale_factor(),
+    }
 }
 
 /// Creates the windows of the overlay on `desktop`, then runs them until the overlay stops.
@@ -114,11 +124,22 @@ impl<D: Desktop> System for Native<D> {
     type Shortcut = D::Shortcut;
 
     fn screen(&self, target: &Self::Target) -> Option<Screen> {
-        target.primary_monitor().map(|screen| Screen {
-            width: screen.size().width,
-            height: screen.size().height,
-            scale_factor: screen.scale_factor(),
-        })
+        target.primary_monitor().as_ref().map(screen)
+    }
+
+    fn monitors(&self, target: &Self::Target) -> Vec<Monitor> {
+        target
+            .available_monitors()
+            .map(|monitor| Monitor {
+                left: monitor.position().x,
+                top: monitor.position().y,
+                screen: screen(&monitor),
+            })
+            .collect()
+    }
+
+    fn area_of_game(&self) -> Option<Area> {
+        game_window::area_of_game(&self.windows)
     }
 
     fn window(&self, target: &Self::Target, look: WindowLook) -> Result<Window, Failure> {
@@ -196,6 +217,10 @@ impl<D: Desktop> System for Native<D> {
 
     fn resize(&self, window: &Window, size: LogicalSize<f64>) {
         window.set_inner_size(size);
+    }
+
+    fn move_to(&self, window: &Window, corner: PhysicalPosition<i32>) {
+        window.set_outer_position(corner);
     }
 
     fn now(&self) -> Instant {

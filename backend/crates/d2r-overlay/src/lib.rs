@@ -6,7 +6,8 @@
 //! `session` creates these windows and moves them through a trait. The real ones are in
 //! [`native`].
 //!
-//! The overlay reads nothing from the game and never simulates a key.
+//! The overlay reads nothing from the game and never simulates a key. It asks Windows which window
+//! is the one of the game and where it is (`game_window`), never what this window holds.
 
 mod backend;
 mod channel;

@@ -13,6 +13,10 @@ pub type Failure = Box<dyn std::error::Error>;
 /// The windows of the overlay. The band is always shown; the panel starts hidden, on the
 /// search; there is no card at first.
 pub(crate) trait OverlayWindows {
+    /// Moves the windows to the screen of the game before the panel opens. Gives their new
+    /// places, none when they stay where they are.
+    fn follow_game(&mut self) -> Option<Places>;
+
     /// Shows the panel and gives it the keyboard. False when Windows refuses the keyboard: the
     /// panel is shown all the same.
     fn show_panel(&mut self) -> Result<bool, Failure>;
@@ -60,6 +64,10 @@ impl Shell {
         for command in self.overlay.handle(event) {
             match command {
                 Command::ShowPanel => {
+                    let places = windows.follow_game();
+                    if let Some(height) = places.and_then(|places| self.overlay.fit(&places)) {
+                        windows.resize_panel(height);
+                    }
                     let shown = windows.show_panel();
                     if done("show the panel", shown) == Some(false) {
                         tracing::warn!("Windows refused the keyboard to the panel of the overlay");
@@ -111,6 +119,8 @@ mod tests {
     struct FakeWindows {
         keyboard_refused: bool,
         broken: bool,
+        /// Where the windows go before the opening of the panel.
+        moved: Option<Places>,
         asked: Vec<String>,
     }
 
@@ -126,6 +136,10 @@ mod tests {
     }
 
     impl OverlayWindows for FakeWindows {
+        fn follow_game(&mut self) -> Option<Places> {
+            self.moved
+        }
+
         fn show_panel(&mut self) -> Result<bool, Failure> {
             let given = !self.keyboard_refused;
             self.note("show the panel".to_owned(), given)
@@ -223,6 +237,28 @@ mod tests {
             ]
         );
         assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn a_panel_that_opens_on_another_screen_first_takes_its_height_there() {
+        let windows = || FakeWindows {
+            moved: Some(Places::on(Screen {
+                width: 1920,
+                height: 400,
+                scale_factor: 1.0,
+            })),
+            ..FakeWindows::default()
+        };
+        let (asked, _) = after(windows(), &[Event::ShortcutPressed]);
+        assert_eq!(asked, ["show the panel"]);
+        let (asked, _) = after(
+            windows(),
+            &[height(Window::Panel, 500), Event::ShortcutPressed],
+        );
+        assert_eq!(
+            asked,
+            ["panel height: 500", "panel height: 374", "show the panel"]
+        );
     }
 
     #[test]

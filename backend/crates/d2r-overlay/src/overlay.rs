@@ -107,6 +107,8 @@ pub struct Overlay {
     foreground: Held,
     /// Whether a card is shown, always false while the overlay is folded.
     card_shown: bool,
+    /// The height of the content of the panel, in logical pixels, once its page has given it.
+    panel_content: Option<f64>,
     /// The largest height of the panel, in logical pixels.
     panel_max_height: f64,
     /// The largest height of the card, in logical pixels.
@@ -123,9 +125,20 @@ impl Overlay {
             panel_view: View::Search,
             foreground: Held::NotYet,
             card_shown: false,
+            panel_content: None,
             panel_max_height: places.panel.height,
             card_max_height: places.card.height,
         }
+    }
+
+    /// The windows go to `places`, on another screen: they never grow higher than there. Gives
+    /// the height that the panel takes there, none while its page has not given that of its
+    /// content.
+    pub(crate) fn fit(&mut self, places: &Places) -> Option<f64> {
+        self.panel_max_height = places.panel.height;
+        self.card_max_height = places.card.height;
+        self.panel_content
+            .map(|height| height.min(self.panel_max_height))
     }
 
     /// The commands to apply, in their order, after `event`.
@@ -169,6 +182,7 @@ impl Overlay {
             // from a hidden window too, which then opens at the right size
             (_, Event::Page(Window::Panel, PageMessage::ContentHeight(height))) => {
                 let height = f64::from(height.get());
+                self.panel_content = Some(height);
                 vec![Command::ResizePanel(height.min(self.panel_max_height))]
             }
             (_, Event::Page(Window::Card, PageMessage::ContentHeight(height))) => {
@@ -541,6 +555,30 @@ mod tests {
             overlay.handle(content_height(Window::Card, 500)),
             [Command::ResizeCard(374.0)]
         );
+    }
+
+    #[test]
+    fn on_another_screen_the_windows_take_the_height_of_their_content_up_to_its_limits() {
+        let mut overlay = started();
+        let on = |width, height| {
+            Places::on(Screen {
+                width,
+                height,
+                scale_factor: 1.0,
+            })
+        };
+        assert_eq!(overlay.fit(&on(800, 400)), None);
+        assert_eq!(
+            overlay.handle(content_height(Window::Card, 700)),
+            [Command::ResizeCard(374.0)]
+        );
+        assert_eq!(
+            overlay.handle(content_height(Window::Panel, 500)),
+            [Command::ResizePanel(374.0)]
+        );
+        // the whole height of the content is kept for a higher screen
+        assert_eq!(overlay.fit(&on(1920, 1080)), Some(500.0));
+        assert_eq!(overlay.fit(&on(800, 300)), Some(274.0));
     }
 
     /// The hidden panel loads its page before its first opening, and a card can be closed before

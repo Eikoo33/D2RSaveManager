@@ -4,6 +4,7 @@ use tao::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
 use tao::window::WindowBuilder;
 
 use crate::event;
+use crate::game_window::Monitor;
 use crate::overlay::{Event, Window};
 use crate::page_guard;
 use crate::placement::Place;
@@ -18,12 +19,9 @@ pub(crate) struct WindowLook {
 }
 
 impl WindowLook {
-    /// A window at `place`, on a screen of `scale_factor` physical pixels per logical pixel. It
-    /// never takes the keyboard at its creation, and only if `focusable` afterwards.
-    pub(crate) fn at(place: Place, scale_factor: f64, visible: bool, focusable: bool) -> Self {
-        // in physical pixels: a logical position could be on several screens
-        let position: PhysicalPosition<i32> =
-            LogicalPosition::new(place.left, place.top).to_physical(scale_factor);
+    /// A window at `place` on `monitor`. It never takes the keyboard at its creation, and only
+    /// if `focusable` afterwards.
+    pub(crate) fn at(place: Place, monitor: &Monitor, visible: bool, focusable: bool) -> Self {
         WindowLook {
             attributes: WindowBuilder::new()
                 .with_title("D2R Save Manager overlay")
@@ -34,12 +32,20 @@ impl WindowLook {
                 .with_focusable(focusable)
                 .with_focused(false)
                 .with_visible(visible)
-                .with_position(position)
+                .with_position(corner(place.left, place.top, monitor))
                 .with_inner_size(LogicalSize::new(place.width, place.height)),
             skip_taskbar: true,
             undecorated_shadow: false,
         }
     }
+}
+
+/// The corner of a window at `left` and `top` on `monitor`. It is in physical pixels of the
+/// desktop: a logical position could be on several screens.
+pub(crate) fn corner(left: f64, top: f64, monitor: &Monitor) -> PhysicalPosition<i32> {
+    let from_monitor: PhysicalPosition<i32> =
+        LogicalPosition::new(left, top).to_physical(monitor.screen.scale_factor);
+    PhysicalPosition::new(monitor.left + from_monitor.x, monitor.top + from_monitor.y)
 }
 
 /// The page to create in a window: transparent like it, without the tools of a browser.
@@ -105,9 +111,10 @@ mod tests {
     use tracing::Level;
 
     use super::{PageLook, WindowLook};
+    use crate::game_window::Monitor;
     use crate::overlay::{Event, Window};
     use crate::page_message::PageMessage;
-    use crate::placement::Place;
+    use crate::placement::{Place, Screen};
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
 
@@ -118,9 +125,18 @@ mod tests {
         height: 26.0,
     };
 
+    /// The main screen, at this scale.
+    fn main_screen(scale_factor: f64) -> Monitor {
+        Monitor::main(Screen {
+            width: 1920,
+            height: 1080,
+            scale_factor,
+        })
+    }
+
     #[test]
     fn a_window_is_a_bare_transparent_surface_above_the_game_and_out_of_the_taskbar() {
-        let look = WindowLook::at(PLACE, 1.0, true, true);
+        let look = WindowLook::at(PLACE, &main_screen(1.0), true, true);
         let window = &look.attributes.window;
         assert_eq!(window.title, "D2R Save Manager overlay");
         assert!(window.transparent);
@@ -134,7 +150,7 @@ mod tests {
     #[test]
     fn a_window_never_takes_the_keyboard_at_its_creation() {
         for (visible, focusable) in [(true, false), (false, true)] {
-            let look = WindowLook::at(PLACE, 1.0, visible, focusable);
+            let look = WindowLook::at(PLACE, &main_screen(1.0), visible, focusable);
             let window = &look.attributes.window;
             assert!(!window.focused);
             assert_eq!(window.visible, visible);
@@ -146,7 +162,7 @@ mod tests {
     #[test]
     fn a_window_has_a_physical_position_and_a_logical_size() {
         for (scale_factor, left, top) in [(1.0, 886, 60), (1.25, 1108, 75), (1.5, 1329, 90)] {
-            let look = WindowLook::at(PLACE, scale_factor, true, false);
+            let look = WindowLook::at(PLACE, &main_screen(scale_factor), true, false);
             let window = &look.attributes.window;
             assert_eq!(
                 window.position,
@@ -156,6 +172,20 @@ mod tests {
                 window.inner_size,
                 Some(LogicalSize::new(148.0, 26.0).into())
             );
+        }
+    }
+
+    #[test]
+    fn a_window_of_another_screen_starts_from_its_corner() {
+        for (left, top, position) in [(1920, -200, (3249, -110)), (-2560, 0, (-1231, 90))] {
+            let monitor = Monitor {
+                left,
+                top,
+                ..main_screen(1.5)
+            };
+            let look = WindowLook::at(PLACE, &monitor, true, false);
+            let position = PhysicalPosition::new(position.0, position.1);
+            assert_eq!(look.attributes.window.position, Some(position.into()));
         }
     }
 

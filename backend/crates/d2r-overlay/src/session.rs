@@ -5,12 +5,13 @@
 use std::cell::Cell;
 use std::time::{Duration, Instant};
 
-use tao::dpi::LogicalSize;
+use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::WindowEvent;
 use tao::event_loop::ControlFlow as LoopFlow;
 
 use crate::event;
-use crate::look::{PageLook, WindowLook};
+use crate::game_window::{self, Area, Chosen, Monitor};
+use crate::look::{self, PageLook, WindowLook};
 use crate::overlay::{Event, Foreground, Window};
 use crate::placement::{Place, Places, Screen};
 use crate::shell::{Failure, OverlayWindows, Shell};
@@ -32,6 +33,12 @@ pub(crate) trait System {
 
     /// The main screen, none if there is no screen.
     fn screen(&self, target: &Self::Target) -> Option<Screen>;
+
+    /// Every screen, the main one included.
+    fn monitors(&self, target: &Self::Target) -> Vec<Monitor>;
+
+    /// The place of the window of the game, none without such a window in view.
+    fn area_of_game(&self) -> Option<Area>;
 
     /// Creates a window.
     fn window(&self, target: &Self::Target, look: WindowLook) -> Result<Self::Window, Failure>;
@@ -65,6 +72,9 @@ pub(crate) trait System {
     fn load(&self, page: &Self::Page, address: &str) -> Result<(), Failure>;
 
     fn resize(&self, window: &Self::Window, size: LogicalSize<f64>);
+
+    /// Moves the top left corner of `window`, without activating it.
+    fn move_to(&self, window: &Self::Window, corner: PhysicalPosition<i32>);
 
     fn now(&self) -> Instant;
 
@@ -109,10 +119,11 @@ impl<S: System> Session<S> {
         visible: bool,
     ) -> Result<Session<S>, Failure> {
         let interface_url = &launch.interface_url;
-        let screen = system.screen(target).ok_or("no main screen")?;
-        let places = Places::on(screen);
+        let chosen = chosen_screen(&system, target).ok_or("no main screen")?;
+        let monitor = chosen.monitor;
+        let places = Places::on(monitor.screen);
         let window = |system: &S, place: Place, visible: bool, focusable: bool| {
-            let look = WindowLook::at(place, screen.scale_factor, visible, focusable);
+            let look = WindowLook::at(place, &monitor, visible, focusable);
             system.window(target, look)
         };
 
@@ -141,8 +152,10 @@ impl<S: System> Session<S> {
         };
 
         let shortcut = event::registered(system.take_shortcut());
+        let shell = Shell::start(interface_url, &places);
+        tracing::info!("Overlay on {chosen}");
         Ok(Session {
-            shell: Shell::start(interface_url, &places),
+            shell,
             windows: Windows {
                 card: None,
                 panel,
@@ -150,7 +163,7 @@ impl<S: System> Session<S> {
                 button,
                 interface_url: interface_url.clone(),
                 places,
-                scale_factor: screen.scale_factor,
+                monitor,
                 visible,
                 next_look: None,
                 last_asked: Cell::new(None),
@@ -187,6 +200,13 @@ impl<S: System> Session<S> {
     }
 }
 
+/// The screen of the window of the game, or the main one. None if there is no screen.
+fn chosen_screen<S: System>(system: &S, target: &S::Target) -> Option<Chosen> {
+    let main = system.screen(target)?;
+    let monitors = system.monitors(target);
+    Some(game_window::chosen(system.area_of_game(), &monitors, main))
+}
+
 /// A window and its page, which is closed first.
 struct Surface<S: System> {
     page: S::Page,
@@ -202,8 +222,8 @@ struct Windows<S: System> {
     button: S::Window,
     interface_url: String,
     places: Places,
-    /// Physical pixels per logical pixel of the main screen.
-    scale_factor: f64,
+    /// The screen where the windows are.
+    monitor: Monitor,
     /// Whether a card is visible at its opening.
     visible: bool,
     /// When to look at the foreground, only while the panel is shown.
@@ -262,6 +282,33 @@ struct OnTarget<'a, S: System> {
 }
 
 impl<S: System> OverlayWindows for OnTarget<'_, S> {
+    /// An open panel stays where it is, and so does everything when there is no screen.
+    fn follow_game(&mut self) -> Option<Places> {
+        let windows = &mut *self.windows;
+        if windows.next_look.is_some() {
+            return None;
+        }
+        let chosen = chosen_screen(&windows.system, self.target)
+            .filter(|chosen| chosen.monitor != windows.monitor)?;
+        tracing::info!("Overlay moved to {chosen}");
+        let monitor = chosen.monitor;
+        let places = Places::on(monitor.screen);
+        for (window, place) in [
+            (&windows.band.window, places.band),
+            (&windows.button, places.button),
+            (&windows.panel.window, places.panel),
+        ] {
+            let corner = look::corner(place.left, place.top, &monitor);
+            windows.system.move_to(window, corner);
+            // after the move: a logical size follows the scale of the screen of its window
+            let size = LogicalSize::new(place.width, place.height);
+            windows.system.resize(window, size);
+        }
+        windows.monitor = monitor;
+        windows.places = places;
+        Some(places)
+    }
+
     fn show_panel(&mut self) -> Result<bool, Failure> {
         self.windows.next_look = Some(self.windows.system.now() + LOOK_PAUSE);
         self.windows.last_asked.set(None);
@@ -289,7 +336,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
             card,
             interface_url,
             places,
-            scale_factor,
+            monitor,
             visible,
             system,
             ..
@@ -297,7 +344,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         if let Some(card) = card {
             return system.load(&card.page, address);
         }
-        let look = WindowLook::at(places.card, *scale_factor, *visible, false);
+        let look = WindowLook::at(places.card, monitor, *visible, false);
         let window = system.window(self.target, look)?;
         let look = PageLook::of(Window::Card, address, interface_url);
         let page = system.page(&window, look)?;
@@ -337,6 +384,7 @@ mod tests {
     use tracing::Level;
 
     use super::{Happened, LOOK_PAUSE, Session, System};
+    use crate::game_window::{Area, Monitor};
     use crate::look::{PageLook, WindowLook};
     use crate::overlay::{Event, TrayOrder, Window};
     use crate::page_message::PageMessage;
@@ -393,6 +441,8 @@ mod tests {
         foreground: Cell<Option<isize>>,
         /// The handles of the windows asked whether they are of the game.
         asked: RefCell<Vec<isize>>,
+        /// The place of the window of the game.
+        game: Cell<Option<Area>>,
     }
 
     impl FakeSystem {
@@ -424,6 +474,15 @@ mod tests {
 
         fn screen(&self, target: &Option<Screen>) -> Option<Screen> {
             *target
+        }
+
+        fn monitors(&self, target: &Option<Screen>) -> Vec<Monitor> {
+            let main = target.map(Monitor::main);
+            main.into_iter().chain([SECOND]).collect()
+        }
+
+        fn area_of_game(&self) -> Option<Area> {
+            self.game.get()
         }
 
         /// The gesture says the physical place of the window, and whether it can be seen and
@@ -504,6 +563,11 @@ mod tests {
             self.done(&format!("resize {} to {width} x {height}", window.name));
         }
 
+        fn move_to(&self, window: &Part, corner: PhysicalPosition<i32>) {
+            let PhysicalPosition { x, y } = corner;
+            self.done(&format!("move {} to {x}, {y}", window.name));
+        }
+
         fn now(&self) -> Instant {
             start() + self.elapsed.get()
         }
@@ -546,14 +610,50 @@ mod tests {
         scale_factor: 1.0,
     };
 
+    /// The second screen, at the right of [`SCREEN`], lower and with another scale.
+    const SECOND: Monitor = Monitor {
+        left: 1920,
+        top: 100,
+        screen: Screen {
+            width: 2560,
+            height: 1000,
+            scale_factor: 2.0,
+        },
+    };
+
+    /// A window of the game on [`SCREEN`], then on [`SECOND`].
+    const GAME_ON_MAIN: Option<Area> = Some(Area {
+        left: 100,
+        top: 100,
+        right: 1700,
+        bottom: 1000,
+    });
+    const GAME_ON_SECOND: Option<Area> = Some(Area {
+        left: 1920,
+        top: 100,
+        right: 4480,
+        bottom: 1100,
+    });
+
     /// The session started on `screen` where the gesture `refused` fails, with its gestures.
     fn started_on(
         screen: Option<Screen>,
         visible: bool,
         refused: &'static str,
     ) -> (Result<Session<FakeSystem>, Failure>, Gestures) {
+        started_beside(None, screen, visible, refused)
+    }
+
+    /// The same, while the window of the game is at `game`.
+    fn started_beside(
+        game: Option<Area>,
+        screen: Option<Screen>,
+        visible: bool,
+        refused: &'static str,
+    ) -> (Result<Session<FakeSystem>, Failure>, Gestures) {
         let system = FakeSystem {
             refused,
+            game: Cell::new(game),
             ..FakeSystem::default()
         };
         let gestures = system.gestures.clone();
@@ -617,7 +717,35 @@ mod tests {
             ]
         );
         let started = "Overlay started on http://127.0.0.1:8080/";
-        assert_eq!(logs, [(Level::INFO, started.to_owned())]);
+        let screen = "Overlay on the main screen, no window of the game found: 1920 x 1080 at 0, 0";
+        assert_eq!(
+            logs,
+            [started, screen].map(|line| (Level::INFO, line.to_owned()))
+        );
+    }
+
+    #[test]
+    fn the_windows_are_created_on_the_screen_of_the_game() {
+        let ((session, gestures), logs) =
+            captured(|| started_beside(GAME_ON_SECOND, Some(SCREEN), true, ""));
+        follow(
+            &mut session.unwrap(),
+            &[Event::ShortcutPressed, open_card("7")],
+        );
+        let gestures = gestures.taken();
+        let created = |gesture: &&String| gesture.contains(" at ");
+        let created: Vec<_> = gestures.iter().filter(created).collect();
+        assert_eq!(
+            created,
+            [
+                "create the band at 3052, 100, 148 x 26, visible",
+                "create the button at 3160, 100, 40 x 26, visible",
+                "create the panel at 2560, 152, 640 x 474, hidden, focusable",
+                "create the card at 3872, 152, 304 x 474, visible",
+            ]
+        );
+        let screen = "Overlay on the screen of the game: 2560 x 1000 at 1920, 100";
+        assert_eq!(logs[1], (Level::INFO, screen.to_owned()));
     }
 
     #[test]
@@ -628,10 +756,10 @@ mod tests {
             scale_factor: 1.5,
         });
         let (session, gestures) = started_on(screen, true, "");
-        follow(
-            &mut session.unwrap(),
-            &[Event::ShortcutPressed, open_card("7")],
-        );
+        let mut session = session.unwrap();
+        for event in [Event::ShortcutPressed, open_card("7")] {
+            session.follow(Happened::Event(event), &screen);
+        }
         let gestures = gestures.taken();
         for created in [
             "create the band at 1809, 0, 148 x 26, visible",
@@ -691,7 +819,7 @@ mod tests {
     fn a_shortcut_refused_does_not_stop_the_start() {
         let ((session, _), logs) = captured(|| started_on(Some(SCREEN), true, "take the shortcut"));
         assert!(session.is_ok());
-        assert_eq!(logs.len(), 2, "{logs:?}");
+        assert_eq!(logs.len(), 3, "{logs:?}");
         assert_eq!(logs[0].0, Level::WARN);
         assert!(logs[0].1.starts_with("Shortcut Ctrl + Space refused: "));
     }
@@ -709,6 +837,124 @@ mod tests {
         assert_eq!(gestures, SHOW_PANEL);
         assert_eq!(logs.len(), 1, "{logs:?}");
         assert_eq!(logs[0].0, Level::WARN);
+    }
+
+    /// The gestures that move the overlay to [`SECOND`], and back to [`SCREEN`].
+    const TO_SECOND: [&str; 6] = [
+        "move the band to 3052, 100",
+        "resize the band to 148 x 26",
+        "move the button to 3160, 100",
+        "resize the button to 40 x 26",
+        "move the panel to 2560, 152",
+        "resize the panel to 640 x 474",
+    ];
+    const TO_MAIN: [&str; 6] = [
+        "move the band to 886, 0",
+        "resize the band to 148 x 26",
+        "move the button to 940, 0",
+        "resize the button to 40 x 26",
+        "move the panel to 640, 26",
+        "resize the panel to 640 x 544",
+    ];
+
+    #[test]
+    fn each_opening_follows_the_game_to_its_screen_before_the_panel_is_shown() {
+        let (session, gestures) = started_beside(GAME_ON_MAIN, Some(SCREEN), true, "");
+        let mut session = session.unwrap();
+        gestures.taken();
+        for (game, moved, line) in [
+            (GAME_ON_MAIN, &[][..], None),
+            (
+                GAME_ON_SECOND,
+                &TO_SECOND,
+                Some("Overlay moved to the screen of the game: 2560 x 1000 at 1920, 100"),
+            ),
+            (GAME_ON_SECOND, &[], None),
+            (
+                None,
+                &TO_MAIN,
+                Some(
+                    "Overlay moved to the main screen, no window of the game found: \
+                     1920 x 1080 at 0, 0",
+                ),
+            ),
+            // the same screen, for another reason
+            (GAME_ON_MAIN, &[], None),
+        ] {
+            session.windows.system.game.set(game);
+            let ((), logs) = captured(|| follow(&mut session, &[Event::ShortcutPressed]));
+            assert_eq!(gestures.taken(), [moved, &SHOW_PANEL].concat(), "{game:?}");
+            let line = line.map(|line| (Level::INFO, line.to_owned()));
+            assert_eq!(logs, Vec::from_iter(line));
+            follow(&mut session, &[Event::ShortcutPressed]);
+            gestures.taken();
+        }
+    }
+
+    #[test]
+    fn the_card_opens_on_the_screen_that_the_panel_followed() {
+        let (mut session, gestures) = started("");
+        session.windows.system.game.set(GAME_ON_SECOND);
+        follow(&mut session, &[Event::ShortcutPressed, open_card("7")]);
+        let card = "create the card at 3872, 152, 304 x 474, visible".to_owned();
+        let gestures = gestures.taken();
+        assert!(gestures.contains(&card), "{gestures:?}");
+    }
+
+    #[test]
+    fn an_open_panel_stays_on_its_screen_until_its_next_opening() {
+        let (mut session, gestures) = started("");
+        follow(&mut session, &[Event::ShortcutPressed]);
+        session.windows.system.game.set(GAME_ON_SECOND);
+        gestures.taken();
+        // the icon asks for the settings: the panel only takes the keyboard again
+        follow(&mut session, &[Event::Tray(TrayOrder::OpenSettings)]);
+        assert_eq!(gestures.taken()[1..], SHOW_PANEL);
+        follow(&mut session, &[Event::ShortcutPressed]);
+        gestures.taken();
+        follow(&mut session, &[Event::ShortcutPressed]);
+        assert_eq!(gestures.taken()[..6], TO_SECOND);
+    }
+
+    #[test]
+    fn the_overlay_stays_where_it_is_while_there_is_no_screen() {
+        let (mut session, gestures) = started("");
+        session.follow(Happened::Event(Event::ShortcutPressed), &None);
+        assert_eq!(gestures.taken(), SHOW_PANEL);
+    }
+
+    /// The page gives the height of its content once: it is kept for the other screens.
+    #[test]
+    fn the_panel_takes_the_height_of_its_content_on_each_screen() {
+        for (content, on_second, on_main) in [
+            (
+                500,
+                "resize the panel to 640 x 474",
+                "resize the panel to 640 x 500",
+            ),
+            (
+                300,
+                "resize the panel to 640 x 300",
+                "resize the panel to 640 x 300",
+            ),
+            (
+                900,
+                "resize the panel to 640 x 474",
+                "resize the panel to 640 x 544",
+            ),
+        ] {
+            let (mut session, gestures) = started("");
+            follow(&mut session, &[height(Window::Panel, content)]);
+            for (game, resized) in [(GAME_ON_SECOND, on_second), (GAME_ON_MAIN, on_main)] {
+                session.windows.system.game.set(game);
+                gestures.taken();
+                follow(&mut session, &[Event::ShortcutPressed]);
+                let gestures = gestures.taken();
+                let shown = gestures.iter().position(|gesture| gesture == SHOW_PANEL[0]);
+                assert_eq!(gestures[shown.unwrap() - 1], resized, "{content}");
+                follow(&mut session, &[Event::ShortcutPressed]);
+            }
+        }
     }
 
     #[test]

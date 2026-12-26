@@ -3,7 +3,7 @@
 //! backend runs on Windows only.
 
 use d2r_app::game_process::GameProbe;
-use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+use sysinfo::{Pid, Process, ProcessRefreshKind, ProcessesToUpdate, System};
 
 /// Image of the game.
 const D2R: &str = "D2R.exe";
@@ -27,31 +27,34 @@ impl ProcessProbe {
         }
     }
 
-    /// Whether the process of identifier `process` has the image looked for. Only this process
-    /// is looked at.
-    pub fn is_process(&self, process: u32) -> bool {
-        self.is_among(ProcessesToUpdate::Some(&[Pid::from_u32(process)]))
+    /// Those of `processes`, given by their identifiers, that have the image looked for. The
+    /// other processes of the system are not looked at.
+    pub fn among(&self, processes: &[u32]) -> Vec<u32> {
+        let processes: Vec<Pid> = processes.iter().copied().map(Pid::from_u32).collect();
+        self.found(ProcessesToUpdate::Some(&processes))
     }
 
-    /// Whether one of `processes` has the image looked for; not if they cannot be listed.
-    fn is_among(&self, processes: ProcessesToUpdate<'_>) -> bool {
-        System::new().is_ok_and(|mut system| {
+    /// The identifiers of those of `processes` that have the image looked for; none if they
+    /// cannot be listed.
+    fn found(&self, processes: ProcessesToUpdate<'_>) -> Vec<u32> {
+        let found = System::new().map(|mut system| {
             // the list of the processes only: neither memory, nor processor, nor command line
             system.refresh_processes_specifics(processes, true, ProcessRefreshKind::nothing());
-            system.processes().values().any(|process| {
-                process
-                    .name()
-                    .to_string_lossy()
-                    .eq_ignore_ascii_case(&self.image)
-            })
-        })
+            let has_image = |process: &&Process| {
+                let name = process.name().to_string_lossy();
+                name.eq_ignore_ascii_case(&self.image)
+            };
+            let found = system.processes().values().filter(has_image);
+            found.map(|process| process.pid().as_u32()).collect()
+        });
+        found.unwrap_or_default()
     }
 }
 
 impl GameProbe for ProcessProbe {
     /// Whether a process of the system has the image looked for.
     fn is_running(&self) -> bool {
-        self.is_among(ProcessesToUpdate::All)
+        !self.found(ProcessesToUpdate::All).is_empty()
     }
 }
 
@@ -75,15 +78,16 @@ mod tests {
     }
 
     #[test]
-    fn a_process_is_recognised_by_its_image_among_those_that_run() {
+    fn the_processes_that_have_the_image_are_found_among_those_given() {
         let exe = env::current_exe().expect("test executable");
         let image = exe.file_name().expect("image").to_string_lossy();
         let test = ProcessProbe::named(&image);
-        assert!(test.is_process(process::id()));
-        // the idle process of Windows, and one that does not exist: identifiers are multiples of 4
-        assert!(!test.is_process(0));
-        assert!(!test.is_process(u32::MAX));
-        assert!(!ProcessProbe::d2r().is_process(process::id()));
+        let id = process::id();
+        // the idle process of Windows has the identifier 0, and none has the last one
+        assert_eq!(test.among(&[0, id, u32::MAX]), [id]);
+        assert_eq!(test.among(&[0]), Vec::<u32>::new());
+        assert_eq!(test.among(&[]), Vec::<u32>::new());
+        assert_eq!(ProcessProbe::d2r().among(&[id]), Vec::<u32>::new());
     }
 
     #[test]

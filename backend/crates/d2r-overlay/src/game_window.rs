@@ -112,8 +112,9 @@ pub(crate) trait AllWindows {
     /// The identifier of the process that owns `window`.
     fn owner(&self, window: isize) -> u32;
 
-    /// Whether the process of this identifier is the game.
-    fn is_game_process(&self, process: u32) -> bool;
+    /// Those of `processes`, given by their identifiers, that are the game. One question costs
+    /// about 10 ms, whatever the number of processes.
+    fn game_among(&self, processes: &[u32]) -> Vec<u32>;
 
     /// The place of `window`, none if it no longer exists.
     fn area(&self, window: isize) -> Option<Area>;
@@ -121,18 +122,18 @@ pub(crate) trait AllWindows {
 
 /// Whether `window` is one of the game.
 pub(crate) fn is_of_game(windows: &impl AllWindows, window: isize) -> bool {
-    windows.is_game_process(windows.owner(window))
+    !windows.game_among(&[windows.owner(window)]).is_empty()
 }
 
 /// The place of the window of the game, the front one if it has several. None when the game does
 /// not run or when its window is minimised.
 pub(crate) fn area_of_game(windows: &impl AllWindows) -> Option<Area> {
-    windows
-        .top_level()
-        .into_iter()
-        .filter(|window| windows.is_shown(*window))
-        .find(|window| is_of_game(windows, *window))
-        .and_then(|window| windows.area(window))
+    let mut shown = windows.top_level();
+    shown.retain(|window| windows.is_shown(*window));
+    let owners: Vec<u32> = shown.iter().map(|window| windows.owner(*window)).collect();
+    let game = windows.game_among(&owners);
+    let front = owners.iter().position(|owner| game.contains(owner))?;
+    windows.area(shown[front])
 }
 
 /// The windows of the Windows session.
@@ -161,8 +162,8 @@ impl AllWindows for UserWindows {
         win32::owner(window)
     }
 
-    fn is_game_process(&self, process: u32) -> bool {
-        self.game.is_process(process)
+    fn game_among(&self, processes: &[u32]) -> Vec<u32> {
+        self.game.among(processes)
     }
 
     fn area(&self, window: isize) -> Option<Area> {
@@ -270,10 +271,10 @@ mod tests {
     const GAME: u32 = 40;
 
     /// Windows given by their handle, whether they are shown and the process that owns them.
-    /// Notes the processes looked at.
+    /// Notes the processes of each question.
     struct FakeWindows {
         windows: Vec<(isize, bool, u32)>,
-        looked_at: RefCell<Vec<u32>>,
+        looked_at: RefCell<Vec<Vec<u32>>>,
     }
 
     impl FakeWindows {
@@ -303,9 +304,10 @@ mod tests {
             self.find(window).2
         }
 
-        fn is_game_process(&self, process: u32) -> bool {
-            self.looked_at.borrow_mut().push(process);
-            process == GAME
+        fn game_among(&self, processes: &[u32]) -> Vec<u32> {
+            self.looked_at.borrow_mut().push(processes.to_vec());
+            let game = processes.iter().filter(|process| **process == GAME);
+            game.copied().collect()
         }
 
         /// The left side is the handle of the window.
@@ -325,8 +327,8 @@ mod tests {
         ];
         let windows = FakeWindows::new(&windows);
         assert_eq!(area_of_game(&windows), Some(area(3, 0, 1920, 1080)));
-        // nothing is asked about the process of a hidden window
-        assert_eq!(windows.looked_at.take(), [7, GAME]);
+        // one question for all the windows, without the hidden ones
+        assert_eq!(windows.looked_at.take(), [[7, GAME, GAME]]);
     }
 
     #[test]
@@ -351,8 +353,9 @@ mod tests {
         let windows = UserWindows {
             game: ProcessProbe::named(test.file_name().unwrap().to_str().unwrap()),
         };
-        assert!(windows.is_game_process(process::id()));
-        assert!(!UserWindows::new().is_game_process(process::id()));
+        assert_eq!(windows.game_among(&[process::id()]), [process::id()]);
+        let none = UserWindows::new().game_among(&[process::id()]);
+        assert_eq!(none, Vec::<u32>::new());
     }
 
     /// The desktop itself is a window, always shown, that covers the main screen at least. It is
