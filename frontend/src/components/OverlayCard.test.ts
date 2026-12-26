@@ -161,6 +161,17 @@ describe('copies of the item', () => {
   })
 })
 
+describe('tabs of the card', () => {
+  it.each([
+    ['with several copies', [copy(), onMule]],
+    ['with a single copy', [copy()]],
+  ])('are not drawn for an item that has a single one, %s', async (_, held) => {
+    items.mockResolvedValue(found(...held))
+    const w = await open()
+    expect(w.findAll('[role=tablist], [role=tab]')).toHaveLength(0)
+  })
+})
+
 describe('buttons of the card', () => {
   it('are between the description and the copies, for the copy described', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockReturnValue(new Promise(() => {}))
