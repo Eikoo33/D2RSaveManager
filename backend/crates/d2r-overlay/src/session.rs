@@ -56,6 +56,10 @@ pub(crate) trait System {
     /// Lets the mouse go through `window`.
     fn let_mouse_through(&self, window: &Self::Window) -> Result<(), Failure>;
 
+    /// Whether the mouse goes through `window`, which may be shown already, unlike with
+    /// [`System::let_mouse_through`].
+    fn pass_clicks(&self, window: &Self::Window, through: bool);
+
     /// Whether `page` receives the mouse and the keyboard.
     fn enable(&self, page: &Self::Page, enabled: bool);
 
@@ -470,6 +474,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     fn freeze_card(&mut self, card: CardId, frozen: bool) {
         self.windows.on_card(card, |windows, card| {
             windows.system.enable(&card.surface.page, !frozen);
+            windows.system.pass_clicks(&card.surface.window, frozen);
         });
     }
 
@@ -708,6 +713,11 @@ mod tests {
 
         fn let_mouse_through(&self, window: &Part) -> Result<(), Failure> {
             self.tried(&format!("let the mouse through {}", window.name))
+        }
+
+        fn pass_clicks(&self, window: &Part, through: bool) {
+            let gesture = if through { "go through" } else { "reach" };
+            self.done(&format!("the clicks {gesture} {}", window.name));
         }
 
         fn enable(&self, page: &Part, enabled: bool) {
@@ -1324,6 +1334,7 @@ mod tests {
             of_card(done(Event::ShortcutPressed, GAME_ON_SECOND)),
             [
                 "enable the page of card 0",
+                "the clicks reach card 0",
                 "move card 0 to 2576, 152",
                 "resize card 0 to 304 x 474",
                 &told_panel("card 0", true),
@@ -1341,6 +1352,7 @@ mod tests {
             of_card(done(Event::ShortcutPressed, None)),
             [
                 "enable the page of card 0",
+                "the clicks reach card 0",
                 "move card 0 to 308, 26",
                 "resize card 0 to 152 x 200",
                 &told_panel("card 0", true),
@@ -1577,6 +1589,7 @@ mod tests {
                 "create the page of card 1, Page(Card(CardId(1)), Fold): \
                  http://127.0.0.1:8080/overlay.html#/card/8",
                 "disable the page of card 0",
+                "the clicks go through card 0",
                 "end of the page of card 1",
                 "end of card 1",
                 &told_closed("8"),
@@ -1586,6 +1599,7 @@ mod tests {
                 BAND_TOLD_FOLDED,
                 &told_panel("card 0", false),
                 "enable the page of card 0",
+                "the clicks reach card 0",
                 "show the panel",
                 "bring the panel to the front",
                 "raise the band",
@@ -1659,6 +1673,7 @@ mod tests {
                 &[
                     "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/7/pinned",
                     "disable the page of card 0",
+                    "the clicks go through card 0",
                     front,
                     "hide the panel",
                     "raise the band",

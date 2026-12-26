@@ -52,7 +52,8 @@ pub(crate) trait OverlayWindows {
     /// pixels.
     fn move_card(&mut self, card: CardId, left: f64, top: f64);
 
-    /// Whether the page of `card` receives the mouse and the keyboard.
+    /// Leaves the clicks on `card` to the window under it if `frozen`, or gives them to its page,
+    /// with the keyboard.
     fn freeze_card(&mut self, card: CardId, frozen: bool);
 
     /// Removes `card`, if its window exists.

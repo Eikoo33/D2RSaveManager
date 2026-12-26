@@ -189,6 +189,10 @@ impl<D: Desktop> System for Native<D> {
         Ok(window.set_ignore_cursor_events(true)?)
     }
 
+    fn pass_clicks(&self, window: &Window, through: bool) {
+        win32::pass_clicks(handle(window), through);
+    }
+
     fn enable(&self, page: &WebView, enabled: bool) {
         win32::enable(page.hwnd(), enabled);
     }

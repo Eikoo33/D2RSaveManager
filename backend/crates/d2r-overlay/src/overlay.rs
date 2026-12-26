@@ -5,7 +5,8 @@
 //! a window, and only a gesture of the player produces it: the shortcut, a click on the band
 //! or the order "open the settings" of the notification-area icon. Hiding the panel is what gives
 //! the keyboard back to the game. The panel hides by itself once the player goes back to the game.
-//! A pinned card stays then: it is frozen, so that no click gives it the keyboard.
+//! A pinned card stays then: it is frozen. The clicks on it go to the game, and none gives it the
+//! keyboard.
 
 use std::num::NonZeroUsize;
 
@@ -119,9 +120,10 @@ pub enum Command {
     /// Moves the window of a card: the distances from the left side and from the top of the
     /// screen, in logical pixels.
     MoveCard(CardId, f64, f64),
-    /// Makes the page of a card receive neither the mouse nor the keyboard.
+    /// Leaves the clicks on a card to the window under it, the game. Its page receives neither the
+    /// mouse nor the keyboard.
     FreezeCard(CardId),
-    /// Gives the mouse and the keyboard back to the page of a card.
+    /// Gives the clicks on a card back to its page, with the keyboard.
     UnfreezeCard(CardId),
     /// Closes the window of a card.
     CloseCard(CardId),
@@ -417,7 +419,7 @@ impl Overlay {
         for mut card in std::mem::take(&mut self.cards) {
             if card.pinned {
                 card.grabbed = None;
-                // no click may give it the keyboard of the game
+                // the clicks on it are for the game, and none may give it the keyboard
                 commands.push(Command::FreezeCard(card.id));
                 self.cards.push(card);
             } else {
@@ -489,9 +491,6 @@ impl Overlay {
         let Some(index) = self.cards.iter().position(|card| card.id == id) else {
             return vec![];
         };
-        if message == PageMessage::AskPanel {
-            return vec![self.tell_panel(Window::Card(id))];
-        }
         let card = &mut self.cards[index];
         match (self.state, message) {
             // sent before the fold and received after it, "unpin" closes the card like the fold
@@ -516,6 +515,7 @@ impl Overlay {
                 let to = self.places.moved(from, x, y);
                 card.go_to(to)
             }
+            (_, PageMessage::AskPanel) => vec![self.tell_panel(Window::Card(id))],
             (_, PageMessage::ContentHeight(height)) => {
                 let height = f64::from(height.get());
                 card.content = Some(height);
