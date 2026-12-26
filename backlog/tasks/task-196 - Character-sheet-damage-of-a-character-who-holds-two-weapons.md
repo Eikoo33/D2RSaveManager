@@ -4,7 +4,7 @@ title: 'Character sheet: damage of a character who holds two weapons'
 status: To Do
 assignee: []
 created_date: '2026-12-26T14:20:07Z'
-updated_date: '2026-12-26T21:43:25Z'
+updated_date: '2026-12-26T22:54:29Z'
 labels:
   - backend
   - frontend
@@ -55,4 +55,7 @@ User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack 
 | 2026-12-26 | Levitate counts as a mastery of a weapon, for every weapon, bows included; it stays to check in the game | user |
 | 2026-12-26 | A mercenary who holds two swords gets one line per sword, like the character (replaces the right-hand sword chosen by the developer); increment to do after the front increment | user |
 | 2026-12-26 | A throwing weapon held in the hand gets the mastery of its type (Blade, Axe, Spear); Throwing Mastery does not count | user (choice of the developer accepted) |
+
+| 2026-12-26 | Mercenary with two swords, backend: mercenaryStats.twoWeapons is a flat array [right hand, left hand]; with two swords the single damage is null and the single attack rating counts both swords, like the character (e065f56b, runner GATES OK, 3575 tests) | developer, to confirm by the user |
+| 2026-12-26 | Work stopped on the user's request after this increment. Still to do before any merge: the front end of the mercenary lines (api.ts types damage non-null, SheetMercenary passes it to StatsPanel), frontend-character-sheet.md, user guide | user |
 <!-- SECTION:NOTES:END -->
