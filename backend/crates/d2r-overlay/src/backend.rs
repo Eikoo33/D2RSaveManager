@@ -330,8 +330,8 @@ mod tests {
 
     #[test]
     fn the_readings_asked_before_one_starts_are_one_and_the_watch_ends_with_who_asks() {
-        let (address, requests) = fake(&[]);
-        let (sent, events) = mpsc::channel::<Event>();
+        let (address, requests) = fake(&[CTRL_SPACE]);
+        let (sent, events) = mpsc::channel();
         let (read_now, asked) = ReadNow::new();
         for _ in 0..3 {
             read_now.ask();
@@ -345,6 +345,8 @@ mod tests {
                 sent.send(event).unwrap();
             },
         );
+        let chosen = awaited(&events, "the first reading");
+        assert_eq!(chosen, Event::ShortcutChosen(OverlayShortcut::default()));
         // the thread is over, and the backend is not said lost
         let end = events.recv_timeout(Duration::from_secs(10));
         assert_eq!(end, Err(RecvTimeoutError::Disconnected));

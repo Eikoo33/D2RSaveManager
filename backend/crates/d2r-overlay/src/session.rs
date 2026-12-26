@@ -1231,10 +1231,10 @@ mod tests {
         for _ in 0..2 {
             for shown in [SHOW_PANEL[0], "hide the panel"] {
                 follow(&mut session, &[Event::ShortcutPressed]);
-                let made = gestures.taken();
-                let rank = |name: &str| made.iter().position(|gesture| gesture == name);
-                let [shown, band, button] = [shown, "raise the band", "raise the button"].map(rank);
-                assert!(shown.is_some() && shown < band && band < button, "{made:?}");
+                let in_order = [shown, "raise the band", "raise the button"];
+                let mut made = gestures.taken();
+                made.retain(|gesture| in_order.contains(&gesture.as_str()));
+                assert_eq!(made, in_order);
             }
         }
     }
