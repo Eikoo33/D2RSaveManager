@@ -4,6 +4,7 @@ title: 'Overlay wave 7: while fighting (pinned card, goals on screen, new-find a
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:11:01Z'
+updated_date: '2026-12-26T07:05:13Z'
 labels:
   - backend
   - frontend
@@ -38,3 +39,9 @@ Seventh wave: what stays on screen while the overlay is folded. Part of the over
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Idea of the user (2026-12-26), a "lock" of the sub-windows: the item cards stay displayed, let the clicks through and never take the keyboard. Staying when the panel is folded, without taking the keyboard, is built in TASK-180 (user decision of 2026-12-26). The clicks going through stay here (criterion #2).
+<!-- SECTION:NOTES:END -->
