@@ -262,7 +262,7 @@ fn weapons<'a>(
 /// in `tables`: its own damage, then each source with its flat damage (its maximum damage per
 /// level resolved; the weapon with its base damage raised by its own enhanced damage), all
 /// raised by the strength and dexterity bonuses and by the enhanced damage of the sources
-/// other than the weapon, rounded down once.
+/// other than the weapon that add no damage of their own, rounded down once.
 fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("mindamage"), id("maxdamage"));
@@ -295,7 +295,10 @@ fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) ->
                 min += enhance(base_min, enhanced.0);
                 max += enhance(base_max, enhanced.1);
             }
-            None => percent = (percent.0 + enhanced.0, percent.1 + enhanced.1),
+            None => {
+                percent.0 += enhanced_of_the_wearer(enhanced.0, min);
+                percent.1 += enhanced_of_the_wearer(enhanced.1, max);
+            }
         }
         lines.push((Source::from(source.source.clone()), min, max));
     }
@@ -336,6 +339,18 @@ fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) ->
         seconds: None,
         detail: parts(lines),
     }
+}
+
+/// What the enhanced damage `percent` of a source other than the weapon gives to the wearer
+/// on a bound of its damage, the source adding `flat` damage to this bound: nothing when it
+/// adds some. The enhanced damage is a percent of the damage of the item that carries it
+/// (`itemstatcost.txt`, `op` 13 of `item_mindamage_percent` and `item_maxdamage_percent`
+/// towards `mindamage` and `maxdamage`): that damage takes it, and the wearer has none left.
+///
+/// Verified in the game on Valhara alone: the 49 % of the jewel of her helm, which also adds
+/// 10-30 damage, are not in her 919-6302, the 300 % of her armour are.
+fn enhanced_of_the_wearer(percent: i64, flat: i64) -> i64 {
+    if flat == 0 { percent } else { 0 }
 }
 
 /// `value` raised by `percent` %, rounded down.
@@ -631,24 +646,25 @@ mod tests {
     fn the_other_items_add_their_damage_and_their_enhanced_damage_to_the_attribute_bonuses() {
         // Dagger: 1–4, 0.75 % per point of strength and of dexterity
         let dagger = worn("dgr", 4, &[]);
-        // a cap of +49 % enhanced damage, +3 maximum damage and +10 strength
-        let mut stats = enhanced(49, 3).to_vec();
+        // a cap of +49 % enhanced damage and +10 strength, a ring of +3 maximum damage
+        let mut stats = enhanced(49, 0).to_vec();
         stats.push((STRENGTH, 10));
         let cap = worn("cap", 1, &stats);
+        let ring = worn("rin", 6, &enhanced(0, 3));
         // (67 + 0 + 1, 74 + 3 + 4) = (68, 81); strength 216: 162 %; dexterity 167: 125.25 %,
         // rounded down; 68 × 162 % = 110.16, 81 × 162 % = 131.22; 68 × 125 % = 85,
         // 81 × 125 % = 101.25; 68 × 49 % = 33.32, 81 × 49 % = 39.69; in total
         // 68 × 436 % = 296.48 and 81 × 436 % = 353.16: the parts rounded down on their own
         // miss 1 on the maximum
         assert_eq!(
-            physical(&hiring(vec![dagger, cap])),
+            physical(&hiring(vec![dagger, cap, ring])),
             (
                 296,
                 353,
                 vec![
                     part(Source::Base, 67, 74),
-                    part(Source::Item { index: 1 }, 0, 3),
                     part(Source::Item { index: 0 }, 1, 4),
+                    part(Source::Item { index: 2 }, 0, 3),
                     part(Source::Strength, 110, 131),
                     part(Source::Dexterity, 85, 101),
                     part(Source::Percent, 33, 39),
@@ -656,6 +672,24 @@ mod tests {
                 ]
             )
         );
+    }
+
+    #[test]
+    fn the_enhanced_damage_of_an_item_that_adds_damage_gives_nothing_on_the_same_bound() {
+        // the dagger and the strength of the test above, and a cap of +49 % enhanced damage:
+        // it counts on the minimum, not on the maximum that the cap raises itself
+        let of_the_cap = |stats: &[(i32, i32)]| {
+            let stats = [&enhanced(49, 0)[..2], stats].concat();
+            let items = vec![worn("dgr", 4, &[]), worn("cap", 1, &stats)];
+            let (_, _, detail) = physical(&hiring(items));
+            let is_percent = |part: &&DamagePart| part.source == Source::Percent;
+            detail.iter().find(is_percent).cloned()
+        };
+        // 68 × 49 % = 33.32
+        let expected = Some(part(Source::Percent, 33, 0));
+        assert_eq!(of_the_cap(&[(MAX_DAMAGE, 3)]), expected);
+        // its maximum damage per level counts too: 8 eighths
+        assert_eq!(of_the_cap(&[(MAX_DAMAGE_PER_LEVEL, 8)]), expected);
     }
 
     #[test]
@@ -1129,19 +1163,22 @@ mod tests {
 
     #[test]
     fn the_items_of_a_character_raise_the_damage_of_its_bare_hands() {
-        // +50 % enhanced damage, +3 maximum damage, +20 strength, and 8/8 maximum damage per
-        // level, at level 90: 90
-        let mut stats = enhanced(50, 3).to_vec();
-        stats.extend([(STRENGTH, 20), (MAX_DAMAGE_PER_LEVEL, 8)]);
+        // a cap of +50 % enhanced damage and +20 strength; a ring of +3 maximum damage and 8/8
+        // maximum damage per level, at level 90: 90
+        let mut cap = enhanced(50, 0).to_vec();
+        cap.push((STRENGTH, 20));
+        let mut ring = enhanced(0, 3).to_vec();
+        ring.push((MAX_DAMAGE_PER_LEVEL, 8));
+        let items = vec![worn("cap", 1, &cap), worn("rin", 6, &ring)];
         // 1 × (100 + 220 + 50) % = 3.7, (2 + 93) × 370 % = 351.5
         assert_eq!(
-            physical_of(&barbarian(vec![worn("cap", 1, &stats)])),
+            physical_of(&barbarian(items)),
             (
                 3,
                 351,
                 vec![
                     part(Source::Base, 1, 2),
-                    part(Source::Item { index: 0 }, 0, 93),
+                    part(Source::Item { index: 1 }, 0, 93),
                     part(Source::Strength, 2, 209),
                     part(Source::Percent, 0, 47),
                 ]
@@ -1188,7 +1225,8 @@ mod tests {
 
     /// Valhara, an Amazon of level 90 and dexterity 436 with her items (weapon set I), and her
     /// bow Eternity (base `amc`), of 14–72 in both hands, 1 % per point of dexterity. The
-    /// values are those of the cards of her items.
+    /// values are those of the cards of her items. The game shows 919-6302 (capture of the
+    /// user): the sum of the four damages.
     #[test]
     fn damages_of_the_reference_amazon_with_her_bow() {
         let valhara = reference(include_bytes!("../../../../testdata/saves/Valhara.d2s"));
@@ -1198,10 +1236,11 @@ mod tests {
             Some(vec![
                 Damage {
                     kind: DamageKind::Physical,
-                    // off the bow, +349 % enhanced damage (Harlequin Crest 49, Fortitude 300):
-                    // 108 × 885 % = 955.8, 744 × 885 % = 6584.4
-                    min: 955,
-                    max: 6584,
+                    // off the bow, +300 % enhanced damage (Fortitude); the 49 % of the jewel
+                    // of Harlequin Crest give nothing, as it also adds 10-30 damage:
+                    // 108 × 836 % = 902.88, 744 × 836 % = 6219.84
+                    min: 902,
+                    max: 6219,
                     seconds: None,
                     detail: vec![
                         // Harlequin Crest: "Adds 10-30 damage"
@@ -1222,8 +1261,7 @@ mod tests {
                         item(17, 0, 9),
                         item(20, 0, 2),
                         part(Source::Dexterity, 470, 3243),
-                        part(Source::Percent, 376, 2596),
-                        part(Source::Rounding, 1, 1),
+                        part(Source::Percent, 324, 2232),
                     ],
                 },
                 // Lava Gout, a charm, Highlord's Wrath

@@ -2134,12 +2134,13 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 
 | Part | Source |
 | --- | --- |
-| the base value | the maximum life, mana and stamina saved with the character; for the mercenary, see [Mercenaries](#mercenaries) |
+| the base value | the maximum life, mana and stamina saved with the character, with their fraction (the save counts in 256ths of a point); for the mercenary, see [Mercenaries](#mercenaries) |
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
 | + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina |
 
 - The percent applies to the base value only. This comes from `op` 11 of `itemstatcost.txt`: a percentage of the base stat of the wearer. Checked in the game on 2026-12-14: with Eikar's Arachnid Mesh, 5 %, the mana is 325, as the game shows.
+- The fraction of the base value counts. Confirmed by a capture of the game: Valhara has 148.5 of mana in her save. Her items give 221 points, and 25 points of energy × 6 / 4 = 37.5. The game shows 407. Without the fraction, the sum would give 406.
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
 
 #### Resistances
@@ -2348,7 +2349,18 @@ The base damage of the weapon, in `weapons.txt`:
 |---|---|---|
 | strength | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point |
 | dexterity | `weapons.txt` `DexBonus` × the dexterity / 100 | 75 for the daggers and the javelins, 100 for the bows |
-| percent | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum | for example the runeword Fortitude in an armour |
+| percent | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum. See the exception below | for example the runeword Fortitude in an armour |
+
+**Exception: an item that adds damage.** The enhanced damage of an item other than the weapon gives nothing when this item also adds damage:
+
+| The item, its socketed items included, adds | Its enhanced damage gives nothing on |
+|---|---|
+| minimum damage (`mindamage`) | the minimum |
+| maximum damage (`maxdamage`), or maximum damage per level (`item_maxdamage_perlevel`) | the maximum |
+
+- Source: `itemstatcost.txt`. The `op` 13 of the two enhanced damages makes them a percent of the `mindamage` and of the `maxdamage` of the item that carries them. The item keeps its percent for its own damage. That the item gives its percent to its wearer when it has no such damage is deduced from the game.
+- Confirmed by a capture of the game on Valhara. The jewel in her helm has 49 % enhanced damage and adds 10–30 damage. The 49 % do not count. The 300 % of her armour Fortitude count.
+- To check: an item with maximum damage only. The capture does not show that the two bounds are separate, nor that the damage of the helm and the damage of its jewel count together.
 
 **Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
 
@@ -2450,10 +2462,11 @@ What supports the rules of this computation:
 | the damage is rounded down | deduced from the game, to check. The damage of Eikar, where 1.54 gives 1, only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
 | the rounding comes once, after the three percents | deduced from the game, to check |
 | the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
-| the bonuses of a weapon, by the strength and by the dexterity | deduced from the game, to check |
-| the flat damage of the items is in the sum, so the attribute bonuses raise it too | deduced from the game, to check |
-| the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum | deduced from the game, to check |
-| the maximum damage per level counts as flat damage | deduced from the game, to check |
+| the bonus of a weapon by the dexterity | confirmed by the same capture of Valhara, with a bow |
+| the bonus of a weapon by the strength | deduced from the game, to check |
+| the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the same capture of Valhara |
+| the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items |
+| the maximum damage per level counts as flat damage | confirmed by the same capture of Valhara: her bow has 270 at level 90 |
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
 
@@ -2464,7 +2477,8 @@ A damage line of the game includes the elemental damages:
 | Kind | Source |
 |---|---|
 | fire | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
-| cold, lightning, poison, magic | deduced from the game, to check |
+| cold, lightning | confirmed by a capture of the game: the damage of Valhara, together with the fire |
+| poison, magic | deduced from the game, to check |
 
 ##### Reference values of the character
 
@@ -2472,7 +2486,10 @@ A damage line of the game includes the elemental damages:
 |---|---|---|---|
 | Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | together with the fire damage of the next row |
 | | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II. It is the sum of the two lines |
-| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 955–6584: sum 108–744, × 885 % (dexterity 436, enhanced damage of the other items 349) | computed by hand from the cards of her items. To check in the game |
+| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 902–6219: sum 108–744, × 836 % (dexterity 436, enhanced damage of Fortitude 300) | together with the three next rows |
+| | fire | 13–46 | the same |
+| | cold | 3–7 | the same |
+| | lightning | 1–30 | the game shows 919–6302 (capture). It is the sum of the four lines |
 
 #### Limits
 

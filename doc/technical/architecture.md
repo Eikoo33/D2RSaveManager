@@ -436,7 +436,7 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.mercenary_type`, `mercenary_experience` | the type and the experience of the mercenary | |
 | `Character.strength`, `dexterity` | the base strength and dexterity | the equipment checks of the item move |
 | `energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `experience` | the other base statistics of the character | its statistics |
-| `max_life`, `max_mana`, `max_stamina` | the whole part of the fixed-point values | its statistics |
+| `max_life`, `max_mana`, `max_stamina` | the values as saved, in 256ths of a point (`FIXED_POINT`) | its statistics |
 | `Character.quests` | the 27 quest words of each difficulty, `[[u16; QUEST_COUNT]; 3]` | quests |
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |

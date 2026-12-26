@@ -7,7 +7,7 @@
 //! [`defense`], [`attack`] and [`damage`], the levels of the skills in [`skills`] and the
 //! lines of the Advanced Stats screen in [`advanced`].
 
-use d2r_save::character::Character;
+use d2r_save::character::{Character, FIXED_POINT};
 
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -378,7 +378,7 @@ fn mercenary_base(kind: GameKind, character: &Character) -> Option<((u16, u8), B
         dexterity: i64::from(attributes.dexterity),
         vitality: None,
         energy: None,
-        life: i64::from(attributes.life),
+        life: i64::from(attributes.life) * POINT,
         mana: None,
         stamina: None,
         resistances: attributes.resistances.map(i64::from),
@@ -395,8 +395,11 @@ struct Base {
     dexterity: i64,
     vitality: Option<i64>,
     energy: Option<i64>,
+    /// Maximum life, in 256ths of a point ([`POINT`]).
     life: i64,
+    /// Maximum mana, in 256ths of a point.
     mana: Option<i64>,
+    /// Maximum stamina, in 256ths of a point.
     stamina: Option<i64>,
     /// Resistances, before the penalty of the difficulty.
     resistances: Elements<i64>,
@@ -520,7 +523,7 @@ impl Base {
         let maximum = |maximum: Maximum, base: i64, value| {
             let part =
                 |totals: &StatTotals| maximum.part(base, &total, &|name| totals.get(id(name)));
-            let mut lines = parts(base, &part);
+            let mut lines = parts(base.div_euclid(POINT), &part);
             lines.push((Source::Percent, maximum.percent_of_the_base(base, &total)));
             closed(lines, value)
         };
@@ -610,6 +613,9 @@ fn detail(lines: Vec<(Source, i64)>) -> Detail {
         .collect()
 }
 
+/// A point of life, mana or stamina in the unit of the save.
+const POINT: i64 = FIXED_POINT as i64;
+
 /// How a maximum life, mana or stamina is computed: the stats that give it, by their name in
 /// `itemstatcost.txt`.
 struct Maximum {
@@ -634,16 +640,20 @@ enum MaximumPercent {
 }
 
 impl Maximum {
-    /// The maximum of base value `base`, with the totals `total` of the stats: its parts are
-    /// summed, then rounded down once, as the game keeps the fractions until it shows the
-    /// value.
+    /// The maximum of base value `base` (in 256ths, like the base of the functions below),
+    /// with the totals `total` of the stats, in points: its parts are summed with their
+    /// fractions, that of the base value included, then rounded down once.
+    ///
+    /// Verified in the game: Valhara, of mana 148.5 in her save, with 221 points and 25 of
+    /// energy at 6 / 4 from her items, has 407.
     fn value(&self, base: i64, total: &dyn Fn(&str) -> i64) -> i64 {
-        let flat = base + total(self.flat);
+        let flat = base + total(self.flat) * POINT;
         let percent = match self.percent {
             MaximumPercent::OfTheBase(name) => base * total(name),
             MaximumPercent::OfTheWhole(name) => flat * total(name),
         };
-        (400 * flat + 100 * total(self.attribute) * self.rate + 4 * percent).div_euclid(400)
+        let attribute = total(self.attribute) * self.rate * POINT / 4;
+        (100 * (flat + attribute) + percent).div_euclid(100 * POINT)
     }
 
     /// What a source of stats `given` adds to the maximum of base value `base`, with the
@@ -651,17 +661,17 @@ impl Maximum {
     fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
         let percent = match self.percent {
             MaximumPercent::OfTheBase(_) => 0,
-            MaximumPercent::OfTheWhole(name) => (base + total(self.flat)) * given(name),
+            MaximumPercent::OfTheWhole(name) => (base + total(self.flat) * POINT) * given(name),
         };
         given(self.flat)
             + (given(self.attribute) * self.rate).div_euclid(4)
-            + percent.div_euclid(100)
+            + percent.div_euclid(100 * POINT)
     }
 
     /// What the percent of the base value `base` gives, with the totals `total` of the stats.
     fn percent_of_the_base(&self, base: i64, total: &dyn Fn(&str) -> i64) -> i64 {
         match self.percent {
-            MaximumPercent::OfTheBase(name) => (base * total(name)).div_euclid(100),
+            MaximumPercent::OfTheBase(name) => (base * total(name)).div_euclid(100 * POINT),
             MaximumPercent::OfTheWhole(_) => 0,
         }
     }
@@ -748,7 +758,7 @@ pub fn mercenary_variant_skill_level(
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::character::Character;
+    use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{
@@ -878,9 +888,9 @@ mod tests {
             vitality: 60,
             unused_stat_points: 5,
             unused_skill_points: 2,
-            max_life: 500,
-            max_mana: 120,
-            max_stamina: 300,
+            max_life: 500 * FIXED_POINT,
+            max_mana: 120 * FIXED_POINT,
+            max_stamina: 300 * FIXED_POINT,
             items,
             ..Character::default()
         }
@@ -1023,7 +1033,7 @@ mod tests {
         // an Assassin: 5 / 4 stamina per vitality, 7 / 4 mana per energy
         let assassin = Character {
             class_id: 6,
-            max_mana: 125,
+            max_mana: 125 * FIXED_POINT,
             ..amazon(vec![worn(
                 "cap",
                 1,
@@ -1560,7 +1570,7 @@ mod tests {
         // an Assassin: 7 / 4 mana per energy, 5 / 4 stamina per vitality
         let assassin = Character {
             class_id: 6,
-            max_mana: 125,
+            max_mana: 125 * FIXED_POINT,
             ..amazon(vec![worn(
                 "cap",
                 1,
@@ -2168,5 +2178,15 @@ mod tests {
                 detail(&[(Source::Base, 18), (Source::Item { index: 0 }, 2)])
             ))
         );
+    }
+
+    /// Valhara, an Amazon of level 90: 148.5 of mana in her save, 221 points of her items and
+    /// 25 of energy at 6 / 4. The game shows 407 (capture of the user).
+    #[test]
+    fn the_mana_of_the_reference_amazon_keeps_the_fraction_of_her_save() {
+        let valhara = reference(include_bytes!("../../../testdata/saves/Valhara.d2s"));
+        let statistics = of(&valhara);
+        assert_eq!(statistics.base.mana, Some(148));
+        assert_eq!(statistics.equipped[0].mana, Some(407));
     }
 }

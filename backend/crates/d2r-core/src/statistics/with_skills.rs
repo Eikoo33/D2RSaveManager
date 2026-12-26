@@ -120,7 +120,7 @@ fn has_skill(detail: &Detail) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::character::Character;
+    use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode};
 
     use super::{ValueWithSkills, WithSkills, character_with_skills};
@@ -489,7 +489,7 @@ mod tests {
     fn increased_stamina_raises_the_stamina_of_the_save_and_of_the_items_but_not_the_vitality() {
         let ring = ring(&[(STAMINA, 10), (VITALITY, 3)]);
         let barbarian = Character {
-            max_stamina: 101,
+            max_stamina: 101 * FIXED_POINT,
             ..character(4, INCREASED_STAMINA, 1, vec![ring])
         };
         let stamina = with_skills(&barbarian, WeaponSet::First).and_then(|values| values.stamina);

@@ -1077,7 +1077,8 @@ Names in the code and the API:
 | the total of a statistic | `StatTotals::get`: the sum of its layers |
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
-| the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
+| the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
+| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`: `value` for the value, `part` and `percent_of_the_base` for the lines of the detail |
 | a part of a detail | `Contribution { source, value }` |
 | the sources of a part | the variants of the source (below) |
 | a statistic without value | `None` |
@@ -1115,6 +1116,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
 | `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
+| `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound: nothing when the item adds damage to this bound |
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
 

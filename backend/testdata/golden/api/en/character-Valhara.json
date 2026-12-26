@@ -3413,7 +3413,7 @@
             "vitality": 97,
             "energy": 40,
             "life": 798,
-            "mana": 406,
+            "mana": 407,
             "stamina": 250,
             "resistances": {
               "fire": [
@@ -3460,7 +3460,7 @@
             "vitality": 97,
             "energy": 40,
             "life": 798,
-            "mana": 406,
+            "mana": 407,
             "stamina": 250,
             "resistances": {
               "fire": [
@@ -3731,6 +3731,13 @@
                 "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
+              },
+              {
+                "kind": "rounding",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1
               }
             ],
             "stamina": [
@@ -4806,6 +4813,13 @@
                 "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
+              },
+              {
+                "kind": "rounding",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1
               }
             ],
             "stamina": [
@@ -7090,8 +7104,8 @@
           [
             {
               "kind": "physical",
-              "min": 955,
-              "max": 6584,
+              "min": 902,
+              "max": 6219,
               "seconds": null,
               "sources": [
                 {
@@ -7203,16 +7217,8 @@
                   "name": null,
                   "itemId": null,
                   "pieces": null,
-                  "min": 376,
-                  "max": 2596
-                },
-                {
-                  "kind": "rounding",
-                  "name": null,
-                  "itemId": null,
-                  "pieces": null,
-                  "min": 1,
-                  "max": 1
+                  "min": 324,
+                  "max": 2232
                 }
               ]
             },
@@ -7268,8 +7274,8 @@
           [
             {
               "kind": "physical",
-              "min": 295,
-              "max": 1217,
+              "min": 279,
+              "max": 1150,
               "seconds": null,
               "sources": [
                 {
@@ -7381,16 +7387,8 @@
                   "name": null,
                   "itemId": null,
                   "pieces": null,
-                  "min": 115,
-                  "max": 474
-                },
-                {
-                  "kind": "rounding",
-                  "name": null,
-                  "itemId": null,
-                  "pieces": null,
-                  "min": 0,
-                  "max": 1
+                  "min": 99,
+                  "max": 408
                 }
               ]
             },

@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use d2r_save::bit_reader::BitReader;
-use d2r_save::character::{Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
+use d2r_save::character::{Character, FIXED_POINT, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
@@ -202,9 +202,9 @@ fn other_base_stats(character: &Character) -> (u32, u32, u32, u32, u32, u32, u32
         character.energy,
         character.unused_stat_points,
         character.unused_skill_points,
-        character.max_life,
-        character.max_mana,
-        character.max_stamina,
+        character.max_life / FIXED_POINT,
+        character.max_mana / FIXED_POINT,
+        character.max_stamina / FIXED_POINT,
         character.experience,
     )
 }

@@ -93,8 +93,8 @@ const STAT_EXPERIENCE: u32 = 13;
 const STAT_GOLD: u32 = 14;
 /// Stat of the gold in the personal stash.
 const STAT_STASH_GOLD: u32 = 15;
-/// Bits of fraction of the life, mana and stamina stats.
-const FIXED_POINT_FRACTION_BITS: u32 = 8;
+/// A point of life, mana or stamina as the save keeps it: in 256ths (8 bits of fraction).
+pub const FIXED_POINT: u32 = 1 << 8;
 
 /// Character read from a `.d2s` file.
 #[derive(Clone, Debug, PartialEq)]
@@ -134,12 +134,12 @@ pub struct Character {
     /// Points invested in each skill of the class (hard points, without the bonuses of the
     /// items), in the order of the skills of the class in `skills.txt` (by `*Id`).
     pub skills: [u8; CLASS_SKILL_COUNT],
-    /// Maximum life without the bonuses of the items, whole part (the save keeps 8 bits of
-    /// fraction, the game shows the whole part).
+    /// Maximum life without the bonuses of the items, in 256ths of a point ([`FIXED_POINT`]).
+    /// The game shows the whole part, but keeps the fraction in its computations.
     pub max_life: u32,
-    /// Maximum mana without the bonuses of the items, whole part.
+    /// Maximum mana without the bonuses of the items, in 256ths of a point.
     pub max_mana: u32,
-    /// Maximum stamina without the bonuses of the items, whole part.
+    /// Maximum stamina without the bonuses of the items, in 256ths of a point.
     pub max_stamina: u32,
     /// Experience of the character.
     pub experience: u32,
@@ -482,9 +482,9 @@ fn read_stats(
             STAT_VITALITY => character.vitality = value,
             STAT_UNUSED_STAT_POINTS => character.unused_stat_points = value,
             STAT_UNUSED_SKILL_POINTS => character.unused_skill_points = value,
-            STAT_MAX_LIFE => character.max_life = value >> FIXED_POINT_FRACTION_BITS,
-            STAT_MAX_MANA => character.max_mana = value >> FIXED_POINT_FRACTION_BITS,
-            STAT_MAX_STAMINA => character.max_stamina = value >> FIXED_POINT_FRACTION_BITS,
+            STAT_MAX_LIFE => character.max_life = value,
+            STAT_MAX_MANA => character.max_mana = value,
+            STAT_MAX_STAMINA => character.max_stamina = value,
             STAT_EXPERIENCE => character.experience = value,
             STAT_GOLD => character.gold = value,
             STAT_STASH_GOLD => character.stash_gold = value,
@@ -821,7 +821,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_the_other_base_statistics_and_keeps_the_whole_part_of_the_maxima() {
+    fn reads_the_other_base_statistics_and_keeps_the_fractions_of_the_maxima() {
         // each stat on its `CSvBits`; life, mana and stamina hold 8 bits of fraction; the
         // current life, mana and stamina (6, 8, 10) are not kept
         let d2s = D2s {
@@ -848,9 +848,9 @@ mod tests {
                 vitality: 210,
                 unused_stat_points: 5,
                 unused_skill_points: 3,
-                max_life: 1_234,
-                max_mana: 456,
-                max_stamina: 789,
+                max_life: (1_234 << 8) | 0xC0,
+                max_mana: (456 << 8) | 0x01,
+                max_stamina: 789 << 8,
                 experience: 1_500_000_000,
                 ..expected_for(&d2s)
             })
