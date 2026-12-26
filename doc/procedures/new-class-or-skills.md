@@ -354,6 +354,8 @@ A new statistic may change a value of the sheet that no skill changed before, su
 - `StatsWithSkills` (`d2r-app` `scan/statistics_dto.rs`);
 - the contract.
 
+A new mastery of a weapon counts by itself when it gives `passive_mastery_melee_th` or `passive_mastery_melee_dmg`: `weapon_mastery` (`statistics/passives.rs`) reads every passive skill with a `passiveitype`. Add it to [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon).
+
 Then update [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics).
 
 ### 3. Class arrays (`d2r-core/src/skills_and_classes.rs`)

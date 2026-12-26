@@ -478,7 +478,7 @@ What the columns are:
 | `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2` | `itemstatcost.txt` | description group (several stats shown on one line, such as "all resistances"), its function and its strings |
 | `op`, `op param`, `op stat1` | `itemstatcost.txt` | the operation that makes this stat change another one (2: a value per character level), its parameter, the first stat it changes |
 | `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows |
-| `damagerelated` | `itemstatcost.txt` | whether the stat acts on the hits. When a character holds two weapons, such a stat of a weapon counts for this weapon alone |
+| `damagerelated` | `itemstatcost.txt` | whether the stat acts on the hits. When a character or a mercenary holds two weapons, such a stat of a weapon counts for this weapon alone |
 | `Code` | `itemtypes.txt` | type code |
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
 | `BodyLoc1`, `BodyLoc2` | `itemtypes.txt` | body slots the type can be worn on |

@@ -485,7 +485,8 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 - **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line. The bonuses against demons and undead do not count.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic.
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
-  - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. See [data-model.md](data-model.md).
+  - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. The poison damage can end with a rounding line too. See [data-model.md](data-model.md).
+  - With two weapons, `attackRating` and `damage` are those of the weapon of the right hand.
 
 #### `defense`, `attackRating` and `damage` of `stats`
 
@@ -567,9 +568,12 @@ This field gives the values that the passive skills of the character change ([`R
 |---|---|
 | no skill changes a value with this weapon set | null |
 | the save could not be read | null |
-| a skill changes a value | `StatsWithSkills { stamina, resistances, defense, attackRating, advanced }` |
+| a skill changes a value | `StatsWithSkills { stamina, resistances, defense, attackRating, damage, advanced }` |
 
 - `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. `stamina` is the maximum stamina.
+- `attackRating` counts the mastery of the weapon when the character can use one weapon only.
+- `damage` is the full list of the `DamageLine`s when the mastery of this weapon changes them. Otherwise it is null. The mastery only changes the physical damage, by a line of kind `skill`.
+- With a weapon in each hand, no mastery is in this field. `damage` is null. The masteries are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
@@ -591,6 +595,7 @@ Example: the reference character Valhara, an Amazon. Her skill Penetrate is at l
         { "kind": "skill", "name": "Penetrate", "itemId": null, "pieces": null, "level": 8, "value": 2789 }
       ]
     },
+    "damage": null,
     "advanced": []
   },
   {
@@ -605,6 +610,7 @@ Example: the reference character Valhara, an Amazon. Her skill Penetrate is at l
         { "kind": "skill", "name": "Penetrate", "itemId": null, "pieces": null, "level": 8, "value": 2842 }
       ]
     },
+    "damage": null,
     "advanced": []
   }
 ]

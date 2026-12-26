@@ -1110,15 +1110,38 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `placement::attributes::character_counted_items` | the active items the character can use |
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
-| `weapons` | the weapons on these slots, among the items that count |
+| `in_hands` | the weapon on each of the two slots, among the items that count |
+| `held_weapons` | the usable weapon of each hand of the character. `single_weapon` keeps the case of one weapon, `character_weapons` the case of two |
+| `mercenary_weapon` | the weapon of the mercenary, and the statistics of its items that count for its hits. With two weapons, it is the one of the right hand |
+| `weapon_damage` | the damages of the character with a given weapon. It takes the percents of the masteries as an argument |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
-| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, percents of the skills. Its field `two_weapons` turns on the rules seen with two weapons only |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, percents of the skills |
 | `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
+| `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
+| `poison` | the poison damage |
 | `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound (the minimum or the maximum). It gives nothing when the item adds damage to this bound |
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
+
+`physical` and `poison` apply the same rules to every wearer: a character with bare hands, with one or two weapons, and a mercenary. `attack::mercenary_attack_rating` reads its statistics from `mercenary_weapon` too.
+
+### Mastery of a weapon
+
+Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon). These functions are in `d2r-core`, `statistics`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `passives::weapon_mastery` | what the masteries give to a weapon of a given type. It keeps the passive skills whose `passiveitype` is this type, or a type it descends from |
+| `passives::WeaponMastery` | the result: `attack_rating` and `damage`, one line per skill |
+| `CodecTables::is_type` | whether an item type is a given type or descends from it (`itemtypes.txt`) |
+| `with_skills::character_with_skills` | the attack rating and the damage with the mastery of the only weapon |
+| `two_weapons::character_two_weapons` | the same for each of two weapons |
+
+- `weapon_mastery` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
+- `weapon_mastery` reads neither the statistics of the thrown weapons nor `passivereqweaponcount`.
+- The tests of `with_skills.rs` check one weapon, bare hands, a weapon that cannot be used, a weapon of another type, a throwing knife and Levitate.
 
 ### Two weapons in hand
 
@@ -1132,16 +1155,12 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `damage::character_weapons` | the usable weapon of each hand |
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
-| `passives::weapon_bonuses` | the passive skills that ask for the type of this weapon, each with its statistics |
-| `CodecTables::is_type` | whether an item type is a given type or descends from it (`itemtypes.txt`) |
-| `damage::held_weapon_damage` | the damages of a weapon. It takes the percents of the skills as an argument |
-| `damage::averaged_poison` | the poison damage with two weapons |
+| `placement::attributes::mercenary_hit_totals` | the same for a mercenary with two weapons |
+| `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
+| `damage::weapon_damage` | the damages of a weapon |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
-- `physical` adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes the normal damage of this source.
-- The normal damage and `averaged_poison` only apply when `Wearer.two_weapons` is true. Otherwise, the function `poison` computes the poison damage. This is the case of a character with one weapon and of the mercenary.
-- `held_weapon` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
 - The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
 
 ### Defense of the character
@@ -1300,7 +1319,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | Function or type | What it does |
 |---|---|
 | `with_skills::character_with_skills(kind, character, weapon_set, language)` | the values that the skills change with a `WeaponSet`. `None` when they change none |
-| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `defense`, `attack_rating` and `advanced` |
+| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
@@ -1314,7 +1333,7 @@ What `WithSkills` holds when no skill changes a value:
 
 | Field | Without a change |
 |---|---|
-| `stamina`, `defense`, `attack_rating` | the field is `None` |
+| `stamina`, `defense`, `attack_rating`, `damage` | the field is `None`. With two weapons, `damage` is always `None` |
 | `resistances` | the field is never `None`. Each of its four elements is `None` when no skill raises it |
 | `advanced` | the line is not in the list |
 
@@ -1329,9 +1348,10 @@ What the percent of a maximum applies to:
   - `Base::breakdown` for the stamina and the resistances;
   - `character_defense` for the defense, before `raised_defense` adds the skills;
   - `character_rating` for the attack rating;
+  - `weapon_damage` for the damage;
   - `advanced_lines` for the advanced statistics.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
-- `passive_bonuses` and `weapon_bonuses` leave out a statistic whose formula has no value.
+- `passive_bonuses` and `weapon_mastery` leave out a statistic whose formula has no value.
 - For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.
 
 | Test | File | What it checks |
