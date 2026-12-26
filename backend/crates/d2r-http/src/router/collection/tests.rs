@@ -97,6 +97,7 @@ async fn the_catalogue_is_searched_by_name() {
             },
             state: Some(EntryState::Owned),
             copy_count: 3,
+            socketed_count: 1,
         }]
     };
     let app = Arc::new(app);
@@ -106,7 +107,8 @@ async fn the_catalogue_is_searched_by_name() {
             200,
             json!([{"key": "unique:248", "kind": "unique", "name": "Harlequin Crest",
                 "baseName": "Shako", "code": "uap", "category": "helm", "uniqueId": 248,
-                "setItemId": null, "runes": [], "state": "owned", "copyCount": 3}])
+                "setItemId": null, "runes": [], "state": "owned", "copyCount": 3,
+                "socketedCount": 1}])
         )
     );
     assert_eq!(
@@ -135,6 +137,7 @@ async fn an_entry_without_a_state_respects_the_contract() {
             },
             state: None,
             copy_count: 2,
+            socketed_count: 0,
         }]
     };
     let (status, body) = send(&Arc::new(app), "GET", "/api/catalogue?q=spirit", None).await;

@@ -27,7 +27,8 @@
           "r28"
         ],
         "state": "owned",
-        "copyCount": 1
+        "copyCount": 1,
+        "socketedCount": 0
       }
     ]
   }

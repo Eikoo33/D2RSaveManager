@@ -2425,6 +2425,24 @@
         "id": 0,
         "name": "Amazon"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 210,
+          "min": 140,
+          "place": "properties",
+          "value": 192
+        },
+        {
+          "inRange": true,
+          "line": 7,
+          "max": 30,
+          "min": 25,
+          "place": "properties",
+          "value": 28
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,

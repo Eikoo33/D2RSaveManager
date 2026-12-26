@@ -1,11 +1,12 @@
-//! Rolls of a unique or set item: for each value the game picked when it made the item, the
-//! value the item holds and the range the tables give it.
+//! Rolls of a unique item, a set item or a runeword: for each value the game picked when it made
+//! the item, the value the item holds and the range the tables give it.
 
 use d2r_save::item::{Item, ItemStat, QualityData};
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
 use super::stats::{Properties, StatKey};
+use crate::codec_tables::ItemBase;
 use crate::language::Language;
 use crate::properties::Property;
 use crate::properties::ranges::{Carrier, Roll};
@@ -32,12 +33,14 @@ pub struct RolledValue {
     /// a roll the item does not hold, a damage that a socketed item hides.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub line: Option<usize>,
-    /// Value the item holds, without what its sockets add; `None` when it holds none, as an
-    /// item made with older tables.
+    /// Value the item holds, without what its sockets add, nor the stats of the base for a
+    /// runeword; `None` when it holds none, as an item made with older tables. The number saved:
+    /// a value per level is in eighths of a point (the life of Fortitude).
     pub value: Option<i32>,
-    /// Lowest value the game picks.
+    /// Lowest value the game picks, in the unit of `value`.
     pub min: i32,
-    /// Highest value the game picks, the best one.
+    /// Highest value the game picks, the best one; for the sockets, never more than the base
+    /// takes.
     pub max: i32,
     /// Whether `value` is between `min` and `max`; false without value.
     pub in_range: bool,
@@ -60,13 +63,16 @@ struct Held<'a> {
 }
 
 impl ItemDescriber<'_> {
-    /// The rolls of `item`, whose card shows `properties`, then the lists of bonuses
-    /// `set_bonuses` one after another, in `language`.
+    /// The rolls of `item`, of the base `base`, whose card shows `properties`, then the lists of
+    /// bonuses `set_bonuses` one after another, in `language`, for a character of
+    /// `character_level`.
     pub(super) fn rolls(
         &self,
         item: &Item,
+        base: &ItemBase,
         properties: &Properties,
         set_bonuses: &[Properties],
+        character_level: i32,
         language: Language,
     ) -> Vec<RolledValue> {
         let tables = self.uniques_and_sets;
@@ -80,35 +86,55 @@ impl ItemDescriber<'_> {
                 .map_or((&[], &[]), |item| (&item.properties, &item.own_bonuses)),
             _ => (&[], &[]),
         };
-        let held = Held {
+        let runeword = item
+            .runeword_id
+            .and_then(|saved_id| self.runewords.runeword(saved_id))
+            .map_or(&[][..], |runeword| &runeword.properties);
+        let of_properties = |stats| Held {
             place: RollPlace::Properties,
-            stats: &item.stats,
+            stats,
             lines: &properties.stats,
             first_line: 0,
         };
-        let own = own.iter().map(|property| (property, held));
+        let own = own
+            .iter()
+            .map(|property| (property, of_properties(&item.stats)));
+        // saved apart from the stats of the item: those of a superior base are no part of them
+        let runeword = runeword
+            .iter()
+            .map(|property| (property, of_properties(&item.runeword_stats)));
         let bonuses = bonuses
             .iter()
             .map(|(list, property)| (property, set_bonus_list(item, set_bonuses, *list)));
-        own.chain(bonuses)
+        own.chain(runeword)
+            .chain(bonuses)
             .filter_map(|(property, held)| {
-                self.rolled_value(property, item.total_sockets, held, language)
+                self.rolled_value(property, item, base, held, character_level, language)
             })
             .collect()
     }
 
-    /// The roll of `property`, whose value is in `held`, or is the number `sockets` of sockets.
+    /// The roll of `property`, whose value is in `held`, or is the number of sockets of `item`:
+    /// its range then stops at what `base` takes.
     fn rolled_value(
         &self,
         property: &Property,
-        sockets: u32,
+        item: &Item,
+        base: &ItemBase,
         held: Held,
+        character_level: i32,
         language: Language,
     ) -> Option<RolledValue> {
-        let Roll { carrier, min, max } = self.properties.roll(self.codec, property)?;
+        let Roll {
+            carrier,
+            min,
+            mut max,
+        } = self.properties.roll(self.codec, property)?;
         let (place, line, value, text) = match carrier {
             Carrier::Sockets => {
-                let sockets = i32::try_from(sockets).expect("a number of sockets");
+                let sockets = i32::try_from(item.total_sockets).expect("a number of sockets");
+                // the table can give more: Aldur's Rhythm, 2 to 5 on a base that takes 3
+                max = max.min(base.max_sockets);
                 (RollPlace::Sockets, None, Some(sockets), None)
             }
             Carrier::Stats { ids, layer } => {
@@ -119,7 +145,13 @@ impl ItemDescriber<'_> {
                 });
                 let value = stat.map(|stat| stat.value);
                 // no text: the card never shows this value (the durability)
-                let text = self.roll_text(property, value.unwrap_or(min), layer, language)?;
+                let text = self.roll_text(
+                    property,
+                    value.unwrap_or(min),
+                    layer,
+                    character_level,
+                    language,
+                )?;
                 let line = stat.and_then(|stat| {
                     held.lines
                         .iter()
@@ -145,12 +177,14 @@ impl ItemDescriber<'_> {
         })
     }
 
-    /// Text of the roll `property` alone, of value `value`, its stats on the layer `layer`.
+    /// Text of the roll `property` alone, of value `value`, its stats on the layer `layer`, for
+    /// a character of `character_level` (a value per level: the life of Fortitude).
     fn roll_text(
         &self,
         property: &Property,
         value: i32,
         layer: i32,
+        character_level: i32,
         language: Language,
     ) -> Option<String> {
         let stats: Vec<ItemStat> = self
@@ -163,8 +197,9 @@ impl ItemDescriber<'_> {
                 ..stat
             })
             .collect();
-        // no roll of a unique or set item is a value per level: any level gives the same text
-        self.describe_stats(&stats, 1, language).into_iter().next()
+        self.describe_stats(&stats, character_level, language)
+            .into_iter()
+            .next()
     }
 }
 
@@ -192,9 +227,11 @@ fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemStat, QualityData};
+    use d2r_save::codec_tables::{SOURCES_105, SOURCES_105_EXPANSION};
+    use d2r_save::item::{FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData};
+    use d2r_save::txt_table::TxtTable;
 
-    use super::{Carrier, Property, RollPlace, RolledValue};
+    use super::{Carrier, Property, Roll, RollPlace, RolledValue};
     use crate::describe::described_item::DescribedItem;
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
@@ -213,12 +250,22 @@ mod tests {
     const MAXDURABILITY: i32 = 73;
     const ITEM_ATTACKERTAKESDAMAGE: i32 = 78;
     const ITEM_MAGICBONUS: i32 = 80;
+    const ITEM_NONCLASSSKILL: i32 = 97;
     const ITEM_SINGLESKILL: i32 = 107;
+    const ITEM_TOHIT_PERCENT: i32 = 119;
+    const ITEM_AURA: i32 = 151;
+    const ITEM_HP_PERLEVEL: i32 = 216;
 
     // skills.txt
+    const CRITICAL_STRIKE: i32 = 9;
     const FIRE_MASTERY: i32 = 61;
     const LIGHTNING_MASTERY: i32 = 63;
     const COLD_MASTERY: i32 = 65;
+    const MEDITATION: i32 = 120;
+
+    // item-runes.json: what a save holds for a runeword
+    const FORTITUDE: u16 = 20547;
+    const INSIGHT: u16 = 20568;
 
     /// Identified item of the base `code` and of the row `quality`, holding the stats
     /// `(id, layer, value)`.
@@ -288,6 +335,87 @@ mod tests {
                 roll(2, 38, 30, 50),
                 roll(0, 190, 150, 190),
                 roll(1, 5, 5, 10)
+            ]
+        );
+    }
+
+    /// Runeword `saved_id` made in the base `code`, whose list of the runeword holds `stats`.
+    fn runeword(code: &str, saved_id: u16, stats: &[(i32, i32, i32)]) -> Item {
+        Item {
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_RUNEWORD),
+            runeword_id: Some(saved_id),
+            runeword_stats: self::stats(stats),
+            ..item(code, QualityData::Normal { charm_affix: None }, &[])
+        }
+    }
+
+    #[test]
+    fn each_roll_of_a_runeword_gives_the_value_of_the_runeword_alone() {
+        let mut insight = runeword(
+            "7pa",
+            INSIGHT,
+            &[
+                (ITEM_MAXDAMAGE_PERCENT, 0, 240),
+                (ITEM_MINDAMAGE_PERCENT, 0, 240),
+                (ITEM_NONCLASSSKILL, CRITICAL_STRIKE, 4),
+                (ITEM_TOHIT_PERCENT, 0, 208),
+                (ITEM_AURA, MEDITATION, 15),
+            ],
+        );
+        let rolls = [
+            roll(1, 240, 200, 260),
+            roll(2, 208, 180, 250),
+            roll(3, 4, 1, 6),
+            roll(0, 15, 12, 17),
+        ];
+        let plain = describe(&insight);
+        assert_eq!(
+            plain.properties,
+            [
+                "Level 15 Meditation Aura When Equipped",
+                "+240% Enhanced Damage",
+                "208% Bonus to Attack Rating",
+                "+4 to Critical Strike",
+            ]
+        );
+        assert_eq!(plain.rolls, rolls);
+        // a superior base of 15 % of damage, with a jewel of 20 % of attack rating: the card
+        // shows the sums, the rolls stay those of the runeword
+        insight.quality = QualityData::Superior { row: 0 };
+        insight.stats = stats(&[
+            (ITEM_MAXDAMAGE_PERCENT, 0, 15),
+            (ITEM_MINDAMAGE_PERCENT, 0, 15),
+        ]);
+        insight.socketed = vec![item(
+            "jew",
+            QualityData::Magic {
+                prefix: 0,
+                suffix: 0,
+            },
+            &[(ITEM_TOHIT_PERCENT, 0, 20)],
+        )];
+        let superior = describe(&insight);
+        assert_eq!(
+            superior.properties[1..3],
+            ["+255% Enhanced Damage", "228% Bonus to Attack Rating"]
+        );
+        assert_eq!(superior.rolls, rolls);
+    }
+
+    #[test]
+    fn the_roll_of_a_value_per_level_is_the_value_saved_not_the_one_of_the_card() {
+        // Fortitude: 8 to 12 eighths of a point of life per level, for a character of level 50
+        let fortitude = describe(&runeword("utp", FORTITUDE, &[(ITEM_HP_PERLEVEL, 0, 9)]));
+        assert_eq!(
+            fortitude.properties,
+            ["+56 to Life (Based on Character Level)"]
+        );
+        assert_eq!(fortitude.rolls[0], roll(0, 9, 8, 12));
+        assert_eq!(
+            describe(&runeword("utp", FORTITUDE, &[])).rolls,
+            [
+                missing("+50 to Life (Based on Character Level)", 8, 12),
+                missing("All Resistances +25", 25, 30),
             ]
         );
     }
@@ -378,6 +506,139 @@ mod tests {
         };
         assert_eq!(sockets(2), expected(2, true));
         assert_eq!(sockets(0), expected(0, false));
+    }
+
+    #[test]
+    fn the_range_of_the_sockets_stops_at_what_the_base_takes() {
+        let of_sockets = |item: Item| {
+            let mut rolls = describe(&item).rolls;
+            rolls.retain(|roll| roll.place == RollPlace::Sockets);
+            rolls
+        };
+        let sockets = |value, min, max, in_range| {
+            [RolledValue {
+                place: RollPlace::Sockets,
+                line: None,
+                in_range,
+                ..roll(0, value, min, max)
+            }]
+        };
+        // Aldur's Rhythm: 2 to 5 sockets in the table, 3 at most in a Jagged Star
+        let aldurs_rhythm = |total_sockets| Item {
+            total_sockets,
+            ..item("9mt", QualityData::Set { row: 68 }, &[])
+        };
+        assert_eq!(of_sockets(aldurs_rhythm(3)), sockets(3, 2, 3, true));
+        assert_eq!(of_sockets(aldurs_rhythm(4)), sockets(4, 2, 3, false));
+        // Heaven's Light: 1 to 3 sockets in the table, 2 at most in a Mighty Scepter
+        let heavens_light = Item {
+            total_sockets: 1,
+            ..unique("7sc", 371, &[])
+        };
+        assert_eq!(of_sockets(heavens_light), sockets(1, 1, 2, true));
+    }
+
+    #[test]
+    fn every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let ItemDescriber {
+                codec,
+                properties,
+                uniques_and_sets,
+                ..
+            } = ItemDescriber::game(kind);
+            let uniques = uniques_and_sets.uniques().into_iter();
+            let uniques = uniques.map(|row| (&row.name_key, &row.code, &row.properties));
+            let set_items = uniques_and_sets.set_items().into_iter();
+            let set_items = set_items.map(|row| (&row.name_key, &row.code, &row.properties));
+            let mut beyond_the_base = Vec::new();
+            for (name, code, list) in uniques.chain(set_items) {
+                let rolls = list
+                    .iter()
+                    .filter_map(|property| properties.roll(codec, property))
+                    .filter(|roll| roll.carrier == Carrier::Sockets);
+                for Roll { min, max, .. } in rolls {
+                    let taken = codec.item(code).expect("a base").max_sockets;
+                    // so the range is never empty nor a single value
+                    assert!(min < taken, "{name}");
+                    if max > taken {
+                        beyond_the_base.push((name.as_str(), max, taken));
+                    }
+                }
+            }
+            assert_eq!(
+                beyond_the_base,
+                [("Heaven's Light", 3, 2), ("Aldur's Gauntlet", 5, 3)]
+            );
+        }
+    }
+
+    /// The most sockets the item type of the row `row` of `itemtypes.txt` takes at the item level
+    /// `level`: three limits, split by two levels. No row with a roll of sockets has one of these
+    /// two levels, so which limit they get does not matter.
+    fn max_sockets_of_type(types: &TxtTable, row: usize, level: i32) -> i32 {
+        let up_to = |threshold| level <= types.get_int(row, threshold);
+        let limit = if up_to("MaxSocketsLevelThreshold1") {
+            "MaxSockets1"
+        } else if up_to("MaxSocketsLevelThreshold2") {
+            "MaxSockets2"
+        } else {
+            "MaxSockets3"
+        };
+        types.get_int(row, limit)
+    }
+
+    #[test]
+    fn the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown() {
+        let expansion = (
+            GameKind::Expansion,
+            SOURCES_105_EXPANSION.itemtypes,
+            include_str!("../../donnees/excel/expansion/uniqueitems.txt"),
+            include_str!("../../donnees/excel/expansion/setitems.txt"),
+        );
+        let warlock = (
+            GameKind::Warlock,
+            SOURCES_105.itemtypes,
+            include_str!("../../donnees/excel/reign-of-the-warlock/uniqueitems.txt"),
+            include_str!("../../donnees/excel/reign-of-the-warlock/setitems.txt"),
+        );
+        for (kind, types, uniques, set_items) in [expansion, warlock] {
+            let ItemDescriber {
+                codec, properties, ..
+            } = ItemDescriber::game(kind);
+            let types = TxtTable::parse(types);
+            let mut checked = 0;
+            for (table, code) in [(uniques, "code"), (set_items, "item")] {
+                let table = TxtTable::parse(table);
+                for (row, n) in (0..table.size()).flat_map(|row| (1..=12).map(move |n| (row, n))) {
+                    let sockets = Property {
+                        code: table.get(row, &format!("prop{n}")).to_owned(),
+                        param: 0,
+                        value: table.get_int(row, &format!("min{n}")),
+                        max: table.get_int(row, &format!("max{n}")),
+                    };
+                    let Some(Roll {
+                        carrier: Carrier::Sockets,
+                        max,
+                        ..
+                    }) = properties.roll(codec, &sockets)
+                    else {
+                        continue;
+                    };
+                    let base = codec.item(table.get(row, code)).expect("a base");
+                    let base_type = (0..types.size())
+                        .find(|&of| types.get(of, "Code") == base.type_code)
+                        .expect("an item type");
+                    let shown = max.min(base.max_sockets);
+                    // the game makes the item at the level of its row or above
+                    let taken = max_sockets_of_type(&types, base_type, table.get_int(row, "lvl"));
+                    let name = table.get(row, "index");
+                    assert!(shown <= taken, "{name}: {shown} sockets, {taken} at most");
+                    checked += 1;
+                }
+            }
+            assert_eq!(checked, 10, "{kind:?}");
+        }
     }
 
     #[test]
@@ -482,7 +743,16 @@ mod tests {
             socketed: vec![jewel],
             ..amulet
         });
-        assert_eq!(socketed.properties[2], "Fire Resist +35%");
+        // the range goes with one of the four lines, that of the first statistic
+        assert_eq!(
+            socketed.properties,
+            [
+                "Cold Resist +25%",
+                "Lightning Resist +25%",
+                "Fire Resist +35%",
+                "Poison Resist +25%",
+            ]
+        );
         assert_eq!(socketed.rolls, [roll(2, 25, 20, 30)]);
         assert_eq!(socketed.socketed[0].rolls, []);
     }
@@ -527,6 +797,12 @@ mod tests {
     }
 
     #[test]
+    fn a_runeword_unknown_to_the_table_has_no_roll() {
+        let magic_find = [(ITEM_MAGICBONUS, 0, 38)];
+        assert_eq!(describe(&runeword("utp", 9999, &magic_find)).rolls, []);
+    }
+
+    #[test]
     fn an_item_without_a_known_row_or_of_another_quality_has_no_roll() {
         let magic_find = [(ITEM_MAGICBONUS, 0, 38)];
         for quality in [
@@ -543,6 +819,19 @@ mod tests {
     }
 
     #[test]
+    fn an_unidentified_item_shows_its_rolls_as_it_shows_its_properties() {
+        let mut nagelring = unique("rin", 120, &[(ITEM_MAGICBONUS, 0, 28)]);
+        nagelring.flags = ItemFlags::new(0);
+        let nagelring = describe(&nagelring);
+        assert!(!nagelring.identified);
+        assert_eq!(
+            nagelring.properties,
+            ["28% Better Chance of Getting Magic Items"]
+        );
+        assert!(nagelring.rolls.contains(&roll(0, 28, 15, 30)));
+    }
+
+    #[test]
     fn a_property_unknown_to_the_tables_has_no_roll() {
         // Crow Caw: `*charged`, from 3 to 5, is not in `properties.txt`
         assert_eq!(
@@ -553,16 +842,24 @@ mod tests {
 
     #[test]
     fn the_rolls_of_the_game_are_read_as_the_item_saves_them() {
-        for (kind, expected) in [(GameKind::Expansion, 690), (GameKind::Warlock, 810)] {
+        let life_per_level = Property {
+            code: "hp/lvl".to_owned(),
+            param: 0,
+            value: 8,
+            max: 12,
+        };
+        for (kind, expected) in [(GameKind::Expansion, 814), (GameKind::Warlock, 949)] {
             let describer = ItemDescriber::game(kind);
             let ItemDescriber {
                 codec,
                 properties,
                 uniques_and_sets,
+                runewords,
                 ..
             } = describer;
             let bonus = |(_, bonus): &(u8, Property)| bonus.clone();
-            // the lists saved together: the properties of each row, its own set bonuses
+            // the lists saved together: the properties of each row, its own set bonuses, the
+            // properties of a runeword
             let mut lists: Vec<Vec<Property>> = Vec::new();
             lists.extend(
                 uniques_and_sets
@@ -574,7 +871,9 @@ mod tests {
                 lists.push(row.properties.clone());
                 lists.push(row.own_bonuses.iter().map(bonus).collect());
             }
+            lists.extend(runewords.all().iter().map(|row| row.properties.clone()));
             let mut rolls = 0;
+            let mut per_level = 0;
             let mut without_text = 0;
             for list in &lists {
                 for (rank, property) in list.iter().enumerate() {
@@ -587,6 +886,21 @@ mod tests {
                     // a missing roll is never a value of 0, which an item does not save
                     let bounds = (property.value.signum(), property.max.signum());
                     assert!([(1, 1), (-1, -1)].contains(&bounds), "{property:?}");
+                    // no other property of the list adds to the value saved
+                    let twins = list.iter().filter(|other| {
+                        (&other.code, other.param) == (&property.code, property.param)
+                    });
+                    assert_eq!(twins.count(), 1, "{property:?}");
+                    let others = list.iter().enumerate().filter(|&(other, _)| other != rank);
+                    for stat in others.flat_map(|(_, other)| properties.stats(codec, other)) {
+                        let same = ids.contains(&stat.id) & (stat.layer == *layer);
+                        assert!(!same, "{property:?}");
+                    }
+                    // the life per level of Fortitude: its text depends on the character
+                    if *property == life_per_level {
+                        per_level += 1;
+                        continue;
+                    }
                     for id in ids {
                         // the text shows the value saved: neither a value per level nor a
                         // description function that converts it
@@ -599,7 +913,7 @@ mod tests {
                     }
                     // the number of the text is the value saved, apart from the sign: a text
                     // such as "-5% to Enemy Fire Resistance" writes a minus itself
-                    let text = describer.roll_text(property, property.max, *layer, En);
+                    let text = describer.roll_text(property, property.max, *layer, 1, En);
                     without_text += usize::from(text.is_none());
                     let number = property.max.unsigned_abs().to_string();
                     let shown = |text: String| {
@@ -607,19 +921,10 @@ mod tests {
                             .any(|word| word == number)
                     };
                     assert!(text.is_none_or(shown), "{property:?}");
-                    // no other property of the list adds to the value saved
-                    let twins = list.iter().filter(|other| {
-                        (&other.code, other.param) == (&property.code, property.param)
-                    });
-                    assert_eq!(twins.count(), 1, "{property:?}");
-                    let others = list.iter().enumerate().filter(|&(other, _)| other != rank);
-                    for stat in others.flat_map(|(_, other)| properties.stats(codec, other)) {
-                        let same = ids.contains(&stat.id) & (stat.layer == *layer);
-                        assert!(!same, "{property:?}");
-                    }
                 }
             }
             assert_eq!(rolls, expected, "{kind:?}");
+            assert_eq!(per_level, 1, "{kind:?}");
             assert_eq!(without_text, 9, "{kind:?}");
         }
     }

@@ -1000,22 +1000,34 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 | `Carrier::Stats` | the value is on a statistic. `ids` lists the statistics that can hold it. `layer` is their parameter, as the save holds it |
 | `Carrier::Sockets` | the value is `Item.total_sockets` |
 
+The module `properties::columns` reads the properties of a row. `RunewordDef.properties` holds those of a runeword.
+
+| Function | What it reads |
+|---|---|
+| `numbered_properties` | the properties of a unique item, a set item or a runeword. It also reads the full bonuses of a set (`FCode1` … of `sets.txt`) |
+| `property` | one property. `uniques_and_sets.rs` calls it for the own bonuses of a set item (`aprop1a` …) and for the partial bonuses of a set (`PCode2a` … of `sets.txt`) |
+
 `Properties::roll` reads the first function of the property only (`func1`).
 
 - `ids` holds several statistics for the functions 5, 6 and 7 (`implied_stats`). The value is on the first one the item holds. An item made with older tables can hold none.
 - `layer` of a `skilltab` is converted from class × 3 + tree to class × 8 + tree.
 - `None` covers equal bounds, bounds that are not a range, and an unknown code. Nothing tells these cases apart.
-- `Property.param` must already be a number. The columns `par1` … of `uniqueitems.txt` and `setitems.txt` sometimes hold the name of a skill.
+- `Property.param` must already be a number. The columns `par1` …, `apar1a` … and `T1Param1` … sometimes hold the name of a skill. Example: `apar2a` of M'avina's Caster holds `Nova`. The function `param` of `properties::columns` replaces this name with the identifier of the skill. It gives 0 for an unknown name.
 
-The tests `every_unique_item_is_classified` and `every_set_item_is_classified` go through every row of the two tables, in both kinds of game. They check the number of items and of rolls.
+The tests `every_unique_item_is_classified`, `every_set_item_is_classified` and `every_runeword_is_classified` go through the three tables, in both kinds of game. They check the number of items and of rolls.
+
+| Table | Rows read |
+|---|---|
+| `uniqueitems.txt`, `setitems.txt` | the rows with an identifier (`*ID`) |
+| `runes.txt` | every row, 181 in each kind of game |
 
 `d2r-core` `describe/rolls.rs` gives the rolls of a described item. They are served in the field `DescribedItem.rolls`.
 
 | Function or type | What it does |
 |---|---|
-| `ItemDescriber::rolls` | the rolls of a unique or set item, in the order of its row. The own set bonuses come last. The list is empty for another quality and for an unknown row |
-| `ItemDescriber::rolled_value` | the `RolledValue` of one property. It reads the value in `Item.stats` or in the list of the set bonus, never in the merged statistics of the card |
-| `ItemDescriber::roll_text` | the text of a roll alone, with its value. When the value is missing, the text shows the lowest value |
+| `ItemDescriber::rolls` | the rolls of a unique item, a set item or a runeword, in the order of its row. The own set bonuses come last. The list is empty for another item and for an unknown row |
+| `ItemDescriber::rolled_value` | the `RolledValue` of one property. It reads the value in `Item.stats`, in `Item.runeword_stats` or in the list of the set bonus, never in the merged statistics of the card. For the sockets, it reads the value in `Item.total_sockets` |
+| `ItemDescriber::roll_text` | the text of a roll alone, with its value. When the value is missing, the text shows the lowest value. For a value per level, the text uses the level of the character |
 | `set_bonus_list` | the statistics and the lines of a list of own set bonuses |
 | `RolledValue` | the value, its range and its line: [data-model.md](data-model.md#rolledvalue) |
 | `RollPlace` | the list that holds the line: `Properties`, `SetBonuses`, or `Sockets` for the number of sockets |
@@ -1025,18 +1037,25 @@ The tests `every_unique_item_is_classified` and `every_set_item_is_classified` g
 | out of range | `in_range` false, `value` present |
 | missing | `value` `None`, `in_range` false, `text` present |
 
-- The text of a roll is served only when no line of the card shows the roll. A roll without text is left out.
+- The maximum of a number of sockets is never above `ItemBase.max_sockets` (column `gemsockets`). `Properties::roll` gives the range of the table. `rolled_value` knows the base of the item, so it applies this limit.
+- An item that is not identified gets its rolls too. The rolls do not read `ItemFlags::is_identified`. Only `describe/described_item.rs` reads it, for `DescribedItem.identified`.
+- The text of a roll is served only when no line of the card shows the roll. A roll of a statistic that `roll_text` cannot describe is left out, such as the durability. A roll of sockets has no text either, but it is served.
+- A save holds the statistics of a runeword in their own list, `Item.runeword_stats`. The statistics of a superior base are in `Item.stats`. So the value of a roll of a runeword never includes them. This is deduced from the save format, to check: no reference save holds a runeword in a superior base. The value of a roll never includes the statistics of the sockets either.
 - The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
 - The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `stats` of `describe::stats::Properties`. This type holds the lines of a card. It is not `properties::Properties`, the table `properties.txt`. The index is the one of the line that describes the statistic read.
 - The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
-- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5.
+- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. The life per level of Fortitude is the exception. Its value is in eighths of a point per level.
 
-The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks every row of the two tables, in both kinds of game:
+The test `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` checks each roll of sockets of the unique items and of the set items against its base. It checks that the minimum is below what the base takes. It names the two items whose maximum is lowered. No runeword has a property `sock`.
 
-- the text of each roll shows the number saved, apart from the sign;
+The test `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown` checks the same rolls against the item type of the base. It reads `MaxSockets1` to `MaxSockets3` of `itemtypes.txt` itself, at the level `lvl` of the row. The application does not read these columns.
+
+The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the unique items, the set items and the runewords of the three tables, in both kinds of game:
+
+- the text of each roll shows the number saved, apart from the sign. The life per level of Fortitude is left out;
 - nine rolls have no text;
 - no range holds 0;
-- no other property of the same list adds to the value of a roll. The properties of a row are one list, its own set bonuses are another one. An item saves these two lists apart.
+- no other property of the same list adds to the value of a roll. The properties of a row are one list. Its own set bonuses are another one. An item saves these lists apart.
 
 ## Active items
 
@@ -1178,7 +1197,7 @@ The catalogue is the module `collection_catalogue` of `d2r-core`. It is pure dom
 | uniques | `UniquesAndSets::uniques()` | `UniqueDef`, by `*ID`, with `chronicle_disabled` (`disableChronicle`) |
 | set items | `UniquesAndSets::set_items()` | `SetItemDef`, by `*ID`, with `chronicle_disabled` |
 | runes | `CodecTables::items_of(Category::Rune)` | the base items of the category, by code |
-| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete`, `name_id` (the string id of its name) and `runes` (the non-empty columns `Rune1` to `Rune6`) |
+| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete`, `name_id` (the string id of its name), `runes` (the non-empty columns `Rune1` to `Rune6`) and `properties` (`T1Code1` to `T1Code7`) |
 
 ### Rows left out of the collection
 
@@ -1774,15 +1793,15 @@ The tests:
 
 `CollectionService::search_catalogue(&Snapshot, text) -> Vec<CatalogueMatch>` finds the entries of the catalogue by their name. The function behind it is `search_catalogue` of `d2r-app` `collection/catalogue_search.rs`:
 
-1. `copy_counts` counts the copies of each entry in `Snapshot.items`.
+1. `copies` counts the copies of each entry in `Snapshot.items`. It gives a `Copies` per entry. Its field `all` counts every copy. Its field `socketed` counts the copies in a socket.
 2. `d2r_core::collection_catalogue::search_names` finds the entries, in the kind of game and in the item language of the snapshot.
 3. Each entry becomes a `CatalogueMatch`. `EntryPicture::of` gives the fields that show its picture, as on the wall.
 
-`copy_counts` takes each record and the items socketed in it (`with_socketed`). `Catalogue::key_of(item, languages.items)` gives the key of each one:
+`copies` takes each record and the items socketed in it (`with_socketed`). `Catalogue::key_of(item, languages.items)` gives the key of each one:
 
 - An item of `Snapshot.items` counts `units(record)`: 1, or the quantity of a stack of the materials tab.
-- An item in a socket counts 0. Its key is in the result all the same.
-- `key_of` gives a runeword one key, whatever its base. The key of its row in the results (`group_key`) adds the category of the base. So the count of a runeword is the sum of its rows.
+- An item in a socket counts 1, in `all` and in `socketed`.
+- `key_of` gives a runeword one key, whatever its base. The key of its row in the results (`group_key`) adds the category of the base. So the copies of a runeword are the copies of all its rows.
 - `Snapshot.items` leaves out the hidden items. No entry of the catalogue is a hidden item.
 
 The state comes from `EntryState::of(found, held)`. The wall uses the same function.
@@ -1793,7 +1812,7 @@ The state comes from `EntryState::of(found, held)`. The wall uses the same funct
 | `NotStarted`, `Unreadable { .. }` | none |
 
 - `found` is true when the collection has a find of the entry.
-- `held` is true when `copy_counts` has the key of the entry.
+- `held` is true when `copies` has the key of the entry. So one pass over `Snapshot.items` serves the counts and the state.
 
 Tests:
 
@@ -1812,6 +1831,12 @@ The cases of `catalogue_tests.rs`:
 - the three states;
 - a collection not started or unreadable;
 - the reference saves, where the counts are those of the groups of `search_items`.
+
+The comparison with `search_items` has three limits:
+
+- `search_items` lists no item in a socket. In the reference saves, one entry other than the runes has such a copy: `unique:424` (Protector's Stone).
+- The test leaves out every group `item:<id>` of `search_items`, the runes and all the other ones. It also leaves out the runes of the catalogue.
+- The groups `unique:401` and `unique:402` have no entry in the catalogue of Reign of the Warlock. They are two sunder charms of the Expansion.
 
 ### Percentages of the collection
 

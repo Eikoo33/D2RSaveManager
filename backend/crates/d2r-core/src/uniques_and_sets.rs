@@ -8,6 +8,7 @@ use d2r_save::txt_table::TxtTable;
 use crate::game_mode::GameKind;
 use crate::per_kind::{PerKind, excel};
 use crate::properties::Property;
+use crate::properties::columns::{PropertyColumns, numbered_properties, property};
 use crate::skills_and_classes::SkillsAndClasses;
 
 /// Tables of each kind of game, parsed on first use.
@@ -90,10 +91,6 @@ pub struct SetBonuses {
     pub full: Vec<Property>,
 }
 
-/// Columns of a property, without their suffix: its code, its parameter, its minimum and its
-/// maximum.
-type PropertyColumns = [&'static str; 4];
-
 /// A property of a unique or of a set item (`prop1`…).
 const ITEM_PROPERTY: PropertyColumns = ["prop", "par", "min", "max"];
 
@@ -105,47 +102,6 @@ const PARTIAL_BONUS: PropertyColumns = ["PCode", "PParam", "PMin", "PMax"];
 
 /// A full bonus of a whole set (`FCode1`…).
 const FULL_BONUS: PropertyColumns = ["FCode", "FParam", "FMin", "FMax"];
-
-/// The property of the row `row` in the columns `columns` followed by `suffix`, `None` if its
-/// code is empty. The code is kept as the table writes it, even unknown to `properties.txt`.
-fn property(
-    table: &TxtTable,
-    row: usize,
-    columns: PropertyColumns,
-    suffix: &str,
-    skills: &SkillsAndClasses,
-) -> Option<Property> {
-    let [code, parameter, min, max] = columns.map(|column| format!("{column}{suffix}"));
-    let code = table.get(row, &code);
-    (!code.is_empty()).then(|| Property {
-        code: code.to_owned(),
-        param: param(table.get(row, &parameter), skills),
-        value: table.get_int(row, &min),
-        max: table.get_int(row, &max),
-    })
-}
-
-/// The properties `prop1` to `prop<last>` of the row `row`, the empty ones left out.
-fn item_properties(
-    table: &TxtTable,
-    row: usize,
-    last: usize,
-    skills: &SkillsAndClasses,
-) -> Vec<Property> {
-    (1..=last)
-        .filter_map(|n| property(table, row, ITEM_PROPERTY, &n.to_string(), skills))
-        .collect()
-}
-
-/// The parameter `text` of a property: its number, else the identifier of the skill of `skills`
-/// it names (`skill` of `skills.txt`, whatever the case: `oskill` of Trang-Oul's Avatar and of
-/// Widowmaker, `skill` of Cerebus), else 0.
-fn param(text: &str, skills: &SkillsAndClasses) -> i32 {
-    text.parse()
-        .ok()
-        .or_else(|| skills.skill_named(text).map(|skill| skill.id))
-        .unwrap_or(0)
-}
 
 /// Unique items, set items and set names.
 pub struct UniquesAndSets {
@@ -178,7 +134,7 @@ impl UniquesAndSets {
             level_req: table.get_int(row, "lvl req"),
             carry_group: Some(table.get_number(row, "carry1")).filter(|&group| group != 0),
             chronicle_disabled: chronicle_disabled(table, row),
-            properties: item_properties(table, row, 12, skills),
+            properties: numbered_properties(table, row, ITEM_PROPERTY, 12, skills),
         });
         let set_items = by_identifier(setitems, |table, row, id| SetItemDef {
             id,
@@ -188,7 +144,7 @@ impl UniquesAndSets {
             level_req: table.get_int(row, "lvl req"),
             add_func: table.get_number(row, "add func"),
             chronicle_disabled: chronicle_disabled(table, row),
-            properties: item_properties(table, row, 9, skills),
+            properties: numbered_properties(table, row, ITEM_PROPERTY, 9, skills),
             own_bonuses: (1..=5)
                 .flat_map(|list| ["a", "b"].map(|side| (list, format!("{list}{side}"))))
                 .filter_map(|(list, suffix)| {
@@ -215,9 +171,7 @@ impl UniquesAndSets {
                             .map(|bonus| (count, bonus))
                     })
                     .collect();
-                let full = (1..=8)
-                    .filter_map(|n| property(&table, row, FULL_BONUS, &n.to_string(), skills))
-                    .collect();
+                let full = numbered_properties(&table, row, FULL_BONUS, 8, skills);
                 let bonuses = SetBonuses { partial, full };
                 (table.get(row, "index").to_owned(), bonuses)
             })
@@ -852,20 +806,24 @@ mod tests {
             .map(|n| format!("par{n}"))
             .chain((1..=5).flat_map(|list| ["a", "b"].map(|side| format!("apar{list}{side}"))))
             .collect();
-        for (kind, uniqueitems, setitems) in [
+        let of_runewords: Vec<String> = (1..=7).map(|n| format!("T1Param{n}")).collect();
+        for (kind, uniqueitems, setitems, runes) in [
             (
                 GameKind::Expansion,
                 excel!("expansion", "uniqueitems"),
                 excel!("expansion", "setitems"),
+                excel!("expansion", "runes"),
             ),
             (
                 GameKind::Warlock,
                 excel!("reign-of-the-warlock", "uniqueitems"),
                 excel!("reign-of-the-warlock", "setitems"),
+                excel!("reign-of-the-warlock", "runes"),
             ),
         ] {
             assert_known_parameters(kind, uniqueitems, &of_uniques);
             assert_known_parameters(kind, setitems, &of_set_items);
+            assert_known_parameters(kind, runes, &of_runewords);
             // Cerebus writes `feral rage` the skill 232, `Feral Rage` in `skills.txt`
             let cerebus = UniquesAndSets::game(kind).unique(310).expect("a unique");
             assert_eq!(cerebus.properties[5], range("skill", 232, 1, 2));

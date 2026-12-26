@@ -22,7 +22,8 @@
         "setItemId": null,
         "runes": [],
         "state": "missing",
-        "copyCount": 0
+        "copyCount": 0,
+        "socketedCount": 0
       }
     ]
   }

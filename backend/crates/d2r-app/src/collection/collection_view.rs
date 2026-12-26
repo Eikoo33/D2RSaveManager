@@ -472,6 +472,7 @@ mod tests {
             quest_item: false,
             inv_width: 1,
             inv_height: 1,
+            max_sockets: 0,
         }))
     }
 

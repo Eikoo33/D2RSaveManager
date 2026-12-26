@@ -23,8 +23,10 @@ pub struct CatalogueMatch {
     /// Its state in the global collection of the mode shown, as on the wall; none unless that
     /// collection is started.
     pub state: Option<EntryState>,
-    /// Number of copies the last scan lists, those in a socket left out.
+    /// Number of copies the last scan lists, those in a socket included.
     pub copy_count: u64,
+    /// Number of these copies in a socket of another item.
+    pub socketed_count: u64,
 }
 
 /// Kind of an entry of the catalogue.
@@ -74,12 +76,13 @@ mod tests {
                 set_item_id: Some(0),
                 runes: Vec::new(),
             },
-            state: Some(EntryState::NotOwned),
-            copy_count: 0,
+            state: Some(EntryState::Owned),
+            copy_count: 2,
+            socketed_count: 1,
         };
         assert_eq!(
             serde_json::to_string(&found).expect("serializable"),
-            r#"{"key":"set:0","kind":"setItem","name":"Civerb's Ward","baseName":"Large Shield","code":"lrg","category":"shld","uniqueId":null,"setItemId":0,"runes":[],"state":"notOwned","copyCount":0}"#
+            r#"{"key":"set:0","kind":"setItem","name":"Civerb's Ward","baseName":"Large Shield","code":"lrg","category":"shld","uniqueId":null,"setItemId":0,"runes":[],"state":"owned","copyCount":2,"socketedCount":1}"#
         );
     }
 

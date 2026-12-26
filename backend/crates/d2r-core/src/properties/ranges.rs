@@ -1,5 +1,6 @@
-//! Ranges of the variable values of an item: whether a property of a row of `uniqueitems.txt`
-//! or `setitems.txt` is rolled when the game makes the item, and what the item saves of it.
+//! Ranges of the variable values of an item: whether a property of a row of `uniqueitems.txt`,
+//! `setitems.txt` or `runes.txt` is rolled when the game makes the item, and what the item
+//! saves of it.
 
 use super::{LAYER_FROM_VAL, PER_LEVEL, Properties, Property, implied_stats};
 use crate::codec_tables::CodecTables;
@@ -280,7 +281,7 @@ mod tests {
     /// What a table of items holds.
     #[derive(Debug, Default, PartialEq)]
     struct Count {
-        /// Items: rows with an identifier.
+        /// Items: rows with an identifier, runewords.
         items: usize,
         /// Items with at least one roll.
         rolled_items: usize,
@@ -292,14 +293,26 @@ mod tests {
         unknown: usize,
     }
 
-    /// Classifies the properties of every item of the table `text`, whose columns are the names
-    /// given by `columns` (code, minimum, maximum). The parameter only names a layer: it is not
-    /// read.
+    /// Classifies the properties of every item of the table `text`, as [`count_rows`]: its rows
+    /// with an identifier.
     fn count(kind: GameKind, text: &str, columns: &[[String; 3]]) -> Count {
         let table = TxtTable::parse(text);
+        let identified = |&row: &usize| table.get_int_or(row, "*ID", -1) >= 0;
+        let rows = (0..table.size()).filter(identified);
+        count_rows(kind, &table, rows, columns)
+    }
+
+    /// Classifies the properties of the rows `rows` of `table`, whose columns are the names given
+    /// by `columns` (code, minimum, maximum). The parameter only names a layer: it is not read.
+    fn count_rows(
+        kind: GameKind,
+        table: &TxtTable,
+        rows: impl Iterator<Item = usize>,
+        columns: &[[String; 3]],
+    ) -> Count {
         let properties = Properties::game(kind);
         let mut count = Count::default();
-        for row in (0..table.size()).filter(|&row| table.get_int_or(row, "*ID", -1) >= 0) {
+        for row in rows {
             let mut rolls = 0;
             for [code, min, max] in columns {
                 let code = table.get(row, code);
@@ -407,5 +420,42 @@ mod tests {
                 }
             );
         }
+    }
+
+    #[test]
+    fn every_runeword_is_classified() {
+        let columns: Vec<[String; 3]> = (1..=7)
+            .map(|n| ["Code", "Min", "Max"].map(|name| format!("T1{name}{n}")))
+            .collect();
+        let count = |kind, text| {
+            let table = TxtTable::parse(text);
+            count_rows(kind, &table, 0..table.size(), &columns)
+        };
+        assert_eq!(
+            count(
+                GameKind::Expansion,
+                include_str!("../../donnees/excel/expansion/runes.txt")
+            ),
+            Count {
+                items: 181,
+                rolled_items: 62,
+                stats: 124,
+                sockets: 0,
+                unknown: 0,
+            }
+        );
+        assert_eq!(
+            count(
+                GameKind::Warlock,
+                include_str!("../../donnees/excel/reign-of-the-warlock/runes.txt")
+            ),
+            Count {
+                items: 181,
+                rolled_items: 67,
+                stats: 139,
+                sockets: 0,
+                unknown: 1,
+            }
+        );
     }
 }

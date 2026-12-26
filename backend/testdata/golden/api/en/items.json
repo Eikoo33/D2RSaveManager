@@ -132,7 +132,7 @@
                     "place": "sockets",
                     "value": 3,
                     "min": 2,
-                    "max": 5,
+                    "max": 3,
                     "inRange": true
                   }
                 ],
@@ -206,7 +206,7 @@
                     "place": "sockets",
                     "value": 2,
                     "min": 2,
-                    "max": 5,
+                    "max": 3,
                     "inRange": true
                   }
                 ],
@@ -3721,6 +3721,32 @@
                   "Physical Damage Received Reduced by 13%",
                   "Damage Reduced by 7"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 91,
+                    "min": 75,
+                    "max": 100,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 13,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 6,
+                    "min": 4,
+                    "max": 6,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -5654,6 +5680,32 @@
                   "+4 Life after each Kill",
                   "37% Better Chance of Getting Magic Items"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 46,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 12,
+                    "min": 1,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 4,
+                    "min": 1,
+                    "max": 5,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -5979,6 +6031,24 @@
                   "+11 Magic Absorb",
                   "+2 to Mana after each Kill",
                   "Level 18 Summon Spirit Wolf (30/30 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 210,
+                    "min": 180,
+                    "max": 220,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 11,
+                    "min": 9,
+                    "max": 11,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
