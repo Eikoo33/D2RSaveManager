@@ -1116,7 +1116,7 @@ const messages: Record<Key, string> = {
   'tip.socketedItems': 'Enchâssé',
   'tip.rolls.sockets': 'Châsses',
   'tip.rolls.outOfRange': 'hors plage',
-  'tip.rolls.outOfRangeHelp': 'L’objet a été créé avec d’anciennes règles du jeu.',
+  'tip.rolls.outOfRangeHelp': 'Hors de la plage actuelle du jeu.',
   'tip.rolls.missing': 'absent',
   'tip.rolls.missingHelp': 'L’objet n’a pas cette propriété.',
   // overlay above the game (overlay.html)

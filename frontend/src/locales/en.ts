@@ -1111,7 +1111,7 @@ const messages = {
   'tip.socketedItems': 'Socketed',
   'tip.rolls.sockets': 'Sockets',
   'tip.rolls.outOfRange': 'out of range',
-  'tip.rolls.outOfRangeHelp': 'The item was made with older rules of the game.',
+  'tip.rolls.outOfRangeHelp': 'Outside the current range of the game.',
   'tip.rolls.missing': 'missing',
   'tip.rolls.missingHelp': 'The item does not have this property.',
   // overlay above the game (overlay.html)

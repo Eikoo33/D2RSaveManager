@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { SetOwner } from '../api'
+import { t } from '../i18n'
+import { isMule } from '../store'
 import FolderBadge from './FolderBadge.vue'
 import OwnerLink from './OwnerLink.vue'
 
 /**
  * Copies of an item (unique, runeword, piece of a set), one line each: the owner then the place, a link to its sheet,
- * and the folder of an archived owner. The copy `itemId` is marked. With `readOnly`, plain text without a link.
+ * the badge of a mule and the folder of an archived owner. The copy `itemId` is marked. With `readOnly`, plain text without a link.
  */
 defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
 </script>
@@ -22,6 +24,7 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
         :detail="o.locationLabel"
         :plain="readOnly"
       />
+      <span v-if="o.ownerType === 'character' && isMule(o.ownerName)" class="badge mule">{{ t('mule.badge') }}</span>
       <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
     </li>
   </ul>
@@ -35,7 +38,7 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
   border-left: 2px solid var(--gold-deep);
   font-size: 13px;
 }
-/* never more than one line: a long place is shortened, before the folder */
+/* never more than one line: a long place is shortened, before the badges */
 .owners li {
   display: flex;
   align-items: baseline;

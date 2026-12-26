@@ -7,7 +7,7 @@ import { rollLines, type RollLine } from '../rolls'
 /**
  * Rolls of a unique or set item, the values that the game picked in a range: one line each, with the text of the card,
  * a bar for the place of the value in its range, the value and the two ends. A value out of its range or missing has a
- * word in place of the bar: this is no error, the item was made with older rules. The value is the one of the item
+ * word in place of the bar: neither is an error. The value is the one of the item
  * without its sockets, so it can be lower than the one of the text. Shared by `RollsPanel` and `OverlayCard`.
  */
 const props = defineProps<{ item: DescribedItem }>()

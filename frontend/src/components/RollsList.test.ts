@@ -38,8 +38,8 @@ describe('rolls of an item', () => {
   })
 
   it.each([
-    ['en', 'out of range', 'The item was made with older rules of the game.'],
-    ['fr', 'hors plage', 'L’objet a été créé avec d’anciennes règles du jeu.'],
+    ['en', 'out of range', 'Outside the current range of the game.'],
+    ['fr', 'hors plage', 'Hors de la plage actuelle du jeu.'],
   ])('say in the language of the items (%s) that a value is out of its range', (itemLanguage, label, help) => {
     store.status = { language: itemLanguage === 'en' ? 'fr' : 'en', itemLanguage } as Status
     const w = show(roll({ line: 0, value: 207, min: 250, max: 300, inRange: false }))
