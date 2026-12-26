@@ -37,9 +37,13 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
 /* the rounded corners cut the textures */
 .overlay-surface.floats {
   width: 304px;
-  /* never wider than its window */
+  /* never wider nor higher than its window: what its content cannot show scrolls inside it (OverlayCard). The window
+     rounds its height down to a pixel of the screen: without one more pixel, a scroll bar would show for nothing */
   max-width: 100%;
-  overflow: hidden;
+  max-height: calc(var(--screen-height) + 1px);
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
 }
 .overlay-head,
 .overlay-content {
@@ -55,6 +59,7 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
 }
 /* room for the mark of the grip, drawn or not */
 .floats .overlay-head {
+  flex: none;
   padding-left: 20px;
 }
 /* the game shows through this head: light dots with a dark rim, bigger than on the cards of the application */
@@ -94,6 +99,9 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
 }
 /* a card is as high as its text, whose blocks have their own margins */
 .floats .overlay-content {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   padding: 0;
 }

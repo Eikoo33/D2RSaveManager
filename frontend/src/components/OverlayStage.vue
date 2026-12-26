@@ -41,6 +41,10 @@ watch(() => props.view, showView, { immediate: true })
   width: 640px;
   margin: 0 auto;
 }
+/* the room under its top edge stands for the height of its window */
+.cards .card :deep(.overlay-surface) {
+  max-height: calc(var(--screen-height) - 60px);
+}
 .cards {
   position: absolute;
   top: 60px;

@@ -178,6 +178,10 @@ body {
 :root.overlay {
   scrollbar-width: none;
 }
+/* the window of a card: the card scrolls inside itself */
+:root:has(> body > #app > .overlay-surface.floats) {
+  overflow: hidden;
+}
 
 h1,
 h2,

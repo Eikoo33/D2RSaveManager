@@ -131,6 +131,7 @@ function toggleList(list: string, on: boolean) {
 
 <style scoped>
 .card-actions {
+  flex: none;
   padding: 0 10px 10px;
 }
 /* two halves, and the text that needs more takes more; alone, a button takes the whole width */

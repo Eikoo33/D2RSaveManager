@@ -165,8 +165,8 @@ describe('buttons of the card', () => {
   it('are between the description and the copies, for the copy described', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockReturnValue(new Promise(() => {}))
     const w = await open()
-    const [description, buttons, copies] = w.findAll('.overlay-content > :is(.tooltip, .card-actions, .copies)')
-    expect([description.classes('tooltip'), copies.classes('copies')]).toEqual([true, true])
+    const [description, buttons, copies] = w.findAll('.overlay-content > :is(.text, .card-actions, .copies)')
+    expect([description.find('.tooltip').exists(), copies.classes('copies')]).toEqual([true, true])
     expect(buttons.findAll('button').map((b) => b.text())).toEqual(['Put in the buffer', '☆ Favourite'])
     await buttons.get('button').trigger('click')
     expect(add.mock.calls).toEqual([['1a2b3c4d']])
@@ -473,5 +473,20 @@ describe('window of the card', () => {
     vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 520 } as DOMRect)
     resized(surface)
     expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":520}']])
+  })
+
+  // once the window is too low, the card keeps its size whatever its content does
+  it.each([
+    ['its description', '.text > .tooltip'],
+    ['its buttons, with their menu and their messages', '.card-actions'],
+    ['its copies', '.copies .scroll > ul'],
+  ])('receives the height of the card again when the size of %s changes', async (_, content) => {
+    const postMessage = vi.fn()
+    vi.stubGlobal('ipc', { postMessage })
+    const { resized } = stubResizeObserver()
+    const w = await open()
+    vi.spyOn(w.get('.overlay-surface').element, 'getBoundingClientRect').mockReturnValue({ height: 610 } as DOMRect)
+    resized(w.get(content).element)
+    expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":610}']])
   })
 })
