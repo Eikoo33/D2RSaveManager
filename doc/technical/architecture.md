@@ -193,7 +193,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, defense, damage)
+      src/statistics/         statistics of a wearer (skills, defense, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -739,6 +739,7 @@ The function of the property row decides the value and the layer of the stat (`I
 | 17 | the value is the parameter |
 | 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
 | 10, 22 | the layer is the parameter: the skill tab, the skill |
+| 11 | the layer is the skill (the parameter) × 64 + its level (the maximum): a chance to cast |
 | other | the layer is 0 |
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
 
@@ -889,6 +890,13 @@ It is computed from:
 - the sources of `attributes::mercenary_items_detailed_totals`, their per level stats resolved (the elemental maximums per level need them);
 - the weapon on its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`;
 - the poison rule of the describer (`describe::stats::poison`).
+
+**Submodule `statistics/advanced.rs`.** It gives the lines of the Advanced Stats screen of the game:
+
+- `advanced::character_advanced_lines(kind, character, WeaponSet, language)` for a character;
+- `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience.
+
+An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 

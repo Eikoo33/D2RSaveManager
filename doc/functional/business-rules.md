@@ -1889,10 +1889,12 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
 | 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 11 | the skill × 64 + its level | the property `gethit-skill` (chance to cast a skill when struck) gives `item_skillongethit` |
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
 - Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
+- Function 11, a chance to cast: the skill is the parameter of the property, the chance its minimum, and the level of the skill its maximum. Example: the full set bonus of Cow King's Leathers, `gethit-skill` with 42, 25 and 5, gives a 25 % chance to cast Static Field (the skill 42) at level 5.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
 **Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):
@@ -2149,6 +2151,57 @@ Choices of the application:
 - the maximum resistances detailed too.
 
 **What is shown.** One line per part. An item is named as its description names it, and a set by its name, in the item language. The maximum resistances are not shown.
+
+#### Advanced statistics
+
+The game has a screen named "Advanced Stats". It lists the statistics that the active items give to the wearer. The advanced statistics are the lines of that screen. They exist for the character, with the weapon set chosen, and for its mercenary.
+
+**Which statistics.** A statistic is on the screen when its column `advdisplay` of `itemstatcost.txt` is neither empty nor 0. 97 statistics have one. The strength, the life and the resistances have none.
+
+**Order.** The lines follow the order of the rows of `itemstatcost.txt`. The lines of one statistic follow the order of its parameter. The order of the parameter is a choice of the application.
+
+**Value.** The value of a line is the total of the active items, as for every statistic of a wearer. The items, the own set bonuses and the bonuses of the whole set count. An item whose requirements are not met gives nothing.
+
+**Kinds of statistic.**
+
+| Kind | Statistics | Lines | Source of the rule |
+|---|---|---|---|
+| plain | most of them, such as `item_magicbonus` (magic find) | one line, the sum | deduced from the game |
+| per level | those with `op` 2, such as `item_find_magic_perlevel` (magic find per level) | no line of their own. Their value counts in the line of their target | `itemstatcost.txt` `op`, `op param`, `op stat1`. See [Per character level stats](#per-character-level-stats) |
+| aura | `item_aura` ("Level 12 Meditation Aura When Equipped") | one line per skill. The levels of a same aura are added | the parameter of the statistic is the skill (save format) |
+| chance to cast | `item_skillonattack`, `item_skillonkill`, `item_skillondeath`, `item_skillonhit`, `item_skillonlevelup`, `item_skillongethit`: a chance to cast a skill when the wearer attacks, kills, dies, strikes, gains a level or is struck | one line per skill and level. The chances of a same skill at a same level are added | the parameter is the skill × 64 + its level (save format) |
+| reanimation | `item_reanimate` ("4% Reanimate as: Returned") | one line per monster | the parameter is the monster (save format) |
+| by time of the game | those with `op` 6, such as `item_absorb_cold_bytime` (cold absorbed, by time) | no line. The saved value packs several numbers, so a sum has no meaning | `itemstatcost.txt` `op` and `descfunc` 18. The missing line is a choice of the application |
+
+**What gives no line.**
+
+- A sum of 0 gives no line. Deduced from the game.
+- A statistic without text gives no line. Its column `descfunc` is empty.
+
+**Text.** The text of a line is the text of the game for the statistic, with the sum. The columns `descfunc`, `descstrpos` and `descstrneg` of `itemstatcost.txt` give it.
+
+**Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. A rounding part appears when the per level values, rounded down source by source, do not add up to the sum.
+
+**How it was checked in the game.** Eikar with weapon set II has exactly 12 lines, in this order:
+
+| Statistic | Value |
+|---|---|
+| `manarecoverybonus` (mana regeneration) | 25 |
+| `magic_damage_reduction` (magic damage reduced) | 2 |
+| `damageresist` (physical damage reduced, in percent) | 10 |
+| `lifedrainmindam` (life stolen per hit) | 7 |
+| `item_goldbonus` (gold find) | 156 |
+| `item_magicbonus` (magic find) | 111 |
+| `item_reducedprices` (prices of the vendors reduced) | 11 |
+| `item_fastercastrate` (faster cast rate) | 60 |
+| `item_poisonlengthresist` (poison length reduced) | 25 |
+| `item_manaafterkill` (mana after each kill) | 1 |
+| `item_slow` (target slowed) | 10 |
+| `item_pierce_fire_immunity` (fire immunity of the monsters sundered) | 300 |
+
+**Not checked in the game**: the lines of a mercenary, the sum of a same aura and the sum of a same chance to cast.
+
+**Known limit**: the passive skills and the auras of skills are not counted.
 
 #### Damage of the mercenary
 
