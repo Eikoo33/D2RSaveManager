@@ -1188,9 +1188,9 @@ const messages: Record<Key, string> = {
   'overlay.answer.alreadyFound': 'Collection : déjà trouvé',
   'overlay.answer.neverFound': 'Collection : jamais trouvé',
   'overlay.itemGone': "Cet objet n'est plus dans les sauvegardes.",
-  'overlay.cardTab.copies': 'Exemplaires',
-  'overlay.cardTab.rolls': 'Tirages',
-  'overlay.cardTab.set': 'Ensemble',
+  'itemCard.tab.copies': 'Exemplaires',
+  'itemCard.tab.rolls': 'Tirages',
+  'itemCard.tab.set': 'Ensemble',
   'overlay.cardFavourite': 'Favori',
   'overlay.noFavouriteList': "Aucune liste de favoris. Créez-en une dans l'application.",
 }

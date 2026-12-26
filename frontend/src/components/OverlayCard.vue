@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useTemplateRef, watch, type Ref } from 'vue'
 import { api, type ItemRecord } from '../api'
+import { type CardTab, useCardTabs } from '../cardTabs'
 import { t, tCount } from '../i18n'
 import { usePostedHeight } from '../overlayHeight'
 import { moveWindow } from '../overlayMove'
@@ -8,11 +9,11 @@ import { panelOpen } from '../overlayOrders'
 import { sendToShell, type PageMessage } from '../overlayShell'
 import { useSetInfo } from '../setInfo'
 import { store } from '../store'
+import CardTabs from './CardTabs.vue'
 import CardTools from './CardTools.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import OverlayCardActions from './OverlayCardActions.vue'
 import OverlayCardSet from './OverlayCardSet.vue'
-import OverlayCardTabs, { type CardTab } from './OverlayCardTabs.vue'
 import OverlayPlace from './OverlayPlace.vue'
 import OverlaySurface from './OverlaySurface.vue'
 import RollsList from './RollsList.vue'
@@ -103,12 +104,8 @@ const tabs = computed(() => {
   if (described.value?.item.setKey) shown.push('set')
   return shown
 })
-/** tab chosen last. It stays chosen when the card takes another item, or for the time that its tab is gone */
-const chosen = ref<CardTab>('copies')
-const tab = computed(() => (tabs.value.includes(chosen.value) ? chosen.value : tabs.value[0]))
+const { open: tab, role: panelRole } = useCardTabs(() => tabs.value)
 const rollCount = computed(() => described.value!.item.rolls!.length)
-/** what a tab shows is a panel for the screen readers; without a bar, it is a part of the card like the others */
-const panelRole = computed(() => (tabs.value.length > 1 ? 'tabpanel' : undefined))
 
 const surface = useTemplateRef('surface')
 const text = useTemplateRef('text')
@@ -153,7 +150,7 @@ usePostedHeight(rootOf(surface), [
     <template v-else>
       <div class="text"><ItemTooltip ref="text" :item="described.item" /></div>
       <OverlayCardActions ref="actions" :key="described.id" :item="described" />
-      <OverlayCardTabs :model-value="tab" :tabs="tabs" @update:model-value="chosen = $event!" />
+      <CardTabs v-model="tab" :tabs="tabs" />
       <section v-if="tab === 'copies'" :role="panelRole" class="card-part copies">
         <h3 class="sub-title">{{ tCount('unique.copies', copies.length, { n: copies.length }) }}</h3>
         <div class="scroll">

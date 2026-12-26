@@ -54,8 +54,10 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
 .owner :deep(.detail) {
   color: var(--muted);
 }
+/* a badge does not make its line higher: the lists that give their height keep two whole lines */
 .badge {
   flex: none;
+  margin-block: -3px;
 }
 /* the copy whose card is shown */
 .self .owner,

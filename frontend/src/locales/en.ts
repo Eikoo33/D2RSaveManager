@@ -1182,9 +1182,9 @@ const messages = {
   'overlay.answer.alreadyFound': 'Collection: already found',
   'overlay.answer.neverFound': 'Collection: never found',
   'overlay.itemGone': 'This item is no longer in the saves.',
-  'overlay.cardTab.copies': 'Copies',
-  'overlay.cardTab.rolls': 'Rolls',
-  'overlay.cardTab.set': 'Set',
+  'itemCard.tab.copies': 'Copies',
+  'itemCard.tab.rolls': 'Rolls',
+  'itemCard.tab.set': 'Set',
   'overlay.cardFavourite': 'Favourite',
   'overlay.noFavouriteList': 'No favourite list yet. Create one in the application.',
 }
