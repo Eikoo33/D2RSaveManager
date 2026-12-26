@@ -4606,7 +4606,7 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 
 ### Search of the overlay
 
-(`OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
+(`OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `OverlayCopies`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
 
 The text of the field decides which list the panel shows. `mode` of `OverlayPanel` names this list:
 
@@ -4688,8 +4688,10 @@ flowchart TD
     B --> F[both answers show together]
     D --> F
     E --> F
-    F --> G["5 lines OverlayAnswer at most, then the number left"]
-    F --> H["the results, OverlayResult"]
+    F --> H["one row OverlayResult per result"]
+    F --> I{"how many rows does the entry have?"}
+    I -->|one| J["its row also shows OverlayCopies"]
+    I -->|none or several| G["a line OverlayAnswer above the rows: 5 at most, then the number left"]
 ```
 
 - `CATALOGUE_KINDS` gives the kinds that each quick filter keeps. "Magic and rare" and "Bases" keep none, so the route is not asked.
@@ -4700,18 +4702,25 @@ flowchart TD
 | Part | What it shows |
 |---|---|
 | `OverlayEntry` | the picture (`CollectionPicture`), the name in its colour (`entryTone`), the base when it differs from the name |
-| `OverlayAnswer` | an `OverlayEntry`, then the number of copies (`copyCount`), how many of them are in a socket (`socketedCount`) and the `state` |
+| `OverlayCopies` | the number of copies (`copyCount`), how many of them are in a socket (`socketedCount`) and the `state` |
+| `OverlayAnswer` | an `OverlayEntry`, then `OverlayCopies` |
+| `OverlayResult`, with its property `entry` | the row of the result. `OverlayCopies` takes the place of its number of copies. The quantity after the name is absent |
 
-- `MAX_ANSWERS` is the largest number of lines: 5.
-- `rowOf` finds the row of an entry in the results:
+- `rowsOf` finds the rows of an entry in the results. It uses the `key` of the entry and the `key` of each row (`ItemGroup`), or the `code` of a rune. It never compares the names shown:
 
-  | Entry | Row that `rowOf` finds |
-  |---|---|
-  | a unique, a set item | the row with the key of the entry |
-  | a runeword | the first row whose key starts with the key of the entry. A runeword has one row per family of bases |
-  | a rune | the row whose item has the code of the entry. A rune has a row like any other item |
+  | Entry | Its `key` | Rows that `rowsOf` finds |
+  |---|---|---|
+  | a unique | `unique:<id>` | the row with the same key |
+  | a set item | `set:<id>` | the row with the same key |
+  | a runeword | `runeword:<English name>` | the rows whose key is this one, then ":" and the family of the base. A runeword has one row per family |
+  | a rune | `rune:<code>` | the rows whose item has the `code` of the entry. The key of such a row is the one of the item, `item:<id>` |
 
-- A click on a line opens the card of this row. Without a row, the line has no class `opens` and does nothing.
+- The key of a runeword row holds the name in the item language. The key of the entry holds the English name. So `rowsOf` finds no row for a runeword whose name differs in the two languages. No field of the API links the two.
+- `merged` gives the entry of each row that is the only one of its entry. The panel gives this entry to `OverlayResult`.
+- `unmerged` holds the other entries, with no row or with several. They keep a line `OverlayAnswer`.
+- `MAX_ANSWERS` is the largest number of these lines: 5. The merged entries do not count.
+- A click on a merged row and Enter open the card of the row, like on any result.
+- A click on a line opens the card of the first row of the entry. Without a row, the line has no class `opens` and does nothing.
 - An entry without a copy has its line only. The results hold the items of the saves only.
 - The lines are a list of their own, outside the `listbox`. The scroller `.results` holds both lists. It goes back to its top when the text changes.
 

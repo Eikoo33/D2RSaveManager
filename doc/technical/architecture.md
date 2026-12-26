@@ -2786,8 +2786,9 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayStage` | the overlay in an ordinary browser, in one page: the band, then only what is open |
 | Overlay | `OverlayBand` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
 | Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, lines "do I own it?", rows, recent searches, commands, messages, time of the data |
-| Overlay | `OverlayResult` | row of a result of the overlay |
-| Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue: the number of its copies, then "already found" or "never found" for the Collection. Nothing about the Collection when the entry has no state |
+| Overlay | `OverlayResult` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
+| Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue that has no row in the results, or several |
+| Overlay | `OverlayCopies` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. Nothing about the Collection when the entry has no state. Shared by OverlayAnswer and OverlayResult |
 | Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |

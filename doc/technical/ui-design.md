@@ -927,13 +927,20 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - The name follows, in the colour of its quality ([Item qualities](#item-qualities)). A runeword is gold, like a unique. A rune is orange.
    - A quantity of two or more follows the name, in `--faint`.
    - The owner is in the middle.
-   - The number of copies is on the right, when there are at least two.
+   - The number of copies is on the right, when there are at least two. An entry of the Collection has its answer there instead (see "Do I own it?" below).
    - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
    - While the field is blank, the rows are the recent searches. Each one is a line of plain text, about 35 px high. All 8 show without scrolling.
    - A text that is too long ends with "…".
 4. The foot says when the saves were read. When the search finds more rows than the list shows, the number of rows shown is on its right.
 
-**"Do I own it?"** The entries of the Collection that the text names are above the results, one line each. They scroll with the results.
+**"Do I own it?"** An entry of the Collection that has one result shows its answer on this result. The other entries that the text names have one line each, above the results. These lines scroll with the results.
+
+**The answer on a result.** The row keeps its height and its look.
+
+- The answer takes the right of the row, in the look of the answer of a line.
+- The column of the owners is narrower. The owners of several copies go on under their first line. They take two lines at most.
+
+**The lines above the results.**
 
 - A line is 41 px high, a little less than a result. The picture comes first. It has no frame. An image is 26 px high at most. A pictogram, for an entry without an image, is 28 px high. The name follows, in the colour of its quality. The base is in `--muted`.
 - A runeword shows its runes, 24 px each, in place of a picture. It has no base.
@@ -968,7 +975,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 
 **Scroll bars.** No surface of the overlay has a scroll bar around it. Five parts scroll with a bar:
 
-- the list of the panel, with the lines "Do I own it?" above it;
+- the list of the panel, with the lines of the entries above it;
 - a long result of a command;
 - the open tab of a card: the copies, the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;

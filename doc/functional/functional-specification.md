@@ -3595,6 +3595,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The base is absent when it has the same name as the item. It is also absent when the copies have different bases.
     - One item: its owner, with its archive folder, then its location.
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
+    - An item that the Collection tracks: the row also says "Do I own it?" ([EF-OVL-08](#ef-ovl-08)).
   - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above.
   - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247".
   - **Scrolling**: only the list of the rows scrolls. The panel has no scroll bar around it.
@@ -3626,8 +3627,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
       | What fails | Message in red | What stays under it |
       |---|---|---|
-      | the search of the items | its reason | the lines "Do I own it?". The results leave |
-      | the reading of the entries | its reason | the results |
+      | the search of the items | its reason | the entries, one line each. The results leave |
+      | the reading of the entries | its reason | the results, without the state of the Collection |
       | both | the reason of the search of the items | nothing |
       | the backend stops answering after a search | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" | everything, until the next search |
 
@@ -3780,7 +3781,18 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="ef-ovl-08"></a>**EF-OVL-08** "Do I own it?" in the search of the overlay. The typed text also searches the names of everything the Collection tracks: the uniques, the set items, the runes and the runewords. An item that the user does not have gets an answer too.
-  - **Lines above the results**: each matching entry has one line. The line shows its picture, its name, its base, then the answer. A runeword shows its runes.
+  - **Place of the answer**: it depends on the number of results that show the entry.
+
+    | Results that show the entry | Example | Place of the answer |
+    |---|---|---|
+    | one | a unique, with all its copies | on this result. The entry has no other line |
+    | none | an item that the user does not have, or has only in a socket | on a line above the results |
+    | several | a runeword made on two kinds of base, a rune kept in two places | on a line above the results. The results stay as they are |
+
+  - **Answer on a result**: the result keeps its name, its base, its quality and its owners. The answer is at its end. It takes the place of the number of copies, so this number shows only once. The quantity after the name of a rune is absent for the same reason.
+    - The number counts every copy in the saves. The owners are those of the copies that the search finds. An exclusion in the text can leave some out.
+  - **Line above the results**: it shows the picture of the entry, its name, its base, then the answer. A runeword shows its runes.
+  - **Runeword in another language**: a runeword can have another name in the item language than in English. It then keeps its line above the results, even with one result. A click on this line opens nothing.
   - **The answer** gives two facts: the copies in the saves, then the state of the entry in the Collection.
 
     | Case | Text |
@@ -3792,11 +3804,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     A copy set in a socket counts as a copy. The answer says how many are socketed.
 
-    The state comes from the global Collection of the game mode. The line gives no state when this Collection is not started or cannot be read.
-  - **Number of lines**: 5 at most. When more entries match, a last line says "and 7 more" / "et 7 autres".
+    The state comes from the global Collection of the game mode. The answer gives no state when this Collection is not started or cannot be read.
+  - **Number of lines above the results**: 5 at most. When more entries need a line, a last line says "and 7 more" / "et 7 autres".
   - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
-  - **Click on a line**: the card of the item opens, like a click on its result. A runeword made on several kinds of base has several results. The click then opens the first one. A line without a result opens nothing.
-  - **Keyboard**: the arrows go through the results only.
+  - **Click on a result with the answer**: its card opens, like the card of any result.
+  - **Click on a line above the results**: when the entry has several results, the card of the first one opens. A line without a result opens nothing.
+  - **Keyboard**: the arrows go through the results only, with or without an answer.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
   - **Exclusion**: a text that only excludes words shows no line. Such a text would match nearly every entry.
 
