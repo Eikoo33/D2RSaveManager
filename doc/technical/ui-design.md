@@ -832,10 +832,10 @@ The card has up to four parts, from top to bottom:
 2. The description is the one of the item card of the application.
 3. Two text buttons are under the description.
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
-   - The second one says "☆ Favourite". When the item is in a list, the button turns gold and its star is filled.
+   - The second one says "☆ Favourite". When the item is in a list, the button turns gold and its star is filled. The button is also gold while its menu is open.
    - Together they take the whole width. A longer text gets more of it. A button alone takes the whole width.
    - The menu of the lists opens under the buttons and pushes the copies down. It has one line per list, and no field. The card has no text field at all.
-   - Without any list, a centred line takes the place of the menu.
+   - Without any list, a click on the second button shows a centred line in place of the menu.
    - A refusal is a red line under the buttons.
 4. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
@@ -862,7 +862,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
 - It also applies to the dark background of the search field and of the quick filters that are not chosen.
-- It does not apply to the gold veils: the chosen quick filter, the chosen row, the ticked list of a card and the row under the pointer.
+- It does not apply to the gold veils: the chosen quick filter, the chosen place, the chosen row, the ticked list of a card and the row under the pointer.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
@@ -900,8 +900,14 @@ Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
 
 - The opacity is a slider. Its name is on the left and its value on the right.
 - The surfaces follow the slider at once. So the user judges the result above the game.
+- The place has three flat buttons: left, centre, right. There is no gap between them. They have the look of the quick filters. The chosen one has a `--gold` outline and a veil of 28 % gold.
+- The shortcut is a text button. During the capture, it says "Press the keys (Esc cancels)" / "Pressez les touches (Échap annule)".
+  - A smaller button beside it gives the default shortcut back.
+  - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
+- The [mockup](../design/overlay-v1-mockup/README.md) also shows three checkboxes for the pinned cards, the mouse and the new finds. They do not exist yet.
+- There is no choice of the screen.
 - There is no "Save" button. A choice is saved as soon as it is made.
-- A refusal is a red line under the settings.
+- A refusal is a red line under the settings. A refusal of the shortcut is under its field.
 
 **Arrows.** The arrow of the band points up, whether the panel is open or folded. The arrow of the button "Fold (Esc)" / "Replier (Échap)" points down. This button is in the head of the search and of the settings.
 

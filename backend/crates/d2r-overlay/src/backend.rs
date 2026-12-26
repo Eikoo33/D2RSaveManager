@@ -1,21 +1,21 @@
-//! The backend of the overlay, asked again and again whether it still answers: the overlay stops
-//! with it. The answer also says how many cards can be open.
+//! The backend of the overlay, asked again and again for the settings: the overlay follows its
+//! shortcut and how many cards can be open, and stops once the backend no longer answers.
 
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
-use std::num::NonZeroUsize;
 use std::thread;
 use std::time::Duration;
 
 use crate::overlay::Event;
+use crate::settings_answer;
 
 /// The requests in a row without an answer after which the backend is lost.
 const LIMIT: u32 = 3;
 
 /// Watches the backend whose interface is at `interface_url` (`http://127.0.0.1:8080/`), on a
-/// thread of its own: gives [`Event::CardLimit`] to `send` each time its settings hold another
-/// limit, then [`Event::BackendLost`] once it no longer answers.
-/// The thread ends with the process.
+/// thread of its own: gives [`Event::ShortcutChosen`] to `send` at each answer that holds the
+/// settings, [`Event::CardLimit`] each time they hold another limit, then [`Event::BackendLost`]
+/// once it no longer answers. The thread ends with the process.
 pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl Fn(Event) + Send + 'static) {
     let authority = interface_url
         .trim_start_matches("http://")
@@ -42,20 +42,28 @@ pub(crate) const PACE: Pace = Pace {
     patience: Duration::from_secs(5),
 };
 
-/// Asks the backend at `authority` at this `pace`, until it no longer answers. Gives `send` each
-/// new limit of the cards. An answer without a readable limit changes nothing.
+/// Asks the backend at `authority` at this `pace`, until it no longer answers. Each shortcut read
+/// and each new limit of the cards are given to `send`. A first request goes without any pause, so that the overlay has its
+/// shortcut at once: its failure does not count, the backend may not be ready yet.
 fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
-    let mut failures = 0;
     let mut known = None;
+    let mut ask = || {
+        let settings = settings_answer::read(&answer(authority, pace.patience)?);
+        if let Some(shortcut) = settings.shortcut {
+            send(Event::ShortcutChosen(shortcut));
+        }
+        let limit = settings.card_limit;
+        if let Some(changed) = limit.filter(|limit| known.replace(*limit) != Some(*limit)) {
+            send(Event::CardLimit(changed));
+        }
+        io::Result::Ok(())
+    };
+    let _ = ask();
+    let mut failures = 0;
     loop {
         thread::sleep(pace.pause);
-        match answer(authority, pace.patience) {
-            Ok(limit) => {
-                failures = 0;
-                if let Some(changed) = limit.filter(|limit| known.replace(*limit) != Some(*limit)) {
-                    send(Event::CardLimit(changed));
-                }
-            }
+        match ask() {
+            Ok(()) => failures = 0,
             Err(error) => {
                 failures += 1;
                 if failures == LIMIT {
@@ -70,10 +78,9 @@ fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
 /// The most bytes read of an answer, far more than the settings take.
 const LONGEST_ANSWER: u64 = 65_536;
 
-/// Waits for the first byte of the answer of the backend at `authority`, whatever it says, then
-/// reads the limit of the cards in the rest, if it can. The route never waits for a scan, unlike
-/// `/api/status`.
-fn answer(authority: &str, patience: Duration) -> io::Result<Option<NonZeroUsize>> {
+/// The answer of the backend at `authority`, whatever it says: its first byte is enough, even if
+/// the rest does not come. The route never waits for a scan, unlike `/api/status`.
+fn answer(authority: &str, patience: Duration) -> io::Result<Vec<u8>> {
     // no longest wait here: Windows refuses by itself, in about 2 s, a port nobody listens on
     let mut stream = TcpStream::connect(authority)?;
     stream.set_read_timeout(Some(patience))?;
@@ -82,17 +89,8 @@ fn answer(authority: &str, patience: Duration) -> io::Result<Option<NonZeroUsize
     stream.write_all(request.as_bytes())?;
     let mut answer = vec![0];
     stream.read_exact(&mut answer)?;
-    // the backend has answered: what fails from here on only leaves the limit unknown
     let _ = stream.take(LONGEST_ANSWER).read_to_end(&mut answer);
-    Ok(card_limit(&answer))
-}
-
-/// The limit of the cards in the text of an answer, none if it is not that of the settings.
-fn card_limit(answer: &[u8]) -> Option<NonZeroUsize> {
-    let (_, body) = std::str::from_utf8(answer).ok()?.split_once("\r\n\r\n")?;
-    let settings: serde_json::Value = serde_json::from_str(body).ok()?;
-    let limit = settings.get("maxFloatingCards")?.as_u64()?;
-    NonZeroUsize::new(limit.try_into().ok()?)
+    Ok(answer)
 }
 
 #[cfg(test)]
@@ -104,11 +102,12 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::bounded_wait::received as awaited;
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
 
-    use super::{Pace, answer, card_limit, until_lost, watch};
+    use super::{Pace, answer, until_lost, watch};
     use crate::overlay::Event;
 
     /// What the fake backend does with a request.
@@ -128,6 +127,9 @@ mod tests {
     };
 
     const OK: Reply = Reply::Answer("HTTP/1.1 200 OK\r\n\r\n");
+    const CTRL_SPACE: Reply =
+        Reply::Answer("HTTP/1.1 200 OK\r\n\r\n{\"overlayShortcut\":\"Ctrl+Space\"}");
+    const ALT_F5: Reply = Reply::Answer("HTTP/1.1 200 OK\r\n\r\n{\"overlayShortcut\":\"Alt+F5\"}");
 
     /// A backend on a free port, which gives `replies` in their order, then nothing more to any
     /// request. With its address and the lines of each request received.
@@ -176,7 +178,8 @@ mod tests {
             format!("Host: {address}"),
             "Connection: close".to_owned(),
         ];
-        assert_eq!(requests.try_iter().collect::<Vec<_>>(), [&request; 3]);
+        // the first one, before any pause, does not count
+        assert_eq!(requests.try_iter().collect::<Vec<_>>(), [&request; 4]);
         assert_eq!(
             logs,
             [(
@@ -191,26 +194,26 @@ mod tests {
     fn an_answer_forgets_the_failures_before_it_even_when_it_is_an_error() {
         const BUSY: Reply = Reply::Answer("HTTP/1.1 503 Service Unavailable\r\n\r\n");
         const NOTHING: Reply = Reply::Nothing;
-        let (address, requests) = fake(&[NOTHING, NOTHING, OK, NOTHING, NOTHING, BUSY]);
+        let (address, requests) = fake(&[OK, NOTHING, NOTHING, OK, NOTHING, NOTHING, BUSY]);
         let logs = logs_until_lost(address, QUICK);
-        assert_eq!(requests.try_iter().count(), 9);
+        assert_eq!(requests.try_iter().count(), 10);
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
     #[test]
     fn an_answer_that_comes_after_the_patience_is_a_failure() {
-        let (address, requests) = fake(&[Reply::Late; 3]);
+        let (address, requests) = fake(&[Reply::Late; 4]);
         let pace = Pace {
             patience: Duration::from_millis(100),
             ..QUICK
         };
         let logs = logs_until_lost(address, pace);
-        assert_eq!(requests.try_iter().count(), 3);
+        assert_eq!(requests.try_iter().count(), 4);
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
     #[test]
-    fn each_request_waits_for_the_pause() {
+    fn each_request_after_the_first_waits_for_the_pause() {
         let (address, _) = fake(&[]);
         let pace = Pace {
             pause: Duration::from_millis(50),
@@ -219,6 +222,22 @@ mod tests {
         let start = Instant::now();
         logs_until_lost(address, pace);
         assert!(start.elapsed() >= 3 * pace.pause, "{:?}", start.elapsed());
+    }
+
+    /// The overlay needs its shortcut at its start.
+    #[test]
+    fn the_first_request_does_not_wait_for_the_pause() {
+        let (address, _) = fake(&[CTRL_SPACE]);
+        let (sent, events) = mpsc::channel();
+        let pace = Pace {
+            pause: Duration::from_secs(3600),
+            ..QUICK
+        };
+        watch(&format!("http://{address}/"), pace, move |event| {
+            sent.send(event).unwrap();
+        });
+        let chosen = awaited(&events, "the shortcut");
+        assert_eq!(chosen, Event::ShortcutChosen(OverlayShortcut::default()));
     }
 
     #[test]
@@ -232,15 +251,24 @@ mod tests {
     }
 
     #[test]
-    fn the_loss_of_the_backend_of_the_interface_is_said_once_to_the_overlay() {
-        let (address, requests) = fake(&[OK]);
+    fn the_shortcut_of_each_answer_then_the_loss_of_the_backend_are_said_to_the_overlay() {
+        let (address, requests) = fake(&[CTRL_SPACE, OK, ALT_F5, ALT_F5]);
         let (sent, events) = mpsc::channel();
         watch(&format!("http://{address}/"), QUICK, move |event| {
             sent.send(event).unwrap();
         });
-        assert_eq!(awaited(&events, "the loss"), Event::BackendLost);
+        let chosen = |text| Event::ShortcutChosen(OverlayShortcut::parse(text).unwrap());
+        for event in [
+            chosen("Ctrl+Space"),
+            // nothing for the answer without settings
+            chosen("Alt+F5"),
+            chosen("Alt+F5"),
+            Event::BackendLost,
+        ] {
+            assert_eq!(awaited(&events, "an event"), event);
+        }
         assert!(events.recv().is_err());
-        assert_eq!(requests.try_iter().count(), 4);
+        assert_eq!(requests.try_iter().count(), 7);
     }
 
     /// The answer of the backend whose settings hold `$settings`.
@@ -277,19 +305,5 @@ mod tests {
         assert_eq!(awaited(&events, "the loss"), Event::BackendLost);
         // each of the nine answers counted as one
         assert_eq!(requests.try_iter().count(), 12);
-    }
-
-    /// The golden file of the route: the overlay reads what the backend writes.
-    #[test]
-    fn the_limit_is_read_in_the_settings_that_the_backend_gives() {
-        let file = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../testdata/golden/api/en/settings.json"
-        );
-        let golden = std::fs::read_to_string(file).unwrap();
-        let golden: serde_json::Value = serde_json::from_str(&golden).unwrap();
-        let settings = &golden["response"]["body"];
-        let answer = format!("HTTP/1.1 200 OK\r\n\r\n{settings}");
-        assert_eq!(card_limit(answer.as_bytes()), NonZeroUsize::new(10));
     }
 }

@@ -288,10 +288,12 @@ mod tests {
             both(&error),
             expected(
                 ErrorCode::BadRequest,
-                "Invalid overlay shortcut: Space (expected: Ctrl, Alt or Shift, then a letter, a \
-                 digit, F1 to F12, Space or Tab, such as Ctrl+Space)",
-                "Raccourci de l'overlay invalide : Space (attendu : Ctrl, Alt ou Shift, puis une \
-                 lettre, un chiffre, F1 à F12, Space ou Tab, comme Ctrl+Space)",
+                "Invalid overlay shortcut: Space. Write one or more of Ctrl, Alt and Shift, in this \
+                 order, then one key: a letter, a digit, F1 to F12, Space or Tab. Examples: \
+                 Ctrl+Space, Ctrl+Alt+F5",
+                "Raccourci de l'overlay invalide : Space. Écrivez une ou plusieurs des touches \
+                 Ctrl, Alt et Shift, dans cet ordre, puis une seule touche : une lettre, un \
+                 chiffre, F1 à F12, Space ou Tab. Exemples : Ctrl+Space, Ctrl+Alt+F5",
             )
         );
     }

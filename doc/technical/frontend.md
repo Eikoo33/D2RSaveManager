@@ -4565,7 +4565,7 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 - The menu is `FavouriteListMenu`, with `unmanaged`. It only ticks and unticks lists.
   - It has no field to create a list. The window of the card never takes the keyboard, so a field would receive no key.
   - It has no link "Manage the lists", because the overlay has no view for them.
-- Without any list, the line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
+- Without any list, a click on `.favourite` shows no menu. The line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
 - The buttons read the lists again when the menu opens. The user may have created one in the application.
 - The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, the page scrolls.
 - The menu closes after each choice and on a click outside the buttons. In a browser, Escape closes it too, without folding the overlay.
@@ -4594,6 +4594,8 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 | Field | Setting | When it is saved |
 |---|---|---|
 | a slider from 10 to 100 %, in steps of 5, with its value | [`overlayOpacity`](configuration.md#overlayopacity) | when the user releases the slider (event `change`) |
+| three radio buttons, `left`, `centre` and `right` (`OVERLAY_PLACES` of `api.ts`) | [`overlayPlace`](configuration.md#overlayplace) | at the choice |
+| `OverlayShortcut`: the shortcut, a button that gives the default back, and a line under them | [`overlayShortcut`](configuration.md#overlayshortcut) | at the end of the [capture](#capture-of-the-shortcut), or at the click on the button |
 | a checkbox, with a line of help | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | at the click |
 
 - The view shows no field until the settings are read. If the backend does not answer during that time, the view shows the text `offline` in red.
@@ -4602,6 +4604,48 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 - One save runs at a time, because each save sends the version of the settings.
 - A choice made during a save waits. The next save sends it, with the last value of each field.
 - When a save is refused, the view shows the message of the backend in `.error-text`. It shows the saved values again. The message disappears at the next save.
+- `shortcutSent` says whether the last save carried the shortcut. If it did, the message shows under the field of the shortcut, not under the settings. The message also disappears at the next capture.
+- The radio buttons are transparent, not removed. So the arrows of the keyboard go from one place to the next.
+- The labels of the radio buttons show the state. The label of the chosen place has a gold veil of 28 %, like the chosen quick filter. The opacity does not change this veil.
+- The overlay follows the shortcut. It does not read the place yet. It has no setting for the screen.
+
+#### Capture of the shortcut
+
+The field is a button. A click, Enter or Space starts the capture. The field then receives the keys. It calls `preventDefault` and `stopPropagation` on each `keydown`. So Escape does not reach `OverlayApp`. Otherwise, `OverlayApp` would fold the overlay.
+
+```mermaid
+flowchart TD
+    A["field: the shortcut"] -->|"click, Enter or Space"| B["capture: the field waits for the keys"]
+    B --> C{"which key?"}
+    C -->|"modifier alone, pressed"| B
+    C -->|"modifier released without a key"| E["red line: what is expected"]
+    C -->|"Escape alone, or loss of the keyboard"| A
+    C -->|"other keys"| D{"does shortcutOf give a text, from the letter marked on the key?"}
+    D -->|no| E
+    E --> B
+    D -->|yes| F["the shortcut is saved"]
+    F --> A
+```
+
+`overlayShortcut.ts` holds the rules:
+
+| Function | What it does |
+|---|---|
+| `isModifier(e)` | says whether the key is Ctrl, Alt, Shift or the Windows key |
+| `shortcutOf(e)` | gives the text of the combination in the [form of the setting](configuration.md#shortcut-of-the-overlay), or `null` when it is refused |
+
+- A letter or a digit comes from `event.keyCode`. In the browser of the overlay, it is the virtual key of Windows: 65 to 90 for A to Z, 48 to 57 for 0 to 9. Windows listens to this same virtual key.
+  - The virtual key follows the letter marked on the key. On a French keyboard, the key marked A gives `A`, and the key marked M gives `M`.
+  - The digits of a French keyboard give 48 to 57 too, without Shift.
+- Space, Tab and F1 to F12 come from `event.code`. Their place is the same on every keyboard.
+- `shortcutOf` refuses:
+  - a combination without Ctrl or Alt;
+  - a combination with the Windows key;
+  - Alt with Tab or F4;
+  - a combination that writes a character with AltGr, such as `€`. The browser then gives neither Ctrl nor Alt;
+  - a key that the setting does not accept, such as Enter or Escape.
+- The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
+- The field shows the text of the setting with spaces. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
 
 ### Bridge to the window
 
@@ -4678,7 +4722,7 @@ Three places read this variable:
 |---|---|
 | `OverlayTexture` | the texture of a surface, on a layer under its texts |
 | the button rule of the overlay, in `textures.css` | the stone plate of a text button, on its `::before` layer |
-| `--overlay-veil`, in `textures.css` | the dark background of a field or of a quick filter that is not chosen |
+| `--overlay-veil`, in `textures.css` | the dark background of a field, or of a quick filter or a place that is not chosen |
 
 The texts, the icons and the outlines stay opaque. The gold strip is part of the texture `metal`, so it takes the opacity. The band and the head of the panel have this texture. The head of the card has no gold strip.
 
@@ -4686,7 +4730,7 @@ Some backgrounds are a gold veil. The opacity does not change them:
 
 | Element | Veil |
 |---|---|
-| the chosen quick filter, the chosen row, a ticked line of the menu of the lists | 28 % |
+| the chosen quick filter, the chosen place, the chosen row, a ticked line of the menu of the lists | 28 % |
 | the row under the pointer, the line of this menu under the pointer or with the focus | 12 % |
 
 A new surface of the overlay follows two rules:

@@ -2609,6 +2609,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that stops because the application no longer answers | information |
   | a second overlay that ends at once, because one already runs on the same data folder | information |
   | an order of the notification-area icon received by the overlay | information |
+  | a stop of the overlay asked in its panel | information |
+  | the shortcut that the overlay listens to, at its start and after a change | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | a card of the overlay closed because too many cards are open | information |
@@ -3422,26 +3424,59 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | Setting | Field | Default |
   |---|---|---|
   | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
+  | "Place on the top edge" / "Place sur le bord haut" | a choice: "Left" / "Gauche", "Centre" / "Centre" or "Right" / "Droite" | centre |
+  | "Open and fold" / "Ouvrir et replier" | the keyboard shortcut, captured from the keys pressed | Ctrl + Space |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
+  - The shortcut opens the overlay. [EF-OVL-02](#ef-ovl-02) says how the overlay follows it.
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - Four light gold backgrounds do not follow the opacity: the chosen filter, the chosen row, the ticked list of a card and the row under the pointer.
+  - Five light gold backgrounds do not follow the opacity:
+    - the chosen filter;
+    - the chosen place;
+    - the chosen row;
+    - the ticked list of a card;
+    - the row under the pointer.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
+  - The place is saved as soon as it is chosen.
+  - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
+    - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
+    - Shift without Ctrl or Alt is refused. Such a shortcut would take the capital letters from every program.
+    - Alt + Tab and Alt + F4 are refused, because Windows uses them.
+    - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
+    - Escape stops the capture without any change. This Escape does not fold the overlay.
+    - The capture also stops when the field loses the keyboard.
+    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
+    - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
+  - The overlay does not use the chosen place yet. It stays at the centre.
+  - There is no setting for the screen.
   - A click on the checkbox saves it at once.
   - A line under the checkbox says "The application asks the overlay to stop when the game closes, whatever this setting says." / "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.". [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
   - When a save fails or is refused, the view shows the reason in red. The saved values show again.
 
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
 
+  - A keyboard shortcut opens the overlay above the game. The same shortcut folds it. It is Ctrl + Space by default.
+  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change within about 5 s, without a restart.
+  - Another program may already use the shortcut:
+
+    | Case | What happens |
+    |---|---|
+    | the overlay already has a shortcut | the overlay keeps it. It still works |
+    | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
+
+    In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
+  - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
+  - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
+  - A card already open keeps its place and its screen. Only the cards opened afterwards go to the new screen.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
-  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It also folds when the user goes to any other application.
+  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
   - A click in a window of the overlay does not fold it, with two exceptions:
     - the arrow of the band;
     - the button "Fold (Esc)" / "Replier (Échap)" of the search and of the settings.
@@ -3514,7 +3549,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - Some items can never go in the buffer ([RG-DEP-15](#rg-dep-15)). They have no buffer button, like in the lists of the application.
     - Some items cannot be favourites ([RG-FAV-02](#rg-fav-02)). The second button is then disabled. Its tooltip says why.
     - The user creates a list in the application, not from the card. The card has no text field, because it never takes the keyboard from the game.
-    - Without any list, a line under the buttons says "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application.".
+    - Without any list, a click on "☆ Favourite" shows a line under the buttons: "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application.".
     - The card has no link to manage the lists. The application does it.
     - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
     - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). The card can be the first to learn it. The message then shows under its buttons until the user closes it. The application does not show it again.
@@ -3555,7 +3590,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - the card never takes the keyboard from the game;
     - a click on the card does nothing. It does not reach the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first.
-  - **Move**: the user drags a card by its head. The card stays inside the screen. It keeps its place until it closes. The overlay does not remember this place afterwards.
+  - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
+    - A pinned card keeps its place and its screen.
+    - The cards opened afterwards go to the new screen.
+    - The user can unpin a card of the old screen. This card closes when the user chooses another item. The item opens on the new screen.
+  - **Move**: the user drags a card by its head. The card stays inside its screen. It keeps its place until it closes. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
@@ -3566,6 +3605,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
   | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
+  | the panel of the overlay asks for the stop | the overlay stops, as with the menu of the icon |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |

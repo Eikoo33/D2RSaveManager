@@ -1360,7 +1360,9 @@ Pure: props `lists`, `checked?`, `unmanaged?`; events `toggle`, `add`, `create`,
 
 `lists` is a `FavouriteList[]`. `checked` holds the names of the lists that hold the item.
 
-It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-label`. The menu stands under its button, aligned on the right edge of the button. It holds, in order:
+`unmanaged` is for the card of the overlay. The menu then has no field to create a list and no link "Manage the lists".
+
+It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-label`. The menu floats under its button, aligned on the right edge of the button. In the card of the overlay, it is in the flow of the card, on its full width ([frontend.md](frontend.md#buttons-of-the-card)). It holds, in order:
 
 1. a title band (`.card-band`): a gold ★, then `favourite.listsTitle`;
 2. one line per list (`.lines`): the name of the list and its number of items (`count.items`). The lines scroll when there are many;
