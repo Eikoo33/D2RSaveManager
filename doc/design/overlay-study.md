@@ -439,7 +439,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 
 | Address | What the view shows | State |
 |---|---|---|
-| `#/band` | the band | built, without its data. The count shows "–". The dot has no meaning yet |
+| `#/band` | the band | built, without its count, which shows "–". The dot is green while the game runs, red otherwise |
 | `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |
@@ -534,7 +534,7 @@ The encoded key never holds a `/`. A `/pinned` at the end of the address is ther
 - The page sends the height that its content needs, not the height of the window.
 - The page sends the height once its view is drawn. It sends it again each time the height changes. A hidden page sends it too.
 - The band and its button keep their height.
-- The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. Taller content scrolls inside the window.
+- The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. A card taller than its window [scrolls its copies, then its description](../technical/frontend.md#height-of-a-card). The search and the settings scroll as a whole.
 
 ### One small window per surface
 
@@ -776,7 +776,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
-| folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
+| folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). The cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it go to the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |

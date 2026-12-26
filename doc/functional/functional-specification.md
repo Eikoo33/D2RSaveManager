@@ -3474,17 +3474,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back. It shows only when the saved shortcut is not Ctrl + Space.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
   - The overlay follows the chosen place and the chosen shortcut as soon as they are saved, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
-  - A second line shows under the shortcut when the saved shortcut does not open the overlay:
+  - A second line shows under the shortcut when Windows refused the saved shortcut:
 
-    | Case | Shortcut that still opens the overlay | Line |
-    |---|---|---|
-    | the overlay has not taken the change yet | the former one | "The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it." / "L'overlay prend ce changement en 5 s environ. D'ici là, Ctrl + Espace l'ouvre." |
-    | the overlay has not taken the change yet | none | "The overlay takes this change within about 5 s." / "L'overlay prend ce changement en 5 s environ." |
-    | Windows refused the shortcut | the former one | "Windows refused Ctrl + Shift + D. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D. Ctrl + Espace ouvre toujours l'overlay." |
-    | Windows refused the shortcut | none | "Windows refused Ctrl + Shift + D. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
+    | Shortcut that still opens the overlay | Line |
+    |---|---|
+    | the former one | "Windows refused Ctrl + Shift + D. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D. Ctrl + Espace ouvre toujours l'overlay." |
+    | none | "Windows refused Ctrl + Shift + D. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
 
-    - The line does not show as long as the overlay has said nothing about its shortcut.
-    - The line of a refusal is red. It gives no reason.
+    - The line is red. It gives no reason.
     - The line goes away by itself when the saved shortcut works.
   - There is no setting for the screen.
   - A click on the checkbox saves it at once.
@@ -3503,6 +3500,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
 
     In both cases, the log gives the refusal. The settings of the overlay show it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
+  - **Band**: it shows a dot, an arrow and the place of a count. The count is not there yet.
+    - The dot is green while the game runs. It is red while the game does not run. It follows the end of the game within 2 s, and its start within 10 s.
+    - The arrow points down while the overlay is folded. A click then opens the overlay.
+    - The arrow points up while the overlay is open. A click then folds it.
   - The band comes back above the game each time the overlay opens or folds.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
@@ -3522,9 +3523,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
-  - A click in a window of the overlay does not fold it, with two exceptions:
-    - the arrow of the band;
-    - the button "Fold (Esc)" / "Replier (Échap)" of the search and of the settings.
+  - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). The search and the settings have no button that folds.
+  - A click in a window of the overlay does not fold it. The arrow of the band is the only exception.
   - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
 
@@ -3600,6 +3600,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
     - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). The card can be the first to learn it. The message then shows under its buttons until the user closes it. The application does not show it again.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
+  - **Fixed parts**: the head, the description and the two buttons do not move. Only the list of the copies scrolls. On a low screen, or with a very long item, the list becomes shorter. If the room is still too small, the description scrolls in its own area. The head and the buttons stay in view.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
@@ -3634,17 +3635,19 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     4. the same steps a little further to the left, when the bottom of the screen stops the previous ones;
     5. exactly on the place of the first card, when no place is free.
 
-  - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card keeps all its content. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
+  - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
+    - the card keeps its description and its copies, at the same place;
+    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite". Its head no longer shows the dots of the move. An open menu of the lists closes;
     - the card never takes the keyboard from the game;
     - a click on the card goes through it and reaches the game;
-    - the user cannot move, unpin nor close the card. The user opens the overlay first. The card then receives the clicks again.
+    - the user cannot move, unpin nor close the card. The user opens the overlay first. The buttons then come back, and the card receives the clicks again.
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - Every open card goes with it. Only pinned cards are still open at that moment.
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
   - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
-  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
+  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. In the search, the row of a card that closes is no longer chosen.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
 
@@ -3736,7 +3739,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
-  - **`/close`**: the panel stays open. The pinned cards stay too.
+  - **`/close`**: the panel stays open. The pinned cards stay too. The chosen row of the search is no longer chosen when its card closes.
   - **`/quit`**: the overlay stops at once. The pinned cards close too. [EF-OVL-05](#ef-ovl-05) says when it starts again.
     - The user types it in full, then presses Enter.
     - The user can also choose its row with ↑ / ↓ then Enter, or click it.
