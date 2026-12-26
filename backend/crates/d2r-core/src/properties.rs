@@ -55,8 +55,7 @@ pub struct Property {
     /// Its parameter, 0 if empty or not a number (a skill named in `sets.txt`: its
     /// identifier).
     pub param: i32,
-    /// Its value: the minimum of the row (the tables read give a fixed value, minimum and
-    /// maximum alike, but for a range of damage).
+    /// Its value: the minimum of the row, equal to its maximum for a fixed value.
     pub value: i32,
     /// The maximum of the row, the value of a maximum damage (function 16: the fire damage of
     /// the Ral rune, 5 to 30).
