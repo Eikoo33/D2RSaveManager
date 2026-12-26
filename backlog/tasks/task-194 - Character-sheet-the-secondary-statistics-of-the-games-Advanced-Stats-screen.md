@@ -4,7 +4,7 @@ title: 'Character sheet: the secondary statistics of the game''s Advanced Stats 
 status: In Progress
 assignee: []
 created_date: '2026-12-26T13:43:13Z'
-updated_date: '2026-12-26T14:06:48Z'
+updated_date: '2026-12-26T14:20:16Z'
 labels:
   - backend
   - frontend
@@ -48,6 +48,28 @@ Open points, to ask the user when the task starts:
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | C1 | rust-developer | codec_tables.rs: advdisplay and row of a statistic, CodecTables::advanced_stats (97 statistics, row order) | 00339e01 / 1c04c7f1 | GATES OK at 8dbee7a8 (3422 passed, 2 ignored) | Merged |
+| 1 | C4 | rust-developer | skills_and_classes.rs: ClassDef.to_hit_factor | 7ef5f1dd, docs 0e564fe7 / 1c04c7f1 | same | Merged |
+| 1 | C2 | rust-developer | placement/attributes.rs: totals by statistic and layer, character_counted_items | f62dea39 / a99e2d0e | same | Merged |
+| 1 | C3 | rust-developer | describe/stat.rs: summed_stat_text (text of the game for a sum, numbered or not) | af3cebbc, 7f834699 / 8dbee7a8 | same | Merged |
+| 2 | C5 | rust-developer | new statistics/advanced.rs: the lines of a wearer with their sources; properties.rs keeps the skill of a chance to cast given by a property | | | To do |
+| 2 | C6 | rust-developer | statistics/defense.rs: wearer-neutral, character_defense | | | To do |
+| 2 | C7 | rust-developer | statistics/damage.rs: wearer-neutral, character_damage (none for two weapons) | | | To do |
+| 3 | C8 | rust-developer | new statistics/attack.rs: attack rating of the character and of the mercenary | | | To do |
+| 4 | A1 | rust-developer | DTO AdvancedStatLine, CharacterStats.advanced, MercenaryStats.advanced, contract, golden files | | | To do |
+| 4 | A2 | rust-developer | DTO defense, attack rating and damage of the character, attack rating of the mercenary | | | To do |
+| 5 | F1 | frontend-developer | api.ts, fixtures, locales | | | To do |
+| 5 | F2 | frontend-developer | new AdvancedStats.vue | | | To do |
+| 5 | F3 | frontend-developer | attack rating row in StatsPanel, StatSources, SourcedValue | | | To do |
+| 6 | F4 | frontend-developer | SheetCharacter, SheetMercenary: the group replaces the panel Other; combat values of the character | | | To do |
+| 7 | D | developers, doc-reviewer | business-rules, rules-implementation, functional-specification, frontend and ui-design of the sheet, api, data-model, testing, user guide and PDF; game-check task for the deduced rules | | | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -64,4 +86,9 @@ Decisions:
 | 2026-12-26 | The group 'Advanced statistics' replaces the panel 'Other': its 10 lines are all in the list of the game. | user |
 | 2026-12-26 | Defense, attack rating and damage are delivered with each rule that no capture confirms marked 'deduced from the game, to check' in the documents, and a game-check task lists them. | user |
 | 2026-12-26 | The lines follow the row order of itemstatcost.txt: it gives the 12 lines seen in the game, descpriority does not. | orchestrator |
+
+| 2026-12-26 | The aura lines are in the group, as in the game. | user |
+| 2026-12-26 | The attack rating of the mercenary is in this task, with a deduced formula marked to check. | user |
+| 2026-12-26 | The damage of a character who holds two weapons goes to another task of 1.9 (TASK-196). Until then the sheet shows no damage for this case. | user (the task), orchestrator (nothing shown meanwhile) |
+| 2026-12-26 | One line of attack damage and one of attack rating, not two as the game. | user |
 <!-- SECTION:NOTES:END -->

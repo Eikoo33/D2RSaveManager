@@ -1,0 +1,37 @@
+---
+id: TASK-196
+title: 'Character sheet: damage of a character who holds two weapons'
+status: To Do
+assignee: []
+created_date: '2026-12-26T14:20:07Z'
+labels:
+  - backend
+  - frontend
+  - game-data
+milestone: m-12
+dependencies: []
+type: feature
+ordinal: 204000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack damage of a character from the weapon in hand, but not for a character who holds two weapons (Barbarian, Assassin with two claws): no reference save and no capture of the game exist for this case, so TASK-194 shows no damage for it. This task adds it. Open points, to ask when the task is launched: one line per weapon or one line; which weapon the attack rating uses; the user provides a save and a capture of the Character screen of such a character.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The attack damage of a character who holds two weapons is shown in the Character tab
+- [ ] #2 The values agree with a capture of the game for a reference save with two weapons in hand
+- [ ] #3 business-rules.md gives the rule and its source
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
