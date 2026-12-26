@@ -2238,6 +2238,53 @@ To check in the game.
 | | poison | 75 over 5 seconds |
 | Eikar's: level 94, no item | physical | 67–74 |
 
+#### Damage of the character
+
+The damages of the character with its active items, for each [weapon set](#weapon-sets).
+
+- They have the same kinds, the same order and the same parts as the [damage of the mercenary](#damage-of-the-mercenary).
+- The skills, the masteries and the auras are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted.
+
+##### Weapon in hand
+
+A weapon is an item of category `weap` on a hand of the weapon set. A shield, a grimoire and a quiver are not weapons.
+
+| Case | Base damage | Attribute bonus | Source |
+|---|---|---|---|
+| bare hands: no weapon | 1–2 | strength: 100 | deduced from the game, to check: no table gives these values |
+| a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | deduced from the game, to check |
+| a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt` |
+| a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt` |
+| a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`. Its use is deduced from the game, to check |
+| a two-handed sword (`1or2handed`) held by a Barbarian | `mindam` / `maxdam`, even with the other hand empty | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
+| the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
+| two weapons the character can use, one in each hand | no damage shown | none | Backlog task TASK-196 |
+
+- With one usable weapon and one unusable weapon, only the usable one counts.
+- An ethereal weapon has half more base damage, rounded down, as for the mercenary.
+
+##### Computation
+
+The three steps of the [physical damage](#physical-damage) of the mercenary apply, with these differences:
+
+- The base part is the damage of the bare hands. It is absent with a weapon.
+- The bonus of an attribute is its percent for 100 points. With 100, one point gives 1 % of damage.
+- The strength, the dexterity and the level are those of the character. The strength and the dexterity include its active items.
+- The bare hands have a strength bonus. The mercenary without a weapon has none.
+
+The flat damage of the items is in the sum, so the attribute bonuses raise it too. This is deduced from the game, to check.
+
+The elemental damages follow the rules of the mercenary. The game counts them in its single damage line. This is deduced from the game, to check. The application keeps one line per kind.
+
+##### Reference values of the character
+
+| Character | Kind | Damage | Checked |
+|---|---|---|---|
+| Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | with the fire |
+| | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II, the sum of the two lines |
+| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 955–6584: sum 108–744, × 885 % (dexterity 436, enhanced damage of the other items 349) | by hand, from the cards of her items. To check in the game |
+
 #### Limits
 
 Not done, limits of the application:

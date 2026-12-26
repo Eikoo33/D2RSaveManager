@@ -1050,6 +1050,25 @@ The sources of a part:
 - `Cap`;
 - `Rounding`.
 
+### Damage of the character
+
+Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-character). All these functions are in `d2r-core`, `statistics::damage`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. No API field serves it yet |
+| `placement::attributes::character_counted_items` | the active items the character can use |
+| `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
+| `hands` | the two hand slots of a weapon set |
+| `weapons` | the weapons on these slots, among the items that count |
+| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
+| `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
+| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
+| `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
+
+The parts of a damage are a list of sources.
+
 ### Resistances
 
 **Where the scrolls are read**: `Character.anya_scrolls` (`d2r-save` `read_quests`):
