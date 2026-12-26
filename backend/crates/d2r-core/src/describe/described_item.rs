@@ -72,8 +72,8 @@ pub struct DescribedItem {
     /// `properties`; left out of the JSON when empty.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub badges: Vec<Badge>,
-    /// Values the game picked in a range when it made the unique or set item, in the order of
-    /// the columns of its row; left out of the JSON when empty.
+    /// Values the game picked in a range when it made the unique item, the set item or the
+    /// runeword, in the order of the columns of its row; left out of the JSON when empty.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub rolls: Vec<RolledValue>,
     /// Bonuses of the set.
@@ -168,7 +168,14 @@ impl ItemDescriber<'_> {
         });
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
         let properties = self.describe_properties(&stats, character_level, language);
-        let rolls = self.rolls(item, &properties, &set_bonuses, language);
+        let rolls = self.rolls(
+            item,
+            base,
+            &properties,
+            &set_bonuses,
+            character_level,
+            language,
+        );
         let Properties { lines, badges, .. } = properties;
 
         DescribedItem {

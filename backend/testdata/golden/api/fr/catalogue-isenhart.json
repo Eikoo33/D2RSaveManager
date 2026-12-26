@@ -22,7 +22,8 @@
         "setItemId": 13,
         "runes": [],
         "state": "owned",
-        "copyCount": 2
+        "copyCount": 2,
+        "socketedCount": 0
       },
       {
         "key": "set:14",
@@ -35,7 +36,8 @@
         "setItemId": 14,
         "runes": [],
         "state": "owned",
-        "copyCount": 1
+        "copyCount": 1,
+        "socketedCount": 0
       },
       {
         "key": "set:15",
@@ -48,7 +50,8 @@
         "setItemId": 15,
         "runes": [],
         "state": "notOwned",
-        "copyCount": 0
+        "copyCount": 0,
+        "socketedCount": 0
       },
       {
         "key": "set:16",
@@ -61,7 +64,8 @@
         "setItemId": 16,
         "runes": [],
         "state": "notOwned",
-        "copyCount": 0
+        "copyCount": 0,
+        "socketedCount": 0
       }
     ]
   }

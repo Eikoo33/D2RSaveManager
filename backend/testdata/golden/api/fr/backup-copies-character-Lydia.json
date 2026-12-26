@@ -2523,6 +2523,24 @@
               "+20% de chances de coup mortel",
               "293% d’or suppl. sur les monstres (Selon niv. du perso.)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 192,
+                "min": 140,
+                "max": 210,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 28,
+                "min": 25,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {

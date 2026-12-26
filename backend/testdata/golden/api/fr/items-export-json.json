@@ -15682,7 +15682,7 @@
                   "place": "sockets",
                   "value": 3,
                   "min": 2,
-                  "max": 5,
+                  "max": 3,
                   "inRange": true
                 }
               ],
@@ -15986,7 +15986,7 @@
                   "place": "sockets",
                   "value": 2,
                   "min": 2,
-                  "max": 5,
+                  "max": 3,
                   "inRange": true
                 }
               ],
@@ -17276,6 +17276,32 @@
                 "+6 à l’absorption de la Magie",
                 "L’adversaire subit des dégâts de 14"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 5,
+                  "value": 106,
+                  "min": 89,
+                  "max": 112,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 1,
+                  "value": 26,
+                  "min": 25,
+                  "max": 35,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 9,
+                  "value": 6,
+                  "min": 3,
+                  "max": 8,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -17634,6 +17660,40 @@
                 "+2 de mana après chaque victime",
                 "23% de chances suppl. d’obtenir des objets magiques"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 2,
+                  "value": 233,
+                  "min": 200,
+                  "max": 260,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 4,
+                  "value": 182,
+                  "min": 180,
+                  "max": 250,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 2,
+                  "min": 1,
+                  "max": 6,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 0,
+                  "value": 12,
+                  "min": 12,
+                  "max": 17,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -17837,6 +17897,24 @@
                 "+20% de chances de coup mortel",
                 "293% d’or suppl. sur les monstres (Selon niv. du perso.)"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 5,
+                  "value": 192,
+                  "min": 140,
+                  "max": 210,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 28,
+                  "min": 25,
+                  "max": 30,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -18034,6 +18112,32 @@
                 "Diminue de moitié la durée d’Immobilisation",
                 "Effet du poison réduit de 50%"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 0,
+                  "value": 5,
+                  "min": 4,
+                  "max": 8,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 2,
+                  "value": 15,
+                  "min": 10,
+                  "max": 15,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 5,
+                  "value": 66,
+                  "min": 50,
+                  "max": 75,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -18193,6 +18297,32 @@
                 "Résistance au Feu : +30%",
                 "+4 pts de vie après chaque victime",
                 "37% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 3,
+                  "value": 46,
+                  "min": 30,
+                  "max": 50,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 12,
+                  "min": 1,
+                  "max": 15,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 6,
+                  "value": 4,
+                  "min": 1,
+                  "max": 5,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [
@@ -18356,6 +18486,32 @@
                 "Résistance au Poison : +35%",
                 "+5 à l’absorption de la Magie",
                 "L’adversaire subit des dégâts de 14"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 5,
+                  "value": 109,
+                  "min": 89,
+                  "max": 112,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 1,
+                  "value": 35,
+                  "min": 25,
+                  "max": 35,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 9,
+                  "value": 5,
+                  "min": 3,
+                  "max": 8,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [
@@ -18556,6 +18712,40 @@
                 "+2 de mana après chaque victime",
                 "23% de chances suppl. d’obtenir des objets magiques"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 2,
+                  "value": 240,
+                  "min": 200,
+                  "max": 260,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 4,
+                  "value": 208,
+                  "min": 180,
+                  "max": 250,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 4,
+                  "min": 1,
+                  "max": 6,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 0,
+                  "value": 15,
+                  "min": 12,
+                  "max": 17,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -18753,6 +18943,24 @@
                 "+9 à toutes les caractéristiques",
                 "+2 de mana après chaque victime",
                 "Réduit les prix des marchands de 15%"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 2,
+                  "value": 357,
+                  "min": 320,
+                  "max": 380,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 9,
+                  "min": 5,
+                  "max": 10,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [
@@ -19079,6 +19287,40 @@
                 "+2 de mana après chaque victime",
                 "23% de chances suppl. d’obtenir des objets magiques"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 2,
+                  "value": 223,
+                  "min": 200,
+                  "max": 260,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 4,
+                  "value": 206,
+                  "min": 180,
+                  "max": 250,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 3,
+                  "min": 1,
+                  "max": 6,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 0,
+                  "value": 13,
+                  "min": 12,
+                  "max": 17,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -19277,6 +19519,24 @@
                 "+10 à la Dextérité",
                 "75% d’or suppl. sur les monstres"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 1,
+                  "value": 16,
+                  "min": 16,
+                  "max": 18,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 200,
+                  "min": 200,
+                  "max": 250,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -19441,6 +19701,24 @@
                 "+11 à l’absorption de la Magie",
                 "+2 de mana après chaque victime",
                 "Niveau 18 Invoquer un esprit du loup (30/30 charges)"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 3,
+                  "value": 210,
+                  "min": 180,
+                  "max": 220,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 11,
+                  "min": 9,
+                  "max": 11,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [
@@ -19608,6 +19886,24 @@
                 "Dégâts réduits de 7",
                 "+12% des dégâts subis sont soustraits au mana",
                 "+1 à la portée lumineuse"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 5,
+                  "value": 8,
+                  "min": 8,
+                  "max": 12,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 8,
+                  "value": 30,
+                  "min": 25,
+                  "max": 30,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [
@@ -19801,6 +20097,16 @@
                 "+50 au score d’attaque contre les Morts-vivants",
                 "+10 à la Dextérité"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 3,
+                  "value": 187,
+                  "min": 180,
+                  "max": 200,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -19973,6 +20279,16 @@
                 "Rend 16% de mana",
                 "Ne peut pas être gelé",
                 "30% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 3,
+                  "value": 386,
+                  "min": 300,
+                  "max": 390,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [
@@ -20203,6 +20519,32 @@
                 "Dégâts physiques subis réduits de 13 %",
                 "Dégâts réduits de 7"
               ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 2,
+                  "value": 91,
+                  "min": 75,
+                  "max": 100,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 6,
+                  "value": 13,
+                  "min": 10,
+                  "max": 15,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 1,
+                  "value": 6,
+                  "min": 4,
+                  "max": 6,
+                  "inRange": true
+                }
+              ],
               "setBonuses": [],
               "socketed": [
                 {
@@ -20365,6 +20707,24 @@
                 "+10 à la Vitalité",
                 "Rend +8 PV",
                 "168% d’or suppl. sur les monstres (Selon niv. du perso.)"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 2,
+                  "value": 299,
+                  "min": 260,
+                  "max": 300,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 1,
+                  "value": 20,
+                  "min": 16,
+                  "max": 20,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [
@@ -20568,6 +20928,24 @@
                 "7% de vie volée à chaque coup",
                 "+20% de chances de coup mortel",
                 "293% d’or suppl. sur les monstres (Selon niv. du perso.)"
+              ],
+              "rolls": [
+                {
+                  "place": "properties",
+                  "line": 5,
+                  "value": 192,
+                  "min": 140,
+                  "max": 210,
+                  "inRange": true
+                },
+                {
+                  "place": "properties",
+                  "line": 7,
+                  "value": 28,
+                  "min": 25,
+                  "max": 30,
+                  "inRange": true
+                }
               ],
               "setBonuses": [],
               "socketed": [

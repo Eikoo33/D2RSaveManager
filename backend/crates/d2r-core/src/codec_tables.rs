@@ -233,6 +233,8 @@ pub struct ItemBase {
     pub inv_width: u32,
     /// Height in the inventory (`invheight`), 0 if negative or invalid.
     pub inv_height: u32,
+    /// Highest number of sockets it takes (`gemsockets`), 0 if empty.
+    pub max_sockets: i32,
 }
 
 /// Codec tables of the description.
@@ -416,6 +418,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 quest_item: int("quest") != 0,
                 inv_width: table.get_number(row, "invwidth"),
                 inv_height: table.get_number(row, "invheight"),
+                max_sockets: int("gemsockets"),
             });
         }
     }
@@ -539,6 +542,7 @@ mod tests {
             quest_item: false,
             inv_width: 0,
             inv_height: 0,
+            max_sockets: 0,
         }
     }
 
@@ -596,8 +600,8 @@ mod tests {
             NO_ITEMS,
             NO_ITEMS,
             "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\t\
-             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\tquest\n\
-             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\n",
+             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\tquest\tgemsockets\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\t4\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -616,6 +620,7 @@ mod tests {
                 quest_item: true,
                 inv_width: 2,
                 inv_height: 3,
+                max_sockets: 4,
                 ..item("abc")
             })
         );
@@ -1001,6 +1006,7 @@ mod tests {
                 required_strength: 50,
                 inv_width: 2,
                 inv_height: 2,
+                max_sockets: 2,
                 ..item("uap")
             })
         );

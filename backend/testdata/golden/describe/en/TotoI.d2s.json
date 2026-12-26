@@ -375,7 +375,7 @@
       "rolls": [
         {
           "inRange": true,
-          "max": 5,
+          "max": 3,
           "min": 2,
           "place": "sockets",
           "value": 2

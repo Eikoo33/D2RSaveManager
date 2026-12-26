@@ -78,6 +78,7 @@ fn a_unique_is_found_with_what_shows_it_its_copies_and_its_state() {
             },
             state: Some(EntryState::Owned),
             copy_count: 2,
+            socketed_count: 0,
         }]
     );
 }
@@ -105,6 +106,7 @@ fn a_set_item_is_found_by_the_identifier_of_its_own_picture() {
             },
             state: Some(EntryState::Owned),
             copy_count: 1,
+            socketed_count: 0,
         }]
     );
 }
@@ -141,12 +143,13 @@ fn a_runeword_counts_its_copies_in_every_base_by_its_name_in_the_language_of_the
             },
             state: Some(EntryState::Owned),
             copy_count: 3,
+            socketed_count: 0,
         }
     );
 }
 
 #[test]
-fn a_rune_counts_each_rune_of_a_stack_and_none_in_a_socket() {
+fn a_rune_counts_each_rune_of_a_stack_and_those_in_a_socket() {
     let stack = DescribedItem {
         quantity: Some(5),
         ..described("r30")
@@ -168,9 +171,12 @@ fn a_rune_counts_each_rune_of_a_stack_and_none_in_a_socket() {
     );
     let shown: Vec<_> = runes
         .iter()
-        .map(|rune| (rune.key.as_str(), rune.kind, rune.copy_count))
+        .map(|rune| {
+            let counts = (rune.copy_count, rune.socketed_count);
+            (rune.key.as_str(), rune.kind, counts)
+        })
         .collect();
-    assert_eq!(shown, [("rune:r30", CatalogueKind::Rune, 6)]);
+    assert_eq!(shown, [("rune:r30", CatalogueKind::Rune, (7, 1))]);
 }
 
 #[test]
@@ -194,22 +200,20 @@ fn an_entry_never_found_is_missing_and_one_no_scan_sees_any_more_is_not_owned() 
 }
 
 #[test]
-fn a_copy_in_a_socket_is_owned_but_not_counted() {
-    let items = vec![held(
-        "/Azula",
-        0,
-        Location::Inventory,
-        socketed(described("uap"), vec![unique(311, "uar")]),
-    )];
-    let found = search(
-        &found(&["unique:311"]),
-        &snapshot(WARLOCK, items, Vec::new()),
-        "tyrael",
-    );
-    assert_eq!(
-        (found[0].state, found[0].copy_count),
-        (Some(EntryState::Owned), 0)
-    );
+fn a_copy_in_a_socket_is_counted_and_said_to_be_in_a_socket() {
+    let alone = || held("/Azula", 0, Location::Inventory, unique(311, "uar"));
+    let in_a_socket = || {
+        let shako = socketed(described("uap"), vec![unique(311, "uar")]);
+        held("/Azula", 1, Location::Inventory, shako)
+    };
+    let shown = |items| {
+        let store = found(&["unique:311"]);
+        let found = search(&store, &snapshot(WARLOCK, items, Vec::new()), "tyrael").remove(0);
+        (found.state, found.copy_count, found.socketed_count)
+    };
+    let owned = Some(EntryState::Owned);
+    assert_eq!(shown(vec![in_a_socket()]), (owned, 1, 1));
+    assert_eq!(shown(vec![alone(), in_a_socket()]), (owned, 2, 1));
 }
 
 #[test]
@@ -258,9 +262,20 @@ fn the_copies_of_the_reference_saves_are_those_the_item_search_groups() {
         assert_eq!(grouped.remove(left_out), Some(1), "{left_out}");
     }
     // an exclusion alone keeps every entry
-    let counted: BTreeMap<String, u64> = search(&found(&[]), &snapshot, "-nosuchname")
+    let counted: Vec<CatalogueMatch> = search(&found(&[]), &snapshot, "-nosuchname")
         .into_iter()
         .filter(|found| found.kind != CatalogueKind::Rune && found.copy_count > 0)
+        .collect();
+    // the item search lists no socketed item: Protector's Stone is in a socket alone
+    let socketed: Vec<(&str, u64)> = counted
+        .iter()
+        .filter(|found| found.socketed_count > 0)
+        .map(|found| (found.key.as_str(), found.socketed_count))
+        .collect();
+    assert_eq!(socketed, [("unique:424", 1)]);
+    assert_eq!(grouped.insert("unique:424".to_owned(), 1), None);
+    let counted: BTreeMap<String, u64> = counted
+        .into_iter()
         .map(|found| (found.key, found.copy_count))
         .collect();
     assert_eq!(counted, grouped);

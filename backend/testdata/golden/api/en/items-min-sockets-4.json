@@ -63,6 +63,16 @@
                   "Cannot Be Frozen",
                   "30% Better Chance of Getting Magic Items"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 386,
+                    "min": 300,
+                    "max": 390,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -301,6 +311,24 @@
                   "+12% Damage Taken Goes To Mana",
                   "+1 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 8,
+                    "min": 8,
+                    "max": 12,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 8,
+                    "value": 30,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -506,6 +534,24 @@
                   "+20% Deadly Strike",
                   "293% Extra Gold from Monsters (Based on Character Level)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 192,
+                    "min": 140,
+                    "max": 210,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 28,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -708,6 +754,24 @@
                   "7% Life stolen per hit",
                   "+20% Deadly Strike",
                   "293% Extra Gold from Monsters (Based on Character Level)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 192,
+                    "min": 140,
+                    "max": 210,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 28,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -913,6 +977,40 @@
                   "+2 to Mana after each Kill",
                   "23% Better Chance of Getting Magic Items"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 233,
+                    "min": 200,
+                    "max": 260,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 182,
+                    "min": 180,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 2,
+                    "min": 1,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 12,
+                    "min": 12,
+                    "max": 17,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -1112,6 +1210,40 @@
                   "+2 to Mana after each Kill",
                   "23% Better Chance of Getting Magic Items"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 240,
+                    "min": 200,
+                    "max": 260,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 208,
+                    "min": 180,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 4,
+                    "min": 1,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 15,
+                    "min": 12,
+                    "max": 17,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -1310,6 +1442,40 @@
                   "+5 to all Attributes",
                   "+2 to Mana after each Kill",
                   "23% Better Chance of Getting Magic Items"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 223,
+                    "min": 200,
+                    "max": 260,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 206,
+                    "min": 180,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 3,
+                    "min": 1,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 13,
+                    "min": 12,
+                    "max": 17,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1515,6 +1681,24 @@
                   "Replenish Life +8",
                   "168% Extra Gold from Monsters (Based on Character Level)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 299,
+                    "min": 260,
+                    "max": 300,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 20,
+                    "min": 16,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -1719,6 +1903,32 @@
                   "+6 Magic Absorb",
                   "Attacker Takes Damage of 14"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 106,
+                    "min": 89,
+                    "max": 112,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 26,
+                    "min": 25,
+                    "max": 35,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 9,
+                    "value": 6,
+                    "min": 3,
+                    "max": 8,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -1917,6 +2127,32 @@
                   "Poison Resist +35%",
                   "+5 Magic Absorb",
                   "Attacker Takes Damage of 14"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 109,
+                    "min": 89,
+                    "max": 112,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 35,
+                    "min": 25,
+                    "max": 35,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 9,
+                    "value": 5,
+                    "min": 3,
+                    "max": 8,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [

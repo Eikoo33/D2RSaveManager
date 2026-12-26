@@ -57,15 +57,11 @@ fn catalogue() -> Catalogue {
         misc: MISC,
     });
     let strings = StringTable::parse(&[STRINGS]);
+    let skills = SkillsAndClasses::game(GameKind::Warlock);
     Catalogue::build(&CatalogueTables {
-        uniques_and_sets: &UniquesAndSets::parse(
-            UNIQUES,
-            SET_ITEMS,
-            SETS,
-            SkillsAndClasses::game(GameKind::Warlock),
-        ),
+        uniques_and_sets: &UniquesAndSets::parse(UNIQUES, SET_ITEMS, SETS, skills),
         codec: &codec,
-        runewords: &Runewords::parse(RUNES, &strings),
+        runewords: &Runewords::parse(RUNES, &strings, skills),
         strings: &strings,
     })
 }

@@ -174,6 +174,24 @@
       "qualityLabel": "Runeword",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 18,
+          "min": 16,
+          "place": "properties",
+          "value": 16
+        },
+        {
+          "inRange": true,
+          "line": 7,
+          "max": 250,
+          "min": 200,
+          "place": "properties",
+          "value": 200
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,
@@ -323,6 +341,24 @@
       "qualityLabel": "Runeword",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 220,
+          "min": 180,
+          "place": "properties",
+          "value": 210
+        },
+        {
+          "inRange": true,
+          "line": 7,
+          "max": 11,
+          "min": 9,
+          "place": "properties",
+          "value": 11
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,
