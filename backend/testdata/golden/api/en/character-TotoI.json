@@ -2129,6 +2129,100 @@
           [],
           []
         ],
+        "defense": [
+          {
+            "base": 6,
+            "withItems": 6,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 6
+              }
+            ]
+          },
+          {
+            "base": 6,
+            "withItems": 6,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 6
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 80,
+            "withItems": 80,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 80
+              }
+            ]
+          },
+          {
+            "base": 80,
+            "withItems": 80,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 80
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 2,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 2,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [],
           []

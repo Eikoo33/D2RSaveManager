@@ -2419,6 +2419,115 @@
           [],
           []
         ],
+        "defense": [
+          {
+            "base": 5,
+            "withItems": 9,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Écu",
+                "itemId": "6cd8d8c1",
+                "pieces": null,
+                "value": 4
+              }
+            ]
+          },
+          {
+            "base": 5,
+            "withItems": 5,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 85,
+            "withItems": 85,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 85
+              }
+            ]
+          },
+          {
+            "base": 85,
+            "withItems": 85,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 85
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 3,
+              "max": 7,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Hache de poing",
+                  "itemId": "8e74b605",
+                  "pieces": null,
+                  "min": 3,
+                  "max": 6
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 2,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [
             "82df6f66"

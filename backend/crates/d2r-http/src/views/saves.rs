@@ -236,7 +236,7 @@ mod tests {
     };
     use d2r_app::scan::skills_dto::{SkillTree, SkillTrees};
     use d2r_app::scan::statistics_dto::{
-        CharacterStats, MercenaryDefense, MercenaryStats, StatBreakdown, StatValues,
+        CharacterStats, DetailedValue, MercenaryStats, StatBreakdown, StatValues,
     };
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
@@ -355,7 +355,8 @@ mod tests {
                 equipped: StatValues::default(),
                 equipped_sources: StatBreakdown::default(),
                 advanced: Vec::new(),
-                defense: MercenaryDefense::default(),
+                defense: DetailedValue::default(),
+                attack_rating: DetailedValue::default(),
                 damage: Vec::new(),
                 unusable_items: Vec::new(),
             }),

@@ -86,6 +86,7 @@ What it is:
 - **Backend internal**:
   - the codec tables `backend/crates/d2r-save/donnees/codec/105/` (data);
   - for a new `descfunc`: an arm in `d2r-core` `describe/stat.rs` (the text of one stat);
+  - for a `descfunc` whose text does not show the saved number: `shown_value` of `describe/stat.rs`, which the advanced statistics use too. Today it converts the functions 5 and 10, percentages saved in 128ths;
   - for a stat saved with followers: `d2r-save` `item.rs` `paired_stats` (the stats saved right after another one, without identifier), and `d2r-core` `describe/stats.rs` to pair them on one line;
   - a new real quest item: in `REAL_QUEST_ITEMS` (the quest items hidden like misc items).
 - **Front / back interface**: no DTO change.
@@ -1234,7 +1235,9 @@ flowchart LR
 
 - It does not apply the per-level value: the sum is already resolved.
 - It gives nothing for the values by time (functions 17 and 18).
-- It tells whether the text shows a number (`SummedStatText.numbered`). It looks for a digit in the text. The texts of function 11 hold a fixed `1` ("Repairs 1 durability per second"), so they always count as numbered. A new text with a digit but no value would be wrongly marked. The test `every_summed_text_is_numbered_when_its_number_changes_it` then fails.
+- It tells whether the text shows a number (`SummedStatText.numbered`). It looks for a digit in the text:
+  - The texts of function 11 hold a fixed `1` ("Repairs 1 durability per second"). So they always count as numbered.
+  - A new text with a digit but no value would be wrongly marked. The test `every_summed_text_is_numbered_when_its_number_changes_it` then fails.
 
 **`descval` is not read**. In D2R, the strings themselves carry the place of the value (`%+d to Strength`). Function 12 is the only one that appends the value itself.
 

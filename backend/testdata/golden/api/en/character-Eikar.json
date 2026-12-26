@@ -4589,6 +4589,269 @@
             }
           ]
         ],
+        "defense": [
+          {
+            "base": 5,
+            "withItems": 383,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "itemId": "2f252ade",
+                "pieces": null,
+                "value": 102
+              },
+              {
+                "kind": "item",
+                "name": "Measured Wrath",
+                "itemId": "54dbb14d",
+                "pieces": null,
+                "value": 124
+              },
+              {
+                "kind": "item",
+                "name": "Arachnid Mesh",
+                "itemId": "2d51edbf",
+                "pieces": null,
+                "value": 126
+              },
+              {
+                "kind": "item",
+                "name": "Magefist",
+                "itemId": "117b8379",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "base": 5,
+            "withItems": 259,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "itemId": "2f252ade",
+                "pieces": null,
+                "value": 102
+              },
+              {
+                "kind": "item",
+                "name": "Arachnid Mesh",
+                "itemId": "2d51edbf",
+                "pieces": null,
+                "value": 126
+              },
+              {
+                "kind": "item",
+                "name": "Magefist",
+                "itemId": "117b8379",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 70,
+            "withItems": 209,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 70
+              },
+              {
+                "kind": "item",
+                "name": "Stone Grip",
+                "itemId": "75cc2269",
+                "pieces": null,
+                "value": 28
+              },
+              {
+                "kind": "item",
+                "name": "Doom Turn",
+                "itemId": "32013c61",
+                "pieces": null,
+                "value": 76
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 35
+              }
+            ]
+          },
+          {
+            "base": 70,
+            "withItems": 209,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 70
+              },
+              {
+                "kind": "item",
+                "name": "Stone Grip",
+                "itemId": "75cc2269",
+                "pieces": null,
+                "value": 28
+              },
+              {
+                "kind": "item",
+                "name": "Doom Turn",
+                "itemId": "32013c61",
+                "pieces": null,
+                "value": 76
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 35
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 4,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Doom Turn",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "kind": "fire",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 4,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Doom Turn",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "kind": "fire",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [
             "817adb91",
@@ -4979,6 +5242,19 @@
               "itemId": null,
               "pieces": null,
               "value": 1600
+            }
+          ]
+        },
+        "attackRating": {
+          "base": 2680,
+          "withItems": 2680,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2680
             }
           ]
         },

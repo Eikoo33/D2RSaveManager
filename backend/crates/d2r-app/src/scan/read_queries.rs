@@ -297,7 +297,7 @@ mod tests {
     use crate::scan::skills_dto::{SkillTree, SkillTrees};
     use crate::scan::snapshot::Snapshot;
     use crate::scan::statistics_dto::{
-        CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
+        CharacterStats, DetailedValue, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
         StatValues,
     };
     use crate::scan::{Languages, MiscItems};
@@ -398,7 +398,8 @@ mod tests {
             equipped: StatValues::default(),
             equipped_sources: StatBreakdown::default(),
             advanced: Vec::new(),
-            defense: MercenaryDefense::default(),
+            defense: DetailedValue::default(),
+            attack_rating: DetailedValue::default(),
             damage: Vec::new(),
             unusable_items: Vec::new(),
         }
