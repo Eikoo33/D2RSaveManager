@@ -25,6 +25,7 @@ pub mod damage;
 pub mod defense;
 mod passives;
 pub mod skills;
+pub mod two_weapons;
 pub mod with_skills;
 
 /// A value for each element of the resistances.

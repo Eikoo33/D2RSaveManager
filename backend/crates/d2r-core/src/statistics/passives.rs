@@ -1,9 +1,9 @@
 //! What the passive skills of a character give to its statistics (`skills.txt`, read by
 //! [`skill_effects`](crate::skill_effects)), at the level that its items of a weapon set make.
 //!
-//! Counted: every passive skill (`passive`) that asks for no weapon (`passiveitype` empty), of
-//! its class or named by its items, as soon as its level is 1. Not counted: the masteries of a
-//! weapon, the auras and the skills that are cast.
+//! Counted: every passive skill (`passive`) of its class or named by its items, as soon as its
+//! level is 1. Those that ask for no weapon (`passiveitype` empty) are apart from those that
+//! ask for one, the masteries of a weapon. Not counted: the auras and the skills that are cast.
 
 use super::Source;
 use super::skills::CharacterSkills;
@@ -12,12 +12,36 @@ use crate::placement::attributes::StatTotals;
 use crate::skill_formulas::FormulaLevel;
 use crate::skills_and_classes::SkillsAndClasses;
 
-/// The bonuses of each passive skill of `levels` that counts, its effects read in `skills` and
-/// its statistics in `tables`.
+/// The bonuses of each passive skill of `levels` that asks for no weapon, its effects read in
+/// `skills` and its statistics in `tables`.
 pub(crate) fn passive_bonuses(
     tables: &CodecTables,
     skills: &SkillsAndClasses,
     levels: &CharacterSkills,
+) -> Vec<(Source, StatTotals)> {
+    bonuses(tables, skills, levels, str::is_empty)
+}
+
+/// The bonuses of each passive skill of `levels` that asks for a weapon (`passiveitype`) of the
+/// type `weapon_type` or of a type it descends from: the mastery of this weapon, whose
+/// statistics are of their own (`passive_mastery_melee_th`...).
+pub(crate) fn weapon_bonuses(
+    tables: &CodecTables,
+    skills: &SkillsAndClasses,
+    levels: &CharacterSkills,
+    weapon_type: &str,
+) -> Vec<(Source, StatTotals)> {
+    bonuses(tables, skills, levels, |asked| {
+        !asked.is_empty() && tables.is_type(weapon_type, asked)
+    })
+}
+
+/// The bonuses of each passive skill of `levels` whose type of weapon is one that `counts`.
+fn bonuses(
+    tables: &CodecTables,
+    skills: &SkillsAndClasses,
+    levels: &CharacterSkills,
+    counts: impl Fn(&str) -> bool,
 ) -> Vec<(Source, StatTotals)> {
     levels
         .class
@@ -27,7 +51,7 @@ pub(crate) fn passive_bonuses(
         .filter_map(|skill| {
             let effects = skills
                 .skill_effects(skill.skill_id)
-                .filter(|effects| effects.passive && effects.passive_item_type.is_empty())?;
+                .filter(|effects| effects.passive && counts(&effects.passive_item_type))?;
             let level = FormulaLevel {
                 base: skill.level.base,
                 with_items: skill.level.with_items,

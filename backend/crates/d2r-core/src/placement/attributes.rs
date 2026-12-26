@@ -443,7 +443,12 @@ fn raise((strength, dexterity): (u32, u32), totals: &StatTotals) -> Attributes {
 /// owner) for a wearer of `level`, in total and by source (see [`source_stats`]), their stats
 /// read in the tables of `kind`.
 fn detailed_totals(kind: GameKind, active: Vec<(usize, &Item)>, level: u8) -> DetailedTotals {
-    let raw = source_stats(kind, active.into_iter());
+    totals_of(kind, &source_stats(kind, active.into_iter()), level)
+}
+
+/// The totals and the sources of the stats `raw` by source, for a wearer of `level`, read in
+/// the tables of `kind`.
+fn totals_of(kind: GameKind, raw: &[(ItemSource, Vec<ItemStat>)], level: u8) -> DetailedTotals {
     DetailedTotals {
         total: resolve(kind, raw.iter().flat_map(|(_, stats)| stats), level),
         sources: raw
@@ -454,6 +459,30 @@ fn detailed_totals(kind: GameKind, active: Vec<(usize, &Item)>, level: u8) -> De
             })
             .collect(),
     }
+}
+
+/// The bonuses of the items active on `character` with `weapon_set` that count for it when it
+/// hits with one of its two weapons, the other one being the item `other`: the stats of the
+/// other weapon that act on the hits (`damagerelated`) are left out.
+pub(crate) fn character_hit_totals(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    other: usize,
+) -> DetailedTotals {
+    let tables = CodecTables::game(kind);
+    let mut raw = character_source_stats(kind, character, weapon_set);
+    for (source, stats) in &mut raw {
+        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if *index == other)
+        {
+            stats.retain(|stat| {
+                tables
+                    .stat(stat.id)
+                    .is_none_or(|definition| !definition.damage_related)
+            });
+        }
+    }
+    totals_of(kind, &raw, character.level)
 }
 
 /// The stats of `active` items (with their index in the items of their owner) by source:

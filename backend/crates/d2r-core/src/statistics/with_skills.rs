@@ -105,7 +105,7 @@ fn raised_defense(
 
 impl ValueWithSkills {
     /// The value of parts `detail`, `None` when no skill gives a part.
-    fn changed(detail: Detail) -> Option<ValueWithSkills> {
+    pub(super) fn changed(detail: Detail) -> Option<ValueWithSkills> {
         has_skill(&detail).then(|| ValueWithSkills {
             value: detail.iter().map(|part| part.value).sum(),
             detail,
