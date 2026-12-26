@@ -2716,7 +2716,7 @@ Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity
 | the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
 | `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
 | the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
-| the auras (Defiance…) and the skills | [`RG-PERS-03`](functional-specification.md#rg-pers-03). A character has also a [value with its passive skills](#passive-skills-in-the-statistics) |
+| the auras (Defiance…) and the skills | [`RG-PERS-03`](functional-specification.md#rg-pers-03). A character also has a [value with its passive skills](#passive-skills-in-the-statistics) |
 
 #### Detail
 
@@ -3418,17 +3418,20 @@ Source: `skills.txt`. The numbers of the columns are the same in both kinds of g
 |---|---|
 | `Param1` to `Param20` | the parameters of the skill, the numbers that its formulas use. An empty one is 0 |
 | `passive` | 1 for a passive skill |
-| `passivestate` | the state of the wearer while the passive statistics are active. The meaning is deduced from the game, to check |
-| `passiveitype` | the type of the weapon that the passive statistics ask for, a code of `itemtypes.txt`. Empty for any weapon or none. The meaning is deduced from the game, to check |
-| `passivereqweaponcount` | the number of weapons that the passive statistics ask for. Only Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock have one: 1. The meaning is deduced from the game, to check |
+| `passivestate` | the state of the wearer while the passive statistics are active |
+| `passiveitype` | the type of the weapon that the passive statistics ask for, as a code of `itemtypes.txt`. It is empty for any weapon or none |
+| `passivereqweaponcount` | the number of weapons that the passive statistics ask for |
 | `passivestat1` to `passivestat14` | the names of the passive statistics (`Stat` of `itemstatcost.txt`) |
 | `passivecalc1` to `passivecalc14` | the formula of each passive statistic |
-| `aura` | 1 for an aura. Blade Mastery, Axe Mastery and Mace Mastery of the Barbarian have it too. So do some skills of no class |
-| `aurastate` | the state of those the aura reaches. The meaning is deduced from the game, to check |
-| `aurafilter` | a number whose bits tell whom the aura reaches. The meaning is deduced from the game, to check |
+| `aura` | 1 for an aura |
+| `aurastate` | the state of those the aura reaches |
+| `aurafilter` | a number whose bits tell whom the aura reaches |
 | `aurastat1` to `aurastat6` | the names of the statistics of the aura |
 | `aurastatcalc1` to `aurastatcalc6` | the formula of each statistic of the aura |
 
+- The meaning of `passivestate`, `passiveitype`, `passivereqweaponcount`, `aurastate` and `aurafilter` is deduced from the game, to check.
+- Only four skills have a `passivereqweaponcount`: Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock. It is 1 for each of them.
+- Blade Mastery, Axe Mastery and Mace Mastery of the Barbarian have `aura` at 1 too. So do some skills of no class.
 - A formula has the number of its statistic: `passivecalc2` is the formula of `passivestat2`.
 - A formula without a statistic is left out. Example: `aurastatcalc2` of Holy Shield.
 - The table puts some formulas between double quotes. The quotes are not part of the formula. Example: `"-1*min(ln78,50)"` of Levitate.
@@ -3440,16 +3443,21 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 
 | Symbol | Value | Source |
 |---|---|---|
-| `+`, `-`, `*`, `/`, parentheses | the four operations. Multiplications and divisions come first, then left to right | the formulas of `skills.txt`; the order is deduced from the game, to check |
+| `+`, `-`, `*`, `/`, parentheses | the four operations. Multiplications and divisions come first, then left to right | the formulas of `skills.txt`. The order is deduced from the game, to check |
 | `/` | the division drops the remainder: 7 / 2 = 3, and −7 / 2 = −3 | deduced from the game, to check |
 | `-` before a value | the opposite of the value. Example: `-dm34` of Holy Freeze | the formulas of `skills.txt` |
 | `min(a,b)`, `max(a,b)` | the lower and the higher of two values | the formulas of `skills.txt` |
 | `par1` to `par9`, `pa10` and above | one parameter, by its number | `skills.txt`, `Param…` |
 | `lvl` | the level of the skill with the items | deduced from the game, to check |
 | `blvl` | the points invested in the skill | deduced from the game, to check |
-| `lnXY` | X + (level − 1) × Y. X and Y are two parameters | deduced from the game, to check. The descriptions of the parameters in `skills.txt` agree: a value at level 1, then a value per level |
-| `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | deduced from the game, to check. The formula `calc2` of Berserk writes the same percentage and the same divisions in full |
+| `lnXY` | X + (level − 1) × Y. X and Y are two parameters | deduced from the game, to check |
+| `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | deduced from the game, to check |
 | `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
+
+Two texts of `skills.txt` agree with these readings:
+
+- for `lnXY`, the descriptions of the parameters: a value at level 1, then a value per level;
+- for `dmXY`, the formula `calc2` of Berserk. It writes the same percentage and the same divisions in full.
 
 The two digits after `ln` or `dm` name two parameters that follow each other:
 
@@ -3463,9 +3471,15 @@ The two digits after `ln` or `dm` name two parameters that follow each other:
 | `21` | `Param11` | `Param12` |
 | `43` | `Param13` | `Param14` |
 
-Source of the last three pairs: the descriptions of the parameters in `skills.txt`. Throwing Mastery uses `dm91`, and its parameters 9 and 10 are the minimum and the maximum of one chance. Summon Goatman uses `ln21`, and its parameters 11 and 12 are an attack speed and its increase per level. Bind Demon uses `ln43`, and its parameters 13 and 14 are a flat damage and its increase per level.
+The last three pairs come from the descriptions of the parameters in `skills.txt`:
 
-**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It goes on above 100: 103 at level 99. So the value passes Y after level 60. Whether the game stops at Y is to check. The formula of Berserk writes its own stop, with `min`.
+| Skill | Symbol | Its two parameters |
+|---|---|---|
+| Throwing Mastery | `dm91` | 9 and 10: the minimum and the maximum of one chance |
+| Summon Goatman | `ln21` | 11 and 12: an attack speed and its increase per level |
+| Bind Demon | `ln43` | 13 and 14: a flat damage and its increase per level |
+
+**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It goes on above 100: 103 at level 99. So the value passes Y after level 60. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
 
 #### Examples
 
@@ -3509,16 +3523,17 @@ A skill counts when all these conditions are met:
 |---|---|
 | it is a passive skill | `skills.txt`, column `passive` = 1 |
 | it asks for no type of weapon | `skills.txt`, column `passiveitype` empty |
-| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). This is a choice of the application. That the game does the same is to check |
-| the character has it from its class, or from an item | the [skills from items outside the class](#skills-from-items-outside-the-class) count too. Deduced from the game, to check |
+| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). A choice of the application |
+| the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
+- The application counts a skill from level 1 with the items. That the game does the same is to check.
 - A skill without a point invested counts as soon as the items raise it to level 1.
 - Blade Mastery, Axe Mastery and Mace Mastery also have the column `aura` at 1. They ask for a type of weapon, so they do not count.
 - The level can change with the weapon set. So the values with the skills are computed for each weapon set.
 
 #### What each passive skill gives
 
-The value of each statistic is the one of its [formula](#formulas-of-a-skill), at the level of the skill with the items. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
+The [formula](#formulas-of-a-skill) of each statistic gives its value, at the level of the skill with the items. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
 
 | Skill | Class | Statistic | Formula and parameters | What it changes |
 |---|---|---|---|---|
@@ -3532,14 +3547,19 @@ The value of each statistic is the one of its [formula](#formulas-of-a-skill), a
 
 #### How they add up
 
-| Value | Rule | Source |
+| Value | What the skill adds | Source |
 |---|---|---|
-| resistances | the points of the skill are added to those of the items. The penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances) | deduced from the game, to check |
-| attack rating | the percent of the skill is added to the percent of the items. The whole is multiplied once by the sum, then rounded down | deduced from the game, to check |
-| defense | the percent of the skill is added to the enhanced defense of each armour: `floor(defense × (100 + item_armor_percent + skill_armor_percent) / 100)`. The flat defense and the dexterity are not raised | an assumption, to check. No table says how `skill_armor_percent` applies |
-| advanced statistics | the value of the skill is added to the sum of the items, in the same line. A statistic that no item gives has a line with the skill alone | deduced from the game, to check |
+| resistances | its points, to those of the items | deduced from the game, to check |
+| attack rating | its percent, to the percent of the items | deduced from the game, to check |
+| defense | its percent, to the enhanced defense of each armour | an assumption, to check |
+| advanced statistics | its value, to the sum of the items, in the same line | deduced from the game, to check |
 
-**The defense is the least certain.** The game may instead raise the whole defense, dexterity and flat defense included. The two readings give very different totals (see the [examples](#examples-of-values-with-the-skills)).
+- **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
+- **Attack rating**: the sum of the percents multiplies the whole once. The result is rounded down.
+- **Defense**: each armour gives `floor(defense × (100 + item_armor_percent + skill_armor_percent) / 100)`. The skill does not raise the flat defense or the dexterity.
+- **Advanced statistics**: a statistic that no item gives has a line with the skill alone.
+
+**The defense is the least certain.** No table says how `skill_armor_percent` applies. The game may instead raise the whole defense, dexterity and flat defense included. The two readings give very different totals (see the [examples](#examples-of-values-with-the-skills)).
 
 #### Lines of the detail with the skills
 
@@ -3552,7 +3572,7 @@ The lines are those of the value with the items, with one line per skill. This l
 | attack rating | after the percent of the items, before the rounding |
 | advanced statistic | after the items and the sets, before the rounding |
 
-A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one: its detail shows the points of the skill, and its cap grows.
+A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one. Its detail shows the points of the skill. The line of the cap then takes more points off.
 
 #### What the passive skills do not change
 
@@ -3561,7 +3581,7 @@ A value that no skill changes has no value with the skills. A resistance that is
 | Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | the sheet shows no number for them |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
 | Skeleton Mastery, Golem Mastery (Necromancer), Shape Shifting (Druid), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
-| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). The sheet shows `item_fastermovevelocity` (faster run/walk of the items), which is another statistic |
+| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). The sheet shows another statistic, `item_fastermovevelocity` (faster run/walk of the items) |
 | Increased Stamina (Barbarian) | it gives `skill_passive_staminapercent` (maximum stamina, in percent). The maximum stamina of the sheet counts no percent |
 | the masteries of the Barbarian, Claw Mastery, Weapon Block (Assassin), Levitate (Warlock) | they ask for a type of weapon |
 | the auras and the skills that are cast | they are not passive skills |
@@ -3578,11 +3598,11 @@ These values are deduced from the game, to check.
 | Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % |
 | Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % |
 | Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % |
-| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 68, 38, −12 | 75, 75, 32: the maximum is 75 |
+| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 68, 38, −12 | 75, 75, 32. The maximum is 75 |
 | Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 239. It would be 354 if the game raised the whole defense |
 | Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 250. It would be 394 if the game raised the whole defense |
 
-The defense of Picsou with weapon set I: the line of Iron Skin is the sum of the differences.
+This table details the defense of Picsou with weapon set I. The line of Iron Skin is the sum of the differences.
 
 | Armour | Defense | Enhanced defense | Without Iron Skin | With its 80 % | Difference |
 |---|---|---|---|---|---|

@@ -503,7 +503,7 @@ The application does not compute the damages of two weapons (Backlog task TASK-1
 
 #### `withSkills` of `stats`
 
-The values that the passive skills of the character change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It is an array of two elements, one per weapon set, parallel to `equipped`.
+This field gives the values that the passive skills of the character change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It is an array of two elements, one per weapon set, parallel to `equipped`.
 
 | Case | Element |
 |---|---|
@@ -511,13 +511,13 @@ The values that the passive skills of the character change ([`RG-PERS-03`](../fu
 | the save could not be read | null |
 | a skill changes a value | `StatsWithSkills { resistances, defense, attackRating, advanced }` |
 
-- `defense` and `attackRating` are a `ValueWithSkills { value, sources }`, or null when no skill changes them.
-- Each element of `resistances` (`fire`, `cold`, `lightning`, `poison`) is three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
+- `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it.
+- `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
 - `advanced` holds only the lines that a skill changes or adds.
-- The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the skill in the item language. Its `level` is the level with the items. The other kinds of line have no `level`.
+- The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - `mercenaryStats` has no such field.
 
-Example, a Barbarian of level 6 in Iron Skin (the lines of the items are cut):
+Example: a Barbarian whose Iron Skin is at level 6. The lines of the items are cut.
 
 ```json
 "withSkills": [

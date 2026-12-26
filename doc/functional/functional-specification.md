@@ -591,9 +591,9 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
   - **Two values**: the values "with its items" never count the skills. The passive skills of the character give a second value, "with the skills".
-  - **Weapon set**: there is one value with the skills per weapon set. The level of a skill is the one of the Skills tab with this set.
-  - **When it exists**: only for a statistic that a skill changes. The others have no value with the skills.
-  - **Which skills**: the passive skills that ask for no weapon, from level 1 with the items. A skill without a point invested counts too when the items raise it.
+  - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
+  - **When it exists**: a statistic has a value with the skills only when a skill changes it.
+  - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
   - **What they change**:
 
     | Statistic | Passive skill |

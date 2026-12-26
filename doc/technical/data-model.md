@@ -411,15 +411,15 @@ StatsWithSkills { resistances: { fire, cold, lightning, poison: ValueWithSkills[
 ValueWithSkills { value, sources: SourceLine[] }
 ```
 
-`withSkills` holds the values that the passive skills change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)), one element per weapon set, parallel to `equipped`. The other fields of `CharacterStats` do not count the skills. Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics). Computed by `d2r-core` `statistics::with_skills`.
+`withSkills` holds the values that the passive skills change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It has one element per weapon set, parallel to `equipped`. The other fields of `CharacterStats` do not count the skills. Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics). `statistics::with_skills` of `d2r-core` computes them.
 
 | Field | Meaning |
 |---|---|
-| an element of `withSkills` | null when the skills change no value with this weapon set. Both are null when the save could not be read |
+| an element of `withSkills` | null when the skills change no value with this weapon set. Both elements are null when the save could not be read |
 | `resistances` | the resistances with the skills, capped. Null for an element that no skill raises |
 | `defense`, `attackRating` | the value with the skills. Null when no skill changes it |
-| `advanced` | only the lines that the skills change or add. `stat` and `layer` give the line of `CharacterStats.advanced` that each one replaces. A line without its like there comes from the skills alone |
-| `value`, `sources` | the value, and its detail adding up to it. A `skill` line gives the part of each skill |
+| `advanced` | only the lines that the skills change or add. Each one replaces the line of `CharacterStats.advanced` with the same `stat` and `layer`. When `CharacterStats.advanced` has no such line, the line comes from the skills alone |
+| `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each skill has its own `skill` line |
 
 The `damage` of a weapon set of a character is null in two cases:
 

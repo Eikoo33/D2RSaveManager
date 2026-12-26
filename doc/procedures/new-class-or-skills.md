@@ -336,19 +336,23 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 | Test | When it fails | What to do |
 |---|---|---|
 | `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `passivestat…`, `passivecalc…`, `aurastat…` or `aurastatcalc…` columns | raise `PARAM_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT` |
-| `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | a passive skill or an aura of the Paladin has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of identifiers it reads (`0..8`). Then set the number of formulas |
+| `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | a passive skill or an aura of the Paladin has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of class identifiers that the test reads (`0..8`). Then set the number of formulas |
 | `the_values_of_skills_of_the_game_at_some_levels` | the parameters of a skill changed | check the new values by hand from the table |
 
 Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
 
-**The passive skills of the statistics.** A passive skill that asks for no weapon counts by itself in the values with the skills. No list in the code names it. The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show what is new:
+**The passive skills of the statistics.** The code counts every passive skill that asks for no weapon in the values with the skills. No list in the code names these skills. The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show what is new:
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `the_passive_skills_of_the_classes_that_count_are_these` | a class has a new passive skill without a weapon, or one of them gives other statistics | add it to the list of the test. For a new class, raise the range `0..8`. Then look at what it changes on the sheet |
+| `the_passive_skills_of_the_classes_that_count_are_these` | a class has a new passive skill without a weapon, or one of them gives other statistics | add the skill, or its new statistics, to the list of the test. For a new class, raise the range `0..8`. Then look at what the skill changes on the sheet |
 | the tests of the reference characters in `with_skills.rs` | the parameters of a skill changed | check the new values by hand from the table |
 
-A new statistic may change a value of the sheet that no skill changed before, such as the maximum life. That value then needs a field in `WithSkills` (`statistics/with_skills.rs`), in `StatsWithSkills` (`d2r-app` `scan/statistics_dto.rs`) and in the contract.
+A new statistic may change a value of the sheet that no skill changed before, such as the maximum life. That value then needs a field in three places:
+
+- `WithSkills` (`statistics/with_skills.rs`);
+- `StatsWithSkills` (`d2r-app` `scan/statistics_dto.rs`);
+- the contract.
 
 Then update [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics).
 

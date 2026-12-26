@@ -1237,7 +1237,7 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ### Formulas of a skill
 
-The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. `statistics::passives` reads the passive ones (see [below](#passive-skills-in-the-statistics)). Nothing reads those of the auras yet.
+The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). Nothing reads the formulas of the auras yet.
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1246,11 +1246,15 @@ The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a
 | Columns of a skill | `SkillEffects.passive_stats` | one `StatFormula` per `passivestat…` that is not empty, with its `passivecalc…` |
 | Columns of a skill | `SkillEffects.aura`, `aura_state`, `aura_filter` | `aura`, `aurastate`, `aurafilter` |
 | Columns of a skill | `SkillEffects.aura_stats` | one `StatFormula` per `aurastat…` that is not empty, with its `aurastatcalc…` |
-| Symbols of a formula | `skill_formulas::evaluate` | reads the formula once, from left to right, and calculates on the way. It uses 64-bit whole numbers |
+| Symbols of a formula | `skill_formulas::evaluate` | reads the formula once, from left to right. It calculates on the way, with 64-bit whole numbers |
 | Symbols of a formula | `FormulaLevel` | `with_items` is `lvl`, `base` is `blvl` |
 | Formulas left out | `skill_formulas::evaluate`, `StatFormula::value` | give `None` |
 
-- `evaluate` also gives `None` for a division by zero, a result beyond 64 bits, a parameter the skill does not have, and a skill the caller does not know.
+- `evaluate` also gives `None` in these cases:
+  - a division by zero;
+  - a result beyond 64 bits;
+  - a parameter the skill does not have;
+  - a skill the caller does not know.
 - `evaluate` calculates at any level. The caller leaves out a skill of level 0.
 - `aura` is also true for three weapon masteries of the Barbarian, and for some skills of no class. A caller that wants the auras of the Paladin also checks `SkillDef.class_id`.
 
@@ -1271,19 +1275,19 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | Function or type | What it does |
 |---|---|
 | `with_skills::character_with_skills(kind, character, weapon_set, language)` | the values that the skills change with a `WeaponSet`. `None` when they change none |
-| `with_skills::WithSkills` | the result: `resistances`, `defense`, `attack_rating` and `advanced`. A value that no skill changes is `None`, or is not in the list |
+| `with_skills::WithSkills` | the result: `resistances`, `defense`, `attack_rating` and `advanced`. A resistance, a defense or an attack rating that no skill changes is `None`. An advanced line that no skill changes is not in `advanced` |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
-| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: those of the class, then those of the items |
+| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
-| `defense::defense_with_skills`, `defense::skill_lines` | the defense with the skills. `skill_lines` adds the percent of a skill to the one of each `Armour` |
-| `d2r-app` `StatsWithSkills::new` | the values of the API, their sources named. Served as `CharacterStats.withSkills`, one element per weapon set |
-| `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line has it in `name`, and the level in `level` |
+| `defense::defense_with_skills`, `defense::skill_lines` | the defense with the skills. `skill_lines` adds the percent of a skill to the enhanced defense of each `Armour` |
+| `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills`, one element per weapon set |
+| `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
-- The values are computed again with the skills among the sources. The functions are those of the values with the items: `Base::breakdown`, `character_rating` and `advanced_lines`.
+- The code computes the values again, with the skills among the sources. It uses the functions of the values with the items: `Base::breakdown`, `character_rating` and `advanced_lines`.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
 - `passive_bonuses` leaves out a statistic whose formula has no value.
-- One more value that a skill can change is one more field of `WithSkills`. One more kind of skill is one more source given to `Bonuses::and_skills`.
+- For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.
 
 | Test | File | What it checks |
 |---|---|---|
@@ -1583,10 +1587,18 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 50 found before (33 runes, 7 runewords, 2 set items, 8 uniques), the same with [`showMiscItems`](configuration.md#showmiscitems); the other modes are taken over with none, shown or not |
+| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over: Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock |
+| `collection/collection_service/tests.rs` | the reference saves (the figures are below the table) |
 | `collection/collection_service/scan_tests.rs`, `other_mode_tests.rs` | the start at the first scan that finds saves of a mode, shown or not, without novelties and with the numbers of runes; no start for a mode without saves; a start that cannot be written, kept and written at the next scan |
 | `collection/collection_error_reports.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
+
+What the reference saves give in `collection/collection_service/tests.rs`:
+
+- Reign of the Warlock softcore gives 509 finds from the Chronicle: its 126 set items, 363 uniques and 20 runewords. They are all in the catalogue.
+- It also gives 50 items found before: 33 runes, 7 runewords, 2 set items and 8 uniques.
+- The finds are the same with [`showMiscItems`](configuration.md#showmiscitems).
+- The other modes are taken over with no find, whether the mode is shown or not.
 
 ### Finds after a scan
 
