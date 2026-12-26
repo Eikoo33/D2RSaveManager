@@ -441,7 +441,7 @@ Every search ignores the accents and the capitals:
 
 In all of them, you can type `oeil` or `œil`. Both find "Œil". It is the same for `ae` and `æ`.
 
-In the French names of the game, the apostrophe is nearly always curly, as in "L’Œil d’Etlich". You can type the straight one of your keyboard: `l'oeil` finds this name.
+In the French names of the game, the apostrophe is nearly always curly, as in "L’Œil d’Etlich". You can type the straight one of your keyboard: `l'oeil` finds this name. You can also type a space in its place: `l oeil` finds it too.
 
 Search covers:
 - the name, base type and quality;

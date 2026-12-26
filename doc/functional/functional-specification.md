@@ -189,7 +189,13 @@ The interface is a web application, served on the user's machine by the backend,
   | size of the room search on the mules ([`EF-MULE-04`](#ef-mule-04)) | "Free space" / "Place libre" | "any" / "toutes", then each item size |
   | sort | "Sort" / "Trier" | "Name" / "Nom", "Level" / "Niveau", "Last played" / "Dernière partie" |
 
-  The list keeps the characters whose name holds the text typed. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+  The list keeps the characters whose name holds the text typed:
+  - Case and accents do not count.
+  - "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+  - The spaces cut the text into parts. The name must hold every part, in any order.
+  - A part is found anywhere in the name, even in the middle of a word.
+  - The apostrophes `’` and `'` are the same. An apostrophe, a hyphen or an underscore in the name can also be typed as a space. So `l'oeil` and `l oeil` both find "L’Œil".
+  - An apostrophe cannot be left out: `loeil` does not find "L’Œil".
 
   The values of "Free space" and "Sort" are never cut. Beside an open sheet, these two controls stand side by side on one line.
 
@@ -2991,7 +2997,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
       | "Found" / "Trouvés" | the entries found |
       | "No longer owned" / "Plus possédés" | the entries found but no longer owned |
   - A field finds the entries by their name: "Find by name" / "Chercher par nom".
-    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+    - The wall keeps the entries whose name holds the text typed. The text is read as in the filter of the characters ([EF-PERS-02](#ef-pers-02)). So `l'oeil` and `l oeil` both find "L’Œil d’Etlich".
     - The search and the filter apply together. A group left without any entry is hidden.
     - The numbers of the headings and of the filter buttons do not change with the search.
     - Every group is unfolded during the search. "Collapse all" is disabled. The folded groups come back when the field is empty.
