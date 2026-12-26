@@ -22,7 +22,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Character tab](#character-tab)
   - [Wearer blocks](#wearer-blocks)
   - [Mercenary card](#mercenary-card)
-  - [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary)
+  - [Defense, attack rating and damage](#defense-attack-rating-and-damage)
   - [Statistics](#statistics)
   - [Detail of a value](#detail-of-a-value)
   - [Auras of the mercenary](#auras-of-the-mercenary)
@@ -593,19 +593,21 @@ They are left-aligned and never stretched. A column only shrinks when the tab it
 4. **"Level 94"** (13 px).
 5. **Experience bar**, 6 px: square ends, `--panel-2` background, `--border` border, filled in `--gold-dim`. Under it, at 12 px in tabular figures, "Experience: 1,250,000 (50%)". Full bar and "(max level)" at the maximum level.
 
-The statistics of the mercenary, its defense and its damage are under the card (see "Wearer blocks" above).
+The statistics of the mercenary, its defense, its attack rating and its damage are under the card (see "Wearer blocks" above).
 
-### Defense and damage of the mercenary
+### Defense, attack rating and damage
 
-*(mercenary information)* A small table without header (`table.stats.combat`). It sits between its main statistics and its resistances, and has the column widths of the statistics.
+*(mercenary information, character statistics)* A small table without header (`table.stats.combat`), for the character and for the mercenary. It sits under the main statistics, in the same box. It has the column widths of the statistics.
 
 **Rows:**
 
 - "Defense", with Base and With items (blue when raised).
+- "Attack rating", the same.
 - **One** "Damage" row, grouped, not separated by type:
   - the total of every type, "min–max", spanning both value columns;
   - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it. Example: Zanarhi's 591–3048 in poison green;
-  - in the normal text colour without an elemental part.
+  - in the normal text colour without an elemental part;
+  - a faint `—` for a character with a weapon in each hand. Its tip says that this damage is not computed yet.
 
 How the largest elemental part is chosen:
 
@@ -614,7 +616,7 @@ How the largest elemental part is chosen:
 - the first of the order fire, cold, lightning, poison on a tie;
 - magic is not elemental.
 
-**The defense** opens the detail block of the statistics (see "Detail of a value").
+**The defense and the attack rating** open the detail block of the statistics (see "Detail of a value").
 
 **The damage** opens the same block, in two value columns with "Min" and "Max" headers:
 
