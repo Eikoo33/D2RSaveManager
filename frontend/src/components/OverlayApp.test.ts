@@ -324,6 +324,43 @@ describe('band', () => {
   })
 
   it.each([
+    ['en', true, 'on', 'The game is running.'],
+    ['en', false, 'off', 'The game is not running.'],
+    ['fr', true, 'on', 'Le jeu est lancé.'],
+    ['fr', false, 'off', "Le jeu n'est pas lancé."],
+  ])('tells by its dot, in words too, whether the game runs: %s, %s', async (language, gameRunning, dot, text) => {
+    serve({}, 1, { language: language as Lang, gameRunning })
+    const w = await open()
+    expect(band(w).get('.dot').classes()).toEqual(['dot', dot])
+    expect(band(w).get('.dot').attributes('title')).toBe(text)
+    // a screen reader reads the name of the button, then this description
+    expect(band(w).get('.dot').attributes('id')).toBe(band(w).attributes('aria-describedby'))
+  })
+
+  it('says nothing about the game before the first status', async () => {
+    vi.mocked(api.status).mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    expect(band(w).get('.dot').classes()).toEqual(['dot'])
+    expect(band(w).get('.dot').attributes('title')).toBeUndefined()
+  })
+
+  it('follows the game at the next status, 2 s later while it runs, 10 s later otherwise', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    nativeShell()
+    serve({}, 1, { gameRunning: true })
+    const w = await open('#/band')
+    const dot = () => band(w).get('.dot').classes('on')
+    serve({}, 1, { gameRunning: false })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(dot()).toBe(false)
+    serve({}, 1, { gameRunning: true })
+    await vi.advanceTimersByTimeAsync(9999)
+    expect(dot()).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(dot()).toBe(true)
+  })
+
+  it.each([
     ['en', 'Open the overlay', 'Fold the overlay (Esc)'],
     ['fr', "Ouvrir l'overlay", "Replier l'overlay (Échap)"],
   ])('says what its click does, with an arrow that opens down and folds up (%s)', async (language, opens, folds) => {
