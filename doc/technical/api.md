@@ -636,7 +636,9 @@ In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder 
 | `ber\|jah` | either one (OR), no spaces around `\|` |
 | `ring -magic` | excludes "magic" |
 | `"faster run/walk"` | exact phrase |
-| `2 sockets` | exactly 2 sockets: a number followed by a word of the sockets is one phrase, see [Sockets in the searched text](../functional/business-rules.md#sockets-in-the-searched-text) |
+| `2 sockets` | exactly 2 sockets |
+
+A number followed by a word of the sockets is one phrase. The words and the rule are in [Sockets in the searched text](../functional/business-rules.md#sockets-in-the-searched-text).
 
 **Rows of the results.** The copies of the same unique, set item or runeword make one row (`ItemGroup`). Its `key`:
 

@@ -1232,7 +1232,9 @@ The properties of an item are merged into one list, from four origins:
 
 ### Sockets in the searched text
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02); source of the number: the statistic 194 of `itemstatcost.txt`, the number of sockets of the item; the words are a choice of the application)
+([`EF-RECH-02`](functional-specification.md#ef-rech-02))
+
+The number of sockets of an item is the statistic 194 of `itemstatcost.txt`. The words are a choice of the application.
 
 The searched text of an item with sockets holds these words, whatever the item language:
 
@@ -1248,15 +1250,15 @@ The searched text of an item with sockets holds these words, whatever the item l
 
 **Another number of the item never counts as its sockets.** The number and the word are searched together, side by side. So `2 sockets` does not find an item with 4 sockets and "+2 to All Skills".
 
-| Search | What it finds |
-|---|---|
-| `sockets 2` | the items with sockets that also have a word starting with 2. The number comes after the word, so it is not a number of sockets |
-| `20% sockets` | the items with sockets that also have a word starting with 20. A number with a sign is not a number of sockets |
-| `25 sockets` | nothing: no item has 25 sockets |
-| `0 sockets` | nothing: the items without sockets hold no word of the sockets |
-| `tab 2 sockets` | the items with exactly 2 sockets that also have a word starting with "tab". The number always goes with the word of the sockets that follows it |
-| `sockets tab 2` | the items with sockets that also have a word starting with "tab" and a word starting with 2 |
-| `2 sock` | the items with a word starting with 2 and a word starting with "sock". The word of the sockets must be whole to follow a number |
+| Search | What it finds | Why |
+|---|---|---|
+| `sockets 2` | the items with sockets that also have a word starting with 2 | the number comes after the word, so it is not a number of sockets |
+| `20% sockets` | the items with sockets that also have a word starting with 20 | a number with a sign is not a number of sockets |
+| `25 sockets` | nothing | no item has 25 sockets |
+| `0 sockets` | nothing | the items without sockets hold no word of the sockets |
+| `tab 2 sockets` | the items with exactly 2 sockets that also have a word starting with "tab" | the number always goes with the word of the sockets that follows it |
+| `sockets tab 2` | the items with sockets that also have a word starting with "tab" and a word starting with 2 | the number comes after the word, so it is not a number of sockets |
+| `2 sock` | the items with a word starting with 2 and a word starting with "sock" | after a number, the word of the sockets must be typed in full |
 
 **Known limit.** A word finds the words that start with it. So `chasse` also finds the French names that hold "Chasseur", such as "Arc de chasseur". `serti` also finds the French names that hold "serti de gemmes" or "sertie de gemmes".
 

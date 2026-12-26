@@ -432,9 +432,11 @@ Classic, the game without its expansions, is not supported: the application exis
 Search covers:
 - the name, base type and quality;
 - the properties, set bonuses included;
-- the sockets, in English (`socket`, `sockets`, `socketed`) and in French (`serti`, `châsse`, `emplacement`), with the number before the word;
+- the sockets, in English and in French;
 - socketed items;
 - the owner, its location, its class and its archive folder.
+
+The words of the sockets are `socket`, `sockets` and `socketed` in English, `serti`, `châsse` and `emplacement` in French. Type the number of sockets before the word.
 
 The search field is at the top of the **Search** window. Under it, the buttons of examples replace the text of the field.
 

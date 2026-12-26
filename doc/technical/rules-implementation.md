@@ -726,7 +726,7 @@ The lines logged, category `data`:
 
 ### Sockets in the searched text
 
-`SOCKET_WORDS` of `d2r-core` `search` is the only list of the words of the sockets. Its words are in lower case, without accents. The searched text and the query are compared in this form (`search::normalize`), so `châsse` and `chasse` are the same search.
+`SOCKET_WORDS` of `d2r-core` `search` is the only list of the words of the sockets. Its words are in lower case, without accents. `search::normalize` puts the searched text and the query in this form. So `châsse` and `chasse` are the same search.
 
 `socket_text(count)` writes the number before each word. For an item with 2 sockets, the text is:
 
@@ -738,7 +738,7 @@ The words are fixed, like "ethere ethereal" for an ethereal item. The user never
 
 1. `normalize` removes the accents and the capitals.
 2. `split_terms` separates the terms.
-3. `join_socket_counts` joins a term made of digits only and the next term, when this one is in `SOCKET_WORDS`. `2 châsses` becomes the phrase `2 chasses`.
+3. `join_socket_counts` looks for a term made of digits only. It joins this term and the next one when the next one is in `SOCKET_WORDS`. `2 châsses` becomes the phrase `2 chasses`.
 4. `alternative` reads the `|` and the `-` of each term.
 
 Step 3 compares whole terms. A term with a `|` or a `-` is never joined. The quoted phrases give these searches:

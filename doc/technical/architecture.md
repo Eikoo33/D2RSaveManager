@@ -522,7 +522,7 @@ The pure domain.
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
-| `search` | normalisation, query syntax, matching; the words of the sockets and their searched text (`socket_text`) |
+| `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
 | `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the kind whose tables describe a character (`GameKind::describing`); the modes found, in the order of `ALL` (`in_order`) |
 | `save_files` | name rules: [below](#save_files) |
