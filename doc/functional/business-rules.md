@@ -3060,7 +3060,7 @@ The computation is the one of the [character](#computation-of-the-attack-rating)
 1. **Base**: the attack rating of its type at its level + 5 × (dexterity without items − 7).
 2. **Flat bonus, dexterity and percent**: the same steps as for the character, with the items of the mercenary.
 
-A Barbarian can hold two swords. Each sword then has its own attack rating, as for its [damage](#two-weapons-of-a-mercenary).
+A Barbarian can hold two swords. Each sword then has its own attack rating, as for its [damage](#two-weapons-of-a-mercenary). The attack rating of the mercenary itself counts all its items, both swords included. The rule is the same for a character.
 
 | Term | Where it comes from |
 |---|---|
