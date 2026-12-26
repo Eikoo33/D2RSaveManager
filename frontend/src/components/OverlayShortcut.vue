@@ -99,7 +99,7 @@ function onKeyup(e: KeyboardEvent) {
         >
           {{ capturing ? t('overlay.shortcutCapture') : readable(shortcut) }}
         </button>
-        <button type="button" class="small" @click="emit('choose', DEFAULT_SHORTCUT)">
+        <button v-if="saved !== DEFAULT_SHORTCUT" type="button" class="small" @click="emit('choose', DEFAULT_SHORTCUT)">
           {{ t('overlay.shortcutDefault', { shortcut: readable(DEFAULT_SHORTCUT) }) }}
         </button>
       </div>

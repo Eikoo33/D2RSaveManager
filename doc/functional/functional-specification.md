@@ -3465,7 +3465,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
     - Escape stops the capture without any change. This Escape does not fold the overlay.
     - The capture also stops when the field loses the keyboard.
-    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
+    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back. It shows only when the saved shortcut is not Ctrl + Space.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
   - The overlay follows the chosen place and the chosen shortcut within about 5 s, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
   - A second line shows under the shortcut when the saved shortcut does not open the overlay:
@@ -3474,11 +3474,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|---|
     | the overlay has not taken the change yet | the former one | "The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it." / "L'overlay prend ce changement en 5 s environ. D'ici là, Ctrl + Espace l'ouvre." |
     | the overlay has not taken the change yet | none | "The overlay takes this change within about 5 s." / "L'overlay prend ce changement en 5 s environ." |
-    | Windows refused the shortcut | the former one | "Windows refused Ctrl + Shift + D: another program uses it. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. Ctrl + Espace ouvre toujours l'overlay." |
-    | Windows refused the shortcut | none | "Windows refused Ctrl + Shift + D: another program uses it. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
+    | Windows refused the shortcut | the former one | "Windows refused Ctrl + Shift + D. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D. Ctrl + Espace ouvre toujours l'overlay." |
+    | Windows refused the shortcut | none | "Windows refused Ctrl + Shift + D. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
 
     - The line does not show as long as the overlay has said nothing about its shortcut.
-    - The line of a refusal is red.
+    - The line of a refusal is red. It gives no reason.
     - The line goes away by itself when the saved shortcut works.
   - There is no setting for the screen.
   - A click on the checkbox saves it at once.

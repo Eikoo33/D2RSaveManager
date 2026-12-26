@@ -401,6 +401,17 @@ describe('shortcut of the overlay', () => {
     expect(field(w).text()).toBe('Ctrl + Space')
   })
 
+  it('has the button of the default one only while another one is saved', async () => {
+    const w = await open()
+    expect(w.findAll('.shortcut button')).toHaveLength(1)
+    await field(w).trigger('click')
+    await press(w, 'KeyD', ctrl)
+    expect(reset(w).text()).toBe('Back to Ctrl + Space')
+    await reset(w).trigger('click')
+    await flushPromises()
+    expect(w.findAll('.shortcut button')).toHaveLength(1)
+  })
+
   it('shows under the field the message of the backend that refuses it, until the next capture', async () => {
     vi.mocked(api.saveSettings).mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Refused by the backend'))
     const w = await startCapture()
@@ -462,24 +473,22 @@ describe('shortcut of the overlay', () => {
       [
         'en',
         'Ctrl+Space',
-        'Windows refused Ctrl + Shift + D: another program uses it. Ctrl + Space still opens the overlay.',
+        'Windows refused Ctrl + Shift + D. Ctrl + Space still opens the overlay.',
       ],
       [
         'en',
         null,
-        'Windows refused Ctrl + Shift + D: another program uses it. ' +
-          'The overlay has no shortcut: click its band to open it.',
+        'Windows refused Ctrl + Shift + D. The overlay has no shortcut: click its band to open it.',
       ],
       [
         'fr',
         'Ctrl+Space',
-        "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. Ctrl + Espace ouvre toujours l'overlay.",
+        "Windows a refusé Ctrl + Maj + D. Ctrl + Espace ouvre toujours l'overlay.",
       ],
       [
         'fr',
         null,
-        "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. " +
-          "L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
+        "Windows a refusé Ctrl + Maj + D. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
       ],
     ] as const)('is told when Windows refused the saved one: %s, %s', async (language, listened, text) => {
       nativeShell()

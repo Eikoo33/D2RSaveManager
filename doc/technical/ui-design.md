@@ -922,7 +922,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 - The surfaces follow the slider at once. So the user judges the result above the game.
 - The place has three flat buttons: left, centre, right. There is no gap between them. They have the look of the quick filters. The chosen one has a `--gold` outline and a veil of 28 % gold.
 - The shortcut is a text button. During the capture, it says "Press the keys (Esc cancels)" / "Pressez les touches (Échap annule)".
-  - A smaller button beside it gives the default shortcut back.
+  - A smaller button beside it gives the default shortcut back. It shows only when the saved shortcut is not the default one.
   - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
   - A second line shows only when the saved shortcut does not open the overlay:
 

@@ -4787,6 +4787,7 @@ flowchart TD
   - a key that the setting does not accept, such as Enter or Escape.
 - The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
 - The field shows the text of the setting with spaces. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
+- The button `overlay.shortcutDefault` saves the default shortcut (`DEFAULT_SHORTCUT`). It is in the page only when the saved shortcut is another one.
 
 #### Shortcut that works
 
