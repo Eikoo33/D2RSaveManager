@@ -652,7 +652,9 @@ flowchart TB
 - An answer without a valid place shows nothing either. The overlay waits for the next one. The application always gives a valid place with its settings.
 - Without any answer, the overlay stops by the [rule of the lost backend](#when-the-overlay-runs). It has then shown nothing.
 - Before the first answer, the overlay has taken no shortcut from Windows. A press of the keys does not reach it. The log says nothing of it.
-- One answer gives the shortcut, then the place. The overlay takes them in this order. A press can reach it between the two, for an instant. It can also reach it when an answer holds a valid shortcut without a valid place. The overlay then ignores the press, and its log says so.
+- One answer gives the shortcut, then the place. The overlay takes them in this order. A press can therefore reach the overlay before the band shows. The overlay ignores this press, and its log says so. There are two cases:
+  - the press comes between the shortcut and the place. This lasts an instant;
+  - the answer holds a valid shortcut without a valid place.
 - The order "open the settings" of the icon can come at any time before the band shows. The overlay ignores it, and its log says so.
 - The overlay does not keep these requests for later: its panel would take the keyboard from the game.
 - The overlay creates the band visible, at its place. It never hides the band to show it again later: `tao` would activate its window.

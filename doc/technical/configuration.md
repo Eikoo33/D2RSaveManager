@@ -492,7 +492,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
   - The application writes it when the setting changes.
 - The user can ask for the settings of the overlay before the band shows. Two logs then speak of this request:
   - The log of the application holds `Settings of the overlay asked`. The application does not know that nothing opened.
-  - The log of the overlay holds `Opening of the overlay ignored: its place is not known yet`. It is the only one to say that the request is lost.
+  - The log of the overlay holds `Opening of the overlay ignored: its place is not known yet`. Only this log says that the request is lost.
 - The line `Opening of the overlay ignored` nearly always comes from the menu of the icon. The overlay takes its shortcut from the first answer of the backend, just before its place.
 - Between the lines `Overlay started on` and `Overlay shown`, the overlay mostly waits for the settings. A long time between them means that the backend was late to answer.
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.

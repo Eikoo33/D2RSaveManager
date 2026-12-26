@@ -3656,9 +3656,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
-  | the application has never answered the overlay | the overlay stops by itself, about 20 s after its start. If the application is frozen, this takes about 35 s. The overlay has shown nothing ([EF-OVL-02](#ef-ovl-02)) |
-  | the band cannot be created | the overlay stops at once. The log gives the reason. The overlay starts again with the next start of the game, if the setting asks for it. The user can also start it from the menu of the icon |
+  | the application has never answered the overlay | the overlay stops by itself, about 20 s after its start. It has shown nothing ([EF-OVL-02](#ef-ovl-02)) |
+  | the band cannot be created | the overlay stops at once. The log gives the reason |
 
+  - If the application is frozen and has never answered, the overlay stops about 35 s after its start.
+  - After a stop because of the band, the overlay starts again with the next start of the game, if the setting asks for it. The user can also start it from the menu of the icon.
   - A short silence of the application does not stop the overlay.
   - Another program can close the open panel. The overlay takes this for Alt + F4. The log then says that the user stopped the overlay.
   - **Overlay that does not stop.** What happens depends on how the overlay was started:
