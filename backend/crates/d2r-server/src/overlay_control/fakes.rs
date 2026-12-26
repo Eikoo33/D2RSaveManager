@@ -1,4 +1,5 @@
-//! Hand-written fake of the program of the overlay: no test ever starts the real one.
+//! Hand-written fakes of the program of the overlay, which no test ever starts for real, and of the
+//! time.
 
 use std::io;
 use std::os::windows::process::ExitStatusExt;
@@ -6,8 +7,9 @@ use std::path::Path;
 use std::process::ExitStatus;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
-use super::{OverlayControl, OverlayProgram, StartedOverlay};
+use super::{OverlayControl, OverlayProgram, StartedOverlay, Time};
 
 /// The program of the overlay: its starts recorded, its end decided by the test.
 #[derive(Default)]
@@ -73,6 +75,43 @@ impl StartedOverlay for FakeStarted {
     /// The process ends later, when the test decides it: Windows takes a moment too.
     fn end_by_force(&mut self) {
         self.forced.fetch_add(1, Ordering::SeqCst);
+    }
+}
+
+/// A time that only passes during the pauses, which never really wait.
+pub(crate) struct FakeTime {
+    start: Instant,
+    passed: Mutex<Duration>,
+    /// What happens at the end of each pause, given the time passed since the start.
+    after_pause: Box<dyn Fn(Duration) + Send + Sync>,
+}
+
+impl FakeTime {
+    pub(crate) fn new(after_pause: impl Fn(Duration) + Send + Sync + 'static) -> FakeTime {
+        FakeTime {
+            start: Instant::now(),
+            passed: Mutex::default(),
+            after_pause: Box::new(after_pause),
+        }
+    }
+
+    /// The time passed since the start.
+    pub(crate) fn passed(&self) -> Duration {
+        *self.passed.lock().unwrap()
+    }
+}
+
+impl Time for FakeTime {
+    fn now(&self) -> Instant {
+        self.start + self.passed()
+    }
+
+    /// A wait without end is a failure of the test, not a test that never ends.
+    fn pause(&self, pause: Duration) {
+        let passed = self.passed() + pause;
+        *self.passed.lock().unwrap() = passed;
+        assert!(passed < Duration::from_secs(60), "a wait without end");
+        (self.after_pause)(passed);
     }
 }
 

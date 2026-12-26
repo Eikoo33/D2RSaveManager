@@ -75,6 +75,28 @@ impl StartedOverlay for Child {
     }
 }
 
+/// Port to the time that passes.
+pub(crate) trait Time: Send + Sync {
+    /// Now.
+    fn now(&self) -> Instant;
+
+    /// Waits for `pause`.
+    fn pause(&self, pause: Duration);
+}
+
+/// The time of the machine.
+struct MachineTime;
+
+impl Time for MachineTime {
+    fn now(&self) -> Instant {
+        Instant::now()
+    }
+
+    fn pause(&self, pause: Duration) {
+        thread::sleep(pause);
+    }
+}
+
 /// What starts the overlay.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StartedBy {
@@ -135,8 +157,7 @@ pub struct OverlayControl {
     args: Vec<String>,
     data_dir: PathBuf,
     launched: Mutex<Option<Launched>>,
-    /// [`LONGEST_END`], shorter in a test.
-    longest_end: Duration,
+    time: Arc<dyn Time>,
 }
 
 impl OverlayControl {
@@ -157,7 +178,7 @@ impl OverlayControl {
             ],
             data_dir: data_dir.to_path_buf(),
             launched: Mutex::default(),
-            longest_end: LONGEST_END,
+            time: Arc::new(MachineTime),
         }
     }
 
@@ -205,7 +226,7 @@ impl OverlayControl {
                 tracing::info!("Stop of the overlay already asked: {why}");
                 return;
             }
-            overlay.stop_asked = Some(Instant::now());
+            overlay.stop_asked = Some(self.time.now());
         }
         // without the lock on the process, which the icon also reads
         let delivery = overlay_link::send(&self.data_dir, TrayOrder::Stop);
@@ -227,9 +248,17 @@ impl OverlayControl {
     /// its end, and ends it by force if it takes too long: nothing could end it afterwards.
     pub fn stop_and_wait(&self) {
         self.stop(StoppedBy::Quit);
-        while self.closing_at(Instant::now()) {
-            thread::sleep(END_PAUSE);
+        let limit = self.time.now() + LONGEST_END;
+        loop {
+            let now = self.time.now();
+            // the wait has its own limit, whatever still closes
+            if limit.saturating_duration_since(now).is_zero() || !self.closing_at(now) {
+                break;
+            }
+            self.time.pause(END_PAUSE);
         }
+        // an overlay that still runs at the limit is ended here
+        self.watch();
     }
 
     /// Opens the settings of the overlay. It waits at most 2 s for the overlay to take the order.
@@ -246,7 +275,7 @@ impl OverlayControl {
     /// Looks at the process started by the application: an end that nobody asked is logged, once.
     /// An overlay that takes too long to end once asked to stop is ended by force.
     pub fn watch(&self) {
-        self.closing_at(Instant::now());
+        self.closing_at(self.time.now());
     }
 
     /// [`OverlayControl::watch`] at the time `now`: whether the overlay started by the application
@@ -259,14 +288,15 @@ impl OverlayControl {
         let Some(asked) = overlay.stop_asked else {
             return false;
         };
-        let limit = self.longest_end;
-        if now < asked + limit {
+        if now < asked + LONGEST_END {
             return true;
         }
         // then forgotten: Windows may take a moment to end the process
         overlay.process.end_by_force();
         *launched = None;
-        tracing::warn!("Overlay ended by force, it still ran {limit:?} after its stop was asked");
+        tracing::warn!(
+            "Overlay ended by force, it still ran {LONGEST_END:?} after its stop was asked"
+        );
         false
     }
 
@@ -298,7 +328,7 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::process::ExitStatus;
     use std::slice;
-    use std::sync::Arc;
+    use std::sync::{Arc, OnceLock};
     use std::thread;
     use std::time::{Duration, Instant};
 
@@ -306,8 +336,11 @@ mod tests {
     use tempfile::TempDir;
     use tracing::Level;
 
-    use super::fakes::{FakeProgram, control};
-    use super::{Executable, OverlayControl, OverlayProgram, StartedBy, StartedOverlay, StoppedBy};
+    use super::fakes::{FakeProgram, FakeTime, control};
+    use super::{
+        Executable, MachineTime, OverlayControl, OverlayProgram, StartedBy, StartedOverlay,
+        StoppedBy, Time,
+    };
     use crate::overlay_link::{
         self,
         fakes::{order_sent_by, refusing_orders},
@@ -616,25 +649,34 @@ mod tests {
         assert!(overlay.running());
     }
 
+    /// An overlay started by the application, on the data folder `dir` and in the time `time`.
+    fn started_in(
+        time: &Arc<FakeTime>,
+        program: &Arc<FakeProgram>,
+        dir: &TempDir,
+    ) -> OverlayControl {
+        let mut overlay = control(program, "127.0.0.1:18191", dir.path());
+        overlay.time = time.clone();
+        overlay.start(StartedBy::Menu);
+        overlay
+    }
+
     #[test]
     fn the_application_that_quits_waits_for_the_end_of_the_overlay() {
         let dir = TempDir::new().expect("temporary folder");
         let program = Arc::new(FakeProgram::default());
-        let overlay = control(&program, "127.0.0.1:18191", dir.path());
-        overlay.start(StartedBy::Menu);
-        let ended = || *program.ended.lock().unwrap();
+        let ending = Arc::clone(&program);
+        let time = Arc::new(FakeTime::new(move |passed| {
+            if passed == Duration::from_millis(200) {
+                ending.end(0);
+            }
+        }));
+        let overlay = started_in(&time, &program, &dir);
 
-        thread::scope(|scope| {
-            scope.spawn(|| {
-                thread::sleep(Duration::from_millis(200));
-                program.end(0);
-            });
-            let order = order_sent_by(dir.path(), || {
-                overlay.stop_and_wait();
-                assert_eq!(ended(), Some(0));
-            });
-            assert_eq!(order, "stop");
-        });
+        let order = order_sent_by(dir.path(), || overlay.stop_and_wait());
+
+        assert_eq!(order, "stop");
+        assert_eq!(time.passed(), Duration::from_millis(200));
         assert_eq!(program.forced(), 0);
     }
 
@@ -642,15 +684,41 @@ mod tests {
     fn the_application_that_quits_ends_a_frozen_overlay_by_force() {
         let dir = TempDir::new().expect("temporary folder");
         let program = Arc::new(FakeProgram::default());
-        let mut overlay = control(&program, "127.0.0.1:18191", dir.path());
-        overlay.longest_end = Duration::from_millis(50);
-        overlay.start(StartedBy::Menu);
+        let time = Arc::new(FakeTime::new(|_| {}));
+        let overlay = started_in(&time, &program, &dir);
 
         let (_, logs) = captured(|| order_sent_by(dir.path(), || overlay.stop_and_wait()));
 
+        assert_eq!(time.passed(), Duration::from_secs(5));
         assert_eq!(program.forced(), 1);
-        let text = STILL_RAN.replace("5s", "50ms");
-        assert_eq!(logs.last(), Some(&logged(Level::WARN, &text)));
+        assert_eq!(logs.last(), Some(&logged(Level::WARN, STILL_RAN)));
+    }
+
+    /// As if an overlay was started and asked to stop again at each look: none is ever late.
+    #[test]
+    fn the_application_that_quits_waits_five_seconds_at_most_whatever_still_closes() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let closing = Arc::new(OnceLock::<Arc<OverlayControl>>::new());
+        let asked_again = Arc::clone(&closing);
+        let time = Arc::new(FakeTime::new(move |_| {
+            let overlay = asked_again.get().unwrap();
+            overlay.launched().as_mut().unwrap().stop_asked = Some(overlay.time.now());
+        }));
+        let overlay = Arc::new(started_in(&time, &program, &dir));
+        assert!(closing.set(Arc::clone(&overlay)).is_ok());
+
+        order_sent_by(dir.path(), || overlay.stop_and_wait());
+
+        assert_eq!(time.passed(), Duration::from_secs(5));
+    }
+
+    #[test]
+    fn the_time_of_the_machine_passes_during_a_pause() {
+        let pause = Duration::from_millis(20);
+        let before = MachineTime.now();
+        MachineTime.pause(pause);
+        assert!(MachineTime.now() - before >= pause);
     }
 
     /// Nothing of the application holds its process: it is neither waited for nor ended.
