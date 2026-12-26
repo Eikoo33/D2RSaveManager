@@ -927,26 +927,32 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - The name follows, in the colour of its quality ([Item qualities](#item-qualities)). A runeword is gold, like a unique. A rune is orange.
    - A quantity of two or more follows the name, in `--faint`.
    - The owner is in the middle.
-   - The number of copies is on the right, when there are at least two. An entry of the Collection has its answer there instead (see "Do I own it?" below).
+   - The number of copies is on the right, when there are at least two. An entry of the Collection with a single result has its answer there instead (see "Do I own it?" below).
    - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
    - While the field is blank, the rows are the recent searches. Each one is a line of plain text, about 35 px high. All 8 show without scrolling.
    - A text that is too long ends with "…".
 4. The foot says when the saves were read. When the search finds more rows than the list shows, the number of rows shown is on its right.
 
-**"Do I own it?"** When an entry of the Collection has one result, this result shows its answer. Each other entry that the text names has one line above the results. These lines scroll with the results.
+**"Do I own it?"** When an entry of the Collection has one result, this result shows its answer. The other entries that the text names have a line. The lines and the results scroll together, in this order:
+
+1. the lines of the entries that the user owns without a result, such as an item in a socket;
+2. the results. The line of an entry with several results is just above the first one;
+3. the lines of the entries without a copy;
+4. the number of the lines left out.
 
 **The answer on a result.** The row keeps its height and its look.
 
-- The answer is on the right of the row. It looks like the answer of a line above the results.
+- The answer is on the right of the row. It looks like the answer of a line.
+- A rune does not show its quantity after its name. The answer gives the number of copies.
 - The column of the owners is narrower. The owners of several copies can continue on a second line. They take two lines at most.
 
-**The lines above the results.**
+**The lines of the entries.**
 
 - A line is 41 px high, a little less than a result. The picture comes first. It has no frame. An image is 26 px high at most. A pictogram, for an entry without an image, is 28 px high. The name follows, in the colour of its quality. The base is in `--muted`.
 - A runeword shows its runes, 24 px each, in place of a picture. It has no base.
 - The answer is on the right, in 13 px. The first line gives the number of copies, semi-bold and `--gold-pale`. Zero copies are in `--muted`. The second line gives the state of the Collection, in `--muted`. An entry without a state has no second line.
-- When there are more than 5 entries, "and 7 more" / "et 7 autres" ends the list. It is on the right, in `--muted`.
-- The lines have the veil of the fields behind them. A `--gold-deep` line separates them from the results.
+- When more than 5 entries need a line, "and 7 more" / "et 7 autres" ends the list. The entries with their answer on a result do not count. This text is on the right, in `--muted`.
+- The lines have the veil of the fields behind them. A `--gold-deep` line separates the results from the lines above and below them. The line of an entry with several results only has the thin `--border` line of a row.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
 
 **Recent searches and commands.** Each list has a gold title in the display font (`.section-title`). A small `--muted` line under the recent searches says how to list the commands.
@@ -975,7 +981,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 
 **Scroll bars.** No surface of the overlay has a scroll bar around it. Five parts scroll with a bar:
 
-- the list of the panel, with the lines of the entries above it;
+- the list of the panel, with the results and the lines of the entries;
 - a long result of a command;
 - the open tab of a card: the copies, the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;
