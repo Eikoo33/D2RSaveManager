@@ -12,6 +12,7 @@ mod backend;
 mod channel;
 mod desktop;
 mod event;
+mod game_window;
 mod look;
 pub mod native;
 mod overlay;

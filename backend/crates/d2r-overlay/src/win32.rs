@@ -2,12 +2,16 @@
 //! the project allowed to hold `unsafe` code, and it holds nothing else.
 #![allow(unsafe_code)]
 
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, MA_NOACTIVATE, SetForegroundWindow, WM_MOUSEACTIVATE,
+    EnumWindows, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, IsIconic,
+    IsWindowVisible, MA_NOACTIVATE, SetForegroundWindow, WM_MOUSEACTIVATE,
 };
+use windows::core::BOOL;
+
+use crate::game_window::Area;
 
 /// Number of the subclass of [`never_activate`], its own among those of a window.
 const NEVER_ACTIVATE: usize = 1;
@@ -20,12 +24,62 @@ pub(crate) fn take_foreground(window: HWND) -> bool {
     unsafe { SetForegroundWindow(window) }.as_bool()
 }
 
-/// The handle of the window in the foreground, none for an instant while it changes. It is only
-/// compared with those of the overlay: nothing is asked about the window itself.
+/// The handle of the window in the foreground, none for an instant while it changes.
 pub(crate) fn foreground() -> Option<isize> {
     // SAFETY: the call takes nothing and only returns a handle.
     let window = unsafe { GetForegroundWindow() };
     (!window.is_invalid()).then_some(window.0 as isize)
+}
+
+/// The windows of every program, without those inside another window. Those that are shown come
+/// from the front to the back.
+pub(crate) fn top_level_windows() -> Vec<isize> {
+    let mut windows: Vec<isize> = vec![];
+    // SAFETY: `add` has the signature expected and is only called during this call, on this
+    // thread, with the address of `windows`, that nothing else uses meanwhile.
+    let _ = unsafe { EnumWindows(Some(add), LPARAM(&raw mut windows as isize)) };
+    windows
+}
+
+/// Adds `window` to a list, then asks for the next one.
+///
+/// # Safety
+///
+/// Called by Windows only, for [`top_level_windows`]: `list` is the address of its list.
+unsafe extern "system" fn add(window: HWND, list: LPARAM) -> BOOL {
+    // SAFETY: see above, the list exists and nothing else uses it.
+    unsafe { &mut *(list.0 as *mut Vec<isize>) }.push(window.0 as isize);
+    true.into()
+}
+
+/// The identifier of the process that owns `window`, 0 if the window does not exist.
+pub(crate) fn owner(window: isize) -> u32 {
+    let mut process = 0;
+    // SAFETY: the call only writes in `process`, which lives longer than it, and refuses a window
+    // that does not exist.
+    unsafe { GetWindowThreadProcessId(HWND(window as *mut _), Some(&raw mut process)) };
+    process
+}
+
+/// Whether `window` is visible and not minimised.
+pub(crate) fn is_shown(window: isize) -> bool {
+    let window = HWND(window as *mut _);
+    // SAFETY: the calls take no pointer to data, and refuse a window that does not exist.
+    unsafe { !IsIconic(window).as_bool() && IsWindowVisible(window).as_bool() }
+}
+
+/// The place of `window` on the desktop, none if it does not exist.
+pub(crate) fn area(window: isize) -> Option<Area> {
+    let mut place = RECT::default();
+    // SAFETY: the call only writes in `place`, which lives longer than it, and refuses a window
+    // that does not exist.
+    unsafe { GetWindowRect(HWND(window as *mut _), &raw mut place) }.ok()?;
+    Some(Area {
+        left: place.left,
+        top: place.top,
+        right: place.right,
+        bottom: place.bottom,
+    })
 }
 
 /// Disables `window`: it receives neither the mouse nor the keyboard any more.
@@ -64,10 +118,17 @@ unsafe extern "system" fn refuse_activation(
     unsafe { DefSubclassProc(window, message, wparam, lparam) }
 }
 
-/// Events that only `unsafe` code can build, for the tests of the other modules.
+/// What only `unsafe` code can give, for the tests of the other modules.
 #[cfg(test)]
 pub(crate) mod samples {
     use tao::event::{DeviceId, ElementState, MouseButton, WindowEvent};
+    use windows::Win32::UI::WindowsAndMessaging::GetDesktopWindow;
+
+    /// The window of the desktop itself, always shown and never changed by a test.
+    pub(crate) fn desktop() -> isize {
+        // SAFETY: the call takes nothing and only returns a handle.
+        unsafe { GetDesktopWindow() }.0 as isize
+    }
 
     /// The button of a mouse pressed or released.
     pub(crate) fn mouse(state: ElementState, button: MouseButton) -> WindowEvent<'static> {
@@ -89,13 +150,15 @@ mod tests {
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
     use windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, GetForegroundWindow, HWND_MESSAGE, MA_ACTIVATE,
-        MA_NOACTIVATE, SendMessageW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH,
-        WM_MOUSEACTIVATE,
+        CreateWindowExW, DestroyWindow, GW_CHILD, GW_HWNDNEXT, GWL_STYLE, GetForegroundWindow,
+        GetWindow, HWND_MESSAGE, IsIconic, MA_ACTIVATE, MA_NOACTIVATE, SendMessageW,
+        SetWindowLongPtrW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH, WM_MOUSEACTIVATE,
+        WS_MINIMIZE,
     };
     use windows::core::w;
 
-    use super::{disable, foreground, never_activate};
+    use super::samples::desktop;
+    use super::{area, disable, foreground, is_shown, never_activate, owner, top_level_windows};
 
     /// A message-only window whose text is `seven..`, destroyed once dropped.
     struct Hidden(HWND);
@@ -127,6 +190,14 @@ mod tests {
         fn answer(&self, message: u32) -> LRESULT {
             // SAFETY: the window belongs to this thread and the messages sent carry no pointer.
             unsafe { SendMessageW(self.0, message, Some(WPARAM(0)), Some(LPARAM(0))) }
+        }
+
+        /// Gives the window the style of a minimised one. It stays hidden.
+        fn mark_minimised(&self) {
+            // SAFETY: the window belongs to this thread, and the value is a style, no pointer.
+            unsafe { SetWindowLongPtrW(self.0, GWL_STYLE, WS_MINIMIZE.0 as isize) };
+            // SAFETY: the window exists until `self` is dropped.
+            assert!(unsafe { IsIconic(self.0) }.as_bool());
         }
 
         fn enabled(&self) -> bool {
@@ -175,6 +246,59 @@ mod tests {
         };
         // read again when the foreground changes between the two calls
         assert!((0..100).any(|_| foreground() == given()));
+    }
+
+    /// The windows of the desktop are only listed. Windows puts hidden ones, those of its text
+    /// input, at the end of the list.
+    #[test]
+    fn the_windows_of_every_program_are_listed_the_shown_ones_from_the_front_to_the_back() {
+        let next = |window: HWND, which| {
+            // SAFETY: the call only reads the order of the windows, and refuses a window that no
+            // longer exists.
+            unsafe { GetWindow(window, which) }.ok()
+        };
+        let listed = || {
+            let front = next(HWND(desktop() as *mut _), GW_CHILD);
+            let in_order: Vec<isize> =
+                std::iter::successors(front, |window| next(*window, GW_HWNDNEXT))
+                    .map(|window| window.0 as isize)
+                    .collect();
+            let windows = top_level_windows();
+            let shown = |windows: &[isize]| -> Vec<isize> {
+                let shown = windows.iter().filter(|window| is_shown(**window));
+                shown.copied().collect()
+            };
+            windows.len() > 1
+                && windows.len() == in_order.len()
+                && shown(&windows) == shown(&in_order)
+        };
+        // read again when the windows change meanwhile
+        assert!((0..100).any(|_| listed()));
+    }
+
+    #[test]
+    fn a_window_is_owned_by_the_process_that_created_it() {
+        assert_eq!(owner(Hidden::new().0.0 as isize), std::process::id());
+        assert_eq!(owner(0), 0);
+    }
+
+    #[test]
+    fn a_window_is_shown_unless_it_is_hidden_or_minimised() {
+        assert!(is_shown(desktop()));
+        let window = Hidden::new();
+        assert!(!is_shown(window.0.0 as isize));
+        window.mark_minimised();
+        assert!(!is_shown(window.0.0 as isize));
+        assert!(!is_shown(0));
+    }
+
+    /// The desktop covers the main screen, whose corner is at 0, 0, and the other ones.
+    #[test]
+    fn the_place_of_a_window_is_in_pixels_of_the_desktop() {
+        let place = area(desktop()).expect("the place of the desktop");
+        assert!(place.left <= 0 && place.top <= 0, "{place:?}");
+        assert!(place.right > 1 && place.bottom > 1, "{place:?}");
+        assert_eq!(area(0), None);
     }
 
     #[test]

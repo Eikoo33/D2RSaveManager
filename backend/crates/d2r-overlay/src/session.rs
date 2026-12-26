@@ -2,6 +2,7 @@
 //! order, and what each event does to them. It only makes gestures on a [`System`], which the
 //! real windows implement in [`crate::native`].
 
+use std::cell::Cell;
 use std::time::{Duration, Instant};
 
 use tao::dpi::LogicalSize;
@@ -70,9 +71,11 @@ pub(crate) trait System {
     /// The handle of `window` in Windows.
     fn handle(&self, window: &Self::Window) -> isize;
 
-    /// The handle of the window in the foreground, none for an instant while it changes. Nothing
-    /// else is asked about this window, which can be the one of the game.
+    /// The handle of the window in the foreground, none for an instant while it changes.
     fn foreground(&self) -> Option<isize>;
+
+    /// Whether the window of this handle is one of the game.
+    fn is_of_game(&self, window: isize) -> bool;
 }
 
 /// The pause between two looks at the foreground while the panel is open.
@@ -150,6 +153,7 @@ impl<S: System> Session<S> {
                 scale_factor: screen.scale_factor,
                 visible,
                 next_look: None,
+                last_asked: Cell::new(None),
                 system,
             },
             _shortcut: shortcut,
@@ -204,6 +208,9 @@ struct Windows<S: System> {
     visible: bool,
     /// When to look at the foreground, only while the panel is shown.
     next_look: Option<Instant>,
+    /// The last window that was asked whether it is one of the game since the opening of the
+    /// panel, with the answer.
+    last_asked: Cell<Option<(isize, bool)>>,
     system: S,
 }
 
@@ -222,9 +229,20 @@ impl<S: System> Windows<S> {
             .chain(card);
         if ours.any(|window| self.system.handle(window) == foreground) {
             Some(Foreground::Overlay)
+        } else if self.is_of_game(foreground) {
+            Some(Foreground::Game)
         } else {
             Some(Foreground::Other)
         }
+    }
+
+    /// Whether `window`, in the foreground, is one of the game. Looking for its process is long:
+    /// the answer is kept while no other window is asked about.
+    fn is_of_game(&self, window: isize) -> bool {
+        let known = self.last_asked.get().filter(|(asked, _)| *asked == window);
+        let (_, of_game) = known.unwrap_or_else(|| (window, self.system.is_of_game(window)));
+        self.last_asked.set(Some((window, of_game)));
+        of_game
     }
 
     /// Gives the window of `surface`, if it exists, this size in logical pixels.
@@ -246,6 +264,7 @@ struct OnTarget<'a, S: System> {
 impl<S: System> OverlayWindows for OnTarget<'_, S> {
     fn show_panel(&mut self) -> Result<bool, Failure> {
         self.windows.next_look = Some(self.windows.system.now() + LOOK_PAUSE);
+        self.windows.last_asked.set(None);
         let Windows { panel, system, .. } = &*self.windows;
         system.show(&panel.window);
         let given = system.bring_to_front(&panel.window);
@@ -372,6 +391,8 @@ mod tests {
         elapsed: Cell<Duration>,
         /// The handle of the window in the foreground: see [`FakeSystem::handle`].
         foreground: Cell<Option<isize>>,
+        /// The handles of the windows asked whether they are of the game.
+        asked: RefCell<Vec<isize>>,
     }
 
     impl FakeSystem {
@@ -495,6 +516,11 @@ mod tests {
 
         fn foreground(&self) -> Option<isize> {
             self.foreground.get()
+        }
+
+        fn is_of_game(&self, window: isize) -> bool {
+            self.asked.borrow_mut().push(window);
+            Some(window) == GAME
         }
     }
 
@@ -813,8 +839,10 @@ mod tests {
         session.follow(Happened::Other, &Some(SCREEN))
     }
 
-    /// The handle of a window that is not of the overlay.
+    /// The handle of the window of the game.
     const GAME: Option<isize> = Some(77);
+    /// The handle of a window of another application.
+    const BROWSER: Option<isize> = Some(88);
     const PANEL: Option<isize> = Some(2);
 
     #[test]
@@ -885,9 +913,38 @@ mod tests {
             &[Event::Page(Window::Card, PageMessage::CloseCard)],
         );
         gestures.taken();
+        assert_eq!(session.windows.system.asked.take(), Vec::<isize>::new());
         wake(&mut session, LOOK_PAUSE, Some(3));
-        wake(&mut session, LOOK_PAUSE, Some(3));
+        assert_eq!(session.windows.system.asked.take(), [3]);
+    }
+
+    #[test]
+    fn another_application_than_the_game_leaves_the_panel_open() {
+        let (mut session, gestures) = started("");
+        follow(&mut session, &[Event::ShortcutPressed]);
+        wake(&mut session, LOOK_PAUSE, PANEL);
+        gestures.taken();
+        for _ in 0..3 {
+            wake(&mut session, LOOK_PAUSE, BROWSER);
+        }
+        assert_eq!(gestures.taken(), Vec::<String>::new());
+        wake(&mut session, LOOK_PAUSE, GAME);
+        wake(&mut session, LOOK_PAUSE, GAME);
         assert_eq!(gestures.taken(), ["hide the panel"]);
+    }
+
+    /// Finding the process of a window costs far more than a look.
+    #[test]
+    fn a_window_that_stays_in_the_foreground_is_asked_once_per_opening_whether_it_is_the_game() {
+        let (mut session, _) = started("");
+        for _ in 0..2 {
+            follow(&mut session, &[Event::ShortcutPressed]);
+            for window in [BROWSER, BROWSER, None, BROWSER, GAME, PANEL, GAME, BROWSER] {
+                wake(&mut session, LOOK_PAUSE, window);
+            }
+            assert_eq!(session.windows.system.asked.take(), [88, 77, 88]);
+            follow(&mut session, &[Event::ShortcutPressed]);
+        }
     }
 
     #[test]

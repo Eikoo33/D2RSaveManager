@@ -4,8 +4,7 @@
 //! These rules hold on the keyboard. [`Command::ShowPanel`] is the only command that gives it to
 //! a window, and only a gesture of the player produces it: the shortcut, a click on the band
 //! or the order "open the settings" of the notification-area icon. Hiding the panel is what gives
-//! the keyboard back to the game. The panel hides by itself once the player goes back to another
-//! application.
+//! the keyboard back to the game. The panel hides by itself once the player goes back to the game.
 
 pub use d2r_server::overlay_link::TrayOrder;
 
@@ -34,7 +33,9 @@ pub enum Event {
 pub enum Foreground {
     /// A window of the overlay.
     Overlay,
-    /// A window of another application: the game, most often.
+    /// The window of the game.
+    Game,
+    /// A window of another application.
     Other,
     /// None, for an instant while it changes.
     None,
@@ -89,9 +90,9 @@ enum State {
 enum Held {
     /// The overlay has not had the foreground yet: Windows gives it late, or refused it.
     NotYet,
-    /// The overlay had it at the last look.
+    /// The overlay had it, and the game has not taken it back.
     Yes,
-    /// Another application has had it for one look: it may be for an instant.
+    /// The game has had it for one look: it may be for an instant.
     Doubtful,
 }
 
@@ -189,14 +190,17 @@ impl Overlay {
         vec![Command::ShowPanel]
     }
 
-    /// Folds the open panel once another application has had the foreground, taken from the
-    /// overlay, for two looks in a row: the panel would take the clicks meant for the game.
+    /// Folds the open panel once the game has had the foreground for two looks in a row, after
+    /// the overlay had it: the panel would take the clicks meant for the game. Another
+    /// application leaves the panel open.
     fn look_at(&mut self, foreground: Foreground) -> Vec<Command> {
         self.foreground = match (foreground, self.foreground) {
             (Foreground::Overlay, _) => Held::Yes,
-            (Foreground::Other, Held::Yes) => Held::Doubtful,
-            (Foreground::Other, Held::Doubtful) => return self.fold(),
-            (Foreground::Other, Held::NotYet) | (Foreground::None, _) => return vec![],
+            (Foreground::Game, Held::Yes) => Held::Doubtful,
+            (Foreground::Game, Held::Doubtful) => return self.fold(),
+            // the two looks at the game have to be in a row
+            (Foreground::Other, Held::Doubtful) => Held::Yes,
+            (_, held) => held,
         };
         vec![]
     }
@@ -253,6 +257,7 @@ mod tests {
     const TRAY_SETTINGS: Event = Event::Tray(TrayOrder::OpenSettings);
     const TRAY_STOP: Event = Event::Tray(TrayOrder::Stop);
     const OURS: Event = Event::Foreground(Foreground::Overlay);
+    const GAME: Event = Event::Foreground(Foreground::Game);
     const OTHER: Event = Event::Foreground(Foreground::Other);
     const NOBODY: Event = Event::Foreground(Foreground::None);
 
@@ -571,20 +576,20 @@ mod tests {
     }
 
     #[test]
-    fn the_panel_folds_with_its_card_when_another_application_takes_the_foreground() {
+    fn the_panel_folds_with_its_card_when_the_player_goes_back_to_the_game() {
         for gesture in [SHORTCUT, TOGGLE] {
             assert_eq!(
-                last_commands(&[gesture, OURS, OTHER, OTHER]),
+                last_commands(&[gesture, OURS, GAME, GAME]),
                 [Command::HidePanel]
             );
         }
         assert_eq!(
-            last_commands(&[TRAY_SETTINGS, OURS, open_card("/Eikar#1"), OTHER, OTHER]),
+            last_commands(&[TRAY_SETTINGS, OURS, open_card("/Eikar#1"), GAME, GAME]),
             [Command::CloseCard, Command::HidePanel]
         );
         // folded for good: the shortcut opens it again
         assert_eq!(
-            last_commands(&[SHORTCUT, OURS, OTHER, OTHER, OTHER, SHORTCUT]),
+            last_commands(&[SHORTCUT, OURS, GAME, GAME, GAME, SHORTCUT]),
             [Command::ShowPanel]
         );
     }
@@ -592,10 +597,12 @@ mod tests {
     #[test]
     fn a_foreground_lost_for_an_instant_does_not_fold_the_panel() {
         for looks in [
-            &[OURS, OTHER, OURS, OTHER][..],
+            &[OURS, GAME, OURS, GAME][..],
             &[OURS, OURS, OURS],
-            &[OURS, OTHER, NOBODY],
+            &[OURS, GAME, NOBODY],
             &[OURS, NOBODY, NOBODY, NOBODY],
+            // two looks at the game, but not in a row
+            &[OURS, GAME, OTHER, GAME],
         ] {
             // still open: the shortcut folds it
             let events = [&[SHORTCUT], looks, &[SHORTCUT]].concat();
@@ -610,12 +617,23 @@ mod tests {
         for before in [
             &[SHORTCUT][..],
             // opened again: what was seen before no longer counts
-            &[SHORTCUT, OURS, OTHER, SHORTCUT, SHORTCUT],
-            &[SHORTCUT, OURS, OTHER, TRAY_SETTINGS],
+            &[SHORTCUT, OURS, GAME, SHORTCUT, SHORTCUT],
+            &[SHORTCUT, OURS, GAME, TRAY_SETTINGS],
         ] {
-            let events = [before, &[OTHER, OTHER, OTHER, SHORTCUT]].concat();
+            let events = [before, &[GAME, GAME, GAME, SHORTCUT]].concat();
             assert_eq!(last_commands(&events), [Command::HidePanel], "{before:?}");
         }
+    }
+
+    #[test]
+    fn another_application_than_the_game_leaves_the_panel_open_until_the_game_comes_back() {
+        assert_eq!(last_commands(&[SHORTCUT, OURS, OTHER, OTHER, OTHER]), []);
+        assert_eq!(
+            last_commands(&[SHORTCUT, OURS, OTHER, OTHER, GAME, GAME]),
+            [Command::HidePanel]
+        );
+        // the overlay has not had the foreground: the player folds the panel
+        assert_eq!(last_commands(&[SHORTCUT, OTHER, GAME, GAME, GAME]), []);
     }
 
     #[test]
@@ -645,7 +663,7 @@ mod tests {
 
     /// Every event, with two cards. The messages come from each window that may send them, and
     /// one comes from a window that may not.
-    fn every_event() -> [Event; 19] {
+    fn every_event() -> [Event; 20] {
         [
             SHORTCUT,
             TOGGLE,
@@ -664,6 +682,7 @@ mod tests {
             TRAY_STOP,
             Event::BackendLost,
             OURS,
+            GAME,
             OTHER,
             NOBODY,
         ]

@@ -21,6 +21,7 @@ use wry::{
 
 use crate::backend;
 use crate::channel;
+use crate::game_window::{self, UserWindows};
 use crate::look::{PageLook, WindowLook};
 use crate::overlay::Event;
 use crate::page_guard::refuse_new_window;
@@ -75,6 +76,7 @@ pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
         // one folder and one set of processes of WebView2 for every window
         context: WebContext::new(Some(launch.webview_dir.clone())),
         events: event_loop.create_proxy(),
+        windows: UserWindows::new(),
     };
     let mut session = Session::start(system, &event_loop, launch, D::VISIBLE)?;
     let events = event_loop.create_proxy();
@@ -100,6 +102,8 @@ struct Native<D> {
     desktop: D,
     context: WebContext,
     events: EventLoopProxy<Event>,
+    /// The windows of every program, among which is the one of the game.
+    windows: UserWindows,
 }
 
 impl<D: Desktop> System for Native<D> {
@@ -204,5 +208,9 @@ impl<D: Desktop> System for Native<D> {
 
     fn foreground(&self) -> Option<isize> {
         win32::foreground()
+    }
+
+    fn is_of_game(&self, window: isize) -> bool {
+        game_window::is_of_game(&self.windows, window)
     }
 }
