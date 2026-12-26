@@ -2165,7 +2165,7 @@ flowchart LR
   shell --> overlay
   overlay -->|"Command"| shell
   shell -->|"trait OverlayWindows"| session
-  session -->|"closed card, state of the panel"| pageorder["page_order"]
+  shell -->|"closed card, state of the panel"| pageorder["page_order"]
   session -->|"WindowLook, PageLook"| look
   session -->|"shortcut of the settings"| shortcut
   session -->|"trait System"| native
@@ -2434,7 +2434,7 @@ The shortcut and the place of the settings, the limit of the cards and the loss 
 
 A stopped overlay gives no more commands. A message of a card already closed gives none either.
 
-A frozen card receives neither the mouse nor the keyboard. The clicks on it reach the window under it, the game. `Session::freeze_card` makes two gestures:
+A frozen card receives neither the mouse nor the keyboard. The clicks on it reach the window under it, the game. `freeze_card` of `OverlayWindows` makes two gestures:
 
 | Gesture | On | To freeze | To unfreeze |
 |---|---|---|---|
