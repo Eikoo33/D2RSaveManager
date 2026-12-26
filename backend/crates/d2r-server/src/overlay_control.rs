@@ -222,7 +222,8 @@ impl OverlayControl {
         // before the order: the overlay may end as soon as it takes it
         if let Some(overlay) = alive(&mut self.launched()) {
             if overlay.stop_asked.is_some() {
-                // it no longer listens while it closes: a second order would find it silent
+                // it closes its windows first and its pipe last: a second order could still be taken,
+                // and would change nothing
                 tracing::info!("Stop of the overlay already asked: {why}");
                 return;
             }
@@ -583,7 +584,7 @@ mod tests {
         overlay.start(StartedBy::Menu);
         order_sent_by(dir.path(), || overlay.stop(StoppedBy::Menu));
 
-        // it no longer listens, but its process has not ended yet
+        // it took the order, but its process has not ended yet
         let ((), logs) = captured(|| overlay.stop(StoppedBy::Quit));
 
         assert_eq!(
