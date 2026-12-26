@@ -11,6 +11,10 @@ export const openWindows = () => [...document.querySelectorAll('[aria-modal]')]
 export const floatingAround = (target: EventTarget | null) =>
   (target as Element).closest<HTMLElement>('[aria-modal], .floats:not(.toast)')
 
+/** the target of the key is a search field that holds a text: the browser empties it, and nothing else uses the key */
+export const inFilledSearch = (target: EventTarget | null) =>
+  !!(target as Element).closest<HTMLInputElement>('input[type="search"]')?.value
+
 /**
  * Escape on a tab of the application, kept alive behind the others: `close` is called when nothing else has a use for
  * the key: neither a card, a menu nor a window that has just closed (it stops the event, or prevents its default
@@ -20,8 +24,7 @@ export const floatingAround = (target: EventTarget | null) =>
 export function useTabEscape(close: () => void) {
   function onEscape(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented || openWindows().length || floatingAround(e.target)) return
-    if ((e.target as Element).closest<HTMLInputElement>('input[type="search"]')?.value) return
-    close()
+    if (!inFilledSearch(e.target)) close()
   }
   const listen = () => window.addEventListener('keydown', onEscape)
   const ignore = () => window.removeEventListener('keydown', onEscape)

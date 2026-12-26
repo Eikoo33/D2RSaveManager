@@ -1,4 +1,4 @@
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { type DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
 import { defineComponent, h, KeepAlive, ref } from 'vue'
 import {
@@ -1286,6 +1286,13 @@ describe('Escape beside the open sheet of a character', () => {
     return { w, shown }
   }
   type O = Awaited<ReturnType<typeof opened>>['w']
+  /** Escape in a search field: the browser then empties it, unless the default action is prevented */
+  const pressIn = async (field: Pick<DOMWrapper<HTMLInputElement>, 'element' | 'setValue'>) => {
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    field.element.dispatchEvent(key)
+    if (!key.defaultPrevented) await field.setValue('')
+    await flushPromises()
+  }
   const sheetOpen = (w: O | W) => w.findComponent(CharacterDetail).exists()
 
   beforeEach(resetSheet)
@@ -1383,7 +1390,27 @@ describe('Escape beside the open sheet of a character', () => {
       expect(sheetOpen(w)).toBe(false)
     })
 
-    it('closes the pinned detail of a value with the card, then the sheet', async () => {
+    it.each([
+      ['Overview', '.tile[title="Shako"]'],
+      ['Items', '.list .item'],
+    ])('empties the filter of the %s tab first, then closes the card, then the sheet', async (tab, shako) => {
+      const { w } = await opened()
+      await openTab(w, tab)
+      await w.get(`.drawer ${shako}`).trigger('click')
+      await flushPromises()
+      const field = w.get<HTMLInputElement>('.drawer input[type="search"]')
+      await field.setValue('shako')
+      const state = () => [sheetOpen(w), w.findAll('.drawer .card-column').length, field.element.value]
+      expect(state()).toEqual([true, 1, 'shako'])
+      await pressIn(field)
+      expect(state()).toEqual([true, 1, ''])
+      await pressIn(field)
+      expect(state()).toEqual([true, 0, ''])
+      await pressIn(field)
+      expect(sheetOpen(w)).toBe(false)
+    })
+
+    it('closes the pinned detail of a value, then the sheet', async () => {
       const source = { kind: 'item' as const, name: 'Shako', pieces: null, itemId: 'Shako', value: 15 }
       const stats = { ...characterStats(), equippedSources: [breakdown({ strength: [source] }), breakdown()] }
       vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [item], stats } as never)
@@ -1555,5 +1582,14 @@ describe('Escape beside the open sheet of a character', () => {
     await press(document.body)
     expect(state()).toEqual([true, 0])
     expect(w.find('.item.sel').exists()).toBe(false)
+
+    // the text of the filter goes first
+    await w.get('.list .item').trigger('click')
+    const field = w.get<HTMLInputElement>('.body input[type="search"]')
+    await field.setValue('shako')
+    await pressIn(field)
+    expect([...state(), field.element.value]).toEqual([true, 1, ''])
+    await pressIn(field)
+    expect(state()).toEqual([true, 0])
   })
 })

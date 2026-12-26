@@ -141,6 +141,30 @@ describe('Escape in the window, with the real sheet', () => {
     expect(state(w)).toEqual([0, 1])
   })
 
+  it('empties a search field that holds a text first, and closes neither a card nor the window meanwhile', async () => {
+    const w = await open()
+    const field = w.get<HTMLInputElement>('input[type="search"]')
+    /** the browser empties the field, unless the default action of the key is prevented */
+    const pressInField = async () => {
+      const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      field.element.dispatchEvent(key)
+      if (!key.defaultPrevented) await field.setValue('')
+      await flushPromises()
+    }
+    await field.setValue('shako')
+    await pressInField()
+    expect([field.element.value, ...state(w)]).toEqual(['', 0, 0])
+
+    await show(w, 'Shako')
+    await field.setValue('shako')
+    await pressInField()
+    expect([field.element.value, ...state(w)]).toEqual(['', 1, 0])
+    await pressInField()
+    expect(state(w)).toEqual([0, 0])
+    await pressInField()
+    expect(state(w)).toEqual([0, 1])
+  })
+
   it('closes a question open over the window first', async () => {
     const w = await open()
     await show(w, 'Shako')

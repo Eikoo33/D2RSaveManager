@@ -261,6 +261,19 @@ describe('floating cards: closing', () => {
     expect(ids()).toEqual([])
   })
 
+  it('keeps its cards when Escape is pressed in a search field that holds a text, not in an empty one', async () => {
+    await page(['i1'])
+    const field = document.body.appendChild(document.createElement('input'))
+    field.type = 'search'
+    field.value = 'ring'
+    field.focus()
+    await escape()
+    expect(ids()).toEqual(['i1'])
+    field.value = ''
+    await escape()
+    expect(ids()).toEqual([])
+  })
+
   it('leaves Escape alone while its page is out of the document, behind another tab', async () => {
     const w = await page(['i1'])
     const heard = vi.fn()
