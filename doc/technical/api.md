@@ -489,7 +489,7 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 
 #### `defense`, `attackRating` and `damage` of `stats`
 
-Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count.
+Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count. The values that the passive skills change are in [`withSkills`](#withskills-of-stats).
 
 - **`defense`** and **`attackRating`**: each element is a `DetailedValue`, as for the mercenary. The bonuses against demons and undead do not count in `attackRating`.
 - **`damage`**: each element is a list of `DamageLine`, as for the mercenary. It can also be null.
@@ -500,6 +500,42 @@ Each field is an array of two elements, one per weapon set, parallel to `equippe
 | the save could not be read | null for both weapon sets | 0, without sources |
 
 The application does not compute the damages of two weapons (Backlog task TASK-196). The interface shows a dash instead.
+
+#### `withSkills` of `stats`
+
+The values that the passive skills of the character change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It is an array of two elements, one per weapon set, parallel to `equipped`.
+
+| Case | Element |
+|---|---|
+| no skill changes a value with this weapon set | null |
+| the save could not be read | null |
+| a skill changes a value | `StatsWithSkills { resistances, defense, attackRating, advanced }` |
+
+- `defense` and `attackRating` are a `ValueWithSkills { value, sources }`, or null when no skill changes them.
+- Each element of `resistances` (`fire`, `cold`, `lightning`, `poison`) is three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
+- `advanced` holds only the lines that a skill changes or adds.
+- The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the skill in the item language. Its `level` is the level with the items. The other kinds of line have no `level`.
+- `mercenaryStats` has no such field.
+
+Example, a Barbarian of level 6 in Iron Skin (the lines of the items are cut):
+
+```json
+"withSkills": [
+  {
+    "resistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
+    "defense": {
+      "value": 239,
+      "sources": [
+        { "kind": "base", "name": null, "itemId": null, "pieces": null, "value": 25 },
+        { "kind": "skill", "name": "Iron Skin", "itemId": null, "pieces": null, "level": 6, "value": 42 }
+      ]
+    },
+    "attackRating": null,
+    "advanced": []
+  },
+  null
+]
+```
 
 #### `unusableItems` and `equippedSources`
 

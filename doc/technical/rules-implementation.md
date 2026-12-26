@@ -1129,7 +1129,8 @@ Rules: [Defense of the character](../functional/business-rules.md#defense-of-the
 | `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set. The values per level are not resolved |
 | `Wearer` | what the computation needs besides the statistics: its own defense (0 for a character), its level, its dexterity without and with the items, its items |
 | `Wearer::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
-| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level |
+| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level. It also gives the armours (`Armour`), for the skills |
+| `defense_with_skills`, `skill_lines` | the same defense with the [passive skills](#passive-skills-in-the-statistics), and the line of each skill |
 
 ### Attack rating of the character
 
@@ -1143,7 +1144,8 @@ Rules: [Attack rating of the character](../functional/business-rules.md#attack-r
 | `placement::attributes::character_detailed_totals` | the statistics of the items that count, in total and by source. The values per level are already in their statistic |
 | `base_attack_rating` | the base: the own points of the wearer and its dexterity without items |
 | `PER_DEXTERITY`, `DEXTERITY_WITHOUT_RATING` | the 5 and the 7 of the formula. No table of the game gives them |
-| `attack_rating` | the total and the lines. The mercenary shares it. A new source of attack rating is one more line of its list |
+| `attack_rating` | the total and the lines. The mercenary shares it. A new source of attack rating is one more line of its list. A source that is a skill has its percent in a line of its own |
+| `character_rating` | the attack rating of the character for any `Bonuses`: its items alone, or its items and its skills |
 
 ### Attack rating of the mercenary
 
@@ -1172,7 +1174,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
 
 - The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
-- The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
+- The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
 - `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
 - `shown_value` of `describe/stat.rs` converts such a value. It does so when the `descfunc` of the statistic is 5 or 10. This column of `itemstatcost.txt` chooses the form of the text. The text and the lines both use it.
 - `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
@@ -1235,7 +1237,7 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ### Formulas of a skill
 
-The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. The API serves none of these values.
+The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. `statistics::passives` reads the passive ones (see [below](#passive-skills-in-the-statistics)). Nothing reads those of the auras yet.
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1261,6 +1263,32 @@ Tests, in the two modules:
 | `no_formula_of_the_game_stops_the_evaluation` | `skill_effects.rs` | every formula of every `calc` column goes through `evaluate`, at low, high and absurd levels |
 | `the_values_of_skills_of_the_game_at_some_levels` | `skill_effects.rs` | the values of the examples of the rule |
 | `a_pair_of_digits_names_two_parameters_that_follow_each_other` | `skill_formulas.rs` | the seven pairs of digits |
+
+### Passive skills in the statistics
+
+Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics). These functions are in `d2r-core`, `statistics`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `with_skills::character_with_skills(kind, character, weapon_set, language)` | the values that the skills change with a `WeaponSet`. `None` when they change none |
+| `with_skills::WithSkills` | the result: `resistances`, `defense`, `attack_rating` and `advanced`. A value that no skill changes is `None`, or is not in the list |
+| `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
+| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: those of the class, then those of the items |
+| `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
+| `Source::Skill` | the source of a line: the identifier of the skill and its level |
+| `defense::defense_with_skills`, `defense::skill_lines` | the defense with the skills. `skill_lines` adds the percent of a skill to the one of each `Armour` |
+| `d2r-app` `StatsWithSkills::new` | the values of the API, their sources named. Served as `CharacterStats.withSkills`, one element per weapon set |
+| `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line has it in `name`, and the level in `level` |
+
+- The values are computed again with the skills among the sources. The functions are those of the values with the items: `Base::breakdown`, `character_rating` and `advanced_lines`.
+- A statistic that the sheet does not read changes nothing. No list names the skills left out.
+- `passive_bonuses` leaves out a statistic whose formula has no value.
+- One more value that a skill can change is one more field of `WithSkills`. One more kind of skill is one more source given to `Bonuses::and_skills`.
+
+| Test | File | What it checks |
+|---|---|---|
+| `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
+| the tests of the reference characters | `with_skills.rs` | the examples of the rule: Lydia, Valhara, Ilda and Picsou |
 
 ## Collection
 

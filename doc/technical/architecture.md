@@ -193,7 +193,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, with_skills, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -572,7 +572,7 @@ Embedded tables of `donnees/`:
 
 #### skill_effects and skill_formulas
 
-`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). No statistic uses these modules yet.
+`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses them for the passive skills. Nothing uses the statistics of the auras yet.
 
 | Function or type | Module | What it does |
 |---|---|---|
@@ -853,7 +853,7 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodule `with_skills` below.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in the difficulty where the scroll was read and in the next ones. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
@@ -950,6 +950,13 @@ It is computed from:
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
+**Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills:
+
+- `with_skills::character_with_skills(kind, character, WeaponSet, language)` gives a `WithSkills`: the resistances, the defense, the attack rating and the advanced lines that a skill changes. It gives none when the skills change nothing;
+- `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills` and the formulas of `SkillEffects`. It is internal to `statistics`.
+
+`Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. The skills are added to it as sources of kind `Source::Skill`. The breakdown, the attack rating and the advanced lines are computed from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
+
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 
 | Value of `statistics` | Into |
@@ -960,6 +967,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 | the attack rating | `CharacterStats.attack_rating` / `MercenaryStats.attack_rating` (`DetailedValue::of_attack_rating`) |
 | the damages | `CharacterStats.damage` / `MercenaryStats.damage` (`DamageLine::new`) |
 | the advanced statistics | `CharacterStats.advanced` / `MercenaryStats.advanced` (`AdvancedStatLine::new`) |
+| the values with the passive skills | `CharacterStats.with_skills` (`StatsWithSkills::new`) |
 | the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
 
 #### quest_names
@@ -1300,7 +1308,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
-| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine` (below) |
+| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1338,7 +1346,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`.
 - The sources of `AdvancedStatLine`, `DetailedValue` and `DamageLine` are named like those of `StatBreakdown`.
 - `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` is in the physical damage only. `dexterity` is in the physical damage, the defense and the attack rating.
-- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
+- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items, the names of the sets and the names of the skills. `character_scan` builds it once for a character. Its statistics and its skill trees share it.
+- `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
 
 `quests_dto`:

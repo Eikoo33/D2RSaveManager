@@ -2301,7 +2301,7 @@ The strings of the game hold the words of these texts. The column `descstrneg` o
 
 None of these 12 statistics has a parameter. So Eikar confirms the plain statistics and the order of the rows. He does not confirm the lines of an aura, of a chance to cast or of a reanimation.
 
-**Known limit**: the passive skills and the auras of skills are not counted.
+The lines of the items leave out the skills. The passive skills give lines of their own: see [Passive skills in the statistics](#passive-skills-in-the-statistics). The auras of the skills are not counted.
 
 #### Damage of the mercenary
 
@@ -2480,7 +2480,7 @@ Not done, limits of the application:
 
 - no floor at 0 for the attributes, life, mana and stamina;
 - the damage reduced in percent is not capped at 50;
-- the skills and auras are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- the auras, the masteries of a weapon and the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The passive skills only count in the [values with the skills](#passive-skills-in-the-statistics).
 
 ### Experience of a character
 
@@ -2716,7 +2716,7 @@ Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity
 | the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
 | `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
 | the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
-| the auras (Defiance…) and the skills | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the auras (Defiance…) and the skills | [`RG-PERS-03`](functional-specification.md#rg-pers-03). A character has also a [value with its passive skills](#passive-skills-in-the-statistics) |
 
 #### Detail
 
@@ -2742,7 +2742,7 @@ Example, Ilda's mercenary (level 90), as in the game:
 
 (Backlog task TASK-194)
 
-This rule gives the defense of a character with one weapon set, without its skills. The game shows it on its Character screen.
+This rule gives the defense of a character with one weapon set, without its skills. The game shows it on its Character screen. What its passive skills add is in [Passive skills in the statistics](#passive-skills-in-the-statistics).
 
 The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
 
@@ -2795,7 +2795,7 @@ Example: the reference character Eikar, a level 95 warlock. Its dexterity is 20 
 
 (Backlog task TASK-194)
 
-The attack rating decides the chance to hit of an attack. This rule gives the attack rating of a character with one weapon set, without its skills. The game shows it on its Character screen.
+The attack rating decides the chance to hit of an attack. This rule gives the attack rating of a character with one weapon set, without its skills. The game shows it on its Character screen. What its passive skills add is in [Passive skills in the statistics](#passive-skills-in-the-statistics).
 
 The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
 
@@ -2835,7 +2835,8 @@ Other rules:
 | Not counted | Why |
 |---|---|
 | the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out. This is deduced from the game, to check |
-| the skills, the masteries and the auras | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the masteries of a weapon, the auras and the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the passive skill Penetrate | it counts in the value with the skills only. See [Passive skills in the statistics](#passive-skills-in-the-statistics) |
 
 #### Lines of the attack rating
 
@@ -3407,7 +3408,7 @@ An aura has one line per item, even when another item gives the same aura with a
 
 ### Formulas of a skill
 
-A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. No statistic of a wearer uses these formulas yet.
+A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. The [passive skills in the statistics](#passive-skills-in-the-statistics) use these formulas. No statistic uses those of the auras yet.
 
 #### Columns of a skill
 
@@ -3495,6 +3496,100 @@ A formula with any other symbol has no value. A formula whose parentheses do not
 
 - `edns`, `edmn`, `enms` and `exms` stand for the elemental damage of the skill. Deduced from the game, to check.
 - `toht` stands for the attack rating of the skill. Deduced from the game, to check.
+
+### Passive skills in the statistics
+
+A passive skill changes some statistics of the character. The application gives a second value for each of them: the value **with the skills**. The value with the items does not change. The mercenary has no such value.
+
+#### Passive skills that count
+
+A skill counts when all these conditions are met:
+
+| Condition | Source |
+|---|---|
+| it is a passive skill | `skills.txt`, column `passive` = 1 |
+| it asks for no type of weapon | `skills.txt`, column `passiveitype` empty |
+| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). This is a choice of the application. That the game does the same is to check |
+| the character has it from its class, or from an item | the [skills from items outside the class](#skills-from-items-outside-the-class) count too. Deduced from the game, to check |
+
+- A skill without a point invested counts as soon as the items raise it to level 1.
+- Blade Mastery, Axe Mastery and Mace Mastery also have the column `aura` at 1. They ask for a type of weapon, so they do not count.
+- The level can change with the weapon set. So the values with the skills are computed for each weapon set.
+
+#### What each passive skill gives
+
+The value of each statistic is the one of its [formula](#formulas-of-a-skill), at the level of the skill with the items. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
+
+| Skill | Class | Statistic | Formula and parameters | What it changes |
+|---|---|---|---|---|
+| Natural Resistance | Barbarian | `fireresist`, `coldresist`, `lightresist`, `poisonresist` | `dm12`: 0, 80 | the four resistances |
+| Iron Skin | Barbarian | `skill_armor_percent` (defense, in percent) | `ln12`: 30, 10 | the defense |
+| Penetrate | Amazon | `item_tohit_percent` (attack rating, in percent) | `ln12`: 35, 10 | the attack rating |
+| Warmth | Sorceress | `manarecoverybonus` (mana regeneration) | `ln12`: 30, 12 | a line of the [advanced statistics](#advanced-statistics) |
+| Fire Mastery | Sorceress | `passive_fire_mastery` (fire skill damage) | `ln12`: 30, 7 | a line of the advanced statistics |
+| Lightning Mastery | Sorceress | `passive_ltng_mastery` (lightning skill damage) | `ln12`: 50, 12 | a line of the advanced statistics |
+| Cold Mastery | Sorceress | `passive_cold_pierce` (cold resistance of the enemy) | `ln12`: 20, 5 | a line of the advanced statistics |
+
+#### How they add up
+
+| Value | Rule | Source |
+|---|---|---|
+| resistances | the points of the skill are added to those of the items. The penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances) | deduced from the game, to check |
+| attack rating | the percent of the skill is added to the percent of the items. The whole is multiplied once by the sum, then rounded down | deduced from the game, to check |
+| defense | the percent of the skill is added to the enhanced defense of each armour: `floor(defense × (100 + item_armor_percent + skill_armor_percent) / 100)`. The flat defense and the dexterity are not raised | an assumption, to check. No table says how `skill_armor_percent` applies |
+| advanced statistics | the value of the skill is added to the sum of the items, in the same line. A statistic that no item gives has a line with the skill alone | deduced from the game, to check |
+
+**The defense is the least certain.** The game may instead raise the whole defense, dexterity and flat defense included. The two readings give very different totals (see the [examples](#examples-of-values-with-the-skills)).
+
+#### Lines of the detail with the skills
+
+The lines are those of the value with the items, with one line per skill. This line has the name of the skill and its level. Its place depends on the value:
+
+| Value | Place of the line of the skill |
+|---|---|
+| resistance | after the items and the sets, before the rounding, the penalty and the cap |
+| defense | last |
+| attack rating | after the percent of the items, before the rounding |
+| advanced statistic | after the items and the sets, before the rounding |
+
+A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one: its detail shows the points of the skill, and its cap grows.
+
+#### What the passive skills do not change
+
+| Left out | Why |
+|---|---|
+| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | the sheet shows no number for them |
+| Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
+| Skeleton Mastery, Golem Mastery (Necromancer), Shape Shifting (Druid), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
+| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). The sheet shows `item_fastermovevelocity` (faster run/walk of the items), which is another statistic |
+| Increased Stamina (Barbarian) | it gives `skill_passive_staminapercent` (maximum stamina, in percent). The maximum stamina of the sheet counts no percent |
+| the masteries of the Barbarian, Claw Mastery, Weapon Block (Assassin), Levitate (Warlock) | they ask for a type of weapon |
+| the auras and the skills that are cast | they are not passive skills |
+
+#### Examples of values with the skills
+
+These values are deduced from the game, to check.
+
+| Character | Skill and level | With the items | With the skills |
+|---|---|---|---|
+| Lydia, both weapon sets | Penetrate 2: 35 + 10 = 45 % | attack rating 1048 | 1048 × 145 / 100 = 1519 |
+| Valhara, weapon set I | Penetrate 8: 35 + 7 × 10 = 105 % | attack rating 2657 | 2657 × 205 / 100 = 5446 |
+| Ilda, weapon set I | Warmth 10: 30 + 9 × 12 = 138 | mana regeneration 45 % | 183 % |
+| Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % |
+| Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % |
+| Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % |
+| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 68, 38, −12 | 75, 75, 32: the maximum is 75 |
+| Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 239. It would be 354 if the game raised the whole defense |
+| Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 250. It would be 394 if the game raised the whole defense |
+
+The defense of Picsou with weapon set I: the line of Iron Skin is the sum of the differences.
+
+| Armour | Defense | Enhanced defense | Without Iron Skin | With its 80 % | Difference |
+|---|---|---|---|---|---|
+| Goldwrap | 7 | 60 % | 11 | 16 | + 5 |
+| Infernostride | 36 | 135 % | 84 | 113 | + 29 |
+| Chance Guards | 10 | 28 % | 12 | 20 | + 8 |
+| **total** | | | | | **+ 42** |
 
 ## Collection
 

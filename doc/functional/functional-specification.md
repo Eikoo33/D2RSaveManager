@@ -589,7 +589,29 @@ The interface is a web application, served on the user's machine by the backend,
   - **Anya's scrolls**: the base value of the character counts them. Each scroll of resistance of Anya's quest ("Prison of Ice", act 5) gives +10 to every resistance once read. It counts in the difficulty it was read in and in the next ones. The mercenary gets nothing from them.
   - **Caps**: the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
 
-- <a id="rg-pers-03"></a>**RG-PERS-03** Skills and auras are not counted (limit of the application, see § 7). Passive skills (Barbarian's Natural Resistance, masteries…), auras (Paladin, act 2 mercenary) and their bonuses are left out of the statistics. The Backlog task TASK-27 records them for later.
+- <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
+  - **Two values**: the values "with its items" never count the skills. The passive skills of the character give a second value, "with the skills".
+  - **Weapon set**: there is one value with the skills per weapon set. The level of a skill is the one of the Skills tab with this set.
+  - **When it exists**: only for a statistic that a skill changes. The others have no value with the skills.
+  - **Which skills**: the passive skills that ask for no weapon, from level 1 with the items. A skill without a point invested counts too when the items raise it.
+  - **What they change**:
+
+    | Statistic | Passive skill |
+    |---|---|
+    | the four resistances | Natural Resistance |
+    | defense | Iron Skin |
+    | attack rating | Penetrate |
+    | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
+
+  - **Left out** (limits of the application, see § 7):
+    - the masteries of a weapon and Levitate;
+    - the auras: those of the character, of its items and of its mercenary;
+    - the skills that are cast, such as Battle Orders (Backlog task TASK-205);
+    - the effects without a number on the sheet, such as Critical Strike or Dodge (Backlog task TASK-206);
+    - Increased Speed and Increased Stamina: the sheet has no value that they change.
+  - **Mercenary**: its statistics count no skill.
+  - **Interface**: the tabs of the sheet do not show the values with the skills yet (Backlog task TASK-27).
+  - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
   - **Base**: the maxima of the save.
@@ -622,9 +644,10 @@ The interface is a web application, served on the user's machine by the backend,
     5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);
     6. for the defense and the attack rating, what the dexterity of the items adds;
     7. for life and mana, the percent of the maximum. For the attack rating, the percent bonus of the items;
-    8. a rounding line, when the lines rounded down on their own do not add up to the value;
-    9. for a resistance, the penalty of the difficulty and the cap;
-    10. a "Total" line closes the detail.
+    8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, by its name in the item language, with its level. For the defense, it comes after the dexterity;
+    9. a rounding line, when the lines rounded down on their own do not add up to the value;
+    10. for a resistance, the penalty of the difficulty and the cap;
+    11. a "Total" line closes the detail.
   - **Text without a number**: some advanced statistics show no number, for example "Monster Fire Immunity is Sundered". Their detail only names the sources. It shows neither value nor total.
   - **Left out**: a line at 0 (the "Anya's quest" line included). A value without any line shows no detail.
   - **Charm sources**: the whole line (name and value) is coloured:
@@ -642,6 +665,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **List**: the same statistics as the game, except those that vary with the time of the game. The application leaves them out. This is a choice of the application. The strength, the life and the resistances are not on this screen of the game.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
+  - **With the skills**: a passive skill can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
   - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not counted ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
@@ -650,7 +674,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics, one line each. They follow the weapon set displayed.
-  - **Skills**: the skills, the masteries and the auras are not counted ([`RG-PERS-03`](#rg-pers-03)).
+  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense and the attack rating have a second value when a passive skill changes them ([`RG-PERS-03`](#rg-pers-03)). The damage has none.
   - **Defense and attack rating**: base and with its items. Their detail gives, in this order:
     1. the base;
     2. each item, followed by its own set bonuses;
@@ -3501,7 +3525,7 @@ API errors are rendered in the interface language.
 
 ## 7. Known limitations
 
-- The statistics of a character and of its mercenary leave out passive skills and auras ([`RG-PERS-03`](#rg-pers-03)).
+- The statistics of a character leave out the masteries of a weapon, the auras and the skills that are cast. Those of its mercenary leave out every skill and every aura ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
 - The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 

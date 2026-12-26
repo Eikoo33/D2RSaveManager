@@ -389,7 +389,8 @@ WaypointLine    { name: string, active: boolean[3] }
 ```ts
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
                   equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][], defense: DetailedValue[],
-                  attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][] }
+                  attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][],
+                  withSkills: (StatsWithSkills | null)[] }
 ```
 
 | Field | Meaning |
@@ -402,6 +403,23 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `attackRating` | the attack rating with each weapon set, parallel to `equipped`. The auras, the skills and the bonuses against demons and undead do not count. See `DetailedValue` |
 | `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison, magic. The auras and the skills do not count. See `DamageLine` |
 | `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)). `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::character_unusable` |
+
+```ts
+StatsWithSkills { resistances: { fire, cold, lightning, poison: ValueWithSkills[] | null },   // [normal, nightmare, hell]
+                  defense: ValueWithSkills | null, attackRating: ValueWithSkills | null,
+                  advanced: AdvancedStatLine[] }
+ValueWithSkills { value, sources: SourceLine[] }
+```
+
+`withSkills` holds the values that the passive skills change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)), one element per weapon set, parallel to `equipped`. The other fields of `CharacterStats` do not count the skills. Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics). Computed by `d2r-core` `statistics::with_skills`.
+
+| Field | Meaning |
+|---|---|
+| an element of `withSkills` | null when the skills change no value with this weapon set. Both are null when the save could not be read |
+| `resistances` | the resistances with the skills, capped. Null for an element that no skill raises |
+| `defense`, `attackRating` | the value with the skills. Null when no skill changes it |
+| `advanced` | only the lines that the skills change or add. `stat` and `layer` give the line of `CharacterStats.advanced` that each one replaces. A line without its like there comes from the skills alone |
+| `value`, `sources` | the value, and its detail adding up to it. A `skill` line gives the part of each skill |
 
 The `damage` of a weapon set of a character is null in two cases:
 
@@ -510,8 +528,8 @@ StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: So
 - Made at scan time from `d2r-core` `statistics::character_breakdown` / `mercenary_breakdown`, which split each value by source.
 
 ```ts
-SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"|"dexterity"|"rounding"|"penalty"|"cap",
-                  name: string | null, itemId: string | null, pieces: number | null, value }
+SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"skill"|"percent"|"dexterity"|"rounding"|"penalty"|"cap",
+                  name: string | null, itemId: string | null, pieces: number | null, level?: number, value }
 ```
 
 One part of a value.
@@ -523,6 +541,7 @@ One part of a value.
 | `item` | an active item: its own stats, runeword, socketed items |
 | `ownSetBonus` | the own set bonuses of an active set item |
 | `setBonus` | the bonuses of a whole set |
+| `skill` | a passive skill of the character (`withSkills` only) |
 | `percent` | the percent bonuses of life / mana, or of an attack rating |
 | `dexterity` | what the dexterity of the items adds (`DetailedValue.sources` only) |
 | `rounding` | the rounding |
@@ -531,7 +550,8 @@ One part of a value.
 
 | Field | Meaning |
 |---|---|
-| `name` | the item (`item`, `ownSetBonus`) as the describer names it, or the set (`setBonus`), in the item language (`itemLanguage`). Null otherwise |
+| `name` | the item (`item`, `ownSetBonus`) as the describer names it, the set (`setBonus`) or the skill (`skill`), in the item language (`itemLanguage`). Null otherwise |
+| `level` | the level of the skill with the items (`skill`). The field is absent from the other lines |
 | `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
 

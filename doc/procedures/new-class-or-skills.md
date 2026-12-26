@@ -158,6 +158,8 @@ What the files of `d2r-core` do:
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
 | `src/mercenaries.rs` | the mercenary types and identity |
 | `src/statistics/skills.rs` | the skill levels of a character with its items |
+| `src/statistics/passives.rs` | what its passive skills give to its statistics |
+| `src/statistics/with_skills.rs` | the values of the sheet that these skills change |
 
 ### Front / back interface
 
@@ -338,6 +340,17 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 | `the_values_of_skills_of_the_game_at_some_levels` | the parameters of a skill changed | check the new values by hand from the table |
 
 Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
+
+**The passive skills of the statistics.** A passive skill that asks for no weapon counts by itself in the values with the skills. No list in the code names it. The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show what is new:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `the_passive_skills_of_the_classes_that_count_are_these` | a class has a new passive skill without a weapon, or one of them gives other statistics | add it to the list of the test. For a new class, raise the range `0..8`. Then look at what it changes on the sheet |
+| the tests of the reference characters in `with_skills.rs` | the parameters of a skill changed | check the new values by hand from the table |
+
+A new statistic may change a value of the sheet that no skill changed before, such as the maximum life. That value then needs a field in `WithSkills` (`statistics/with_skills.rs`), in `StatsWithSkills` (`d2r-app` `scan/statistics_dto.rs`) and in the contract.
+
+Then update [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics).
 
 ### 3. Class arrays (`d2r-core/src/skills_and_classes.rs`)
 
@@ -626,6 +639,7 @@ Languages of the names:
 - [ ] `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS` appended (sizes changed), tree order checked against `StrSkillTab*`
 - [ ] `CLASS_SKILL_COUNT` checked (skills per class)
 - [ ] Formulas of the skills: the tests of `skill_effects.rs` are green, their lists reviewed
+- [ ] Passive skills: the list of `the_passive_skills_of_the_classes_that_count_are_these` reviewed
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class
 - [ ] Class-only types, hand rules, rates and skill levels tested for the new class
 - [ ] Mercenary kind, slots and texts if a new mercenary type

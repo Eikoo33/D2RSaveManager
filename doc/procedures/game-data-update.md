@@ -331,7 +331,7 @@ What differs between the two sets on the columns read:
    5. A new row of Reign of the Warlock may be missing from the source of the Expansion. The test accepts it only after the last row of the Expansion (like the uniques 426 to 437). Placed before that row, it shifts the rows of the Expansion and the test fails. In that case, report it to the user before going on.
    6. Run `the_tables_read_by_row_position_have_as_many_rows_in_both_kinds_of_game`. The six tables read by position (`magicprefix`, `magicsuffix`, `automagic`, `rareprefix`, `raresuffix`, `lowqualityitems`) must have as many rows in both sets. Update the counts of the test only when the patch notes explain the new rows.
 4. Run the tests of `game_tables_per_kind.rs` and `codec_tables_per_kind.rs`. A new difference between the two sets must be explained by the patch notes.
-5. When `skills.txt` changed, run the tests of `skill_effects.rs`. They show a new column, a new formula and a changed value: see [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
+5. When `skills.txt` changed, run the tests of `skill_effects.rs`. They show a new column, a new formula and a changed value. Run those of `statistics/passives.rs` and `statistics/with_skills.rs` too. They show a new passive skill and a changed value of the sheet: see [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
 
 ```mermaid
 flowchart TD
