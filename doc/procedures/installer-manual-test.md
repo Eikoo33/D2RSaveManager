@@ -752,7 +752,7 @@ Start each run as in case 7.2, with `/VERYSILENT` and the parameters of the row.
 |---|---|---|
 | a | none | WebView2 is not installed. No window. The application is installed |
 | b | `/WEBVIEW2=true` | WebView2 is installed. No window |
-| c | `/WEBVIEW2=true /SUPPRESSMSGBOXES`, without the network | WebView2 is not installed. No window. The setup ends with the code 0 |
+| c | `/WEBVIEW2=true`, without the network | WebView2 is not installed. No window. The setup ends with the code 0 |
 
 ### Case 7.7: update while the overlay runs (`EF-INS-06`, `EF-OVL-05`)
 
@@ -761,12 +761,12 @@ Start with the version to test installed, on a Windows with WebView2. Run the ca
 | Run | Overlay |
 |---|---|
 | a | started from the menu of the icon |
-| b | started by hand: quit the application, run `d2r-overlay.exe` from the installation folder, then start the setup within 10 s |
+| b | started by hand: with the application running and no overlay, run `d2r-overlay.exe --d2r.port=<port of the application>` from the installation folder |
 
 **Steps**
 
 1. Note the date of `d2r-overlay.exe` in the installation folder.
-2. With the overlay shown, run the setup and install in the same folder.
+2. With the overlay shown, run the setup and install in the same folder. Leave the application running: without it, the overlay stops by itself after about 20 s and the case checks nothing.
 
 **Expected, both runs**
 

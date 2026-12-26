@@ -28,7 +28,7 @@ The [functional specification](../functional/functional-specification.md) detail
 | Language of the documentation | English |
 | Interface languages | English and French (en / fr) |
 | Application languages | two independent settings: [`language`](configuration.md#language) (interface, `en` by default) and `itemLanguage` (item text, `en` by default) |
-| Executables | `d2r-server.exe` (console) and `d2r-save-manager.exe` (no console, launch at logon); see [windows-installer.md](../installation/windows-installer.md) |
+| Executables | `d2r-server.exe` (console), `d2r-save-manager.exe` (no console, launch at logon) and `d2r-overlay.exe` (the overlay above the game, started by the application); see [windows-installer.md](../installation/windows-installer.md) |
 
 Flow:
 

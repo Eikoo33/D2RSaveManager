@@ -207,6 +207,7 @@ flowchart TD
 - Microsoft replaces this file at that address over time. The setup therefore checks no hash. It relies on HTTPS.
 - The setup runs it with `/silent /install`. It then downloads WebView2 itself. This can take a few minutes, and the setup waits.
 - The setup has no administrator rights. The bootstrapper then installs WebView2 for the user only.
+- A silent installation shows no message of failure. Its log says it.
 - No failure stops the setup. The application works without the overlay. An overlay that is started without WebView2 stops and logs it.
 - The uninstaller leaves WebView2 in place. Other programs may use it.
 
