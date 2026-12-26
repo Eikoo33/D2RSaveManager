@@ -1131,8 +1131,7 @@ Rules: [Defense of the character](../functional/business-rules.md#defense-of-the
 | `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set. The values per level are not resolved |
 | `Wearer` | what the computation needs besides the statistics: its own defense (0 for a character), its level, its dexterity without and with the items, its items |
 | `Wearer::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
-| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level. It also gives the armours (`Armour`), for the skills |
-| `defense_with_skills`, `skill_lines` | the same defense with the [passive skills](#passive-skills-in-the-statistics), and the line of each skill |
+| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level. |
 
 ### Attack rating of the character
 
@@ -1277,16 +1276,21 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | Function or type | What it does |
 |---|---|
 | `with_skills::character_with_skills(kind, character, weapon_set, language)` | the values that the skills change with a `WeaponSet`. `None` when they change none |
-| `with_skills::WithSkills` | the result: `resistances`, `defense`, `attack_rating` and `advanced`. A resistance, a defense or an attack rating that no skill changes is `None`. An advanced line that no skill changes is not in `advanced` |
+| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `defense`, `attack_rating` and `advanced`. One of the first four that no skill changes is `None`. An advanced line that no skill changes is not in `advanced` |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
-| `defense::defense_with_skills`, `defense::skill_lines` | the defense with the skills. `skill_lines` adds the percent of a skill to the enhanced defense of each `Armour` |
+| `with_skills::raised_defense` | the defense with the skills. It takes the lines of `defense::character_defense` and adds a line per skill: its percent of their sum |
+| `Maximum`, `MaximumPercent` | the computation of a maximum. `MaximumPercent::OfTheWhole` is the percent of Increased Stamina, `OfTheBase` the one of the life and of the mana |
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills`, one element per weapon set |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
-- The code computes the values again, with the skills among the sources. It uses the functions of the values with the items: `Base::breakdown`, `character_rating` and `advanced_lines`.
+- The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
+  - `Base::breakdown` for the stamina and the resistances;
+  - `character_defense` for the defense. `raised_defense` then adds the skills;
+  - `character_rating` for the attack rating;
+  - `advanced_lines` for the advanced statistics.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
 - `passive_bonuses` leaves out a statistic whose formula has no value.
 - For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.

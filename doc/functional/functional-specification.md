@@ -598,17 +598,21 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Statistic | Passive skill |
     |---|---|
+    | maximum stamina | Increased Stamina |
     | the four resistances | Natural Resistance |
     | defense | Iron Skin |
     | attack rating | Penetrate |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
   - **Left out** (limits of the application, see § 7):
-    - the masteries of a weapon and Levitate;
+    - the skills that ask for a type of weapon: the masteries of a weapon, Weapon Block and Levitate;
     - the auras: those of the character, of its items and of its mercenary;
     - the skills that are cast, such as Battle Orders (Backlog task TASK-205);
     - the effects without a number on the sheet, such as Critical Strike or Dodge (Backlog task TASK-206);
-    - Increased Speed and Increased Stamina: the sheet has no value that they change.
+    - Increased Speed: the sheet has no value that it changes;
+    - the skills for the summoned creatures, such as Summon Resist or Skeleton Mastery;
+    - the skills whose table gives no passive statistic, such as Lycanthropy.
+  - **Known difference**: the mana regeneration with Warmth is higher than the one of the game. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its statistics count no skill.
   - **Interface**: the tabs of the sheet do not show the values with the skills yet (Backlog task TASK-27).
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
@@ -681,7 +685,8 @@ The interface is a web application, served on the user's machine by the backend,
     3. each whole set;
     4. the dexterity;
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
-    6. for the attack rating only, the rounding.
+    6. in a value with the skills, each passive skill, with its level;
+    7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)).
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. The application shows one of each.
   - **Bare hands**: a character without a weapon has the damage of its bare hands.
@@ -691,12 +696,12 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Value | What is to check |
     |---|---|
-    | defense | the base of the classes other than the Warlock |
-    | attack rating | the bonus of the classes other than the Warlock |
+    | defense | the base of the classes other than the Warlock and the Barbarian |
+    | attack rating | the bonus of the classes other than the Warlock and the Amazon |
     | attack rating | each term of the base. The game only confirms them together |
     | attack rating | the percent bonus of the items |
     | damage with bare hands | the base, the bonus of the strength, the rounding and the fire damage in the line. The game only confirms them together |
-    | damage with a weapon | the whole computation, with a bow too |
+    | damage with a weapon | the bonus of the strength, and the weapons other than a bow |
 
   - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
 

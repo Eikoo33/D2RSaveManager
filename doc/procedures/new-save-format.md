@@ -527,7 +527,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
    - expect **no** change in the values of the existing characters;
    - any other difference is a bug.
 
-   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). The "Content" and "Server conditions" sections of that README count the reference saves ("18 `.d2s` and 3 `.d2i`", "the 21 reference saves"): update these counts.
+   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). That README counts the reference saves in two places. The introduction says "18 `.d2s` and 3 `.d2i`" and "the 13 characters". The section "Server conditions" says "the 21 reference saves". Update these counts.
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical. Check with:
 
    ```bash

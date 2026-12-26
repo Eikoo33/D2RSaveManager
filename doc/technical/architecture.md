@@ -952,7 +952,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 **Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills:
 
-- `with_skills::character_with_skills(kind, character, WeaponSet, language)` gives a `WithSkills`: the resistances, the defense, the attack rating and the advanced lines that a skill changes. It gives none when the skills change nothing.
+- `with_skills::character_with_skills(kind, character, WeaponSet, language)` gives a `WithSkills`: the maximum stamina, the resistances, the defense, the attack rating and the advanced lines that a skill changes. It gives none when the skills change nothing.
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills` and the formulas of `SkillEffects`. It is internal to `statistics`.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).

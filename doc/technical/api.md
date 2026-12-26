@@ -509,31 +509,46 @@ This field gives the values that the passive skills of the character change ([`R
 |---|---|
 | no skill changes a value with this weapon set | null |
 | the save could not be read | null |
-| a skill changes a value | `StatsWithSkills { resistances, defense, attackRating, advanced }` |
+| a skill changes a value | `StatsWithSkills { stamina, resistances, defense, attackRating, advanced }` |
 
-- `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it.
+- `stamina` (the maximum stamina), `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it.
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - `mercenaryStats` has no such field.
 
-Example: a Barbarian whose Iron Skin is at level 6. The lines of the items are cut.
+Example: the reference character Valhara, an Amazon whose Penetrate is at level 8. The lines of the items are cut: they add up to 507.
 
 ```json
 "withSkills": [
   {
+    "stamina": null,
     "resistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
-    "defense": {
-      "value": 239,
+    "defense": null,
+    "attackRating": {
+      "value": 5446,
       "sources": [
-        { "kind": "base", "name": null, "itemId": null, "pieces": null, "value": 25 },
-        { "kind": "skill", "name": "Iron Skin", "itemId": null, "pieces": null, "level": 6, "value": 42 }
+        { "kind": "base", "name": null, "itemId": null, "pieces": null, "value": 1905 },
+        { "kind": "dexterity", "name": null, "itemId": null, "pieces": null, "value": 245 },
+        { "kind": "skill", "name": "Penetrate", "itemId": null, "pieces": null, "level": 8, "value": 2789 }
       ]
     },
-    "attackRating": null,
     "advanced": []
   },
-  null
+  {
+    "stamina": null,
+    "resistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
+    "defense": null,
+    "attackRating": {
+      "value": 5549,
+      "sources": [
+        { "kind": "base", "name": null, "itemId": null, "pieces": null, "value": 1905 },
+        { "kind": "dexterity", "name": null, "itemId": null, "pieces": null, "value": 295 },
+        { "kind": "skill", "name": "Penetrate", "itemId": null, "pieces": null, "level": 8, "value": 2842 }
+      ]
+    },
+    "advanced": []
+  }
 ]
 ```
 

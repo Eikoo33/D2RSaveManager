@@ -441,7 +441,9 @@ mod tests {
 
     /// Ilda, a Sorceress whose items give 45 % to the regeneration of mana, then Warmth,
     /// Lightning Mastery and, at 0 point, Fire Mastery and Cold Mastery, which her items raise
-    /// with the weapon set I only.
+    /// with the weapon set I only. A capture of the game, with the weapon set I, confirms the
+    /// three masteries, but shows "Regenerate Mana 75%", which is Warmth at level 1: no table
+    /// tells why.
     #[test]
     fn warmth_and_the_masteries_change_the_advanced_lines_of_the_reference_sorceress() {
         let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));

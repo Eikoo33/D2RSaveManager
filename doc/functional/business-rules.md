@@ -2137,7 +2137,7 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 | the base value | the maximum life, mana and stamina saved with the character, with their fraction (the save counts in 256ths of a point); for the mercenary, see [Mercenaries](#mercenaries) |
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina |
+| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)) |
 
 - The percent applies to the base value only. This comes from `op` 11 of `itemstatcost.txt`: a percentage of the base stat of the wearer. Checked in the game on 2026-12-14: with Eikar's Arachnid Mesh, 5 %, the mana is 325, as the game shows.
 - The fraction of the base value counts. Confirmed by a capture of the game: Valhara has 148.5 of mana in her save. Her items give 221 points, and 25 points of energy × 6 / 4 = 37.5. The game shows 407. Without the fraction, the sum would give 406.
@@ -2462,11 +2462,11 @@ What supports the rules of this computation:
 | the damage is rounded down | deduced from the game, to check. The damage of Eikar, where 1.54 gives 1, only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
 | the rounding comes once, after the three percents | deduced from the game, to check |
 | the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
-| the bonus of a weapon by the dexterity | confirmed by the same capture of Valhara, with a bow |
+| the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow |
 | the bonus of a weapon by the strength | deduced from the game, to check |
-| the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the same capture of Valhara |
+| the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the same capture |
 | the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items |
-| the maximum damage per level counts as flat damage | confirmed by the same capture of Valhara: her bow has 270 at level 90 |
+| the maximum damage per level counts as flat damage | confirmed by the same capture: the bow of Valhara has 270 at level 90 |
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
 
@@ -2765,7 +2765,7 @@ The same items count as for the statistics of the character ([Active items](#act
 
 #### Base of the character
 
-The base is `floor(dexterity / 4)`. The dexterity is the one of the character without its items. The classes have no other defense of their own. The game confirms it for the Warlock. For the other classes, it is deduced from the game, to check.
+The base is `floor(dexterity / 4)`. The dexterity is the one of the character without its items. The classes have no other defense of their own. The game confirms it for the Warlock, and for the Barbarian [with Iron Skin](#examples-of-values-with-the-skills). For the other classes, it is deduced from the game, to check.
 
 #### What its items add
 
@@ -2831,7 +2831,7 @@ The same items count as for the statistics of the character ([Active items](#act
 | the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
 | the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. Its column `op stat1` names `tohit`. See [Per character level stats](#per-character-level-stats). That the game counts it in this line is deduced from the game, to check |
 | the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent` |
-| the percent applies to the whole, the base included | deduced from the game, to check |
+| the percent applies to the whole, the base included | confirmed by a capture of the game, with the [percent of Penetrate](#examples-of-values-with-the-skills) |
 
 The game confirms three terms together, for one character. It shows 209 for Eikar, a Warlock. This total is 5 × (27 − 7) + 5 + 104:
 
@@ -2843,7 +2843,7 @@ So the 5 points, the 7 points and the bonus of the class are only confirmed toge
 
 Other rules:
 
-- The bonus of the class is negative for some classes. No total of the game checks it for a class other than the Warlock.
+- The bonus of the class is negative for some classes. The total of Valhara, an Amazon, checks the bonus 5 of her class ([with Penetrate](#examples-of-values-with-the-skills)). No total of the game checks the other classes.
 - The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Its column `op stat1` of `itemstatcost.txt` names this target. That the game counts it in this line is deduced from the game, to check.
 - The percents of the items are added. This is deduced from the game, to check.
 
@@ -3429,7 +3429,7 @@ A passive skill or an aura gives statistics to its wearer. `skills.txt` holds th
 
 #### Columns of a skill
 
-Source: `skills.txt`. The numbers of the columns are the same in both kinds of game.
+Source: `skills.txt`. Both kinds of game have the same columns, with the same first and last numbers.
 
 | Columns | What they hold |
 |---|---|
@@ -3467,8 +3467,8 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 | `par1` to `par9`, `pa10` and above | one parameter, by its number | `skills.txt`, `Param…` |
 | `lvl` | the level of the skill with the items | deduced from the game, to check |
 | `blvl` | the points invested in the skill | deduced from the game, to check |
-| `lnXY` | X + (level − 1) × Y. X and Y are two parameters | deduced from the game, to check |
-| `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | deduced from the game, to check |
+| `lnXY` | X + (level − 1) × Y. X and Y are two parameters | confirmed by captures of the game ([examples](#examples-of-values-with-the-skills)) |
+| `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | confirmed by a capture of the game at level 6 ([examples](#examples-of-values-with-the-skills)) |
 | `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
 
 Two texts of `skills.txt` agree with these readings:
@@ -3496,7 +3496,7 @@ The last three pairs come from the descriptions of the parameters in `skills.txt
 | Summon Goatman | `ln21` | 11 and 12: an attack speed and its increase per level |
 | Bind Demon | `ln43` | 13 and 14: a flat damage and its increase per level |
 
-**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It goes on above 100: 103 at level 99. So the value passes Y after level 60. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
+**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It stays at 100 up to level 67. It goes on above 100: 101 at level 68, 103 at level 99. So the value can pass Y from level 68. The division that drops the remainder can delay it. Natural Resistance (0, 80) still gives 80 at level 76, and 81 at level 77. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
 
 #### Examples
 
@@ -3509,11 +3509,18 @@ The last three pairs come from the descriptions of the parameters in `skills.txt
 | Levitate, requirements of the items | `-1*min(ln78,50)` | 2, 2 | 1 | −2 |
 | Levitate, requirements of the items | `-1*min(ln78,50)` | 2, 2 | 30 | −50, since 2 + 29 × 2 = 60 is over 50 |
 
-These values follow from the table and the symbols. They are to check in the game.
+These values follow from the table and the symbols. Captures of the game confirm those of Lightning Mastery and of Penetrate. The others are to check in the game.
 
 #### Formulas left out
 
-A formula with any other symbol has no value. A formula whose parentheses do not match has none either. The passive skills of the classes have none of these formulas. The auras of the Paladin have ten, the same in both kinds of game:
+A formula has no value in these cases:
+
+- it has another symbol;
+- its parentheses do not match;
+- it divides by zero;
+- it asks for the level of a skill that does not exist.
+
+The passive skills of the classes have none of these formulas. The auras of the Paladin have ten, the same in both kinds of game:
 
 | Aura | Statistic | Formula |
 |---|---|---|
@@ -3530,7 +3537,7 @@ A formula with any other symbol has no value. A formula whose parentheses do not
 
 ### Passive skills in the statistics
 
-A passive skill changes some statistics of the character. The application gives a second value for each of them: the value **with the skills**. The value with the items does not change. The mercenary has no such value.
+A passive skill changes some statistics of the character. This rule gives the value **with the skills** of each of them. What the application shows is in [`RG-PERS-03`](functional-specification.md#rg-pers-03).
 
 #### Passive skills that count
 
@@ -3540,11 +3547,10 @@ A skill counts when all these conditions are met:
 |---|---|
 | it is a passive skill | `skills.txt`, column `passive` = 1 |
 | it asks for no type of weapon | `skills.txt`, column `passiveitype` empty |
-| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). A choice of the application |
+| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
 | the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
-- The application counts a skill from level 1 with the items. That the game does the same is to check.
-- A skill without a point invested counts as soon as the items raise it to level 1.
+- A skill without a point invested counts as soon as the items raise it to level 1. Confirmed by a capture of the game: Ilda has no point in Fire Mastery nor in Cold Mastery. The game shows what they give at levels 11 and 10.
 - Blade Mastery, Axe Mastery and Mace Mastery also have the column `aura` at 1. They ask for a type of weapon, so they do not count.
 - The level can change with the weapon set. So the values with the skills are computed for each weapon set.
 
@@ -3554,6 +3560,7 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 
 | Skill | Class | Statistic | Formula and parameters | What it changes |
 |---|---|---|---|---|
+| Increased Stamina | Barbarian | `skill_passive_staminapercent` (maximum stamina, in percent) | `ln12`: 30, 15 | the maximum stamina |
 | Natural Resistance | Barbarian | `fireresist`, `coldresist`, `lightresist`, `poisonresist` | `dm12`: 0, 80 | the four resistances |
 | Iron Skin | Barbarian | `skill_armor_percent` (defense, in percent) | `ln12`: 30, 10 | the defense |
 | Penetrate | Amazon | `item_tohit_percent` (attack rating, in percent) | `ln12`: 35, 10 | the attack rating |
@@ -3566,17 +3573,31 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 
 | Value | What the skill adds | Source |
 |---|---|---|
-| resistances | its points, to those of the items | deduced from the game, to check |
-| attack rating | its percent, to the percent of the items | deduced from the game, to check |
-| defense | its percent, to the enhanced defense of each armour | an assumption, to check |
-| advanced statistics | its value, to the sum of the items, in the same line | deduced from the game, to check |
+| maximum stamina | its percent of the stamina of the save and of the flat bonus of the items | `itemstatcost.txt`, `op` 1 of `skill_passive_staminapercent` towards `maxstamina`. Confirmed by a capture of the game (Picsou) |
+| resistances | its points, to those of the items | confirmed by a capture of the game (Picsou) |
+| defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
+| attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara) for a character without a percent from its items. The sum of the two percents is to check |
+| advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. The game [does not agree for Warmth](#warmth-does-not-agree-with-the-game) |
 
+- **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The stamina that the vitality of the items gives is added after, without the percent. The whole is rounded down once. The items have no such percent: `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11, a percent of the base value alone.
 - **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
+- **Defense**: `floor(defense with the items × (100 + percent) / 100)`. The [defense with the items](#defense-of-the-character) includes the flat defense and the dexterity. It is already a whole number.
 - **Attack rating**: the sum of the percents multiplies the whole once. The result is rounded down.
-- **Defense**: each armour gives `floor(defense × (100 + item_armor_percent + skill_armor_percent) / 100)`. The skill does not raise the flat defense or the dexterity.
 - **Advanced statistics**: a statistic that no item gives has a line with the skill alone.
 
-**The defense is the least certain.** No table says how `skill_armor_percent` applies. The game may instead raise the whole defense, dexterity and flat defense included. The two readings give very different totals (see the [examples](#examples-of-values-with-the-skills)).
+#### Warmth does not agree with the game
+
+A capture of the Advanced Stats screen of Ilda, with weapon set I, shows "Regenerate Mana 75%". The rule above gives 183 %: 45 from her items and 138 from Warmth at level 10. The rule of the game is not known.
+
+- 75 is 45 + 30. 30 is what Warmth gives at level 1. Ilda has 1 point in Warmth, and her items add 9 levels.
+- The same screen shows the three masteries at their full level, with the items. The level 6 of the three passive skills of Picsou also counts in full. He has 1 point in each of them.
+- No column of `skills.txt` explains the difference. Warmth has the same formula, `ln12`, and the same `passive` as the masteries.
+
+| Reading | What would show it |
+|---|---|
+| the levels from the items do not count for Warmth | a Sorceress with several points in Warmth: the line follows her points |
+| Warmth always counts as level 1 | the same Sorceress: the line stays at 30 % above her items |
+| the game did not update the state of Warmth when the items raised its level | Ilda puts her items on again, or leaves the game and comes back: the line changes |
 
 #### Lines of the detail with the skills
 
@@ -3584,8 +3605,9 @@ The lines are those of the value with the items, with one line per skill. This l
 
 | Value | Place of the line of the skill |
 |---|---|
+| maximum stamina | after the items and the sets, before the rounding |
 | resistance | after the items and the sets, before the rounding, the penalty and the cap |
-| defense | last |
+| defense | last, after the dexterity |
 | attack rating | after the percent of the items, before the rounding |
 | advanced statistic | after the items and the sets, before the rounding |
 
@@ -3595,38 +3617,30 @@ A value that no skill changes has no value with the skills. A resistance that is
 
 | Left out | Why |
 |---|---|
-| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | the sheet shows no number for them |
+| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | they give chances, which are no statistic of this rule |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
-| Skeleton Mastery, Golem Mastery (Necromancer), Shape Shifting (Druid), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
-| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). The sheet shows another statistic, `item_fastermovevelocity` (faster run/walk of the items) |
-| Increased Stamina (Barbarian) | it gives `skill_passive_staminapercent` (maximum stamina, in percent). The maximum stamina of the sheet counts no percent |
+| Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
+| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). It is another statistic than `item_fastermovevelocity` (faster run/walk of the items) |
 | the masteries of the Barbarian, Claw Mastery, Weapon Block (Assassin), Levitate (Warlock) | they ask for a type of weapon |
 | the auras and the skills that are cast | they are not passive skills |
 
 #### Examples of values with the skills
 
-These values are deduced from the game, to check.
+The game shows the values marked "yes" in captures of the Character screen and of the Advanced Stats screen, in Hell, with weapon set I. The others follow from the same rules.
 
-| Character | Skill and level | With the items | With the skills |
-|---|---|---|---|
-| Lydia, both weapon sets | Penetrate 2: 35 + 10 = 45 % | attack rating 1048 | 1048 × 145 / 100 = 1519 |
-| Valhara, weapon set I | Penetrate 8: 35 + 7 × 10 = 105 % | attack rating 2657 | 2657 × 205 / 100 = 5446 |
-| Ilda, weapon set I | Warmth 10: 30 + 9 × 12 = 138 | mana regeneration 45 % | 183 % |
-| Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % |
-| Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % |
-| Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % |
-| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 68, 38, −12 | 75, 75, 32. The maximum is 75 |
-| Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 239. It would be 354 if the game raised the whole defense |
-| Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 250. It would be 394 if the game raised the whole defense |
-
-This table details the defense of Picsou with weapon set I. The line of Iron Skin is the sum of the differences.
-
-| Armour | Defense | Enhanced defense | Without Iron Skin | With its 80 % | Difference |
-|---|---|---|---|---|---|
-| Goldwrap | 7 | 60 % | 11 | 16 | + 5 |
-| Infernostride | 36 | 135 % | 84 | 113 | + 29 |
-| Chance Guards | 10 | 28 % | 12 | 20 | + 8 |
-| **total** | | | | | **+ 42** |
+| Character | Skill and level | With the items | With the skills | Shown by the game |
+|---|---|---|---|---|
+| Lydia, both weapon sets | Penetrate 2: 35 + 10 = 45 % | attack rating 1048 | 1048 × 145 / 100 = 1519 | not checked |
+| Valhara, weapon set I | Penetrate 8: 35 + 7 × 10 = 105 % | attack rating 2657 | 2657 × 205 / 100 = 5446 | yes |
+| Ilda, weapon set I | Warmth 10: 30 + 9 × 12 = 138 | mana regeneration 45 % | 183 % | no: 75 % ([above](#warmth-does-not-agree-with-the-game)) |
+| Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % | yes |
+| Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % | yes |
+| Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % | yes |
+| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 68 in Normal, 38 in Nightmare, −12 in Hell | 75, 75 and 32. The maximum is 75 | yes, in Hell |
+| Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 197 × 180 / 100 = 354 | yes |
+| Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 197 × 200 / 100 = 394 | not checked |
+| Picsou, weapon set I | Increased Stamina 6: 30 + 5 × 15 = 105 % | stamina 526: 468 in the save, 40 from the items, 18 from their vitality | 508 × 205 / 100 + 18 = 1059 | yes |
+| Picsou, weapon set II | Increased Stamina 8: 30 + 7 × 15 = 135 % | stamina 526 | 508 × 235 / 100 + 18 = 1211 | not checked |
 
 ## Collection
 
