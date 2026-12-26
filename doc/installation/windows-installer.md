@@ -67,7 +67,7 @@ Both executables accept it. It asks the instance running on the same data folder
 | 1 | it still runs after 10 s, or the request failed |
 
 - A pipe and not an HTTP route, because any web page could call an HTTP route.
-- `--quit` does not stop the overlay above the game. The overlay then stops by itself, about 20 s later. Only Quit in the menu of the icon stops the overlay before the application.
+- `--quit` does not stop the overlay above the game. The overlay then stops by itself, about 20 s later. Only Quit in the menu of the icon stops the overlay before the application. The installer and the uninstaller stop the overlay themselves (see [Update and uninstallation](#update-and-uninstallation)).
 - The overlay has its own pipe, `\\.\pipe\d2r-overlay-<same hash>` (see [Channel between the processes](../design/overlay-study.md#channel-between-the-processes)).
 - `--quit` starts no server, scan or backup, and writes its logs to the console only.
 - A second `--quit` sent at the same time waits for the stop already asked.
@@ -91,7 +91,7 @@ Both executables accept it.
 
 - Its menu: open the interface, back up now, rescan, start or stop the overlay, open its settings, status (game, overlay, last backup), open the logs folder, quit.
 - The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder. It looks once, when it starts. It does not look when the setting `d2r.tray` is `false`.
-- The setup does not install this program yet. Without it, the menu shows nothing about the overlay. The application runs as if the overlay did not exist. The executable that looked for the program and did not find it writes one line in the log.
+- The setup installs this program. It can be missing, for example in a local build. The menu then shows nothing about the overlay. The application runs as if the overlay did not exist. The executable that looked for the program and did not find it writes one line in the log.
 - The menu is in the interface language.
 - Setting `d2r.tray`: see [configuration.md](../technical/configuration.md#notification-area-icon).
 
@@ -125,13 +125,15 @@ The script has no automated test. After every change of it, follow the manual pr
 
 ### What is installed
 
-- only **`d2r-save-manager.exe`** (no console);
-- `web/`, the compiled front end;
+- **`d2r-save-manager.exe`**, the application, without a console. The setup does not install `d2r-server.exe`;
+- **`d2r-overlay.exe`**, the overlay above the game, in the same folder. The application starts it. It needs WebView2 (see [WebView2](#webview2));
+- `web/`, the compiled front end, with the page of the overlay;
 - the licences:
   - `LICENSE` of the project;
   - the `LICENSE-*.txt` of the game data;
   - `LICENSE-Cinzel.txt` and `LICENSE-SourceSans3.txt`, the licences of the two fonts of the interface. `build.sh` copies them from `frontend/src/assets/fonts/`;
-  - `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates. `cargo about` generates it at build time from `backend/about.toml` and `backend/about.hbs`. It is not versioned.
+  - `LICENSE-WebView2Loader.txt`, the licence of the loader of WebView2 (BSD 3-Clause, Microsoft). The crate `webview2-com-sys` links this small library into `d2r-overlay.exe`. This crate does not carry the licence of the library. The file is in `installer/windows/`;
+  - `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates. `cargo about` generates it at build time from `backend/about.toml` and `backend/about.hbs`. It starts from the crate `d2r-overlay`, which depends on `d2r-server`. The notice therefore covers both executables. It is not versioned.
 
 No licence file ships for the textures of the interface. They are under CC0 1.0, which requires no notice. Their sources are in [ui-design.md, Textures](../technical/ui-design.md#textures).
 
@@ -144,17 +146,82 @@ No licence file ships for the textures of the interface. They are under CC0 1.0,
   - no `--d2r.settings-file`: the application finds its data folder through the user variable `D2R_SETTINGS_FILE` (see [Data folder](#data-folder));
   - no `--open`: it is silent.
 - **Start menu shortcut**: the same command with `--open`. If the application already runs, its interface opens.
-- **"Launch D2R Save Manager now" box** at the end of the installation: the command of the shortcut, plus `--d2r.settings-file` (function `LaunchArgs` of the script). The setup started before it wrote the variable. A process that the setup starts inherits the setup's environment.
+- **"Start D2R Save Manager now" box** at the end of the installation: the command of the shortcut, plus `--d2r.settings-file` (function `LaunchArgs` of the script). The setup started before it wrote the variable. A process that the setup starts inherits the setup's environment.
 - The icons of the shortcut and of the uninstallation are those of the exe. `installer/windows/d2r-save-manager.ico` is only the icon of the setup itself.
 
 ### Update and uninstallation
 
-The procedure `StopRunning` of the script stops the running application:
+The procedure `StopRunning` of the script stops the running application, then the overlay:
 
 1. First `"{app}\d2r-save-manager.exe" --quit "--d2r.settings-file=<data folder>\settings.json"`. It stops the instance of that data folder cleanly, in at most 10 s. The data folder is the one in use before the setup or the uninstaller changes anything.
 2. Then it forces the stop of the `d2r-save-manager` / `d2r-server` processes whose path starts with `{app}\`. It never stops a development build.
+3. Last, it stops the `d2r-overlay` processes whose path starts with `{app}\`:
+   - it asks their windows to close, with `taskkill` without `/F`;
+   - it waits for their end, 5 s at most;
+   - it then ends by force those that still run;
+   - it waits for their end again, 5 s at most.
 
-The forced stop also covers a version without `--quit`.
+The forced stop of step 2 also covers a version without `--quit`.
+
+Step 3 is needed because `--quit` leaves the overlay running for about 20 s. A running program cannot be replaced nor deleted.
+
+- The overlay comes last. Only a running application starts it, so nothing starts it again.
+- It is found by its path. An overlay started by hand from the installation folder is therefore stopped too, whatever its data folder.
+- An overlay started from another folder goes on, like a development build. It does not hold the installed files. It may use the same data folder. It then holds its lock and the files of WebView2 there. A deletion of that folder is then not complete.
+
+### WebView2
+
+WebView2 is the engine of the Edge browser. It shows the pages of the overlay. The setup does not contain it. It offers to install it when it is missing ([`EF-INS-06`](../functional/functional-specification.md#ef-ins-06)).
+
+**Finding it.** Microsoft documents the value `pv` of the key `Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`. This value holds the version. WebView2 is missing when the value is absent, empty or `0.0.0.0` in all three places:
+
+| Place | Installed for |
+|---|---|
+| `HKLM\SOFTWARE\WOW6432Node`, the 32-bit view | the computer. This is the usual place on a 64-bit Windows |
+| `HKLM\SOFTWARE`, the 64-bit view | the computer |
+| `HKCU\Software` | the user |
+
+```mermaid
+flowchart TD
+    S[Wizard starts] --> M{WebView2 missing?}
+    M -- no --> N[No box, nothing downloaded]
+    M -- yes --> Q{Silent installation?}
+    Q -- "yes, without /WEBVIEW2=true" --> N
+    Q -- "yes, with /WEBVIEW2=true" --> D
+    Q -- no --> B[Page of the additional tasks:<br/>box ticked]
+    B -- unticked --> N
+    B -- ticked --> D[Next on the ready page:<br/>download]
+    D -- "stopped by the user" --> I
+    D -- fails --> E[Message,<br/>none if silent] --> I
+    D -- done --> I[Application installed,<br/>settings written]
+    N --> I
+    I --> R{Downloaded file there?}
+    R -- no --> F[End of the setup]
+    R -- yes --> X[Run it silently,<br/>then look for WebView2 again]
+    X -- "still missing" --> G[Message,<br/>none if silent] --> F
+    X -- found --> F
+```
+
+- The box is the task `webview2` of the section `[Tasks]`. The page "Select Additional Tasks" of Inno Setup shows it, before the ready page. Without this task, the page is not shown.
+- The box is ticked each time it is offered. The setup does not remember a refusal (`UsePreviousTasks=no`).
+- The download is the Evergreen bootstrapper of Microsoft, from `https://go.microsoft.com/fwlink/p/?LinkId=2124703`. It takes about 2 MB. It goes to the temporary folder of the setup.
+- Microsoft replaces this file at that address over time. The setup therefore checks no hash. It relies on HTTPS.
+- The setup runs this file with `/silent /install`. The bootstrapper then downloads WebView2 itself. This can take a few minutes. The setup waits for its end.
+- The setup has no administrator rights. The bootstrapper then installs WebView2 for the user only.
+- A silent installation shows no message of failure. The failure is only in the log of the setup. This log exists only when the setup is run with `/LOG`.
+- No failure stops the setup. The application works without the overlay. Without WebView2, an overlay that starts logs the problem and stops.
+- The uninstaller leaves WebView2 in place. Other programs may use it.
+
+| Name in the `.iss` | What it is |
+|---|---|
+| `WebView2Missing` | tells whether WebView2 is missing |
+| `WebView2In` | tells whether one place of the registry names a version |
+| `OfferWebView2` | tells whether the box exists |
+| `DownloadWebView2` | downloads the bootstrapper, on Next of the ready page. The download has its own page, with a Stop button |
+| `InstallWebView2` | runs the downloaded file, once the settings are written |
+| `WebView2FailedBox` | shows the message of a failure, except in a silent installation |
+
+With `/LOG`, the setup writes a log. This log says how the download and the bootstrapper ended.
 
 ### No embedded git
 
@@ -189,7 +256,7 @@ The functions and messages of the script involved:
 | `CancelButtonClick` | skips Inno's "Exit Setup?" confirmation when that flag is set |
 | `PrepareToInstall` | runs the previous uninstaller before installing |
 | `OldDirDeletable` | the guard that allows the deletion of the old folder |
-| `DeleteOldDir` | deletes the old folder |
+| `DeleteFolder` | deletes the old folder. The data folder is deleted the same way |
 
 When a previous installation exists, in the chosen folder or in another one, the setup runs as follows:
 
@@ -208,7 +275,7 @@ flowchart TD
     R --> G
     G[Scans and mules, Git, Ready:<br/>OldDirDeletable checked<br/>if another folder] --> U[PrepareToInstall:<br/>silent uninstallation]
     U -- fails --> F[Setup stops with a message]
-    U -- succeeds --> D[Another folder: DeleteOldDir,<br/>if the guard allowed it]
+    U -- succeeds --> D[Another folder: DeleteFolder,<br/>if the guard allowed it]
     D --> I[Install, then WriteSettings:<br/>the setup keys written again,<br/>the other lines kept]
     I --> W{Key of the game mode<br/>missing from settings.json?}
     W -- yes --> A[Key added with the value of the page,<br/>or of /GAMEKIND, /HARDCORE]
@@ -226,13 +293,13 @@ Without a previous installation, the option pages and the writing of the setting
    - offers no way back to the folder page;
    - is not asked in a silent installation.
 3. **Uninstallation**: `PrepareToInstall` runs that uninstaller silently (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) before installing, in both cases:
-   - the previous backend is stopped;
+   - the uninstaller stops the previous backend, then its overlay. A version without the overlay has none to stop;
    - its files, Run value and shortcuts are removed, then written again by the setup;
    - the data folder is kept. The uninstaller only asks about it when not silent;
    - this uninstallation is silent, so it keeps the user variable `D2R_SETTINGS_FILE` with the data folder. The setup then writes the variable again with the chosen folder. The setup read it before, when the wizard started (see [Data folder](#data-folder)).
 
    If that uninstallation fails, the setup stops with a message asking to uninstall the previous version from the Windows settings.
-4. **Old folder** (another folder only): `DeleteOldDir` then deletes it.
+4. **Old folder** (another folder only): `DeleteFolder` then deletes it.
    - It uses `DelTree`, with up to 10 attempts half a second apart. The uninstaller removes its own executable after it ends.
    - A failure is not an error.
    - It deletes the folder only if the guard `OldDirDeletable` allows it. The guard is checked before the uninstallation and requires that:
@@ -255,6 +322,7 @@ When there is no uninstall key, a folder that still holds files gets the usual u
    - the commit / push of the saves after a backup needs Git for Windows installed, with `git` on the `PATH`. Its download page is `https://git-scm.com/download/win`;
    - every other feature works without it;
    - the page is shown on every interactive installation. The setup does not detect git. The application says so in its Backups tab when git is missing.
+7. The page of the additional tasks, only while WebView2 is missing (see [WebView2](#webview2)).
 
 Silent parameters:
 
@@ -270,6 +338,7 @@ Silent parameters:
 | `/SCANINTERVAL` | [`scanIntervalMinutes`](../technical/configuration.md#scanintervalminutes): minutes between two periodic scans |
 | `/LIVESCAN` | [`liveScanSeconds`](../technical/configuration.md#livescanseconds): seconds between two checks of the saves while D2R runs |
 | `/MULEREGEX` | mule pattern |
+| `/WEBVIEW2` | `true` downloads and installs WebView2 when it is missing. Without it, or with any other value, a silent installation does not install it |
 
 ### Game mode page
 
@@ -410,15 +479,18 @@ What is moved ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02
 |---|---|
 | `settings.json`, when the new folder has one too | merged (`MergedSettings`). Every key of the old folder keeps its value. The keys that only the new folder has are added |
 | `settings.json`, otherwise | copied |
-| `d2r-save-manager.lock` | not copied, deleted with the old folder |
+| `d2r-save-manager.lock`, `d2r-overlay.lock` | not copied, deleted with the old folder |
+| `webview2\`, the files of WebView2 | not copied, deleted with the old folder. WebView2 creates them again. What the pages of the overlay kept there is lost: the recent searches |
 | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
 | every other file, sub-folders included | copied. A file that the new folder already holds follows the answer to the second question |
+
+The setup leaves `webview2\` out for a reason. The processes of WebView2 may still hold some of these files just after the end of the overlay. A single file that cannot be read would make the whole move fail.
 
 The steps of the move (`CopyData`, then `DeleteOldData`):
 
 1. **Staging**: the setup writes each file in the new folder under a temporary name, with the suffix `.d2r-move`. It compares each copy with its source (SHA-1). Nothing of the new folder is replaced yet.
 2. **Commit**: once every file is staged, each temporary file takes its final name.
-3. **Deletion**: the old folder is deleted. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
+3. **Deletion**: the setup deletes the old folder. A program may still hold files of a sub-folder. The setup then tries this sub-folder again, up to 10 attempts, half a second apart. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
 
 When step 1 or 2 fails ([`RG-INS-03`](../functional/functional-specification.md#rg-ins-03)):
 
@@ -442,9 +514,9 @@ What a silent installation does with the data folder ([`EF-INS-03`](../functiona
 The uninstaller works in this order ([`EF-INS-04`](../functional/functional-specification.md#ef-ins-04)). The functions of the script involved are `InitializeUninstall` and `CurUninstallStepChanged`.
 
 1. reads the data folder from the user variable when it starts;
-2. stops the instance of that folder (see [Update and uninstallation](#update-and-uninstallation));
+2. stops the instance of that folder, then the overlay (see [Update and uninstallation](#update-and-uninstallation));
 3. asks whether to delete that folder, before it removes the files of the application. The default answer is "No". The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore ([`RG-RST-04`](../functional/functional-specification.md#rg-rst-04));
-4. removes the files of the application, then the data folder if the user asked for it.
+4. removes the files of the application, then the data folder if the user asked for it. The processes of WebView2 may hold their files for a moment. The uninstaller therefore makes up to 10 attempts, half a second apart.
 
 | Case | Data folder | Variable `D2R_SETTINGS_FILE` |
 |---|---|---|

@@ -613,6 +613,7 @@ WebView2 is the engine that shows the pages of the overlay. It keeps its cache a
 - The overlay gives this folder to WebView2. By default, WebView2 would write beside the executable.
 - WebView2 creates the folder and manages its content. The application never reads it.
 - The folder can be deleted while the overlay is stopped. WebView2 creates it again.
+- The installer does not copy this folder when it moves the data (see [Data move](../installation/windows-installer.md#data-move)).
 
 ## Export of the data
 

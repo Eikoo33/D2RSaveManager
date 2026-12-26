@@ -83,7 +83,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 
 | Document | Subject |
 |---|---|
-| [Windows delivery](installation/windows-installer.md) | the two executables, the launch at logon, the installer |
+| [Windows delivery](installation/windows-installer.md) | the executables of the application, the launch at logon, the installer, which also installs the overlay and offers WebView2 |
 
 ## Procedures
 

@@ -354,7 +354,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 
 **After `--quit` or Ctrl+C.** The application sends no order to the overlay. The overlay sees that the backend no longer answers. It then stops by itself, about 20 s later.
 
-**When the application starts again within about 15 s.** This is after `--quit` or Ctrl+C, because Quit stops the overlay. The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
+**When the application starts again within about 15 s.** This is after `--quit` or Ctrl+C, because Quit stops the overlay. The setup and the uninstaller stop it too. The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
 
 **When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
 
@@ -615,7 +615,8 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | Data | Where |
 |---|---|
 | opacity, start with the game | the keys [`overlayOpacity`](../technical/configuration.md#overlayopacity) and [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) of `settings.json` |
-| place, screen, shortcut, pinned cards kept, mouse going through, alert | new keys of `settings.json` |
+| place, shortcut | the keys [`overlayPlace`](../technical/configuration.md#overlayplace) and [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json`. The overlay does not read them yet |
+| screen, pinned cards kept, mouse going through, alert | new keys of `settings.json` |
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
@@ -638,7 +639,7 @@ The player edits these settings in a view of the overlay.
 - It cannot write in `Program Files`. It then does not start (documented).
 - The overlay gives the folder `webview2` of the data folder with `WebContext::new` of `wry`.
 - The [export of the data](../technical/storage.md#export-of-the-data) leaves this folder out. The export only takes the files it knows.
-- The setup would copy it when the user moves the data ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)).
+- The setup does not copy it when the user moves the data ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)). WebView2 creates it again. The local storage of the pages is then lost.
 
 ### Security of the page
 
@@ -685,21 +686,26 @@ The presence of WebView2 on the machine of the CI is not verified.
 
 ### Installer
 
-The first wave does not change the setup. The overlay is then tried from a local build. TASK-180 adds the overlay to the setup, which needs:
+The setup installs the overlay. The details are in [windows-installer.md](../installation/windows-installer.md#webview2).
 
-- the new executable;
-- the licence notice generated again by `cargo about`. It was not tried with the new crates;
-- a check of WebView2;
-- new steps in the [manual test of the installer](../procedures/installer-manual-test.md).
+| Point | State |
+|---|---|
+| program | `d2r-overlay.exe` is installed beside the application |
+| running overlay | the setup and the uninstaller stop it before they touch its files |
+| licence notice | `cargo about` covers the crates of the overlay. All their licences were already allowed |
+| WebView2 | the setup looks for it and offers to install it |
+| tests | by hand, with the [manual test of the installer](../procedures/installer-manual-test.md#part-7-overlay-and-webview2) |
 
 | WebView2 | What is known |
 |---|---|
 | Windows 11 | it comes with the system (documented) |
 | Windows 10 | its presence is not confirmed |
-| finding it | the value `pv` of the registry gives its version (documented). This value may be absent. The safe check is to try to start it |
+| finding it from the setup | the setup reads the value `pv` of the registry. It gives the version (documented) |
 | finding it from the overlay | `webview_version` of `wry` answers the version, or an error |
 | when it is missing | the setup offers to install it. It then downloads and runs the small installer of Microsoft, about 2 MB |
 | updates | Windows updates the engine by itself. A newer engine may change a behaviour |
+
+The value `pv` may be absent although WebView2 is there. The setup then offers to install it for nothing.
 
 The application works without the overlay when WebView2 is absent.
 
