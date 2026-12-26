@@ -925,7 +925,6 @@ const messages: Record<Key, string> = {
   'group.cursor': 'Curseur',
   'group.other': 'Autre',
 
-  'stats.title': 'Statistiques',
   'stats.main': 'Statistiques',
   'stats.resistances': 'Résistances',
   'stats.advanced': 'Statistiques avancées',

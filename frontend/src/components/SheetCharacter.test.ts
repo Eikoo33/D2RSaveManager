@@ -1,5 +1,6 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Status } from '../api'
 import {
   CHARACTER,
   resetSheet,
@@ -15,11 +16,13 @@ import {
   wearer,
   rows,
   column,
+  columns,
   strength,
   advanced,
   combat,
 } from '../characterSheet.fixture'
 import { characterStats } from '../statValues.fixture'
+import { store } from '../store'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
@@ -63,13 +66,34 @@ describe('Character tab', () => {
     ])
   })
 
-  it('Character: no damage for a save that could not be read, rather than the reason of the two weapons', async () => {
-    answer({ items: [], stats: characterStats([null, null]) })
-    const w = await sheet({ ...CHARACTER, classId: -1, error: 'Unexpected end of file' }, {}, 'Character')
-    expect(combat(w, 'character')).toEqual([
-      ['Defense', '0', '0'],
-      ['Attack rating', '0', '0'],
+  it('Character: with an empty second weapon set, the values with bare hands', async () => {
+    answer()
+    const w = await sheet(CHARACTER, {}, 'Character')
+    const choice = weaponSetChoice(w)
+    expect(choice.exists()).toBe(true)
+    expect(choice.findAll('button').map((b) => b.text())).toEqual(['I', 'II'])
+    expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
+    await chooseWeaponSet(w, 'II')
+    expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
+    expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
+    expect(combat(w, 'character').slice(0, 2)).toEqual([
+      ['Defense', '5', '259'],
+      ['Attack rating', '70', '180'],
     ])
+    expect(advanced(w, 'character')).toEqual(['+20% Faster Cast Rate'])
+  })
+
+  it('Character: no statistics for a save that could not be read, but those of a save read in part', async () => {
+    const error = 'Unexpected end of file'
+    answer({ items: [], stats: characterStats([null, null]) })
+    const w = await sheet({ ...CHARACTER, classId: -1, error }, {}, 'Character')
+    expect(columns(w, 'character')).toEqual([])
+    expect(w.get('.partial').text()).toContain(error)
+    expect(layoutPart(w, 'equipment').exists()).toBe(true)
+    // a save whose items could not all be read has a class and its own values
+    answer({ items: [] })
+    const partial = await sheet({ ...CHARACTER, error }, {}, 'Character')
+    expect(columns(partial, 'character')).toEqual([['Statistics'], ['Resistances'], ['Advanced statistics']])
   })
 
   it('Character: shows the card of an item named in the detail of a value, from each block', async () => {
@@ -87,20 +111,17 @@ describe('Character tab', () => {
 
   it('Character: its level and its experience bar on the left of the bar under the tabs', async () => {
     const experience = { experience: 150, levelExperience: 100, nextLevelExperience: 300 }
-    answer({ experience, items: [...ITEMS, SECOND_WEAPON] })
+    answer({ experience })
     const w = await sheet(CHARACTER, {}, 'Character')
     const xp = w.get('.sheet-bar > .character-xp')
     expect(xp.element.nextElementSibling).toBe(weaponSetChoice(w).element)
     expect(xp.findComponent({ name: 'ExperienceBar' }).props()).toEqual({ level: 80, ...experience })
     expect(xp.get('.xp-level').text()).toBe('Level 80')
     expect(xp.get('.xp-text').text()).toBe('Experience: 150 (25%)')
-    // also without a weapon set to choose, and on this tab only
-    answer({ experience })
-    const alone = await sheet(CHARACTER, {}, 'Character')
-    expect(alone.find('.sheet-bar .character-xp').exists()).toBe(true)
+    // on this tab only
     for (const label of ['Overview', 'Skills', 'Items']) {
-      await openTab(alone, label)
-      expect(alone.find('.character-xp').exists(), label).toBe(false)
+      await openTab(w, label)
+      expect(w.find('.character-xp').exists(), label).toBe(false)
     }
   })
 
@@ -120,7 +141,15 @@ describe('Character tab', () => {
   it('Character: neither level nor experience bar without a known experience', async () => {
     answer()
     const w = await sheet(CHARACTER, {}, 'Character')
-    expect(w.find('.sheet-bar').exists()).toBe(false)
+    expect(w.get('.sheet-bar').element.children).toHaveLength(1)
+    expect(w.find('.character-xp').exists()).toBe(false)
     expect(w.find('[role="progressbar"]').exists()).toBe(false)
+  })
+
+  it('Character: no bar under the tabs for a mule without a known experience', async () => {
+    store.status = { language: 'en', muleRegex: '^Mule' } as Status
+    answer()
+    const w = await sheet({ ...CHARACTER, name: 'MuleA' }, {}, 'Character')
+    expect(w.find('.sheet-bar').exists()).toBe(false)
   })
 })

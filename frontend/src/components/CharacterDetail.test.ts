@@ -695,25 +695,21 @@ describe('sheet of the character', () => {
       expect(layoutPart(w, 'equipment').props('hideWeaponSets')).toBe(true)
     })
 
-    it('is not shown when the second set is empty, nor for a mule, which has no equipment', async () => {
+    it('is not shown for a mule, which has no equipment', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       expect(weaponSetChoice(await overview({ ...CHARACTER, name: 'MuleA' })).exists()).toBe(false)
-      answer()
-      expect(weaponSetChoice(await overview()).exists()).toBe(false)
     })
 
-    it('is shown for a second set that holds only a hidden item, a quiver', async () => {
-      const quiver = { ...full('Arrows', 'equipped'), x: 12, y: 0 } as ItemRecord
-      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, hiddenItems: [quiver] } as never)
-      expect(weaponSetChoice(await overview()).exists()).toBe(true)
-    })
-
-    it('shows the first set of a character whose second one is empty, whatever was chosen before', async () => {
+    it('stays on the set chosen for the next character, even with an empty second set, but not for a mule', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
       const w = await overview()
       await chooseWeaponSet(w, 'II')
       expect(overviewLayout(w).props('weaponSet')).toBe(1)
       answer()
       await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+      await w.setProps({ character: { ...CHARACTER, id: '/MuleA', name: 'MuleA' } })
       await flushPromises()
       expect(overviewLayout(w).props('weaponSet')).toBe(0)
     })

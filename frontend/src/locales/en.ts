@@ -918,7 +918,6 @@ const messages = {
   'group.other': 'Other',
 
   // statistics of a wearer (character sheet)
-  'stats.title': 'Statistics',
   'stats.main': 'Statistics',
   'stats.resistances': 'Resistances',
   'stats.advanced': 'Advanced statistics',
