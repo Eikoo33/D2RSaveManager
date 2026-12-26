@@ -27,9 +27,10 @@ import FavouriteListMenu from './FavouriteListMenu.vue'
 /**
  * Buttons of the copy described on the card of the overlay: the buffer, then the favourite lists, whose menu opens
  * under them, in the card. A list is created in the application only: the window of the card never takes the keyboard
- * from the game, so the card has no field. They follow the rules of the buttons of a row (BufferToggle, FavouriteButtons). The page has
- * no toast: a refusal is under the buttons, until the next action or the next change of the saves. The items that have
- * left the buffer are there too: the backend tells them once, to the first page that reads the buffer.
+ * from the game, so the card has no field. They follow the rules of the buttons of a row (BufferToggle,
+ * FavouriteButtons). The page has no toast: a refusal is under the buttons, until the next action or the next change
+ * of the saves. The items that have left the buffer are there too: the backend tells them once, to the first page that
+ * reads the buffer.
  */
 const props = defineProps<{ item: ItemRecord }>()
 
