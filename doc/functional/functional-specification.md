@@ -3468,7 +3468,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search. The message is above them.
     - A message in red takes the place of the other messages.
-    - When the field becomes blank, the rows and the reason of a failed search leave at once. The message "Backend unreachable: is it running?" stays as long as the backend does not answer.
+    - When the field becomes blank, the rows and the reason of a failed search leave at once. The message "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" stays as long as the backend does not answer.
   - **Failed search**: it starts again by itself.
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.

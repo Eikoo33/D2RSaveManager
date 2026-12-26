@@ -334,7 +334,6 @@ flowchart TB
 | a second stop | the application sends nothing and gives no more time | the application sends the order again |
 
 - An overlay that the application has just started may not hold its lock yet. It cannot receive an order. The application then ends its process by force at once.
-- An overlay started without the application can be asked to stop again while it closes. It then no longer listens. If it takes more than 2 s to close, the log says that the overlay cannot be stopped. It stops all the same.
 - The 5 s start when the stop is asked. They include the wait for the order to be taken.
 - The application looks at the overlay every second. The end by force can therefore come 1 s later.
 - **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order, 2 s at most.
@@ -1128,7 +1127,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Risk | Level | Answer |
 |---|---|---|
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. The band no longer takes it in the test | to try again in game with the real windows |
-| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Low for the card: its opening was tried in the game and works | the card is created without the keyboard. A test checks it |
+| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the card: its opening was tried in the game and works, but the keyboard was not looked at | a test checks that the window of the card is not focusable. The keyboard stays to look at in game |
 | the game receives an Alt key when the panel opens | none: the overlay does not call the function of `tao` that sends it | a test reads the sources of the overlay |
 | Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |
