@@ -40,7 +40,8 @@ import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
  * takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
  * removed from the buffer. The panel of the favourites puts a list in the buffer. The hovering of an item opens its
  * floating card (`hoverCards.ts`): an item of the buffer, of a grid, or the first copy of a favourite. The next
- * item replaces it, unless it is pinned. An item just moved opens none while the pointer stays on it. The message of
+ * item replaces it, unless it is pinned. It closes by itself 2 seconds after the pointer has left the item and the
+ * card, and the item stays marked. An item just moved opens none while the pointer stays on it. The message of
  * a drop offers for a moment to undo it (`moveUndo.ts`): a second move puts the item back to its place of origin. The
  * owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
  * application, and at each change of the mode shown.
@@ -145,7 +146,7 @@ const tilesOf = (source: Source) =>
 /** floating cards of the hovered items: beside their grid or their doll, or beside their tile */
 const {
   cards,
-  front,
+  shownId,
   hover,
   closeUnpinned,
   refresh: refreshCards,
@@ -375,7 +376,7 @@ async function putDragged() {
           v-if="i === 1"
           :characters="characters"
           :stashes="stashes"
-          :shown-id="front?.item.id"
+          :shown-id="shownId"
           @drag="fromBuffer"
           @drop="putDragged"
           @hover="hover({ reference: $event.reference })"
@@ -385,7 +386,7 @@ async function putDragged() {
           :characters="characters"
           :stashes="stashes"
           :refusal="ownerRefusal?.side === i ? ownerRefusal : undefined"
-          :shown-id="front?.item.id"
+          :shown-id="shownId"
           :space-help="i === helpSide"
           @update:owner="choose(i, $event)"
           @drag="fromOwner"
@@ -397,7 +398,7 @@ async function putDragged() {
         />
       </template>
     </div>
-    <FavouritesPanel :shown-id="front?.item.id" @hover="hover({ favourite: $event.id })" />
+    <FavouritesPanel :shown-id="shownId" @hover="hover({ favourite: $event.id })" />
     <div v-if="active" class="item-cards">
       <ItemCardColumn
         v-for="card in cards"

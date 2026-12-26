@@ -16,6 +16,7 @@ use d2r_save::item::{Item, Mode};
 use d2r_save::txt_table::TxtTable;
 
 use crate::codec_tables::{CodecTables, ItemBase};
+use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
 use crate::game_mode::GameKind;
 use crate::mercenaries::{Mercenaries, MercenaryKind};
@@ -224,7 +225,7 @@ pub fn check_equip(
         .map(|required_class_id| EquipWarning::Class { required_class_id });
     let level = level_warning(required_level, u32::from(character.level));
     let [strength, dexterity] =
-        attribute_warnings(tables, item, &character_attributes(kind, character));
+        attribute_warnings(kind, item, &character_attributes(kind, character));
     Ok([class, level, strength, dexterity]
         .into_iter()
         .flatten()
@@ -233,9 +234,9 @@ pub fn check_equip(
 
 /// The warnings of a wearer of `attributes` for `item`: its strength, then its dexterity, if
 /// below the complete requirement of the item (`DescribedItem.strength_req` /
-/// `dexterity_req`), its base read in `tables`.
+/// `dexterity_req`), read in the tables of `kind`.
 fn attribute_warnings(
-    tables: &CodecTables,
+    kind: GameKind,
     item: &Item,
     attributes: &Attributes,
 ) -> [Option<EquipWarning>; 2] {
@@ -243,7 +244,7 @@ fn attribute_warnings(
         strength,
         dexterity,
     } = *attributes;
-    let required = required_attributes(tables, item);
+    let required = required_attributes(ItemDescriber::game(kind), item);
     let below = |required: Option<i32>, actual: u32| {
         required
             .map(i32::unsigned_abs)
@@ -370,7 +371,7 @@ fn check_mercenary_equip(
         .and_then(|experience| Mercenaries::game(kind).level(mercenary_type, experience))
         .and_then(|actual| level_warning(required_level, u32::from(actual)));
     let attributes = mercenary_attributes(kind, character)
-        .map(|attributes| attribute_warnings(tables, item, &attributes))
+        .map(|attributes| attribute_warnings(kind, item, &attributes))
         .unwrap_or_default();
     Ok([level].into_iter().chain(attributes).flatten().collect())
 }
@@ -2044,6 +2045,27 @@ mod tests {
         );
         assert_eq!(
             check_item(&with_stats(AMAZON, 40, 0), &shako, Slot::Head),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn a_socketed_hel_rune_lowers_the_requirement_its_holder_warns_against() {
+        // uap (Shako): reqstr 50; a Hel gives -15 % to a helm: 50 - 7.5
+        let shako = Item {
+            socketed: vec![item("r15")],
+            ..item("uap")
+        };
+        assert_eq!(
+            check_item(&with_stats(AMAZON, 42, 0), &shako, Slot::Head),
+            Ok(vec![EquipWarning::Strength {
+                required: 43,
+                actual: 42,
+                base: 42
+            }])
+        );
+        assert_eq!(
+            check_item(&with_stats(AMAZON, 43, 0), &shako, Slot::Head),
             Ok(vec![])
         );
     }

@@ -22,7 +22,7 @@ const props = defineProps<{
   read: boolean
   /** tab that refused the last drop: "refused here" is written next to its title */
   refusedAt?: string
-  /** item whose card is shown: its tile is marked in gold */
+  /** item whose card was shown last: its tile is marked in gold */
   selectedId?: string
 }>()
 const emit = defineEmits<{

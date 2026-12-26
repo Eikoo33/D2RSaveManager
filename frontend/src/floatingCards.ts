@@ -11,7 +11,7 @@ import {
 } from 'vue'
 import { config } from './config'
 import type { Offset } from './draggableCard'
-import { floatingAround, openWindows } from './escape'
+import { emptiesSearch, floatingAround, openWindows } from './escape'
 import { floatingPlace, measureFloating, raisedPlace, type Place } from './floatingPlace'
 
 /** card open on a page: its item, whatever the page shows, told apart by its id */
@@ -49,6 +49,8 @@ export interface CardsPage {
   keep: string
   /** the page does not scroll: a card that follows its anchor stays in the window */
   still?: boolean
+  /** what Escape closes, instead of the front card; tells whether it has closed something */
+  onEscape?: () => boolean
 }
 
 /** gap between a card and its anchor, in px */
@@ -115,6 +117,12 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   }
   function closeUnpinned() {
     cards.value = cards.value.filter((c) => c.pinned)
+  }
+  /** closes the front card, if the page draws the cards */
+  function closeFront() {
+    if (!drawn.size) return false
+    close(front.value!)
+    return true
   }
 
   /** before a new read of the items, which takes the cards away: remembers the drawn cards and the focused one */
@@ -222,23 +230,25 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     }
   }
 
+  /** element drawn for this card, undefined while the page does not draw it */
+  const elementOf = (card: FloatingCard<T>) => drawn.get(card)
   /** the drawn cards, whatever component draws them */
   const elements = () => [...drawn.values()]
 
   /**
-   * Escape closes the front card, unless a window is open, even without the focus, a menu above the page has the focus,
-   * or the page is out of the document (another tab). What listens after the page does not hear the key that closes a
-   * card; a search field still empties with it.
+   * Escape closes the front card, or what the page closes instead, unless a window is open over the page, even without
+   * the focus, a menu above the page has the focus, or the page is out of the document (another tab). A search
+   * field that holds a text goes first: the key empties it, and nothing closes. What listens after the page, the
+   * window that holds it included, does not hear the key that has been used.
    */
   function onEscape(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !drawn.size || !page.origin().isConnected) return
-    if (openWindows().length) return
+    if (e.key !== 'Escape' || !page.origin().isConnected) return
+    if (openWindows().some((box) => !box.contains(page.origin()))) return
     // the window that the key has just closed may be gone from the page, not from the parents of the target; a card can
     // have the look of what floats: it is not above the page like a menu
     const above = floatingAround(e.target)
-    if (above && !elements().includes(above)) return
-    e.stopPropagation()
-    close(front.value!)
+    if (above && !above.contains(page.origin()) && !elements().includes(above)) return
+    if (emptiesSearch(e) || (page.onEscape ?? closeFront)()) e.stopPropagation()
   }
 
   const isOutside = ({ target }: MouseEvent) =>
@@ -257,16 +267,19 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     if (document.activeElement === document.body) close(last)
     closeUnpinned()
   }
+  /** the window that holds the page hears the key before it closes itself; without a window, the document */
+  let keys: Element | Document
   onMounted(() => {
-    document.addEventListener('keydown', onEscape)
+    keys = page.origin().closest('[aria-modal]') ?? document
+    keys.addEventListener('keydown', onEscape as EventListener)
     document.addEventListener('mousedown', onPress)
     document.addEventListener('click', onPageClick)
   })
   onBeforeUnmount(() => {
-    document.removeEventListener('keydown', onEscape)
+    keys.removeEventListener('keydown', onEscape as EventListener)
     document.removeEventListener('mousedown', onPress)
     document.removeEventListener('click', onPageClick)
   })
 
-  return { cards, front, open, close, closeUnpinned, hold, refresh, follow, bind }
+  return { cards, front, open, close, closeFront, closeUnpinned, hold, refresh, follow, bind, elementOf }
 }

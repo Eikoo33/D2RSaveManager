@@ -31,7 +31,7 @@ const props = defineProps<{
   stashes: StashInfo[]
   /** last drop that this side refused, and the place where it was dropped */
   refusal?: DropRefusal & { place: string }
-  /** API id of the item whose card is shown: its tile is marked in gold */
+  /** API id of the item whose card was shown last: its tile is marked in gold */
   shownId?: string
   /** explains the free room of a character: the tab says it once for both sides */
   spaceHelp?: boolean

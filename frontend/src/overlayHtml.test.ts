@@ -8,16 +8,18 @@ import css from './style.css?raw'
 const page = new DOMParser().parseFromString(html, 'text/html')
 
 describe('page of the overlay', () => {
-  // built together, the two pages would share the chunk of style.css: the application would then read it before the
-  // styles of its components, and no longer after them
+  // built together, the two pages would share one sheet for the styles of their components, and the application would
+  // load more files at its start
   it('is built apart, after the application, into the same folder', () => {
     const { build } = JSON.parse(manifest).scripts
     expect(build).toMatch(/ && vite build && vite build --config vite\.overlay\.config\.ts$/)
-    expect(application.build?.rolldownOptions).toBeUndefined()
+    // no page of its own to name: Vite builds index.html
+    expect(application.build!.rolldownOptions).not.toHaveProperty('input')
+    // the same groups of style sheets, so that style.css comes after the styles of the components here too
     expect(overlay.build).toMatchObject({
       ...application.build,
       emptyOutDir: false,
-      rolldownOptions: { input: 'overlay.html' },
+      rolldownOptions: { ...application.build!.rolldownOptions, input: 'overlay.html' },
     })
   })
 

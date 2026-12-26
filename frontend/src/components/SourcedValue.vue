@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DamageLine, SourceLine } from '../api'
+import { useSheetPart } from '../escape'
 import StatSources from './StatSources.vue'
 
 /**
@@ -8,8 +9,9 @@ import StatSources from './StatSources.vue'
  * `tag`. The value is underlined when it has sources. The pointer on the cell shows the detail. The focus pins it, by a
  * click or the keyboard: it stays until the focus leaves the cell. So a single detail is pinned at a time on a page.
  * The cell itself takes the focus of a click beside the value, or on the text of its pinned detail. Escape closes the
- * detail, and only it: the card or the window that holds the value does not hear the key.
- * The names of the items are links in the pinned detail only: a detail shown by the pointer does not catch it.
+ * pinned detail with all that is open in the sheet (`useSheetPart`).
+ * The names of the items are links in the pinned detail only: a detail shown by the pointer does not catch it. The
+ * detail of a damage has no link.
  * Slots: the value, underlined, and `after`, what follows it in the cell.
  */
 const props = withDefaults(
@@ -17,14 +19,12 @@ const props = withDefaults(
     /** element of the cell */
     tag?: 'td' | 'span'
     lines?: SourceLine[]
-    /** damage of the mercenary, by type: replaces `lines` */
+    /** damage of the character or of the mercenary, by type: replaces `lines` */
     damage?: DamageLine[]
-    /** value, or minimum and maximum of damage */
-    total: number | { min: number; max: number }
-    /** statistic in percent */
-    percent?: boolean
-    /** defense or damage: names the line of the enhanced defense or damage */
-    enhanced?: 'defense' | 'damage'
+    /** value, or minimum and maximum of damage; null for a text without a number, whose sources are only named */
+    total: number | { min: number; max: number } | null
+    /** names the `percent` line of this value: enhanced defense or damage, bonus of the attack rating */
+    enhanced?: 'defense' | 'attackRating' | 'damage'
   }>(),
   { tag: 'td', lines: () => [] },
 )
@@ -43,14 +43,13 @@ function onFocusout(e: FocusEvent) {
   pinned.value = (e.currentTarget as Element).contains(e.relatedTarget as Node | null)
 }
 
-function onEscape(e: KeyboardEvent) {
-  if (!open.value) return
-  e.stopPropagation()
+function unpin() {
   // before the detail goes away with the link that may have the focus
   value.value!.focus({ preventScroll: true })
   pinned.value = false
   hovered.value = false
 }
+useSheetPart({ isOpen: () => open.value && pinned.value, close: unpin })
 </script>
 
 <template>
@@ -63,7 +62,6 @@ function onEscape(e: KeyboardEvent) {
     @focusin="pinned = true"
     @focusout="onFocusout"
     @click="pinned = true"
-    @keydown.esc="onEscape"
   >
     <button v-if="detailed" ref="value" type="button" class="link value" :aria-expanded="open"><slot /></button>
     <slot v-else />
@@ -73,9 +71,8 @@ function onEscape(e: KeyboardEvent) {
       :lines="lines"
       :damage="damage"
       :total="total"
-      :percent="percent"
       :enhanced="enhanced"
-      :pickable="pinned"
+      :pickable="pinned && !damage"
       @pick="emit('pick', $event)"
     />
   </component>

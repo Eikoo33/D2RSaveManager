@@ -49,7 +49,7 @@ import {
   rows,
   strength,
 } from '../characterSheet.fixture'
-import { breakdown, statValues } from '../statValues.fixture'
+import { breakdown, detailedValue, statValues } from '../statValues.fixture'
 import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
@@ -695,26 +695,53 @@ describe('sheet of the character', () => {
       expect(layoutPart(w, 'equipment').props('hideWeaponSets')).toBe(true)
     })
 
-    it('is not shown when the second set is empty, nor for a mule, which has no equipment', async () => {
+    it('is not shown for a mule, which has no equipment', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       expect(weaponSetChoice(await overview({ ...CHARACTER, name: 'MuleA' })).exists()).toBe(false)
-      answer()
-      expect(weaponSetChoice(await overview()).exists()).toBe(false)
     })
 
-    it('is shown for a second set that holds only a hidden item, a quiver', async () => {
-      const quiver = { ...full('Arrows', 'equipped'), x: 12, y: 0 } as ItemRecord
-      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, hiddenItems: [quiver] } as never)
-      expect(weaponSetChoice(await overview()).exists()).toBe(true)
+    it('is not shown for a save that could not be read, but is for a save read in part', async () => {
+      const error = 'Unexpected end of file'
+      answer({ items: [] })
+      const w = await overview({ ...CHARACTER, classId: -1, error })
+      const partial = await overview({ ...CHARACTER, error })
+      for (const label of ['Overview', 'Character', 'Skills']) {
+        await openTab(w, label)
+        expect(weaponSetChoice(w).exists(), label).toBe(false)
+        await openTab(partial, label)
+        expect(weaponSetChoice(partial).exists(), label).toBe(true)
+      }
     })
 
-    it('shows the first set of a character whose second one is empty, whatever was chosen before', async () => {
+    it('leaves the help sentence of the Skills tab alone in the bar for a save that could not be read', async () => {
+      answer({ items: [] })
+      const w = await overview({ ...CHARACTER, classId: -1, error: 'Unexpected end of file' })
+      await openTab(w, 'Skills')
+      expect(w.findAll('.sheet-bar > *').map((e) => e.classes())).toEqual([['help-line']])
+      await openTab(w, 'Character')
+      expect(w.find('.sheet-bar').exists()).toBe(false)
+    })
+
+    it('stays on the set chosen for the same character, and goes back to I for the next one', async () => {
       const w = await overview()
       await chooseWeaponSet(w, 'II')
+      await openTab(w, 'Character')
+      await openTab(w, 'Overview')
       expect(overviewLayout(w).props('weaponSet')).toBe(1)
-      answer()
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
       await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
       await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+    })
+
+    it('is the set I for a character that becomes a mule while the set II is shown', async () => {
+      const w = await overview()
+      await chooseWeaponSet(w, 'II')
+      store.status = { language: 'en', muleRegex: '^Azula' } as Status
+      await flushPromises()
+      expect(weaponSetChoice(w).exists()).toBe(false)
       expect(overviewLayout(w).props('weaponSet')).toBe(0)
     })
 
@@ -1206,9 +1233,11 @@ describe('sheet of the character', () => {
       base: statValues(),
       equipped: statValues({ strength: 90, dexterity: 40 }),
       equippedSources: breakdown(),
-      defense: { base: 0, withItems: 0, sources: [] },
+      defense: detailedValue(),
+      attackRating: detailedValue(),
       damage: [],
       unusableItems: [],
+      advanced: [],
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
@@ -1257,9 +1286,9 @@ describe('sheet of the character', () => {
         wearer(w, who)
           .findAll('.stats-column')
           .map((c) => c.classes().filter((k) => k !== 'stats-column' && k !== 'panel'))
-      expect(parts('character')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
+      expect(parts('character')).toEqual([['stats-main'], ['stats-resistances'], ['stats-advanced']])
       await openTab(w, 'Mercenary')
-      expect(parts('mercenary')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
+      expect(parts('mercenary')).toEqual([['stats-main'], ['stats-resistances'], ['stats-advanced']])
     })
 
     it('Character and Mercenary: each statistics column is a panel, its title inside', async () => {
@@ -1276,13 +1305,13 @@ describe('sheet of the character', () => {
       expect(panels('character')).toEqual([
         [true, 'panel-title', 'Statistics'],
         [true, 'panel-title', 'Resistances'],
-        [true, 'panel-title', 'Other'],
+        [true, 'panel-title', 'Advanced statistics'],
       ])
       await openTab(w, 'Mercenary')
       expect(panels('mercenary')).toEqual([
         [true, 'panel-title', 'Statistics'],
         [true, 'panel-title', 'Resistances'],
-        [true, 'panel-title', 'Other'],
+        [true, 'panel-title', 'Advanced statistics'],
       ])
     })
 
@@ -1451,11 +1480,11 @@ describe('sheet of the character', () => {
       answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] })
       const w = await sheet(CHARACTER, {}, 'Character')
       const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
-      expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[0]))
+      expect(sources()).toEqual(Array(2).fill(WEARER_STATS.equippedSources[0]))
       await chooseWeaponSet(w, 'II')
-      expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[1]))
+      expect(sources()).toEqual(Array(2).fill(WEARER_STATS.equippedSources[1]))
       await openTab(w, 'Mercenary')
-      expect(sources()).toEqual(Array(3).fill(MERC.equippedSources))
+      expect(sources()).toEqual(Array(2).fill(MERC.equippedSources))
     })
 
     it('gives the dolls of each tab the unusable items of the character and of the mercenary', async () => {
@@ -1480,22 +1509,28 @@ describe('sheet of the character', () => {
       expect(overviewLayout(failed).props('unusable')).toBeUndefined()
     })
 
-    it('gives the mercenary alone its defence and its damage, in its main statistics', async () => {
+    it('gives the defence and the damage of each wearer to its main statistics only', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
       const panels = () =>
         w.findAllComponents({ name: 'StatsPanel' }).map((p) => [p.props('defense'), p.props('damage')])
-      expect(panels()).toEqual(Array(3).fill([undefined, []]))
+      expect(panels()).toEqual([
+        [WEARER_STATS.defense[0], WEARER_STATS.damage[0]],
+        [undefined, []],
+      ])
       await openTab(w, 'Mercenary')
-      expect(panels()).toEqual([[MERC.defense, MERC.damage], ...Array(2).fill([undefined, []])])
-      expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(2) td').text()).toBe('5–12')
+      expect(panels()).toEqual([
+        [MERC.defense, MERC.damage],
+        [undefined, []],
+      ])
+      expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(3) td').text()).toBe('5–12')
     })
 
     it('in French', async () => {
       store.status = { language: 'fr' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Personnage')
-      expect(rows(w)).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Autres']])
+      expect(rows(w)).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Statistiques avancées']])
       expect(w.get('table.resistances thead th').text()).toBe('avec objets (base)')
       expect(w.findAll('.legend-row .sample').map((s) => s.element.parentElement!.textContent)).toEqual([
         'Augmenté par les objets',
@@ -1505,7 +1540,7 @@ describe('sheet of the character', () => {
       await openTab(w, 'Mercenaire')
       expect(rows(w, 'mercenary')).toEqual([
         ['doll', 'Statistiques'],
-        ['Résistances', 'Autres'],
+        ['Résistances', 'Statistiques avancées'],
       ])
     })
 
@@ -1513,12 +1548,12 @@ describe('sheet of the character', () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet({ ...WITH_MERC, name: 'MuleA' }, {}, 'Character')
-      expect(rows(w)).toEqual([['Statistics'], ['Resistances', 'Other']])
+      expect(rows(w)).toEqual([['Statistics'], ['Resistances', 'Advanced statistics']])
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
       await openTab(w, 'Mercenary')
       expect(wearer(w, 'mercenary').findComponent({ name: 'MercenaryCard' }).exists()).toBe(true)
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
-      expect(rows(w, 'mercenary')).toEqual([['Statistics'], ['Resistances', 'Other']])
+      expect(rows(w, 'mercenary')).toEqual([['Statistics'], ['Resistances', 'Advanced statistics']])
     })
 
     it('shows none during the reading', async () => {
@@ -1852,12 +1887,11 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     expect(card(w).exists()).toBe(false)
   })
 
-  it('leaves the card of the Items tab docked, open after a click outside or Escape', async () => {
+  it('leaves the card of the Items tab docked, open after a click outside', async () => {
     const w = await overview()
     await click(tabButton(w, 'Items').element)
     await click(w.get('.list .item').element)
     await click(w.get('.files').element)
-    await press(document.body, 'Escape')
     expect(w.get('.card-beside > .card-column').classes()).not.toContain('floating')
   })
 
@@ -1893,6 +1927,17 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
         expect(currentTab(w)).toBe('Character')
         expect(shown(w)).toBe(name)
       }
+    })
+
+    it('closes with Escape together with the pinned detail of a value, which keeps the focus', async () => {
+      const w = await character()
+      const value = w.get('.stats-main button.value').element
+      await click(value)
+      await click(w.get('.stats-main .sources .link').element)
+      expect(card(w).exists()).toBe(true)
+      await press(document.activeElement!, 'Escape')
+      expect([card(w).exists(), w.find('.sources').exists()]).toEqual([false, false])
+      expect(document.activeElement).toBe(value)
     })
   })
 
@@ -2043,7 +2088,7 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       expect(chosen(w)).toEqual(['Anneau'])
       await click(cards(w)[0].get('.description').element)
       expect(chosen(w)).toEqual(['Épée'])
-      await press(document.activeElement!, 'Escape')
+      await cards(w)[0].get('button.close').trigger('click')
       expect(names(w)).toEqual(['Anneau'])
       expect(chosen(w)).toEqual(['Anneau'])
     })
@@ -2062,7 +2107,6 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       expect(before[0]).toEqual(['330px', '120px', 'translate(20px, 15px)'])
       await click(tabButton(w, 'Items').element)
       expect(cards(w)).toHaveLength(0)
-      await press(document.body, 'Escape')
       await click(tabButton(w, 'Overview').element)
       expect(names(w)).toEqual(['Épée', 'Anneau'])
       expect(cards(w).map((c) => c.get('button.pin').attributes('aria-pressed'))).toEqual(['true', 'false'])
@@ -2104,6 +2148,28 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       expect(wearers).toEqual([1, null])
     })
 
+    describe('closed by Escape', () => {
+      it('all go away at once, even pinned, and no item stays chosen', async () => {
+        const w = await two()
+        await press(document.activeElement!, 'Escape')
+        expect(names(w)).toEqual([])
+        expect(chosen(w)).toEqual([])
+        expect(document.activeElement).toBe(tile(w, 'Anneau').element)
+      })
+
+      it('the docked card of the Items tab goes away with the pinned ones, the focus back on its row', async () => {
+        const w = await two()
+        await click(tabButton(w, 'Items').element)
+        const row = w.get('.list .item.sel').element
+        await press(document.body, 'Escape')
+        expect(names(w)).toEqual([])
+        expect(w.find('.list .item.sel').exists()).toBe(false)
+        expect(document.activeElement).toBe(row)
+        await click(tabButton(w, 'Overview').element)
+        expect(names(w)).toEqual([])
+      })
+    })
+
     describe('after a new read of the sheet', () => {
       /** reads the sheet again, with these items */
       async function reread(w: W, items: ItemRecord[], character: Partial<CharacterInfo> = {}) {
@@ -2124,8 +2190,6 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
         expect(before[1]).toEqual(['354px', '144px', ''])
         expect(places(w)).toEqual(before)
         expect(chosen(w)).toEqual(['Épée'])
-        await press(document.body, 'Escape')
-        expect(names(w)).toEqual(['Anneau'])
       })
 
       it('shows the item as it is now, at its new place in the save', async () => {

@@ -82,6 +82,20 @@ mod tests {
     }
 
     #[test]
+    fn a_ligature_and_its_two_letters_find_the_same_names() {
+        for text in ["l'oeil", "L’ŒIL"] {
+            let names: Vec<&str> = search_names(Warlock, text, Fr)
+                .into_iter()
+                .map(|found| found.name)
+                .collect();
+            assert_eq!(names, ["L’Œil d’Etlich"], "{text}");
+        }
+        // the unique and set items named "Œil…", after L’Œil d’Etlich
+        assert_eq!(keys(Warlock, "oeil", Fr).len(), 6);
+        assert_eq!(keys(Warlock, "oeil", Fr), keys(Warlock, "œil", Fr));
+    }
+
+    #[test]
     fn a_set_item_comes_with_its_name_and_its_base_in_the_language_of_the_items() {
         let found = search_names(Warlock, "garde de civerb", Fr);
         assert_eq!(

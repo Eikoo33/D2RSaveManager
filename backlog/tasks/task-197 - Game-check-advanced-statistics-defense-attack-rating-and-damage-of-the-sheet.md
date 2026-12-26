@@ -1,0 +1,85 @@
+---
+id: TASK-197
+title: >-
+  Game check: advanced statistics, defense, attack rating and damage of the
+  sheet
+status: To Do
+assignee: []
+created_date: '2026-12-26T15:19:26Z'
+labels:
+  - game-data
+milestone: m-12
+dependencies: []
+type: game-check
+ordinal: 205000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User decision (2026-12-26, TASK-194): the rules of the advanced statistics, of the defense, of the attack rating and of the damage that no capture of the game confirms are delivered marked "deduced from the game, to check" in business-rules.md. This task checks them in the game. Confirmed already (reference Warlock Eikar, weapon set II): the 12 advanced lines, defense 259, attack rating 209, damage 2-10.
+
+Screens to capture: the Character screen, its Advanced Stats, or the panel of the mercenary.
+
+Advanced statistics
+1. Lines of the mercenary: the mercenary of Ilda.
+2. Own bonuses of a set and bonuses of the whole set: a character wearing several pieces of a set that gives one of these statistics.
+3. A per level statistic counted in its target: a worn item with magic find or gold per level (one line expected).
+4. Auras: Valhara, set II, "Level 1 Fanaticism Aura When Equipped"; two items with the same aura for the sum.
+5. Chances to cast: Valhara, set II (Enchant 10 at 2 %, Firestorm 10 at 5 %, Burst of Speed 1 at 5 %, Chilling Armor 15 at 20 %, Fade 15 at 1 %); two items with the same spell and level for the sum.
+6. Reanimate: a worn item with "Reanimate as".
+7. A sum at zero gives no line: a bonus and a malus that cancel.
+
+Damage of the character
+8. A weapon the character cannot use counts as bare hands: Eikar, set I (2-10 expected).
+9. One usable weapon and one unusable in hand.
+10. One-handed weapon, with then without a shield (sheet and card of the weapon).
+11. Two-handed weapon.
+12. Two-handed weapon with a grimoire: a Warlock, with then without the grimoire.
+13. Bow or crossbow: Valhara, set I (Eternity): physical 955-6584, fire 13-46, cold 3-7, lightning 1-30 expected.
+14. Sword for one or two hands held by a Barbarian, the other hand empty (the code takes the one-hand columns; the two-hand ones are as likely).
+15. The same sword held by another class.
+16. Ethereal weapon.
+17. One rounding after the three percents (capture 13).
+18. Flat damage of the items raised by the attributes: with then without an item "+N maximum damage".
+19. Enhanced damage of the weapon on its base only, that of the other items on the whole sum (capture 13).
+20. Maximum damage per level counted as flat damage (capture 13).
+21. Elemental rules taken from the mercenary, poison included: a character with two sources of poison.
+22. Cold, lightning, poison and magic counted in the single line of the game (fire is confirmed).
+23. Bare hands: base 1-2 and strength factor 100 are confirmed only together by the 2-10 of Eikar: a character without any item and a known strength.
+
+Defense of the character
+24. No own defense of the classes other than the Warlock: a character without items per class (dexterity / 4 expected).
+25. Shield or grimoire in hand: Eikar, set I (383 expected; his staff of set I carries +525 defense and must not count).
+26. Own set bonuses of an armour.
+27. Defense per level: an item that gives it, with then without.
+
+Attack rating of the character
+28. Class bonus (ToHitFactor) for the classes other than the Warlock: a character per class, without items.
+29. Attack rating per level.
+30. Percents added, per level included: two items with a percent.
+31. The percent applied to the whole, base included: an item with a percent, with then without.
+32. Bonuses against demons or undead left out.
+33. Total of the weapon set I of Eikar (209 expected).
+
+Attack rating of the mercenary
+34. Base of the type, AR + AR/Lvl x (L - Level): a mercenary without items (the one of Eikar).
+35. The term 5 x (dexterity - 7), and no class bonus: the same capture.
+36. Full computation with items: the mercenary of Ilda. 7137 expected; 4966 if only the dexterity of the items counts; 4895 without dexterity.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Each numbered rule is compared with a capture of the game and noted confirmed or wrong
+- [ ] #2 A rule found wrong gets its bug task
+- [ ] #3 business-rules.md loses the mark "to check" on each confirmed rule
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->

@@ -1,6 +1,7 @@
 //! Text search: normalization of the searched text and of the query, query syntax and matching.
 //! Query syntax: words separated by spaces (all required), "exact phrases" in double quotes,
 //! alternatives with `|`, exclusion with `-word`. Each word is searched at the start of a word.
+//! A number followed by a word of the sockets is one phrase: `2 sockets` finds that count only.
 
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
@@ -16,6 +17,25 @@ pub enum Term {
     Exclude(String),
 }
 
+/// Words that name the sockets of an item, in English and in French, normalized. The searched text
+/// of an item holds them all, so that each one finds it whatever the language.
+const SOCKET_WORDS: [&str; 8] = [
+    "socket",
+    "sockets",
+    "socketed",
+    "serti",
+    "chasse",
+    "chasses",
+    "emplacement",
+    "emplacements",
+];
+
+/// Searched text of an item with `count` sockets: every word of the sockets, each one after the
+/// count, so that the phrase `2 sockets` finds the items with 2 sockets only.
+pub fn socket_text(count: u32) -> String {
+    SOCKET_WORDS.map(|word| format!("{count} {word}")).join(" ")
+}
+
 /// Normalized text for the search: canonical decomposition, marks removed (`\p{M}`), lowercase
 /// (Unicode, final sigma included), typographic apostrophe and no-break space
 /// replaced by their ASCII forms.
@@ -25,6 +45,21 @@ pub fn normalize(s: &str) -> String {
         .to_lowercase()
         .replace('’', "'")
         .replace('\u{A0}', " ")
+}
+
+/// `s` with each ligature written as its two letters, the rest unchanged: a capital one gives a
+/// capital then a small letter.
+pub fn spell_ligatures(s: &str) -> String {
+    s.replace('Œ', "Oe")
+        .replace('œ', "oe")
+        .replace('Æ', "Ae")
+        .replace('æ', "ae")
+}
+
+/// Text that gives the place of `name` in a list sorted by name: normalized, its ligatures as two
+/// letters.
+pub fn sort_text(name: &str) -> String {
+    spell_ligatures(&normalize(name))
 }
 
 /// Letter or number of the normalized text (categories `L` and `N`). `is_alphanumeric` is
@@ -42,9 +77,11 @@ fn is_word_char(c: char) -> bool {
         )
 }
 
-/// Words of the normalized `s`, separated by one space, without surrounding spaces.
+/// Words of the normalized `s`, separated by one space, without surrounding spaces. The ligatures
+/// become their two letters. [`normalize`] keeps them, because it also gives the keys of the
+/// runewords.
 fn word_list(s: &str) -> String {
-    normalize(s)
+    spell_ligatures(&normalize(s))
         .split(|c| !is_word_char(c))
         .filter(|word| !word.is_empty())
         .collect::<Vec<_>>()
@@ -82,6 +119,26 @@ fn split_terms(norm: &str) -> Vec<String> {
     terms
 }
 
+/// `terms`, each number followed by a word of the sockets joined to it as one phrase.
+fn join_socket_counts(terms: Vec<String>) -> Vec<String> {
+    let mut joined: Vec<String> = Vec::new();
+    for term in terms {
+        match joined.last_mut() {
+            Some(count) if is_number(count) && SOCKET_WORDS.contains(&term.as_str()) => {
+                count.push(' ');
+                count.push_str(&term);
+            }
+            _ => joined.push(term),
+        }
+    }
+    joined
+}
+
+/// Whether `term` only holds digits.
+fn is_number(term: &str) -> bool {
+    term.chars().all(|c| c.is_ascii_digit())
+}
+
 /// Term of one alternative (trimmed first, then the leading `-`), `None` without words. A lone
 /// `-` has no words either way.
 fn alternative(alt: &str) -> Option<Term> {
@@ -108,7 +165,7 @@ pub fn parse_query(q: Option<&str>) -> Vec<Vec<Term>> {
     let Some(q) = q else {
         return Vec::new();
     };
-    split_terms(&normalize(q))
+    join_socket_counts(split_terms(&normalize(q)))
         .iter()
         .map(|term| term.split('|').filter_map(alternative).collect::<Vec<_>>())
         .filter(|group| !group.is_empty())
@@ -127,7 +184,9 @@ pub fn matches(text: &str, query: &[Vec<Term>]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Term, matches, normalize, parse_query, words};
+    use super::{
+        Term, matches, normalize, parse_query, socket_text, sort_text, spell_ligatures, words,
+    };
 
     fn include(word: &str) -> Term {
         Term::Include(String::from(word))
@@ -185,6 +244,30 @@ mod tests {
         assert_eq!(normalize("L’arc\u{A0}X"), "l'arc x");
     }
 
+    // --- ligatures ---
+
+    #[test]
+    fn a_ligature_is_spelled_as_its_two_letters_the_rest_unchanged() {
+        assert_eq!(
+            spell_ligatures("Œil, cœur, Æther, præfix, L’Été ß"),
+            "Oeil, coeur, Aether, praefix, L’Été ß"
+        );
+    }
+
+    #[test]
+    fn a_name_is_sorted_normalized_its_ligatures_as_two_letters() {
+        let mut names = [
+            "Zod", "Ofir", "Œil", "Odin", "œdème", "Afro", "Æther", "Adria", "Éclat",
+        ];
+        names.sort_by_key(|name| sort_text(name));
+        assert_eq!(
+            names,
+            [
+                "Adria", "Æther", "Afro", "Éclat", "Odin", "œdème", "Œil", "Ofir", "Zod"
+            ]
+        );
+    }
+
     // --- words ---
 
     #[test]
@@ -195,6 +278,16 @@ mod tests {
         );
         assert_eq!(words("l’arc"), " l arc ");
         assert_eq!(words("  -Ber-  "), " ber ");
+    }
+
+    #[test]
+    fn words_writes_the_ligature_of_oe_as_two_letters() {
+        assert_eq!(words("L’Œil, cœur"), " l oeil coeur ");
+    }
+
+    #[test]
+    fn words_writes_the_ligature_of_ae_as_two_letters() {
+        assert_eq!(words("Æther, præfix"), " aether praefix ");
     }
 
     #[test]
@@ -328,6 +421,49 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_number_and_a_word_of_the_sockets_are_one_phrase() {
+        assert_eq!(
+            parse_query(Some("sword 2 Châsses 3 skills")),
+            vec![
+                vec![include(" sword")],
+                vec![include(" 2 chasses")],
+                vec![include(" 3")],
+                vec![include(" skills")]
+            ]
+        );
+    }
+
+    #[test]
+    fn a_number_is_apart_from_a_word_of_the_sockets_that_does_not_follow_it() {
+        for (query, first, second) in [
+            ("sockets 2", " sockets", " 2"),
+            ("20% sockets", " 20", " sockets"),
+            ("+2 sockets", " 2", " sockets"),
+            ("2 sock", " 2", " sock"),
+        ] {
+            assert_eq!(
+                parse_query(Some(query)),
+                vec![vec![include(first)], vec![include(second)]],
+                "{query}"
+            );
+        }
+        assert_eq!(
+            parse_query(Some("2 -sockets")),
+            vec![vec![include(" 2")], vec![exclude(" sockets")]]
+        );
+    }
+
+    // --- socket_text ---
+
+    #[test]
+    fn the_text_of_the_sockets_holds_the_count_before_each_word() {
+        assert_eq!(
+            socket_text(1),
+            "1 socket 1 sockets 1 socketed 1 serti 1 chasse 1 chasses 1 emplacement 1 emplacements"
+        );
+    }
+
     // --- matches ---
 
     #[test]
@@ -341,6 +477,27 @@ mod tests {
         assert!(!matches_query(&text, "rune -charme"));
         assert!(matches_query(&text, "\"charme mineur\""));
         assert!(matches_query(&text, "VITESSE 20%"));
+    }
+
+    #[test]
+    fn a_ligature_and_its_two_letters_find_each_other() {
+        for text in ["Œil d’Æther", "Oeil d’Aether"].map(words) {
+            for query in [
+                "oeil",
+                "œil",
+                "OEIL",
+                "ŒIL",
+                "oe",
+                "aether",
+                "ÆTHER",
+                "\"œil d\"",
+            ] {
+                assert!(matches_query(&text, query), "{query} in {text}");
+            }
+            for query in ["eil", "ether", "-œil", "-oeil"] {
+                assert!(!matches_query(&text, query), "{query} in {text}");
+            }
+        }
     }
 
     #[test]

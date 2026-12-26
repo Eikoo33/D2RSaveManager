@@ -12,9 +12,6 @@ const EQUIPPED = statValues({
   life: 1234,
   resistances: { fire: [75, 75, 15], cold: [30, -10, -70], lightning: [0, -40, -100], poison: [-10, -50, -110] },
   maxResistances: { fire: 80, cold: 75, lightning: 75, poison: 75 },
-  castRate: 20,
-  magicFind: 150,
-  damageReduced: 7,
 })
 
 /** rows of the statistics, resistances left out: [label, base, with items] */
@@ -122,22 +119,10 @@ describe('statistics of a wearer', () => {
     expect(rows(w).map((r) => r[0])).toEqual(['Strength', 'Dexterity', 'Life'])
   })
 
-  it('shows every speed, find and reduction that is not 0, in French', () => {
+  it('shows the main statistics and the resistances in French', () => {
     store.status = { language: 'fr' } as Status
-    const all = statValues({
-      attackSpeed: 1,
-      castRate: 2,
-      hitRecovery: 3,
-      runWalk: 4,
-      blockRate: 5,
-      magicFind: 6,
-      goldFind: 7,
-      damageReduced: 8,
-      damageReducedPercent: 9,
-      magicDamageReduced: 10,
-    })
-    const part = (only: 'main' | 'resistances' | 'others') =>
-      mount(StatsPanel, { props: { base: BASE, equipped: all, points: { stat: 0, skill: 0 }, only } })
+    const part = (only: 'main' | 'resistances') =>
+      mount(StatsPanel, { props: { base: BASE, equipped: BASE, points: { stat: 0, skill: 0 }, only } })
     const main = part('main')
     expect(main.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'Avec objets'])
     const res = part('resistances')
@@ -164,41 +149,6 @@ describe('statistics of a wearer', () => {
       ['Vie', '55', '55'],
       ['Mana', '10', '10'],
     ])
-    const others = part('others')
-    expect(others.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Avec objets'])
-    expect(rows(others)).toEqual([
-      ["Vitesse d'attaque", '1 %'],
-      ['Vitesse de sort', '2 %'],
-      ['Récupération après un coup', '3 %'],
-      ['Marche/course', '4 %'],
-      ['Vitesse de blocage', '5 %'],
-      ["Découverte d'objets magiques", '6 %'],
-      ["Découverte d'or", '7 %'],
-      ['Dégâts réduits', '8'],
-      ['Dégâts réduits (%)', '9 %'],
-      ['Dégâts magiques réduits', '10'],
-    ])
-  })
-
-  describe('other statistics', () => {
-    it('shows the other statistics only, without a base column (always 0), with items in blue', () => {
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'others' } })
-      expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
-      expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'With items'])
-      expect(w.find('td.base').exists()).toBe(false)
-      expect(rows(w)).toEqual([
-        ['Faster cast rate', '20%'],
-        ['Magic find', '150%'],
-        ['Damage reduced', '7'],
-      ])
-      expect(row(w, 'Magic find').get('td.equipped').classes()).toContain('raised')
-    })
-
-    it('shows a dash when no other statistic has a value', () => {
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: BASE, only: 'others' } })
-      expect(w.find('table').exists()).toBe(false)
-      expect(w.get('.none').text()).toBe('—')
-    })
   })
 
   describe('detail of a value with items, on hover', () => {
@@ -326,29 +276,14 @@ describe('statistics of a wearer', () => {
       expect(res.find('.sources').exists()).toBe(false)
     })
 
-    it('keeps the percent sign of a statistic in percent', async () => {
-      const sources = breakdown({ castRate: [line('item', 20, 'Spirit')] })
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'others' } })
-      const cell = row(w, 'Faster cast rate').get('td.equipped')
-      await cell.trigger('mouseenter')
-      expect(tip(w)).toEqual([
-        ['Spirit', '+20%'],
-        ['Total', '20%'],
-      ])
-      await cell.trigger('mouseleave')
-      expect(w.find('.sources').exists()).toBe(false)
-    })
-
     it('pins the detail of a value with the focus, and asks to show the item clicked in it', async () => {
       const shako = { ...line('item', 15, 'Shako'), itemId: 'shako' }
       const sources = breakdown({
         strength: [shako],
-        castRate: [shako],
         resistances: { ...breakdown().resistances, cold: [[shako], [], []] },
       })
       const parts = [
         ['main', 'Strength', '45'],
-        ['others', 'Faster cast rate', '20%'],
         ['resistances', 'Cold', '30'],
       ] as const
       for (const [only, label, value] of parts) {
@@ -380,7 +315,7 @@ describe('statistics of a wearer', () => {
     })
   })
 
-  describe('defence and damage of the mercenary', () => {
+  describe('defence, attack rating and damage', () => {
     const DEFENSE = { base: 120, withItems: 380, sources: [] }
 
     it('shows the defence, base and with items, in a table under the main statistics', () => {
@@ -423,6 +358,43 @@ describe('statistics of a wearer', () => {
       expect((await hover()).map((r) => r[0])).toEqual(['Base', 'Shako', 'Défense améliorée', 'Dextérité', 'Total'])
     })
 
+    it('shows the attack rating under the defence: base, with items and detail', async () => {
+      const sources: SourceLine[] = [
+        { kind: 'base', name: null, pieces: null, itemId: null, value: 70 },
+        { kind: 'item', name: 'Doom Turn', pieces: null, itemId: 'ring', value: 104 },
+        { kind: 'dexterity', name: null, pieces: null, itemId: null, value: 35 },
+      ]
+      const attackRating = { base: 70, withItems: 209, sources }
+      const w = mount(StatsPanel, {
+        props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, attackRating, only: 'main' },
+      })
+      const row = w.get('table.combat tbody tr:nth-child(2)')
+      expect(row.findAll('th, td').map((c) => c.text())).toEqual(['Attack rating', '70', '209'])
+      expect(row.get('td.equipped').classes()).toContain('raised')
+      await row.get('button.value').trigger('focusin')
+      expect(w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+        ['Base', '70'],
+        ['Doom Turn', '+104'],
+        ['Dexterity', '+35'],
+        ['Total', '209'],
+      ])
+      await w.get('.sources button.link').trigger('click')
+      expect(w.emitted('pick')).toEqual([['ring']])
+    })
+
+    it('names the percentage of the attack rating as its bonus, in English and in French', async () => {
+      const sources: SourceLine[] = [{ kind: 'percent', name: null, pieces: null, itemId: null, value: 4606 }]
+      const label = async () => {
+        const attackRating = { base: 0, withItems: 4606, sources }
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, attackRating, only: 'main' } })
+        await w.get('table.combat td.equipped').trigger('mouseenter')
+        return w.get('.sources th').text()
+      }
+      expect(await label()).toBe('Attack rating bonus')
+      store.status = { language: 'fr' } as Status
+      expect(await label()).toBe("Bonus au taux d'attaque")
+    })
+
     it('asks to show the item clicked in the pinned detail of the defence', async () => {
       const sources: SourceLine[] = [{ kind: 'item', name: 'Shako', pieces: null, itemId: 'shako', value: 260 }]
       const w = mount(StatsPanel, {
@@ -450,6 +422,7 @@ describe('statistics of a wearer', () => {
       kind,
       name,
       pieces,
+      itemId: null,
       min,
       max,
     })
@@ -477,7 +450,7 @@ describe('statistics of a wearer', () => {
     ]
     /** row of the damage, under the defence */
     const damageRow = (w: ReturnType<typeof mount>) => w.get('table.combat tbody tr:nth-child(2)')
-    const mountDamage = (damage: DamageLine[]) =>
+    const mountDamage = (damage: DamageLine[] | null) =>
       mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage, only: 'main' } })
     /** lines of the detail shown: [label, values…] */
     const tip = (w: ReturnType<typeof mount>) =>
@@ -494,6 +467,15 @@ describe('statistics of a wearer', () => {
       // share
       expect(cell.classes()).toEqual(['detailed', 'damage', 'lightning'])
       expect(cell.attributes('colspan')).toBe('2')
+    })
+
+    it('shows a dash for the damage of two weapons, with a tip that says why, in English and in French', () => {
+      const cell = () => damageRow(mountDamage(null)).get('td')
+      expect(cell().text()).toBe('—')
+      expect(cell().attributes('title')).toBe('The damage with two weapons is not computed yet.')
+      expect(cell().find('button').exists()).toBe(false)
+      store.status = { language: 'fr' } as Status
+      expect(cell().attributes('title')).toBe('Les dégâts avec deux armes ne sont pas encore calculés.')
     })
 
     describe('colour of the row of the damage: the one of its largest elemental share, as in the game', () => {

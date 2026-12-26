@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
 import { formatNumber, locale, t, tCount } from '../i18n'
-import { openWindows } from '../escape'
-import { normalizeSearchText } from '../searchText'
+import { useTabEscape } from '../escape'
+import { nameFilter } from '../searchText'
+import { onDemand } from '../onDemand'
+import { views } from '../views'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
-import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import { freeSpace } from '../freeSpace'
@@ -15,6 +16,9 @@ import SizeSelect from './SizeSelect.vue'
 import FolderBadge from './FolderBadge.vue'
 import CharacterCard from './CharacterCard.vue'
 import CharacterRow from './CharacterRow.vue'
+
+/** loaded when the first sheet opens */
+const CharacterDetail = onDemand(views.characterSheet)
 
 const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
@@ -170,23 +174,8 @@ function openCharacter(c: CharacterInfo) {
   opened.value = c
 }
 
-/**
- * Escape closes the sheet of a character, like its cross, when nothing else has a use for the key: neither a card, a
- * menu nor a window that has just closed (it stops the event, or prevents its default action), nor a window still open,
- * nor a search field that holds a text. Listened to on the window, after everything that listens to the page.
- */
-function onEscape(e: KeyboardEvent) {
-  if (e.key !== 'Escape' || e.defaultPrevented || openWindows().length) return
-  if ((e.target as Element).closest<HTMLInputElement>('input[type="search"]')?.value) return
-  opened.value = null
-}
-const listen = () => window.addEventListener('keydown', onEscape)
-const ignore = () => window.removeEventListener('keydown', onEscape)
-// the tab is kept alive behind the others
-onMounted(listen)
-onActivated(listen)
-onDeactivated(ignore)
-onBeforeUnmount(ignore)
+/** Escape closes the sheet of a character, like its cross */
+useTabEscape(() => (opened.value = null))
 
 // classes present in the saves, with their number of characters in the current folder
 const classes = computed(() => {
@@ -200,12 +189,12 @@ const classes = computed(() => {
 })
 
 const visible = computed(() => {
-  const f = normalizeSearchText(filter.value.trim())
+  const matchesName = nameFilter(filter.value)
   const list = characters.value.filter(
     (c) =>
       c.folder === folder.value &&
       (classFilter.value < 0 || c.classId === classFilter.value) &&
-      (!f || normalizeSearchText(c.name).includes(f)) &&
+      matchesName(c.name) &&
       // search for room: only the mules where the chosen size still fits
       (!spaceSize.value || (isMule(c.name) && (spaceFor(c) ?? 0) > 0)),
   )

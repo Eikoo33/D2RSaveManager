@@ -1,10 +1,10 @@
 ---
 id: TASK-193
 title: 'Search: find items by their number of sockets, in both languages'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-26T12:31:48Z'
-updated_date: '2026-12-26T13:57:43Z'
+updated_date: '2026-12-26T17:13:00Z'
 labels:
   - backend
   - game-data
@@ -32,19 +32,19 @@ Found during TASK-180 (search index of d2r-app, indexed text of the sockets).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A search for the word of the sockets finds the items with one socket and the items with several, in English
-- [ ] #2 The same search works in French, with the words decided at the start of the task
-- [ ] #3 A search for a count and the word finds the items with that number of sockets
-- [ ] #4 business-rules.md and rules-implementation.md describe the indexed text of the sockets
+- [x] #1 A search for the word of the sockets finds the items with one socket and the items with several, in English
+- [x] #2 The same search works in French, with the words decided at the start of the task
+- [x] #3 A search for a count and the word finds the items with that number of sockets
+- [x] #4 business-rules.md and rules-implementation.md describe the indexed text of the sockets
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -74,4 +74,12 @@ Decisions:
 | 2026-12-26 | Changed: the task is developed on its own branch `feature/search-sockets`, created from `main`, for release 1.9 (replaces the branch `feature/overlay`) | user |
 
 | 2026-12-26 | Increment 1 merged into feature/search-sockets (merge 5d1c66e9; work 83833c5e, documents 2caf937b, wording 5e867ed6 and 1d5e8bef). Rust runner: GATES OK, 3409 passed, 2 ignored. Front runner: 4103 tests, 162 files, 100 % lines and branches, gate without gap, build green (run at 83833c5e; only documents changed after). Left before the merge into main: PDF of the user guide, the user's word that the feature is finished. | orchestrator |
+
+| 2026-12-26 | PDF of the user guide regenerated on feature/search-sockets (6959fe07; 64 pages; title page 1.9.0-beta from package.json). No screenshot to retake. Left: the user's word to merge into main. | orchestrator |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Search by number of sockets. Merge commit into main: e2dd3d90. A count typed right before a socket word finds the items with exactly that number of sockets, in English and in French. Runners on main at b0b50c95: Rust GATES OK (3490 tests, 2 ignored), front 4115 tests in 163 files, 100 % lines and branches, gate no gap, build green. User guide PDF regenerated on main (de05c6c5). Ships in release 1.9. Groma scan and lint are deferred to the end of the overlay feature (user decision of 2026-12-26), so that DoD item stays open.
+<!-- SECTION:FINAL_SUMMARY:END -->

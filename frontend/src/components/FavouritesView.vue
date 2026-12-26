@@ -14,9 +14,10 @@ import ItemCardColumn from './ItemCardColumn.vue'
  * Favourites sub-tab of the Transfer tab, in three windows as high as the tab, each scrolling inside its frame: the
  * lists (`FavouriteLists`), the items of the chosen list (`FavouriteEntries`) and the search "Add items"
  * (`FavouriteAddItems`). They all stay without a list. The hovering of an item (its first copy) or of a result opens
- * its floating card beside its row, as in Move: it stays when the pointer leaves the row, the next one replaces it, and
- * it can be pinned or closed; the scrolling of a list closes it, unless it is pinned. Each window runs its own
- * actions; this view keeps what they share: the chosen list, the filter on an item, the cards.
+ * its floating card beside its row, as in Move: it closes by itself 2 seconds after the pointer has left the row and
+ * the card, and the row stays marked. The next one replaces it, and it can be pinned or closed; the scrolling of a
+ * list closes it, unless it is pinned. Each window runs its own actions; this view keeps what they share: the chosen
+ * list, the filter on an item, the cards.
  * The chosen list is kept as long as the tab stays mounted. The lists are those of the `favourites` module, read again
  * at each change of the saves (a failure to read them is only the toast of the module); a refusal of another action is
  * shown in the window of the action (the lists, or the items), until the next action; the one of the items also goes
@@ -93,7 +94,7 @@ const rowsOf = (source: Source) =>
 /** floating cards of the hovered items, beside their row; the hovering of an item not found has none */
 const {
   cards,
-  front,
+  shownId,
   hover,
   closeUnpinned,
   refresh: refreshCards,
@@ -135,11 +136,11 @@ onDeactivated(() => (active.value = false))
         v-model:refusal="entryRefusal"
         :list="current"
         :asked-id="askedId"
-        :shown-id="front?.item.id"
+        :shown-id="shownId"
         @hover="(e) => hover({ favourite: e.id })"
         @open-move="emit('openMove')"
       />
-      <FavouriteAddItems :list="current" :shown-id="front?.item.id" @hover="(r) => hover({ result: r })" />
+      <FavouriteAddItems :list="current" :shown-id="shownId" @hover="(r) => hover({ result: r })" />
     </div>
     <div v-if="active" class="item-cards">
       <ItemCardColumn

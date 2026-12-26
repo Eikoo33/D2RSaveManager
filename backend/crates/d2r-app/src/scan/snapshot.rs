@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_core::save_files::{base_name, extension};
+use d2r_core::search::spell_ligatures;
 use d2r_core::translations::text;
 use d2r_save::character::Character;
 use d2r_save::error::ReadError;
@@ -782,7 +783,7 @@ fn add_to_fingerprint(fingerprint: i64, file: &Path, metadata: FileMetadata) -> 
         .wrapping_add(metadata.size as i64)
 }
 
-/// The folders to walk: the root, then its archive folders sorted by lower case name.
+/// The folders to walk: the root, then its archive folders sorted by lower case name, the ligatures as two letters.
 fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
     let entries = store.list(root).unwrap_or_else(|error| {
         warn_unlistable(&error);
@@ -791,13 +792,14 @@ fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
     with_archive_folders(store, root, entries)
 }
 
-/// The root, then the archive folders among its `entries`, sorted by lower case name.
+/// The root, then the archive folders among its `entries`, sorted by lower case name, the
+/// ligatures as two letters.
 fn with_archive_folders(store: &dyn SaveStore, root: &Path, entries: Vec<PathBuf>) -> Vec<PathBuf> {
     let mut archives: Vec<PathBuf> = entries
         .into_iter()
         .filter(|dir| is_archive_folder(store, dir))
         .collect();
-    archives.sort_by_cached_key(|dir| file_name(dir).to_lowercase());
+    archives.sort_by_cached_key(|dir| spell_ligatures(&file_name(dir).to_lowercase()));
     let mut dirs = vec![root.to_path_buf()];
     dirs.extend(archives);
     dirs
@@ -1092,6 +1094,14 @@ mod tests {
             .map(|f| f.name)
             .collect();
         assert_eq!(names, ["", "\u{E000}", "\u{FF5E}", "\u{1F600}"]);
+    }
+
+    #[test]
+    fn an_archive_folder_with_a_ligature_is_sorted_as_its_two_letters() {
+        let store = FakeStore::new(&[], &["Zed", "Ofir", "Œuf", "Odin"]);
+        let folders = scan(&store, &saves(""), ENGLISH).folders;
+        let names: Vec<&str> = folders.iter().map(|folder| folder.name.as_str()).collect();
+        assert_eq!(names, ["", "Odin", "Œuf", "Ofir", "Zed"]);
     }
 
     #[test]

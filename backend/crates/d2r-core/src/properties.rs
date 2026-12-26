@@ -52,6 +52,10 @@ const SKILL: i32 = 22;
 /// `item_addclassskills` (`sor`, `war`…), the element of `item_elemskill` (`fireskill`).
 const LAYER_FROM_VAL: i32 = 21;
 
+/// Function of a property whose stat is a chance to cast a skill (`gethit-skill`): the skill is
+/// the parameter of the property, the chance its value and the level of the skill its maximum.
+const CHANCE_TO_CAST: i32 = 11;
+
 /// A property of a row of a table: its code, its parameter and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Property {
@@ -63,7 +67,7 @@ pub struct Property {
     /// Its value: the minimum of the row, equal to its maximum for a fixed value.
     pub value: i32,
     /// The maximum of the row, the value of a maximum damage (function 16: the fire damage of
-    /// the Ral rune, 5 to 30).
+    /// the Ral rune, 5 to 30), the level of the skill of a chance to cast (function 11).
     pub max: i32,
 }
 
@@ -78,14 +82,16 @@ struct PropertyStat {
 }
 
 impl PropertyStat {
-    /// The layer of the stat, as an item saves it, for a property of parameter `param`: the
-    /// `val` of its row for a class or an element, the skill tab or the skill of `param`, 0
-    /// otherwise.
-    fn layer(&self, param: i32) -> i32 {
+    /// The layer of the stat, as an item saves it, for `property`: the `val` of its row for a
+    /// class or an element, the skill tab or the skill of the parameter, the skill × 64 + its
+    /// level for a chance to cast, 0 otherwise.
+    fn layer(&self, property: &Property) -> i32 {
+        let param = property.param;
         match self.function {
             LAYER_FROM_VAL => self.val,
             SKILL_TAB => param / 3 * 8 + param % 3,
             SKILL => param,
+            CHANCE_TO_CAST => (param << 6) + property.max,
             _ => 0,
         }
     }
@@ -146,7 +152,7 @@ impl Properties {
                     MAX_DAMAGE => property.max,
                     _ => property.value,
                 };
-                let layer = definition.layer(property.param);
+                let layer = definition.layer(property);
                 Some(ItemStat { id, layer, value })
             })
             .collect()
@@ -159,7 +165,9 @@ mod tests {
 
     use super::{Properties, Property};
     use crate::codec_tables::CodecTables;
+    use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
+    use crate::language::Language;
 
     /// The stats of the property `code` of parameter `param` and of value `value`, by
     /// `properties`.
@@ -299,6 +307,35 @@ mod tests {
                 assert_eq!(stats, [expected], "{kind:?}");
             }
         }
+    }
+
+    #[test]
+    fn a_chance_to_cast_gives_its_stat_with_the_skill_and_its_level() {
+        // Cow King's Leathers complete: 25 % chance to cast level 5 of the skill 42 when struck,
+        // the skill in the parameter, the chance in the minimum and the level in the maximum
+        let property = Property {
+            code: "gethit-skill".to_owned(),
+            param: 42,
+            value: 25,
+            max: 5,
+        };
+        let layer = 42 * 64 + 5;
+        assert_eq!(
+            Properties::game(GameKind::Warlock)
+                .stats(CodecTables::game(GameKind::Warlock), &property),
+            [ItemStat {
+                id: 201,
+                layer,
+                value: 25
+            }]
+        );
+        let text = ItemDescriber::game(GameKind::Warlock)
+            .summed_stat_text(201, layer, 25, Language::En)
+            .map(|summed| summed.text);
+        assert_eq!(
+            text.as_deref(),
+            Some("25% Chance to cast level 5 Static Field when struck")
+        );
     }
 
     #[test]

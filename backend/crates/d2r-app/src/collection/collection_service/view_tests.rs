@@ -596,6 +596,20 @@ fn a_found_entry_is_owned_while_the_scan_sees_a_copy_and_each_copy_says_where_it
 }
 
 #[test]
+fn the_copies_of_a_found_entry_are_sorted_by_owner_a_ligature_as_its_two_letters() {
+    let store = holding(WARLOCK, &[("rune:r30", scanned(NOW))]);
+    let runes = ["/Zed", "/Ofir", "/Œuf", "/Odin"]
+        .map(|owner| held(owner, 0, Location::Inventory, described("r30")));
+    let shown = view(&store, &snapshot(WARLOCK, runes.into(), Vec::new()));
+    let owners: Vec<&str> = entry(&shown, "rune:r30")
+        .copies
+        .iter()
+        .map(|copy| copy.owner.owner_name.as_str())
+        .collect();
+    assert_eq!(owners, ["Odin", "Œuf", "Ofir", "Zed"]);
+}
+
+#[test]
 fn a_find_gives_its_date_its_origin_its_source_and_whether_it_is_a_novelty() {
     let andariel = Find {
         found_at: Timestamp::from_millis(NEW_YEAR),

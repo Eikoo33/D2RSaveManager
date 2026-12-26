@@ -444,7 +444,7 @@ describe('FavouritesView, adding from the search', () => {
     expect(w.find('.entries-column .refused').exists()).toBe(false)
   })
 
-  it('shows the card of the result hovered or taken by the keyboard, and keeps it when it is left', async () => {
+  it('shows the card of the result hovered or taken by the keyboard, still there just after the leave', async () => {
     const w = await view()
     const card = () => w.findAll('.item-card .tooltip .name').map((n) => n.text())
     await searched(w, 'x')
@@ -577,6 +577,21 @@ describe('FavouritesView, floating cards', () => {
     expect(names(w)).toEqual([])
   })
 
+  it('stays when Escape empties the search that holds a text, then closes', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    const field = w.get<HTMLInputElement>('.add-items input[type=search]')
+    await field.setValue('x')
+    const press = async () => {
+      field.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      await flushPromises()
+    }
+    await press()
+    expect([field.element.value, ...names(w)]).toEqual(['', 'Venom Grip'])
+    await press()
+    expect(names(w)).toEqual([])
+  })
+
   it('follows its row when the windows change their size, and when a refusal pushes the rows down', async () => {
     const w = await opened()
     await hover(w, '.entry', 0)
@@ -605,6 +620,74 @@ describe('FavouritesView, floating cards', () => {
     expect(names(w)).toEqual(['Venom Grip', 'Harlequin Crest'])
     await scroll(w.get('.entries-column .window-body').element)
     expect(names(w)).toEqual(['Venom Grip'])
+  })
+
+  describe('when a row is left', () => {
+    /** the pointer goes on this element: the browser fires `mouseover` before `mouseenter` */
+    async function pointAt(w: Page, selector: string) {
+      await w.get(selector).trigger('mouseover')
+      await w.get(selector).trigger('mouseenter')
+      await flushPromises()
+    }
+    async function wait(ms: number) {
+      vi.advanceTimersByTime(ms)
+      await flushPromises()
+    }
+
+    it.each([
+      ['.entry', 'Venom Grip'],
+      ['.result', 'Arachnid Mesh'],
+    ])('closes the card of %s 2 seconds after it is left, and keeps it marked', async (row, name) => {
+      const w = await opened()
+      await search(w)
+      await pointAt(w, row)
+      await pointAt(w, '.item-card .tooltip')
+      await wait(5000)
+      expect(names(w)).toEqual([name])
+      await pointAt(w, '.lists-column')
+      await wait(1999)
+      expect(names(w)).toEqual([name])
+      await wait(1)
+      expect(names(w)).toEqual([])
+      expect(marked(w)).toEqual([[row.slice(1), name]])
+      await pointAt(w, row)
+      expect(names(w)).toEqual([name])
+    })
+
+    it('neither starts nor stops the count when Escape empties the search', async () => {
+      const w = await opened()
+      vi.useFakeTimers()
+      const field = w.get<HTMLInputElement>('.add-items input[type=search]')
+      const emptyIt = async () => {
+        await field.setValue('x')
+        field.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+        await flushPromises()
+        expect(field.element.value).toBe('')
+      }
+      field.element.focus()
+      await pointAt(w, '.entry')
+      await emptyIt()
+      await wait(5000)
+      expect(names(w)).toEqual(['Venom Grip'])
+      await pointAt(w, '.lists-column')
+      await wait(1500)
+      await emptyIt()
+      await wait(499)
+      expect(names(w)).toEqual(['Venom Grip'])
+      await wait(1)
+      expect(names(w)).toEqual([])
+    })
+
+    it('keeps the card of a result while the keyboard focus is on its row', async () => {
+      const w = await opened()
+      await search(w)
+      w.findAll<HTMLElement>('.result button.pick')[0].element.focus()
+      await wait(5000)
+      expect(names(w)).toEqual(['Arachnid Mesh'])
+      w.get<HTMLElement>('.add-items input[type=search]').element.focus()
+      await wait(2000)
+      expect(names(w)).toEqual([])
+    })
   })
 
   it('stays beside its item when the lists are read again', async () => {

@@ -34,13 +34,13 @@
   min-width: 0;
 }
 .stats-main,
-.stats-others {
+.stats-advanced {
   flex: 0 1 340px;
 }
 .stats-resistances {
   flex: 0 1 440px;
 }
-/* second row (resistances and others), over their full width: separated from the
+/* second row (resistances and advanced statistics), over their full width: separated from the
    first one like two wrapped columns (vertical gap of .stats-columns) */
 .stats-row {
   margin-top: 12px;

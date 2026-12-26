@@ -1,5 +1,5 @@
 // Shared test data: statistics of a bearer (character sheets of the tests). Outside the application.
-import type { CharacterStats, StatBreakdown, StatValues } from './api'
+import type { AdvancedStatLine, CharacterStats, DetailedValue, StatBreakdown, StatValues } from './api'
 
 /** statistics of a bearer; `over` replaces the given fields */
 export const statValues = (over: Partial<StatValues> = {}): StatValues => ({
@@ -48,12 +48,30 @@ export const breakdown = (over: Partial<StatBreakdown> = {}): StatBreakdown => (
   ...over,
 })
 
+/** line of the advanced statistics, given by a single item; `over` replaces the given fields */
+export const advancedLine = (over: Partial<AdvancedStatLine> = {}): AdvancedStatLine => ({
+  stat: 'item_magicbonus',
+  layer: 0,
+  text: '74% Better Chance of Getting Magic Items',
+  value: 74,
+  numbered: true,
+  sources: [{ kind: 'item', name: 'Shako', pieces: null, itemId: 'Shako', value: 74 }],
+  ...over,
+})
+
+/** defence or attack rating that no item changes, without a detail */
+export const detailedValue = (base = 0, withItems = base): DetailedValue => ({ base, withItems, sources: [] })
+
 /** statistics of a character without points to spend, same values for the base and the two weapon sets */
-export const characterStats = (): CharacterStats => ({
+export const characterStats = (damage: CharacterStats['damage'] = [[], []]): CharacterStats => ({
   unusedStatPoints: 0,
   unusedSkillPoints: 0,
   base: statValues(),
   equipped: [statValues(), statValues()],
   equippedSources: [breakdown(), breakdown()],
   unusableItems: [[], []],
+  defense: [detailedValue(), detailedValue()],
+  attackRating: [detailedValue(), detailedValue()],
+  damage,
+  advanced: [[], []],
 })

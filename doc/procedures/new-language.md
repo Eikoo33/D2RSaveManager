@@ -459,17 +459,74 @@ The front end reads no game text:
 
 ### F3. Search text
 
-Nothing is language-specific in the search.
+Two sets of words are language-specific in the search. The searched text holds them in every language at once. Add the words of the new language to both:
+
+| Words | Where |
+|---|---|
+| the words of the sockets | `SOCKET_WORDS` of `backend/crates/d2r-core/src/search.rs`, in lower case and without accents |
+| the words of an ethereal item, "ethere ethereal" | `append_item` of `backend/crates/d2r-app/src/scan/search_index.rs` |
+
+For the words of the sockets:
+
+1. Add the words to `SOCKET_WORDS`: the singular, the plural and the word for "socketed".
+2. Raise the size in its type, `[&str; 8]`, to the new number of words.
+3. Update the tests that write the words in full:
+
+   | Test | File | What to change |
+   |---|---|---|
+   | `the_text_of_the_sockets_holds_the_count_before_each_word` | `search.rs` | the expected text |
+   | `the_searched_text_holds_the_item_its_socketed_items_then_where_it_lies` | `search_index.rs` | the expected text |
+   | `each_word_of_the_sockets_finds_every_item_with_sockets` | `search_index.rs` | the list of the words searched |
+   | `a_count_before_a_word_of_the_sockets_finds_that_number_of_sockets_only` | `search_index.rs` | the list of the words searched |
+
+4. Update the documents that list the words:
+
+   | Document | Passage |
+   |---|---|
+   | [business-rules.md](../functional/business-rules.md#sockets-in-the-searched-text) | "Sockets in the searched text", the table of the words |
+   | [functional-specification.md](../functional/functional-specification.md#ef-rech-02) | [`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02), "Sockets" |
+   | [user-guide.md](../functional/user-guide.md#searching-for-an-item) | "Searching for an item" |
+   | [rules-implementation.md](../technical/rules-implementation.md#sockets-in-the-searched-text) | "Sockets in the searched text", the example of the text |
+
+For the words of an ethereal item, the test `the_searched_text_holds_the_item_its_socketed_items_then_where_it_lies` also writes them in full.
+
+The rest of the search is the same for every language.
 
 - The backend normalises the text (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`):
   - NFD decomposition, every combining mark removed;
   - Unicode lower case;
   - `’` → `'`;
   - no-break space → space.
+- The backend then writes each ligature as two letters (`spell_ligatures`, same file): `œ` → `oe`, `æ` → `ae`. The other special letters, such as the German `ß`, stay as they are. The decision below is about them.
 - It matches each term against the **start of a word** (`matches`).
-- The front-end filters do the same (`frontend/src/searchText.ts`).
+- The front-end filters make the same replacements (`normalizeSearchText`, `frontend/src/searchText.ts`), ligatures included. Two of them filter by name: the filter of the characters and "Find by name" of the collection. These two also cut the text into words (`nameFilter`, same file). They find a part of the text anywhere in a name, not only at the start of a word.
 
-This suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
+*Decision* **A letter that players type in another way**, such as `ß` typed `ss`: ask whether the searches read both as the same text. If the answer is yes, the sorted lists read the letter in the same way too. Then follow these steps:
+
+1. **Backend, tests first**, in `backend/crates/d2r-core/src/search.rs`:
+   - a new test beside `words_writes_the_ligature_of_oe_as_two_letters` and `words_writes_the_ligature_of_ae_as_two_letters`;
+   - a text with the letter in `a_ligature_and_its_two_letters_find_each_other`;
+   - the letter, small and capital, in `a_ligature_is_spelled_as_its_two_letters_the_rest_unchanged`;
+   - a name with the letter in `a_name_is_sorted_normalized_its_ligatures_as_two_letters`.
+2. **Backend, code**: a `.replace(…)` for the small letter and one for the capital letter, in `spell_ligatures`, beside those of `œ` and `æ`. The search and the sorted lists both use this function. Do not change `normalize`: it also gives the keys of the runewords.
+3. **Front end, tests first**:
+
+   | Test | File |
+   |---|---|
+   | `writes a ligature as its two letters, whatever its case` | `frontend/src/searchText.test.ts` |
+   | `finds a ligature by its two letters, and the two letters by the ligature` | `frontend/src/itemMatch.test.ts` and `frontend/src/collectionWall.test.ts` |
+   | `filters by name, a ligature being the same as its two letters` | `frontend/src/components/CharactersView.test.ts` |
+   | `wants the words of one part one after the other` (`nameFilter`) | `frontend/src/searchText.test.ts` |
+   | `finds a part in the middle of a word, unlike the item search` (`nameFilter`) | `frontend/src/searchText.test.ts` |
+
+4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`.
+5. **Documents**, four sections:
+   - [Ligatures in the searched text](../functional/business-rules.md#ligatures-in-the-searched-text) of the business rules;
+   - [its implementation](../technical/rules-implementation.md#ligatures-in-the-searched-text);
+   - [Ligatures in the sorted names](../functional/business-rules.md#ligatures-in-the-sorted-names) of the business rules. Its last table tells how `ß` is read;
+   - [its implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
+
+The search suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
 
 ### F4. Names of the collection tiles
 

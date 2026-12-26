@@ -717,11 +717,111 @@ The lines logged, category `data`:
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
 | Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
+| Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
+| Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
+| Sockets in the searched text | `d2r-core` | `search::parse_query` | reads a query. It joins a number and the word of the sockets that follows it into one phrase (below) |
 | Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
 | Required level | `d2r-core` | `describe::required_level` | computes the required level |
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
+| Required strength and dexterity | `d2r-core` | `placement::attributes::given_stats` | lists the statistics an item gives |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
 | Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
+
+`given_stats` lists the statistics in this order:
+
+1. those of the item itself;
+2. those of its runeword;
+3. those of its jewels;
+4. those of its runes and gems (`gems.txt`).
+
+It leaves the set bonuses out.
+
+Three computations read this list:
+
+- `required_attributes`, for the requirement percent;
+- the description of the item;
+- the statistics of a wearer.
+
+### Ligatures in the searched text
+
+`word_list` of `d2r-core` `search` cuts a text into words, in these steps:
+
+1. It calls `normalize`. This function removes the accents and lowers the capitals. It writes `’` as `'` and a no-break space as a space.
+2. It calls `spell_ligatures`, which writes `œ` as `oe` and `æ` as `ae`.
+3. It cuts the text into words, at every character that is neither a letter nor a number. An apostrophe is such a character.
+
+Both sides of the search go through `word_list`:
+
+- `words` calls it for the searched text of an item, and for the name of an entry of the catalogue (`search_names` of `d2r-core` `collection_catalogue/search.rs`);
+- `parse_query` calls it for each part of the query, through `alternative`.
+
+`normalize` itself keeps the ligatures, because it also gives the keys of the runewords. The search must not change them:
+
+| Use of `normalize` | Function | File |
+|---|---|---|
+| key of the group of a runeword | `group_key` | `d2r-app` `scan/item_search.rs` |
+| copies of a runeword, found by its name | `runeword_info` | `d2r-app` `scan/read_queries.rs` |
+| key of a runeword in the catalogue of the collection, from its English name | `build` | `d2r-core` `collection_catalogue.rs` |
+| entry of a runeword in the catalogue, found by its name in the language of the items | `of_entries` (the index), `key_of` (the reading) | `d2r-core` `collection_catalogue.rs` |
+
+The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize`, and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
+
+`nameFilter`, in the same file, serves the filter of the characters and "Find by name". It first cuts the text into parts, at the spaces. It then cuts each part into words, at every character that is neither a letter nor a digit. It looks for each part anywhere in the name. The steps and the callers of both functions are in [frontend.md](frontend.md#shared-helpers).
+
+### Ligatures in the sorted names
+
+Two functions of `d2r-core` `search` give the place of a name:
+
+- `spell_ligatures(s)` writes each ligature as its two letters and changes nothing else. A capital ligature gives a capital, then a small letter: `Œ` gives `Oe`, `Æ` gives `Ae`. The search uses it too, through `word_list`.
+- `sort_text(name)` calls `normalize`, then `spell_ligatures`. So the order ignores accents and capitals.
+
+Some lists do not use `sort_text`. They compare the names as they are written, or in lower case. They only add `spell_ligatures`. The table gives the text that each list compares:
+
+| List | Compared text | Function | File in `d2r-app` |
+|---|---|---|---|
+| results of the item search, by name or by owner | `sort_text` | `sort_key` | `scan/item_search.rs` |
+| copies of a group of results, by owner | `sort_text` | `group` | `scan/item_search.rs` |
+| copies of a unique or of a runeword, by owner | `sort_text` | `sorted_owners` | `scan/read_queries.rs` |
+| copies of an entry of the collection, by owner | `sort_text` | `copies` | `collection/collection_view.rs` |
+| copies of a set item, by owner | the name as it is written | `set_info` | `scan/read_queries.rs` |
+| skill bonuses, by source then by target | the name as it is written | `SkillNames::bonuses` | `scan/skills_dto.rs` |
+| favourite lists | the name in lower case | `FavouritesService::lists` | `favourites/favourites_service.rs` |
+| archive folders, in the order of the scan | the name in lower case | `with_archive_folders` | `scan/snapshot.rs` |
+| archive folders where the buffer looks for an item | the name in lower case | `folders` | `item_move/buffer.rs` |
+| folders named when a restore is refused | the name as it is written | `current` | `backup/restore.rs` |
+
+The front end sorts some names itself, with `localeCompare`, a function of the browser. This function reads `œ` as `oe`, `æ` as `ae` and `ß` as `ss`. This holds in English, French and German. Some languages of a browser sort `æ` or `œ` after `z`, such as Danish, Norwegian and Swedish. The front end sorts these names with it:
+
+| Names | File in `frontend/src/components` | Language of the order |
+|---|---|---|
+| the list of the characters | `CharactersView.vue` | the language of the interface |
+| the folders of a backup, in the "Restore" window | `BackupRestore.vue` | the language of the browser |
+| the stacks of the shared stash, in the order of the game, then by name | `StashStacks.vue` | the language of the browser |
+
+### Sockets in the searched text
+
+`SOCKET_WORDS` of `d2r-core` `search` is the only list of the words of the sockets. Its words are in lower case, without accents. `search::normalize` puts the searched text and the query in this form. So `châsse` and `chasse` are the same search.
+
+`socket_text(count)` writes the number before each word. For an item with 2 sockets, the text is:
+
+`2 socket 2 sockets 2 socketed 2 serti 2 chasse 2 chasses 2 emplacement 2 emplacements`
+
+The words are fixed, like "ethere ethereal" for an ethereal item. The user never sees this text, so it is not in the translation files.
+
+`parse_query` reads a query in these steps:
+
+1. `normalize` removes the accents and the capitals.
+2. `split_terms` separates the terms.
+3. `join_socket_counts` looks for a term made of digits only. It joins this term and the next one when the next one is in `SOCKET_WORDS`. `2 châsses` becomes the phrase `2 chasses`.
+4. `parse_query` cuts each term at the `|`.
+5. `alternative` reads the `-` at the start of each part. It then cuts the part into words with `word_list`. This function also writes the ligatures as two letters.
+
+Step 3 compares whole terms. A term with a `|` or a `-` is never joined. The quoted phrases give these searches:
+
+| Search | Query |
+|---|---|
+| 2 or 3 sockets | `"2 sockets\|3 sockets"` |
+| sockets, but not 2 | `sockets -"2 sockets"` |
 
 ## Game rules about items
 
@@ -931,7 +1031,8 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
 | Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail. Served as `MercenaryStats.defense` |
 | Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
-| Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
+| Detail of a level or of the defense | `d2r-core` | `statistics::Contribution` | one part of a detail, the same type as for the statistics |
+| Detail of a level or of the defense | `d2r-app` | `scan/statistics_dto.rs` `SourceLine` | the line of the API made from this part |
 | Horadric Cube | | `hasCube` | the field that says a character has a cube grid |
 | Horadric Cube | | [`NO_CUBE`](api.md#no-cube) | the API code of a move to a cube that is not there |
 | One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
@@ -987,7 +1088,7 @@ This key changes with the item language. `ItemGroup.catalogue_key` does not chan
 - whose normalized `DescribedItem.name` equals the normalized name asked;
 - whose category key equals the category asked.
 
-It sorts them by `(archived, search::normalize(owner_name))`, as `unique_info` does.
+It sorts them by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 
 The name asked is in the item language, as `DescribedItem.name` is. The same runeword has another name in another item language.
 
@@ -1106,7 +1207,9 @@ Names in the code and the API:
 |---|---|
 | the statistics of an item, of its runeword | `stats`, `runeword_stats` of the item |
 | the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
-| the totals of every statistic | `StatTotals`: statistic identifier → sum of the active items |
+| the totals of every statistic | `StatTotals`: statistic identifier and layer → sum of the active items |
+| the total of a statistic | `StatTotals::get`: the sum of its layers |
+| the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
 | a part of a detail | `Contribution { source, value }` |
@@ -1122,9 +1225,94 @@ The sources of a part:
 - `SetBonus`, with its key in `sets.txt` and its number of active pieces;
 - `Quest`: Anya's scrolls;
 - `Percent`;
+- `Strength`: what the strength gives to the physical damage;
+- `Dexterity`, one of two parts:
+  - what the dexterity gives to the physical damage;
+  - what the dexterity of the items adds to the defense or to the attack rating;
 - `Penalty`;
 - `Cap`;
 - `Rounding`.
+
+### Damage of the character
+
+Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-character). All these functions are in `d2r-core`, `statistics::damage`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. Served as `CharacterStats.damage` |
+| `placement::attributes::character_counted_items` | the active items the character can use |
+| `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
+| `hands` | the two hand slots of a weapon set |
+| `weapons` | the weapons on these slots, among the items that count |
+| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
+| `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
+| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
+| `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
+
+`Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
+
+### Defense of the character
+
+Rules: [Defense of the character](../functional/business-rules.md#defense-of-the-character). These functions are in `d2r-core`, `statistics::defense`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_defense(kind, character, weapon_set, dexterity)` | the defense of the character with a `WeaponSet`. `dexterity` is its dexterity with the items of this set. Served as `CharacterStats.defense` |
+| `Defense` | the result: `base`, `with_items` and `detail`, the lines by source |
+| `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set. The values per level are not resolved |
+| `Wearer` | what the computation needs besides the statistics: its own defense (0 for a character), its level, its dexterity without and with the items, its items |
+| `Wearer::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
+| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level |
+
+### Attack rating of the character
+
+Rules: [Attack rating of the character](../functional/business-rules.md#attack-rating-of-the-character). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_attack_rating(kind, character, weapon_set)` | the attack rating of the character with a `WeaponSet`. Served as `CharacterStats.attackRating` |
+| `AttackRating` | the result: `base`, `with_items` and `detail`, the lines by source |
+| `ClassDef.to_hit_factor` of `skills_and_classes` | the bonus of the class. An unknown class has none |
+| `placement::attributes::character_detailed_totals` | the statistics of the items that count, in total and by source. The values per level are already in their statistic |
+| `base_attack_rating` | the base: the own points of the wearer and its dexterity without items |
+| `PER_DEXTERITY`, `DEXTERITY_WITHOUT_RATING` | the 5 and the 7 of the formula. No table of the game gives them |
+| `attack_rating` | the total and the lines. The mercenary shares it. A new source of attack rating is one more line of its list |
+
+### Attack rating of the mercenary
+
+Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-rating-of-the-mercenary). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `mercenary_attack_rating(kind, character)` | the attack rating of the mercenary. `None` without a mercenary of known type and experience. Served as `MercenaryStats.attackRating` |
+| `MercenaryAttributes.attack_rating` of `mercenaries` | the attack rating of its type at its level. `Mercenaries::attributes` gives it |
+| `placement::attributes::mercenary_items_detailed_totals` | the statistics of the items of the mercenary, in total and by source |
+
+### Advanced statistics
+
+`d2r-core` `statistics/advanced.rs` gives the lines of [Advanced statistics](../functional/business-rules.md#advanced-statistics).
+
+| Function or type | What it does |
+|---|---|
+| `statistics::advanced::character_advanced_lines` | the lines of a character, for a weapon set and a language |
+| `statistics::advanced::mercenary_advanced_lines` | the lines of its mercenary. None without a mercenary of known type and experience |
+| `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
+| `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
+| `StatTotals::layers` | the sums of a statistic, one per parameter |
+| `ItemDescriber::shown_sign` | the factor, 1 or -1, that gives a value the sign of its text. The total chooses the factor. The line and all its parts share it |
+| `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text. Such a statistic gives no line |
+| `d2r-app` `AdvancedStatLine::new` | a line of the API, its sources named. Served as `CharacterStats.advanced` (one list per weapon set) and `MercenaryStats.advanced` |
+| `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
+
+- The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
+- The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
+- `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
+- `shown_value` of `describe/stat.rs` converts such a value. It does so when the `descfunc` of the statistic is 5 or 10. This column of `itemstatcost.txt` chooses the form of the text. The text and the lines both use it.
+- `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
+  - the string of the game contains `-%d`. The minus is written before the number. This is the case of `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
+  - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is the case of `damageresist`. A sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
+- The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers the advanced statistics whose text shows a number, both kinds of game and both languages.
 
 ### Resistances
 
@@ -1799,7 +1987,7 @@ The tests:
 
 - A copy is a `CollectionCopy`. It holds the `SetOwner` fields of the `ItemRecord` that lies in the save, and `socketed_in`.
 - `socketed_in` is the `DescribedItem.name` of that record when the copy is one of its socketed items, at any depth.
-- The copies are sorted by `(archived, search::normalize(owner_name))`, as `unique_info` does.
+- The copies are sorted by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 - `EntryFind.source` is `chronicle_sources::source_name(source, languages.items)` for `Origin::Chronicle { source: Some(_) }`. It is null for a source the strings do not know, and for the other origins.
 
 ### Search of the catalogue

@@ -56,7 +56,7 @@ impl Properties {
                     .chain([definition.stat.as_str()])
                     .filter_map(|stat| tables.stat_id(stat))
                     .collect(),
-                layer: definition.layer(property.param),
+                layer: definition.layer(property),
             },
             SOCKETS => Carrier::Sockets,
             _ => return None,

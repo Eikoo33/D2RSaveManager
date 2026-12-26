@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { CharacterInfo, CharacterStats, ItemRecord } from '../api'
 import { t } from '../i18n'
+import AdvancedStats from './AdvancedStats.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import LegendRow from './LegendRow.vue'
 import StatsPanel from './StatsPanel.vue'
 
 /**
- * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics, then the resistances and
- * the others, under the first two or, in a wide window, beside them. A legend explains the colours of the values.
+ * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the
+ * defence, the attack rating and the damage), then the resistances and the advanced statistics, under the first two or,
+ * in a wide window, beside them. A legend explains the colours of the values. A save that could not be read has only the
+ * doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -33,14 +36,12 @@ const emit = defineEmits<{
 
 /** colours of the values, in the order of the legend */
 const COLOURS = ['raised', 'lowered', 'capped'] as const
-/** blocks of the third column */
-const SIDE = ['resistances', 'others'] as const
 </script>
 
 <template>
   <div class="tab-panel" role="tabpanel">
     <template v-if="stats">
-      <LegendRow>
+      <LegendRow v-if="character.classId >= 0">
         <span v-for="c in COLOURS" :key="c"
           ><span :class="['sample', c]" aria-hidden="true" />{{ t(`stats.legend.${c}`) }}</span
         >
@@ -61,37 +62,48 @@ const SIDE = ['resistances', 'others'] as const
           :read-only="readOnly"
           @select="emit('select', $event)"
         />
-        <div class="stats-column panel stats-main">
-          <h4 class="panel-title">{{ t('stats.main') }}</h4>
-          <StatsPanel
-            only="main"
-            :base="stats.base"
-            :equipped="stats.equipped[weaponSet]"
-            :sources="stats.equippedSources[weaponSet]"
-            :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-            @pick="emit('pick', $event)"
-          />
-        </div>
-        <div class="stats-side">
-          <div v-for="part in SIDE" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
-            <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
+        <!-- a save that could not be read has no class: its values are unknown, the API gives zeros -->
+        <template v-if="character.classId >= 0">
+          <div class="stats-column panel stats-main">
+            <h4 class="panel-title">{{ t('stats.main') }}</h4>
             <StatsPanel
-              :only="part"
+              only="main"
               :base="stats.base"
               :equipped="stats.equipped[weaponSet]"
               :sources="stats.equippedSources[weaponSet]"
+              :defense="stats.defense[weaponSet]"
+              :attack-rating="stats.attackRating[weaponSet]"
+              :damage="stats.damage[weaponSet]"
+              :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
               @pick="emit('pick', $event)"
             />
           </div>
-        </div>
+          <div class="stats-side">
+            <div class="stats-column panel stats-resistances">
+              <h4 class="panel-title">{{ t('stats.resistances') }}</h4>
+              <StatsPanel
+                only="resistances"
+                :base="stats.base"
+                :equipped="stats.equipped[weaponSet]"
+                :sources="stats.equippedSources[weaponSet]"
+                @pick="emit('pick', $event)"
+              />
+            </div>
+            <div class="stats-column panel stats-advanced">
+              <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
+              <AdvancedStats :lines="stats.advanced[weaponSet]" @pick="emit('pick', $event)" />
+            </div>
+          </div>
+        </template>
       </section>
     </template>
   </div>
 </template>
 
 <style scoped>
-/* the doll and the statistics on a row, the resistances and the others on the next one; in a wide sheet, a single row,
-   the resistances above the others. A narrow window puts each block under the previous one */
+/* the doll and the statistics on a row, the resistances and the advanced statistics on the next one; in
+   a wide sheet, a single row, the resistances above the advanced statistics. A narrow window puts each block under the
+   previous one */
 .character {
   display: flex;
   flex-wrap: wrap;
@@ -105,7 +117,7 @@ const SIDE = ['resistances', 'others'] as const
 }
 /* fixed widths, so that the values stay close to their labels; they only shrink when they are alone on their row */
 .stats-main,
-.stats-others {
+.stats-advanced {
   flex: 0 1 340px;
 }
 .stats-side {

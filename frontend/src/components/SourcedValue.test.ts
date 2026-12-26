@@ -1,6 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { defineComponent, h, nextTick } from 'vue'
 import type { SourceLine, Status } from '../api'
+import { provideSheetParts } from '../escape'
 import { store } from '../store'
 import SourcedValue from './SourcedValue.vue'
 
@@ -17,6 +19,25 @@ const cell = (props: Partial<InstanceType<typeof SourcedValue>['$props']> = {}) 
     attachTo: document.body,
   })
 type W = ReturnType<typeof cell>
+/** the same cell in a sheet: `closeParts` does what Escape does there, and gives the number of parts it closes */
+function inSheet() {
+  let openParts!: ReturnType<typeof provideSheetParts>
+  const Sheet = defineComponent({
+    setup(_, { slots }) {
+      openParts = provideSheetParts()
+      return () => slots.default!()[0]
+    },
+  })
+  const cellInside = () => h(SourcedValue, { lines: LINES, total: 45 }, () => '45')
+  const w = mount(Sheet, { slots: { default: cellInside }, attachTo: document.body }) as unknown as W
+  const closeParts = async () => {
+    const parts = openParts()
+    parts.forEach((part) => part.close())
+    await nextTick()
+    return parts.length
+  }
+  return { w, closeParts }
+}
 const value = (w: W) => w.get<HTMLElement>('button.value')
 const isOpen = (w: W) => w.find('.sources').exists()
 
@@ -68,28 +89,26 @@ describe('value with its detail by source', () => {
     expect(isOpen(w)).toBe(false)
   })
 
-  it('closes its pinned detail with Escape, under the pointer too, and opens it again on a click', async () => {
-    const w = cell()
+  it('closes its pinned detail with its sheet, under the pointer too, and opens it again on a click', async () => {
+    const { w, closeParts } = inSheet()
     await w.trigger('mouseenter')
     value(w).element.focus()
-    await value(w).trigger('keydown', { key: 'Escape' })
+    expect(await closeParts()).toBe(1)
     expect(isOpen(w)).toBe(false)
     expect(document.activeElement).toBe(value(w).element)
     await value(w).trigger('click')
     expect(isOpen(w)).toBe(true)
   })
 
-  it('keeps Escape from the page while it closes a detail, and leaves it otherwise', async () => {
-    const heard: string[] = []
-    const onKey = (e: KeyboardEvent) => heard.push(e.key)
-    document.addEventListener('keydown', onKey)
-    const w = cell()
+  it('gives its sheet nothing to close without a pinned detail: closed, shown by the pointer, or gone', async () => {
+    const { w, closeParts } = inSheet()
+    expect(await closeParts()).toBe(0)
+    await w.trigger('mouseenter')
+    expect(await closeParts()).toBe(0)
+    expect(isOpen(w)).toBe(true)
     value(w).element.focus()
-    await value(w).trigger('keydown', { key: 'Escape' })
-    expect(heard).toEqual([])
-    await value(w).trigger('keydown', { key: 'Escape' })
-    expect(heard).toEqual(['Escape'])
-    document.removeEventListener('keydown', onKey)
+    w.unmount()
+    expect(await closeParts()).toBe(0)
   })
 
   it('makes a link of each item once pinned: a click asks to show the item, and the detail stays', async () => {
@@ -107,13 +126,23 @@ describe('value with its detail by source', () => {
     expect(isOpen(w)).toBe(true)
   })
 
-  it('gives the focus back to the value when Escape closes the detail from one of its links', async () => {
-    const w = cell()
+  it('names the items of a damage without a link, even once pinned', async () => {
+    const source = { kind: 'item' as const, name: 'Shako', pieces: null, itemId: 'shako', min: 1, max: 4 }
+    const damage = [{ kind: 'physical' as const, min: 1, max: 4, seconds: null, sources: [source] }]
+    const w = cell({ lines: [], damage, total: { min: 1, max: 4 } })
+    value(w).element.focus()
+    await w.vm.$nextTick()
+    expect(w.get('.sources').text()).toContain('Shako')
+    expect(w.find('.sources button').exists()).toBe(false)
+  })
+
+  it('gives the focus back to the value when its sheet closes the detail from one of its links', async () => {
+    const { w, closeParts } = inSheet()
     value(w).element.focus()
     await w.vm.$nextTick()
     const link = w.get<HTMLElement>('.sources button.link')
     link.element.focus()
-    await link.trigger('keydown', { key: 'Escape' })
+    await closeParts()
     expect(isOpen(w)).toBe(false)
     expect(document.activeElement).toBe(value(w).element)
   })

@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
-import { h, KeepAlive, ref } from 'vue'
+import { defineComponent, h, KeepAlive, ref } from 'vue'
 import {
   api,
   type CharacterInfo,
@@ -14,6 +14,7 @@ import {
 } from '../api'
 import { store } from '../store'
 import { config } from '../config'
+import { views } from '../views'
 import CharactersView from './CharactersView.vue'
 import CharacterCard from './CharacterCard.vue'
 import CharacterRow from './CharacterRow.vue'
@@ -24,7 +25,7 @@ import MoveMenu from './MoveMenu.vue'
 import SizeSelect from './SizeSelect.vue'
 import StashDetail from './StashDetail.vue'
 import GameModePicker from './GameModePicker.vue'
-import { characterStats } from '../statValues.fixture'
+import { breakdown, characterStats } from '../statValues.fixture'
 import { EMPTY_SHEET, full, openTab, resetSheet } from '../characterSheet.fixture'
 import { confirmDialog, dialog } from '../dialogs'
 import { clearPicks, togglePick } from '../selection'
@@ -182,7 +183,14 @@ describe('selection of the characters', () => {
 })
 
 const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1, holdsOtherModes: false }
-const STUBS = ['CharacterDetail', 'StashDetail', 'MoveMenu', 'SizeSelect']
+/** the sheet, in place of the one loaded on demand: a stub made by the test tool would not have its props */
+const SheetStub = defineComponent({
+  name: 'CharacterDetail',
+  props: ['character', 'folders', 'focus'],
+  emits: ['close'],
+  setup: () => () => h('div'),
+})
+const STUBS = { CharacterDetail: SheetStub, StashDetail: true, MoveMenu: true, SizeSelect: true }
 
 function stashInfo(over: Partial<StashInfo> = {}): StashInfo {
   return {
@@ -294,13 +302,13 @@ describe('Characters tab', () => {
       store.revision++
       await flushPromises()
       expect(w.getComponent(MoveMenu).props('refs')).toEqual([{ folder: '', name: 'Azula' }])
-      expect(w.getComponent(CharacterDetail).props('character')).toMatchObject({ name: 'Azula', level: 81 })
+      expect(w.getComponent(SheetStub).props('character')).toMatchObject({ name: 'Azula', level: 81 })
 
       characters([character('Brutus')])
       store.revision++
       await flushPromises()
       expect(w.getComponent(MoveMenu).props('refs')).toEqual([])
-      expect(w.findComponent(CharacterDetail).exists()).toBe(false)
+      expect(w.findComponent(SheetStub).exists()).toBe(false)
     })
 
     it('closes without an error the sheet of a character missing from the mode chosen in the header', async () => {
@@ -315,7 +323,7 @@ describe('Characters tab', () => {
       const picker = mount(GameModePicker)
       await flushPromises()
       await card(w, 'Azula').trigger('click')
-      expect(w.findComponent(CharacterDetail).exists()).toBe(true)
+      expect(w.findComponent(SheetStub).exists()).toBe(true)
 
       // the backend reads the saves of the Expansion mode again: Azula is not there
       vi.spyOn(api, 'saveSettings').mockResolvedValue(settings)
@@ -325,7 +333,7 @@ describe('Characters tab', () => {
       await picker.get('button').trigger('click')
       await flushPromises()
       expect(names(w)).toEqual(['Cid'])
-      expect(w.findComponent(CharacterDetail).exists()).toBe(false)
+      expect(w.findComponent(SheetStub).exists()).toBe(false)
       expect(store.toasts).toEqual([])
     })
 
@@ -435,14 +443,14 @@ describe('Characters tab', () => {
       expect(w.get('.layout').classes()).not.toContain('has-drawer')
 
       await card(w, 'Brutus').trigger('click')
-      const detail = w.getComponent(CharacterDetail)
+      const detail = w.getComponent(SheetStub)
       expect(detail.props()).toEqual({ character: character('Brutus'), folders: FOLDERS, focus: null })
       expect(card(w, 'Brutus').classes()).toEqual(expect.arrayContaining(['selected', 'open']))
       expect(w.get('.layout').classes()).toContain('has-drawer')
 
       detail.vm.$emit('close')
       await flushPromises()
-      expect(w.findComponent(CharacterDetail).exists()).toBe(false)
+      expect(w.findComponent(SheetStub).exists()).toBe(false)
     })
   })
 
@@ -462,7 +470,7 @@ describe('Characters tab', () => {
       expect(rows(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
       expect(w.findAll('.character-row.open .name').map((n) => n.text())).toEqual(['Brutus'])
 
-      w.getComponent(CharacterDetail).vm.$emit('close')
+      w.getComponent(SheetStub).vm.$emit('close')
       await flushPromises()
       expect(cards(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
       expect(rows(w)).toEqual([])
@@ -474,14 +482,14 @@ describe('Characters tab', () => {
       await card(w, 'Azula').trigger('click', { ctrlKey: true })
       await card(w, 'Cyra').trigger('click', { shiftKey: true })
       expect(checked(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
-      expect(w.getComponent(CharacterDetail).props('character').name).toBe('Azula')
+      expect(w.getComponent(SheetStub).props('character').name).toBe('Azula')
 
       await card(w, 'Brutus').get('input[type="checkbox"]').trigger('click')
       expect(checked(w)).toEqual(['Azula', 'Cyra'])
       expect(w.findAll('.character-row.selected .name').map((n) => n.text())).toEqual(['Azula', 'Cyra'])
 
       await card(w, 'Cyra').trigger('click')
-      expect(w.getComponent(CharacterDetail).props('character').name).toBe('Cyra')
+      expect(w.getComponent(SheetStub).props('character').name).toBe('Cyra')
       expect(checked(w)).toEqual(['Azula', 'Cyra'])
     })
 
@@ -534,6 +542,34 @@ describe('Characters tab', () => {
       expect(names(w)).toEqual(['Élodie'])
       await w.get('input[type="search"]').setValue('xyz')
       expect(empty(w)).toBe('No character matches.')
+    })
+
+    it('filters by name, a ligature being the same as its two letters', async () => {
+      vi.mocked(api.characters).mockResolvedValue([character('Œillade'), character('Boeuf'), character('Zed')])
+      const w = await page()
+      const found: Record<string, string[]> = {}
+      for (const text of ['oeil', 'œil', 'OEIL', 'bœuf', 'zed']) {
+        await w.get('input[type="search"]').setValue(text)
+        found[text] = names(w)
+      }
+      expect(found).toEqual({ oeil: ['Œillade'], œil: ['Œillade'], OEIL: ['Œillade'], bœuf: ['Boeuf'], zed: ['Zed'] })
+    })
+
+    it('filters by name, an apostrophe or a hyphen being the same as a space', async () => {
+      vi.mocked(api.characters).mockResolvedValue([character('L’Œil'), character('Mule-Une'), character('Zed')])
+      const w = await page()
+      const found: Record<string, string[]> = {}
+      for (const text of ['l oeil', "l'oeil", 'l’œil', 'mule une', 'mule-une']) {
+        await w.get('input[type="search"]').setValue(text)
+        found[text] = names(w)
+      }
+      expect(found).toEqual({
+        'l oeil': ['L’Œil'],
+        "l'oeil": ['L’Œil'],
+        'l’œil': ['L’Œil'],
+        'mule une': ['Mule-Une'],
+        'mule-une': ['Mule-Une'],
+      })
     })
 
     it('filters by class: every class of the saves, counted in the folder shown', async () => {
@@ -1148,7 +1184,7 @@ describe('Characters tab', () => {
       expect(sidebar(w).props('selected')).toBe('old')
       expect((w.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
       expect(names(w)).toEqual(['Olga'])
-      expect(w.getComponent(CharacterDetail).props()).toMatchObject({
+      expect(w.getComponent(SheetStub).props()).toMatchObject({
         character: { name: 'Olga' },
         focus: { itemId: 'i1', seq: expect.any(Number) },
       })
@@ -1184,7 +1220,7 @@ describe('Characters tab', () => {
       resolve(FOLDERS)
       await flushPromises()
       expect(store.navigate).toBeNull()
-      expect(w.getComponent(CharacterDetail).props('character')).toMatchObject({ name: 'Azula' })
+      expect(w.getComponent(SheetStub).props('character')).toMatchObject({ name: 'Azula' })
     })
 
     it('ignores a sheet that cannot be found', async () => {
@@ -1203,10 +1239,10 @@ describe('Characters tab', () => {
       const w = await page()
       store.navigate = { kind: 'character', id: '/Azula', itemId: 'i1' }
       await flushPromises()
-      const first = w.getComponent(CharacterDetail).props('focus')!.seq
+      const first = w.getComponent(SheetStub).props('focus')!.seq
       store.navigate = { kind: 'character', id: '/Azula', itemId: 'i1' }
       await flushPromises()
-      expect(w.getComponent(CharacterDetail).props('focus')).toEqual({ itemId: 'i1', seq: first + 1 })
+      expect(w.getComponent(SheetStub).props('focus')).toEqual({ itemId: 'i1', seq: first + 1 })
     })
   })
 })
@@ -1231,6 +1267,32 @@ describe('state badges of the character cards', () => {
     expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Extrême')
     expect(tags(w).map((b) => b.text())).toEqual(['Tournoi', 'RotW', '3 objets'])
     expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
+  })
+})
+
+describe('sheet of a character loaded on demand', () => {
+  beforeEach(resetSheet)
+
+  it('loads its file when a sheet opens, then shows the item asked', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const item = { ...full('i1', 'inventory'), ownerId: '/Azula', ownerType: 'character', ownerName: 'Azula' }
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [item] } as never)
+    const file = views.characterSheet
+    let end!: () => void
+    const held = new Promise<void>((resolve) => (end = resolve))
+    const load = vi.spyOn(views, 'characterSheet').mockImplementation(() => held.then(file))
+    const w = mount(CharactersView, { global: { stubs: ['ItemTooltip'] } })
+    await flushPromises()
+    expect(load).not.toHaveBeenCalled()
+    store.navigate = { kind: 'character', id: '/Azula', itemId: 'i1' }
+    await flushPromises()
+    expect(load).toHaveBeenCalledOnce()
+    expect(w.get('.drawer').text()).toBe('')
+    end()
+    await flushPromises()
+    expect(w.get('.drawer .sheet-name').text()).toBe('Azula')
+    expect(w.get('.drawer .subtabs [aria-selected="true"]').text()).toBe('Items')
+    expect(w.findAll('.drawer .item.sel')).toHaveLength(1)
   })
 })
 
@@ -1337,6 +1399,62 @@ describe('Escape beside the open sheet of a character', () => {
       expect(sheetOpen(w)).toBe(false)
     })
 
+    it('closes the docked card of the Items tab first, then the sheet', async () => {
+      const { w } = await opened()
+      await openTab(w, 'Items')
+      await w.get('.drawer .list .item').trigger('click')
+      const state = () => [sheetOpen(w), w.findAll('.drawer .card-column').length, w.findAll('.item.sel').length]
+      expect(state()).toEqual([true, 1, 1])
+      await press(document.body)
+      expect(state()).toEqual([true, 0, 0])
+      await press(document.activeElement!)
+      expect(sheetOpen(w)).toBe(false)
+    })
+
+    it.each([
+      ['Overview', '.tile[title="Shako"]'],
+      ['Items', '.list .item'],
+    ])('empties the filter of the %s tab first, then closes the card, then the sheet', async (tab, shako) => {
+      const { w } = await opened()
+      await openTab(w, tab)
+      await w.get(`.drawer ${shako}`).trigger('click')
+      await flushPromises()
+      const field = w.get<HTMLInputElement>('.drawer input[type="search"]')
+      await field.setValue('shako')
+      const state = () => [sheetOpen(w), w.findAll('.drawer .card-column').length, field.element.value]
+      expect(state()).toEqual([true, 1, 'shako'])
+      await press(field.element)
+      expect(state()).toEqual([true, 1, ''])
+      await press(field.element)
+      expect(state()).toEqual([true, 0, ''])
+      await press(field.element)
+      expect(sheetOpen(w)).toBe(false)
+    })
+
+    it('closes the pinned detail of a value, then the sheet', async () => {
+      const source = { kind: 'item' as const, name: 'Shako', pieces: null, itemId: 'Shako', value: 15 }
+      const stats = { ...characterStats(), equippedSources: [breakdown({ strength: [source] }), breakdown()] }
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [item], stats } as never)
+      const { w } = await opened()
+      await openTab(w, 'Character')
+      w.get<HTMLElement>('.stats-main button.value').element.focus()
+      await flushPromises()
+      const state = () => [sheetOpen(w), cards(w), w.find('.sources').exists()]
+      expect(state()).toEqual([true, 0, true])
+      await press(document.activeElement!)
+      expect(state()).toEqual([true, 0, false])
+      await press(document.activeElement!)
+      expect(sheetOpen(w)).toBe(false)
+    })
+
+    it('closes the sheet at once from a tab that shows no card, whatever the cards of the other tabs', async () => {
+      const { w } = await opened()
+      await w.get('.tile[title="Shako"]').trigger('click')
+      await openTab(w, 'Skills')
+      await press(document.body)
+      expect(sheetOpen(w)).toBe(false)
+    })
+
     it('closes neither the card nor the sheet while a window is open that has lost the focus', async () => {
       const { w } = await opened()
       await w.get('.tile[title="Shako"]').trigger('click')
@@ -1383,6 +1501,25 @@ describe('Escape beside the open sheet of a character', () => {
       await press(document.body)
       expect(sheetOpen(w)).toBe(false)
       clearPicks()
+    })
+
+    it('closes the menu alone from a filter that holds a text, which stays, then empties the filter', async () => {
+      const { w } = await opened()
+      await openTab(w, 'Items')
+      const field = w.get<HTMLInputElement>('.drawer input[type="search"]')
+      await field.setValue('shako')
+      await w.get('.favourite-buttons .star').trigger('click')
+      await flushPromises()
+      const pressed = async () => {
+        const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        field.element.dispatchEvent(key)
+        await flushPromises()
+        // the browser would empty the field too if its own action was not prevented
+        return [w.find('[role="menu"]').exists(), field.element.value, key.defaultPrevented]
+      }
+      expect(await pressed()).toEqual([false, 'shako', true])
+      expect(await pressed()).toEqual([false, '', true])
+      expect(sheetOpen(w)).toBe(true)
     })
 
     it('closes the menu, then the card, then the sheet, from a button of a toast', async () => {
@@ -1455,20 +1592,44 @@ describe('Escape beside the open sheet of a character', () => {
     expect(sheetOpen(w)).toBe(false)
   })
 
-  it('closes the floating card over the sheet of the shared stash, never the sheet itself', async () => {
+  it('closes every card over the sheet of the shared stash, on each tab, never the sheet itself', async () => {
     vi.mocked(api.stashes).mockResolvedValue([stashInfo()])
-    const item = { ...full('Shako', 'stash-tab-1'), x: 0, y: 0, ownerType: 'stash' } as ItemRecord
-    vi.spyOn(api, 'stash').mockResolvedValue({ items: [item], hiddenItems: [], hiddenCells: [] } as never)
+    const at = (id: string, x: number) => ({ ...full(id, 'stash-tab-1'), x, y: 0, ownerType: 'stash' }) as ItemRecord
+    const items = [at('Shako', 0), at('Ring', 3)]
+    vi.spyOn(api, 'stash').mockResolvedValue({ items, hiddenItems: [], hiddenCells: [] } as never)
     const { w } = await opened()
     w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
     await flushPromises()
-    await w.get('.tile[title="Shako"]').trigger('click')
-    await flushPromises()
-    const state = () => [w.findComponent(StashDetail).exists(), w.findAll('.item-cards .card-column').length]
+    const state = () => [w.findComponent(StashDetail).exists(), w.findAll('.card-column').length]
+    const both = async () => {
+      await w.get('.tile[title="Shako"]').trigger('click')
+      await flushPromises()
+      await w.get('.card-column button.pin').trigger('click')
+      await w.get('.tile[title="Ring"]').trigger('click')
+      await flushPromises()
+      expect(state()).toEqual([true, 2])
+    }
+    await both()
+    for (const left of [0, 0]) {
+      await press(document.body)
+      expect(state()).toEqual([true, left])
+    }
+    expect(w.find('.tile.sel').exists()).toBe(false)
+
+    await both()
+    await w.findAll('[role="tab"]')[1].trigger('click')
     expect(state()).toEqual([true, 1])
     await press(document.body)
     expect(state()).toEqual([true, 0])
-    await press(document.body)
+    expect(w.find('.item.sel').exists()).toBe(false)
+
+    // the text of the filter goes first
+    await w.get('.list .item').trigger('click')
+    const field = w.get<HTMLInputElement>('.body input[type="search"]')
+    await field.setValue('shako')
+    await press(field.element)
+    expect([...state(), field.element.value]).toEqual([true, 1, ''])
+    await press(field.element)
     expect(state()).toEqual([true, 0])
   })
 })
