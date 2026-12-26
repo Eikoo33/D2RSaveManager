@@ -637,7 +637,7 @@ The player edits these settings in a view of the overlay.
 - It cannot write in `Program Files`. It then does not start (documented).
 - The overlay gives the folder `webview2` of the data folder with `WebContext::new` of `wry`.
 - The [export of the data](../technical/storage.md#export-of-the-data) leaves this folder out. The export only takes the files it knows.
-- The setup does not copy it when the user moves the data ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)). WebView2 creates it again. What the pages kept in their local storage is then lost.
+- The setup does not copy it when the user moves the data ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)). WebView2 creates it again. The local storage of the pages is then lost.
 
 ### Security of the page
 
@@ -684,7 +684,7 @@ The presence of WebView2 on the machine of the CI is not verified.
 
 ### Installer
 
-The setup installs the overlay. How it does it is in [windows-installer.md](../installation/windows-installer.md#webview2).
+The setup installs the overlay. The details are in [windows-installer.md](../installation/windows-installer.md#webview2).
 
 | Point | State |
 |---|---|
@@ -698,10 +698,12 @@ The setup installs the overlay. How it does it is in [windows-installer.md](../i
 |---|---|
 | Windows 11 | it comes with the system (documented) |
 | Windows 10 | its presence is not confirmed |
-| finding it | the value `pv` of the registry gives its version (documented). The setup reads it. This value may be absent although WebView2 is there. The setup then offers to install it for nothing |
+| finding it from the setup | the setup reads the value `pv` of the registry. It gives the version (documented) |
 | finding it from the overlay | `webview_version` of `wry` answers the version, or an error |
 | when it is missing | the setup offers to install it. It then downloads and runs the small installer of Microsoft, about 2 MB |
 | updates | Windows updates the engine by itself. A newer engine may change a behaviour |
+
+The value `pv` may be absent although WebView2 is there. The setup then offers to install it for nothing.
 
 The application works without the overlay when WebView2 is absent.
 

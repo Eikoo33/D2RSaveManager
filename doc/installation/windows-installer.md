@@ -91,7 +91,7 @@ Both executables accept it.
 
 - Its menu: open the interface, back up now, rescan, start or stop the overlay, open its settings, status (game, overlay, last backup), open the logs folder, quit.
 - The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder. It looks once, when it starts.
-- The setup installs this program. Without it, for example in a local build, the menu has nothing on the overlay and the application runs as if the overlay did not exist. The log says so once per start.
+- The setup installs this program. It can be missing, for example in a local build. The menu then has nothing on the overlay. The application runs as if the overlay did not exist. The log says so once per start.
 - The menu is in the interface language.
 - Setting `d2r.tray`: see [configuration.md](../technical/configuration.md#notification-area-icon).
 
@@ -132,7 +132,7 @@ The script has no automated test. After every change of it, follow the manual pr
   - `LICENSE` of the project;
   - the `LICENSE-*.txt` of the game data;
   - `LICENSE-Cinzel.txt` and `LICENSE-SourceSans3.txt`, the licences of the two fonts of the interface. `build.sh` copies them from `frontend/src/assets/fonts/`;
-  - `LICENSE-WebView2Loader.txt`, the licence of the loader of WebView2 (BSD 3-Clause, Microsoft). The crate `webview2-com-sys` links this small library into `d2r-overlay.exe`, but does not carry its licence. The file is in `installer/windows/`;
+  - `LICENSE-WebView2Loader.txt`, the licence of the loader of WebView2 (BSD 3-Clause, Microsoft). The crate `webview2-com-sys` links this small library into `d2r-overlay.exe`. This crate does not carry the licence of the library. The file is in `installer/windows/`;
   - `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates. `cargo about` generates it at build time from `backend/about.toml` and `backend/about.hbs`. It starts from the crate `d2r-overlay`, which depends on `d2r-server`. The notice therefore covers both executables. It is not versioned.
 
 No licence file ships for the textures of the interface. They are under CC0 1.0, which requires no notice. Their sources are in [ui-design.md, Textures](../technical/ui-design.md#textures).
@@ -158,7 +158,8 @@ The procedure `StopRunning` of the script stops the running application, then th
 3. Last, it stops the `d2r-overlay` processes whose path starts with `{app}\`:
    - it asks their windows to close, with `taskkill` without `/F`;
    - it waits for their end, 5 s at most;
-   - it then ends by force those that still run, and waits for their end again, 5 s at most.
+   - it then ends by force those that still run;
+   - it waits for their end again, 5 s at most.
 
 The forced stop of step 2 also covers a version without `--quit`.
 
@@ -166,11 +167,11 @@ Step 3 is needed because `--quit` leaves the overlay running for about 20 s. A r
 
 - The overlay comes last. Only a running application starts it, so nothing starts it again.
 - It is found by its path. An overlay started by hand from the installation folder is therefore stopped too, whatever its data folder.
-- An overlay started from another folder goes on, like a development build. It does not hold the installed files. If it uses the same data folder, it holds its lock and the files of WebView2 there. A deletion of that folder is then not complete.
+- An overlay started from another folder goes on, like a development build. It does not hold the installed files. It may use the same data folder. It then holds its lock and the files of WebView2 there. A deletion of that folder is then not complete.
 
 ### WebView2
 
-WebView2 is the engine of the Edge browser. It shows the pages of the overlay. The setup does not hold it. It offers to install it when it is missing ([`EF-INS-06`](../functional/functional-specification.md#ef-ins-06)).
+WebView2 is the engine of the Edge browser. It shows the pages of the overlay. The setup does not contain it. It offers to install it when it is missing ([`EF-INS-06`](../functional/functional-specification.md#ef-ins-06)).
 
 **Finding it.** Microsoft documents the value `pv` of the key `Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`. This value holds the version. WebView2 is missing when the value is absent, empty or `0.0.0.0` in all three places:
 
@@ -205,19 +206,20 @@ flowchart TD
 - The box is ticked each time it is offered. The setup does not remember a refusal (`UsePreviousTasks=no`).
 - The download is the Evergreen bootstrapper of Microsoft, from `https://go.microsoft.com/fwlink/p/?LinkId=2124703`. It takes about 2 MB. It goes to the temporary folder of the setup.
 - Microsoft replaces this file at that address over time. The setup therefore checks no hash. It relies on HTTPS.
-- The setup runs it with `/silent /install`. It then downloads WebView2 itself. This can take a few minutes, and the setup waits.
+- The setup runs this file with `/silent /install`. The bootstrapper then downloads WebView2 itself. This can take a few minutes. The setup waits for its end.
 - The setup has no administrator rights. The bootstrapper then installs WebView2 for the user only.
-- A silent installation shows no message of failure. Its log says it.
-- No failure stops the setup. The application works without the overlay. An overlay that is started without WebView2 stops and logs it.
+- A silent installation shows no message of failure. The failure is only in its log.
+- No failure stops the setup. The application works without the overlay. Without WebView2, an overlay that starts logs the problem and stops.
 - The uninstaller leaves WebView2 in place. Other programs may use it.
 
 | Name in the `.iss` | What it is |
 |---|---|
-| `WebView2Missing`, `WebView2In` | tell whether WebView2 is missing, and whether one place of the registry names a version |
+| `WebView2Missing` | tells whether WebView2 is missing |
+| `WebView2In` | tells whether one place of the registry names a version |
 | `OfferWebView2` | tells whether the box exists |
-| `DownloadWebView2` | the download, on Next of the ready page, with its own page and its Stop button |
-| `InstallWebView2` | runs the downloaded file, after the settings are written |
-| `WebView2FailedBox` | the message of a failure |
+| `DownloadWebView2` | downloads the bootstrapper, on Next of the ready page. The download has its own page, with a Stop button |
+| `InstallWebView2` | runs the downloaded file, once the settings are written |
+| `WebView2FailedBox` | shows the message of a failure |
 
 The log of the setup (`/LOG`) says how the download and the bootstrapper ended.
 
@@ -291,7 +293,7 @@ Without a previous installation, the option pages and the writing of the setting
    - offers no way back to the folder page;
    - is not asked in a silent installation.
 3. **Uninstallation**: `PrepareToInstall` runs that uninstaller silently (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) before installing, in both cases:
-   - the previous backend is stopped, and its overlay with it. Versions without the overlay have none to stop;
+   - the uninstaller stops the previous backend, then its overlay. A version without the overlay has none to stop;
    - its files, Run value and shortcuts are removed, then written again by the setup;
    - the data folder is kept. The uninstaller only asks about it when not silent;
    - this uninstallation is silent, so it keeps the user variable `D2R_SETTINGS_FILE` with the data folder. The setup then writes the variable again with the chosen folder. The setup read it before, when the wizard started (see [Data folder](#data-folder)).
@@ -478,15 +480,17 @@ What is moved ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02
 | `settings.json`, when the new folder has one too | merged (`MergedSettings`). Every key of the old folder keeps its value. The keys that only the new folder has are added |
 | `settings.json`, otherwise | copied |
 | `d2r-save-manager.lock`, `d2r-overlay.lock` | not copied, deleted with the old folder |
-| `webview2\`, the files of WebView2 | not copied, deleted with the old folder. WebView2 creates them again. Its processes may still hold some of them just after the end of the overlay. A single file that cannot be read would make the whole move fail |
+| `webview2\`, the files of WebView2 | not copied, deleted with the old folder. WebView2 creates them again |
 | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
 | every other file, sub-folders included | copied. A file that the new folder already holds follows the answer to the second question |
+
+The setup leaves `webview2\` out for a reason. The processes of WebView2 may still hold some of these files just after the end of the overlay. A single file that cannot be read would make the whole move fail.
 
 The steps of the move (`CopyData`, then `DeleteOldData`):
 
 1. **Staging**: the setup writes each file in the new folder under a temporary name, with the suffix `.d2r-move`. It compares each copy with its source (SHA-1). Nothing of the new folder is replaced yet.
 2. **Commit**: once every file is staged, each temporary file takes its final name.
-3. **Deletion**: the old folder is deleted. A sub-folder whose files are still held is tried again, 10 times at most, half a second apart. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
+3. **Deletion**: the setup deletes the old folder. A program may still hold files of a sub-folder. The setup then tries this sub-folder again, up to 10 attempts, half a second apart. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
 
 When step 1 or 2 fails ([`RG-INS-03`](../functional/functional-specification.md#rg-ins-03)):
 
@@ -512,7 +516,7 @@ The uninstaller works in this order ([`EF-INS-04`](../functional/functional-spec
 1. reads the data folder from the user variable when it starts;
 2. stops the instance of that folder, then the overlay (see [Update and uninstallation](#update-and-uninstallation));
 3. asks whether to delete that folder, before it removes the files of the application. The default answer is "No". The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore ([`RG-RST-04`](../functional/functional-specification.md#rg-rst-04));
-4. removes the files of the application, then the data folder if the user asked for it. It tries up to 10 times, half a second apart: the processes of WebView2 may hold their files for a moment.
+4. removes the files of the application, then the data folder if the user asked for it. The processes of WebView2 may hold their files for a moment. The uninstaller therefore makes up to 10 attempts, half a second apart.
 
 | Case | Data folder | Variable `D2R_SETTINGS_FILE` |
 |---|---|---|

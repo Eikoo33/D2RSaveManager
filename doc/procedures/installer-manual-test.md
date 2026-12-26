@@ -641,9 +641,9 @@ Run each row from its own start, with `/VERYSILENT` and the parameters of the ro
 
 ## Part 7: overlay and WebView2
 
-The setup installs the overlay and offers WebView2 when it is missing ([`EF-INS-06`](../functional/functional-specification.md#ef-ins-06)).
+The setup installs the overlay. It offers WebView2 when it is missing ([`EF-INS-06`](../functional/functional-specification.md#ef-ins-06)).
 
-To know whether WebView2 is there, run these commands. It is there when one of them gives a version other than `0.0.0.0`:
+Run these three commands to know whether WebView2 is there. It is there when one of them gives a version other than `0.0.0.0`:
 
 ```
 reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv
@@ -653,11 +653,16 @@ reg query "HKCU\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-0
 
 The cases 7.2 to 7.6 need a Windows without WebView2:
 
-- Use a virtual machine, with a snapshot to go back to. WebView2 is shared by the whole computer: never remove it from the computer of the user.
+- Use a virtual machine. Take a snapshot of it, to go back to.
+- The whole computer shares WebView2. Never remove it from the computer of the user.
 - Windows 11 comes with WebView2. A Windows 10 or a Windows Server that was never updated may not have it.
-- Without such a machine, delete the value `pv` in the virtual machine, as an administrator. The setup then takes WebView2 for missing. This checks the box, the refusal and the failed download. It does not check a real installation of WebView2.
 
-Add `/LOG=<file>` to the command of the setup to keep its log. It says how the download and the installation of WebView2 ended.
+Without a Windows of this kind, delete the value `pv` in the virtual machine, as an administrator. The setup then takes WebView2 for missing.
+
+- This checks the box, the refusal and the failed download.
+- It does not check a real installation of WebView2.
+
+Add `/LOG=<file>` to the command of the setup to keep its log. The log says how the download and the installation of WebView2 ended.
 
 ### Case 7.1: overlay installed, WebView2 there (`EF-INS-06`, `EF-OVL-05`)
 
@@ -666,33 +671,35 @@ Start from the clean state, on a Windows with WebView2.
 **Steps**
 
 1. Run the setup and install, with "Start D2R Save Manager now" ticked.
-2. Open the menu of the notification-area icon and choose "Start the overlay".
+2. Open the menu of the notification-area icon.
+3. Choose "Start the overlay".
 
 **Expected**
 
 1. No page speaks of WebView2. The ready page comes just after the Git page.
-2. The installation folder holds `d2r-overlay.exe` beside `d2r-save-manager.exe`. It also holds `LICENSE-WebView2Loader.txt`, and `web\overlay.html`.
+2. The installation folder holds `d2r-overlay.exe` beside `d2r-save-manager.exe`. It also holds `LICENSE-WebView2Loader.txt` and `web\overlay.html`.
 3. `THIRD-PARTY-LICENSES.html` names the crates `tao`, `wry` and `webview2-com`.
 4. The menu has the commands of the overlay.
-5. The band of the overlay is shown. The data folder holds `logs\d2r-overlay.log`, `d2r-overlay.lock` and `webview2\`.
+5. The band of the overlay appears. The data folder holds `logs\d2r-overlay.log`, `d2r-overlay.lock` and `webview2\`.
 
 ### Case 7.2: WebView2 missing, box ticked (`EF-INS-06`)
 
-Start from the clean state, on a Windows without WebView2, with the Internet.
+Start from the clean state, on a Windows without WebView2. The virtual machine has access to the Internet.
 
 **Steps**
 
 1. Run the setup and go to the page after the Git page.
-2. Leave the box ticked, install, and start the application.
-3. Start the overlay from the menu of the icon.
+2. Leave the box ticked and install.
+3. Start the application.
+4. Start the overlay from the menu of the icon.
 
 **Expected**
 
 1. The page has the group "Overlay above the game:" and one box, ticked. The text of the box is not cut. It is in French when the setup is in French.
 2. After Next on the ready page, a page shows the download.
 3. The installation page then says "Installing Microsoft Edge WebView2…".
-4. No administrator right is asked, and no window of Microsoft is shown.
-5. The setup ends without any message on WebView2. One of the three `reg query` gives a version.
+4. The setup asks for no administrator right. No window of Microsoft appears.
+5. The setup ends without any message on WebView2. One of the three `reg query` commands gives a version.
 6. The overlay starts.
 
 ### Case 7.3: WebView2 missing, box unticked (`EF-INS-06`)
@@ -701,16 +708,17 @@ Start as in case 7.2.
 
 **Steps**
 
-1. Run the setup, untick the box, and install with "Start D2R Save Manager now" ticked.
-2. Start the overlay from the menu of the icon.
-3. Run the setup again, up to the page of the box.
+1. Run the setup and untick the box.
+2. Install, with "Start D2R Save Manager now" ticked.
+3. Start the overlay from the menu of the icon.
+4. Run the setup again, up to the page of the box.
 
 **Expected**
 
-1. Nothing is downloaded, and no message is shown.
+1. The setup downloads nothing and shows no message.
 2. The application works.
 3. The overlay does not appear. `logs\d2r-overlay.log` holds `WebView2 is missing, the overlay cannot start`.
-4. Step 3: the box is there again, ticked.
+4. At step 4, the box is there again, ticked.
 
 ### Case 7.4: download that fails or is stopped (`EF-INS-06`)
 
@@ -718,13 +726,17 @@ Start as in case 7.2. Run the case twice.
 
 **Steps**
 
-1. For the run a, cut the network of the virtual machine on the ready page, then click Install. For the run b, stop the download from its page.
-2. Go to the end of the setup, and start the application.
+1. Run the setup up to the ready page. Leave the box ticked.
+2. Run a only: cut the network of the virtual machine.
+3. Click Install.
+4. Run b only: stop the download from its page.
+5. Go to the end of the setup.
+6. Start the application.
 
 **Expected, both runs**
 
-1. The installation goes to its end, and the application works.
-2. `settings.json` and the variable `D2R_SETTINGS_FILE` are written as usual.
+1. The installation goes to its end. The application works.
+2. The setup writes `settings.json` and the variable `D2R_SETTINGS_FILE` as usual.
 
 | Run | Download | Message |
 |---|---|---|
@@ -737,12 +749,13 @@ Start as in case 7.2.
 
 **Steps**
 
-1. Run the setup with the box ticked. Cut the network when the page says "Installing Microsoft Edge WebView2…".
+1. Run the setup with the box ticked.
+2. Cut the network when the page says "Installing Microsoft Edge WebView2…".
 
 **Expected**
 
-1. The message "Microsoft Edge WebView2 could not be installed." is shown.
-2. The setup goes to its end, and the application works.
+1. The message "Microsoft Edge WebView2 could not be installed." appears.
+2. The setup goes to its end. The application works.
 
 ### Case 7.6: silent installation and WebView2 (`EF-INS-06`, `EF-INS-03`)
 
@@ -761,28 +774,36 @@ Start with the version to test installed, on a Windows with WebView2. Run the ca
 | Run | Overlay |
 |---|---|
 | a | started from the menu of the icon |
-| b | started by hand: with the application running and no overlay, run `d2r-overlay.exe --d2r.port=<port of the application>` from the installation folder |
+| b | started by hand, as below |
+
+To start the overlay by hand:
+
+1. Check that the application runs and that no overlay runs.
+2. Run `d2r-overlay.exe --d2r.port=<port of the application>` from the installation folder.
 
 **Steps**
 
 1. Note the date of `d2r-overlay.exe` in the installation folder.
-2. With the overlay shown, run the setup and install in the same folder. Leave the application running: without it, the overlay stops by itself after about 20 s and the case checks nothing.
+2. Leave the application running. Without it, the overlay stops by itself after about 20 s. The case then checks nothing.
+3. With the overlay shown, run the setup and install in the same folder.
 
 **Expected, both runs**
 
 1. The band of the overlay disappears during the installation.
 2. The Task Manager shows no `d2r-overlay.exe` before the end of the setup.
-3. No message says that a file is in use, and no restart of Windows is asked.
+3. No message says that a file is in use. The setup asks for no restart of Windows.
 4. `d2r-overlay.exe` is the one of the setup.
-5. The last lines of `logs\d2r-overlay.log` hold `Overlay stopped`. The overlay was then closed cleanly, not ended by force.
+5. The last lines of `logs\d2r-overlay.log` hold `Overlay stopped`. This line shows a clean stop, not an end by force.
 
 ### Case 7.8: data moved while the overlay runs (`EF-INS-02`, `RG-INS-02`)
 
-Start with the application installed on `D:\D2RData`, the overlay started from the menu. `D:\New` does not exist.
+Start with the application installed on `D:\D2RData`. Start the overlay from the menu of the icon. `D:\New` does not exist.
 
 **Steps**
 
-1. Run the setup, type `D:\New`, answer Yes to the move, and install without starting the application.
+1. Run the setup and type `D:\New` as the data folder.
+2. Answer Yes to the move.
+3. Install without starting the application.
 
 **Expected**
 
@@ -792,18 +813,19 @@ Start with the application installed on `D:\D2RData`, the overlay started from t
 
 ### Case 7.9: uninstallation while the overlay runs (`EF-INS-04`, `EF-INS-06`)
 
-Start with the application installed on `D:\D2RData`, the overlay started from the menu.
+Start with the application installed on `D:\D2RData`. Start the overlay from the menu of the icon.
 
 **Steps**
 
-1. Uninstall, and answer Yes to the question about the data.
+1. Uninstall the application.
+2. Answer Yes to the question about the data.
 
 **Expected**
 
 1. The overlay disappears.
 2. The installation folder no longer exists, `d2r-overlay.exe` included.
 3. `D:\D2RData` no longer exists, `webview2\` included.
-4. WebView2 is still installed (`reg query` above).
+4. WebView2 is still installed. The `reg query` commands above show it.
 
 ## Checklist
 

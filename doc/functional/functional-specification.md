@@ -2844,19 +2844,19 @@ The data folder is the folder where the application keeps its settings, its hist
   - The lock of the game mode ([`EF-MOD-03`](#ef-mod-03)) is never changed by the installer.
   - A silent installation shows no page ([`EF-INS-03`](#ef-ins-03)). It writes a game mode only when the settings hold none. It writes the mode given as parameters, or Reign of the Warlock softcore without them.
 
-- <a id="ef-ins-06"></a>**EF-INS-06** Overlay and WebView2. The installer installs the overlay above the game with the application. The overlay needs WebView2, a component of Microsoft that Windows 11 already has. When it is missing, the installer offers to install it, with a box that is ticked: "Download and install Microsoft Edge WebView2. The overlay needs it and it is missing from this computer. The rest of the application works without it." / "Télécharger et installer Microsoft Edge WebView2. L'overlay en a besoin et il manque sur cet ordinateur. Le reste de l'application fonctionne sans lui."
+- <a id="ef-ins-06"></a>**EF-INS-06** Overlay and WebView2. The installer installs the overlay above the game with the application. The overlay needs WebView2, a component of Microsoft. Windows 11 already has it. When WebView2 is missing, the installer offers to install it with a box. The box is ticked. Its text is: "Download and install Microsoft Edge WebView2. The overlay needs it and it is missing from this computer. The rest of the application works without it." / "Télécharger et installer Microsoft Edge WebView2. L'overlay en a besoin et il manque sur cet ordinateur. Le reste de l'application fonctionne sans lui."
 
   | Case | What happens |
   |---|---|
-  | WebView2 is there | no box, nothing is downloaded |
-  | box ticked | WebView2 is downloaded from Microsoft, then installed for the user |
+  | WebView2 is there | no box. The installer downloads nothing |
+  | box ticked | the installer downloads WebView2 from Microsoft, then installs it for the user |
   | box unticked, or download stopped by the user | WebView2 is not installed. The installation goes on |
   | the download or the installation of WebView2 fails | a message says so and gives the address of WebView2. The installation goes on |
   | silent installation | WebView2 is not installed, unless a parameter asks for it |
 
   - Without WebView2, the application works and the overlay does not start.
   - The box is offered at each installation while WebView2 is missing.
-  - An update or an uninstallation stops the overlay before it touches its files, however the overlay was started.
+  - An update or an uninstallation stops the overlay before it touches its files. How the overlay was started does not matter.
   - The uninstaller leaves WebView2 on the computer.
 
 ### 4.20 Collection

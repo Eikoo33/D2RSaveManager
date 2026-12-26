@@ -38,7 +38,7 @@ The licence notice is generated from `backend/`:
 cargo.exe about generate --manifest-path crates/d2r-overlay/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
 ```
 
-- It starts from `d2r-overlay`. This crate depends on `d2r-server`, so the notice covers both delivered executables.
+- The command starts from the crate `d2r-overlay`. This crate depends on `d2r-server`. The notice therefore covers both delivered executables.
 - `THIRD-PARTY-LICENSES.html` is a generated file, not versioned.
 - The accepted licences of `backend/about.toml` are exactly the `allow` list of `backend/deny.toml`.
 
