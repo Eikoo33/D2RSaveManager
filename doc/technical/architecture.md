@@ -884,7 +884,7 @@ A skill of `class`:
 
 `dexterity` is the dexterity with the items. `base_dexterity` is the one without them.
 
-Both give a `Defense`. `MercenaryDefense` is another name of the same type. `Defense` holds:
+Both give a `Defense`:
 
 - `base`: the defense without the items. It is a quarter of the dexterity. A mercenary adds the defense of `hireling.txt` at its level;
 - `with_items`;
