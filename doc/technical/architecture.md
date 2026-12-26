@@ -314,7 +314,6 @@ frontend/src/
                     the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
                     hasSecondWeaponSet(): the second set holds an item. Shared by CharacterLayout and CharacterDetail
-  statRow.ts        STAT_ROW: the second row of statistics of the Mercenary tab (resistances, others). Used by SheetMercenary
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
                     checkForUpdate() keeps the result for the page. newerRelease and versionState read it. Shared by
@@ -2109,8 +2108,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
 | Sheets | `CharacterDetail` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
 | Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
-| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, main statistics, resistances and others |
-| Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, statistics |
+| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, main statistics (with the defence, the attack rating and the damage), resistances and advanced statistics |
+| Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
 | Sheets | `SheetItems` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
 | Sheets | `StashDetail` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
@@ -2155,8 +2154,9 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
-| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items, one part of the statistics block per use |
-| Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel and MercenaryCard |
+| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items, one part of the statistics block per use: main statistics (with the defence, the attack rating and the damage) or resistances |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line |
+| Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |

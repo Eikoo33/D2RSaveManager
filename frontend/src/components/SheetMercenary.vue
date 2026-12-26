@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { CharacterInfo, ItemRecord, MercenaryInfo, MercenaryStats } from '../api'
 import { t } from '../i18n'
-import { STAT_ROW } from '../statRow'
+import AdvancedStats from './AdvancedStats.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import MercenaryCard from './MercenaryCard.vue'
 import StatsPanel from './StatsPanel.vue'
 
 /**
- * Mercenary tab of the sheet: its card, its doll (none for a mule) and its main statistics (with its defence and its
- * damage), below its resistances and the others. The auras of its items are in the side window of the sheet.
+ * Mercenary tab of the sheet: its card, its doll (none for a mule) and its main statistics (with its defence, its
+ * attack rating and its damage), below its resistances and its advanced statistics. The auras of its items are in the
+ * side window of the sheet.
  */
 defineProps<{
   character: CharacterInfo
@@ -59,6 +60,7 @@ const emit = defineEmits<{
                 :equipped="stats.equipped"
                 :sources="stats.equippedSources"
                 :defense="stats.defense"
+                :attack-rating="stats.attackRating"
                 :damage="stats.damage"
                 @pick="emit('pick', $event)"
               />
@@ -66,15 +68,19 @@ const emit = defineEmits<{
           </div>
         </div>
         <div v-if="stats" class="stats-columns stats-row">
-          <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
-            <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
+          <div class="stats-column panel stats-resistances">
+            <h4 class="panel-title">{{ t('stats.resistances') }}</h4>
             <StatsPanel
-              :only="part"
+              only="resistances"
               :base="stats.base"
               :equipped="stats.equipped"
               :sources="stats.equippedSources"
               @pick="emit('pick', $event)"
             />
+          </div>
+          <div class="stats-column panel stats-advanced">
+            <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
+            <AdvancedStats :lines="stats.advanced" @pick="emit('pick', $event)" />
           </div>
         </div>
       </div>

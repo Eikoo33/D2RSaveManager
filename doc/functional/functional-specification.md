@@ -384,12 +384,13 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Attributes | strength, dexterity, vitality, energy, unused stat points, unused skill points |
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
+    | Combat | defense, attack rating, damage ([`RG-PERS-07`](#rg-pers-07)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Speeds and find ("Other" / « Autres ») | increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced |
+    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions, auras, chances to cast… ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
-  - **Speeds and find**: their base is always 0. In the "Other" panel, they show only the "with its items" column. The "Other" panel of the mercenary does the same ([`EF-PERS-09`](#ef-pers-09)).
-  - **Weapon set**: the "with its items" column follows the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
+  - **Advanced statistics**: one line of text per statistic. They have no base column: every line comes from the items. A click on a line opens its detail by source.
+  - **Weapon set**: the "with its items" column, the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Colours**: a legend at the top of the tab explains them.
@@ -405,7 +406,7 @@ The interface is a web application, served on the user's machine by the backend,
     1. its equipment doll;
     2. its statistics;
     3. its resistances;
-    4. its other statistics.
+    4. its advanced statistics.
 
     A mule has no doll. The blocks keep their size. The width of the window decides the number of rows.
 
@@ -415,7 +416,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
+  - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items is both there and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
+  - **Attack rating**: base and with its items, without the skills. Its detail gives its composition, like the defense.
   - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration, magic).
     - It is written in the colour of its largest elemental part (fire, cold, lightning or poison), as in the game.
     - The line is written as one value when its minimum equals its maximum.
@@ -426,8 +429,8 @@ The interface is a web application, served on the user's machine by the backend,
     - Rules in [business-rules.md](business-rules.md).
   - **Layout**:
     1. its identity card;
-    2. a first row: its equipment doll, then a **Statistics** panel, with its defense and its damage;
-    3. a second row: **Resistances** and **Other** side by side, one under the other on a narrow window.
+    2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;
+    3. a second row: **Resistances** and **Advanced statistics** side by side, one under the other on a narrow window.
 
     Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
 
@@ -606,8 +609,8 @@ The interface is a web application, served on the user's machine by the backend,
     | a click on the value, or the focus by the keyboard | it stays open until the focus leaves it. Only one stays open at a time |
     | Escape, with the focus in the cell of the value | it closes. The cards and the window behind stay open |
 
-  - **Item links**: in a detail that stays open, the name of an item is a link. A click opens the card of the item over the tab ([`EF-PERS-12`](#ef-pers-12)). The damage of the mercenary has no such link.
-  - **Where**: the statistics of the character (weapon set displayed) or of its mercenary, a resistance cell included.
+  - **Item links**: in a detail that stays open, the name of an item is a link. A click opens the card of the item over the tab ([`EF-PERS-12`](#ef-pers-12)). The damage has no such link.
+  - **Where**: the statistics of the character (weapon set displayed) or of its mercenary, a resistance cell and a line of the advanced statistics included.
   - **Lines, in this order**:
     1. the base value;
     2. for a resistance of the character, the "Anya's quest" line: +10 per scroll read in that difficulty or a previous one;
@@ -617,6 +620,7 @@ The interface is a web application, served on the user's machine by the backend,
     6. for life, mana and stamina, the percent of the maximum, then a rounding line;
     7. for a resistance, the penalty of the difficulty and the cap;
     8. a "Total" line closes the detail.
+  - **Text without a number**: some advanced statistics show no number, for example "Monster Fire Immunity is Sundered". Their detail only names the sources. It has neither value nor total.
   - **Left out**: a line at 0 (the "Anya's quest" line included). A value without any line shows no detail.
   - **Charm sources**: the whole line (name and value) is coloured:
 
@@ -628,6 +632,25 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Level of the mercenary's variant skill** ([`EF-PERS-10`](#ef-pers-10)): the same detail: its base level, then each item and set bonus that adds levels (+ all skills, + that skill), and a "Total" line.
   - **Computation**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
+
+- <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics: the lines of the Advanced Stats screen of the game, for the character and for its mercenary.
+  - **List**: the same statistics as the game, and no other. The strength, the life and the resistances are not among them.
+  - **Order**: the order of the game.
+  - **Text**: the text of the game, in the item language, with the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
+  - **Sum of 0**: a statistic whose sum is 0 has no line. A panel without any line shows a dash.
+  - **Auras**: one line per skill. The levels of the same aura are added. The line only names the aura: its effect is not counted ([`RG-PERS-03`](#rg-pers-03)).
+  - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
+  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set.
+  - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
+
+- <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics, one line each. They follow the weapon set displayed.
+  - **Skills**: the skills, the masteries and the auras are not counted ([`RG-PERS-03`](#rg-pers-03)).
+  - **Defense and attack rating**: base and with its items. Their detail gives the base, each item, then the dexterity. The attack rating also has a line for the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »).
+  - **Damage**: the total of every type, on one line, with the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). The game shows two lines of attack rating and two lines of damage. The application shows one of each.
+  - **Bare hands**: a character without a weapon has the damage of its bare hands.
+  - **Two weapons**: no damage is shown for a character that can use the weapon of each of its two hands. The line shows a dash. Its tip says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
+  - **To check in the game**: the case of a weapon in hand, the bow and the percent bonus of the attack rating.
+  - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.
   - **Tab**: **Quests and Waypoints** of the character sheet ("Quêtes et points de passage" in French), not for mules:

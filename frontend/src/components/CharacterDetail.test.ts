@@ -49,7 +49,7 @@ import {
   rows,
   strength,
 } from '../characterSheet.fixture'
-import { breakdown, statValues } from '../statValues.fixture'
+import { breakdown, detailedValue, statValues } from '../statValues.fixture'
 import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
@@ -1206,9 +1206,11 @@ describe('sheet of the character', () => {
       base: statValues(),
       equipped: statValues({ strength: 90, dexterity: 40 }),
       equippedSources: breakdown(),
-      defense: { base: 0, withItems: 0, sources: [] },
+      defense: detailedValue(),
+      attackRating: detailedValue(),
       damage: [],
       unusableItems: [],
+      advanced: [],
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
@@ -1257,9 +1259,9 @@ describe('sheet of the character', () => {
         wearer(w, who)
           .findAll('.stats-column')
           .map((c) => c.classes().filter((k) => k !== 'stats-column' && k !== 'panel'))
-      expect(parts('character')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
+      expect(parts('character')).toEqual([['stats-main'], ['stats-resistances'], ['stats-advanced']])
       await openTab(w, 'Mercenary')
-      expect(parts('mercenary')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
+      expect(parts('mercenary')).toEqual([['stats-main'], ['stats-resistances'], ['stats-advanced']])
     })
 
     it('Character and Mercenary: each statistics column is a panel, its title inside', async () => {
@@ -1276,13 +1278,13 @@ describe('sheet of the character', () => {
       expect(panels('character')).toEqual([
         [true, 'panel-title', 'Statistics'],
         [true, 'panel-title', 'Resistances'],
-        [true, 'panel-title', 'Other'],
+        [true, 'panel-title', 'Advanced statistics'],
       ])
       await openTab(w, 'Mercenary')
       expect(panels('mercenary')).toEqual([
         [true, 'panel-title', 'Statistics'],
         [true, 'panel-title', 'Resistances'],
-        [true, 'panel-title', 'Other'],
+        [true, 'panel-title', 'Advanced statistics'],
       ])
     })
 
@@ -1451,11 +1453,11 @@ describe('sheet of the character', () => {
       answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] })
       const w = await sheet(CHARACTER, {}, 'Character')
       const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
-      expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[0]))
+      expect(sources()).toEqual(Array(2).fill(WEARER_STATS.equippedSources[0]))
       await chooseWeaponSet(w, 'II')
-      expect(sources()).toEqual(Array(3).fill(WEARER_STATS.equippedSources[1]))
+      expect(sources()).toEqual(Array(2).fill(WEARER_STATS.equippedSources[1]))
       await openTab(w, 'Mercenary')
-      expect(sources()).toEqual(Array(3).fill(MERC.equippedSources))
+      expect(sources()).toEqual(Array(2).fill(MERC.equippedSources))
     })
 
     it('gives the dolls of each tab the unusable items of the character and of the mercenary', async () => {
@@ -1480,22 +1482,28 @@ describe('sheet of the character', () => {
       expect(overviewLayout(failed).props('unusable')).toBeUndefined()
     })
 
-    it('gives the mercenary alone its defence and its damage, in its main statistics', async () => {
+    it('gives the defence and the damage of each wearer to its main statistics only', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
       const panels = () =>
         w.findAllComponents({ name: 'StatsPanel' }).map((p) => [p.props('defense'), p.props('damage')])
-      expect(panels()).toEqual(Array(3).fill([undefined, []]))
+      expect(panels()).toEqual([
+        [WEARER_STATS.defense[0], WEARER_STATS.damage[0]],
+        [undefined, []],
+      ])
       await openTab(w, 'Mercenary')
-      expect(panels()).toEqual([[MERC.defense, MERC.damage], ...Array(2).fill([undefined, []])])
-      expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(2) td').text()).toBe('5–12')
+      expect(panels()).toEqual([
+        [MERC.defense, MERC.damage],
+        [undefined, []],
+      ])
+      expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(3) td').text()).toBe('5–12')
     })
 
     it('in French', async () => {
       store.status = { language: 'fr' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Personnage')
-      expect(rows(w)).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Autres']])
+      expect(rows(w)).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Statistiques avancées']])
       expect(w.get('table.resistances thead th').text()).toBe('avec objets (base)')
       expect(w.findAll('.legend-row .sample').map((s) => s.element.parentElement!.textContent)).toEqual([
         'Augmenté par les objets',
@@ -1505,7 +1513,7 @@ describe('sheet of the character', () => {
       await openTab(w, 'Mercenaire')
       expect(rows(w, 'mercenary')).toEqual([
         ['doll', 'Statistiques'],
-        ['Résistances', 'Autres'],
+        ['Résistances', 'Statistiques avancées'],
       ])
     })
 
@@ -1513,12 +1521,12 @@ describe('sheet of the character', () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet({ ...WITH_MERC, name: 'MuleA' }, {}, 'Character')
-      expect(rows(w)).toEqual([['Statistics'], ['Resistances', 'Other']])
+      expect(rows(w)).toEqual([['Statistics'], ['Resistances', 'Advanced statistics']])
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
       await openTab(w, 'Mercenary')
       expect(wearer(w, 'mercenary').findComponent({ name: 'MercenaryCard' }).exists()).toBe(true)
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
-      expect(rows(w, 'mercenary')).toEqual([['Statistics'], ['Resistances', 'Other']])
+      expect(rows(w, 'mercenary')).toEqual([['Statistics'], ['Resistances', 'Advanced statistics']])
     })
 
     it('shows none during the reading', async () => {
