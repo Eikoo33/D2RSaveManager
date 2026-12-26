@@ -1148,7 +1148,7 @@ export interface CatalogueMatch
   /** copies of the last scan */
   copyCount: number
   /** how many of these copies are in a socket */
-  socketedCount?: number
+  socketedCount: number
 }
 
 export interface EntryFind {

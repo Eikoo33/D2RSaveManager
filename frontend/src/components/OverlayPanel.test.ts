@@ -83,6 +83,7 @@ const entry = (key: string, name: string, over: Partial<CatalogueMatch> = {}): C
   runes: [],
   state: 'owned',
   copyCount: 5,
+  socketedCount: 0,
   ...over,
 })
 const HARLEQUIN = entry('unique:248', 'Harlequin Crest', { baseName: 'Shako', code: 'uap', category: 'helm' })
