@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { api, type DescribedItem, type SetInfo } from '../api'
-import { store, toastError } from '../store'
+import { watch } from 'vue'
+import type { DescribedItem } from '../api'
 import { t, tCount } from '../i18n'
+import { ownedPieces, useSetInfo } from '../setInfo'
+import { toastError } from '../store'
 import CopyList from './CopyList.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
@@ -12,57 +13,8 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  */
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
-const info = ref<SetInfo | null>(null)
-const loading = ref(false)
-
-// one answer per set, forgotten at each new scan
-const cache = new Map<string, SetInfo>()
-/** last request of each set since the last scan: the answer and the failure of an older one are dropped */
-const requests = new Map<string, Promise<SetInfo>>()
-watch(
-  () => store.revision,
-  () => {
-    cache.clear()
-    requests.clear()
-  },
-)
-
-/** key of the set loaded last */
-let lastKey: string | null | undefined
-/**
- * loads the items of the set shown. Another set forgets at once those of the former one; an answer that comes once
- * another set is shown is kept for later
- */
-async function load() {
-  const key = props.item.setKey
-  if (key !== lastKey) info.value = null
-  lastKey = key
-  if (!key) return
-  const cached = cache.get(key)
-  if (cached) {
-    info.value = cached
-    return
-  }
-  loading.value = true
-  const request = api.set(key)
-  requests.set(key, request)
-  const isLast = () => requests.get(key) === request
-  const isShown = () => props.item.setKey === key
-  try {
-    const res = await request
-    if (!isLast()) return
-    cache.set(key, res)
-    if (isShown()) info.value = res
-  } catch (e) {
-    if (isLast()) toastError(e)
-  } finally {
-    if (isLast() && isShown()) loading.value = false
-  }
-}
-watch(() => [props.item.setKey, store.revision], load, { immediate: true })
-
-/** number of items of the set owned at least once */
-const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).length
+const { info, loading, failure } = useSetInfo(() => props.item.setKey)
+watch(failure, (failed) => toastError(failed!.error), { flush: 'sync' })
 </script>
 
 <template>
@@ -72,7 +24,7 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
       <div class="title card-band">
         <span class="q-set">{{ info.name }}</span>
         <span class="faint">{{
-          tCount('set.owned', owned(info), { n: owned(info), total: info.members.length })
+          tCount('set.owned', ownedPieces(info), { n: ownedPieces(info), total: info.members.length })
         }}</span>
       </div>
       <ul class="members">
