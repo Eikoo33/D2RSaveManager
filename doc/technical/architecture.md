@@ -2343,7 +2343,7 @@ The order goes to the page of the panel only. It goes in two cases:
 
 An order sent before the page is loaded is lost. A view that shows the shortcut therefore sends `askShortcut` when it appears.
 
-After a change of the setting, the order comes at the next reading of the settings, about 5 s later. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
+After a change of the setting, the order comes at the next reading of the settings, about 5 s later. Until then, the shortcut of the setting is neither `listened` nor `refused`: the change is waiting. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
 
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events. The looks at the foreground are among these events.
 

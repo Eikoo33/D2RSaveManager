@@ -222,8 +222,8 @@ impl OverlayControl {
         // before the order: the overlay may end as soon as it takes it
         if let Some(overlay) = alive(&mut self.launched()) {
             if overlay.stop_asked.is_some() {
-                // it closes its windows first and its pipe last: a second order could still be taken,
-                // and would change nothing
+                // it closes its windows, then its pipe: a second order would change nothing, or find
+                // the pipe closed and end by force an overlay that already stops
                 tracing::info!("Stop of the overlay already asked: {why}");
                 return;
             }
