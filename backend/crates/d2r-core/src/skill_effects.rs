@@ -107,7 +107,7 @@ fn stats(
 mod tests {
     use d2r_save::txt_table::TxtTable;
 
-    use super::{SkillEffects, StatFormula};
+    use super::{AURA_STAT_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula};
     use crate::game_mode::GameKind;
     use crate::per_kind::excel;
     use crate::skill_formulas::{FormulaLevel, evaluate};
@@ -278,11 +278,11 @@ mod tests {
                 };
                 columns(table).iter().copied().filter(is_numbered).count()
             };
-            assert_eq!(count("Param"), 20);
-            assert_eq!(count("passivestat"), 14);
-            assert_eq!(count("passivecalc"), 14);
-            assert_eq!(count("aurastat"), 6);
-            assert_eq!(count("aurastatcalc"), 6);
+            assert_eq!(count("Param"), PARAM_COUNT);
+            assert_eq!(count("passivestat"), PASSIVE_STAT_COUNT);
+            assert_eq!(count("passivecalc"), PASSIVE_STAT_COUNT);
+            assert_eq!(count("aurastat"), AURA_STAT_COUNT);
+            assert_eq!(count("aurastatcalc"), AURA_STAT_COUNT);
         }
     }
 
