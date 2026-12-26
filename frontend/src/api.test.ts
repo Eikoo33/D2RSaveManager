@@ -326,6 +326,7 @@ describe('routes', () => {
     ['startDatedCollection', () => api.startDatedCollection(), 'POST', '/api/collection/dated', undefined],
     ['deleteDatedCollection', () => api.deleteDatedCollection(), 'DELETE', '/api/collection/dated', undefined],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
+    ['catalogue', () => api.catalogue('jah|"mal rune"'), 'GET', '/api/catalogue?q=jah%7C%22mal%20rune%22', undefined],
     ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
     [
       'restoreCollection',

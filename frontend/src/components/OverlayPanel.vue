@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
-import { instantMs } from '../api'
+import { type CatalogueMatch, instantMs } from '../api'
 import { noSaveInMode } from '../gameMode'
 import { formatDate, formatDayOf, formatHour, t, tCount, tItem } from '../i18n'
 import { useListKeys } from '../listKeys'
@@ -17,7 +17,9 @@ import { usePostedHeight } from '../overlayHeight'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
 import { store } from '../store'
+import OverlayAnswer from './OverlayAnswer.vue'
 import OverlayButton from './OverlayButton.vue'
+import OverlayEntry from './OverlayEntry.vue'
 import OverlayResult from './OverlayResult.vue'
 import OverlaySurface from './OverlaySurface.vue'
 
@@ -49,6 +51,7 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
     chosenLine.value = null
     refused.value = false
     if (typed.value) forgetAnswers()
+    scroller.value!.scrollTop = 0
   }
   // a blank text and a command have nothing to wait for: the rows or the reason of a failure leave at once
   if (q !== before && mode.value === 'results') timer = window.setTimeout(searchOverlay, 220)
@@ -59,7 +62,7 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
 watch(
   () => store.status,
   () => {
-    if (search.error) void searchOverlay()
+    if (search.error || search.catalogueError) void searchOverlay()
   },
 )
 // the saves may have changed while the panel was closed
@@ -81,6 +84,21 @@ function filterBy(id: QuickFilter) {
 }
 
 const rows = computed(() => search.results?.entries ?? [])
+/** lines above the rows, a few: whether the player has what the text names. The panel keeps room for the rows */
+const MAX_ANSWERS = 5
+const answers = computed(() => search.catalogue.slice(0, MAX_ANSWERS))
+const moreAnswers = computed(() => search.catalogue.length - answers.value.length)
+/** entries that the player never had: the search of items cannot find them, a dimmed row tells it after the results */
+const neverFound = computed(() => search.catalogue.filter((e) => e.state === 'missing' && !e.copyCount))
+/** key of the row of an entry: a runeword has one per family of bases, a rune is an item like any other */
+const rowOf = ({ key, kind, code }: CatalogueMatch) =>
+  rows.value.find(
+    (g) => g.key === key || g.key.startsWith(`${key}:`) || (kind === 'rune' && g.items[0].item.code === code),
+  )?.key
+function openAnswer(entry: CatalogueMatch) {
+  const row = rowOf(entry)
+  if (row) openCard(row)
+}
 
 /** a line of the list shown: its key, and what it does once chosen. Without `run`, it cannot be chosen */
 interface Line {
@@ -126,13 +144,17 @@ const shown = computed<{ title: string; lines: Line[]; chosen: string | null | u
     case 'results':
       return {
         title: t('tab.items'),
-        lines: rows.value.map(({ key }) => ({ id: key, run: () => openCard(key) })),
+        lines: [
+          ...rows.value.map(({ key }) => ({ id: key, run: () => openCard(key) })),
+          ...neverFound.value.map(({ key }) => ({ id: key })),
+        ],
         chosen: search.selected,
       }
   }
 })
 const chosenIndex = computed(() => shown.value.lines.findIndex((line) => line.id === shown.value.chosen))
 const list = ref<HTMLElement | null>(null)
+const scroller = useTemplateRef<HTMLElement>('scroller')
 /** arrows on the lines that can be chosen; without a chosen one, they take the first one */
 const moveChoice = useListKeys(
   () => shown.value.lines.filter((line) => line.run),
@@ -165,12 +187,13 @@ const readAt = computed(() => {
     : t('overlay.readOn', { date: formatDate(at) })
 })
 
-const failure = computed(() => search.error || (store.offline ? t('offline') : ''))
+const failure = computed(() => search.error || search.catalogueError || (store.offline ? t('offline') : ''))
 /** text in place of the rows, empty while the first answer is awaited */
 const message = computed(() => {
   if (mode.value === 'recent') return recentSearches.value.length ? '' : t('favourites.searchHelp')
   if (mode.value === 'commands') return commands.value.length ? '' : t('overlay.commandUnknown')
-  return search.results && !rows.value.length ? (noSaveInMode.value ?? t('items.none')) : ''
+  if (!search.results || rows.value.length) return ''
+  return noSaveInMode.value ?? (search.catalogue.length ? '' : t('items.none'))
 })
 
 /** a line that tells what a command did, or why it failed */
@@ -263,57 +286,78 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     <h2 v-if="mode !== 'results' && shown.lines.length" class="section-title">{{ shown.title }}</h2>
     <!-- the press of the mouse on a row does not take the keyboard from the field. A list of its own for each mode: it
          starts from its top -->
-    <ul
+    <div
       :key="mode"
-      v-show="shown.lines.length"
-      id="overlay-results"
-      ref="list"
+      v-show="shown.lines.length || answers.length"
+      ref="scroller"
       class="results"
-      role="listbox"
-      :aria-label="shown.title"
       @mousedown.prevent
     >
-      <template v-if="mode === 'results'">
-        <OverlayResult
-          v-for="(g, i) in rows"
-          :id="`overlay-line-${i}`"
-          :key="g.key"
-          class="option"
-          :group="g"
-          :selected="i === chosenIndex"
-          @click="openCard(g.key)"
+      <ul v-if="answers.length" class="answers" :aria-label="t('overlay.answers')">
+        <OverlayAnswer
+          v-for="entry in answers"
+          :key="entry.key"
+          :entry="entry"
+          :opens="!!rowOf(entry)"
+          @click="openAnswer(entry)"
         />
-      </template>
-      <template v-else-if="mode === 'commands'">
-        <li
-          v-for="(c, i) in commands"
-          :id="`overlay-line-${i}`"
-          :key="c.name"
-          class="option text command-line"
-          role="option"
-          :aria-selected="i === chosenIndex"
-          :aria-disabled="c.run ? undefined : true"
-          @click="runCommand(c)"
-        >
-          <span class="command">{{ c.name }}</span>
-          <span class="what">{{ t(c.label) }}</span>
-          <span class="key">{{ mentionOf(c, i === chosenIndex) }}</span>
-        </li>
-      </template>
-      <template v-else>
-        <li
-          v-for="(text, i) in recentSearches"
-          :id="`overlay-line-${i}`"
-          :key="text"
-          class="option text"
-          role="option"
-          :aria-selected="i === chosenIndex"
-          @click="searchAgain(text)"
-        >
-          {{ text }}
-        </li>
-      </template>
-    </ul>
+        <li v-if="moreAnswers" class="more">{{ tCount('overlay.answers.more', moreAnswers, { n: moreAnswers }) }}</li>
+      </ul>
+      <ul id="overlay-results" ref="list" role="listbox" :aria-label="shown.title">
+        <template v-if="mode === 'results'">
+          <OverlayResult
+            v-for="(g, i) in rows"
+            :id="`overlay-line-${i}`"
+            :key="g.key"
+            class="option"
+            :group="g"
+            :selected="i === chosenIndex"
+            @click="openCard(g.key)"
+          />
+          <OverlayEntry
+            v-for="(entry, i) in neverFound"
+            :id="`overlay-line-${rows.length + i}`"
+            :key="entry.key"
+            class="option"
+            role="option"
+            aria-disabled="true"
+            :entry="entry"
+            missing
+          >
+            <span class="none">{{ t('set.none') }}</span>
+          </OverlayEntry>
+        </template>
+        <template v-else-if="mode === 'commands'">
+          <li
+            v-for="(c, i) in commands"
+            :id="`overlay-line-${i}`"
+            :key="c.name"
+            class="option text command-line"
+            role="option"
+            :aria-selected="i === chosenIndex"
+            :aria-disabled="c.run ? undefined : true"
+            @click="runCommand(c)"
+          >
+            <span class="command">{{ c.name }}</span>
+            <span class="what">{{ t(c.label) }}</span>
+            <span class="key">{{ mentionOf(c, i === chosenIndex) }}</span>
+          </li>
+        </template>
+        <template v-else>
+          <li
+            v-for="(text, i) in recentSearches"
+            :id="`overlay-line-${i}`"
+            :key="text"
+            class="option text"
+            role="option"
+            :aria-selected="i === chosenIndex"
+            @click="searchAgain(text)"
+          >
+            {{ text }}
+          </li>
+        </template>
+      </ul>
+    </div>
     <p v-if="mode === 'recent'" class="hint command-hint">{{ t('overlay.commandHint') }}</p>
     <p v-if="refused" class="hint refused" role="status">{{ t('overlay.commandNotYet') }}</p>
     <footer class="foot">
@@ -389,9 +433,20 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 .results {
   max-height: 370px;
   margin: 0 -6px;
-  padding: 0;
   overflow-y: auto;
+}
+.results ul {
+  margin: 0;
+  padding: 0;
   list-style: none;
+}
+/* a gold line, stronger than the one of a row, closes the answers */
+.answers {
+  border-bottom: 1px solid var(--gold-deep);
+  background: var(--overlay-veil);
+}
+.answers .entry + .entry {
+  border-top: 1px solid var(--border);
 }
 .option {
   border-bottom: 1px solid var(--border);
@@ -404,6 +459,15 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 .option[aria-selected='true'] {
   background: color-mix(in srgb, var(--gold) 28%, transparent);
   box-shadow: inset var(--selection-bar) 0 0 var(--gold);
+}
+.option[aria-disabled] {
+  cursor: default;
+}
+.more {
+  padding: 2px 8px 4px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--muted);
 }
 /* a line of text alone: 8 of them show without scrolling */
 .text {
@@ -431,9 +495,6 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   color: var(--muted);
 }
 /* command that is not available yet: pale like a disabled button, but for the mention that says why */
-.command-line[aria-disabled] {
-  cursor: default;
-}
 .command-line[aria-disabled] > :not(.key) {
   opacity: 0.45;
 }

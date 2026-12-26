@@ -1137,6 +1137,20 @@ export interface CollectionEntry {
   copies: CollectionCopy[]
 }
 
+/** entry whose name matches a search (`GET /api/catalogue`), whether the saves hold it or not */
+export interface CatalogueMatch
+  extends Pick<CollectionEntry, 'key' | 'name' | 'code' | 'category' | 'uniqueId' | 'setItemId' | 'runes'> {
+  kind: 'unique' | 'setItem' | 'rune' | 'runeword'
+  /** in the language of the items; null for a runeword */
+  baseName: string | null
+  /** in the global collection of the mode shown; null when it is not started or cannot be read */
+  state: EntryState | null
+  /** copies of the last scan */
+  copyCount: number
+  /** how many of these copies are in a socket */
+  socketedCount?: number
+}
+
 export interface EntryFind {
   foundAt: number
   origin: FindOrigin
@@ -1654,6 +1668,8 @@ export const api = {
   deleteDatedCollection: () => request<DatedCollectionDeleted>('DELETE', '/api/collection/dated'),
   /** clears the new finds of the collection of the mode shown; returns their number */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
+  /** entries of the catalogue whose name matches `q`, with the syntax of the search of items, owned or not */
+  catalogue: (q: string) => request<CatalogueMatch[]>('GET', `/api/catalogue?q=${enc(q)}`),
   /** copies of the collection of the mode shown kept by the daily backups, the most recent first */
   collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
   /**
