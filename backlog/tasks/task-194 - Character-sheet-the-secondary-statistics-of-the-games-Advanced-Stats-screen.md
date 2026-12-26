@@ -1,9 +1,10 @@
 ---
 id: TASK-194
 title: 'Character sheet: the secondary statistics of the game''s Advanced Stats screen'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T13:43:13Z'
+updated_date: '2026-12-26T13:46:15Z'
 labels:
   - backend
   - frontend
@@ -46,3 +47,17 @@ Open points, to ask the user when the task starts:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | The lines are exactly the statistics that the game table marks for its Advanced Stats screen (column `advdisplay` of `itemstatcost.txt`, 97 statistics), in the order of the game, with the text of the game; a value at zero is not shown; a patch that adds a line to the table adds it to the sheet | user |
+| 2026-12-26 | Defense, attack rating and attack damage of the character are in this task, without the skills; TASK-27 adds the masteries and the auras to them | user |
+| 2026-12-26 | A new group "Advanced statistics" under the present statistics of the Character tab, with the detail of the sources on a click; the same group in the Mercenary tab | user |
+| 2026-12-26 | This task is done before TASK-27 | user |
+| 2026-12-26 | Branch `feature/advanced-stats`, created from `main` | orchestrator |
+<!-- SECTION:NOTES:END -->
