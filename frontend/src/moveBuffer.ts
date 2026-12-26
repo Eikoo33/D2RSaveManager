@@ -1,7 +1,8 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
 import { api, type BufferedItem, type BufferReference, type BufferView, type ItemRecord, type UnverifiedBufferItem } from './api'
 import { t } from './i18n'
-import { store, toast } from './store'
+import { isPickable } from './selection'
+import { store, toast, toastError } from './store'
 
 /** pictogram of the buffer (a tray that an arrow enters), for its button and its mark: paths of a 24 × 24 viewBox */
 export const BUFFER_ICON = ['M4 13v6h16v-6', 'M4 13h4.5l1.5 2.5h4l1.5-2.5H20', 'M12 3v9', 'M8.5 8.5 12 12l3.5-3.5']
@@ -104,22 +105,33 @@ export function bufferEntryOf(itemId: string): BufferedItem | undefined {
   return moveBuffer.entries.find((e) => e.itemId === itemId)
 }
 
+/** the buffer accepts the item: a place that the selection takes, never a compact item, which does not leave its file */
+export const isBufferable = (item: ItemRecord) => isPickable(item) && !item.compact
+
 /**
- * Button of the buffer on a row: puts the item in the buffer (a toast confirms it), or removes it if it is there
- * (without a toast: its mark disappears). A refusal is an error toast that names the item. The selection is not
- * touched.
+ * Puts the item in the buffer, or removes it if it is there; true when it entered the buffer. A refusal is thrown: its
+ * message names the item. The selection is not touched.
  */
-export async function toggleBuffer(item: ItemRecord): Promise<void> {
-  const name = item.item.name
+export async function changeBuffer(item: ItemRecord): Promise<boolean> {
   const entry = bufferEntryOf(item.id)
   try {
     if (entry) await takeOutOfBuffer(entry.reference)
-    else {
-      showBuffer(await api.addToBuffer(item.id))
-      toast(t('buffer.putOne', { name }))
-    }
+    else showBuffer(await api.addToBuffer(item.id))
+    return !entry
   } catch (e) {
-    toast(t('itemMove.refused', { name, message: (e as Error).message }), 'error', 7000)
+    throw new Error(t('itemMove.refused', { name: item.item.name, message: (e as Error).message }))
+  }
+}
+
+/**
+ * Button of the buffer on a row: a toast confirms an item put in the buffer; an item removed has none, since its mark
+ * disappears. A refusal is an error toast.
+ */
+export async function toggleBuffer(item: ItemRecord): Promise<void> {
+  try {
+    if (await changeBuffer(item)) toast(t('buffer.putOne', { name: item.item.name }))
+  } catch (e) {
+    toastError(e)
   }
 }
 

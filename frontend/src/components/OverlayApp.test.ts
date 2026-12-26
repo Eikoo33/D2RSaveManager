@@ -27,6 +27,8 @@ function serve(settings: Partial<Settings>, settingsVersion: number, status: Par
     ...settings,
     settingsVersion,
   } as Settings)
+  vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion } as BackupOverview)
 }
 

@@ -1122,6 +1122,7 @@ const messages: Record<Key, string> = {
   'overlay.stopsWithGame':
     "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.",
   'overlay.itemGone': "Cet objet n'est plus dans les sauvegardes.",
+  'overlay.cardFavourite': 'Favori',
 }
 
 export default {

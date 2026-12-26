@@ -117,6 +117,7 @@ describe('reading of the favourites by the views that show them', () => {
     const view = mount(Follower)
     await flushPromises()
     expect(toasts()).toEqual([['error', 'Unreadable folder']])
+    expect(favourites.loadError).toBe('Unreadable folder')
     expect(favourites.lists).toEqual(VIEW.lists)
     view.unmount()
   })
