@@ -2604,7 +2604,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that the application cannot start | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
-  | an overlay started by the application, then stopped by the user from its panel. A close of the open panel by another program counts as such a stop | information |
+  | an overlay started by the application, then stopped by the user from its panel. When another program closes the open panel, the log says the same | information |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
@@ -3468,7 +3468,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
   - The overlay follows the chosen place and the chosen shortcut within about 5 s, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
-  - A second line under the shortcut shows when the saved shortcut does not open the overlay:
+  - A second line shows under the shortcut when the saved shortcut does not open the overlay:
 
     | Case | Shortcut that still opens the overlay | Line |
     |---|---|---|
@@ -3495,7 +3495,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the overlay already has a shortcut | the overlay keeps it. It still works |
     | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
 
-    In both cases, the log gives the refusal. The settings of the overlay say it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
+    In both cases, the log gives the refusal. The settings of the overlay show it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
@@ -3648,7 +3648,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
 
   - A short silence of the application does not stop the overlay.
-  - Another program can close the open panel. The overlay cannot tell it from Alt + F4. The log then says that the user stopped the overlay.
+  - Another program can close the open panel. The overlay takes this for Alt + F4. The log then says that the user stopped the overlay.
   - **Overlay that does not stop.** What happens depends on how the overlay was started:
 
     | Case | Started by the application | Started without it |
@@ -3718,7 +3718,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
   - **`/close`**: the panel stays open. The pinned cards stay too.
-  - **`/quit`**: the overlay stops at once, with its pinned cards. [EF-OVL-05](#ef-ovl-05) says when it starts again.
+  - **`/quit`**: the overlay stops at once. The pinned cards close too. [EF-OVL-05](#ef-ovl-05) says when it starts again.
   - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
   - **Long list**: the list scrolls inside the panel. It always starts from its top.
   - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty.

@@ -241,8 +241,8 @@ frontend/src/
                     style sheets (see frontend.md, Page of the overlay)
   overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
-                    followShell() opens window.overlayShell.receive(), the entry point of the shell. It keeps the
-                    shortcut that the shell tells in shortcutState
+                    followShell() opens window.overlayShell.receive(), the entry point of the shell. receive()
+                    writes in shortcutState what the shell tells about the shortcut
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlaySearch.ts  search of the overlay: text, filter, chosen row, results, reason of a failure. The page keeps them
@@ -252,7 +252,7 @@ frontend/src/
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
   overlayShortcut.ts  shortcutOf(): writes the shortcut of the overlay from the keys pressed. shortcutState: the
-                    shortcut that works and the one refused, as the overlay told them. Used by OverlayShortcut
+                    shortcut that works and the one refused. The overlay tells both. Used by OverlayShortcut
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by
                     OverlayPanel, OverlaySettings and OverlayCard
   overlayMove.ts    moveWindow(): tells the window of a card how far the pointer drags its head. Used by OverlayCard
