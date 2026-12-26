@@ -24,12 +24,12 @@ const capturing = ref(false)
 /** the last keys pressed make no shortcut */
 const refused = ref(false)
 
-/** the text of a shortcut, with the names that the user reads on the keys */
+/** the text of a shortcut, with the names that the user reads on the keys; no-break spaces keep it on one line */
 const readable = (shortcut: string) =>
   shortcut
     .replace('Shift', t('overlay.key.shift'))
     .replace('Space', t('overlay.key.space'))
-    .replaceAll('+', ' + ')
+    .replaceAll('+', '\u00a0+\u00a0')
 
 const error = computed(() => (refused.value ? t('overlay.shortcutExpected') : props.refusal))
 
@@ -99,7 +99,7 @@ function onKeyup(e: KeyboardEvent) {
         >
           {{ capturing ? t('overlay.shortcutCapture') : readable(shortcut) }}
         </button>
-        <button type="button" class="small" @click="emit('choose', DEFAULT_SHORTCUT)">
+        <button v-if="saved !== DEFAULT_SHORTCUT" type="button" class="small" @click="emit('choose', DEFAULT_SHORTCUT)">
           {{ t('overlay.shortcutDefault', { shortcut: readable(DEFAULT_SHORTCUT) }) }}
         </button>
       </div>

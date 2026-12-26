@@ -350,6 +350,19 @@ describe('elements that float', () => {
     expect(shared('.grip')).toContain('touch-action: none;')
   })
 
+  // the game shows through the head of the card: light dots with a dark rim show on snow as in a cave
+  it('draws the dots of the grip of an overlay card in light gold with a dark rim', () => {
+    const dots = rule('OverlaySurface', '.overlay-head.grip::before')
+    expect(dots).toMatch(/radial-gradient\(circle, var\(--gold-pale\) [\d.]+px, var\(--black\)/)
+  })
+
+  it('draws the pin and the ✕ of an overlay card in light gold with a dark rim, a pinned pin staying gold', () => {
+    const tools = '.overlay-head.grip :deep(.tools button'
+    expect(rule('OverlaySurface', `${tools}:not(:hover, [aria-pressed='true']))`)).toContain('color: var(--gold-pale);')
+    const sides = rule('OverlaySurface', `${tools})`).match(/drop-shadow\((-?[01](px)? ){2}0 var\(--black\)\)/g)
+    expect(sides).toHaveLength(4)
+  })
+
   it.each([
     ['MoveView', '.item-cards'],
     ['FavouritesView', '.item-cards'],

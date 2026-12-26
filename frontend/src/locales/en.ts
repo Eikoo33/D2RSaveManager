@@ -1134,12 +1134,12 @@ const messages = {
   'overlay.command.scan': 'Read the saves again now',
   'overlay.command.settings': 'Open the settings of the overlay',
   'overlay.command.close': 'Close the cards that are not pinned',
-  'overlay.command.quit': 'Stop the overlay until the next start of the game',
+  'overlay.command.quit': 'Stop the overlay',
   'overlay.command.buffer': 'List the items put in the buffer',
   'overlay.command.fav': 'Open your favourite lists',
   'overlay.command.rw': 'List the runewords you can make with your runes',
   'overlay.command.grail': 'Show what the Collection still misses',
-  'overlay.command.set': 'Show the owned and missing pieces of a set',
+  'overlay.command.sets': 'Show the owned and missing pieces of a set',
   'overlay.command.last': 'Show the last finds seen by the scans',
   'overlay.scanning': 'Scan in progress…',
   'overlay.scanned': 'Scan done at {time}.',
@@ -1155,12 +1155,11 @@ const messages = {
   'overlay.shortcutHint': 'Ctrl or Alt, then a key.',
   'overlay.shortcutCapture': 'Press the keys (Esc cancels)',
   'overlay.shortcutExpected':
-    'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt + Tab and Alt + F4.',
+    'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. ' +
+    'Windows keeps Alt\u00a0+\u00a0Tab and Alt\u00a0+\u00a0F4.',
   'overlay.shortcutDefault': 'Back to {shortcut}',
-  'overlay.shortcutRefused':
-    'Windows refused {shortcut}: another program uses it. {listened} still opens the overlay.',
-  'overlay.shortcutRefusedNone':
-    'Windows refused {shortcut}: another program uses it. The overlay has no shortcut: click its band to open it.',
+  'overlay.shortcutRefused': 'Windows refused {shortcut}. {listened} still opens the overlay.',
+  'overlay.shortcutRefusedNone': 'Windows refused {shortcut}. The overlay has no shortcut: click its band to open it.',
   'overlay.shortcutWaiting': 'The overlay takes this change within about 5 s. Until then, {listened} opens it.',
   'overlay.shortcutWaitingNone': 'The overlay takes this change within about 5 s.',
   'overlay.key.shift': 'Shift',

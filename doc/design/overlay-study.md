@@ -1232,7 +1232,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Six work: `/fold`, `/backup`, `/scan`, `/settings`, `/close` and `/quit` | the 12 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
-The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup.
+The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup. To run `/quit`, the user types it in full or chooses its row. The start of its name, such as "/q", is not enough. Enter then does nothing.
 
 | Command | What it does | What it needs |
 |---|---|---|
@@ -1247,12 +1247,12 @@ The front end reads the commands. Each command works once the view or the functi
 | `/scan` | reads the saves again now | nothing: it works |
 | `/settings` | opens the settings of the overlay | nothing: it works |
 | `/close` | closes every card that is not pinned | nothing: it works |
-| `/quit` | stops the overlay until the next start of the game | nothing: it works |
+| `/quit` | stops the overlay | nothing: it works |
 | `/buffer` | lists the items put in the buffer | the view of the buffer. The route `/buffer` exists |
 | `/fav` | opens the favourite lists | the view of the favourite lists |
 | `/rw` | lists the runewords that can be made with the runes in stock | the [runewords that can be made](#runewords-that-can-be-made), a rule to build |
 | `/grail` | shows what the Collection still misses | the view of the Collection. The backend gives each entry, found or not |
-| `/set` | shows the owned and the missing pieces of a set | the view of a set. The route `/set` exists |
+| `/sets` | shows the owned and the missing pieces of a set | the view of a set. The route `/set` exists |
 | `/last` | shows the last finds seen by the scans | the view of the last finds |
 
 ### States that judge a find

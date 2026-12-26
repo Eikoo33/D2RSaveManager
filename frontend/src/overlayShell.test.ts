@@ -62,35 +62,22 @@ describe('messages from the page to its window', () => {
 })
 
 describe('orders from the window to its page', () => {
-  it.each<[ShellOrder, object]>([
-    [{ type: 'showSearch' }, { name: 'panel' }],
-    [{ type: 'showSettings' }, { name: 'settings' }],
-    [{ type: 'showCard', itemId: 'a' }, { name: 'card', itemId: 'a', pinned: false }],
-  ])('shows the view of %o', (order, view) => {
-    const show = vi.fn()
-    const stop = followShell(show)
-    window.overlayShell!.receive(order)
-    expect(show.mock.calls).toEqual([[view]])
-    stop()
-    expect(window.overlayShell).toBeUndefined()
-  })
-
-  it('keeps what the window tells about the shortcut, without changing the view', () => {
-    const show = vi.fn()
-    const stop = followShell(show)
+  it('keeps what the window tells about the shortcut, until the page closes', () => {
+    const stop = followShell()
     window.overlayShell!.receive({ listened: 'Ctrl+Space', refused: 'Ctrl+Alt+F5', type: 'shortcut' })
     expect(shortcutState.value).toMatchObject({ listened: 'Ctrl+Space', refused: 'Ctrl+Alt+F5' })
     window.overlayShell!.receive({ listened: null, refused: null, type: 'shortcut' })
     expect(shortcutState.value).toMatchObject({ listened: null, refused: null })
-    expect(show).not.toHaveBeenCalled()
     stop()
+    expect(window.overlayShell).toBeUndefined()
   })
 
   it('ignores an order out of the list', () => {
-    const show = vi.fn()
-    const stop = followShell(show)
+    const known = { listened: 'Alt+Space', refused: null }
+    shortcutState.value = known
+    const stop = followShell()
     window.overlayShell!.receive({ type: 'quit' } as unknown as ShellOrder)
-    expect(show).not.toHaveBeenCalled()
+    expect(shortcutState.value).toBe(known)
     stop()
   })
 })

@@ -3471,7 +3471,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
     - Escape stops the capture without any change. This Escape does not fold the overlay.
     - The capture also stops when the field loses the keyboard.
-    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
+    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back. It shows only when the saved shortcut is not Ctrl + Space.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
   - The overlay follows the chosen place and the chosen shortcut within about 5 s, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
   - A second line shows under the shortcut when the saved shortcut does not open the overlay:
@@ -3480,11 +3480,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|---|
     | the overlay has not taken the change yet | the former one | "The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it." / "L'overlay prend ce changement en 5 s environ. D'ici là, Ctrl + Espace l'ouvre." |
     | the overlay has not taken the change yet | none | "The overlay takes this change within about 5 s." / "L'overlay prend ce changement en 5 s environ." |
-    | Windows refused the shortcut | the former one | "Windows refused Ctrl + Shift + D: another program uses it. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. Ctrl + Espace ouvre toujours l'overlay." |
-    | Windows refused the shortcut | none | "Windows refused Ctrl + Shift + D: another program uses it. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
+    | Windows refused the shortcut | the former one | "Windows refused Ctrl + Shift + D. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D. Ctrl + Espace ouvre toujours l'overlay." |
+    | Windows refused the shortcut | none | "Windows refused Ctrl + Shift + D. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
 
     - The line does not show as long as the overlay has said nothing about its shortcut.
-    - The line of a refusal is red.
+    - The line of a refusal is red. It gives no reason.
     - The line goes away by itself when the saved shortcut works.
   - There is no setting for the screen.
   - A click on the checkbox saves it at once.
@@ -3720,7 +3720,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
   | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
   | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | yes |
-  | `/quit` | "Stop the overlay until the next start of the game" / "Arrêter l'overlay jusqu'au prochain lancement du jeu" | yes |
+  | `/quit` | "Stop the overlay" / "Arrêter l'overlay" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
   | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
   | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
@@ -3731,19 +3731,22 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | no |
   | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
   | `/grail` | "Show what the Collection still misses" / "Voir ce qui manque encore à la Collection" | no |
-  | `/set` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
+  | `/sets` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
   | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
   - **`/close`**: the panel stays open. The pinned cards stay too.
   - **`/quit`**: the overlay stops at once. The pinned cards close too. [EF-OVL-05](#ef-ovl-05) says when it starts again.
+    - The user types it in full, then presses Enter.
+    - The user can also choose its row with ↑ / ↓ then Enter, or click it.
+    - The start of its name, such as `/q`, is not enough. Enter then does nothing.
   - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
   - **Long list**: the list scrolls inside the panel. It always starts from its top.
-  - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty.
-  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. For example, `/set` never runs `/settings`. Enter also runs nothing when the list holds no available command. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Choice**: the panel chooses the command typed in full at once. Otherwise, it chooses the first available one. It never chooses `/quit` by itself before the user types it in full. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty. No row stays chosen, neither a command nor a result of the last search.
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. Enter also runs nothing when no command of the list is available. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
   - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
-  - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search.
+  - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
   - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
 
     | Case | What the panel says |
