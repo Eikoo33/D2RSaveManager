@@ -4,6 +4,7 @@ title: 'Character sheet: damage of a character who holds two weapons'
 status: To Do
 assignee: []
 created_date: '2026-12-26T14:20:07Z'
+updated_date: '2026-12-26T21:06:37Z'
 labels:
   - backend
   - frontend
@@ -35,3 +36,19 @@ User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | The user's first captures of Picsou show Berserk on the left click (Berserk damage 807-933, Berserk attack rating 6195 / 6195): the user takes a new capture with Attack on the left click; the task starts when it is there | user |
+| 2026-12-26 | Damage of a character with two weapons: shown like the game shows it on that capture (one value per weapon if the game shows two) | user |
+| 2026-12-26 | Attack rating: one per weapon, like the game | user |
+| 2026-12-26 | Reference save: Picsou (backend/testdata/saves, added by TASK-27) holds two weapons | orchestrator |
+
+| 2026-12-26 | Capture received (Picsou, level 75 Barbarian, weapon set I, Attack on the left click, Battle Command on the right): ATTACK Damage 541-632 and 136-202 (two lines, one per weapon), ATTACK Rating 1742 and 1742, Defense 354 | user |
+
+| 2026-12-26 | The normal damage of Grief added after the percents and the poison of two charms floored (46): rules from the capture alone, accepted, marked to check | user |
+| 2026-12-26 | The same rules (weapon mastery, normal damage, poison) extend to a character with one weapon and to the mercenary; the user gives a capture to confirm (for example Picsou with Grief and a shield) | user |
+<!-- SECTION:NOTES:END -->

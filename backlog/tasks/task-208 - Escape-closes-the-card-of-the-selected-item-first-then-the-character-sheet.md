@@ -4,7 +4,7 @@ title: Escape closes the card of the selected item first, then the character she
 status: In Progress
 assignee: []
 created_date: '2026-12-26T18:52:13Z'
-updated_date: '2026-12-26T19:30:01Z'
+updated_date: '2026-12-26T20:49:31Z'
 labels:
   - frontend
   - docs
@@ -49,4 +49,9 @@ Decisions of 2026-12-26 (dialog with the user)
 | 2026-12-26 | The sheet of a shared stash and the sheet of a backup follow the same rule | user |
 | 2026-12-26 | Closing the card of an item with Escape also clears its selection | user |
 | 2026-12-26 | Branch feature/escape-closes-card, from main after the merge of TASK-203 | orchestrator |
+
+| 2026-12-26 | Shared stash sheet: the first Escape closes its cards, the second does nothing (no list behind it) | user |
+| 2026-12-26 | Skills and Quests sub-tabs show no card: Escape closes the sheet at once there | user |
+| 2026-12-26 | Search field holding a text: the field takes Escape first everywhere, the next Escape closes the cards | user |
+| 2026-12-26 | Merge into main approved after these are applied and the runners are green | user |
 <!-- SECTION:NOTES:END -->
