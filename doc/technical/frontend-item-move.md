@@ -811,7 +811,7 @@ What a hover does (`hover` of `useHoverCards`):
 | otherwise | the card opens. It replaces the last one without a pin |
 
 - `drop` and `putDragged` name the item just moved with `justMoved` ([frontend.md, Items just moved](frontend.md#items-just-moved-justmoved)). `ItemMoveDialog` does it for "Move to…".
-- Leaving the tile and its card closes the card after 2 seconds, unless it is pinned ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
+- Leaving the tile and its card closes the card after 2 seconds. A pinned card stays open. So does a card while the keyboard focus is on its tile or inside it ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
 - The click still picks a layout tile, and does nothing special on a tile of the buffer or of the favourites.
 - `startDrag` closes the card without a pin. This card does not come back after the drag. The pinned cards stay.
 

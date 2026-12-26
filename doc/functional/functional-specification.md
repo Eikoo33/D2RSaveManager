@@ -1887,7 +1887,7 @@ Moving items between saves, and inside one save.
 
     | Event | Result |
     |---|---|
-    | the mouse leaves the item and its card | the card closes 2 seconds later, unless it is pinned |
+    | the mouse leaves the item and its card | the card closes 2 seconds later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
     | a drag starts | the card without a pin closes and does not come back. The pinned cards stay |
     | the item is no longer there after a move or a scan | its card closes |
     | the side of the item shows another owner | its card closes |
