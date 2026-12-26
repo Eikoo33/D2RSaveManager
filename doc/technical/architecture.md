@@ -1007,7 +1007,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | `CollectionCopyStore` | `collection::copy_store` | the backups of the collections, in the dated folders: the global collection, the dated collection and the trophies of a mode, and `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
-| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
+| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist. The facade holds two `LogFiles`: one for the backend, one for the overlay | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
 
 **`SaveStore::list_with_kinds`** lists a folder with the kind of each entry (`ListedEntry`, `EntryKind`: file, folder, other), in one call. Every store writes its own `list_with_kinds`.
@@ -1182,7 +1182,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 |---|---|---|
 | `Application` | HTTP | the whole application; the command traits below marked "part of Application" are part of it |
 | `ArchiveCommands`, `BackupCommands`, `SettingsCommands` | HTTP | archiving, backup and settings commands |
-| `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs) and `open_logs_folder`. Part of Application |
+| `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs of the backend or of the overlay) and `open_logs_folder`. Part of Application |
 | `BufferCommands` | HTTP, buffer routes | add, list, remove and clear the move buffer, on the saves folder and in the item language of the settings. Part of Application |
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
@@ -1513,7 +1513,7 @@ Types of `data_folder`:
 
 | Type | What it is |
 |---|---|
-| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`), with its `path` in the data folder and in the zip |
+| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`, `OverlayLog(number)`), with its `path` in the data folder and in the zip |
 | `DataFileBytes` | a file of the data folder and its bytes |
 | `UnreadableDataFile` | the path and the reason of a file that cannot be read |
 | `Manifest` | the version of the application and the date of an export |
@@ -1525,7 +1525,7 @@ Types of `data_folder`:
 - `check` reads the whole zip before any write, into a `CheckedImport`:
   1. the manifest first;
   2. each path, through `DataFile::parse`;
-  3. each file, by `DataFolder::check`.
+  3. each file, by `DataFolder::check`. `check` leaves out an `OverlayLog` before this step. The import neither checks nor writes it.
 - `inspect` compares it with the data folder (`DataImportInspection`, `data_dto`). For the dated collections, it uses the same modes and the same `decide` as `write`, without a choice. For the trophies of each mode, it gives their number and the number the import adds (`ImportedTrophies`).
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
 - The trophies of a mode are merged, not replaced. `write` first reads the trophies in place. It adds the trophies of the zip whose start date is new (`merged_trophies`). It writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write. `merged_counting` gives the merged list and the number added, for `inspect` and `write` alike. The result gives that number per mode (`TrophiesImported`).
@@ -1816,9 +1816,9 @@ The format of the log lines and the reading of the logs ([`EF-JRN-01`](../functi
 
 | Module | What it does |
 |---|---|
-| `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder |
+| `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder. `OVERLAY_LOG`: the name of the log files of the overlay. `log_file_name(name, number)`: the name of the current file (0) or of a rolled one |
 | `log_line` | the single source of the format of a line (below) |
-| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
+| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>`. The `source` of the query (`LogSource`: `Application` or `Overlay`) tells the facade which files to give |
 | `log_files` | the port `LogFiles` |
 | `logs_dto` | the API DTOs of the logs: `RecentLogs` and its `LogEntry` |
 
@@ -1922,7 +1922,7 @@ The outbound adapters.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
   - Its submodule `dated` serves the port `DatedCollectionStore`: the dated collection and the trophies of each mode. The finds are written as in the file of the global collection. Being a submodule, it logs in the category `collection`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
-  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;
+  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories, then the logs of the overlay. A missing file is skipped. The logs of the overlay stop at the first missing number;
   - it writes the zip in memory, deflated, its `manifest.json` first.
 - **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
   - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;

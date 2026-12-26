@@ -2543,7 +2543,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
 ### 4.17 Logs
 
-The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
+The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). The overlay writes a log of its own, in the same format. The application can read that log too. The filter by level and the number of events are the same. When the overlay never ran, its log has no event. Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
 
 - <a id="ef-jrn-01"></a>**EF-JRN-01** What the log records, in English, each line with its date, its level and its category:
 
@@ -2665,7 +2665,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
 
 - <a id="ef-jrn-04"></a>**EF-JRN-04** "Open the logs folder" / "Ouvrir le dossier des journaux" opens the folder of the log files in the Explorer of Windows. It is a button of the Log tab, a button of the Data tab and an entry of the menu of the notification-area icon.
 
-- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
+- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The application never sends the log anywhere. The zip of an export holds the log of the overlay ([EF-DON-01](#ef-don-01)). That log leaves the machine only with that zip. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
 - <a id="rg-jrn-02"></a>**RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
 
@@ -3336,10 +3336,11 @@ The data of the application live in its data folder ([storage.md](../technical/s
   |---|---|
   | the settings | the buffers of the items to move |
   | the collection of each game mode | the versions set aside: characters, collections and dated collections |
-  | the dated collection of each game mode | the logs |
+  | the dated collection of each game mode | the log of the application |
   | the trophies of each game mode | the technical files of the data folder |
-  | the favourite lists of each game mode | |
+  | the favourite lists of each game mode | the files of the browser engine of the overlay |
   | the history of the scans and the history of the backups | the saves of the game |
+  | the log of the overlay, with its older files | |
 
   - The Data tab lists what the export holds and what it does not hold. The saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
@@ -3383,6 +3384,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
      "Import" stays disabled until an answer is picked. The bottom of the window says why: "Choose which dated collections you keep." / "Choisissez les collections datées à garder.". This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
   3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept.
+     - The log of the overlay is not imported. This machine keeps its own.
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore ([EF-COL-11](#ef-col-11)). One choice of the user covers the whole zip.
      - A trophy of the zip can have the start date of the dated collection in progress. It then ends that dated collection, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete.

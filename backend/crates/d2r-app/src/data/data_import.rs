@@ -10,6 +10,8 @@
 //!   start date: it was already won, so it is set aside, then deleted unless the one of the zip
 //!   is written in its place.
 //!
+//! The logs of the overlay that the zip holds are left out: they are neither checked nor written.
+//!
 //! The import deletes no other file, and makes no other copy of the files it replaces: a file
 //! the zip does not hold is kept. The locks and the
 //! reload of what the application keeps in memory are the facade's (see [`crate::facade`]).
@@ -116,7 +118,7 @@ pub struct CheckedFile {
 pub struct CheckedImport {
     /// Its manifest.
     pub manifest: Manifest,
-    /// Its files, in the order of the zip.
+    /// Its files, in the order of the zip, without the logs of the overlay.
     pub files: Vec<CheckedFile>,
 }
 
@@ -248,6 +250,11 @@ impl DataImport<'_> {
             let file = DataFile::parse(&entry.name).ok_or_else(|| {
                 not_an_export(format!("{} is no file of the data folder", entry.name))
             })?;
+            // the overlay may be writing the log of this machine: the one of the zip is only there
+            // to be read by the user
+            if matches!(file, DataFile::OverlayLog(_)) {
+                continue;
+            }
             let content = self.folder.check(&file, &entry.bytes).map_err(|reason| {
                 DataImportError::UnreadableFile {
                     path: entry.name.clone(),
@@ -912,6 +919,10 @@ mod tests {
                 "settings.json is twice in the zip",
             ),
             (
+                zip(&[("logs/d2r-overlay.log", ""), ("logs/d2r-overlay.log", "")]),
+                "logs/d2r-overlay.log is twice in the zip",
+            ),
+            (
                 zip(&[("manifest.json", "")]),
                 "manifest.json is twice in the zip",
             ),
@@ -967,6 +978,24 @@ mod tests {
                 reason: "invalid Zip archive".to_owned()
             })
         );
+    }
+
+    #[test]
+    fn the_logs_of_the_overlay_are_left_out_of_the_import_without_being_read() {
+        // a check of the logs would refuse the zip
+        let folder =
+            FakeDataFolder::default().checking(b"log", Err("not read by the import".to_owned()));
+        let collections = FakeCollectionStore::default();
+        let import = importer(&folder, &collections);
+        let checked = import
+            .check(&zip(&[
+                ("settings.json", "s"),
+                ("logs/d2r-overlay.log", "log"),
+                ("logs/d2r-overlay.1.log", "log"),
+            ]))
+            .expect("an export");
+        let files: Vec<DataFile> = checked.files.into_iter().map(|held| held.file).collect();
+        assert_eq!(files, [DataFile::Settings]);
     }
 
     #[test]

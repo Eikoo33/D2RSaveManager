@@ -1204,7 +1204,7 @@ The rules of the backend do not need the window. They can be built before it.
 
 The study found no event to log for the other waves.
 
-**The log file.** The overlay writes its own file, `logs/d2r-overlay.log`, in the category `overlay`. The backend writes `d2r-save-manager.log` and renames it when it is full. Two processes on one file could disturb each other. The Log tab of the application reads the file of the backend only. The application also writes in the file of the backend what it does with the overlay. It writes the starts, the orders, the ends by force and an end that nobody asked for. The [table of the logs](../technical/configuration.md#what-the-logs-record) lists the events.
+**The log file.** The overlay writes its own file, `logs/d2r-overlay.log`, in the category `overlay`. The backend writes `d2r-save-manager.log` and renames it when it is full. Two processes on one file could disturb each other. The overlay rolls its file with the same rules as the backend. The backend reads the file of the overlay for the Log tab. The tab shows it in a list of its own (Backlog task TASK-192). The export of the data holds the file of the overlay. The application also writes in the file of the backend what it does with the overlay. It writes the starts, the orders, the ends by force and an end that nobody asked for. The [table of the logs](../technical/configuration.md#what-the-logs-record) lists the events.
 
 ## Open points
 
@@ -1212,7 +1212,6 @@ Each point is asked at the start of its wave. The proposal is the starting point
 
 | Point | Proposal | Task |
 |---|---|---|
-| log of the overlay in the Log tab of the application | the tab reads the file of the backend only, as built | TASK-179 |
 | choice of the shortcut | Ctrl + Space stays the default | TASK-180 |
 | choice of the screen | the main screen stays the default | TASK-180 |
 | score of a roll | the plain mean of the variable values, runewords included | TASK-181 |

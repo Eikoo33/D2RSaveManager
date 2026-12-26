@@ -2446,7 +2446,7 @@ How the panel works:
 
 (`DataPanel`, `DataImportDialog`, `dataImport.ts`)
 
-The export and the import of the data of the application: the settings, the collections (dated collections and trophies included), the favourite lists and the histories of the scans and of the backups. The move buffer, the versions set aside and the logs are not part of it.
+The export and the import of the data of the application: the settings, the collections (dated collections and trophies included), the favourite lists and the histories of the scans and of the backups. The export also holds the log of the overlay. The import leaves it out. The export does not hold the move buffer, the versions set aside nor the log of the application.
 
 | Element | Content | Key |
 |---|---|---|
