@@ -331,16 +331,15 @@ mod tests {
     fn a_statistic_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
         let flee = |parts: [i32; 2]| {
             let [first, second] = parts.map(|value| [(FLEE, 0, value)]);
-            let lines = lines(&amazon(vec![ring(6, &first), ring(7, &second)]));
-            let [line] = &lines[..] else {
-                panic!("one line: {lines:?}")
-            };
-            (line.value, line.text.clone(), line.detail.clone())
+            lines(&amazon(vec![ring(6, &first), ring(7, &second)]))
+                .into_iter()
+                .map(|line| (line.value, line.text, line.detail))
+                .collect::<Vec<_>>()
         };
         // 20 / 128 is 15 %, 10 / 128 is 7 %
         assert_eq!(
             flee([10, 10]),
-            (
+            [(
                 15,
                 "Hit Causes Monster to Flee +15%".to_owned(),
                 detail(&[
@@ -348,16 +347,16 @@ mod tests {
                     (Source::Item { index: 1 }, 7),
                     (Source::Rounding, 1),
                 ])
-            )
+            )]
         );
         // 1 / 128 is 0 %: neither its part nor a rounding at 0
         assert_eq!(
             flee([64, 1]),
-            (
+            [(
                 50,
                 "Hit Causes Monster to Flee +50%".to_owned(),
                 detail(&[(Source::Item { index: 0 }, 50)])
-            )
+            )]
         );
     }
 
