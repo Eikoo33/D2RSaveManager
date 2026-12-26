@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use d2r_core::describe::described_item::DescribedItem;
-use d2r_core::search::{matches, parse_query, words};
+use d2r_core::search::{matches, parse_query, socket_text, words};
 
 use crate::page_size::PageSize;
 use crate::scan::items_dto::ItemRecord;
@@ -164,7 +164,8 @@ fn append_item(text: &mut String, item: &DescribedItem) {
         text.push_str("ethere ethereal\n");
     }
     if item.sockets > 0 {
-        text.push_str(&format!("serti socketed {} sockets\n", item.sockets));
+        text.push_str(&socket_text(item.sockets));
+        text.push('\n');
     }
     for line in item.properties.iter().chain(&item.set_bonuses) {
         text.push_str(line);
@@ -273,7 +274,8 @@ mod tests {
                 "Mules",
                 "Inventory"
             )),
-            " spirit crystal sword crs swords runeword ethere ethereal serti socketed 4 sockets \
+            " spirit crystal sword crs swords runeword ethere ethereal \
+             4 socket 4 sockets 4 socketed 4 serti 4 chasse 4 chasses 4 emplacement 4 emplacements \
              2 to all skills 25 35 faster cast rate bonus de l ete \
              tal rune tal rune r07 runes normal weapons 75 poison damage \
              azula inventory warlock mules "
@@ -442,6 +444,85 @@ mod tests {
                 vec!["/Lydia#0", "/Eikar#0"]
             ]
         );
+    }
+
+    /// Numbers of sockets of the items found by `q`, among a jewel without socket and swords of
+    /// 1, 2, 4 and 6 sockets. The sword of 4 holds a rune, and its properties hold other numbers.
+    fn sockets_found(q: &str) -> Vec<u32> {
+        let sword = |sockets, properties, socketed| {
+            let labels = ["Crystal Sword", "Crystal Sword", "crs", "Swords", "Normal"];
+            described(labels, false, sockets, [properties, &[]], socketed)
+        };
+        let rune = sword(0, &["+2 to Light Radius"], Vec::new());
+        let items = [
+            sword(0, &["+2 to All Skills"], Vec::new()),
+            sword(1, &[], Vec::new()),
+            sword(2, &[], Vec::new()),
+            sword(4, &["+2 to All Skills", "25% Faster Cast Rate"], vec![rune]),
+            sword(6, &["+1 to All Skills"], Vec::new()),
+        ]
+        .map(|item| IndexedItem::new(record(item, "Azula", None, "", "Tab 2")));
+        let query = ItemQuery {
+            q: Some(q.to_owned()),
+            ..ItemQuery::default()
+        };
+        matching(&items, &query)
+            .into_iter()
+            .map(|found| found.record.item.sockets)
+            .collect()
+    }
+
+    #[test]
+    fn each_word_of_the_sockets_finds_every_item_with_sockets() {
+        for q in [
+            "socket",
+            "sockets",
+            "socketed",
+            "serti",
+            "châsse",
+            "châsses",
+            "chasse",
+            "CHASSES",
+            "emplacement",
+            "emplacements",
+        ] {
+            assert_eq!(sockets_found(q), [1, 2, 4, 6], "{q}");
+        }
+    }
+
+    #[test]
+    fn a_count_before_a_word_of_the_sockets_finds_that_number_of_sockets_only() {
+        for word in [
+            "socket",
+            "sockets",
+            "socketed",
+            "serti",
+            "châsse",
+            "chasses",
+            "emplacement",
+            "emplacements",
+        ] {
+            for count in [1, 2, 4, 6] {
+                let q = format!("{count} {word}");
+                assert_eq!(sockets_found(&q), [count], "{q}");
+            }
+            for count in [0, 3, 12, 25] {
+                let q = format!("{count} {word}");
+                assert_eq!(sockets_found(&q), Vec::<u32>::new(), "{q}");
+            }
+        }
+        assert_eq!(sockets_found("sword 4 sockets skills"), [4]);
+        assert_eq!(sockets_found("\"2 sockets|4 sockets\""), [2, 4]);
+        assert_eq!(sockets_found("sockets -\"4 sockets\""), [1, 2, 6]);
+    }
+
+    #[test]
+    fn a_number_that_is_not_a_count_of_sockets_is_searched_apart() {
+        // the owner lies in "Tab 2": every item holds a word that starts with 2
+        assert_eq!(sockets_found("2"), [0, 1, 2, 4, 6]);
+        assert_eq!(sockets_found("sockets 2"), [1, 2, 4, 6]);
+        assert_eq!(sockets_found("25% sockets"), [4]);
+        assert_eq!(sockets_found("2 swords"), [0, 1, 2, 4, 6]);
     }
 
     #[test]

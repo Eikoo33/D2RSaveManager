@@ -609,7 +609,7 @@ For **B2 and beyond**, keep the value:
 
 **API DTOs**: `ItemRecord` embeds `DescribedItem` as `item`. So a field of `DescribedItem` reaches `/api/items`, `/api/character`, `/api/stash`, the buffer and the move routes.
 
-**Search text**: `append_item` writes the searched text. It writes a boolean as fixed words in both languages (`"ethere ethereal\n"`, `"serti socketed {n} sockets\n"`). Test it in the module (`search_text` / `matching`).
+**Search text**: `append_item` writes the searched text. It writes a boolean as fixed words in both languages (`"ethere ethereal\n"`). For the sockets, `socket_text` of `d2r-core` `search` writes the number before each word of both languages. Test it in the module (`search_text` / `matching`).
 
 **Filter**:
 

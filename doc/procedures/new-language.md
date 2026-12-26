@@ -458,7 +458,38 @@ The front end reads no game text:
 
 ### F3. Search text
 
-Nothing is language-specific in the search.
+Two sets of words are language-specific in the search. The searched text holds them in every language at once. Add the words of the new language to both:
+
+| Words | Where |
+|---|---|
+| the words of the sockets | `SOCKET_WORDS` of `backend/crates/d2r-core/src/search.rs`, in lower case and without accents |
+| the words of an ethereal item, "ethere ethereal" | `append_item` of `backend/crates/d2r-app/src/scan/search_index.rs` |
+
+For the words of the sockets:
+
+1. Add the words to `SOCKET_WORDS`: the singular, the plural and the word for "socketed".
+2. Raise the size in its type, `[&str; 8]`, to the new number of words.
+3. Update the tests that write the words in full:
+
+   | Test | File | What to change |
+   |---|---|---|
+   | `the_text_of_the_sockets_holds_the_count_before_each_word` | `search.rs` | the expected text |
+   | `the_searched_text_holds_the_item_its_socketed_items_then_where_it_lies` | `search_index.rs` | the expected text |
+   | `each_word_of_the_sockets_finds_every_item_with_sockets` | `search_index.rs` | the list of the words searched |
+   | `a_count_before_a_word_of_the_sockets_finds_that_number_of_sockets_only` | `search_index.rs` | the list of the words searched |
+
+4. Update the documents that list the words:
+
+   | Document | Passage |
+   |---|---|
+   | [business-rules.md](../functional/business-rules.md#sockets-in-the-searched-text) | "Sockets in the searched text", the table of the words |
+   | [functional-specification.md](../functional/functional-specification.md#ef-rech-02) | [`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02), "Sockets" |
+   | [user-guide.md](../functional/user-guide.md#searching-for-an-item) | "Searching for an item" |
+   | [rules-implementation.md](../technical/rules-implementation.md#sockets-in-the-searched-text) | "Sockets in the searched text", the example of the text |
+
+For the words of an ethereal item, the test `the_searched_text_holds_the_item_its_socketed_items_then_where_it_lies` also writes them in full.
+
+The rest of the search is the same for every language.
 
 - The backend normalises the text (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`):
   - NFD decomposition, every combining mark removed;
