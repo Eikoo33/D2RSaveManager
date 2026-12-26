@@ -1,9 +1,10 @@
 ---
 id: TASK-204
 title: 'Character sheet: follow-ups of TASK-194'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T17:14:20Z'
+updated_date: '2026-12-26T17:34:54Z'
 labels:
   - backend
   - frontend

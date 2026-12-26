@@ -1,9 +1,10 @@
 ---
 id: TASK-202
 title: 'Search: oe and œ, ae and æ find the same texts'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T17:14:03Z'
+updated_date: '2026-12-26T17:34:53Z'
 labels:
   - backend
 milestone: m-12

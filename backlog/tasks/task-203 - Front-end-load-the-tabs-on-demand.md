@@ -1,9 +1,10 @@
 ---
 id: TASK-203
 title: 'Front end: load the tabs on demand'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T17:14:11Z'
+updated_date: '2026-12-26T17:34:53Z'
 labels:
   - frontend
 milestone: m-12
