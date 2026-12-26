@@ -1134,23 +1134,33 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | State | Exists | Missing |
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
-| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
+| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
 | `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | nothing | the eight commands below |
+| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Four work: `/fold`, `/backup`, `/scan` and `/settings` | the 14 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
-The front end reads the commands. Each command arrives with the view or the function it needs.
+The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup.
 
 | Command | What it does | What it needs |
 |---|---|---|
 | `/run` | counts one more run | the counter of runs, which is missing |
-| `/backup` | backs up the saves now | the route `/backup/run`, which exists |
+| `/backup` | backs up the saves now | nothing: it works |
 | `/room 2x3` | finds a mule with room for this size | the view of the free room |
 | `/spare` | lists the spare copies | the rule of a spare copy, which is missing |
 | `/cube` | lists the runes to upgrade | the list of the possible upgrades, which is missing |
 | `/goals` | opens the goals | the goals, which are missing |
 | `/char` | opens the character | the view of the character |
-| `/fold` | folds the overlay | the panel |
+| `/fold` | folds the overlay | nothing: it works |
+| `/scan` | reads the saves again now | nothing: it works |
+| `/settings` | opens the settings of the overlay | nothing: it works |
+| `/close` | closes every card that is not pinned | a message of the shell, which is missing |
+| `/quit` | stops the overlay until the next start of the game | the message `quit`. The overlay accepts it, but the page does not send it yet |
+| `/buffer` | lists the items put in the buffer | the view of the buffer. The route `/buffer` exists |
+| `/fav` | opens the favourite lists | the view of the favourite lists |
+| `/rw` | lists the runewords that can be made with the runes in stock | the [runewords that can be made](#runewords-that-can-be-made), a rule to build |
+| `/grail` | shows what the Collection still misses | the view of the Collection. The backend gives each entry, found or not |
+| `/set` | shows the owned and the missing pieces of a set | the view of a set. The route `/set` exists |
+| `/last` | shows the last finds seen by the scans | the view of the last finds |
 
 ### States that judge a find
 
@@ -1291,7 +1301,7 @@ flowchart LR
 | windows | band and panel, at the top centre of the main screen | choice of the place. The overlay goes to the screen of the game by itself |
 | folding | by Escape, the shortcut or the arrow. Also by itself, towards any other application | by itself towards the game only |
 | shortcut | Ctrl + Space, fixed | choice of the shortcut |
-| search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, commands |
+| search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, list of the commands. Four commands work: `/fold`, `/backup`, `/scan` and `/settings` |
 | card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |
 | freshness | time of the last reading, content read again when it changes | |
 | menu of the icon | start, stop, settings | |
