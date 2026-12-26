@@ -2611,6 +2611,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an order of the notification-area icon received by the overlay | information |
   | a stop of the overlay asked in its panel | information |
   | the shortcut that the overlay listens to, at its start and after a change | information |
+  | the place that the overlay takes on the top edge of the screen, at its start or after a change. Nothing is recorded at the start when this place is the centre | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | a card of the overlay closed because too many cards are open | information |
@@ -3427,6 +3428,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
   - The shortcut that opens the overlay is a setting too. It has no field yet. Its default is Ctrl + Space. [EF-OVL-02](#ef-ovl-02) says how the overlay follows it.
+  - The place of the overlay on the top edge of the screen is a setting too. It has no field yet. Its default is the centre. [EF-OVL-02](#ef-ovl-02) gives its effect.
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
   - Three light gold backgrounds do not follow the opacity: the chosen filter, the chosen row and the row under the pointer.
@@ -3453,8 +3455,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
   - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
   - A card already open keeps its place and its screen. Only the cards opened afterwards go to the new screen.
+  - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
+    - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
+    - The overlay follows a change within about 5 s, without a restart. The search and the settings move too when they are open.
+    - A card already open keeps its place. The cards opened afterwards take their places around the search or the settings.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
-  - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
+  - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
@@ -3542,14 +3548,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Case | Result |
     |---|---|
     | its card is already open | this card goes above the others |
-    | one or more cards are not pinned | the item takes the place of the one opened last. The pinned cards stay |
+    | one or more cards are not pinned | the item takes the place of the one opened last. The other cards stay. There is an exception when the one opened last is on another screen (see "Change of screen") |
     | every open card is pinned | a new card opens |
 
   - **Number of cards**: the limit is that of the floating cards of the application ([EF-PERS-12](#ef-pers-12)). It is 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
   - **Place of the next cards**: a card takes the first free place, in this order:
 
     1. at the right of the panel;
-    2. at the left of the panel;
+    2. at the left of the panel. The first card opens there when the overlay is at the right of the screen;
     3. a little lower than the first card. The head of the card below stays in view.
 
   - **Pin**: a pinned card stays on the screen when the overlay folds. While the overlay is folded:
@@ -3559,7 +3565,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - A pinned card keeps its place and its screen.
     - The cards opened afterwards go to the new screen.
-    - The user can unpin a card of the old screen. This card closes when the user chooses another item. The item opens on the new screen.
+    - The user can unpin a card of the old screen, then choose another item. This card closes if it is the one opened last among the cards that are not pinned. The item then opens on the new screen. The older cards that are not pinned stay.
   - **Move**: the user drags a card by its head. The card stays inside its screen. It keeps its place until it closes. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 

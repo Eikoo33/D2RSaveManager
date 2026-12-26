@@ -9,6 +9,7 @@
 
 use std::num::NonZeroUsize;
 
+use d2r_app::settings::overlay_place::OverlayPlace;
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 pub use d2r_server::overlay_link::TrayOrder;
 
@@ -34,6 +35,9 @@ pub enum Event {
     BackendLost,
     /// The shortcut of the settings, given again at each reading of the settings.
     ShortcutChosen(OverlayShortcut),
+    /// The place of the settings on the top edge of the screen, given again at each reading of
+    /// the settings.
+    PlaceChosen(OverlayPlace),
 }
 
 /// The window in the foreground, as far as the overlay needs to know it.
@@ -101,6 +105,9 @@ pub enum Command {
     ResizeCard(CardId, f64),
     /// Listens to this shortcut in place of the former one, if the system gives it.
     TakeShortcut(OverlayShortcut),
+    /// Puts the band, its button and the panel at this place of the top edge of the screen. The
+    /// open cards stay where they are.
+    TakePlace(OverlayPlace),
     /// Tells the page of the panel which shortcut the overlay listens to.
     TellShortcut,
     /// Closes every window and ends the process.
@@ -212,8 +219,8 @@ impl Overlay {
         }
     }
 
-    /// The overlay goes to `places`, on another screen: the panel and the next cards never grow
-    /// higher than there. The cards already open keep their place on their own screen. Gives
+    /// The overlay goes to `places`, on another screen or elsewhere on the same one: the panel and
+    /// the next cards never grow higher than there. The cards already open keep their place. Gives
     /// the height that the panel takes there, none while its page has not given that of its
     /// content.
     pub(crate) fn fit(&mut self, places: &Places) -> Option<f64> {
@@ -274,6 +281,7 @@ impl Overlay {
             // looked at before the fold
             (State::Folded, Event::Foreground(_)) => vec![],
             (_, Event::ShortcutChosen(shortcut)) => vec![Command::TakeShortcut(shortcut)],
+            (_, Event::PlaceChosen(place)) => vec![Command::TakePlace(place)],
             (_, Event::Page(Window::Panel, PageMessage::AskShortcut)) => {
                 vec![Command::TellShortcut]
             }
@@ -464,6 +472,7 @@ impl Overlay {
 mod tests {
     use std::num::{NonZeroU32, NonZeroUsize};
 
+    use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::captured;
     use tracing::Level;
@@ -577,12 +586,18 @@ mod tests {
 
     /// An overlay just started on a screen of this size, without scaling.
     fn started_on(width: u32, height: u32) -> Overlay {
-        let places = Places::on(Screen {
+        let places = places_at(OverlayPlace::Centre, width, height);
+        Overlay::new("http://127.0.0.1:8080/", &places)
+    }
+
+    /// The places of an overlay at `place`, on a screen of this size without scaling.
+    fn places_at(place: OverlayPlace, width: u32, height: u32) -> Places {
+        let screen = Screen {
             width,
             height,
             scale_factor: 1.0,
-        });
-        Overlay::new("http://127.0.0.1:8080/", &places)
+        };
+        Places::on(screen, place)
     }
 
     /// The commands of the last of `events`, received by an overlay just started.
@@ -903,11 +918,7 @@ mod tests {
     fn second_screen() -> Places {
         Places {
             corner: (1920, 0),
-            ..Places::on(Screen {
-                width: 1920,
-                height: 500,
-                scale_factor: 1.0,
-            })
+            ..places_at(OverlayPlace::Centre, 1920, 500)
         }
     }
 
@@ -1162,13 +1173,7 @@ mod tests {
     #[test]
     fn on_another_screen_the_windows_take_the_height_of_their_content_up_to_its_limits() {
         let mut overlay = started();
-        let on = |width, height| {
-            Places::on(Screen {
-                width,
-                height,
-                scale_factor: 1.0,
-            })
-        };
+        let on = |width, height| places_at(OverlayPlace::Centre, width, height);
         assert_eq!(overlay.fit(&on(800, 400)), None);
         assert_eq!(
             overlay.handle(content_height(Window::Panel, 300)),
@@ -1317,6 +1322,16 @@ mod tests {
     }
 
     #[test]
+    fn the_place_of_the_settings_is_taken_folded_or_open() {
+        for place in OverlayPlace::ALL {
+            let chosen = Event::PlaceChosen(place);
+            let taken = [Command::TakePlace(place)];
+            assert_eq!(last_commands(std::slice::from_ref(&chosen)), taken);
+            assert_eq!(last_commands(&[SHORTCUT, chosen]), taken);
+        }
+    }
+
+    #[test]
     fn the_shortcut_is_told_to_the_page_of_the_panel_that_asks_it() {
         for (from, commands) in [
             (Window::Band, &[][..]),
@@ -1335,6 +1350,7 @@ mod tests {
     fn a_stopped_overlay_does_nothing_more() {
         for event in [
             shortcut_chosen(),
+            Event::PlaceChosen(OverlayPlace::Left),
             ASK_SHORTCUT,
             QUIT,
             SHORTCUT,
@@ -1376,6 +1392,7 @@ mod tests {
             OTHER,
             NOBODY,
             shortcut_chosen(),
+            Event::PlaceChosen(OverlayPlace::Left),
             ASK_SHORTCUT,
             QUIT,
         ]
@@ -1414,6 +1431,7 @@ mod tests {
             | Command::ResizePanel(_)
             | Command::ResizeCard(..)
             | Command::TakeShortcut(_)
+            | Command::TakePlace(_)
             | Command::TellShortcut
             | Command::Stop => None,
         }
@@ -1501,7 +1519,7 @@ mod tests {
                 }
                 Command::ResizePanel(height) => self.panel_height = *height,
                 Command::ResizeCard(id, height) => self.card(*id).place.height = *height,
-                Command::TakeShortcut(_) | Command::TellShortcut => {}
+                Command::TakeShortcut(_) | Command::TakePlace(_) | Command::TellShortcut => {}
                 Command::Stop => self.stopped = true,
             }
         }
@@ -1624,14 +1642,15 @@ mod tests {
     }
 
     #[test]
-    fn every_command_but_an_opening_a_raise_a_resize_or_the_shortcut_changes_the_windows() {
+    fn every_command_but_an_opening_a_raise_a_resize_the_place_or_the_shortcut_changes_the_windows()
+    {
         at_each_event(|event, before, commands, _| {
             let mut windows = before.clone();
             for command in commands {
                 let previous = windows.clone();
                 windows.apply(command);
                 // an opening gives the keyboard again, a card may be above the others already,
-                // and a page may give the same height twice
+                // a page may give the same height twice, and the settings the same place
                 if !matches!(
                     command,
                     Command::ShowPanel
@@ -1639,6 +1658,7 @@ mod tests {
                         | Command::ResizePanel(_)
                         | Command::ResizeCard(..)
                         | Command::TakeShortcut(_)
+                        | Command::TakePlace(_)
                         | Command::TellShortcut
                 ) {
                     assert_ne!(windows, previous, "{event:?} from {before:?}");

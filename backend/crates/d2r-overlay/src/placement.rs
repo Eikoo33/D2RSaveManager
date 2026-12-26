@@ -1,5 +1,7 @@
 //! The place of the windows of the overlay on their screen.
 
+use d2r_app::settings::overlay_place::OverlayPlace;
+
 /// Width and height of the band.
 const BAND: (f64, f64) = (148.0, 26.0);
 /// Width and height of the button of the band, around the arrow drawn in its middle.
@@ -10,6 +12,8 @@ const PANEL: (f64, f64) = (640.0, 544.0);
 const CARD: (f64, f64) = (304.0, 728.0);
 /// Distance between the panel and the card.
 const CARD_GAP: f64 = 16.0;
+/// Distance between a side of the screen and the band or the panel that stands at this side.
+const SIDE_MARGIN: f64 = CARD_GAP;
 /// Distance between the top of the screen and the card.
 const CARD_TOP: f64 = 60.0;
 /// Distance between the corners of two cards that share a column.
@@ -63,14 +67,15 @@ fn steps(start: f64, step: f64) -> impl Iterator<Item = f64> {
 /// content, which never exceeds the one given here.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Places {
-    /// The band, at the top centre.
+    /// The band, at the top of the screen.
     pub band: Place,
     /// The button that opens the panel, in the middle of the band. The mouse goes through the
     /// rest of the band.
     pub button: Place,
     /// The panel, right under the band and never over it.
     pub panel: Place,
-    /// The first card, at the right of the panel and never over it nor over the band.
+    /// The first card, beside the panel and never over it nor over the band. It is at the right
+    /// of the panel, or at its left when the overlay is at the right of the screen.
     pub card: Place,
     /// Width of the screen.
     pub screen_width: f64,
@@ -82,36 +87,57 @@ pub struct Places {
 }
 
 impl Places {
-    /// The places on `screen`, at the corner of the desktop.
-    pub fn on(screen: Screen) -> Places {
+    /// The places on `screen`, at the corner of the desktop, for an overlay at `place` of its top
+    /// edge.
+    pub fn on(screen: Screen, place: OverlayPlace) -> Places {
         let screen_width = f64::from(screen.width) / screen.scale_factor;
         let screen_height = f64::from(screen.height) / screen.scale_factor;
-        let top_centre = |(width, height): (f64, f64)| Place {
-            left: ((screen_width - width) / 2.0).max(0.0),
-            top: 0.0,
-            width: width.min(screen_width),
-            height: height.min(screen_height),
+        // where a window of this width starts at its place, with its margin at a side
+        let start = |width: f64| match place {
+            OverlayPlace::Left => SIDE_MARGIN,
+            OverlayPlace::Centre => (screen_width - width) / 2.0,
+            OverlayPlace::Right => screen_width - width - SIDE_MARGIN,
         };
-        let band = top_centre(BAND);
+        let band_width = BAND.0.min(screen_width);
+        let band = Place {
+            left: start(band_width).min(screen_width - band_width).max(0.0),
+            top: 0.0,
+            width: band_width,
+            height: BAND.1.min(screen_height),
+        };
+        let button_width = BUTTON.0.min(band.width);
         // on a screen too narrow for the panel and the card, both and their gap shrink alike
         let narrowing = (screen_width / (PANEL.0 + CARD_GAP + CARD.0)).min(1.0);
         let [panel_width, gap, card_width] =
             [PANEL.0, CARD_GAP, CARD.0].map(|width| width * narrowing);
-        // at the centre, or further left to leave the card its room
-        let left =
-            ((screen_width - panel_width) / 2.0).min(screen_width - panel_width - gap - card_width);
+        // at its place, or further from the side of the card to leave the card its room
+        let beside = gap + card_width;
+        let (panel_left, card_left) = if place == OverlayPlace::Right {
+            let left = start(panel_width).max(beside);
+            (left, left - beside)
+        } else {
+            let left = start(panel_width).min(screen_width - panel_width - beside);
+            (left, left + panel_width + gap)
+        };
+        // what the computation loses must not put it out of the screen
+        let card_left = card_left.min(screen_width - card_width);
         let card_top = CARD_TOP.min(screen_height - CARD.1).max(band.height);
         Places {
             band,
-            button: top_centre(BUTTON),
+            button: Place {
+                left: band.left + (band.width - button_width) / 2.0,
+                width: button_width,
+                height: BUTTON.1.min(screen_height),
+                ..band
+            },
             panel: Place {
-                left,
+                left: panel_left,
                 top: band.height,
                 width: panel_width,
                 height: PANEL.1.min(screen_height - band.height),
             },
             card: Place {
-                left: left + panel_width + gap,
+                left: card_left,
                 top: card_top,
                 width: card_width,
                 height: CARD.1.min(screen_height - card_top),
@@ -124,16 +150,19 @@ impl Places {
 
     /// The place of a new card when the cards at `open` are shown: the first free column among
     /// those at the right of the panel, then those at its left. Without one, the place of the
-    /// first card, or a few steps lower then further left, so that the head of the card below
-    /// stays in view.
+    /// first card, or a few steps lower then further towards the panel, so that the head of the
+    /// card below stays in view.
     pub(crate) fn next_card(&self, open: &[Place]) -> Place {
-        let gap = self.card.left - self.panel.left - self.panel.width;
+        let last = self.screen_width - self.card.width;
+        let inside = |left: &f64| (0.0..=last).contains(left);
+        // the gap is as narrowed as the card
+        let gap = CARD_GAP * self.card.width / CARD.0;
         let step = self.card.width + gap;
-        let at_right = steps(self.card.left, step)
-            .take_while(|left| left + self.card.width <= self.screen_width);
+        let at_right = steps(self.panel.left + self.panel.width + gap, step);
         let at_left = steps(self.panel.left, -step).skip(1);
         let free_column = at_right
-            .chain(at_left.take_while(|left| *left >= 0.0))
+            .take_while(inside)
+            .chain(at_left.take_while(inside))
             .map(|left| Place { left, ..self.card })
             .find(|column| !open.iter().any(|card| card.overlaps(*column)));
         let lower = |left: f64| {
@@ -145,10 +174,11 @@ impl Places {
                     ..self.card
                 })
         };
+        let towards_panel = CASCADE.copysign(self.panel.left - self.card.left);
         free_column
             .or_else(|| {
-                steps(self.card.left, -CASCADE)
-                    .take_while(|left| *left >= 0.0)
+                steps(self.card.left, towards_panel)
+                    .take_while(inside)
                     .flat_map(lower)
                     .find(|place| !open.iter().any(|card| card.hides_head_of(*place)))
             })
@@ -181,14 +211,21 @@ impl Places {
 
 #[cfg(test)]
 mod tests {
+    use d2r_app::settings::overlay_place::OverlayPlace;
+
     use super::{Place, Places, Screen};
 
     fn places(width: u32, height: u32, scale_factor: f64) -> Places {
-        Places::on(Screen {
+        places_at(OverlayPlace::Centre, width, height, scale_factor)
+    }
+
+    fn places_at(place: OverlayPlace, width: u32, height: u32, scale_factor: f64) -> Places {
+        let screen = Screen {
             width,
             height,
             scale_factor,
-        })
+        };
+        Places::on(screen, place)
     }
 
     fn place(left: f64, top: f64, width: f64, height: f64) -> Place {
@@ -269,6 +306,37 @@ mod tests {
         assert_eq!(places.button, place(30.0, 0.0, 40.0, 20.0));
     }
 
+    #[test]
+    fn at_the_left_or_at_the_right_the_windows_keep_a_margin_and_the_card_opens_beside_the_panel() {
+        let left = places_at(OverlayPlace::Left, 1920, 1080, 1.0);
+        assert_eq!(left.band, place(16.0, 0.0, 148.0, 26.0));
+        assert_eq!(left.button, place(70.0, 0.0, 40.0, 26.0));
+        assert_eq!(left.panel, place(16.0, 26.0, 640.0, 544.0));
+        assert_eq!(left.card, place(672.0, 60.0, 304.0, 728.0));
+        // the only place for the card is at the left of the panel
+        let right = places_at(OverlayPlace::Right, 1920, 1080, 1.0);
+        assert_eq!(right.band, place(1756.0, 0.0, 148.0, 26.0));
+        assert_eq!(right.button, place(1810.0, 0.0, 40.0, 26.0));
+        assert_eq!(right.panel, place(1264.0, 26.0, 640.0, 544.0));
+        assert_eq!(right.card, place(944.0, 60.0, 304.0, 728.0));
+    }
+
+    #[test]
+    fn the_margin_of_the_panel_gives_its_room_to_the_card_on_a_narrow_screen() {
+        for (width, left, right) in [
+            (1024, (16.0, 672.0), (368.0, 48.0)),
+            (976, (16.0, 672.0), (320.0, 0.0)),
+            (970, (10.0, 666.0), (320.0, 0.0)),
+            (960, (0.0, 656.0), (320.0, 0.0)),
+            (480, (0.0, 328.0), (160.0, 0.0)),
+        ] {
+            for (place, expected) in [(OverlayPlace::Left, left), (OverlayPlace::Right, right)] {
+                let places = places_at(place, width, 800, 1.0);
+                assert_eq!((places.panel.left, places.card.left), expected, "{width}");
+            }
+        }
+    }
+
     /// Far less than a pixel: what the computations lose.
     const NOTHING: f64 = 1e-6;
 
@@ -294,29 +362,43 @@ mod tests {
             (320, 200),
         ] {
             for scale_factor in [1.0, 1.25, 1.5, 2.0] {
-                let screen_width = f64::from(width) / scale_factor + NOTHING;
-                let screen_height = f64::from(height) / scale_factor + NOTHING;
-                let places = places(width, height, scale_factor);
-                let Places {
-                    band,
-                    button,
-                    panel,
-                    card,
-                    ..
-                } = places;
-                for window in [band, button, panel, card] {
-                    assert!(window.left >= -NOTHING, "{window:?}");
-                    assert!(window.top >= 0.0, "{window:?}");
-                    assert!(window.left + window.width <= screen_width, "{window:?}");
-                    assert!(window.top + window.height <= screen_height, "{window:?}");
+                for place in OverlayPlace::ALL {
+                    let screen_width = f64::from(width) / scale_factor + NOTHING;
+                    let screen_height = f64::from(height) / scale_factor + NOTHING;
+                    let places = places_at(place, width, height, scale_factor);
+                    let Places {
+                        band,
+                        button,
+                        panel,
+                        card,
+                        ..
+                    } = places;
+                    for window in [band, button, panel, card] {
+                        assert!(window.left >= -NOTHING, "{window:?}");
+                        assert!(window.top >= 0.0, "{window:?}");
+                        assert!(window.left + window.width <= screen_width, "{window:?}");
+                        assert!(window.top + window.height <= screen_height, "{window:?}");
+                    }
+                    assert!(!overlap(band, panel), "{places:?}");
+                    assert!(!overlap(band, card), "{places:?}");
+                    assert!(!overlap(panel, card), "{places:?}");
+                    // the panel hangs from the band
+                    assert_eq!(panel.top, band.height);
+                    assert!(panel.left <= button.left, "{places:?}");
+                    if place != OverlayPlace::Right {
+                        assert!(panel.left <= band.left, "{places:?}");
+                    }
+                    assert!(panel.left + panel.width > button.left, "{places:?}");
+                    let first = places.next_card(&[]);
+                    assert!((first.left - card.left).abs() < NOTHING, "{places:?}");
+                    assert_eq!(
+                        Place {
+                            left: card.left,
+                            ..first
+                        },
+                        card
+                    );
                 }
-                assert!(!overlap(band, panel), "{places:?}");
-                assert!(!overlap(band, card), "{places:?}");
-                assert!(!overlap(panel, card), "{places:?}");
-                // the panel hangs from the band
-                assert_eq!(panel.top, band.height);
-                assert!(panel.left <= band.left, "{places:?}");
-                assert!(panel.left + panel.width > button.left, "{places:?}");
             }
         }
     }
@@ -338,6 +420,33 @@ mod tests {
             opened(&places, 4),
             [(1296.0, 60.0), (1616.0, 60.0), (320.0, 60.0), (0.0, 60.0)]
         );
+    }
+
+    #[test]
+    fn the_next_cards_open_on_the_only_side_that_the_panel_leaves_free() {
+        for (place, columns) in [
+            (OverlayPlace::Left, [672.0, 992.0, 1312.0]),
+            (OverlayPlace::Right, [944.0, 624.0, 304.0]),
+        ] {
+            let places = places_at(place, 1920, 1080, 1.0);
+            let mut expected = columns.map(|left| (left, 60.0)).to_vec();
+            // then lower than the first one
+            expected.push((columns[0], 92.0));
+            assert_eq!(opened(&places, 4), expected, "{place:?}");
+        }
+    }
+
+    #[test]
+    fn once_there_is_no_free_column_the_cards_step_towards_the_panel() {
+        for (place, lefts) in [
+            (OverlayPlace::Left, [672.0, 640.0, 608.0]),
+            (OverlayPlace::Right, [48.0, 80.0, 112.0]),
+        ] {
+            // no room for a step down
+            let places = places_at(place, 1024, 800, 1.0);
+            let expected = lefts.map(|left| (left, 60.0));
+            assert_eq!(opened(&places, 3), expected, "{place:?}");
+        }
     }
 
     #[test]
@@ -423,23 +532,32 @@ mod tests {
 
     #[test]
     fn ten_cards_open_inside_any_screen_and_never_one_exactly_over_another() {
-        for (width, height) in [
-            (3840, 2160),
-            (1920, 1080),
-            (1366, 768),
-            (800, 600),
-            (480, 400),
+        for (width, height, scale_factor) in [
+            (3840, 2160, 1.0),
+            (1920, 1080, 1.0),
+            (1366, 768, 1.0),
+            (800, 600, 1.0),
+            (480, 400, 1.0),
+            // widths whose computations are not exact
+            (1366, 768, 1.5),
+            (1280, 720, 1.75),
+            (1080, 1920, 1.25),
+            (1080, 1920, 1.75),
+            (1200, 1600, 1.4),
+            (800, 600, 1.3),
         ] {
-            let places = places(width, height, 1.0);
-            let mut open: Vec<Place> = vec![];
-            for _ in 0..10 {
-                let next = places.next_card(&open);
-                assert!(next.left >= 0.0, "{next:?}");
-                assert!(next.top >= places.band.height, "{next:?}");
-                assert!(next.left + next.width <= places.screen_width + NOTHING);
-                assert!(next.top + next.height <= places.screen_height);
-                assert!(!open.contains(&next), "{next:?} on {width} x {height}");
-                open.push(next);
+            for place in OverlayPlace::ALL {
+                let places = places_at(place, width, height, scale_factor);
+                let mut open: Vec<Place> = vec![];
+                for _ in 0..10 {
+                    let next = places.next_card(&open);
+                    assert!(next.left >= 0.0, "{next:?}");
+                    assert!(next.top >= places.band.height, "{next:?}");
+                    assert!(next.left + next.width <= places.screen_width + NOTHING);
+                    assert!(next.top + next.height <= places.screen_height);
+                    assert!(!open.contains(&next), "{next:?} on {places:?}");
+                    open.push(next);
+                }
             }
         }
     }

@@ -2,6 +2,7 @@
 
 use std::num::NonZeroUsize;
 
+use d2r_app::settings::overlay_place::OverlayPlace;
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 use serde_json::Value;
 
@@ -10,6 +11,8 @@ use serde_json::Value;
 pub(crate) struct Settings {
     /// The shortcut that opens and folds the overlay.
     pub(crate) shortcut: Option<OverlayShortcut>,
+    /// Where the overlay stands on the top edge of its screen.
+    pub(crate) place: Option<OverlayPlace>,
     /// How many cards can be open at once.
     pub(crate) card_limit: Option<NonZeroUsize>,
 }
@@ -23,6 +26,9 @@ pub(crate) fn read(answer: &[u8]) -> Settings {
         shortcut: settings["overlayShortcut"]
             .as_str()
             .and_then(OverlayShortcut::parse),
+        place: settings["overlayPlace"]
+            .as_str()
+            .and_then(OverlayPlace::from_key),
         card_limit: limit
             .and_then(|limit| limit.try_into().ok())
             .and_then(NonZeroUsize::new),
@@ -39,12 +45,14 @@ fn body(answer: &[u8]) -> Option<Value> {
 mod tests {
     use std::num::NonZeroUsize;
 
+    use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 
     use super::{Settings, read};
 
     const NOTHING: Settings = Settings {
         shortcut: None,
+        place: None,
         card_limit: None,
     };
 
@@ -63,13 +71,14 @@ mod tests {
             read_in(&golden["response"]["body"].to_string()),
             Settings {
                 shortcut: Some(OverlayShortcut::default()),
+                place: Some(OverlayPlace::Centre),
                 card_limit: NonZeroUsize::new(10),
             }
         );
     }
 
     #[test]
-    fn a_setting_missing_or_invalid_leaves_the_other_one() {
+    fn a_setting_missing_or_invalid_leaves_the_other_ones() {
         let shortcut = Settings {
             shortcut: OverlayShortcut::parse("Alt+F5"),
             ..NOTHING
@@ -93,6 +102,22 @@ mod tests {
         ] {
             let body = format!(r#"{{"maxFloatingCards":4{text}}}"#);
             assert_eq!(read_in(&body), card_limit, "{body}");
+        }
+        for (text, place) in [
+            (r#""left""#, Some(OverlayPlace::Left)),
+            (r#""right""#, Some(OverlayPlace::Right)),
+            (r#""Left""#, None),
+            (r#""top""#, None),
+            ("1", None),
+            ("null", None),
+        ] {
+            let body = format!(r#"{{"maxFloatingCards":4,"overlayPlace":{text}}}"#);
+            let expected = Settings {
+                place,
+                card_limit: NonZeroUsize::new(4),
+                ..NOTHING
+            };
+            assert_eq!(read_in(&body), expected, "{body}");
         }
     }
 

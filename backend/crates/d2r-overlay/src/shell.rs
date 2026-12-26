@@ -4,6 +4,7 @@
 
 use std::ops::ControlFlow;
 
+use d2r_app::settings::overlay_place::OverlayPlace;
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 
 use crate::overlay::{CardId, Command, Event, Overlay, Window};
@@ -59,6 +60,10 @@ pub(crate) trait OverlayWindows {
     /// Listens to the shortcut `wanted`, or keeps the former one if the system refuses it.
     /// Whether what [`OverlayWindows::tell_shortcut`] says has changed.
     fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool;
+
+    /// Puts the band, its button and the panel at `place` of the top edge of their screen. Gives
+    /// their new places, none when they are there already.
+    fn take_place(&mut self, place: OverlayPlace) -> Option<Places>;
 
     /// Tells the page of the panel the shortcut listened to and the one refused.
     fn tell_shortcut(&mut self) -> Result<(), Failure>;
@@ -127,6 +132,11 @@ impl Shell {
                         tell_shortcut(windows);
                     }
                 }
+                Command::TakePlace(place) => {
+                    if let Some(places) = windows.take_place(place) {
+                        self.overlay.fit(&places);
+                    }
+                }
                 Command::TellShortcut => tell_shortcut(windows),
                 Command::Stop => {
                     if quit {
@@ -171,6 +181,7 @@ mod tests {
     use std::num::NonZeroU32;
     use std::ops::ControlFlow;
 
+    use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
@@ -190,6 +201,8 @@ mod tests {
         broken: bool,
         /// Where the windows go before the opening of the panel.
         moved: Option<Places>,
+        /// Where a new place puts the windows.
+        placed: Option<Places>,
         /// Whether a shortcut taken changes what the page knows.
         shortcut_changed: bool,
         asked: Vec<String>,
@@ -262,17 +275,28 @@ mod tests {
             self.shortcut_changed
         }
 
+        fn take_place(&mut self, place: OverlayPlace) -> Option<Places> {
+            self.asked.push(format!("take the place {}", place.key()));
+            self.placed
+        }
+
         fn tell_shortcut(&mut self) -> Result<(), Failure> {
             self.note("tell the shortcut".to_owned(), ())
         }
     }
 
-    fn started() -> Shell {
-        let places = Places::on(Screen {
+    /// The places on a screen 1920 wide and this high.
+    fn places(height: u32, place: OverlayPlace) -> Places {
+        let screen = Screen {
             width: 1920,
-            height: 1080,
+            height,
             scale_factor: 1.0,
-        });
+        };
+        Places::on(screen, place)
+    }
+
+    fn started() -> Shell {
+        let places = places(1080, OverlayPlace::Centre);
         Shell::start(INTERFACE, &places)
     }
 
@@ -360,11 +384,7 @@ mod tests {
     #[test]
     fn a_panel_that_opens_on_another_screen_first_takes_its_height_there() {
         let windows = || FakeWindows {
-            moved: Some(Places::on(Screen {
-                width: 1920,
-                height: 400,
-                scale_factor: 1.0,
-            })),
+            moved: Some(places(400, OverlayPlace::Centre)),
             ..FakeWindows::default()
         };
         let (asked, _) = after(windows(), &[Event::ShortcutPressed]);
@@ -377,6 +397,35 @@ mod tests {
             asked,
             ["panel height: 500", "panel height: 374", "show the panel"]
         );
+    }
+
+    /// Neither the panel, whose height does not change, nor the open card is touched.
+    #[test]
+    fn the_next_card_opens_beside_the_panel_at_its_new_place() {
+        let left = OverlayPlace::Left;
+        let events = [
+            height(Window::Panel, 300),
+            Event::ShortcutPressed,
+            open_card("7"),
+            from_card(PageMessage::PinCard),
+            Event::PlaceChosen(left),
+            open_card("8"),
+        ];
+        for (placed, corner) in [(Some(places(1080, left)), "672, 60"), (None, "1616, 60")] {
+            let windows = FakeWindows {
+                placed,
+                ..FakeWindows::default()
+            };
+            let (asked, _) = after(windows, &events);
+            let card = "http://127.0.0.1:8080/overlay.html#/card/8";
+            assert_eq!(
+                asked[4..],
+                [
+                    "take the place left".to_owned(),
+                    format!("CardId(1) at {corner}: {card}")
+                ]
+            );
+        }
     }
 
     #[test]

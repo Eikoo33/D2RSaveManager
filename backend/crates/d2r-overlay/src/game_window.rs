@@ -6,6 +6,7 @@
 
 use std::fmt::{self, Display, Formatter};
 
+use d2r_app::settings::overlay_place::OverlayPlace;
 use d2r_infra::game_probe::ProcessProbe;
 
 use crate::placement::{Places, Screen};
@@ -52,11 +53,11 @@ impl Monitor {
         }
     }
 
-    /// The places of the windows on this screen.
-    pub(crate) fn places(self) -> Places {
+    /// The places of the windows on this screen, for an overlay at `place` of its top edge.
+    pub(crate) fn places(self, place: OverlayPlace) -> Places {
         Places {
             corner: (self.left, self.top),
-            ..Places::on(self.screen)
+            ..Places::on(self.screen, place)
         }
     }
 
