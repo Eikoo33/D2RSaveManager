@@ -285,12 +285,12 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 ### Size of the JavaScript files
 
-`npm run build` lists every file of `frontend/dist/assets/` with its size, then its size once compressed (`gzip`).
+`npm run build` lists every file of `frontend/dist/assets/`. It gives the size of the file, then its size once compressed (`gzip`).
 
 - Each tab and the character sheet have a file of their own (see [Views loaded on demand](../technical/frontend.md#views-loaded-on-demand)).
 - Vite warns when a JavaScript file is over 500 kB: `Some chunks are larger than 500 kB after minification`. The build must not print this warning.
-- Do not raise the limit (`build.chunkSizeWarningLimit`). Load the new view on demand instead: add it to `frontend/src/views.ts`.
-- A view imported directly by a file of the start goes back into the main file. Vite then warns that its dynamic import has no effect.
+- Do not raise the limit (`build.chunkSizeWarningLimit`). Load the new view on demand instead. To do so, add it to `frontend/src/views.ts`.
+- When a file loaded at the start imports a view directly, the view goes back into the main file. Vite then warns that the dynamic import of the view has no effect.
 
 The main files, for reference:
 

@@ -1371,7 +1371,7 @@ The new version banner comes after the red and yellow banners.
 - The six tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
-- **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place, only after 200 ms. The text is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing, so the text never flashes.
+- **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place. The text appears only after 200 ms. It is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing. So the text never flashes.
 - **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error.
 
 #### Place of the toasts
