@@ -1,13 +1,15 @@
 ; Windows setup of D2R Save Manager (Rust backend): installs d2r-save-manager.exe (the backend without a console),
-; the compiled front end and the licences for the current user only (no administrator rights), and starts
+; d2r-overlay.exe (the overlay above the game, started by the backend), the compiled front end and the licences for the current user only (no administrator rights), and starts
 ; the backend when the user's session opens (Run key of HKCU). Built by installer/windows/build.sh, which prepares installer/build/stage.
 ;
 ; Command-line parameters (silent installation: /VERYSILENT), all optional:
 ;   /SAVESDIR=  /PORT=  /DATADIR=  /LANGUAGE=  /ITEMLANGUAGE=  /GAMEKIND=  /HARDCORE=  /SCANINTERVAL=  /LIVESCAN=
-;   /MULEREGEX=
+;   /MULEREGEX=  /WEBVIEW2=
 ; (/LANGUAGE and /ITEMLANGUAGE: a code of FillLangs, en or fr; any other value gives en)
 ; (/GAMEKIND: rotw or expansion, any other value gives rotw; /HARDCORE: true or false, any other value gives
 ; false; each is ignored when settings.json already holds its key, see ModeKeyHeld)
+; (/WEBVIEW2: true downloads and installs WebView2 when it is missing; without it, a silent installation never
+; does, see OfferWebView2)
 ; (/DATADIR: the data folder; without it, the data folder already in use, else the default one)
 
 #ifndef AppVersion
@@ -22,6 +24,8 @@
 
 #define AppName "D2R Save Manager"
 #define AppExe "d2r-save-manager.exe"
+; the overlay: the application looks for this program beside itself, under this name
+#define OverlayExe "d2r-overlay.exe"
 ; name of the value of the Run key
 #define RunValue "D2RSaveManager"
 ; user environment variable read by the application: the path of settings.json, whose folder is the data folder
@@ -59,6 +63,8 @@ CloseApplications=no
 ; the setup writes the user variable {#SettingsVar} and the uninstaller may remove it: both tell the running
 ; programs (the Explorer, which starts the shortcuts) to read their environment again
 ChangesEnvironment=yes
+; the box of WebView2 is ticked each time it is offered, whatever was answered in a previous installation
+UsePreviousTasks=no
 
 [Languages]
 ; the first one is used when Windows is in a language that is not listed
@@ -120,6 +126,12 @@ french.MoveConflictsMore=… et %1 autres
 french.MovingData=Déplacement des données de l'application…
 french.MoveFailed=Les données de l'application n'ont pas pu être déplacées vers :%n%1%n%nFichier en cause :%n%2%n%nL'ancien dossier est resté tel qu'il était et l'application continue de l'utiliser :%n%3
 french.MoveOldNotDeleted=Les données ont été déplacées, mais l'ancien dossier n'a pas pu être supprimé entièrement :%n%1
+french.OverlayGroup=Overlay au-dessus du jeu :
+french.WebView2Task=Télécharger et installer Microsoft Edge WebView2. L'overlay en a besoin et il manque sur cet ordinateur. Le reste de l'application fonctionne sans lui.
+french.WebView2PageTitle=Téléchargement de WebView2
+french.WebView2PageDesc=L'overlay a besoin de ce composant de Microsoft.
+french.WebView2Installing=Installation de Microsoft Edge WebView2… Cela peut prendre quelques minutes.
+french.WebView2Failed=Microsoft Edge WebView2 n'a pas pu être installé.%n%nD2R Save Manager fonctionne sans lui, mais pas son overlay. Pour réessayer, relancez cette installation ou installez WebView2 depuis :%n%1
 english.AppPageTitle=Application
 english.AppPageDesc=Game save folder and application port.
 english.SavesDir=Diablo II: Resurrected save folder:
@@ -174,12 +186,23 @@ english.MoveConflictsMore=… and %1 more
 english.MovingData=Moving the application data…
 english.MoveFailed=The application data could not be moved to:%n%1%n%nFile involved:%n%2%n%nThe old folder was left as it was and the application keeps using it:%n%3
 english.MoveOldNotDeleted=The data were moved, but the old folder could not be deleted entirely:%n%1
+english.OverlayGroup=Overlay above the game:
+english.WebView2Task=Download and install Microsoft Edge WebView2. The overlay needs it and it is missing from this computer. The rest of the application works without it.
+english.WebView2PageTitle=Downloading WebView2
+english.WebView2PageDesc=The overlay needs this component of Microsoft.
+english.WebView2Installing=Installing Microsoft Edge WebView2… This can take a few minutes.
+english.WebView2Failed=Microsoft Edge WebView2 could not be installed.%n%nD2R Save Manager works without it, but its overlay does not. To try again, run this setup again or install WebView2 from:%n%1
+
+[Tasks]
+; offered only when WebView2 is missing: without this entry, the setup shows no page of tasks
+Name: "webview2"; Description: "{cm:WebView2Task}"; GroupDescription: "{cm:OverlayGroup}"; Check: OfferWebView2
 
 [Files]
 Source: "{#StageDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#StageDir}\{#OverlayExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\web\*"; DestDir: "{app}\web"; Flags: ignoreversion recursesubdirs createallsubdirs
-; licences: the project (Apache-2.0), the game data, the fonts of the interface (LICENSE-*.txt), the crates
-; embedded in the executable (cargo about)
+; licences: the project (Apache-2.0), the game data, the fonts of the interface, the loader of
+; WebView2 linked in the overlay (LICENSE-*.txt), the crates embedded in the executables (cargo about)
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE-*.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\THIRD-PARTY-LICENSES.html"; DestDir: "{app}"; Flags: ignoreversion
@@ -219,9 +242,12 @@ Filename: "{app}\{#AppExe}"; Parameters: "{code:LaunchArgs} --open"; WorkingDir:
 const
   // uninstall key written by the setups of this AppId (per user: HKCU only, PrivilegesRequired=lowest)
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{B12FCB64-6C26-48E7-B8B8-E4FC6ACA4894}_is1';
-  // files of the data folder: the settings, and the lock of the running instance (never moved)
+  // files of the data folder: the settings, and what is never moved: the locks of the running application and of
+  // the running overlay, and the folder where WebView2 keeps its files for the overlay (it creates it again)
   SettingsName = 'settings.json';
   LockName = 'd2r-save-manager.lock';
+  OverlayLockName = 'd2r-overlay.lock';
+  WebViewDirName = 'webview2';
   // suffix of a file copied by the data move until every copy is checked
   MoveSuffix = '.d2r-move';
   // file written then deleted to check that a folder can be written to
@@ -236,6 +262,14 @@ const
   // values of the kind of game (GameKind::key of d2r-core), in the order of the list; the first is the default
   KindRotw = 'rotw';
   KindExpansion = 'expansion';
+  // key where the updater of Microsoft Edge writes the version of the WebView2 runtime (value pv), documented by
+  // Microsoft: https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution
+  WebView2Key = 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  // Evergreen bootstrapper of WebView2: the official link of Microsoft, and its name in the temporary folder
+  WebView2Url = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
+  WebView2Setup = 'MicrosoftEdgeWebview2Setup.exe';
+  // page where the user finds WebView2 by hand
+  WebView2Site = 'https://developer.microsoft.com/microsoft-edge/webview2/';
 
 var
   AppPage, LangPage, ModePage, ScanPage: TWizardPage;
@@ -252,6 +286,7 @@ var
   // uninstaller: the user asked to delete the data folder
   DeleteData: Boolean;
   GitPage: TOutputMsgWizardPage;
+  WebView2Page: TDownloadWizardPage;
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
   // game mode: the kind of game (Reign of the Warlock, Expansion) and softcore (first) or hardcore
@@ -620,6 +655,7 @@ begin
   CreateModePage();
   CreateScanPage();
   CreateGitPage();
+  WebView2Page := CreateDownloadPage(CustomMessage('WebView2PageTitle'), CustomMessage('WebView2PageDesc'), nil);
 end;
 
 procedure RegisterPreviousData(PreviousDataKey: Integer);
@@ -737,9 +773,18 @@ begin
   Result := IsSameOrInside(NewDir, Path) or IsSameOrInside(ChosenDir(), Path);
 end;
 
+// True for an entry at the root of the data folder that the data move never copies, and deletes with the old
+// folder: the two locks, and the files of WebView2, which its processes may still hold for a moment after the end
+// of the overlay (a file that cannot be read would make the whole move fail). An export leaves them out too.
+function NeverMoved(Name: String): Boolean;
+begin
+  Result := (CompareText(Name, LockName) = 0) or (CompareText(Name, OverlayLockName) = 0)
+    or (CompareText(Name, WebViewDirName) = 0);
+end;
+
 // adds to Files the files of the data folder Root to move to NewDir, as paths relative to Root, sub-folders
-// included (Rel is the sub-folder being read, '' or ending with a backslash). Left out: the lock of the running
-// instance, and the sub-folders of KeptOut.
+// included (Rel is the sub-folder being read, '' or ending with a backslash). Left out: the
+// entries of NeverMoved, and the sub-folders of KeptOut.
 procedure AddFiles(Root, Rel, NewDir: String; var Files: TArrayOfString);
 var
   R: TFindRec;
@@ -748,14 +793,14 @@ begin
   if FindFirst(AddBackslash(Root) + Rel + '*', R) then
   try
     repeat
-      if (R.Name <> '.') and (R.Name <> '..') then
+      if (R.Name <> '.') and (R.Name <> '..') and ((Rel <> '') or not NeverMoved(R.Name)) then
       begin
         if (R.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
         begin
           if not KeptOut(AddBackslash(Root) + Rel + R.Name, NewDir) then
             AddFiles(Root, Rel + R.Name + '\', NewDir, Files);
         end
-        else if (Rel <> '') or (CompareText(R.Name, LockName) <> 0) then
+        else
         begin
           N := GetArrayLength(Files);
           SetArrayLength(Files, N + 1);
@@ -900,6 +945,88 @@ begin
     Confirm := False;
 end;
 
+// ------------------------------------------------------------------ WebView2
+
+// True when the updater of Microsoft Edge names a version of WebView2 under a root key
+function WebView2In(RootKey: Integer): Boolean;
+var
+  Version: String;
+begin
+  Result := RegQueryStringValue(RootKey, WebView2Key, 'pv', Version);
+  Version := Trim(Version);
+  Result := Result and (Version <> '') and (Version <> '0.0.0.0');
+end;
+
+// True when WebView2, which shows the pages of the overlay, is installed neither for the computer (32-bit view of
+// the registry on a 64-bit Windows, then the 64-bit one) nor for the user
+function WebView2Missing(): Boolean;
+begin
+  Result := not (WebView2In(HKLM32) or WebView2In(HKLM64) or WebView2In(HKCU));
+end;
+
+// whether the task of WebView2 exists: only when it is missing. A silent installation asks nothing: it downloads
+// a program of Microsoft only when /WEBVIEW2=true asks for it.
+function OfferWebView2(): Boolean;
+var
+  V: String;
+begin
+  Result := WebView2Missing() and (not WizardSilent or (CmdParam('WebView2', V) and (V = 'true')));
+end;
+
+// what is said when WebView2 could not be installed: never an error of the setup, the application works without it
+procedure WebView2FailedBox();
+begin
+  SuppressibleMsgBox(FmtMessage(CustomMessage('WebView2Failed'), [WebView2Site]), mbInformation, MB_OK, IDOK);
+end;
+
+// on Next of the ready page, before anything is touched: downloads the bootstrapper of WebView2, when its task is
+// chosen, into the temporary folder of the setup. Without it (failure, or download stopped by the user), the
+// installation goes on.
+procedure DownloadWebView2();
+begin
+  if not WizardIsTaskSelected('webview2') then
+    Exit;
+  WebView2Page.Clear;
+  // no hash: Microsoft replaces this file with each version, only HTTPS vouches for it
+  WebView2Page.Add(WebView2Url, WebView2Setup, '');
+  WebView2Page.Show;
+  try
+    try
+      WebView2Page.Download;
+    except
+      if WebView2Page.AbortedByUser then
+        Log('Download of WebView2 stopped by the user')
+      else
+      begin
+        Log('Download of WebView2 failed: ' + GetExceptionMessage);
+        WebView2FailedBox();
+      end;
+    end;
+  finally
+    WebView2Page.Hide;
+  end;
+end;
+
+// once the application is installed: runs the bootstrapper downloaded before, if there is one. It installs
+// WebView2 for the user only, as the setup has no administrator rights.
+procedure InstallWebView2();
+var
+  Setup: String;
+  Code: Integer;
+begin
+  Setup := ExpandConstant('{tmp}\') + WebView2Setup;
+  if not WizardIsTaskSelected('webview2') or not FileExists(Setup) then
+    Exit;
+  WizardForm.StatusLabel.Caption := CustomMessage('WebView2Installing');
+  WizardForm.FilenameLabel.Caption := '';
+  if not Exec(Setup, '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Log('WebView2 cannot be installed: ' + SysErrorMessage(Code))
+  else
+    Log('Setup of WebView2 ended with the code ' + IntToStr(Code));
+  if WebView2Missing() then
+    WebView2FailedBox();
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   Dir, Uninstaller: String;
@@ -922,6 +1049,8 @@ begin
   end
   else if CurPageID = DataPage.ID then
     Result := DataPageNext()
+  else if CurPageID = wpReady then
+    DownloadWebView2()
   else if CurPageID = ScanPage.ID then
   begin
     if not InRange(IntervalEdit.Text, 0, 1440) then
@@ -1128,7 +1257,7 @@ begin
   end;
 end;
 
-// ------------------------------------------------------------------ running backend
+// ------------------------------------------------------------------ running application
 
 function RunHidden(FileName, Params: String): Integer;
 begin
@@ -1136,11 +1265,14 @@ begin
     Result := -1;
 end;
 
-// stops the backend of this installation before its files are replaced or removed. First "--quit": it asks the
+// stops the application and the overlay of this installation before their files are replaced or removed. First "--quit": it asks the
 // instance running on the data folder Data (named by its settings file: the variable of this process may be
 // out of date) to stop cleanly, and waits up to 10 s for its lock. Then, if an executable of {app} still runs
 // (a version without --quit, or a stop that did not finish), its forced end; never another copy (a development
 // build, for example).
+// Then the overlay, whoever started it: "--quit" does not stop it, and it would hold its executable for about 20 s
+// more. Last, because only a running application starts it. Its windows are asked to close (taskkill without /F),
+// then it is ended by force after 5 s. The wait for its end matters: until then, its executable cannot be replaced.
 procedure StopRunning(Data: String);
 var
   Exe, Dir: String;
@@ -1152,9 +1284,16 @@ begin
   StringChangeEx(Dir, '''', '''''', True);
   RunHidden(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
     '-NoProfile -ExecutionPolicy Bypass -Command "'
-    + 'Get-Process -Name d2r-save-manager, d2r-server -ErrorAction SilentlyContinue '
-    + '| Where-Object { $_.Path -and $_.Path.StartsWith(''' + Dir + ''', [StringComparison]::OrdinalIgnoreCase) } '
-    + '| Stop-Process -Force -ErrorAction SilentlyContinue; exit 0"');
+    + '$ErrorActionPreference = ''SilentlyContinue''; '
+    + '$here = { $_.Path -and $_.Path.StartsWith(''' + Dir + ''', [StringComparison]::OrdinalIgnoreCase) }; '
+    + 'Get-Process -Name d2r-save-manager, d2r-server | Where-Object $here | Stop-Process -Force; '
+    + '$overlay = @(Get-Process -Name d2r-overlay | Where-Object $here); '
+    + 'if ($overlay) { '
+    + '$overlay | ForEach-Object { taskkill.exe /PID $_.Id 2>&1 | Out-Null }; '
+    + '$overlay | Wait-Process -Timeout 5; '
+    + '$overlay | Stop-Process -Force; '
+    + '$overlay | Wait-Process -Timeout 5 '
+    + '}; exit 0"');
 end;
 
 // silent uninstallation of the previous installation: its uninstaller stops its own backend, removes its Run
@@ -1187,10 +1326,11 @@ begin
     and not IsSameOrInside(ChosenDir(), Dir);
 end;
 
-// deletes what the uninstaller left in the old folder. The uninstaller removes its own executable once its
-// process has ended, possibly just after Exec returns: a few attempts, half a second apart. A failure is not
-// an error of the setup (the new installation does not need this folder).
-procedure DeleteOldDir(Dir: String);
+// deletes a folder of which some files may still be held for a moment: a few attempts, half a second apart.
+// Those of the old installation folder: its uninstaller removes its own executable once its process has ended,
+// possibly just after Exec returns. Those of WebView2 in the data folder: its processes end just after the overlay.
+// A failure is not an error of the setup.
+procedure DeleteFolder(Dir: String);
 var
   I: Integer;
 begin
@@ -1291,7 +1431,8 @@ begin
     DiscardStaged(NewDir, Staged);
 end;
 
-// last step of the move, after a successful copy: the old data folder is deleted, with its lock; the sub-folders
+// last step of the move, after a successful copy: the old data folder is deleted, with the
+// entries of NeverMoved; the sub-folders
 // of KeptOut, which were not copied, stay, and the old folder with them. False when something else is left.
 function DeleteOldData(OldDir, NewDir: String): Boolean;
 var
@@ -1307,7 +1448,7 @@ begin
         if (R.Attributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then
           DeleteFile(Path)
         else if not KeptOut(Path, NewDir) then
-          DelTree(Path, True, True, True);
+          DeleteFolder(Path);
       end;
     until not FindNext(R);
   finally
@@ -1354,7 +1495,7 @@ begin
     if Result <> '' then
       Exit;
     if Deletable then
-      DeleteOldDir(Dir);
+      DeleteFolder(Dir);
   end;
   // a folder still holding files of an installation without uninstall key (or left by its uninstaller): its
   // backend is stopped before the files are replaced. After the uninstallation of the same folder, the folder
@@ -1372,7 +1513,10 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
+  begin
     WriteSettings();
+    InstallWebView2();
+  end;
 end;
 
 // at uninstallation: the data folder is read from the user variable
@@ -1382,7 +1526,7 @@ begin
   Result := True;
 end;
 
-// at uninstallation, before the files are removed: the backend running on the data folder is stopped, then the
+// at uninstallation, before the files are removed: the application and its overlay are stopped, then the
 // user is asked whether to delete the data folder ("No" by default; a silent uninstallation does not ask and
 // keeps it). The user variable is kept with the data folder, so that a later installation finds it again; it is
 // removed here, before the uninstaller tells the running programs that the environment changed, when the data
@@ -1398,5 +1542,5 @@ begin
       RegDeleteValue(HKCU, 'Environment', '{#SettingsVar}');
   end
   else if (CurUninstallStep = usPostUninstall) and DeleteData then
-    DelTree(OldDataDir, True, True, True);
+    DeleteFolder(OldDataDir);
 end;
