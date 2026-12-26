@@ -10,6 +10,7 @@ use std::{io, mem};
 
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{WindowsNameError, validate_windows_name};
+use d2r_core::search::spell_ligatures;
 use thiserror::Error;
 
 use crate::favourites::favourite_list::{FavouriteList, StoredFavourite, same_name};
@@ -71,12 +72,12 @@ pub struct FavouritesService<'a> {
 }
 
 impl FavouritesService<'_> {
-    /// Every list that can be read, sorted by name regardless of case; loaded under the lock of
-    /// the changes, as loading may take back a list an interrupted rename left aside.
+    /// Every list that can be read, sorted by name regardless of case, the ligatures as two
+    /// letters; loaded under the lock of the changes, as loading may take back a list an interrupted rename left aside.
     pub fn lists(&self) -> Result<Vec<FavouriteList>, FavouritesError> {
         let _writing = self.writing();
         let mut lists = self.load()?.lists;
-        lists.sort_by_cached_key(|list| list.name.to_lowercase());
+        lists.sort_by_cached_key(|list| spell_ligatures(&list.name.to_lowercase()));
         Ok(lists)
     }
 
@@ -321,6 +322,14 @@ mod tests {
             .map(|list| list.name)
             .collect();
         assert_eq!(names, ["amulets", "Build", "runes", "Tal Rasha"]);
+    }
+
+    #[test]
+    fn a_list_with_a_ligature_is_sorted_as_its_two_letters() {
+        let store = store_with(&["Zod", "Ofir", "Œil", "Odin"]);
+        let lists = service(&store).lists().expect("lists");
+        let names: Vec<&str> = lists.iter().map(|list| list.name.as_str()).collect();
+        assert_eq!(names, ["Odin", "Œil", "Ofir", "Zod"]);
     }
 
     /// A store whose `load` tells whether the lock of the changes is held: a load is not a

@@ -47,6 +47,21 @@ pub fn normalize(s: &str) -> String {
         .replace('\u{A0}', " ")
 }
 
+/// `s` with each ligature written as its two letters, the rest unchanged: a capital one gives a
+/// capital then a small letter.
+pub fn spell_ligatures(s: &str) -> String {
+    s.replace('Œ', "Oe")
+        .replace('œ', "oe")
+        .replace('Æ', "Ae")
+        .replace('æ', "ae")
+}
+
+/// Text that gives the place of `name` in a list sorted by name: normalized, its ligatures as two
+/// letters.
+pub fn sort_text(name: &str) -> String {
+    spell_ligatures(&normalize(name))
+}
+
 /// Letter or number of the normalized text (categories `L` and `N`). `is_alphanumeric` is
 /// `Alphabetic` or `N`; besides the marks, which [`normalize`] has removed, `Alphabetic` only adds
 /// to `L` the circled and squared Latin letters, of category `So` (checked on the whole of
@@ -63,12 +78,10 @@ fn is_word_char(c: char) -> bool {
 }
 
 /// Words of the normalized `s`, separated by one space, without surrounding spaces. The ligatures
-/// `œ` and `æ` become their two letters. [`normalize`] keeps them, because it also gives the
-/// order of the names and the keys of the runewords.
+/// become their two letters. [`normalize`] keeps them, because it also gives the keys of the
+/// runewords.
 fn word_list(s: &str) -> String {
-    normalize(s)
-        .replace('œ', "oe")
-        .replace('æ', "ae")
+    spell_ligatures(&normalize(s))
         .split(|c| !is_word_char(c))
         .filter(|word| !word.is_empty())
         .collect::<Vec<_>>()
@@ -171,7 +184,9 @@ pub fn matches(text: &str, query: &[Vec<Term>]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Term, matches, normalize, parse_query, socket_text, words};
+    use super::{
+        Term, matches, normalize, parse_query, socket_text, sort_text, spell_ligatures, words,
+    };
 
     fn include(word: &str) -> Term {
         Term::Include(String::from(word))
@@ -227,6 +242,30 @@ mod tests {
     #[test]
     fn normalize_replaces_the_typographic_apostrophe_and_the_no_break_space() {
         assert_eq!(normalize("L’arc\u{A0}X"), "l'arc x");
+    }
+
+    // --- ligatures ---
+
+    #[test]
+    fn a_ligature_is_spelled_as_its_two_letters_the_rest_unchanged() {
+        assert_eq!(
+            spell_ligatures("Œil, cœur, Æther, præfix, L’Été ß"),
+            "Oeil, coeur, Aether, praefix, L’Été ß"
+        );
+    }
+
+    #[test]
+    fn a_name_is_sorted_normalized_its_ligatures_as_two_letters() {
+        let mut names = [
+            "Zod", "Ofir", "Œil", "Odin", "œdème", "Afro", "Æther", "Adria", "Éclat",
+        ];
+        names.sort_by_key(|name| sort_text(name));
+        assert_eq!(
+            names,
+            [
+                "Adria", "Æther", "Afro", "Éclat", "Odin", "œdème", "Œil", "Ofir", "Zod"
+            ]
+        );
     }
 
     // --- words ---
