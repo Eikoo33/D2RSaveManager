@@ -12,7 +12,7 @@ import {
   type ItemRecord,
   type Status,
 } from '../api'
-import { overlayBackup } from '../overlayCommands'
+import { overlayBackup, overlayScan } from '../overlayCommands'
 import { recentSearches } from '../overlayRecent'
 import { overlaySearch } from '../overlaySearch'
 import { stubResizeObserver } from '../resizeObserver.fixture'
@@ -102,7 +102,7 @@ beforeEach(() => {
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
   recentSearches.value = []
-  Object.assign(overlayBackup, { running: false, run: null, refusal: null })
+  for (const asked of [overlayBackup, overlayScan]) Object.assign(asked, { running: false, answer: null, refusal: null })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
 })
 
@@ -564,20 +564,30 @@ describe('commands', () => {
   const selected = (w: VueWrapper) => w.findAll('[aria-selected="true"]').map((r) => r.get('.command').text())
   const NOT_YET = 'This command is not available yet.'
 
-  it('are listed with what they do as soon as "/" is typed; the ones to come are greyed', async () => {
+  it('are listed with what they do as soon as "/" is typed; the ones to come are greyed, after the others', async () => {
     const w = await open()
     await type(w, '/')
     expect(rows(w).map((r) => r.findAll('span').map((s) => s.text()))).toEqual([
-      ['/run', 'Count one more run', 'soon'],
       ['/backup', 'Back up the saves now', 'Enter'],
+      ['/fold', 'Fold the overlay', ''],
+      ['/scan', 'Read the saves again now', ''],
+      ['/settings', 'Open the settings of the overlay', ''],
+      ['/run', 'Count one more run', 'soon'],
       ['/room', 'Find a mule with room for an item', 'soon'],
       ['/spare', 'List the copies you can part with', 'soon'],
       ['/cube', 'List the runes you can upgrade', 'soon'],
       ['/goals', 'Open your goals', 'soon'],
       ['/char', 'Show the resistances, speeds and quests of a character', 'soon'],
-      ['/fold', 'Fold the overlay', ''],
+      ['/close', 'Close the cards that are not pinned', 'soon'],
+      ['/quit', 'Stop the overlay until the next start of the game', 'soon'],
+      ['/buffer', 'List the items put in the buffer', 'soon'],
+      ['/fav', 'Open your favourite lists', 'soon'],
+      ['/rw', 'List the runewords you can make with your runes', 'soon'],
+      ['/grail', 'Show what the Collection still misses', 'soon'],
+      ['/set', 'Show the owned and missing pieces of a set', 'soon'],
+      ['/last', 'Show the last finds seen by the scans', 'soon'],
     ])
-    expect(greyed(w)).toEqual(['/run', '/room', '/spare', '/cube', '/goals', '/char'])
+    expect(greyed(w)).toEqual(commands(w).slice(4))
     expect(w.get('.section-title').text()).toBe('Commands')
     expect(w.get('[role="listbox"]').attributes('aria-label')).toBe('Commands')
     expect(w.find('.filters').exists()).toBe(false)
@@ -587,7 +597,7 @@ describe('commands', () => {
     const w = await open()
     await type(w, 'shako')
     vi.mocked(api.items).mockClear()
-    await field(w).setValue(' /fo')
+    await field(w).setValue(' /fol')
     expect(commands(w)).toEqual(['/fold'])
     expect(overlaySearch.results).toBeNull()
     await vi.advanceTimersByTimeAsync(220)
@@ -599,8 +609,8 @@ describe('commands', () => {
   })
 
   it.each([
-    ['/b', ['/backup']],
-    ['/R', ['/run', '/room']],
+    ['/b', ['/backup', '/buffer']],
+    ['/R', ['/run', '/room', '/rw']],
     ['/room 2x3', ['/room']],
   ])('that start with the word typed are listed: "%s"', async (text, listed) => {
     const w = await open()
@@ -627,16 +637,45 @@ describe('commands', () => {
     const w = await open()
     await type(w, '/')
     expect(selected(w)).toEqual(['/backup'])
+    for (let n = 0; n < 5; n++) await press(w, 'ArrowDown')
+    expect(selected(w)).toEqual(['/settings'])
     await press(w, 'ArrowUp')
-    expect(selected(w)).toEqual(['/backup'])
-    await press(w, 'ArrowDown')
+    await press(w, 'ArrowUp')
     expect(selected(w)).toEqual(['/fold'])
-    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[7].attributes('id'))
-    expect(rows(w)[7].text()).toContain('Enter')
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[1].attributes('id'))
+    expect(rows(w)[1].text()).toContain('Enter')
     await press(w, 'Enter')
     expect(posted).toEqual([{ type: 'fold' }])
     expect(field(w).element.value).toBe('')
     expect(recentSearches.value).toEqual([])
+  })
+
+  it('opens the settings with /settings', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/sett')
+    await press(w, 'Enter')
+    expect(posted).toEqual([{ type: 'openSettings' }])
+    expect(field(w).element.value).toBe('')
+  })
+
+  it('does not take a longer name for a greyed one typed in full', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/set')
+    expect(commands(w)).toEqual(['/settings', '/set'])
+    expect(selected(w)).toEqual([])
+    await press(w, 'Enter')
+    expect(w.get('.refused').text()).toBe(NOT_YET)
+    expect(posted).toEqual([])
+  })
+
+  it('shows its list from the top, whatever the scroll of the results', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    w.get('.results').element.scrollTop = 200
+    await type(w, '/')
+    expect(w.get('.results').element.scrollTop).toBe(0)
   })
 
   it('chooses the first one that works again when the text changes', async () => {
@@ -652,7 +691,7 @@ describe('commands', () => {
     const posted = nativeShell()
     const w = await open()
     await type(w, '/')
-    await rows(w)[0].trigger('click')
+    await rows(w)[4].trigger('click')
     expect(field(w).element.value).toBe('/')
     expect(selected(w)).toEqual(['/backup'])
     expect(posted).toEqual([])
@@ -680,8 +719,8 @@ describe('commands', () => {
     store.status = { ...store.status!, language: 'fr' }
     await type(w, '/')
     expect(w.find('.command-hint').exists()).toBe(false)
-    expect(rows(w)[0].text()).toContain('bientôt')
-    expect(rows(w)[1].text()).toContain('Faire un backup maintenant')
+    expect(rows(w)[4].text()).toContain('bientôt')
+    expect(rows(w)[0].text()).toContain('Faire un backup maintenant')
     expect(w.get('.section-title').text()).toBe('Commandes')
   })
 })
@@ -770,6 +809,55 @@ describe('command /backup', () => {
     expect(report(again).exists()).toBe(true)
     await field(again).setValue('s')
     expect(report(again).exists()).toBe(false)
+  })
+})
+
+describe('command /scan', () => {
+  const report = (w: VueWrapper) => w.find('.report')
+  const read = () => ({ ...store.status!, scannedAt: new Date(2026, 11, 26, 21, 14).getTime() })
+  async function scan(w: VueWrapper) {
+    await type(w, '/scan')
+    await press(w, 'Enter')
+    await flushPromises()
+  }
+
+  it('reads the saves again once, says that the scan runs, then that it is done, and shows the new data', async () => {
+    vi.spyOn(api, 'status').mockImplementation(async () => read())
+    let answer!: (s: Status) => void
+    vi.spyOn(api, 'rescan').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const w = await open()
+    await scan(w)
+    expect(field(w).element.value).toBe('')
+    expect(report(w).text()).toBe('Scan in progress…')
+    await scan(w)
+    expect(api.rescan).toHaveBeenCalledTimes(1)
+    const { revision } = store
+    answer(read())
+    await flushPromises()
+    expect(report(w).text()).toBe('Scan done at 09:14 PM.')
+    expect(store.revision).toBe(revision + 1)
+    expect(w.get('.read-at').text()).toContain('09:14 PM')
+  })
+
+  it('gives the refusal or the failure of the scan, in red, without new data', async () => {
+    vi.spyOn(api, 'rescan').mockRejectedValue(new ApiError(500, 'SCAN_FAILED', 'Saves folder not found'))
+    const w = await open()
+    const { revision } = store
+    await scan(w)
+    expect(report(w).get('.error-text').text()).toBe('Saves folder not found')
+    expect(store.revision).toBe(revision)
+  })
+
+  it('takes the place of the result of the last backup', async () => {
+    vi.spyOn(api, 'runBackup').mockRejectedValue(new ApiError(409, 'BACKUP_RUNNING', 'A backup is already running'))
+    vi.spyOn(api, 'rescan').mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    await type(w, '/backup')
+    await press(w, 'Enter')
+    await flushPromises()
+    expect(report(w).text()).toBe('A backup is already running')
+    await scan(w)
+    expect(report(w).text()).toBe('Scan in progress…')
   })
 })
 

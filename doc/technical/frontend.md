@@ -4516,7 +4516,7 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 
 (`overlayCommands.ts`, [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
 
-`COMMANDS` holds the eight commands, in the order of the panel. A command has three fields:
+`COMMANDS` holds the 18 commands. The available ones come first. A command has three fields:
 
 | Field | Role |
 |---|---|
@@ -4524,29 +4524,39 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 | `label` | the key of its text |
 | `run` | what it does. The field is missing while the command is not available |
 
-- To make a command available, add its `run`. The panel then lets the user choose it.
+- To make a command available, add its `run`. It then goes up with the available ones by itself.
 - `matchingCommands(text)` gives the commands whose name starts with the first word of the text.
+- `defaultCommand(text)` gives the command that Enter runs without any other choice. It is the one typed in full, otherwise the first available one. It is none when the one typed in full is not available.
 - `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
 - A command without `run` has `aria-disabled`. When Enter finds no command to run, `refused` shows `overlay.commandNotYet`.
-- `/fold` sends the message `fold`.
-- `/backup` calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one.
+- The list has the `key` of the `mode`. So the list of the commands starts from its top, even when the results were scrolled.
 
-**Result of `/backup`.** `overlayBackup` holds it in a module, so it outlives the panel.
+| Command | What its `run` does |
+|---|---|
+| `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
+| `/fold` | sends the message `fold` |
+| `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts`: the panel searches again and reads the status |
+| `/settings` | sends the message `openSettings` |
+
+**Result of `/backup` and of `/scan`.** `overlayBackup` and `overlayScan` hold them in a module, so they outlive the panel. Both have the same fields:
 
 | Field | Content |
 |---|---|
-| `running` | a backup asked here runs. A second `/backup` does nothing |
-| `run` | the last run answered by the API. The API also answers a run that failed |
+| `running` | the request runs. The same command does nothing meanwhile |
+| `answer` | the answer of the API. A backup that failed is an answer too |
 | `refusal` | the message of a refused request |
 
-| Case | What the panel shows |
-|---|---|
-| `running` | `backup.running` |
-| `run` without `error` | `overlay.backedUp` with the time and the number of files, or `overlay.backedUpNothing` |
-| `refusal`, or `run.error` | this text, in `.error-text` |
-| `run.gitStatus` is `ERROR` | `run.gitMessage` in `.error-text`, under the result of the copy |
+`reports` of `OverlayPanel` turns them into lines above the list:
 
-`forgetBackup()` removes the result as soon as the field holds a new text.
+| Case | `/backup` | `/scan` |
+|---|---|---|
+| `running` | `backup.running` | `overlay.scanning` |
+| `refusal` | this text, in `.error-text` | this text, in `.error-text` |
+| `answer` | `overlay.backedUp` with the time and the number of files, or `overlay.backedUpNothing` | `overlay.scanned`, with the time of the scan |
+| the run has an `error` | this text alone, in `.error-text` | – |
+| the `gitStatus` of the run is `ERROR` | its `gitMessage` in `.error-text`, under the result of the copy | – |
+
+`forgetAnswers()` removes the answers and the refusals. The panel calls it as soon as the field holds a new text. A new `/backup` or `/scan` calls it too.
 
 ### Card of an item in the overlay
 
@@ -4641,7 +4651,7 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 | `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
 | `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings, the command `/fold` |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
-| `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
+| `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | the choice of a result in the search |
 | `{"type":"closeCard"}` | close the card | the ✕ of the card |
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings and the card, when they are shown and when their height changes |

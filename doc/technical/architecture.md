@@ -246,7 +246,7 @@ frontend/src/
   overlaySearch.ts  search of the overlay: text, filter, chosen row, results, reason of a failure. The page keeps them
                     until it closes. searchOverlay() searches. QUICK_FILTERS: what each filter asks
   overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
-  overlayCommands.ts  commands of the overlay typed after "/": their list, and the state of the backup asked by /backup
+  overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by

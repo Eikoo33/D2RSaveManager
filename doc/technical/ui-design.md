@@ -890,7 +890,8 @@ The row of a command has three parts:
 
 - A command that is not available is greyed: its name and its text are at 45 % opacity, like a disabled button. Its mention stays readable, because it gives the reason. The row has the default cursor and no veil under the pointer.
 - While the commands show, the quick filters are hidden.
-- The result of the command `/backup` is a line above the list. A reason is in the error red. A long one scrolls inside a height of 56 px.
+- The list of the commands is longer than the panel. It shows ten rows and a half, then scrolls. The half row tells that the list goes on.
+- The result of the commands `/backup` and `/scan` is a line above the list. A reason is in the error red. A long one scrolls inside a height of 56 px.
 
 **Marks of a row.** Two rows stand out. The game shows through both.
 
@@ -901,7 +902,7 @@ The row of a command has three parts:
 
 Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Three parts scroll with a bar: the list of the panel, a long result of a backup and the copies of a card. A card higher than its window scrolls with the wheel, without a bar.
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Three parts scroll with a bar: the list of the panel, a long result of a command and the copies of a card. A card higher than its window scrolls with the wheel, without a bar.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 

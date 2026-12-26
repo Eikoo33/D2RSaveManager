@@ -5,7 +5,14 @@ import { noSaveInMode } from '../gameMode'
 import { formatDate, formatDayOf, formatHour, t, tCount, tItem } from '../i18n'
 import { useListKeys } from '../listKeys'
 import { isCommand, overlaySearch as search, QUICK_FILTERS, type QuickFilter, searchOverlay } from '../overlaySearch'
-import { forgetBackup, matchingCommands, overlayBackup as backup, type OverlayCommand } from '../overlayCommands'
+import {
+  defaultCommand,
+  forgetAnswers,
+  matchingCommands,
+  overlayBackup,
+  type OverlayCommand,
+  overlayScan,
+} from '../overlayCommands'
 import { usePostedHeight } from '../overlayHeight'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
@@ -41,7 +48,7 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
   if (q !== before) {
     chosenLine.value = null
     refused.value = false
-    if (typed.value) forgetBackup()
+    if (typed.value) forgetAnswers()
   }
   // a blank text and a command have nothing to wait for: the rows or the reason of a failure leave at once
   if (q !== before && mode.value === 'results') timer = window.setTimeout(searchOverlay, 220)
@@ -113,8 +120,8 @@ const shown = computed<{ title: string; lines: Line[]; chosen: string | null | u
       return {
         title: t('overlay.commands'),
         lines: commands.value.map((c) => ({ id: c.name, run: c.run && (() => runCommand(c)) })),
-        // the first one that works is chosen at once: its name and Enter are enough
-        chosen: chosenLine.value ?? commands.value.find((c) => c.run)?.name,
+        // one is chosen at once: its name and Enter are enough
+        chosen: chosenLine.value ?? defaultCommand(typed.value)?.name,
       }
     case 'results':
       return {
@@ -166,20 +173,31 @@ const message = computed(() => {
   return search.results && !rows.value.length ? (noSaveInMode.value ?? t('items.none')) : ''
 })
 
-/** what the last backup asked here did, empty when it failed */
-const backupDone = computed(() => {
-  if (backup.running) return t('backup.running')
-  const { run } = backup
-  if (!run || run.error) return ''
+/** a line that tells what a command did, or why it failed */
+interface Report {
+  text: string | null
+  failed?: boolean
+}
+function backupReports(): Report[] {
+  const { running, answer, refusal } = overlayBackup
+  if (running) return [{ text: t('backup.running') }]
+  if (refusal) return [{ text: refusal, failed: true }]
+  const run = answer?.lastRun
+  if (!run) return []
+  if (run.error) return [{ text: run.error, failed: true }]
   const time = formatHour(instantMs(run.startedAt))
   const n = run.copiedFiles
-  return n ? tCount('overlay.backedUp', n, { time, n }) : t('overlay.backedUpNothing', { time })
-})
-/** why it failed, or why git refused its commit or its push once the files were copied */
-const backupFailure = computed(() => {
-  const { run, refusal } = backup
-  return refusal ?? run?.error ?? (run?.gitStatus === 'ERROR' ? run.gitMessage : null)
-})
+  const done = { text: n ? tCount('overlay.backedUp', n, { time, n }) : t('overlay.backedUpNothing', { time }) }
+  // the files are copied, but git refused the commit or the push
+  return run.gitStatus === 'ERROR' ? [done, { text: run.gitMessage, failed: true }] : [done]
+}
+function scanReports(): Report[] {
+  const { running, answer, refusal } = overlayScan
+  if (running) return [{ text: t('overlay.scanning') }]
+  if (refusal) return [{ text: refusal, failed: true }]
+  return answer ? [{ text: t('overlay.scanned', { time: formatHour(answer.scannedAt) }) }] : []
+}
+const reports = computed(() => [...backupReports(), ...scanReports()])
 
 const surface = useTemplateRef('surface')
 usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
@@ -238,15 +256,16 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
         {{ label() }}
       </button>
     </div>
-    <div v-if="backupDone || backupFailure" class="report" role="status">
-      <p v-if="backupDone">{{ backupDone }}</p>
-      <p v-if="backupFailure" class="error-text">{{ backupFailure }}</p>
+    <div v-if="reports.length" class="report" role="status">
+      <p v-for="(line, i) in reports" :key="i" :class="{ 'error-text': line.failed }">{{ line.text }}</p>
     </div>
     <p v-if="failure" class="failure error-text" role="alert">{{ failure }}</p>
     <p v-else-if="message" class="empty">{{ message }}</p>
     <h2 v-if="mode !== 'results' && shown.lines.length" class="section-title">{{ shown.title }}</h2>
-    <!-- the press of the mouse on a row does not take the keyboard from the field -->
+    <!-- the press of the mouse on a row does not take the keyboard from the field. A list of its own for each mode: it
+         starts from its top -->
     <ul
+      :key="mode"
       v-show="shown.lines.length"
       id="overlay-results"
       ref="list"

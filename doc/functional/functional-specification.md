@@ -3567,20 +3567,41 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   | Command | Text | Available |
   |---|---|---|
-  | `/run` | "Count one more run" / "Compter une partie de plus" | no |
   | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
+  | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
+  | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
+  | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
+  | `/run` | "Count one more run" / "Compter une partie de plus" | no |
   | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
   | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
   | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
   | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
   | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
-  | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
+  | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | no |
+  | `/quit` | "Stop the overlay until the next start of the game" / "Arrêter l'overlay jusqu'au prochain lancement du jeu" | no |
+  | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | no |
+  | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | no |
+  | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
+  | `/grail` | "Show what the Collection still misses" / "Voir ce qui manque encore à la Collection" | no |
+  | `/set` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
+  | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
+  - **Order**: the available commands come first.
   - **Names listed**: the ones that start with the first word typed. Upper and lower case are the same.
-  - **Choice**: the first available command is chosen at once. ↑ / ↓ move the choice. Enter or a click runs a command, and the field becomes empty.
-  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When Enter finds no available command, it runs nothing and the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Long list**: the list scrolls inside the panel. It always starts from its top.
+  - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command, and the field becomes empty.
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. For example, `/set` never runs `/settings`. The same is true when the list holds no available command. The panel then says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
   - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
+  - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search.
+  - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
+
+    | Case | What the panel says |
+    |---|---|
+    | the scan runs | "Scan in progress…" / "Scan en cours…". The command does not start a second one |
+    | it is done | "Scan done at 09:14 PM." / "Scan terminé à 21:14.". The results are read again |
+    | it is refused, it fails, or the backend does not answer | the reason, in red |
+
   - **`/backup`** makes the same backup as "Back up now" ([EF-COP-03](#ef-cop-03)). The panel tells what happens, above the list:
 
     | Case | What the panel says |
@@ -3591,7 +3612,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | it is refused, it fails, or the backend does not answer | the reason, in red |
     | the files are copied, but git fails ([RG-GIT-01](#rg-git-01)) | the result of the copy, then the reason of git, in red |
 
-    The result leaves when the user types a text. Until then, it is still there when the overlay opens again.
+  - The result of `/scan` or of `/backup` leaves when the user types a text or runs one of the two again. Until then, it is still there when the overlay opens again.
 
 ## 5. Interface: screens
 
