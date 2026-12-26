@@ -21,6 +21,7 @@ use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rat
 use d2r_core::statistics::damage::{Damage, character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
+use d2r_core::statistics::two_weapons::character_two_weapons;
 use d2r_core::statistics::with_skills::character_with_skills;
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
@@ -39,7 +40,7 @@ use crate::scan::saves_dto::{
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
 use crate::scan::statistics_dto::{
     AdvancedStatLine, CharacterStats, DamageLine, DetailedValue, MercenaryStats, SourceNames,
-    StatBreakdown, StatsWithSkills,
+    StatBreakdown, StatsWithSkills, WeaponStats,
 };
 use crate::scan::{
     Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
@@ -324,8 +325,13 @@ fn wearers(
         character_with_skills(kind, character, weapon_set, languages.items)
             .map(|values| StatsWithSkills::new(values, character_names))
     });
+    let two_weapons = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+        character_two_weapons(kind, character, weapon_set)
+            .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, character_names)))
+    });
     let stats = CharacterStats {
         with_skills,
+        two_weapons: (two_weapons != [None, None]).then_some(two_weapons),
         ..CharacterStats::new(
             statistics,
             character_breakdown(kind, character)
@@ -870,6 +876,34 @@ mod tests {
         assert_eq!(eikar("", FRENCH_ITEMS).stats.with_skills, [None, None]);
     }
 
+    /// Picsou holds two swords with the weapon set I and two wands with the set II.
+    #[test]
+    fn each_of_two_weapons_has_its_own_values_named_in_the_item_language() {
+        let file = "Picsou.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Picsou.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let detail = scan(&store, file, "", FRENCH_ITEMS);
+        let sets = detail.stats.two_weapons.clone().expect("two weapons");
+        let swords = sets[0].as_ref().expect("two swords").each_ref();
+        let shown = swords.map(|weapon| {
+            let with_skills = weapon.with_skills.clone().expect("a mastery");
+            let rating = with_skills.attack_rating.expect("a mastery");
+            let mastery = rating.sources.last().expect("a mastery").name.clone();
+            (weapon.name.as_str(), rating.value, mastery)
+        });
+        let mastery = Some("Maîtrise de l'épée".to_owned());
+        assert_eq!(
+            shown,
+            [
+                ("Grand chagrin", 1742, mastery.clone()),
+                ("Épée de phase", 1742, mastery)
+            ]
+        );
+        assert_eq!(swords[0].item_id, id_of(&detail, "Grand chagrin"));
+        assert!(sets[1].is_some());
+        assert_eq!(eikar("", FRENCH_ITEMS).stats.two_weapons, None);
+    }
+
     /// The line of `detail` of kind `kind`, of the item `name` when it has one, of value `value`.
     fn source_line(
         detail: &CharacterDetail,
@@ -1082,6 +1116,7 @@ mod tests {
                 name: Some("Spiritualité".to_owned()),
                 item_id: Some(id_of(&detail, "Spiritualité")),
                 pieces: None,
+                level: None,
                 min: 5,
                 max: 30,
             }]

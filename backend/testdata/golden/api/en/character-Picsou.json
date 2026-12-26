@@ -9269,6 +9269,890 @@
             "attackRating": null,
             "advanced": []
           }
+        ],
+        "twoWeapons": [
+          [
+            {
+              "name": "Grief",
+              "itemId": "044c2505",
+              "attackRating": {
+                "base": 500,
+                "withItems": 968,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 500
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Frost",
+                    "itemId": "5667752c",
+                    "pieces": null,
+                    "value": 243
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chance Guards",
+                    "itemId": "c2b37ad4",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "dexterity",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 200
+                  }
+                ]
+              },
+              "damage": [
+                {
+                  "kind": "physical",
+                  "min": 445,
+                  "max": 451,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Grief",
+                      "itemId": "044c2505",
+                      "pieces": null,
+                      "min": 431,
+                      "max": 435
+                    },
+                    {
+                      "kind": "strength",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "min": 14,
+                      "max": 16
+                    }
+                  ]
+                },
+                {
+                  "kind": "fire",
+                  "min": 17,
+                  "max": 63,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Grief",
+                      "itemId": "044c2505",
+                      "pieces": null,
+                      "min": 5,
+                      "max": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Infernostride",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "min": 12,
+                      "max": 33
+                    }
+                  ]
+                },
+                {
+                  "kind": "cold",
+                  "min": 15,
+                  "max": 45,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Raven Frost",
+                      "itemId": "5667752c",
+                      "pieces": null,
+                      "min": 15,
+                      "max": 45
+                    }
+                  ]
+                },
+                {
+                  "kind": "lightning",
+                  "min": 1,
+                  "max": 8,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Lightning",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "min": 1,
+                      "max": 8
+                    }
+                  ]
+                },
+                {
+                  "kind": "poison",
+                  "min": 46,
+                  "max": 46,
+                  "seconds": 4,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Blight",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "min": 9,
+                      "max": 9
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Sounding Grand Charm of Anthrax",
+                      "itemId": "39b03f77",
+                      "pieces": null,
+                      "min": 37,
+                      "max": 37
+                    }
+                  ]
+                }
+              ],
+              "withSkills": {
+                "attackRating": {
+                  "value": 1742,
+                  "sources": [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 500
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Raven Frost",
+                      "itemId": "5667752c",
+                      "pieces": null,
+                      "value": 243
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Chance Guards",
+                      "itemId": "c2b37ad4",
+                      "pieces": null,
+                      "value": 25
+                    },
+                    {
+                      "kind": "dexterity",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 200
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Blade Mastery",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 774
+                    }
+                  ]
+                },
+                "damage": [
+                  {
+                    "kind": "physical",
+                    "min": 462,
+                    "max": 470,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Grief",
+                        "itemId": "044c2505",
+                        "pieces": null,
+                        "min": 431,
+                        "max": 435
+                      },
+                      {
+                        "kind": "strength",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 14,
+                        "max": 16
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Blade Mastery",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 6,
+                        "min": 16,
+                        "max": 18
+                      },
+                      {
+                        "kind": "rounding",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 1,
+                        "max": 1
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "fire",
+                    "min": 17,
+                    "max": 63,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Grief",
+                        "itemId": "044c2505",
+                        "pieces": null,
+                        "min": 5,
+                        "max": 30
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Infernostride",
+                        "itemId": "53dfe6b0",
+                        "pieces": null,
+                        "min": 12,
+                        "max": 33
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "cold",
+                    "min": 15,
+                    "max": 45,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Raven Frost",
+                        "itemId": "5667752c",
+                        "pieces": null,
+                        "min": 15,
+                        "max": 45
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "lightning",
+                    "min": 1,
+                    "max": 8,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Sapphire Small Charm of Lightning",
+                        "itemId": "21e767f6",
+                        "pieces": null,
+                        "min": 1,
+                        "max": 8
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "poison",
+                    "min": 46,
+                    "max": 46,
+                    "seconds": 4,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Sapphire Small Charm of Blight",
+                        "itemId": "58c19771",
+                        "pieces": null,
+                        "min": 9,
+                        "max": 9
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sounding Grand Charm of Anthrax",
+                        "itemId": "39b03f77",
+                        "pieces": null,
+                        "min": 37,
+                        "max": 37
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Phase Blade",
+              "itemId": "f6382abc",
+              "attackRating": {
+                "base": 500,
+                "withItems": 968,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 500
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Frost",
+                    "itemId": "5667752c",
+                    "pieces": null,
+                    "value": 243
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chance Guards",
+                    "itemId": "c2b37ad4",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "dexterity",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 200
+                  }
+                ]
+              },
+              "damage": [
+                {
+                  "kind": "physical",
+                  "min": 45,
+                  "max": 51,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Phase Blade",
+                      "itemId": "f6382abc",
+                      "pieces": null,
+                      "min": 31,
+                      "max": 35
+                    },
+                    {
+                      "kind": "strength",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "min": 14,
+                      "max": 16
+                    }
+                  ]
+                },
+                {
+                  "kind": "fire",
+                  "min": 12,
+                  "max": 33,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Infernostride",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "min": 12,
+                      "max": 33
+                    }
+                  ]
+                },
+                {
+                  "kind": "cold",
+                  "min": 15,
+                  "max": 45,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Raven Frost",
+                      "itemId": "5667752c",
+                      "pieces": null,
+                      "min": 15,
+                      "max": 45
+                    }
+                  ]
+                },
+                {
+                  "kind": "lightning",
+                  "min": 1,
+                  "max": 8,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Lightning",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "min": 1,
+                      "max": 8
+                    }
+                  ]
+                },
+                {
+                  "kind": "poison",
+                  "min": 46,
+                  "max": 46,
+                  "seconds": 4,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Blight",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "min": 9,
+                      "max": 9
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Sounding Grand Charm of Anthrax",
+                      "itemId": "39b03f77",
+                      "pieces": null,
+                      "min": 37,
+                      "max": 37
+                    }
+                  ]
+                }
+              ],
+              "withSkills": {
+                "attackRating": {
+                  "value": 1742,
+                  "sources": [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 500
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Raven Frost",
+                      "itemId": "5667752c",
+                      "pieces": null,
+                      "value": 243
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Chance Guards",
+                      "itemId": "c2b37ad4",
+                      "pieces": null,
+                      "value": 25
+                    },
+                    {
+                      "kind": "dexterity",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 200
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Blade Mastery",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 774
+                    }
+                  ]
+                },
+                "damage": [
+                  {
+                    "kind": "physical",
+                    "min": 62,
+                    "max": 70,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Phase Blade",
+                        "itemId": "f6382abc",
+                        "pieces": null,
+                        "min": 31,
+                        "max": 35
+                      },
+                      {
+                        "kind": "strength",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 14,
+                        "max": 16
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Blade Mastery",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 6,
+                        "min": 16,
+                        "max": 18
+                      },
+                      {
+                        "kind": "rounding",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 1,
+                        "max": 1
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "fire",
+                    "min": 12,
+                    "max": 33,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Infernostride",
+                        "itemId": "53dfe6b0",
+                        "pieces": null,
+                        "min": 12,
+                        "max": 33
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "cold",
+                    "min": 15,
+                    "max": 45,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Raven Frost",
+                        "itemId": "5667752c",
+                        "pieces": null,
+                        "min": 15,
+                        "max": 45
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "lightning",
+                    "min": 1,
+                    "max": 8,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Sapphire Small Charm of Lightning",
+                        "itemId": "21e767f6",
+                        "pieces": null,
+                        "min": 1,
+                        "max": 8
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "poison",
+                    "min": 46,
+                    "max": 46,
+                    "seconds": 4,
+                    "sources": [
+                      {
+                        "kind": "item",
+                        "name": "Sapphire Small Charm of Blight",
+                        "itemId": "58c19771",
+                        "pieces": null,
+                        "min": 9,
+                        "max": 9
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sounding Grand Charm of Anthrax",
+                        "itemId": "39b03f77",
+                        "pieces": null,
+                        "min": 37,
+                        "max": 37
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          [
+            {
+              "name": "Suicide Branch",
+              "itemId": "cb29c451",
+              "attackRating": {
+                "base": 500,
+                "withItems": 968,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 500
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Frost",
+                    "itemId": "5667752c",
+                    "pieces": null,
+                    "value": 243
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chance Guards",
+                    "itemId": "c2b37ad4",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "dexterity",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 200
+                  }
+                ]
+              },
+              "damage": [
+                {
+                  "kind": "physical",
+                  "min": 11,
+                  "max": 26,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Suicide Branch",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "min": 8,
+                      "max": 18
+                    },
+                    {
+                      "kind": "strength",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "min": 3,
+                      "max": 8
+                    }
+                  ]
+                },
+                {
+                  "kind": "fire",
+                  "min": 12,
+                  "max": 33,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Infernostride",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "min": 12,
+                      "max": 33
+                    }
+                  ]
+                },
+                {
+                  "kind": "cold",
+                  "min": 15,
+                  "max": 45,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Raven Frost",
+                      "itemId": "5667752c",
+                      "pieces": null,
+                      "min": 15,
+                      "max": 45
+                    }
+                  ]
+                },
+                {
+                  "kind": "lightning",
+                  "min": 1,
+                  "max": 8,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Lightning",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "min": 1,
+                      "max": 8
+                    }
+                  ]
+                },
+                {
+                  "kind": "poison",
+                  "min": 46,
+                  "max": 46,
+                  "seconds": 4,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Blight",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "min": 9,
+                      "max": 9
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Sounding Grand Charm of Anthrax",
+                      "itemId": "39b03f77",
+                      "pieces": null,
+                      "min": 37,
+                      "max": 37
+                    }
+                  ]
+                }
+              ],
+              "withSkills": null
+            },
+            {
+              "name": "Suicide Branch",
+              "itemId": "c0099671",
+              "attackRating": {
+                "base": 500,
+                "withItems": 968,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 500
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Frost",
+                    "itemId": "5667752c",
+                    "pieces": null,
+                    "value": 243
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chance Guards",
+                    "itemId": "c2b37ad4",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "dexterity",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 200
+                  }
+                ]
+              },
+              "damage": [
+                {
+                  "kind": "physical",
+                  "min": 11,
+                  "max": 26,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Suicide Branch",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "min": 8,
+                      "max": 18
+                    },
+                    {
+                      "kind": "strength",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "min": 3,
+                      "max": 8
+                    }
+                  ]
+                },
+                {
+                  "kind": "fire",
+                  "min": 12,
+                  "max": 33,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Infernostride",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "min": 12,
+                      "max": 33
+                    }
+                  ]
+                },
+                {
+                  "kind": "cold",
+                  "min": 15,
+                  "max": 45,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Raven Frost",
+                      "itemId": "5667752c",
+                      "pieces": null,
+                      "min": 15,
+                      "max": 45
+                    }
+                  ]
+                },
+                {
+                  "kind": "lightning",
+                  "min": 1,
+                  "max": 8,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Lightning",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "min": 1,
+                      "max": 8
+                    }
+                  ]
+                },
+                {
+                  "kind": "poison",
+                  "min": 46,
+                  "max": 46,
+                  "seconds": 4,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Sapphire Small Charm of Blight",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "min": 9,
+                      "max": 9
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Sounding Grand Charm of Anthrax",
+                      "itemId": "39b03f77",
+                      "pieces": null,
+                      "min": 37,
+                      "max": 37
+                    }
+                  ]
+                }
+              ],
+              "withSkills": null
+            }
+          ]
         ]
       },
       "mercenaryStats": {

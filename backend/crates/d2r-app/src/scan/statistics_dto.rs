@@ -6,6 +6,7 @@ use d2r_core::statistics::advanced::AdvancedLine;
 use d2r_core::statistics::attack::AttackRating;
 use d2r_core::statistics::damage::{Damage, DamageKind as CoreDamageKind, DamagePart};
 use d2r_core::statistics::defense::Defense as CoreDefense;
+use d2r_core::statistics::two_weapons::HeldWeapon;
 use d2r_core::statistics::with_skills::{ValueWithSkills as CoreValue, WithSkills};
 use d2r_core::statistics::{
     Breakdown, CharacterStatistics, Contribution, Detail, Elements as CoreElements,
@@ -371,13 +372,16 @@ pub enum DamageKind {
 pub struct DamageSourceLine {
     /// The kind of the source.
     pub kind: SourceKind,
-    /// The name of the item (`item`, `ownSetBonus`) or of the set (`setBonus`), in the item
-    /// language; null otherwise.
+    /// The name of the item (`item`, `ownSetBonus`), of the set (`setBonus`) or of the skill
+    /// (`skill`), in the item language; null otherwise.
     pub name: Option<String>,
     /// The id (`ItemRecord.id`) of the item (`item`, `ownSetBonus`); null otherwise.
     pub item_id: Option<String>,
     /// The number of active pieces of the set (`setBonus` only); null otherwise.
     pub pieces: Option<usize>,
+    /// The level of the skill with the items (`skill` only); absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level: Option<i64>,
     /// The part of the minimum.
     pub min: i64,
     /// The part of the maximum.
@@ -408,13 +412,14 @@ impl DamageLine {
                         name,
                         item_id,
                         pieces,
-                        level: _,
+                        level,
                     } = names.name(source);
                     DamageSourceLine {
                         kind,
                         name,
                         item_id,
                         pieces,
+                        level,
                         min,
                         max,
                     }
@@ -486,13 +491,20 @@ pub struct ValueWithSkills {
     pub sources: Vec<SourceLine>,
 }
 
+impl ValueWithSkills {
+    /// The value of the API, its sources named by `names`.
+    fn new(value: CoreValue, names: &SourceNames<'_>) -> Self {
+        ValueWithSkills {
+            value: value.value,
+            sources: names.lines(value.detail),
+        }
+    }
+}
+
 impl StatsWithSkills {
     /// The values of the API, their sources named by `names`.
     pub fn new(values: WithSkills, names: &SourceNames<'_>) -> Self {
-        let named = |value: CoreValue| ValueWithSkills {
-            value: value.value,
-            sources: names.lines(value.detail),
-        };
+        let named = |value| ValueWithSkills::new(value, names);
         StatsWithSkills {
             stamina: values.stamina.map(named),
             resistances: values
@@ -506,6 +518,58 @@ impl StatsWithSkills {
                 .into_iter()
                 .map(|line| AdvancedStatLine::new(line, names))
                 .collect(),
+        }
+    }
+}
+
+/// The values of a character with one of the two weapons it holds.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeaponStats {
+    /// The name of the weapon, in the item language.
+    pub name: String,
+    /// The id (`ItemRecord.id`) of the weapon.
+    pub item_id: String,
+    /// The attack rating with this weapon, without the skills.
+    pub attack_rating: DetailedValue,
+    /// The damages with this weapon, without the skills: the kinds that are not 0, in the
+    /// order of [`CharacterStats::damage`].
+    pub damage: Vec<DamageLine>,
+    /// The values that the passive skills change: null when they change none.
+    pub with_skills: Option<WeaponStatsWithSkills>,
+}
+
+/// The values of a character with one of the two weapons it holds that its passive skills
+/// change, its masteries among them. A value that no skill changes is null.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeaponStatsWithSkills {
+    /// The attack rating.
+    pub attack_rating: Option<ValueWithSkills>,
+    /// The damages, every kind that is not 0.
+    pub damage: Option<Vec<DamageLine>>,
+}
+
+impl WeaponStats {
+    /// The values of the API, their sources and the weapon named by `names`.
+    pub fn new(weapon: HeldWeapon, names: &SourceNames<'_>) -> Self {
+        let lines = |damages: Vec<Damage>| -> Vec<DamageLine> {
+            damages
+                .into_iter()
+                .map(|damage| DamageLine::new(damage, names))
+                .collect()
+        };
+        WeaponStats {
+            name: (names.item)(weapon.index),
+            item_id: (names.item_id)(weapon.index),
+            attack_rating: DetailedValue::of_attack_rating(weapon.attack_rating, names),
+            damage: lines(weapon.damage),
+            with_skills: weapon.with_skills.map(|values| WeaponStatsWithSkills {
+                attack_rating: values
+                    .attack_rating
+                    .map(|rating| ValueWithSkills::new(rating, names)),
+                damage: values.damage.map(lines),
+            }),
         }
     }
 }
@@ -532,7 +596,7 @@ pub struct CharacterStats {
     pub attack_rating: [DetailedValue; 2],
     /// Damages without the skills, parallel to `equipped`: the kinds that are not 0, in the
     /// order of the damages of a mercenary. None with a weapon it can use in each hand, whose
-    /// damages are not computed, and when the save could not be read.
+    /// damages are in `two_weapons`, and when the save could not be read.
     pub damage: [Option<Vec<DamageLine>>; 2],
     /// Ids (`ItemRecord.id`) of the active items that do not count, their requirements not
     /// met, parallel to `equipped`.
@@ -540,6 +604,11 @@ pub struct CharacterStats {
     /// The values that the passive skills change, parallel to `equipped`: null for a weapon set
     /// with which they change none, and when the save could not be read.
     pub with_skills: [Option<StatsWithSkills>; 2],
+    /// The attack ratings and the damages of the weapon of the right hand, then of the left
+    /// hand, parallel to `equipped`: null for a weapon set without a weapon it can use in each
+    /// hand. Absent when neither weapon set has two.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub two_weapons: Option<[Option<[WeaponStats; 2]>; 2]>,
 }
 
 impl CharacterStats {
@@ -547,7 +616,7 @@ impl CharacterStats {
     /// items of each weapon set; `advanced` the advanced statistics, `defense` the defense,
     /// `attack_rating` the attack rating, `damage` the damages and `unusable_items` the ids of
     /// the active items that do not count, with each weapon set. No value is changed by the
-    /// skills.
+    /// skills, and no weapon set has two weapons.
     pub fn new(
         statistics: CharacterStatistics,
         equipped_sources: [StatBreakdown; 2],
@@ -569,6 +638,7 @@ impl CharacterStats {
             damage,
             unusable_items,
             with_skills: [None, None],
+            two_weapons: None,
         }
     }
 }
@@ -663,7 +733,9 @@ impl DetailedValue {
 #[cfg(test)]
 pub(crate) mod tests {
     use d2r_core::statistics::advanced::AdvancedLine;
+    use d2r_core::statistics::attack::AttackRating;
     use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
+    use d2r_core::statistics::two_weapons::{HeldWeapon, HeldWeaponWithSkills};
     use d2r_core::statistics::with_skills::{ValueWithSkills as CoreValue, WithSkills};
     use d2r_core::statistics::{
         Breakdown, CharacterStatistics, Contribution, Detail, Elements, MercenaryStatistics,
@@ -675,6 +747,7 @@ pub(crate) mod tests {
     use super::{
         AdvancedStatLine, CharacterStats, DamageKind as LineKind, DamageLine, DetailedValue,
         MercenaryStats, SourceKind, SourceLine, SourceNames, StatBreakdown, StatsWithSkills,
+        WeaponStats,
     };
 
     /// A single part of `value`, from the base.
@@ -955,6 +1028,58 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn the_values_of_a_held_weapon_are_written_with_the_names_of_the_api() {
+        let damage = |max| {
+            vec![Damage {
+                kind: DamageKind::Physical,
+                min: 0,
+                max,
+                seconds: None,
+                detail: Vec::new(),
+            }]
+        };
+        let weapon = |with_skills| {
+            let weapon = HeldWeapon {
+                index: 3,
+                attack_rating: AttackRating {
+                    base: 5,
+                    with_items: 11,
+                    detail: Vec::new(),
+                },
+                damage: damage(20),
+                with_skills,
+            };
+            serde_json::to_string(&WeaponStats::new(weapon, &NAMES)).expect("serializable")
+        };
+        let json = |with_skills: &str| {
+            format!(
+                r#"{{"name":"Item 3","itemId":"/Owner#3","attackRating":{},"damage":[{}],"withSkills":{with_skills}}}"#,
+                detailed_json(11),
+                serde_json::to_string(&physical(0, 20)).expect("serializable"),
+            )
+        };
+        assert_eq!(weapon(None), json("null"));
+        assert_eq!(
+            weapon(Some(HeldWeaponWithSkills::default())),
+            json(r#"{"attackRating":null,"damage":null}"#)
+        );
+        assert_eq!(
+            weapon(Some(HeldWeaponWithSkills {
+                attack_rating: Some(CoreValue {
+                    value: 30,
+                    detail: base(30),
+                }),
+                damage: Some(damage(40)),
+            })),
+            json(&format!(
+                r#"{{"attackRating":{{"value":30,"sources":{}}},"damage":[{}]}}"#,
+                base_json(30),
+                serde_json::to_string(&physical(0, 40)).expect("serializable"),
+            ))
+        );
+    }
+
+    #[test]
     fn damages_are_written_with_the_names_of_the_api() {
         let part = |source, min, max| DamagePart { source, min, max };
         let damage = |kind, seconds, detail| Damage {
@@ -983,6 +1108,14 @@ pub(crate) mod tests {
                     part(Source::Strength, 7, 8),
                     part(Source::Dexterity, 9, 10),
                     part(Source::Percent, 11, 12),
+                    part(
+                        Source::Skill {
+                            skill_id: 127,
+                            level: 6,
+                        },
+                        13,
+                        14,
+                    ),
                     part(Source::Rounding, 0, 1),
                 ],
             ),
@@ -1014,6 +1147,7 @@ pub(crate) mod tests {
             line("strength", "null", "null", 7, 8),
             line("dexterity", "null", "null", 9, 10),
             line("percent", "null", "null", 11, 12),
+            r#"{"kind":"skill","name":"Skill 127","itemId":null,"pieces":null,"level":6,"min":13,"max":14}"#.to_owned(),
             line("rounding", "null", "null", 0, 1),
         ]
         .join(",");
