@@ -812,7 +812,7 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
         page,
         size,
     };
-    Ok(search_items(&current_snapshot(state).items, &query))
+    Ok(search_items(&current_snapshot(state), &query))
 }
 
 /// The snapshot of the saves for the current settings.

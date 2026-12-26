@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "set:45",
+          "catalogueKey": "set:45",
           "items": [
             {
               "id": "92bc330d",
@@ -79,6 +80,7 @@
         },
         {
           "key": "runeword:eternity:weap",
+          "catalogueKey": "runeword:eternity",
           "items": [
             {
               "id": "00000000",
@@ -333,6 +335,7 @@
         },
         {
           "key": "runeword:ice:weap",
+          "catalogueKey": "runeword:ice",
           "items": [
             {
               "id": "/Lydia#86b96c3e",
@@ -780,6 +783,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#114",
+          "catalogueKey": "rune:r31",
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#114",

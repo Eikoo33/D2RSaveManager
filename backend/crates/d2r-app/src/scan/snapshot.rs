@@ -1667,7 +1667,7 @@ mod tests {
                 key: Some(key.to_owned()),
                 ..ItemQuery::default()
             };
-            search_items(&snapshot.items, &query).total
+            search_items(&snapshot, &query).total
         };
         let hidden = scan(&store, Path::new(SAVES), ENGLISH);
         let tome = &hidden.hidden_items["Archive/Eikar"][0];

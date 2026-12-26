@@ -12,14 +12,15 @@ use d2r_core::scan_labels::Location;
 
 use super::CollectionService;
 use super::tests::{
-    NOW, WARLOCK, clock, described, held, reference_saves, reference_snapshot, runeword, set_item,
-    snapshot, socketed, unique,
+    NOW, WARLOCK, clock, described, held, reference_saves, reference_snapshot,
+    reference_snapshot_in, runeword, set_item, snapshot, socketed, unique,
 };
 use crate::collection::catalogue_dto::{CatalogueKind, CatalogueMatch};
 use crate::collection::collection_dto::{EntryPicture, EntryState};
 use crate::collection::mode_collection::{Collection, Find, Origin};
 use crate::scan::item_search::search_items;
-use crate::scan::search_index::{ItemPageSize, ItemQuery, Scope, Sort};
+use crate::scan::items_dto::ItemGroup;
+use crate::scan::search_index::{ItemPageSize, ItemQuery};
 use crate::scan::snapshot::Snapshot;
 use crate::scan::{Languages, MiscItems};
 use crate::testing::collection_store::FakeCollectionStore;
@@ -229,38 +230,56 @@ fn a_collection_not_started_or_unreadable_gives_no_state_and_the_copies_all_the_
     }
 }
 
+/// Every group of the item search of `snapshot`.
+fn every_group(snapshot: &Snapshot) -> Vec<ItemGroup> {
+    let everything = ItemQuery {
+        size: ItemPageSize::new(1000).expect("a size from 1 to 1000"),
+        ..ItemQuery::default()
+    };
+    search_items(snapshot, &everything).entries
+}
+
+#[test]
+fn the_catalogue_key_of_the_reference_items_is_the_same_in_every_language_of_the_items() {
+    // the interface stays in English: the names of the runewords are those of the items
+    let saves = reference_saves();
+    let keys = |language: Language| -> BTreeMap<String, Option<&'static str>> {
+        every_group(&reference_snapshot_in(
+            &saves,
+            WARLOCK,
+            MiscItems::Hidden,
+            language,
+        ))
+        .into_iter()
+        .flat_map(|group| {
+            let key = group.catalogue_key;
+            group.items.into_iter().map(move |item| (item.id, key))
+        })
+        .collect()
+    };
+    let english = keys(Language::En);
+    assert_eq!(keys(Language::Fr), english);
+    let runewords = english.values().flatten();
+    assert!(runewords.filter(|key| key.starts_with("runeword:")).count() > 0);
+}
+
 #[test]
 fn the_copies_of_the_reference_saves_are_those_the_item_search_groups() {
     let snapshot = reference_snapshot(&reference_saves(), WARLOCK, MiscItems::Hidden);
-    let everything = ItemQuery {
-        q: None,
-        category: None,
-        code: None,
-        quality: None,
-        scope: Scope::All,
-        owner: None,
-        ethereal: None,
-        min_sockets: None,
-        ids: None,
-        key: None,
-        sort: Sort::Name,
-        page: 0,
-        size: ItemPageSize::new(1000).expect("a size from 1 to 1000"),
-    };
     let mut grouped: BTreeMap<String, u64> = BTreeMap::new();
-    for group in search_items(&snapshot.items, &everything).entries {
-        // the group of a runeword ends with the category of its base, its entry does not
-        let key = match group.key.split(':').collect::<Vec<_>>()[..] {
-            ["runeword", name, _] => format!("runeword:{name}"),
-            ["item", ..] => continue,
-            _ => group.key,
-        };
-        *grouped.entry(key).or_default() += group.items.len() as u64;
+    let mut left_out: Vec<String> = Vec::new();
+    for group in every_group(&snapshot) {
+        match group.catalogue_key {
+            // a stack of runes is one item of the search and several copies
+            Some(key) if key.starts_with("rune:") => {}
+            Some(key) => *grouped.entry(key.to_owned()).or_default() += group.items.len() as u64,
+            None if group.key.starts_with("item:") => {}
+            None => left_out.push(group.key),
+        }
     }
     // two sunder charms of the Expansion, which the catalogue of the mode leaves out
-    for left_out in ["unique:401", "unique:402"] {
-        assert_eq!(grouped.remove(left_out), Some(1), "{left_out}");
-    }
+    left_out.sort();
+    assert_eq!(left_out, ["unique:401", "unique:402"]);
     // an exclusion alone keeps every entry
     let counted: Vec<CatalogueMatch> = search(&found(&[]), &snapshot, "-nosuchname")
         .into_iter()

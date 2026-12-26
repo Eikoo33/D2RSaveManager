@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "item:f4a3bc82",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f4a3bc82",
@@ -81,6 +82,7 @@
         },
         {
           "key": "unique:232",
+          "catalogueKey": "unique:232",
           "items": [
             {
               "id": "Archive/Lydia#9eb45d0e",

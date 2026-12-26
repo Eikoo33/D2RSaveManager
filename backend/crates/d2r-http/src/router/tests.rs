@@ -716,7 +716,6 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
     let mut snapshot = snapshot_in(Language::En);
     snapshot.items = searched_items();
     let app = app_with(Language::En, snapshot);
-    let items = searched_items();
     let default = ItemQuery {
         page: 0,
         size: item_page_size(100),
@@ -833,13 +832,13 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
             },
         ),
     ];
-    let unfiltered = serde_json::to_value(search_items(&items, &default)).unwrap();
+    let unfiltered = serde_json::to_value(search_items(&app.snapshot, &default)).unwrap();
     assert_eq!(get(&app, "/api/items").await.body, unfiltered);
     for (query, expected) in cases {
         let answer = get(&app, &format!("/api/items?{query}")).await;
         assert_eq!(answer.status, 200, "{query}");
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
-        let expected = serde_json::to_value(search_items(&items, &expected)).unwrap();
+        let expected = serde_json::to_value(search_items(&app.snapshot, &expected)).unwrap();
         assert_eq!(answer.body, expected, "{query}");
         assert_ne!(answer.body, unfiltered, "{query} changes nothing");
     }
@@ -915,7 +914,6 @@ fn app_with_buffer(buffer: BufferListing) -> Arc<FakeApp> {
 #[tokio::test]
 async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_them() {
     let app = app_with_buffer(buffer_of(&["/Aaron#1", "Archive/Zoe#0", "/Nobody#3"]));
-    let items = searched_items();
     let buffered = |q: Option<&str>| ItemQuery {
         q: q.map(str::to_owned),
         ids: Some(
@@ -929,11 +927,12 @@ async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_th
     };
     let answer = get(&app, "/api/items?buffered=true").await;
     assert_eq!(answer.status, 200);
-    let expected = serde_json::to_value(search_items(&items, &buffered(None))).unwrap();
+    let expected = serde_json::to_value(search_items(&app.snapshot, &buffered(None))).unwrap();
     assert_eq!(answer.body, expected);
     assert_eq!(answer.body["total"], 2);
     let answer = get(&app, "/api/items?q=r09&buffered=true").await;
-    let expected = serde_json::to_value(search_items(&items, &buffered(Some("r09")))).unwrap();
+    let expected =
+        serde_json::to_value(search_items(&app.snapshot, &buffered(Some("r09")))).unwrap();
     assert_eq!(answer.body, expected);
     assert_eq!(answer.body["total"], 1);
     assert_eq!(
@@ -946,7 +945,7 @@ async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_th
 async fn without_buffered_the_buffer_is_neither_read_nor_used() {
     let app = app_with_buffer(buffer_of(&["/Aaron#1"]));
     let all = serde_json::to_value(search_items(
-        &searched_items(),
+        &app.snapshot,
         &ItemQuery {
             page: 0,
             size: item_page_size(100),

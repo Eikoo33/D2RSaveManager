@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#171",
@@ -73,6 +74,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#167",
@@ -127,6 +129,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#161",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#161",
@@ -181,6 +184,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#126",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#126",
@@ -235,6 +239,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#107",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#107",
@@ -289,6 +294,7 @@
         },
         {
           "key": "item:85adab8c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "85adab8c",
@@ -343,6 +349,7 @@
         },
         {
           "key": "unique:120",
+          "catalogueKey": "unique:120",
           "items": [
             {
               "id": "a234c43e",
@@ -594,6 +601,7 @@
         },
         {
           "key": "runeword:arete:weap",
+          "catalogueKey": "runeword:edge",
           "items": [
             {
               "id": "94900d8b",
@@ -782,6 +790,7 @@
         },
         {
           "key": "item:3d3fd2b5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "3d3fd2b5",
@@ -843,6 +852,7 @@
         },
         {
           "key": "item:5d67b158",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5d67b158",

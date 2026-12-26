@@ -432,10 +432,7 @@ fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request
             runeword_info(snapshot, &param("name"), &param("category")).unwrap(),
         ),
         "/api/set" => golden_text(request, set_info(snapshot, &param("key")).unwrap()),
-        "/api/items" => golden_text(
-            request,
-            search_items(&snapshot.items, &request.item_query()),
-        ),
+        "/api/items" => golden_text(request, search_items(snapshot, &request.item_query())),
         other => panic!("route {other} not compared"),
     }
 }
