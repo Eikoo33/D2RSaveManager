@@ -312,9 +312,12 @@ frontend/src/
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
-  setInfo.ts        pieces of a set and their owners (useSetInfo). It keeps one answer per set until the next scan.
-                    It drops a late answer. It gives a failure to the caller. ownedPieces() counts the pieces
-                    owned. Shared by SetPanel and OverlayCard
+  setInfo.ts        pieces of a set and their owners (useSetInfo). It keeps one answer per set until the next
+                    revision. It drops the answer of a request that a newer one or a new revision replaced. It
+                    gives a failure to the caller. ownedPieces() counts the pieces owned. Shared by SetPanel,
+                    OverlayCard and OverlayCardSet
+  rolls.ts          rollLines(): the rolls of a unique or set item, the values that the game picked in a range. For
+                    each one: its text, its value, its range and its place in this range. Used by RollsList
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted). Shared
@@ -2679,9 +2682,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
-| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
+| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, rolls, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail and OverlayCard. Only ItemCardColumn has the fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
+| Items | `RollsPanel` | block of the rolls of a unique or set item, on its card |
+| Items | `RollsList` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |
 | Items | `CopyList` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel, SetPanel and OverlayCardSet |
@@ -2773,7 +2778,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
-| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies or the pieces of its set. `CardTools` draws its ✕ |
+| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies, its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardTabs` | the tab bar of the card. A single tab has no bar |
 | Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |

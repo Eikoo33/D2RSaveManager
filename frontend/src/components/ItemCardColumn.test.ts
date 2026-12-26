@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { api, type DescribedItem, type FavouriteList, type ItemRecord, type Status } from '../api'
+import { api, type DescribedItem, type FavouriteList, type ItemRecord, type RolledValue, type Status } from '../api'
 import { favourites } from '../favourites'
 import { store } from '../store'
 import FolderBadge from './FolderBadge.vue'
@@ -70,15 +70,31 @@ describe('card of an item, a column of blocks', () => {
     expect(api.unique).toHaveBeenCalledWith(248)
   })
 
-  it('shows the pieces of a set in the third block', () => {
+  it('shows the pieces of a set in the last block', () => {
     expect(blocks(column({ item: described({ setKey: '3' }) }))[2]).toEqual(['set-panel'])
   })
 
-  it('shows the copies of a runeword in the third block, with a header like the one of a unique', () => {
+  it('shows the copies of a runeword in the last block, with a header like the one of a unique', () => {
     expect(blocks(column({ item: described({ runeword: true }) }))[2]).toEqual(['copies-panel', 'runeword-panel'])
   })
 
-  it('has no third block for an item without copies to list', () => {
+  it('shows the rolls of the item with their number, between its favourite lists and its copies', () => {
+    const rolls: RolledValue[] = [{ place: 'sockets', value: 1, min: 1, max: 2, inRange: true }]
+    const w = column({ item: described({ uniqueId: 248, rolls }) })
+    expect(blocks(w).map(([first]) => first)).toEqual(['description', 'item-favourite-lists', 'rolls-panel', 'copies-panel'])
+    expect(w.get('.rolls-panel .card-band').findAll('h4, .faint').map((e) => e.text())).toEqual(['Rolls', '1 roll'])
+    expect(w.findAll('.rolls-panel > .rolls > li')).toHaveLength(1)
+  })
+
+  it('keeps the rolls without the copies, but not once folded', async () => {
+    const rolls: RolledValue[] = [{ place: 'sockets', value: 1, min: 1, max: 2, inRange: true }]
+    const w = column({ item: described({ rolls }), copies: false, readOnly: true })
+    expect(blocks(w)).toEqual([['description'], ['rolls-panel']])
+    await w.setProps({ folded: true })
+    expect(blocks(w)).toEqual([['description']])
+  })
+
+  it('has no last block for an item without copies to list', () => {
     expect(blocks(column())).toEqual([['description'], ['item-favourite-lists']])
   })
 

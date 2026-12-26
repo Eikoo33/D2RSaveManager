@@ -6,16 +6,16 @@ import { store } from './store'
  * Loading of the pieces of a set and of their owners, shared by `SetPanel` and `OverlayCard`: `setKey()` gives the set
  * to ask for (nothing for an item outside a set). Loaded again when the set changes and at each revision; `load` asks
  * again for the set shown. `failure` says why the set shown could not be read, empty when it was; `onFailure` hears
- * each failure, even the one of a set no longer shown.
+ * the failure of the last request of each set, even of a set no longer shown.
  */
 export function useSetInfo(setKey: () => string | null | undefined, onFailure?: (error: unknown) => void) {
   const info = ref<SetInfo | null>(null)
   const loading = ref(false)
   const failure = ref('')
 
-  // one answer per set, forgotten at each new scan
+  // one answer per set, forgotten at each revision
   const cache = new Map<string, SetInfo>()
-  /** last request of each set since the last scan: the answer and the failure of an older one are dropped */
+  /** last request of each set since the last revision: the answer and the failure of an older one are dropped */
   const requests = new Map<string, Promise<SetInfo>>()
   watch(
     () => store.revision,
@@ -38,6 +38,7 @@ export function useSetInfo(setKey: () => string | null | undefined, onFailure?: 
       failure.value = ''
     }
     lastKey = key
+    loading.value = false
     if (!key) return
     const cached = cache.get(key)
     if (cached) {

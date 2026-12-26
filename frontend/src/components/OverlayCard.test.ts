@@ -7,6 +7,7 @@ import {
   type DescribedItem,
   type ItemPage,
   type ItemRecord,
+  type RolledValue,
   type SetInfo,
   type SetMember,
   type SetOwner,
@@ -335,6 +336,33 @@ describe('pieces of the set of the item', () => {
     await reread()
     expect(w.get('.set').attributes('role')).toBeUndefined()
   })
+
+  it('stay in view with the reason when they cannot be read again', async () => {
+    const w = await openSet()
+    set.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    await reread()
+    expect(w.get('.set .error-text').text()).toBe('Backend unreachable')
+    expect(w.findAll('.set .piece')).toHaveLength(2)
+  })
+})
+
+describe('rolls of the item', () => {
+  const rolls: RolledValue[] = [
+    { place: 'properties', line: 0, value: 2, min: 1, max: 3, inRange: true },
+    { place: 'sockets', value: 1, min: 1, max: 2, inRange: true },
+  ]
+  const tabs = (w: VueWrapper) => w.findAll('[role=tab]').map((tab) => tab.text())
+
+  it('have their tab between the copies and the set', async () => {
+    vi.spyOn(api, 'set').mockReturnValue(new Promise(() => {}))
+    items.mockResolvedValue(found(copy({ item: shako({ rolls, setKey: '3' }) }), inStash))
+    const w = await open()
+    expect(tabs(w)).toEqual(['Copies', 'Rolls', 'Set'])
+    await w.findAll('[role=tab]')[1].trigger('click')
+    expect(w.get('.card-part').attributes('role')).toBe('tabpanel')
+    expect(w.get('.card-part h3').text()).toBe('2 rolls')
+    expect(texts(w, '.card-part .text')).toEqual(['+2 to All Skills', 'Sockets'])
+  })
 })
 
 describe('buttons of the card', () => {
@@ -656,15 +684,17 @@ describe('window of the card', () => {
     ['its description', '.text > .tooltip'],
     ['its buttons, with their menu and their messages', '.card-actions'],
     ['its copies', '.copies .scroll > ul'],
+    ['its rolls', '.rolls'],
     ['the pieces of its set', '.set .scroll > ul'],
   ])('receives the height of the card again when the size of %s changes', async (_, content) => {
     const postMessage = vi.fn()
     vi.stubGlobal('ipc', { postMessage })
     const { resized } = stubResizeObserver()
-    items.mockResolvedValue(found(copy({ item: shako({ setKey: '3' }) }), inStash))
+    items.mockResolvedValue(found(copy({ item: shako({ setKey: '3', rolls: [] }) }), inStash))
     vi.spyOn(api, 'set').mockResolvedValue({ key: '3', name: "Cathan's Traps", members: [] })
     const w = await open()
-    if (content.startsWith('.set')) await w.findAll('[role=tab]')[1].trigger('click')
+    const tab = ['.rolls', '.set .scroll > ul'].indexOf(content)
+    if (tab >= 0) await w.findAll('[role=tab]')[tab + 1].trigger('click')
     vi.spyOn(w.get('.overlay-surface').element, 'getBoundingClientRect').mockReturnValue({ height: 610 } as DOMRect)
     resized(w.get(content).element)
     expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":610}']])

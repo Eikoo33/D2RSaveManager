@@ -777,7 +777,7 @@ A refusal has the text `itemMove.refused`, which names the item. `showUndoRefusa
 
 Hovering an item opens its card over the windows. No column is kept for the cards.
 
-Each card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has two blocks: the description, then the favourite lists that hold the item (`ItemFavouriteLists`).
+Each card is an `ItemCardColumn` with `floating` and without its last block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has the description, the favourite lists that hold the item (`ItemFavouriteLists`), then the [rolls](frontend.md#rolls-of-an-item-rollslist) of a unique or set item (`RollsPanel`).
 
 `useHoverCards` of `hoverCards.ts` holds the cards. This section gives what `MoveView` adds. Two sections of `frontend.md` describe the rest:
 
@@ -1283,7 +1283,7 @@ It is the second block of the item card. `ItemCardColumn` mounts it right after 
 | Transfer › Move | the item of each open card: a hovered item, a buffer entry (`BufferedItem.itemId`) or the first copy of a favourite |
 | Transfer › Favourites | the item of each open card: the first copy of a hovered entry, or a hovered search result |
 
-In the first three rows, the set or the copies of the item come after it (`SetPanel`, `UniquePanel`, `RunewordPanel`). The floating cards of the Transfer tab stop after it.
+The rolls of a unique or set item come after it (`RollsPanel`). In the first three rows, the set or the copies of the item follow (`SetPanel`, `UniquePanel`, `RunewordPanel`). The floating cards of the Transfer tab do not show them.
 
 Its content:
 

@@ -7,7 +7,8 @@ import CopyList from './CopyList.vue'
 
 /**
  * Tab "Set" of the card of the overlay: the pieces of the set of the copy described, each one with its owners, or not
- * owned. The owners are plain text: the overlay opens the sheet of no owner. `pieces` is given to the card, which
+ * owned. When they cannot be read again, those read before stay under the reason (`failure`). The owners are plain
+ * text: the overlay opens the sheet of no owner. `pieces` is given to the card, which
  * watches its height.
  */
 defineProps<{ item: ItemRecord; info: SetInfo | null; failure: string }>()
@@ -23,8 +24,7 @@ function ownedCount(set: SetInfo) {
 <template>
   <section class="card-part set">
     <p v-if="failure" class="note error-text">{{ failure }}</p>
-    <p v-else-if="!info" class="note faint">{{ t('loading') }}</p>
-    <template v-else>
+    <template v-if="info">
       <h3 class="sub-title">
         <span class="q-set">{{ info.name }}</span> <span class="count">{{ ownedCount(info) }}</span>
       </h3>
@@ -43,11 +43,16 @@ function ownedCount(set: SetInfo) {
         </ul>
       </div>
     </template>
+    <p v-else-if="!failure" class="note faint">{{ t('loading') }}</p>
   </section>
 </template>
 
 <style scoped src="./overlayCardPart.css"></style>
 <style scoped>
+/* the reason of a failure, short above the pieces read before */
+.note:has(+ .sub-title) {
+  padding: 0 14px 4px;
+}
 .count {
   font-family: var(--body);
   font-weight: 400;

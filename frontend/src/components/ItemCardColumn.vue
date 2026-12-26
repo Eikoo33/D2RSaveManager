@@ -10,16 +10,18 @@ import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemSize from './ItemSize.vue'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import OwnerLink from './OwnerLink.vue'
+import RollsPanel from './RollsPanel.vue'
 import RunewordPanel from './RunewordPanel.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 
 /**
- * Card of an item, wherever the application shows one: a column of three blocks, each in its frame.
+ * Card of an item, wherever the application shows one: a column of blocks, each in its frame.
  * 1. the description, the last block to scroll; above it a band with the owner, the place and the size of the item
  *    (`place`), or no band. On a read-only sheet, the owner is not a link;
  * 2. the favourite lists that hold the item: no block when no list does, nor on a read-only sheet;
- * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
+ * 3. the rolls of a unique or set item: no block for an item without any;
+ * 4. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
  * floats, and its band becomes the grip that moves the card. A floating card is a dialog. The band has a ✕ when the
  * page listens to `close`, docked or floating, and a floating card has a pin when the page listens to `pin` (several
@@ -113,6 +115,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
       <ItemTooltip :item="item" :wearer="wearer" :compact="folded" />
     </div>
     <ItemFavouriteLists v-if="!folded && !readOnly" :item-id="itemId" :name="item.name" />
+    <RollsPanel v-if="!folded" :item="item" />
     <template v-if="!folded && copies">
       <SetPanel :item="item" :item-id="itemId" :read-only="readOnly" />
       <UniquePanel :item="item" :item-id="itemId" :read-only="readOnly" />

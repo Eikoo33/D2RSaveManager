@@ -653,7 +653,7 @@ Two lists declare this container:
 
 ### Copies of a unique or a runeword
 
-Two blocks list every copy of the same item and where it is. They belong to the third block of the item card. `ItemCardColumn` mounts them after `SetPanel`, unless its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show under the card of:
+Two blocks list every copy of the same item and where it is. They belong to the last block of the item card. `ItemCardColumn` mounts them after `SetPanel`, unless its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show under the card of:
 
 - the Items tab (`ItemsView`);
 - the character sheet (`CharacterDetail`, with `readOnly` on a dated backup);
@@ -714,12 +714,13 @@ What `useSetInfo` returns:
 
 How `useSetInfo` reads the set (`api.set(setKey)`):
 
-- It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
-- Only the last request of each set since the last scan counts (`requests`). `useSetInfo` drops the answer and the failure of an older request. It neither shows nor keeps this answer.
+- It keeps one answer per set (`cache`). Each new `store.revision` empties this cache. A set already read is not asked again before the next revision.
+- Only the last request of each set since the last revision counts (`requests`). `useSetInfo` drops the answer and the failure of an older request. It neither shows nor keeps this answer.
 - An answer can come once another set is shown. If it answers the last request of its set, `useSetInfo` keeps it for later.
 - When the item changes to another set, `useSetInfo` forgets the pieces of the former one at once (`lastKey`).
 - At a new revision, the pieces shown stay until the new answer.
-- `onFailure` receives each failure, even the one of a set that is no longer shown. `SetPanel` gives `toastError`.
+- `loading` becomes false at once when the item goes to a set already read, or to no set.
+- `onFailure` is optional. It receives the failure of the last request of a set, even when this set is no longer shown. `SetPanel` gives `toastError`. The card of the overlay gives nothing and reads `failure`.
 
 `ownedPieces(set)` of the same file counts the pieces that have at least one owner.
 
@@ -2942,7 +2943,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `LegendRow.vue` | a row of samples that starts with the word "Legend" |
 | `GoldLine.vue` | the gold of a character or of a shared stash, on one line |
 | `PickMark.vue` | the tick of an item picked for a move, on its tile |
-| `ItemCardColumn.vue` | the card of an item, a column of three blocks |
+| `ItemCardColumn.vue` | the card of an item, a column of blocks |
 | `CardTools.vue` | the fold button, the pin and the ✕ in the corner of a card |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
@@ -3195,13 +3196,14 @@ It emits no event.
 
 ### Item card (`ItemCardColumn`)
 
-`ItemCardColumn` is the card of an item, wherever the application shows one. It is a `div.card-column`: a column of three blocks, each a `.card-block` of `style.css`.
+`ItemCardColumn` is the card of an item, wherever the application shows one. It is a `div.card-column`: a column of blocks, each a `.card-block` of `style.css`.
 
 | Block | Content | Absent when |
 |---|---|---|
 | 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except beside a list (see [Card beside a list](#card-beside-a-list-card-beside)) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
-| 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
+| 3. rolls | `RollsPanel`: the [rolls](#rolls-of-an-item-rollslist) of a unique or set item | the item has no `rolls` |
+| 4. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
 
 | Prop | Type | What it is |
 |---|---|---|
@@ -3210,7 +3212,7 @@ It emits no event.
 | `wearer` | `Wearer`, optional | the wearer, given to `ItemTooltip` for the unmet requirements |
 | `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
 | `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
-| `copies` | `boolean`, true by default | false hides the third block |
+| `copies` | `boolean`, true by default | false hides the last block, the set or the copies. The rolls stay |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
 | `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
 | `folded` | `boolean`, optional | the card is folded: see [Folded card](#folded-card) |
@@ -3271,7 +3273,7 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 |---|---|
 | the band | keeps `CardTools` and the grip, without its lines |
 | `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.runes`, `.base` and `.meta` stay |
-| `ItemFavouriteLists`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
+| `ItemFavouriteLists`, `RollsPanel`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
 
 - `.runes` is there for a runeword only.
 - `.base` is there only when the base name differs from the name.
@@ -3298,11 +3300,52 @@ The sheet of a backup is 900 px wide at most. Its card always takes 306 px.
 
 When the blocks are higher than the room, they shrink in this order:
 
-1. the third block (set or copies), down to 93 px: its band and two lines. Its list scrolls;
+1. the rolls and the last block (set or copies), together, each one down to 93 px: its band and two lines of text. Their lists scroll;
 2. the description, down to 160 px. It scrolls;
 3. then the whole column scrolls.
 
 The favourite lists keep their height.
+
+### Rolls of an item (`RollsList`)
+
+A roll is a value that the game picked in a range when it made a unique or set item ([rule](../functional/business-rules.md#ranges-of-the-variable-values-of-an-item)). The backend gives the rolls in `DescribedItem.rolls` ([`RolledValue`](data-model.md#rolledvalue)). An item without a roll has no such field.
+
+| Part | Where | Role |
+|---|---|---|
+| `rollLines(item)` | `rolls.ts` | gives the content of each line |
+| `RollsList` | `components/` | draws the lines, in a `ul.rolls` |
+| `RollsPanel` | `components/` | the block of the item card: a `section.card-block`, a title band with `rolls.title` and `rolls.count`, then `RollsList` |
+| `OverlayCard` | `components/` | the tab "Rolls" of the [card of the overlay](#tabs-of-the-card): the count, then `RollsList` |
+
+What `rollLines` gives for each roll, in the order of the backend:
+
+| Field | Content |
+|---|---|
+| `text` | the line `line` of `properties` or of `setBonuses`. Without `line`, the `text` of the roll. Undefined for the sockets |
+| `value`, `min`, `max` | the numbers of the roll |
+| `position` | the place of the value in its range, from 0 (`min`) to 1 (`max`). `null` when the value is out of its range or missing |
+
+`max` is the best value, also in a negative range: -70 in -90 to -70 has the position 1.
+
+What `RollsList` draws for each roll:
+
+```mermaid
+flowchart TD
+    A[a roll] --> B{"does it have a position?"}
+    B -->|yes| C["the bar .track, filled up to the position"]
+    B -->|no| D{"is the value null?"}
+    D -->|no| E["the word tip.rolls.outOfRange"]
+    D -->|yes| F["the word tip.rolls.missing. No value shows"]
+```
+
+- The text comes first. The sockets have no text in the game: the label is `tip.rolls.sockets`.
+- Under it are the bar or the word, the value, then the range ("30–50"). A negative range has spaces around its dash: "-90 – -70".
+- The value is the one of the item alone. The text of the line can give a higher number, because it adds the socketed items.
+- A minimum and a maximum damage are two rolls. They can have the same text. Their values tell them apart.
+- The text of a missing roll gives the lowest value of the range. The class `missing` greys it, because the item does not have this value.
+- The tooltip of the word gives the reason (`tip.rolls.outOfRangeHelp`, `tip.rolls.missingHelp`).
+- The labels of the lines are in the item language (`tItem()`), like `ItemTooltip`. The titles and the counts are in the interface language.
+- A socketed unique jewel has its own `rolls`. The card does not show them.
 
 ### Buttons of a card (`CardTools`)
 
@@ -4676,6 +4719,7 @@ What the card shows, from top to bottom:
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | tab bar, when there are two tabs or more | `OverlayCardTabs` | the [tabs](#tabs-of-the-card) |
 | tab "Copies", when there are two copies or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
+| tab "Rolls", for an item that has rolls | `RollsList` | the [rolls](#rolls-of-an-item-rollslist) of the copy described |
 | tab "Set", for an item of a set | `OverlayCardSet` | the pieces of the set, each one with its owners |
 
 - `aria-current` marks the copy described in the list of the copies.
@@ -4743,6 +4787,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 | Tab | Label | When it exists |
 |---|---|---|
 | `copies` | `overlay.cardTab.copies` | the item has two copies or more |
+| `rolls` | `overlay.cardTab.rolls` | the item has `rolls` |
 | `set` | `overlay.cardTab.set` | the item has a `setKey` |
 
 - `OverlayCardTabs` draws the bar. It draws nothing for a single tab. The content of this tab then shows right under the buttons.
@@ -4754,6 +4799,8 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 - Only a click changes the tab. No tab listens to a key. In an ordinary browser, a tab is a button like any other. The Tab key reaches it and the Enter key opens it.
 - The bar has the role `tablist`, and its buttons the role `tab`. The content has the role `tabpanel` only when there is a bar.
 
+**Tab "Rolls".** Its title is the number of rolls (`rolls.count`). [`RollsList`](#rolls-of-an-item-rollslist) follows.
+
 **Tab "Set".** `OverlayCardSet` shows the set that `useSetInfo` gives to `OverlayCard` (see [Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)):
 
 - The title gives the name of the set, then the number of pieces owned (`set.owned`).
@@ -4764,12 +4811,13 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 - A click on a piece or on an owner does nothing.
 - `OverlayCard` reads the set as soon as it knows the item, even when the tab "Set" is not open. So a change of tab does not wait.
 
-What the tab shows in place of the pieces:
+When the answer is not there, or when the reading failed:
 
-| Case | Text |
+| Case | What the tab shows |
 |---|---|
 | the first answer is not there yet | `loading` |
-| the reading failed | the message of the error, in the class `.error-text` |
+| the first reading failed | the message of the error, in the class `.error-text` |
+| a later reading failed | the message of the error, then the pieces read before |
 
 After a failed reading, the card reads the set again at the next `store.status`.
 
@@ -4784,7 +4832,7 @@ Only a pinned card stays while the panel is folded. The mouse then goes through 
   - every button of the card has `visibility: hidden`: the pin, the ✕, "Put in the buffer", "Favourite", the tabs and the ✕ of a message;
   - the head has no grip.
 - The hidden buttons keep their room. So the text, the content of the open tab and the window do not move. The place of the two buttons under the description stays empty.
-- The place of the tabs stays empty too. The gold strip under them stays. The content of the open tab stays too.
+- The place of the tabs stays empty too. The line under them stays: the gold strip of the tab bar, or the `--gold-deep` line of a single tab. The content of the open tab stays too.
 - `OverlayCardActions` closes the menu of the lists at each change of `panelOpen`. The card gets shorter only if this menu was open. The menu stays closed when the panel opens again.
 - The messages under the buttons stay.
 
@@ -4807,7 +4855,7 @@ flowchart TD
 - Each of the two areas has its own scroll bar.
 - The bar of the description is over its padding (`100cqw` in `OverlayCard`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
 - A card without any tab only shrinks its description.
-- The list of a tab is never higher than 240 px. So the number of copies or of owners never makes the card too high.
+- The list of a tab is never higher than 240 px. So the number of copies, of rolls or of owners never makes the card too high.
 - An open menu of the lists keeps its height. On a very low screen, a long menu can cut the content of the open tab below it. This content comes back when the menu closes.
 
 **The height sent to the window.** `usePostedHeight(surface, contents)` of `overlayHeight.ts` posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.

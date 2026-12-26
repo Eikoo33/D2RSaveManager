@@ -470,7 +470,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
     1. the description, never cut;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
-    3. the pieces of its set, or the copies of the unique or of the runeword.
+    3. the rolls of a unique or set item ([EF-OBJ-07](#ef-obj-07));
+    4. the pieces of its set, or the copies of the unique or of the runeword.
   - **Place at the opening**:
 
     | Case | Place |
@@ -507,7 +508,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the properties and the set bonuses | hidden |
     | the line of an ethereal item or of an item with sockets | hidden |
     | the list of the socketed items | hidden |
-    | the favourite lists, the pieces of the set and the copies | hidden |
+    | the favourite lists, the rolls, the pieces of the set and the copies | hidden |
 
     - Each card folds on its own. A new card always opens unfolded.
     - The card stays folded until the user unfolds it or closes it. A move, the pin, another tab of the sheet and a scan do not unfold it.
@@ -894,6 +895,25 @@ The interface is a web application, served on the user's machine by the backend,
   - for a unique, a box that lists all its copies and their holders, the current copy highlighted;
   - for a runeword, the box of [`EF-OBJ-06`](#ef-obj-06).
 
+- <a id="ef-obj-07"></a>**EF-OBJ-07** Rolls of a unique or set item. A roll is a value that the game picked in a range when it made the item ([Ranges of the variable values of an item](business-rules.md#ranges-of-the-variable-values-of-an-item)).
+  - **Where**: a box "Rolls" / "Tirages" on the card of the item, after the favourite lists. It is on every item card of the application, also in the Transfer tab and on the sheet of a backup. The card of the overlay has a tab for it ([`EF-OVL-04`](#ef-ovl-04)).
+  - **When**: only for an item that has at least one roll. A folded card does not show it.
+  - **Each roll** shows:
+    - the text of the property, as in the description;
+    - a bar that places the value between the lowest one and the best one;
+    - the value, then the range.
+  - **Value**: it is the one of the item alone. The text can give a higher number, because it adds the socketed items.
+  - **Sockets**: when their number is a roll, they have their own line, "Sockets" / "Châsses".
+  - **Cases without a bar**:
+
+    | Case | What shows | Tooltip |
+    |---|---|---|
+    | the value is out of the range | "out of range" / "hors plage", the value and the range | "The item was made with older rules of the game." / "L’objet a été créé avec d’anciennes règles du jeu." |
+    | the item does not have the property | "missing" / "absent" and the range. The text of the property gives its lowest value | "The item does not have this property." / "L’objet n’a pas cette propriété." |
+
+  - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
+  - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
+
 - <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique.
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
@@ -1115,9 +1135,10 @@ The interface is a web application, served on the user's machine by the backend,
   - **Blocks**, under each other:
     1. the description;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
-    3. the pieces of its set, or the copies of the unique or of the runeword.
+    3. the rolls of a unique or set item ([EF-OBJ-07](#ef-obj-07));
+    4. the pieces of its set, or the copies of the unique or of the runeword.
   - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
-  - **Height**: the card never leaves the window. When the room is short, the third block shrinks first and scrolls. The description scrolls after it.
+  - **Height**: the card never leaves the window. When the room is short, the rolls and the last block shrink first and scroll. The description scrolls after it.
   - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus. ↑ / ↓ then go on from this row.
 
 ### 4.7 Navigation between views
@@ -1758,7 +1779,7 @@ Moving items between saves, and inside one save.
   - **Same place**: a drop exactly on the item's own place (same owner, place and cell, or slot of the same weapon set) does nothing.
   - **After a move**: the owners are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
   - **Floating cards**: hovering an item opens its card over the windows. This works on a grid, on a doll, in the buffer and in the Favourites panel. A favourite opens the card of its first copy.
-    - **Content**: the band, the description, then the favourite lists that hold the item. The card shows no copies.
+    - **Content**: the band, the description, the favourite lists that hold the item, then its rolls ([EF-OBJ-07](#ef-obj-07)). The card shows no copies.
     - **Band**: it gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
@@ -3605,6 +3626,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Tab | When it shows | Content |
     |---|---|---|
     | "Copies" / "Exemplaires" | the item has at least two copies | the copies |
+    | "Rolls" / "Tirages" | the item has at least one roll | its number of rolls, then each roll ([EF-OBJ-07](#ef-obj-07)) |
     | "Set" / "Ensemble" | the item belongs to a set | the pieces of the set |
 
     - A click opens a tab. The card opens on the first one.
@@ -3612,11 +3634,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The card can take another item. The chosen tab stays open when the new item has it too.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
-    - Each piece shows all its owners with their place. The active owners come first. The archived ones follow, with the name of their folder.
+    - Each piece shows one line per copy: its owner, then its place. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
     - The list marks the piece and the copy described.
     - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
-    - When the pieces cannot be read, the tab gives the reason in red. The card tries again every few seconds while the application runs.
+    - When the pieces cannot be read, the tab gives the reason in red. The pieces already read stay under it. The card tries again every few seconds while the application runs.
   - **Fixed parts**: the head, the two buttons and the tab bar never move. The list of the open tab scrolls. When the window is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.
