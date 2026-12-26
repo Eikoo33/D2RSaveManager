@@ -2,7 +2,7 @@
 //! `setitems.txt` or `runes.txt` is rolled when the game makes the item, and what the item
 //! saves of it.
 
-use super::{LAYER_FROM_VAL, PER_LEVEL, Properties, Property, implied_stats};
+use super::{LAYER_FROM_VAL, Properties, Property, implied_stats};
 use crate::codec_tables::CodecTables;
 
 /// Function of a property that gives levels to the skill of its parameter (`skill`, `oskill`,
@@ -48,7 +48,8 @@ impl Properties {
     /// None when the property gives the same value to every item: equal bounds, or bounds that
     /// mean something else (the two ends of a damage, the chance and the level of a skill cast,
     /// the charges and the level of a skill). None too for a skill or a class picked at random,
-    /// and for a code unknown to `properties.txt`.
+    /// for a value per character level (function 17), saved in another unit than the one of the
+    /// card, and for a code unknown to `properties.txt`.
     pub fn roll(&self, tables: &CodecTables, property: &Property) -> Option<Roll> {
         if property.value == property.max {
             return None;
@@ -65,7 +66,7 @@ impl Properties {
         };
         let carrier = match definition.function {
             // a plain stat, a defense percent, a minimum, maximum or enhanced damage, a speed
-            1 | 2 | 5 | 6 | 7 | 8 | PER_LEVEL => on_layer(0),
+            1 | 2 | 5 | 6 | 7 | 8 => on_layer(0),
             SKILL_TAB => on_layer(property.param / 3 * 8 + property.param % 3),
             LAYER_FROM_VAL => on_layer(definition.val),
             SKILL => on_layer(property.param),
@@ -253,9 +254,11 @@ mod tests {
     }
 
     #[test]
-    fn a_value_per_level_whose_bounds_differ_is_a_roll() {
-        // function 17: the runeword Fortitude, the only row of the game with such bounds
-        assert_eq!(roll("hp/lvl", 0, 8, 12), on_stats(&[216], 0, 8, 12));
+    fn a_value_per_level_is_no_roll_whatever_its_bounds() {
+        // function 17: the runeword Fortitude, the only row of the game with such bounds, and
+        // another property of the function
+        assert_eq!(roll("hp/lvl", 0, 8, 12), None);
+        assert_eq!(roll("str/lvl", 0, 4, 8), None);
     }
 
     #[test]
@@ -439,7 +442,7 @@ mod tests {
             Count {
                 items: 181,
                 rolled_items: 62,
-                stats: 124,
+                stats: 123,
                 sockets: 0,
                 unknown: 0,
             }
@@ -452,7 +455,7 @@ mod tests {
             Count {
                 items: 181,
                 rolled_items: 67,
-                stats: 139,
+                stats: 138,
                 sockets: 0,
                 unknown: 1,
             }

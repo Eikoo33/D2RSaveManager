@@ -34,8 +34,7 @@ pub struct RolledValue {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub line: Option<usize>,
     /// Value the item holds, without what its sockets add, nor the stats of the base for a
-    /// runeword; `None` when it holds none, as an item made with older tables. The number saved:
-    /// a value per level is in eighths of a point (the life of Fortitude).
+    /// runeword; `None` when it holds none, as an item made with older tables.
     pub value: Option<i32>,
     /// Lowest value the game picks, in the unit of `value`.
     pub min: i32,
@@ -178,7 +177,7 @@ impl ItemDescriber<'_> {
     }
 
     /// Text of the roll `property` alone, of value `value`, its stats on the layer `layer`, for
-    /// a character of `character_level` (a value per level: the life of Fortitude).
+    /// a character of `character_level`.
     fn roll_text(
         &self,
         property: &Property,
@@ -246,6 +245,8 @@ mod tests {
     const SECONDARY_MINDAMAGE: i32 = 23;
     const SECONDARY_MAXDAMAGE: i32 = 24;
     const FIRERESIST: i32 = 39;
+    const LIGHTRESIST: i32 = 41;
+    const COLDRESIST: i32 = 43;
     const POISONRESIST: i32 = 45;
     const MAXDURABILITY: i32 = 73;
     const ITEM_ATTACKERTAKESDAMAGE: i32 = 78;
@@ -403,20 +404,31 @@ mod tests {
     }
 
     #[test]
-    fn the_roll_of_a_value_per_level_is_the_value_saved_not_the_one_of_the_card() {
-        // Fortitude: 8 to 12 eighths of a point of life per level, for a character of level 50
-        let fortitude = describe(&runeword("utp", FORTITUDE, &[(ITEM_HP_PERLEVEL, 0, 9)]));
+    fn a_value_per_level_whose_bounds_differ_is_not_served_as_a_roll() {
+        // Fortitude: 8 to 12 eighths of a point of life per level, and 25 to 30 of resistances
+        let fortitude = describe(&runeword(
+            "utp",
+            FORTITUDE,
+            &[
+                (FIRERESIST, 0, 28),
+                (LIGHTRESIST, 0, 28),
+                (COLDRESIST, 0, 28),
+                (POISONRESIST, 0, 28),
+                (ITEM_HP_PERLEVEL, 0, 9),
+            ],
+        ));
         assert_eq!(
             fortitude.properties,
-            ["+56 to Life (Based on Character Level)"]
+            [
+                "+56 to Life (Based on Character Level)",
+                "All Resistances +28",
+            ]
         );
-        assert_eq!(fortitude.rolls[0], roll(0, 9, 8, 12));
+        assert_eq!(fortitude.rolls, [roll(1, 28, 25, 30)]);
+        // nor when the item does not hold it
         assert_eq!(
             describe(&runeword("utp", FORTITUDE, &[])).rolls,
-            [
-                missing("+50 to Life (Based on Character Level)", 8, 12),
-                missing("All Resistances +25", 25, 30),
-            ]
+            [missing("All Resistances +25", 25, 30)]
         );
     }
 
@@ -842,13 +854,7 @@ mod tests {
 
     #[test]
     fn the_rolls_of_the_game_are_read_as_the_item_saves_them() {
-        let life_per_level = Property {
-            code: "hp/lvl".to_owned(),
-            param: 0,
-            value: 8,
-            max: 12,
-        };
-        for (kind, expected) in [(GameKind::Expansion, 814), (GameKind::Warlock, 949)] {
+        for (kind, expected) in [(GameKind::Expansion, 813), (GameKind::Warlock, 948)] {
             let describer = ItemDescriber::game(kind);
             let ItemDescriber {
                 codec,
@@ -873,7 +879,6 @@ mod tests {
             }
             lists.extend(runewords.all().iter().map(|row| row.properties.clone()));
             let mut rolls = 0;
-            let mut per_level = 0;
             let mut without_text = 0;
             for list in &lists {
                 for (rank, property) in list.iter().enumerate() {
@@ -895,11 +900,6 @@ mod tests {
                     for stat in others.flat_map(|(_, other)| properties.stats(codec, other)) {
                         let same = ids.contains(&stat.id) & (stat.layer == *layer);
                         assert!(!same, "{property:?}");
-                    }
-                    // the life per level of Fortitude: its text depends on the character
-                    if *property == life_per_level {
-                        per_level += 1;
-                        continue;
                     }
                     for id in ids {
                         // the text shows the value saved: neither a value per level nor a
@@ -924,7 +924,6 @@ mod tests {
                 }
             }
             assert_eq!(rolls, expected, "{kind:?}");
-            assert_eq!(per_level, 1, "{kind:?}");
             assert_eq!(without_text, 9, "{kind:?}");
         }
     }
