@@ -4,6 +4,7 @@ title: 'Character sheet: mana and attack damage of Valhara differ from the game'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T19:43:08Z'
+updated_date: '2026-12-26T20:33:30Z'
 labels:
   - backend
 milestone: m-12
@@ -42,3 +43,13 @@ The cause is not known yet. To find from the game tables and the save, then fix.
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | Mana: the save keeps a fraction (148.5), now kept (407) | developer, found in the save |
+| 2026-12-26 | Damage: outside the weapon, the enhanced damage of an item is lost on a bound that the item itself raises (jewel of the helm). Rule from one capture, three other readings fit: accepted, marked to check | user |
+| 2026-12-26 | Fixed on the branch of TASK-27 (commit d0808c31), merged with it | orchestrator |
+<!-- SECTION:NOTES:END -->
