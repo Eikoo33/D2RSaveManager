@@ -1781,7 +1781,7 @@ describe('Transfer tab: several floating cards', () => {
       await flushPromises()
     }
 
-    it('closes the card after 2 seconds, leaves the item picked and marked, opens it again at a click', async () => {
+    it('closes the card after 2 seconds, leaves the item picked and marked, opens it on return', async () => {
       const w = await page()
       const shako = () => w.get('.tile[title="Shako"]')
       await pointAt(shako())
@@ -1797,7 +1797,6 @@ describe('Transfer tab: several floating cards', () => {
       expect(isPicked(SHAKO.id)).toBe(true)
       expect(marked(w)).toEqual(['Shako'])
       await pointAt(shako())
-      await shako().trigger('click')
       expect(names(w)).toEqual(['Shako'])
     })
 

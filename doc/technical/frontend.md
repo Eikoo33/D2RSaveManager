@@ -3465,7 +3465,7 @@ How `raisedPlace` chooses the `top`:
 | `root` | the element of the page that holds the items and the cards |
 | `cards` | the open cards |
 | `elementOf(card)` | the element drawn for a card |
-| `close(card)` | removes the card. It does not move the focus |
+| `close(card)` | removes the card. It gives the focus to nothing. A focus left inside the card by a click goes away with the card |
 
 **A card is held** in these cases:
 

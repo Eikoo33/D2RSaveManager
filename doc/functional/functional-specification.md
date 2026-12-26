@@ -1820,8 +1820,8 @@ Moving items between saves, and inside one save.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. The focus that a click of the mouse leaves there does not count.
       - The item stays selected: its gold mark stays, and so does its tick for a move.
-      - The mouse opens the card again when it comes back on the item, to click it for example.
-      - The keyboard focus does not move.
+      - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
+      - A keyboard focus outside the card does not move. A focus that a click left inside the card is lost with it.
     - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:

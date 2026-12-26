@@ -15,7 +15,7 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * `marked` gives the reason to mark an item (✓ followed by the reason, at the end of the row and as its hint): the row
  * is not greyed, but it has no "+ Add" and its click emits nothing. `hover` emits the copy hovered or taken by the
  * keyboard.
- * `disabled` closes the field. `shownId` marks the row of the item whose card is shown. Nothing is remembered.
+ * `disabled` closes the field. `shownId` marks the row of the item whose card was shown last. Nothing is remembered.
  */
 const props = withDefaults(
   defineProps<{

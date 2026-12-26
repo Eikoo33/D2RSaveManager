@@ -20,7 +20,7 @@ import ItemTile from './ItemTile.vue'
 const props = defineProps<{
   characters: CharacterInfo[]
   stashes: StashInfo[]
-  /** API id of the item whose card is shown: its tile is marked in gold */
+  /** API id of the item whose card was shown last: its tile is marked in gold */
   shownId?: string
 }>()
 const emit = defineEmits<{

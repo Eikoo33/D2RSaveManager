@@ -18,7 +18,7 @@ import ItemTile from './ItemTile.vue'
  * buffer, a success if at least one entered it, an information otherwise. A refusal stays shown until another list is
  * chosen or the next try.
  */
-/** `shownId`: API id of the item whose card is shown, the favourite that has this copy is marked in gold */
+/** `shownId`: API id of the item whose card was shown last, the favourite that has this copy is marked in gold */
 const props = defineProps<{ shownId?: string }>()
 const isShown = (e: FavouriteItem) => e.copies.some((c) => c.id === props.shownId)
 const emit = defineEmits<{
