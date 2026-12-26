@@ -1234,7 +1234,7 @@ The properties of an item are merged into one list, from four origins:
 
 ([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05))
 
-The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". Most keyboards have no key for it. Nearly all the French names with an apostrophe have the curly one, `’`, such as "L’Œil d’Etlich". Most keyboards type `'`. The rule is a choice of the application.
+The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". Most keyboards have no key for it. In the French names, the apostrophe is nearly always the curly one, `’`, as in "L’Œil d’Etlich". Most keyboards type `'`. The rule is a choice of the application.
 
 - The search reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`.
 - It reads the curly apostrophe `’` as the straight one `'`.

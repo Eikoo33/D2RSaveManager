@@ -496,7 +496,7 @@ The rest of the search is the same for every language.
   - Unicode lower case;
   - `’` → `'`;
   - no-break space → space.
-- The backend then writes each ligature as two letters (`word_list`, same file): `œ` → `oe`, `æ` → `ae`. The other special letters, such as the German `ß`, stay as they are: see below.
+- The backend then writes each ligature as two letters (`word_list`, same file): `œ` → `oe`, `æ` → `ae`. The other special letters, such as the German `ß`, stay as they are. The decision below is about them.
 - It matches each term against the **start of a word** (`matches`).
 - The front-end filters make the same replacements (`normalizeSearchText`, `frontend/src/searchText.ts`), ligatures included. They do not cut the searched text into words.
 
@@ -516,7 +516,7 @@ The rest of the search is the same for every language.
 4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`.
 5. **Documents**: the section [Ligatures in the searched text](../functional/business-rules.md#ligatures-in-the-searched-text) of the business rules, and [its implementation](../technical/rules-implementation.md#ligatures-in-the-searched-text).
 
-This suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
+The search suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
 
 ### F4. Names of the collection tiles
 

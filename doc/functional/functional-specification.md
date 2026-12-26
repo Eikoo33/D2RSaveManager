@@ -845,7 +845,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items / « Objets » | the list of the items of these tabs |
     | Runes / « Runes », Gems / « Gemmes », Materials / « Matériaux » | the stacks ([EF-COF-03](#ef-cof-03)). Only a stash of Reign of the Warlock has these tabs |
 
-  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)). "œ" and "oe" are the same text there too, and so are "æ" and "ae", and the apostrophes `’` and `'` ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)). "œ" and "oe" are the same text there too, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
