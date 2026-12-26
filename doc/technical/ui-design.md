@@ -1045,7 +1045,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the panel of the overlay | `OverlayPanel` |
-| the copy described on the card of the overlay | `OverlayCard` |
+| the copy described on the card of the overlay, or its piece in the tab "Set" | `OverlayCard`, `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |
 | the chosen quest | `QuestsPanel` |
 | the level row of the shown weapon set, in the detail of a skill | `SkillDetails` |
