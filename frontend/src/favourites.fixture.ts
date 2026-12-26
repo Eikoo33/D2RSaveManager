@@ -109,7 +109,7 @@ export const page = (items: ItemRecord[]): ItemPage => ({
   entryTotal: items.length,
   page: 0,
   size: 20,
-  entries: [{ key: 'k', items }],
+  entries: [{ key: 'k', catalogueKey: null, items }],
   categories: [],
   qualities: [],
   owners: [],

@@ -83,11 +83,8 @@ function filterBy(id: QuickFilter) {
 }
 
 const rows = computed(() => search.results?.entries ?? [])
-/** the rows of an entry: a runeword has one per family of bases, a rune is an item like any other */
-const rowsOf = ({ key, kind, code }: CatalogueMatch) =>
-  rows.value.filter(
-    (g) => g.key === key || g.key.startsWith(`${key}:`) || (kind === 'rune' && g.items[0].item.code === code),
-  )
+/** the rows of an entry: a runeword has one per family of bases, a rune one per place */
+const rowsOf = ({ key }: CatalogueMatch) => rows.value.filter((g) => g.catalogueKey === key)
 const matches = computed(() => search.catalogue.map((entry) => ({ entry, keys: rowsOf(entry).map((g) => g.key) })))
 /** the entry of each row that is alone to show it: the row says what the line of the entry would */
 const merged = computed(

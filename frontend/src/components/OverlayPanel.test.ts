@@ -48,13 +48,19 @@ const rec = (id: string, over: Partial<ItemRecord> = {}, item: Partial<Described
 
 const page = (entries: ItemGroup[], entryTotal = entries.length) => ({ entries, entryTotal }) as ItemPage
 
-const CREST: ItemGroup = { key: 'unique:248', items: ['Eikar', 'Ilda', 'Lydia', 'Totoi', 'Valhara'].map((n) => rec(n)) }
+const CREST: ItemGroup = {
+  key: 'unique:248',
+  catalogueKey: 'unique:248',
+  items: ['Eikar', 'Ilda', 'Lydia', 'Totoi', 'Valhara'].map((n) => rec(n)),
+}
 const LORE: ItemGroup = {
   key: 'item:/Azula#3',
+  catalogueKey: null,
   items: [rec('Azula', {}, { name: 'Ornate Shako', quality: 'magic', qualityLabel: 'Magic' })],
 }
 const BER: ItemGroup = {
   key: 'item:stash#1',
+  catalogueKey: 'rune:r30',
   items: [
     rec(
       'Stash',
@@ -181,7 +187,7 @@ describe('search of the overlay', () => {
   })
 
   it('writes the owners of two copies without a rest', async () => {
-    vi.mocked(api.items).mockResolvedValue(page([{ key: 'unique:1', items: [rec('Eikar'), rec('Ilda')] }]))
+    vi.mocked(api.items).mockResolvedValue(page([{ ...CREST, items: [rec('Eikar'), rec('Ilda')] }]))
     const w = await open()
     await type(w, 'shako')
     expect(rows(w)[0].get('.owner').text()).toBe('Eikar, Ilda')
@@ -323,12 +329,12 @@ describe('entries of the catalogue among the results', () => {
     const posted = nativeShell()
     vi.mocked(api.items).mockResolvedValue(
       page([
-        { key: 'runeword:spiritual:weap', items: [rec('a')] },
-        { key: 'runeword:spirit:shld', items: [rec('b')] },
-        { key: 'runeword:spirit:weap', items: [rec('c')] },
-        { key: 'item:x', items: [rec('d')] },
-        { key: 'item:stash#1', items: [rec('Stash', {}, { code: 'r30', name: 'Ber Rune' })] },
-        { key: 'item:/Azula#7', items: [rec('Azula', {}, { code: 'r30', name: 'Ber Rune' })] },
+        { key: 'runeword:spiritual:weap', catalogueKey: 'runeword:spiritual', items: [rec('a')] },
+        { key: 'runeword:spirit:shld', catalogueKey: 'runeword:spirit', items: [rec('b')] },
+        { key: 'runeword:spirit:weap', catalogueKey: 'runeword:spirit', items: [rec('c')] },
+        { key: 'item:x', catalogueKey: null, items: [rec('d')] },
+        { ...BER, items: [rec('Stash')] },
+        { ...BER, key: 'item:/Azula#7', items: [rec('Azula')] },
       ]),
     )
     vi.mocked(api.catalogue).mockResolvedValue([match])
@@ -356,6 +362,7 @@ describe('entries of the catalogue among the results', () => {
   })
 
   it('draw the runes of a runeword, and do not repeat the name of a rune', async () => {
+    vi.mocked(api.items).mockResolvedValue(page([]))
     vi.mocked(api.catalogue).mockResolvedValue([
       entry('runeword:steel', 'Steel', { kind: 'runeword', baseName: null, code: null, runes: ['r03', 'r01'] }),
       entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30' }),
@@ -440,7 +447,7 @@ describe('entry of the catalogue whose copies make one result', () => {
   it('does not repeat the quantity of a stack of runes', async () => {
     const ber = entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30', copyCount: 4 })
     vi.mocked(api.items).mockResolvedValue(
-      page([{ key: BER.key, items: [rec('Stash', {}, { ...BER.items[0].item, code: 'r30' })] }]),
+      page([{ ...BER, items: [rec('Stash', {}, BER.items[0].item)] }]),
     )
     vi.mocked(api.catalogue).mockResolvedValue([ber])
     const w = await open()
@@ -467,7 +474,13 @@ describe('entry of the catalogue whose copies make one result', () => {
   ])('is a runeword only when all its copies are in one family: %s', async (_, families, lineNames, counts) => {
     const spirit = entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, copyCount: 1 })
     vi.mocked(api.items).mockResolvedValue(
-      page(families.map((family) => ({ key: `runeword:spirit:${family}`, items: [rec(family)] }))),
+      page(
+        families.map((family) => ({
+          key: `runeword:spirit:${family}`,
+          catalogueKey: 'runeword:spirit',
+          items: [rec(family)],
+        })),
+      ),
     )
     vi.mocked(api.catalogue).mockResolvedValue([spirit])
     const w = await open()
@@ -486,9 +499,39 @@ describe('entry of the catalogue whose copies make one result', () => {
   })
 })
 
+describe('link between an entry of the catalogue and its results', () => {
+  const lines = (w: VueWrapper) => w.findAll('.entry').map((a) => a.get('.item-name').text())
+
+  it.each<[string, CatalogueMatch['kind'], string, string]>([
+    ['a unique', 'unique', 'unique:248', 'unique:248'],
+    ['a set item', 'setItem', 'set:13', 'set:13'],
+    ['a rune, whose result has the key of the item', 'rune', 'rune:r31', 'item:stash#1'],
+    ['a runeword', 'runeword', 'runeword:pride', 'runeword:pride:weap'],
+    ['a runeword with a French name', 'runeword', 'runeword:pride', 'runeword:fierte:weap'],
+  ])('is the key of the entry that the result carries: %s', async (_, kind, catalogueKey, key) => {
+    vi.mocked(api.items).mockResolvedValue(page([{ key, catalogueKey, items: [rec('Ilda')] }]))
+    vi.mocked(api.catalogue).mockResolvedValue([entry(catalogueKey, 'Entry', { kind, copyCount: 1 })])
+    const w = await open()
+    await type(w, 'text')
+    expect(lines(w)).toEqual([])
+    expect(rows(w).map((r) => r.get('.count').text())).toEqual(['1 copy'])
+  })
+
+  // such as a sunder charm of the Expansion in Reign of the Warlock
+  it('is missing for a unique that the catalogue does not hold: its result has no answer', async () => {
+    vi.mocked(api.items).mockResolvedValue(page([{ key: 'unique:401', catalogueKey: null, items: [rec('Ilda')] }]))
+    vi.mocked(api.catalogue).mockResolvedValue([JALAL])
+    const w = await open()
+    await type(w, 'text')
+    expect(lines(w)).toEqual(["Jalal's Mane"])
+    expect(rows(w)[0].find('.count').exists()).toBe(false)
+  })
+})
+
 describe('order of the lines and of the results', () => {
   const SPIRITS: ItemGroup[] = ['weap', 'shld'].map((family) => ({
     key: `runeword:spirit:${family}`,
+    catalogueKey: 'runeword:spirit',
     items: [rec(family, {}, { name: 'Spirit', quality: 'normal', runeword: true })],
   }))
   const SPIRIT = entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, copyCount: 2 })
@@ -1289,7 +1332,7 @@ describe('data that changes, panel that closes', () => {
     await type(w, 'shako')
     await w.findAll('.filters button')[1].trigger('click')
     await press(w, 'ArrowDown')
-    const newCrest: ItemGroup = { key: CREST.key, items: [rec('Aaron'), ...CREST.items] }
+    const newCrest: ItemGroup = { ...CREST, items: [rec('Aaron'), ...CREST.items] }
     vi.mocked(api.items).mockResolvedValue(page([BER, newCrest]))
     store.revision++
     await flushPromises()
