@@ -47,6 +47,6 @@ onUnmounted(() => {
   <OverlayStage v-if="!native" :view="view" />
   <OverlayPanel v-else-if="view.name === 'panel'" />
   <OverlaySettings v-else-if="view.name === 'settings'" />
-  <OverlayCard v-else-if="view.name === 'card'" :item-id="view.itemId" />
+  <OverlayCard v-else-if="view.name === 'card'" :item-id="view.itemId" :pinned="view.pinned" />
   <OverlayBand v-else />
 </template>

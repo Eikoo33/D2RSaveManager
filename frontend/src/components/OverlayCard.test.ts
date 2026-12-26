@@ -60,8 +60,8 @@ const found = (...items: ItemRecord[]) => ({ entries: items.length ? [{ key: 'k'
 
 let items: MockInstance<typeof api.items>
 
-async function open(itemId = 'unique:248') {
-  const w = mount(OverlayCard, { props: { itemId }, attachTo: document.body })
+async function open(itemId = 'unique:248', pinned = false) {
+  const w = mount(OverlayCard, { props: { itemId, pinned }, attachTo: document.body })
   await flushPromises()
   return w
 }
@@ -321,6 +321,42 @@ describe('backend that does not answer', () => {
     expect(items).toHaveBeenCalledTimes(2)
     expect(w.find('.error-text').exists()).toBe(false)
     expect(w.find('.tooltip').exists()).toBe(true)
+  })
+})
+
+describe('pin and closing of the card', () => {
+  const pin = (w: VueWrapper) => w.get('.overlay-head .pin')
+
+  it.each([
+    [false, 'en', 'Pin this card'],
+    [true, 'en', 'Unpin this card'],
+    [false, 'fr', 'Épingler cette fiche'],
+    [true, 'fr', 'Détacher cette fiche'],
+  ])('has a pin pressed or not: %s, in the language of the interface: %s', async (pinned, language, label) => {
+    store.status = { language, itemLanguage: language === 'en' ? 'fr' : 'en' } as Status
+    const w = await open('unique:248', pinned)
+    expect(pin(w).attributes()).toMatchObject({ 'aria-pressed': String(pinned), title: label, 'aria-label': label })
+  })
+
+  it.each([
+    [false, '.pin', 'pinCard'],
+    [true, '.pin', 'unpinCard'],
+    [false, '.close', 'closeCard'],
+    [true, '.close', 'closeCard'],
+  ])('asks its window and changes nothing itself: pinned %s, %s', async (pinned, button, type) => {
+    const postMessage = vi.fn()
+    vi.stubGlobal('ipc', { postMessage })
+    const w = await open('unique:248', pinned)
+    const before = w.html()
+    await w.get(`.overlay-head ${button}`).trigger('click')
+    expect(postMessage.mock.calls).toEqual([[`{"type":"${type}"}`]])
+    expect(w.html()).toBe(before)
+  })
+
+  it('keeps its buttons without an item to describe', async () => {
+    items.mockResolvedValue(found())
+    const w = await open('unique:248', true)
+    expect(w.findAll('.overlay-head button').map((b) => b.attributes('aria-label'))).toEqual(['Unpin this card', 'Close'])
   })
 })
 

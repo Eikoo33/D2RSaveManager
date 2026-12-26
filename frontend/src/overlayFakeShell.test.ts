@@ -8,10 +8,21 @@ beforeEach(() => {
   showView({ name: 'band' })
 })
 
+/** the panel is open, with these cards, the oldest one first; a key that ends with "!" is pinned */
+function openCards(...keys: string[]) {
+  receiveMessage({ type: 'toggle' })
+  for (const key of keys) {
+    const itemId = key.replace('!', '')
+    receiveMessage({ type: 'openCard', itemId })
+    if (key !== itemId) receiveMessage({ type: 'pinCard' }, itemId)
+  }
+}
+const cards = () => fakeShell.cards.map(({ itemId, pinned }) => itemId + (pinned ? '!' : ''))
+
 describe('messages received by the fake shell', () => {
   it('opens the panel on the search, then folds it, at each toggle', () => {
     receiveMessage({ type: 'toggle' })
-    expect(fakeShell).toEqual({ open: true, content: 'panel', card: null })
+    expect(fakeShell).toEqual({ open: true, content: 'panel', cards: [] })
     receiveMessage({ type: 'toggle' })
     expect(fakeShell.open).toBe(false)
   })
@@ -21,24 +32,29 @@ describe('messages received by the fake shell', () => {
     ['toggle', 'settings'],
     ['fold', 'panel'],
     ['toggle', 'panel'],
-  ] as const)('on %s, closes the card; the next toggle shows the last view again: %s', (type, content) => {
-    showView({ name: content })
-    receiveMessage({ type: 'openCard', itemId: 'a' })
+  ] as const)('on %s, closes the cards not pinned; the next toggle shows the last view again: %s', (type, content) => {
+    openCards('a!', 'b!', 'c')
+    receiveMessage({ type: content === 'settings' ? 'openSettings' : 'openSearch' })
     receiveMessage({ type })
-    expect(fakeShell).toMatchObject({ open: false, card: null })
+    expect(fakeShell.open).toBe(false)
+    expect(cards()).toEqual(['a!', 'b!'])
     receiveMessage({ type: 'toggle' })
-    expect(fakeShell).toEqual({ open: true, content, card: null })
+    expect(fakeShell).toMatchObject({ open: true, content })
+    expect(cards()).toEqual(['a!', 'b!'])
   })
 
   it.each<PageMessage>([
     { type: 'fold' },
     { type: 'openSearch' },
     { type: 'openSettings' },
-    { type: 'openCard', itemId: 'a' },
+    { type: 'openCard', itemId: 'b' },
     { type: 'closeCard' },
-  ])('stays folded on %o', (message) => {
-    receiveMessage(message)
-    expect(fakeShell).toEqual({ open: false, content: 'panel', card: null })
+    { type: 'unpinCard' },
+  ])('stays folded on %o, and its pinned card stays', (message) => {
+    openCards('a!')
+    receiveMessage({ type: 'fold' })
+    receiveMessage(message, 'a')
+    expect(fakeShell).toEqual({ open: false, content: 'panel', cards: [{ itemId: 'a', pinned: true }] })
   })
 
   it('opens the settings in the panel, then the search again', () => {
@@ -48,26 +64,62 @@ describe('messages received by the fake shell', () => {
     receiveMessage({ type: 'openSearch' })
     expect(fakeShell).toMatchObject({ open: true, content: 'panel' })
   })
+})
 
-  it('shows one card at a time, until it is closed', () => {
-    receiveMessage({ type: 'toggle' })
-    receiveMessage({ type: 'openCard', itemId: 'a' })
+describe('cards of the fake shell', () => {
+  it.each([
+    ['takes the place of the card not pinned', ['a'], ['b']],
+    ['leaves the pinned cards', ['a!', 'c'], ['a!', 'b']],
+    ['opens one more card when they are all pinned', ['a!', 'c!'], ['a!', 'c!', 'b']],
+    ['opens nothing when its card is open', ['b!', 'c'], ['b!', 'c']],
+  ])('a new item %s', (_, before, after) => {
+    openCards(...before)
     receiveMessage({ type: 'openCard', itemId: 'b' })
-    expect(fakeShell).toEqual({ open: true, content: 'panel', card: 'b' })
-    receiveMessage({ type: 'closeCard' })
-    expect(fakeShell).toEqual({ open: true, content: 'panel', card: null })
+    expect(cards()).toEqual(after)
+  })
+
+  it('a new item takes the place of the last card not pinned when there are several', () => {
+    openCards('a!', 'c')
+    receiveMessage({ type: 'unpinCard' }, 'a')
+    receiveMessage({ type: 'openCard', itemId: 'b' })
+    expect(cards()).toEqual(['a', 'b'])
+  })
+
+  it.each<[PageMessage, string[]]>([
+    [{ type: 'closeCard' }, ['b']],
+    [{ type: 'unpinCard' }, ['a', 'b']],
+    [{ type: 'pinCard' }, ['a!', 'b']],
+    [{ type: 'grabCard' }, ['a!', 'b']],
+    [{ type: 'moveCard', x: 5, y: 5 }, ['a!', 'b']],
+  ])('%o acts on the card that sends it alone', (message, after) => {
+    openCards('a!', 'b')
+    receiveMessage(message, 'a')
+    expect(cards()).toEqual(after)
+  })
+
+  it.each(['closeCard', 'pinCard', 'unpinCard'] as const)('%s from the panel does nothing', (type) => {
+    openCards('a!', 'b')
+    receiveMessage({ type })
+    expect(cards()).toEqual(['a!', 'b'])
   })
 })
 
 describe('view asked to the fake shell', () => {
-  beforeEach(() => showView({ name: 'card', itemId: 'old' }))
+  beforeEach(() => showView({ name: 'card', itemId: 'old', pinned: true }))
 
   it.each([
-    [{ name: 'band' }, { open: false, content: 'panel', card: null }],
-    [{ name: 'panel' }, { open: true, content: 'panel', card: null }],
-    [{ name: 'settings' }, { open: true, content: 'settings', card: null }],
-    [{ name: 'card', itemId: 'a' }, { open: true, content: 'panel', card: 'a' }],
-  ] as const)('opens what %o needs', (view, state) => {
+    [{ name: 'band' }, { open: false, content: 'panel', cards: [] }],
+    [{ name: 'panel' }, { open: true, content: 'panel', cards: [] }],
+    [{ name: 'settings' }, { open: true, content: 'settings', cards: [] }],
+    [
+      { name: 'card', itemId: 'a', pinned: false },
+      { open: true, content: 'panel', cards: [{ itemId: 'a', pinned: false }] },
+    ],
+    [
+      { name: 'card', itemId: 'a', pinned: true },
+      { open: true, content: 'panel', cards: [{ itemId: 'a', pinned: true }] },
+    ],
+  ] as const)('opens what %o needs, and nothing else', (view, state) => {
     showView(view)
     expect(fakeShell).toEqual(state)
   })

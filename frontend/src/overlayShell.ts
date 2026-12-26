@@ -14,7 +14,15 @@ export type PageMessage =
   | { type: 'openSearch' }
   | { type: 'openSettings' }
   | { type: 'openCard'; itemId: string }
+  /** the five below are sent by a card, for itself: the window knows which card sends them */
   | { type: 'closeCard' }
+  /** the pin of the card changes with its address, never by the page itself */
+  | { type: 'pinCard' }
+  | { type: 'unpinCard' }
+  /** starts a move of the card (overlayMove.ts) */
+  | { type: 'grabCard' }
+  /** distance of the pointer from the point where the card was grabbed, in whole logical pixels */
+  | { type: 'moveCard'; x: number; y: number }
   /** height of the surface shown, in logical pixels: the window takes it (overlayHeight.ts) */
   | { type: 'contentHeight'; height: number }
 
@@ -33,9 +41,10 @@ declare global {
 /** true in a window of the overlay, false in an ordinary browser */
 export const hasNativeShell = () => window.ipc !== undefined
 
-export function sendToShell(message: PageMessage) {
+/** `sender`: item of the card that sends a message for itself. Only the fake shell needs it, its cards are in one page */
+export function sendToShell(message: PageMessage, sender?: string) {
   if (window.ipc) window.ipc.postMessage(JSON.stringify(message))
-  else receiveMessage(message)
+  else receiveMessage(message, sender)
 }
 
 /** view that an order asks for, undefined when the order is not in the list */
@@ -46,7 +55,7 @@ function orderedView(order: ShellOrder): OverlayView | undefined {
     case 'showSettings':
       return { name: 'settings' }
     case 'showCard':
-      return { name: 'card', itemId: order.itemId }
+      return { name: 'card', itemId: order.itemId, pinned: false }
   }
 }
 

@@ -24,6 +24,10 @@ describe('messages from the page to its window', () => {
     [{ type: 'openSettings' }, '{"type":"openSettings"}'],
     [{ type: 'openCard', itemId: 'char:Eikar/12' }, '{"type":"openCard","itemId":"char:Eikar/12"}'],
     [{ type: 'closeCard' }, '{"type":"closeCard"}'],
+    [{ type: 'pinCard' }, '{"type":"pinCard"}'],
+    [{ type: 'unpinCard' }, '{"type":"unpinCard"}'],
+    [{ type: 'grabCard' }, '{"type":"grabCard"}'],
+    [{ type: 'moveCard', x: -16, y: 41 }, '{"type":"moveCard","x":-16,"y":41}'],
     [{ type: 'contentHeight', height: 520 }, '{"type":"contentHeight","height":520}'],
   ])('posts %o as JSON text', (message, text) => {
     const posted = nativeShell()
@@ -33,10 +37,23 @@ describe('messages from the page to its window', () => {
     expect(fakeShell.open).toBe(false)
   })
 
+  // the window refuses a message with a field that it does not know
+  it('never holds the card that sends it, which the window knows', () => {
+    const posted = nativeShell()
+    sendToShell({ type: 'closeCard' }, 'unique:248')
+    expect(posted.mock.calls).toEqual([['{"type":"closeCard"}']])
+  })
+
   it('go to the fake shell in an ordinary browser', () => {
     expect(hasNativeShell()).toBe(false)
     sendToShell({ type: 'toggle' })
     expect(fakeShell.open).toBe(true)
+  })
+
+  it('go to the fake shell with the card that sends them, which it cannot know otherwise', () => {
+    showView({ name: 'card', itemId: 'a', pinned: false })
+    sendToShell({ type: 'pinCard' }, 'a')
+    expect(fakeShell.cards).toEqual([{ itemId: 'a', pinned: true }])
   })
 })
 
@@ -44,7 +61,7 @@ describe('orders from the window to its page', () => {
   it.each<[ShellOrder, object]>([
     [{ type: 'showSearch' }, { name: 'panel' }],
     [{ type: 'showSettings' }, { name: 'settings' }],
-    [{ type: 'showCard', itemId: 'a' }, { name: 'card', itemId: 'a' }],
+    [{ type: 'showCard', itemId: 'a' }, { name: 'card', itemId: 'a', pinned: false }],
   ])('shows the view of %o', (order, view) => {
     const show = vi.fn()
     const stop = followShell(show)
