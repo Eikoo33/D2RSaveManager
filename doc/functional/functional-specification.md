@@ -3502,6 +3502,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
 
     In both cases, the log gives the refusal. The settings of the overlay show it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
+  - The band comes back above the game each time the overlay opens or folds.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
@@ -3641,7 +3642,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
-  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.

@@ -2347,6 +2347,7 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 
 - The panel is created hidden at the start, on the search.
 - The band and its button are created visible, at the first `Event::PlaceChosen`. The mouse goes through the band. Its page is disabled.
+- `show_panel` and `hide_panel` put the band, then its button, above the other windows (`Windows::raise_band`). The study gives [the reason](../design/overlay-study.md#window-properties).
 - The button of the band is a transparent window without a page. A left click on it gives the same event as the message `toggle`.
 - The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
 

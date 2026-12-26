@@ -610,7 +610,7 @@ flowchart TB
 - It keeps its place until it closes. If the overlay goes to another screen, the card keeps [the same place there](#screen-of-the-overlay). Once the card is closed, the overlay does not remember its place.
 - When a growing card would pass the bottom of the screen, it goes up.
 - The card can take the item of another row. It then stays where the player has put it.
-- When the player grabs a card, it goes above the others.
+- When the player grabs a card, it goes above the others. It also goes above the band, until the next opening or fold.
 
 The cards can use the whole screen of the overlay. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.
 
@@ -724,7 +724,15 @@ flowchart TB
 | place on the screen of the game | `with_position`, then `set_outer_position`, in physical pixels of the desktop | the window opens on this screen, then moves without being activated |
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `set_outer_position`, at each message `moveCard` | the window moves without being activated |
-| put above the other cards | none. `SetWindowPos` of Win32, in `win32` | the window goes above without being activated |
+| put above the other windows: a card, the band and its button | none. `SetWindowPos` of Win32, in `win32` | the window goes above without being activated |
+
+**The band can go under the game.** The style `WS_EX_TOPMOST` is not enough to keep a window above the game.
+
+- This was seen in the game, by reading the order of the windows. The band and its button still had the style. They were under the window of the game, which does not have it. The panel was above the game.
+- What puts the band there is not known.
+- The overlay therefore puts the band, then its button, above the other windows at each opening and at each fold. They are not activated. This was measured on windows never shown: `SetWindowPos` with `HWND_TOP` brings such a window back above the game.
+- While the overlay is folded, nothing brings the band back before the next opening.
+- A pinned card moved over the band is under it after the next opening or fold.
 
 `with_position` receives physical pixels. A place in logical pixels can belong to two screens of different scales. `tao` could then choose the wrong one.
 
