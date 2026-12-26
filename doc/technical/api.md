@@ -696,6 +696,20 @@ The search looks into these texts:
 
 A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)).
 
+The field `catalogueKey` links the row to the [search of the catalogue](#search-of-the-catalogue). It holds the `key` that `GET /catalogue` gives to the entry of the row:
+
+| Item | `key` | `catalogueKey` |
+|---|---|---|
+| a unique | `unique:248` | `unique:248` |
+| a set item | `set:92` | `set:92` |
+| the runeword Spirit in a sword, with the items in French | `runeword:esprit:weap` | `runeword:spirit` |
+| a rune | `item:<id>` | `rune:r31` |
+| a magic item, a rare item, a plain base, a gem | `item:<id>` | `null` |
+
+- The item language does not change `catalogueKey`.
+- All the rows of one runeword have the same `catalogueKey`.
+- `catalogueKey` is `null` for a unique or a set item that the catalogue of the kind of game shown does not hold. Example: `unique:401`, a sunder charm of the Expansion, in Reign of the Warlock.
+
 #### Lists of values
 
 `category`, `code` and `quality` each take one value or several, separated by commas.
@@ -1552,6 +1566,7 @@ The parameter `q`:
 | absent | 400 [`MISSING_PARAMETER`](#missing-parameter) |
 
 - The syntax of `q` is that of the [item search](#item-search).
+- Each row of the [item search](#item-search) gives the `key` of its entry in the field `catalogueKey`. This field is `null` when the row has no entry.
 - The route searches the name of the entry. It does not search the name of its base.
 - The route searches the catalogue of the kind of game shown. It never finds an item outside this catalogue, even when a save holds it.
 - The route searches and gives the name in the item language ([`itemLanguage`](configuration.md#itemlanguage)).

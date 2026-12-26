@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "item:Archive/Lydia#69edc693",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#69edc693",
@@ -77,6 +78,7 @@
         },
         {
           "key": "item:Archive/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#2f020e91",
@@ -157,6 +159,7 @@
         },
         {
           "key": "item:Archive/Lydia#5cd39989",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#5cd39989",
@@ -219,6 +222,7 @@
         },
         {
           "key": "item:Archive/Lydia#de502584",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#de502584",
@@ -283,6 +287,7 @@
         },
         {
           "key": "unique:401",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#caf0e5f6",
@@ -350,6 +355,7 @@
         },
         {
           "key": "item:Archive/Lydia#d4ff5090",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#d4ff5090",
@@ -430,6 +436,7 @@
         },
         {
           "key": "item:Archive/Lydia#173a5bd2",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#173a5bd2",
@@ -494,6 +501,7 @@
         },
         {
           "key": "item:Archive/Lydia#4b4de48d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#4b4de48d",
@@ -559,6 +567,7 @@
         },
         {
           "key": "item:Archive/Lydia#aaa74645",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#aaa74645",
@@ -624,6 +633,7 @@
         },
         {
           "key": "item:Archive/Lydia#08888392",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#08888392",
@@ -689,6 +699,7 @@
         },
         {
           "key": "item:Archive/Lydia#a84e3407",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#a84e3407",
@@ -760,6 +771,7 @@
         },
         {
           "key": "unique:359",
+          "catalogueKey": "unique:359",
           "items": [
             {
               "id": "Archive/Lydia#418b1273",
@@ -856,6 +868,7 @@
         },
         {
           "key": "unique:110",
+          "catalogueKey": "unique:110",
           "items": [
             {
               "id": "Archive/Lydia#55a15f36",
@@ -929,6 +942,7 @@
         },
         {
           "key": "unique:276",
+          "catalogueKey": "unique:276",
           "items": [
             {
               "id": "Archive/Lydia#5004bf43",
@@ -1004,6 +1018,7 @@
         },
         {
           "key": "item:Archive/Lydia#04b925f5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#04b925f5",
@@ -1058,6 +1073,7 @@
         },
         {
           "key": "runeword:ice:weap",
+          "catalogueKey": "runeword:ice",
           "items": [
             {
               "id": "Archive/Lydia#86b96c3e",
@@ -1284,6 +1300,7 @@
         },
         {
           "key": "set:96",
+          "catalogueKey": "set:96",
           "items": [
             {
               "id": "Archive/Lydia#ab08eddd",
@@ -1346,6 +1363,7 @@
         },
         {
           "key": "unique:230",
+          "catalogueKey": "unique:230",
           "items": [
             {
               "id": "Archive/Lydia#6405a9a2",
@@ -1431,6 +1449,7 @@
         },
         {
           "key": "unique:282",
+          "catalogueKey": "unique:282",
           "items": [
             {
               "id": "Archive/Lydia#c8213acf",
@@ -1521,6 +1540,7 @@
         },
         {
           "key": "set:94",
+          "catalogueKey": "set:94",
           "items": [
             {
               "id": "Archive/Lydia#43d50eb3",
@@ -1626,6 +1646,7 @@
         },
         {
           "key": "set:91",
+          "catalogueKey": "set:91",
           "items": [
             {
               "id": "Archive/Lydia#9407214c",
@@ -1736,6 +1757,7 @@
         },
         {
           "key": "set:92",
+          "catalogueKey": "set:92",
           "items": [
             {
               "id": "Archive/Lydia#cafdf7dc",
@@ -1812,6 +1834,7 @@
         },
         {
           "key": "set:93",
+          "catalogueKey": "set:93",
           "items": [
             {
               "id": "Archive/Lydia#d4c59f8a",
@@ -1875,6 +1898,7 @@
         },
         {
           "key": "set:90",
+          "catalogueKey": "set:90",
           "items": [
             {
               "id": "Archive/Lydia#2964c10c",
@@ -1975,6 +1999,7 @@
         },
         {
           "key": "unique:275",
+          "catalogueKey": "unique:275",
           "items": [
             {
               "id": "Archive/Lydia#3be56f6e",
@@ -2064,6 +2089,7 @@
         },
         {
           "key": "item:Archive/Lydia#853458b4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#853458b4",
@@ -2127,6 +2153,7 @@
         },
         {
           "key": "unique:243",
+          "catalogueKey": "unique:243",
           "items": [
             {
               "id": "Archive/Lydia#7bc0ee5e",
@@ -2200,6 +2227,7 @@
         },
         {
           "key": "item:Archive/Lydia#e4569de5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#e4569de5",
@@ -2264,6 +2292,7 @@
         },
         {
           "key": "item:Archive/Lydia#0d561596",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#0d561596",
@@ -2333,6 +2362,7 @@
         },
         {
           "key": "item:Archive/Lydia#9b404464",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#9b404464",
@@ -2396,6 +2426,7 @@
         },
         {
           "key": "item:Archive/Lydia#49ebd334",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#49ebd334",
@@ -2460,6 +2491,7 @@
         },
         {
           "key": "item:Archive/Lydia#7cd3c2af",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#7cd3c2af",
@@ -2529,6 +2561,7 @@
         },
         {
           "key": "item:Archive/Lydia#7c9ab144",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#7c9ab144",
@@ -2603,6 +2636,7 @@
         },
         {
           "key": "unique:118",
+          "catalogueKey": "unique:118",
           "items": [
             {
               "id": "Archive/Lydia#f23cf81e",
@@ -2714,6 +2748,7 @@
         },
         {
           "key": "unique:232",
+          "catalogueKey": "unique:232",
           "items": [
             {
               "id": "Archive/Lydia#9eb45d0e",
@@ -2796,6 +2831,7 @@
         },
         {
           "key": "unique:262",
+          "catalogueKey": "unique:262",
           "items": [
             {
               "id": "Archive/Lydia#1f01c66e",

@@ -5,11 +5,15 @@ use std::cmp::Reverse;
 use std::collections::HashMap;
 
 use d2r_core::codec_tables::Category;
+use d2r_core::collection_catalogue::Catalogue;
+use d2r_core::game_mode::GameKind;
+use d2r_core::language::Language;
 use d2r_core::search::normalize;
 use d2r_core::text::not_blank;
 
 use crate::scan::items_dto::{Facet, ItemGroup, ItemPage, ItemRecord};
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
+use crate::scan::snapshot::Snapshot;
 
 /// Qualities in the order of their facet and of the sort by quality.
 const QUALITY_ORDER: [&str; 10] = [
@@ -19,13 +23,26 @@ const QUALITY_ORDER: [&str; 10] = [
 /// Rank of a quality missing from [`QUALITY_ORDER`] in the sort by quality.
 const OTHER_QUALITY_RANK: i64 = 99;
 
-/// The page of the items of `items` found by `query`, with their facets: those of the
-/// categories, qualities and base types are counted before the filter they choose from.
-pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
+/// The page of the items of `snapshot` found by `query`, with their facets.
+pub fn search_items(snapshot: &Snapshot, query: &ItemQuery) -> ItemPage {
+    let kind = snapshot.game_mode.game_kind;
+    search(&snapshot.items, query, kind, snapshot.languages.items)
+}
+
+/// The page of the items of `items`, of the kind of game `kind` and described in `language`,
+/// found by `query`, with their facets: those of the categories, qualities and base types are
+/// counted before the filter they choose from.
+fn search(
+    items: &[IndexedItem],
+    query: &ItemQuery,
+    kind: GameKind,
+    language: Language,
+) -> ItemPage {
     let categories = listed(query.category.as_deref());
     let qualities = listed(query.quality.as_deref());
     let codes = listed(query.code.as_deref());
     let key = not_blank(query.key.as_deref());
+    let catalogue = Catalogue::game(kind);
     let mut facets = Facets::default();
     let mut found: Vec<&ItemRecord> = Vec::new();
     let records = matching(items, query)
@@ -60,6 +77,7 @@ pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
             .iter()
             .map(|(key, copies)| ItemGroup {
                 key: key.clone(),
+                catalogue_key: catalogue.key_of(&copies[0].item, language),
                 items: copies.iter().map(|record| (*record).clone()).collect(),
             })
             .collect(),
@@ -287,11 +305,15 @@ mod tests {
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
-    use d2r_save::item::Item;
+    use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
 
-    use super::search_items;
     use crate::scan::items_dto::{ContentHash, Facet, ItemPage, ItemRecord, OwnerKind};
     use crate::scan::search_index::{IndexedItem, ItemPageSize, ItemQuery, Sort};
+
+    /// The page of `items`, of Reign of the Warlock and described in English, found by `query`.
+    fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
+        super::search(items, query, GameKind::Warlock, Language::En)
+    }
 
     /// The item number `n` of the active character Azula, named `name`, changed by `change`.
     fn item(n: usize, name: &str, change: impl FnOnce(&mut ItemRecord)) -> IndexedItem {
@@ -771,6 +793,116 @@ mod tests {
             entries(&page),
             [vec!["/Azula#0", "/Azula#2"], vec!["/Azula#1"]]
         );
+    }
+
+    /// The key of each entry of the page of `items`, of the kind of game `kind`, described in
+    /// `language`, with the key of its entry in the catalogue.
+    fn catalogue_keys(
+        items: Vec<Item>,
+        kind: GameKind,
+        language: Language,
+    ) -> Vec<(String, Option<&'static str>)> {
+        let items: Vec<IndexedItem> = items
+            .iter()
+            .enumerate()
+            .map(|(n, saved)| {
+                item(n, "", |record| {
+                    record.item = ItemDescriber::game(kind).describe_item(saved, 99, language);
+                })
+            })
+            .collect();
+        super::search(&items, &ItemQuery::default(), kind, language)
+            .entries
+            .into_iter()
+            .map(|group| (group.key, group.catalogue_key))
+            .collect()
+    }
+
+    fn saved(code: &str, quality: QualityData) -> Item {
+        Item {
+            code: code.to_owned(),
+            quality,
+            ..Item::new(0)
+        }
+    }
+
+    const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+
+    #[test]
+    fn a_runeword_has_the_key_of_its_catalogue_entry_in_every_language_and_on_every_base() {
+        let spirit = |code: &str| Item {
+            flags: ItemFlags::new(FLAG_RUNEWORD),
+            runeword_id: Some(20635),
+            ..saved(code, NORMAL)
+        };
+        for (language, name) in [(Language::En, "spirit"), (Language::Fr, "esprit")] {
+            assert_eq!(
+                catalogue_keys(
+                    vec![spirit("crs"), spirit("uit")],
+                    GameKind::Warlock,
+                    language
+                ),
+                [
+                    (format!("runeword:{name}:weap"), Some("runeword:spirit")),
+                    (format!("runeword:{name}:shld"), Some("runeword:spirit")),
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn a_unique_a_set_item_and_a_rune_have_the_key_of_their_catalogue_entry() {
+        for (item, key, catalogue_key) in [
+            (
+                saved("uap", QualityData::Unique { row: 248 }),
+                "unique:248",
+                "unique:248",
+            ),
+            (
+                saved("xtg", QualityData::Set { row: 92 }),
+                "set:92",
+                "set:92",
+            ),
+            (saved("r33", NORMAL), "item:/Azula#0", "rune:r33"),
+        ] {
+            assert_eq!(
+                catalogue_keys(vec![item], GameKind::Warlock, Language::Fr),
+                [(key.to_owned(), Some(catalogue_key))]
+            );
+        }
+    }
+
+    #[test]
+    fn an_item_the_catalogue_does_not_hold_has_no_catalogue_key() {
+        let magic = QualityData::Magic {
+            prefix: 0,
+            suffix: 0,
+        };
+        for item in [
+            saved("rin", magic),
+            saved("cap", NORMAL),
+            saved("gpy", NORMAL),
+        ] {
+            assert_eq!(
+                catalogue_keys(vec![item], GameKind::Warlock, Language::En),
+                [("item:/Azula#0".to_owned(), None)]
+            );
+        }
+    }
+
+    #[test]
+    fn a_unique_of_the_other_kind_of_game_has_no_catalogue_key() {
+        // a sunder charm of the Expansion, which Reign of the Warlock leaves out
+        let sunder_charm = || vec![saved("cm3", QualityData::Unique { row: 401 })];
+        for (kind, catalogue_key) in [
+            (GameKind::Expansion, Some("unique:401")),
+            (GameKind::Warlock, None),
+        ] {
+            assert_eq!(
+                catalogue_keys(sunder_charm(), kind, Language::En),
+                [("unique:401".to_owned(), catalogue_key)]
+            );
+        }
     }
 
     /// Search of the group `key` among the items whose text matches `q`.

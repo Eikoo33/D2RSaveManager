@@ -290,7 +290,7 @@ Where: `scan/search_index.rs`, `scan/item_search.rs`.
 
 Where: `scan/item_search.rs` `group_key`.
 
-The group key is `item:<id>`: the item has no unique / set row and is not a runeword.
+The group key is `item:<id>`: the item has no unique / set row and is not a runeword. Its `catalogue_key` is `None`: the collection has no entry for it.
 
 ### Export
 
@@ -477,7 +477,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    - an arm `(_, "mythic") => Sheet::Mythic`;
    - tests in `sheet.rs`'s `mod tests`: the `(QualityData, Sheet)` table of `the_other_items_are_in_the_sheet_of_their_quality`, and the keys and labels tests.
 3. **Counts**: `scan/stash_scan.rs`, `readable`, counts the uniques and sets of a shared stash by key. Nothing to do, unless the new quality must be counted there.
-4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies by `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`.
+4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies by `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`. `Catalogue::key_of` (`d2r-core` `collection_catalogue.rs`) gives `ItemGroup.catalogue_key`. Change `key_of` when the new quality has entries in the collection.
 5. **Search**: nothing to do. The label is already in the searched text (`search_index.rs` `append_item`).
 
 ### A5. Contract
@@ -615,7 +615,7 @@ For **B2 and beyond**, keep the value:
 **Filter**:
 
 1. a field of `ItemQuery` (`search_index.rs`). One of two functions applies the filter:
-   - `search_items` (`item_search.rs`), when the filter reads the group key or a facet;
+   - `search`, called by `search_items` (`item_search.rs`), when the filter reads the group key or a facet;
    - `matching` (`search_index.rs`), in the other cases;
 2. a parameter of `ItemParams` and `items()` in `backend/crates/d2r-http/src/router.rs`. Typed parameters use `deserialize_with = "boolean"` / `"number"`, giving the existing 400 errors;
 3. tests in `router/tests.rs` (query parsing) and `item_search.rs` / `search_index.rs`;

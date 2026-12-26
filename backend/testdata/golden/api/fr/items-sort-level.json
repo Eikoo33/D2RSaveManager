@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "item:aa7b2753",
+          "catalogueKey": null,
           "items": [
             {
               "id": "aa7b2753",
@@ -117,6 +118,7 @@
         },
         {
           "key": "item:e65eeacd",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e65eeacd",
@@ -208,6 +210,7 @@
         },
         {
           "key": "item:2a7ce81c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2a7ce81c",
@@ -289,6 +292,7 @@
         },
         {
           "key": "unique:301",
+          "catalogueKey": "unique:301",
           "items": [
             {
               "id": "5f60a9ad",
@@ -383,6 +387,7 @@
         },
         {
           "key": "unique:345",
+          "catalogueKey": "unique:345",
           "items": [
             {
               "id": "66bc4e0f",
@@ -564,6 +569,7 @@
         },
         {
           "key": "unique:375",
+          "catalogueKey": "unique:375",
           "items": [
             {
               "id": "9559e5f7",
@@ -659,6 +665,7 @@
         },
         {
           "key": "unique:373",
+          "catalogueKey": "unique:373",
           "items": [
             {
               "id": "2d51edbf",
@@ -732,6 +739,7 @@
         },
         {
           "key": "unique:319",
+          "catalogueKey": "unique:319",
           "items": [
             {
               "id": "3d837978",
@@ -989,6 +997,7 @@
         },
         {
           "key": "unique:436",
+          "catalogueKey": "unique:436",
           "items": [
             {
               "id": "1a402153",
@@ -1051,6 +1060,7 @@
         },
         {
           "key": "unique:248",
+          "catalogueKey": "unique:248",
           "items": [
             {
               "id": "8fb545ff",

@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "unique:401",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#caf0e5f6",
@@ -148,6 +149,7 @@
         },
         {
           "key": "unique:402",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f976938d",
@@ -215,6 +217,7 @@
         },
         {
           "key": "item:/Lydia#4b4de48d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#4b4de48d",
@@ -280,6 +283,7 @@
         },
         {
           "key": "item:/Lydia#aaa74645",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#aaa74645",
@@ -345,6 +349,7 @@
         },
         {
           "key": "item:/Lydia#08888392",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#08888392",
@@ -410,6 +415,7 @@
         },
         {
           "key": "item:Archive/Lydia#4b4de48d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#4b4de48d",
@@ -475,6 +481,7 @@
         },
         {
           "key": "item:Archive/Lydia#aaa74645",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#aaa74645",
@@ -540,6 +547,7 @@
         },
         {
           "key": "item:Archive/Lydia#08888392",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#08888392",
@@ -605,6 +613,7 @@
         },
         {
           "key": "item:/Lydia#a84e3407",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#a84e3407",
@@ -676,6 +685,7 @@
         },
         {
           "key": "item:Archive/Lydia#a84e3407",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#a84e3407",
@@ -747,6 +757,7 @@
         },
         {
           "key": "unique:359",
+          "catalogueKey": "unique:359",
           "items": [
             {
               "id": "b855555e",
@@ -1207,6 +1218,7 @@
         },
         {
           "key": "unique:430",
+          "catalogueKey": "unique:430",
           "items": [
             {
               "id": "f4c7e958",
@@ -1274,6 +1286,7 @@
         },
         {
           "key": "unique:436",
+          "catalogueKey": "unique:436",
           "items": [
             {
               "id": "1a402153",
@@ -1336,6 +1349,7 @@
         },
         {
           "key": "unique:433",
+          "catalogueKey": "unique:433",
           "items": [
             {
               "id": "b4359830",
@@ -1398,6 +1412,7 @@
         },
         {
           "key": "item:6399746f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "6399746f",
@@ -1468,6 +1483,7 @@
         },
         {
           "key": "item:a16a4e92",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a16a4e92",
@@ -1532,6 +1548,7 @@
         },
         {
           "key": "item:475e6f7f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "475e6f7f",
@@ -1597,6 +1614,7 @@
         },
         {
           "key": "item:37a6e21c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "37a6e21c",
@@ -1667,6 +1685,7 @@
         },
         {
           "key": "item:4444f456",
+          "catalogueKey": null,
           "items": [
             {
               "id": "4444f456",
@@ -1737,6 +1756,7 @@
         },
         {
           "key": "item:37555085",
+          "catalogueKey": null,
           "items": [
             {
               "id": "37555085",
@@ -1802,6 +1822,7 @@
         },
         {
           "key": "item:094108d4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "094108d4",
@@ -1865,6 +1886,7 @@
         },
         {
           "key": "item:5cee298d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5cee298d",

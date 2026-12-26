@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "unique:103",
+          "catalogueKey": "unique:103",
           "items": [
             {
               "id": "7f10ef44",
@@ -91,6 +92,7 @@
         },
         {
           "key": "item:9704f016",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9704f016",
@@ -147,6 +149,7 @@
         },
         {
           "key": "runeword:bulwark:helm",
+          "catalogueKey": "runeword:bulwark",
           "items": [
             {
               "id": "96dc7a83",
@@ -338,6 +341,7 @@
         },
         {
           "key": "item:64aab683",
+          "catalogueKey": null,
           "items": [
             {
               "id": "64aab683",
@@ -394,6 +398,7 @@
         },
         {
           "key": "unique:367",
+          "catalogueKey": "unique:367",
           "items": [
             {
               "id": "6741b58f",
@@ -496,6 +501,7 @@
         },
         {
           "key": "unique:324",
+          "catalogueKey": "unique:324",
           "items": [
             {
               "id": "67806b05",
@@ -605,6 +611,7 @@
         },
         {
           "key": "unique:335",
+          "catalogueKey": "unique:335",
           "items": [
             {
               "id": "abaf3a19",
@@ -681,6 +688,7 @@
         },
         {
           "key": "unique:110",
+          "catalogueKey": "unique:110",
           "items": [
             {
               "id": "/Lydia#55a15f36",
@@ -822,6 +830,7 @@
         },
         {
           "key": "runeword:insight:weap",
+          "catalogueKey": "runeword:insight",
           "items": [
             {
               "id": "1742323f",
@@ -1293,6 +1302,7 @@
         },
         {
           "key": "runeword:pride:weap",
+          "catalogueKey": "runeword:pride",
           "items": [
             {
               "id": "2a69cdb4",
@@ -1515,6 +1525,7 @@
         },
         {
           "key": "unique:369",
+          "catalogueKey": "unique:369",
           "items": [
             {
               "id": "817adb91",
@@ -1615,6 +1626,7 @@
         },
         {
           "key": "unique:139",
+          "catalogueKey": "unique:139",
           "items": [
             {
               "id": "8044c09e",
@@ -1681,6 +1693,7 @@
         },
         {
           "key": "unique:148",
+          "catalogueKey": "unique:148",
           "items": [
             {
               "id": "27dd474c",
@@ -1757,6 +1770,7 @@
         },
         {
           "key": "unique:389",
+          "catalogueKey": "unique:389",
           "items": [
             {
               "id": "b7f0cda9",
@@ -1868,6 +1882,7 @@
         },
         {
           "key": "runeword:treachery:tors",
+          "catalogueKey": "runeword:treachery",
           "items": [
             {
               "id": "a099ca19",

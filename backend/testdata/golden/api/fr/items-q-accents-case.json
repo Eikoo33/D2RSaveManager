@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "runeword:croissant de lune:weap",
+          "catalogueKey": "runeword:crescent moon",
           "items": [
             {
               "id": "9e2c9ad3",
@@ -206,6 +207,7 @@
         },
         {
           "key": "unique:308",
+          "catalogueKey": "unique:308",
           "items": [
             {
               "id": "33ef310e",
@@ -317,6 +319,7 @@
         },
         {
           "key": "unique:301",
+          "catalogueKey": "unique:301",
           "items": [
             {
               "id": "5f60a9ad",
@@ -411,6 +414,7 @@
         },
         {
           "key": "unique:161",
+          "catalogueKey": "unique:161",
           "items": [
             {
               "id": "db6fe31d",
@@ -504,6 +508,7 @@
         },
         {
           "key": "unique:164",
+          "catalogueKey": "unique:164",
           "items": [
             {
               "id": "92286091",
@@ -580,6 +585,7 @@
         },
         {
           "key": "unique:38",
+          "catalogueKey": "unique:38",
           "items": [
             {
               "id": "b7729bda",
@@ -656,6 +662,7 @@
         },
         {
           "key": "runeword:legislateur:weap",
+          "catalogueKey": "runeword:lawbringer",
           "items": [
             {
               "id": "210ef597",
@@ -844,6 +851,7 @@
         },
         {
           "key": "set:112",
+          "catalogueKey": "set:112",
           "items": [
             {
               "id": "62b7a020",
@@ -911,6 +919,7 @@
         },
         {
           "key": "set:13",
+          "catalogueKey": "set:13",
           "items": [
             {
               "id": "013f6cde",

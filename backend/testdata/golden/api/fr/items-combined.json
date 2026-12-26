@@ -21,6 +21,7 @@
       "entries": [
         {
           "key": "item:/Lydia#d4ff5090",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#d4ff5090",
@@ -101,6 +102,7 @@
         },
         {
           "key": "item:Archive/Lydia#d4ff5090",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#d4ff5090",
@@ -181,6 +183,7 @@
         },
         {
           "key": "item:17c661fd",
+          "catalogueKey": null,
           "items": [
             {
               "id": "17c661fd",
@@ -272,6 +275,7 @@
         },
         {
           "key": "item:75cc2269",
+          "catalogueKey": null,
           "items": [
             {
               "id": "75cc2269",
@@ -358,6 +362,7 @@
         },
         {
           "key": "item:584dcc74",
+          "catalogueKey": null,
           "items": [
             {
               "id": "584dcc74",
@@ -439,6 +444,7 @@
         },
         {
           "key": "item:/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#2f020e91",
@@ -519,6 +525,7 @@
         },
         {
           "key": "item:Archive/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#2f020e91",
@@ -599,6 +606,7 @@
         },
         {
           "key": "item:5367deef",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5367deef",
@@ -680,6 +688,7 @@
         },
         {
           "key": "item:a342669f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a342669f",
@@ -755,6 +764,7 @@
         },
         {
           "key": "item:f35a3773",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f35a3773",
@@ -846,6 +856,7 @@
         },
         {
           "key": "item:32013c61",
+          "catalogueKey": null,
           "items": [
             {
               "id": "32013c61",
