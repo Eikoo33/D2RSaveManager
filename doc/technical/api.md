@@ -627,7 +627,7 @@ Refusals:
 
 In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
+**Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the sockets, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
 
 | Example | Meaning |
 |---|---|
@@ -636,6 +636,9 @@ In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder 
 | `ber\|jah` | either one (OR), no spaces around `\|` |
 | `ring -magic` | excludes "magic" |
 | `"faster run/walk"` | exact phrase |
+| `2 sockets` | exactly 2 sockets |
+
+A number followed by a word of the sockets is one phrase. The words and the rule are in [Sockets in the searched text](../functional/business-rules.md#sockets-in-the-searched-text).
 
 **Rows of the results.** The copies of the same unique, set item or runeword make one row (`ItemGroup`). Its `key`:
 

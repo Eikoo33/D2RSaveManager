@@ -715,11 +715,39 @@ The lines logged, category `data`:
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
+| Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
+| Sockets in the searched text | `d2r-core` | `search::parse_query` | reads a query. It joins a number and the word of the sockets that follows it into one phrase (below) |
 | Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
 | Required level | `d2r-core` | `describe::required_level` | computes the required level |
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
 | Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
+
+### Sockets in the searched text
+
+`SOCKET_WORDS` of `d2r-core` `search` is the only list of the words of the sockets. Its words are in lower case, without accents. `search::normalize` puts the searched text and the query in this form. So `châsse` and `chasse` are the same search.
+
+`socket_text(count)` writes the number before each word. For an item with 2 sockets, the text is:
+
+`2 socket 2 sockets 2 socketed 2 serti 2 chasse 2 chasses 2 emplacement 2 emplacements`
+
+The words are fixed, like "ethere ethereal" for an ethereal item. The user never sees this text, so it is not in the translation files.
+
+`parse_query` reads a query in these steps:
+
+1. `normalize` removes the accents and the capitals.
+2. `split_terms` separates the terms.
+3. `join_socket_counts` looks for a term made of digits only. It joins this term and the next one when the next one is in `SOCKET_WORDS`. `2 châsses` becomes the phrase `2 chasses`.
+4. `parse_query` cuts each term at the `|`.
+5. `alternative` reads the `-` at the start of each part.
+
+Step 3 compares whole terms. A term with a `|` or a `-` is never joined. The quoted phrases give these searches:
+
+| Search | Query |
+|---|---|
+| 2 or 3 sockets | `"2 sockets\|3 sockets"` |
+| sockets, but not 2 | `sockets -"2 sockets"` |
 
 ## Game rules about items
 

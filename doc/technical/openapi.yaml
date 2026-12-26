@@ -662,8 +662,9 @@ paths:
           in: query
           required: false
           description: |
-            searched text, without accents or capitals, over the name, base, properties, socketed items and
-            owner: words (AND), `a|b` (OR), `-word` (exclusion), `"exact phrase"`
+            searched text, without accents or capitals, over the name, base, properties, sockets, socketed
+            items and owner: words (AND), `a|b` (OR), `-word` (exclusion), `"exact phrase"`, `2 sockets`
+            (exactly that number of sockets)
           schema: { type: string }
         - name: category
           in: query
