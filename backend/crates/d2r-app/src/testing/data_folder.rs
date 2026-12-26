@@ -13,7 +13,8 @@ use d2r_core::game_mode::GameMode;
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::trophy::Trophy;
 use crate::data::data_folder::{
-    CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
+    CheckedContent, DataFile, DataFileBytes, DataFolder, ExportedFiles, Manifest,
+    UnreadableDataFile, ZipEntry,
 };
 use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::time::timestamp::Timestamp;
@@ -32,6 +33,7 @@ type WriteHook = Box<dyn Fn(&DataFile, &[u8]) + Send>;
 struct State {
     files: Vec<DataFileBytes>,
     unreadable: Option<UnreadableDataFile>,
+    unreadable_logs: Vec<UnreadableDataFile>,
     /// The content a check finds in some bytes, `Other` for the bytes not listed.
     checks: Vec<(Vec<u8>, Result<CheckedContent, String>)>,
     /// The path whose write fails, and why.
@@ -60,6 +62,15 @@ impl FakeDataFolder {
     pub fn unreadable(self, path: &str, reason: &str) -> Self {
         self.state().unreadable = Some(UnreadableDataFile {
             path: path.to_owned(),
+            reason: reason.to_owned(),
+        });
+        self
+    }
+
+    /// The same folder, whose log of the overlay `log` cannot be read, for `reason`.
+    pub fn unreadable_log(self, log: DataFile, reason: &str) -> Self {
+        self.state().unreadable_logs.push(UnreadableDataFile {
+            path: log.path(),
             reason: reason.to_owned(),
         });
         self
@@ -114,11 +125,14 @@ impl FakeDataFolder {
 }
 
 impl DataFolder for FakeDataFolder {
-    fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile> {
+    fn exported_files(&self) -> Result<ExportedFiles, UnreadableDataFile> {
         let state = self.state();
         match &state.unreadable {
             Some(unreadable) => Err(unreadable.clone()),
-            None => Ok(state.files.clone()),
+            None => Ok(ExportedFiles {
+                files: state.files.clone(),
+                unreadable_logs: state.unreadable_logs.clone(),
+            }),
         }
     }
 
