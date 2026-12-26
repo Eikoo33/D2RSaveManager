@@ -16,8 +16,9 @@ use d2r_core::skills_and_classes::class_name;
 use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
-use d2r_core::statistics::damage::mercenary_damage;
-use d2r_core::statistics::defense::mercenary_defense;
+use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rating};
+use d2r_core::statistics::damage::{Damage, character_damage, mercenary_damage};
+use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
@@ -35,7 +36,7 @@ use crate::scan::saves_dto::{
 };
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
 use crate::scan::statistics_dto::{
-    AdvancedStatLine, CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames,
+    AdvancedStatLine, CharacterStats, DamageLine, DetailedValue, MercenaryStats, SourceNames,
     StatBreakdown,
 };
 use crate::scan::{
@@ -304,8 +305,21 @@ fn wearers(
         item_id: &character_item_id,
         set: &set,
     };
+    let statistics = character_statistics(kind, character);
+    let dexterity = statistics
+        .equipped
+        .each_ref()
+        .map(|values| values.dexterity);
+    let defense = [
+        (WeaponSet::First, dexterity[0]),
+        (WeaponSet::Second, dexterity[1]),
+    ]
+    .map(|(weapon_set, dexterity)| {
+        let defense = character_defense(kind, character, weapon_set, dexterity);
+        DetailedValue::of_defense(defense, &character_names)
+    });
     let stats = CharacterStats::new(
-        character_statistics(kind, character),
+        statistics,
         character_breakdown(kind, character)
             .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
         [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
@@ -313,6 +327,15 @@ fn wearers(
                 character_advanced_lines(kind, character, weapon_set, languages.items),
                 &character_names,
             )
+        }),
+        defense,
+        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+            let rating = character_attack_rating(kind, character, weapon_set);
+            DetailedValue::of_attack_rating(rating, &character_names)
+        }),
+        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+            character_damage(kind, character, weapon_set)
+                .map(|damages| damage_lines(damages, &character_names))
         }),
         [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
             ids(
@@ -333,26 +356,27 @@ fn wearers(
         .zip(mercenary_breakdown(kind, character))
         .zip(mercenary_damage(kind, character))
         .zip(mercenary_advanced_lines(kind, character, languages.items))
-        .map(|(((statistics, breakdown), damage), advanced)| {
-            let defense = mercenary_defense(
-                kind,
-                character,
-                statistics.base.dexterity,
-                statistics.equipped.dexterity,
-            )
-            .expect("a mercenary with statistics has a defense");
-            MercenaryStats::new(
-                statistics,
-                StatBreakdown::new(breakdown, &mercenary_names),
-                advanced_stat_lines(advanced, &mercenary_names),
-                MercenaryDefense::new(defense, &mercenary_names),
-                damage
-                    .into_iter()
-                    .map(|damage| DamageLine::new(damage, &mercenary_names))
-                    .collect(),
-                ids(mercenary_unusable(kind, character), mercenary_records),
-            )
-        });
+        .zip(mercenary_attack_rating(kind, character))
+        .map(
+            |((((statistics, breakdown), damage), advanced), attack_rating)| {
+                let defense = mercenary_defense(
+                    kind,
+                    character,
+                    statistics.base.dexterity,
+                    statistics.equipped.dexterity,
+                )
+                .expect("a mercenary with statistics has a defense");
+                MercenaryStats::new(
+                    statistics,
+                    StatBreakdown::new(breakdown, &mercenary_names),
+                    advanced_stat_lines(advanced, &mercenary_names),
+                    DetailedValue::of_defense(defense, &mercenary_names),
+                    DetailedValue::of_attack_rating(attack_rating, &mercenary_names),
+                    damage_lines(damage, &mercenary_names),
+                    ids(mercenary_unusable(kind, character), mercenary_records),
+                )
+            },
+        );
     let mercenary = Mercenaries::game(kind)
         .identity(
             character,
@@ -383,6 +407,14 @@ fn advanced_stat_lines(lines: Vec<AdvancedLine>, names: &SourceNames<'_>) -> Vec
     lines
         .into_iter()
         .map(|line| AdvancedStatLine::new(line, names))
+        .collect()
+}
+
+/// The damages `damages` of a wearer, their sources named by `names`.
+fn damage_lines(damages: Vec<Damage>, names: &SourceNames<'_>) -> Vec<DamageLine> {
+    damages
+        .into_iter()
+        .map(|damage| DamageLine::new(damage, names))
         .collect()
 }
 
@@ -466,7 +498,7 @@ mod tests {
     };
     use crate::scan::skills_dto::{SkillBonus, SkillBonusKind, SkillTrees};
     use crate::scan::statistics_dto::{
-        AdvancedStatLine, CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense,
+        AdvancedStatLine, CharacterStats, DamageKind, DamageLine, DamageSourceLine, DetailedValue,
         MercenaryStats, SourceKind, SourceLine,
     };
     use crate::scan::{Languages, MiscItems, ScanView};
@@ -802,6 +834,126 @@ mod tests {
         );
     }
 
+    /// The line of `detail` of kind `kind`, of the item `name` when it has one, of value `value`.
+    fn source_line(
+        detail: &CharacterDetail,
+        kind: SourceKind,
+        name: Option<&str>,
+        value: i64,
+    ) -> SourceLine {
+        SourceLine {
+            kind,
+            name: name.map(str::to_owned),
+            item_id: name.map(|name| id_of(detail, name)),
+            pieces: None,
+            value,
+        }
+    }
+
+    #[test]
+    fn the_defense_of_the_character_names_its_sources_in_the_item_language() {
+        let detail = eikar("", FRENCH_ITEMS);
+        let line = |kind, name, value| source_line(&detail, kind, name, value);
+        let [first, second] = &detail.stats.defense;
+        // 259 in the game with the weapon set II; the grimoire is in the weapon set I
+        assert_eq!(first.with_items, 383);
+        assert_eq!(
+            second,
+            &DetailedValue {
+                base: 5,
+                with_items: 259,
+                sources: vec![
+                    line(SourceKind::Base, None, 5),
+                    line(SourceKind::Item, Some("Cimier arlequin"), 102),
+                    line(SourceKind::Item, Some("Maillon de l’araignée"), 126),
+                    line(SourceKind::Item, Some("Poings du mage"), 25),
+                    line(SourceKind::Dexterity, None, 1),
+                ],
+            }
+        );
+    }
+
+    #[test]
+    fn the_attack_rating_of_the_character_names_its_sources_in_the_item_language() {
+        let detail = eikar("", FRENCH_ITEMS);
+        let line = |kind, name, value| source_line(&detail, kind, name, value);
+        // 209 in the game with the weapon set II
+        let expected = DetailedValue {
+            base: 70,
+            with_items: 209,
+            sources: vec![
+                line(SourceKind::Base, None, 70),
+                line(SourceKind::Item, Some("Poigne de pierre"), 28),
+                line(SourceKind::Item, Some("Tour inéluctable"), 76),
+                line(SourceKind::Dexterity, None, 35),
+            ],
+        };
+        assert_eq!(detail.stats.attack_rating, [expected.clone(), expected]);
+    }
+
+    #[test]
+    fn the_defense_of_the_character_counts_the_dexterity_of_each_weapon_set() {
+        // `dexterity`: 40 on the dagger of the weapon set II, a quarter of it in the defense
+        const DEXTERITY: i32 = 2;
+        let character = Character {
+            level: 50,
+            strength: 100,
+            dexterity: 100,
+            items: vec![giving("dgr", 11, &[(DEXTERITY, 40)])],
+            ..Character::default()
+        };
+        let defense = azula(character, ENGLISH).stats.defense;
+        assert_eq!(defense.map(|defense| defense.with_items), [25, 35]);
+    }
+
+    #[test]
+    fn the_attack_rating_of_the_character_is_that_of_each_weapon_set() {
+        // `tohit`: 10 on the dagger of the weapon set I, 20 on that of the weapon set II
+        const ATTACK_RATING: i32 = 19;
+        let character = Character {
+            level: 50,
+            strength: 100,
+            dexterity: 100,
+            items: vec![
+                giving("dgr", 4, &[(ATTACK_RATING, 10)]),
+                giving("dgr", 11, &[(ATTACK_RATING, 20)]),
+            ],
+            ..Character::default()
+        };
+        let [first, second] = azula(character, ENGLISH).stats.attack_rating;
+        assert_eq!(first.with_items - first.base, 10);
+        assert_eq!(second.with_items - second.base, 20);
+    }
+
+    #[test]
+    fn the_damage_of_the_character_is_that_of_the_weapon_of_each_weapon_set() {
+        // a dagger in the weapon set I, a club in the weapon set II
+        let damage = |items| {
+            let character = Character {
+                class_id: 4,
+                level: 50,
+                strength: 100,
+                dexterity: 100,
+                items,
+                ..Character::default()
+            };
+            azula(character, FRENCH_ITEMS).stats.damage
+        };
+        let [first, second] = damage(vec![giving("dgr", 4, &[]), giving("clb", 11, &[])]);
+        let weapon = |damage: Option<Vec<DamageLine>>| {
+            let lines = damage.expect("the damages of one weapon");
+            assert_eq!(lines.len(), 1);
+            assert_eq!(lines[0].kind, DamageKind::Physical);
+            lines[0].sources[0].name.clone()
+        };
+        assert_eq!(weapon(first).as_deref(), Some("Dague"));
+        assert_eq!(weapon(second).as_deref(), Some("Massue"));
+        // a barbarian with a weapon in each hand in the weapon set I, bare hands in the other
+        let [first, second] = damage(vec![giving("dgr", 4, &[]), giving("clb", 5, &[])]);
+        assert_eq!(first, None);
+        assert!(second.is_some());
+    }
+
     /// The detail of Ilda, its items named in French.
     fn ilda_in_french() -> CharacterDetail {
         let file = "Ilda.d2s";
@@ -832,7 +984,7 @@ mod tests {
                 .as_ref()
                 .expect("a known mercenary")
                 .defense,
-            MercenaryDefense {
+            DetailedValue {
                 base: 1487,
                 with_items: 2568,
                 sources: vec![
@@ -840,6 +992,26 @@ mod tests {
                     line(SourceKind::Item, Some("Visage d’Andarielle"), 359),
                     line(SourceKind::Item, Some("Traîtrise"), 721),
                     line(SourceKind::Dexterity, None, 1),
+                ],
+            }
+        );
+    }
+
+    #[test]
+    fn the_attack_rating_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let detail = ilda_in_french();
+        let mercenary = detail.mercenary_stats.as_ref().expect("a known mercenary");
+        let line = |kind, value| source_line(&detail, kind, None, value);
+        // the 182 % of its Insight are a single part, that of the percent
+        assert_eq!(
+            mercenary.attack_rating,
+            DetailedValue {
+                base: 2506,
+                with_items: 7137,
+                sources: vec![
+                    line(SourceKind::Base, 2506),
+                    line(SourceKind::Dexterity, 25),
+                    line(SourceKind::Percent, 4606),
                 ],
             }
         );
@@ -991,6 +1163,9 @@ mod tests {
                 character_statistics(GameKind::Warlock, &character),
                 detail.stats.equipped_sources.clone(),
                 detail.stats.advanced.clone(),
+                detail.stats.defense.clone(),
+                detail.stats.attack_rating.clone(),
+                detail.stats.damage.clone(),
                 detail.stats.unusable_items.clone()
             )
         );
@@ -1004,6 +1179,7 @@ mod tests {
                     mercenary.equipped_sources.clone(),
                     mercenary.advanced.clone(),
                     mercenary.defense.clone(),
+                    mercenary.attack_rating.clone(),
                     mercenary.damage.clone(),
                     mercenary.unusable_items.clone()
                 ))

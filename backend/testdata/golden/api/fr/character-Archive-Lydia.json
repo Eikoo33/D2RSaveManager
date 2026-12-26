@@ -4528,6 +4528,328 @@
             }
           ]
         ],
+        "defense": [
+          {
+            "base": 30,
+            "withItems": 159,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Tranchant du rasoir",
+                "itemId": "Archive/Lydia#7bc0ee5e",
+                "pieces": null,
+                "value": 103
+              },
+              {
+                "kind": "item",
+                "name": "Rôdeur du Corbeau",
+                "itemId": "Archive/Lydia#853458b4",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 9
+              }
+            ]
+          },
+          {
+            "base": 30,
+            "withItems": 159,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Tranchant du rasoir",
+                "itemId": "Archive/Lydia#7bc0ee5e",
+                "pieces": null,
+                "value": 103
+              },
+              {
+                "kind": "item",
+                "name": "Rôdeur du Corbeau",
+                "itemId": "Archive/Lydia#853458b4",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 9
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 585,
+            "withItems": 1048,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 585
+              },
+              {
+                "kind": "item",
+                "name": "Prise de la Mort",
+                "itemId": "Archive/Lydia#d4ff5090",
+                "pieces": null,
+                "value": 43
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "itemId": "Archive/Lydia#3be56f6e",
+                "pieces": null,
+                "value": 240
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 180
+              }
+            ]
+          },
+          {
+            "base": 585,
+            "withItems": 1048,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 585
+              },
+              {
+                "kind": "item",
+                "name": "Prise de la Mort",
+                "itemId": "Archive/Lydia#d4ff5090",
+                "pieces": null,
+                "value": 43
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "itemId": "Archive/Lydia#3be56f6e",
+                "pieces": null,
+                "value": 240
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 180
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 25,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "Archive/Lydia#d4ff5090",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "Archive/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme majeur de Fletcher d’amputation",
+                  "itemId": "Archive/Lydia#a84e3407",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 3
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 6
+                }
+              ]
+            },
+            {
+              "kind": "cold",
+              "min": 15,
+              "max": 45,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "min": 15,
+                  "max": 45
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 2,
+              "max": 51,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur smaragdin des tempêtes",
+                  "itemId": "Archive/Lydia#173a5bd2",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 21
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 25,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "Archive/Lydia#d4ff5090",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "Archive/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme majeur de Fletcher d’amputation",
+                  "itemId": "Archive/Lydia#a84e3407",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 3
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 6
+                }
+              ]
+            },
+            {
+              "kind": "cold",
+              "min": 15,
+              "max": 45,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "min": 15,
+                  "max": 45
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 2,
+              "max": 51,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur smaragdin des tempêtes",
+                  "itemId": "Archive/Lydia#173a5bd2",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 21
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [
             "Archive/Lydia#69edc693",
@@ -4920,6 +5242,19 @@
               "itemId": null,
               "pieces": null,
               "value": 1600
+            }
+          ]
+        },
+        "attackRating": {
+          "base": 2680,
+          "withItems": 2680,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2680
             }
           ]
         },
