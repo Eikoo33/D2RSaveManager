@@ -4424,6 +4424,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | any other address | `OverlayBand` | 148 × 26 px |
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
+- On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. The card then takes the width of its window (`max-width: 100%` in `OverlaySurface`), so its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.

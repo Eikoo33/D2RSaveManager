@@ -1218,6 +1218,16 @@ describe('rows of the Favourites sub-tab', () => {
   })
 })
 
+describe('card of the overlay', () => {
+  // the shell makes the window of the card narrower on a screen under 960 logical px (`placement.rs` of d2r-overlay):
+  // a card that kept its 304 px would have its close button cut
+  it('is never wider than its window', () => {
+    const card = rule(scoped('OverlaySurface'), '.overlay-surface.floats')
+    expect(card).toContain('width: 304px;')
+    expect(card).toContain('max-width: 100%;')
+  })
+})
+
 describe('vertical gold bar of a selection', () => {
   const WIDTH = 'var(--selection-bar)'
   // on a border of the row: its first pixel is the gold left border, the rest is inside
