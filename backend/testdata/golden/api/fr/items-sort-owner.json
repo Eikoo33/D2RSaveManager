@@ -631,6 +631,24 @@
                   "+2 de mana après chaque victime",
                   "Réduit les prix des marchands de 15%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 357,
+                    "min": 320,
+                    "max": 380,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 9,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {

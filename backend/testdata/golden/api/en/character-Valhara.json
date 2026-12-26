@@ -1967,6 +1967,24 @@
               "+12% Damage Taken Goes To Mana",
               "+1 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 8,
+                "min": 8,
+                "max": 12,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 8,
+                "value": 30,
+                "min": 25,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -2543,6 +2561,16 @@
               "+50 to Attack Rating against Undead",
               "+10 to Dexterity"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 187,
+                "min": 180,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -2764,6 +2792,16 @@
               "Regenerate Mana 16%",
               "Cannot Be Frozen",
               "30% Better Chance of Getting Magic Items"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 386,
+                "min": 300,
+                "max": 390,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [
@@ -2994,6 +3032,32 @@
               "Physical Damage Received Reduced by 13%",
               "Damage Reduced by 7"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 91,
+                "min": 75,
+                "max": 100,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 13,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 6,
+                "min": 4,
+                "max": 6,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -3156,6 +3220,24 @@
               "+10 to Vitality",
               "Replenish Life +8",
               "168% Extra Gold from Monsters (Based on Character Level)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 299,
+                "min": 260,
+                "max": 300,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 20,
+                "min": 16,
+                "max": 20,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

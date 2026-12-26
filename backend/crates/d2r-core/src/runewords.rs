@@ -6,12 +6,27 @@ use d2r_save::txt_table::TxtTable;
 
 use crate::game_mode::GameKind;
 use crate::per_kind::{PerKind, excel};
+use crate::properties::Property;
+use crate::properties::columns::{PropertyColumns, numbered_properties};
+use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
 
 /// Runewords of each kind of game, parsed on first use.
 static GAME_RUNEWORDS: PerKind<Runewords> = PerKind::new(
-    || Runewords::parse(excel!("expansion", "runes"), StringTable::game()),
-    || Runewords::parse(excel!("reign-of-the-warlock", "runes"), StringTable::game()),
+    || {
+        Runewords::parse(
+            excel!("expansion", "runes"),
+            StringTable::game(),
+            SkillsAndClasses::game(GameKind::Expansion),
+        )
+    },
+    || {
+        Runewords::parse(
+            excel!("reign-of-the-warlock", "runes"),
+            StringTable::game(),
+            SkillsAndClasses::game(GameKind::Warlock),
+        )
+    },
 );
 
 /// A runeword of `runes.txt`.
@@ -25,7 +40,14 @@ pub struct RunewordDef {
     pub complete: bool,
     /// Codes of its runes, in the order they go into the item (`Rune1` to `Rune6`).
     pub runes: Vec<String>,
+    /// Its properties (`T1Code1` to `T1Code7`, with their `T1Param`, `T1Min` and `T1Max`), in
+    /// the order of the columns, those of its runes left out. `value` is the `T1Min` of the
+    /// table.
+    pub properties: Vec<Property>,
 }
+
+/// Columns of a property of a runeword (`T1Code1`…).
+const RUNEWORD_PROPERTY: PropertyColumns = ["T1Code", "T1Param", "T1Min", "T1Max"];
 
 /// Runewords.
 pub struct Runewords {
@@ -40,12 +62,13 @@ impl Runewords {
         GAME_RUNEWORDS.get(kind)
     }
 
-    /// Parses the text of `runes.txt`; the keys of the names are looked up in `strings`.
+    /// Parses the text of `runes.txt`; the keys of the names are looked up in `strings`, a
+    /// skill a property names in `skills`.
     ///
     /// # Panics
     ///
     /// If the key of a name is not in `strings` (the game files have every key).
-    pub fn parse(runes: &str, strings: &StringTable) -> Runewords {
+    pub fn parse(runes: &str, strings: &StringTable, skills: &SkillsAndClasses) -> Runewords {
         let table = TxtTable::parse(runes);
         let mut runewords = Vec::new();
         let mut by_string_id = HashMap::new();
@@ -65,6 +88,7 @@ impl Runewords {
                     .filter(|code| !code.is_empty())
                     .map(str::to_owned)
                     .collect(),
+                properties: numbered_properties(&table, row, RUNEWORD_PROPERTY, 7, skills),
             });
         }
         Runewords {
@@ -93,7 +117,13 @@ impl Runewords {
 mod tests {
     use super::{RunewordDef, Runewords};
     use crate::game_mode::GameKind;
+    use crate::properties::Property;
+    use crate::skills_and_classes::SkillsAndClasses;
     use crate::string_table::StringTable;
+
+    fn skills() -> &'static SkillsAndClasses {
+        SkillsAndClasses::game(GameKind::Warlock)
+    }
 
     fn runewords() -> Runewords {
         let strings = StringTable::parse(&[r#"[
@@ -104,6 +134,7 @@ mod tests {
              Runeword1\t1\tr31\tr06\tr08\n\
              Runeword2\t\t\t\t\n",
             &strings,
+            skills(),
         )
     }
 
@@ -116,6 +147,7 @@ mod tests {
                 name_id: 20508,
                 complete: false,
                 runes: Vec::new(),
+                properties: Vec::new(),
             })
         );
     }
@@ -151,6 +183,38 @@ mod tests {
         assert_eq!(runes(20508), Some(Vec::new()));
     }
 
+    /// Property `code` of parameter `param`, from `min` to `max`.
+    fn range(code: &str, param: i32, min: i32, max: i32) -> Property {
+        Property {
+            code: code.to_owned(),
+            param,
+            value: min,
+            max,
+        }
+    }
+
+    #[test]
+    fn the_properties_of_a_runeword_in_the_order_of_the_columns() {
+        let strings =
+            StringTable::parse(&[r#"[{"id":20507,"Key":"Runeword1","enUS":"","frFR":""}]"#]);
+        // a column left empty, a parameter that names a skill, the seventh and last property
+        let runewords = Runewords::parse(
+            "Name\tT1Code1\tT1Param1\tT1Min1\tT1Max1\tT1Code3\tT1Param3\tT1Min3\tT1Max3\t\
+             T1Code7\tT1Param7\tT1Min7\tT1Max7\n\
+             Runeword1\tdmg%\t\t200\t260\taura\tMight\t1\t3\tskilltab\t10\t2\t2\n",
+            &strings,
+            skills(),
+        );
+        assert_eq!(
+            runewords.all()[0].properties,
+            [
+                range("dmg%", 0, 200, 260),
+                range("aura", 98, 1, 3),
+                range("skilltab", 10, 2, 2),
+            ]
+        );
+    }
+
     #[test]
     fn else_a_runeword_by_its_row_in_the_table() {
         let runewords = runewords();
@@ -167,7 +231,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "runeword name in the strings")]
     fn a_runeword_name_missing_from_the_strings_is_a_bug_of_the_tables() {
-        Runewords::parse("Name\nRuneword1\n", &StringTable::parse(&["[]"]));
+        Runewords::parse("Name\nRuneword1\n", &StringTable::parse(&["[]"]), skills());
     }
 
     #[test]
@@ -199,6 +263,23 @@ mod tests {
         assert_eq!(runes(20635).as_deref(), Some("r07 r10 r09 r11"));
         assert_eq!(runes(20575).as_deref(), Some("r31 r23 r31 r29 r31 r30"));
         assert_eq!(runes(27650).as_deref(), Some("r24 r08 r16"));
+    }
+
+    #[test]
+    fn the_properties_of_runewords_of_the_game() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let runeword = |saved_id| {
+                let runeword = Runewords::game(kind).runeword(saved_id);
+                &runeword.expect("a runeword").properties
+            };
+            // Fortitude: a range of life per level, without parameter
+            assert!(runeword(20547).contains(&range("hp/lvl", 0, 8, 12)));
+            // Insight: an aura and a skill named by the table, Meditation and Critical Strike
+            assert!(runeword(20568).contains(&range("aura", 120, 12, 17)));
+            assert!(runeword(20568).contains(&range("oskill", 9, 1, 6)));
+            // Armageddon, a row the game does not make
+            assert_eq!(runeword(20508), &[]);
+        }
     }
 
     #[test]

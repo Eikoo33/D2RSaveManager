@@ -1,5 +1,5 @@
-//! Rolls of a unique or set item: for each value the game picked when it made the item, the
-//! value the item holds and the range the tables give it.
+//! Rolls of a unique item, a set item or a runeword: for each value the game picked when it made
+//! the item, the value the item holds and the range the tables give it.
 
 use d2r_save::item::{Item, ItemStat, QualityData};
 use serde::Serialize;
@@ -33,10 +33,11 @@ pub struct RolledValue {
     /// a roll the item does not hold, a damage that a socketed item hides.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub line: Option<usize>,
-    /// Value the item holds, without what its sockets add; `None` when it holds none, as an
-    /// item made with older tables.
+    /// Value the item holds, without what its sockets add, nor the stats of the base for a
+    /// runeword; `None` when it holds none, as an item made with older tables. The number saved:
+    /// a value per level is in eighths of a point (the life of Fortitude).
     pub value: Option<i32>,
-    /// Lowest value the game picks.
+    /// Lowest value the game picks, in the unit of `value`.
     pub min: i32,
     /// Highest value the game picks, the best one; for the sockets, never more than the base
     /// takes.
@@ -63,13 +64,15 @@ struct Held<'a> {
 
 impl ItemDescriber<'_> {
     /// The rolls of `item`, of the base `base`, whose card shows `properties`, then the lists of
-    /// bonuses `set_bonuses` one after another, in `language`.
+    /// bonuses `set_bonuses` one after another, in `language`, for a character of
+    /// `character_level`.
     pub(super) fn rolls(
         &self,
         item: &Item,
         base: &ItemBase,
         properties: &Properties,
         set_bonuses: &[Properties],
+        character_level: i32,
         language: Language,
     ) -> Vec<RolledValue> {
         let tables = self.uniques_and_sets;
@@ -83,18 +86,31 @@ impl ItemDescriber<'_> {
                 .map_or((&[], &[]), |item| (&item.properties, &item.own_bonuses)),
             _ => (&[], &[]),
         };
-        let held = Held {
+        let runeword = item
+            .runeword_id
+            .and_then(|saved_id| self.runewords.runeword(saved_id))
+            .map_or(&[][..], |runeword| &runeword.properties);
+        let of_properties = |stats| Held {
             place: RollPlace::Properties,
-            stats: &item.stats,
+            stats,
             lines: &properties.stats,
             first_line: 0,
         };
-        let own = own.iter().map(|property| (property, held));
+        let own = own
+            .iter()
+            .map(|property| (property, of_properties(&item.stats)));
+        // saved apart from the stats of the item: those of a superior base are no part of them
+        let runeword = runeword
+            .iter()
+            .map(|property| (property, of_properties(&item.runeword_stats)));
         let bonuses = bonuses
             .iter()
             .map(|(list, property)| (property, set_bonus_list(item, set_bonuses, *list)));
-        own.chain(bonuses)
-            .filter_map(|(property, held)| self.rolled_value(property, item, base, held, language))
+        own.chain(runeword)
+            .chain(bonuses)
+            .filter_map(|(property, held)| {
+                self.rolled_value(property, item, base, held, character_level, language)
+            })
             .collect()
     }
 
@@ -106,6 +122,7 @@ impl ItemDescriber<'_> {
         item: &Item,
         base: &ItemBase,
         held: Held,
+        character_level: i32,
         language: Language,
     ) -> Option<RolledValue> {
         let Roll {
@@ -128,7 +145,13 @@ impl ItemDescriber<'_> {
                 });
                 let value = stat.map(|stat| stat.value);
                 // no text: the card never shows this value (the durability)
-                let text = self.roll_text(property, value.unwrap_or(min), layer, language)?;
+                let text = self.roll_text(
+                    property,
+                    value.unwrap_or(min),
+                    layer,
+                    character_level,
+                    language,
+                )?;
                 let line = stat.and_then(|stat| {
                     held.lines
                         .iter()
@@ -154,12 +177,14 @@ impl ItemDescriber<'_> {
         })
     }
 
-    /// Text of the roll `property` alone, of value `value`, its stats on the layer `layer`.
+    /// Text of the roll `property` alone, of value `value`, its stats on the layer `layer`, for
+    /// a character of `character_level` (a value per level: the life of Fortitude).
     fn roll_text(
         &self,
         property: &Property,
         value: i32,
         layer: i32,
+        character_level: i32,
         language: Language,
     ) -> Option<String> {
         let stats: Vec<ItemStat> = self
@@ -172,8 +197,9 @@ impl ItemDescriber<'_> {
                 ..stat
             })
             .collect();
-        // no roll of a unique or set item is a value per level: any level gives the same text
-        self.describe_stats(&stats, 1, language).into_iter().next()
+        self.describe_stats(&stats, character_level, language)
+            .into_iter()
+            .next()
     }
 }
 
@@ -201,7 +227,7 @@ fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemFlags, ItemStat, QualityData};
+    use d2r_save::item::{FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData};
 
     use super::{Carrier, Property, Roll, RollPlace, RolledValue};
     use crate::describe::described_item::DescribedItem;
@@ -222,12 +248,22 @@ mod tests {
     const MAXDURABILITY: i32 = 73;
     const ITEM_ATTACKERTAKESDAMAGE: i32 = 78;
     const ITEM_MAGICBONUS: i32 = 80;
+    const ITEM_NONCLASSSKILL: i32 = 97;
     const ITEM_SINGLESKILL: i32 = 107;
+    const ITEM_TOHIT_PERCENT: i32 = 119;
+    const ITEM_AURA: i32 = 151;
+    const ITEM_HP_PERLEVEL: i32 = 216;
 
     // skills.txt
+    const CRITICAL_STRIKE: i32 = 9;
     const FIRE_MASTERY: i32 = 61;
     const LIGHTNING_MASTERY: i32 = 63;
     const COLD_MASTERY: i32 = 65;
+    const MEDITATION: i32 = 120;
+
+    // item-runes.json: what a save holds for a runeword
+    const FORTITUDE: u16 = 20547;
+    const INSIGHT: u16 = 20568;
 
     /// Identified item of the base `code` and of the row `quality`, holding the stats
     /// `(id, layer, value)`.
@@ -297,6 +333,87 @@ mod tests {
                 roll(2, 38, 30, 50),
                 roll(0, 190, 150, 190),
                 roll(1, 5, 5, 10)
+            ]
+        );
+    }
+
+    /// Runeword `saved_id` made in the base `code`, whose list of the runeword holds `stats`.
+    fn runeword(code: &str, saved_id: u16, stats: &[(i32, i32, i32)]) -> Item {
+        Item {
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_RUNEWORD),
+            runeword_id: Some(saved_id),
+            runeword_stats: self::stats(stats),
+            ..item(code, QualityData::Normal { charm_affix: None }, &[])
+        }
+    }
+
+    #[test]
+    fn each_roll_of_a_runeword_gives_the_value_of_the_runeword_alone() {
+        let mut insight = runeword(
+            "7pa",
+            INSIGHT,
+            &[
+                (ITEM_MAXDAMAGE_PERCENT, 0, 240),
+                (ITEM_MINDAMAGE_PERCENT, 0, 240),
+                (ITEM_NONCLASSSKILL, CRITICAL_STRIKE, 4),
+                (ITEM_TOHIT_PERCENT, 0, 208),
+                (ITEM_AURA, MEDITATION, 15),
+            ],
+        );
+        let rolls = [
+            roll(1, 240, 200, 260),
+            roll(2, 208, 180, 250),
+            roll(3, 4, 1, 6),
+            roll(0, 15, 12, 17),
+        ];
+        let plain = describe(&insight);
+        assert_eq!(
+            plain.properties,
+            [
+                "Level 15 Meditation Aura When Equipped",
+                "+240% Enhanced Damage",
+                "208% Bonus to Attack Rating",
+                "+4 to Critical Strike",
+            ]
+        );
+        assert_eq!(plain.rolls, rolls);
+        // a superior base of 15 % of damage, with a jewel of 20 % of attack rating: the card
+        // shows the sums, the rolls stay those of the runeword
+        insight.quality = QualityData::Superior { row: 0 };
+        insight.stats = stats(&[
+            (ITEM_MAXDAMAGE_PERCENT, 0, 15),
+            (ITEM_MINDAMAGE_PERCENT, 0, 15),
+        ]);
+        insight.socketed = vec![item(
+            "jew",
+            QualityData::Magic {
+                prefix: 0,
+                suffix: 0,
+            },
+            &[(ITEM_TOHIT_PERCENT, 0, 20)],
+        )];
+        let superior = describe(&insight);
+        assert_eq!(
+            superior.properties[1..3],
+            ["+255% Enhanced Damage", "228% Bonus to Attack Rating"]
+        );
+        assert_eq!(superior.rolls, rolls);
+    }
+
+    #[test]
+    fn the_roll_of_a_value_per_level_is_the_value_saved_not_the_one_of_the_card() {
+        // Fortitude: 8 to 12 eighths of a point of life per level, for a character of level 50
+        let fortitude = describe(&runeword("utp", FORTITUDE, &[(ITEM_HP_PERLEVEL, 0, 9)]));
+        assert_eq!(
+            fortitude.properties,
+            ["+56 to Life (Based on Character Level)"]
+        );
+        assert_eq!(fortitude.rolls[0], roll(0, 9, 8, 12));
+        assert_eq!(
+            describe(&runeword("utp", FORTITUDE, &[])).rolls,
+            [
+                missing("+50 to Life (Based on Character Level)", 8, 12),
+                missing("All Resistances +25", 25, 30),
             ]
         );
     }
@@ -610,6 +727,12 @@ mod tests {
     }
 
     #[test]
+    fn a_runeword_unknown_to_the_table_has_no_roll() {
+        let magic_find = [(ITEM_MAGICBONUS, 0, 38)];
+        assert_eq!(describe(&runeword("utp", 9999, &magic_find)).rolls, []);
+    }
+
+    #[test]
     fn an_item_without_a_known_row_or_of_another_quality_has_no_roll() {
         let magic_find = [(ITEM_MAGICBONUS, 0, 38)];
         for quality in [
@@ -649,16 +772,24 @@ mod tests {
 
     #[test]
     fn the_rolls_of_the_game_are_read_as_the_item_saves_them() {
-        for (kind, expected) in [(GameKind::Expansion, 690), (GameKind::Warlock, 810)] {
+        let life_per_level = Property {
+            code: "hp/lvl".to_owned(),
+            param: 0,
+            value: 8,
+            max: 12,
+        };
+        for (kind, expected) in [(GameKind::Expansion, 814), (GameKind::Warlock, 949)] {
             let describer = ItemDescriber::game(kind);
             let ItemDescriber {
                 codec,
                 properties,
                 uniques_and_sets,
+                runewords,
                 ..
             } = describer;
             let bonus = |(_, bonus): &(u8, Property)| bonus.clone();
-            // the lists saved together: the properties of each row, its own set bonuses
+            // the lists saved together: the properties of each row, its own set bonuses, the
+            // properties of a runeword
             let mut lists: Vec<Vec<Property>> = Vec::new();
             lists.extend(
                 uniques_and_sets
@@ -670,7 +801,9 @@ mod tests {
                 lists.push(row.properties.clone());
                 lists.push(row.own_bonuses.iter().map(bonus).collect());
             }
+            lists.extend(runewords.all().iter().map(|row| row.properties.clone()));
             let mut rolls = 0;
+            let mut per_level = 0;
             let mut without_text = 0;
             for list in &lists {
                 for (rank, property) in list.iter().enumerate() {
@@ -683,6 +816,21 @@ mod tests {
                     // a missing roll is never a value of 0, which an item does not save
                     let bounds = (property.value.signum(), property.max.signum());
                     assert!([(1, 1), (-1, -1)].contains(&bounds), "{property:?}");
+                    // no other property of the list adds to the value saved
+                    let twins = list.iter().filter(|other| {
+                        (&other.code, other.param) == (&property.code, property.param)
+                    });
+                    assert_eq!(twins.count(), 1, "{property:?}");
+                    let others = list.iter().enumerate().filter(|&(other, _)| other != rank);
+                    for stat in others.flat_map(|(_, other)| properties.stats(codec, other)) {
+                        let same = ids.contains(&stat.id) & (stat.layer == *layer);
+                        assert!(!same, "{property:?}");
+                    }
+                    // the life per level of Fortitude: its text depends on the character
+                    if *property == life_per_level {
+                        per_level += 1;
+                        continue;
+                    }
                     for id in ids {
                         // the text shows the value saved: neither a value per level nor a
                         // description function that converts it
@@ -695,7 +843,7 @@ mod tests {
                     }
                     // the number of the text is the value saved, apart from the sign: a text
                     // such as "-5% to Enemy Fire Resistance" writes a minus itself
-                    let text = describer.roll_text(property, property.max, *layer, En);
+                    let text = describer.roll_text(property, property.max, *layer, 1, En);
                     without_text += usize::from(text.is_none());
                     let number = property.max.unsigned_abs().to_string();
                     let shown = |text: String| {
@@ -703,19 +851,10 @@ mod tests {
                             .any(|word| word == number)
                     };
                     assert!(text.is_none_or(shown), "{property:?}");
-                    // no other property of the list adds to the value saved
-                    let twins = list.iter().filter(|other| {
-                        (&other.code, other.param) == (&property.code, property.param)
-                    });
-                    assert_eq!(twins.count(), 1, "{property:?}");
-                    let others = list.iter().enumerate().filter(|&(other, _)| other != rank);
-                    for stat in others.flat_map(|(_, other)| properties.stats(codec, other)) {
-                        let same = ids.contains(&stat.id) & (stat.layer == *layer);
-                        assert!(!same, "{property:?}");
-                    }
                 }
             }
             assert_eq!(rolls, expected, "{kind:?}");
+            assert_eq!(per_level, 1, "{kind:?}");
             assert_eq!(without_text, 9, "{kind:?}");
         }
     }

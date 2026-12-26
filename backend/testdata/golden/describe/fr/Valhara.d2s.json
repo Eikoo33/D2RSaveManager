@@ -1697,6 +1697,24 @@
       "qualityLabel": "Mot runique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 12,
+          "min": 8,
+          "place": "properties",
+          "value": 8
+        },
+        {
+          "inRange": true,
+          "line": 8,
+          "max": 30,
+          "min": 25,
+          "place": "properties",
+          "value": 30
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,
@@ -2218,6 +2236,16 @@
       "qualityLabel": "Mot runique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 200,
+          "min": 180,
+          "place": "properties",
+          "value": 187
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,
@@ -2408,6 +2436,16 @@
         "id": 0,
         "name": "Amazone"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 390,
+          "min": 300,
+          "place": "properties",
+          "value": 386
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,
@@ -2658,6 +2696,32 @@
       "qualityLabel": "Mot runique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 100,
+          "min": 75,
+          "place": "properties",
+          "value": 91
+        },
+        {
+          "inRange": true,
+          "line": 6,
+          "max": 15,
+          "min": 10,
+          "place": "properties",
+          "value": 13
+        },
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 6,
+          "min": 4,
+          "place": "properties",
+          "value": 6
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,
@@ -2808,6 +2872,24 @@
       "qualityLabel": "Mot runique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 300,
+          "min": 260,
+          "place": "properties",
+          "value": 299
+        },
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 20,
+          "min": 16,
+          "place": "properties",
+          "value": 20
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,

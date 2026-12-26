@@ -1778,6 +1778,32 @@
               "+6 Magic Absorb",
               "Attacker Takes Damage of 14"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 106,
+                "min": 89,
+                "max": 112,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 26,
+                "min": 25,
+                "max": 35,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 9,
+                "value": 6,
+                "min": 3,
+                "max": 8,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -2223,6 +2249,40 @@
               "+5 to all Attributes",
               "+2 to Mana after each Kill",
               "23% Better Chance of Getting Magic Items"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 233,
+                "min": 200,
+                "max": 260,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 182,
+                "min": 180,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 2,
+                "min": 1,
+                "max": 6,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 12,
+                "min": 12,
+                "max": 17,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

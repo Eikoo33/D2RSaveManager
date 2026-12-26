@@ -75,6 +75,24 @@
               "+10 à la Dextérité",
               "75% d’or suppl. sur les monstres"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 16,
+                "min": 16,
+                "max": 18,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 200,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -239,6 +257,24 @@
               "+11 à l’absorption de la Magie",
               "+2 de mana après chaque victime",
               "Niveau 18 Invoquer un esprit du loup (30/30 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 210,
+                "min": 180,
+                "max": 220,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 11,
+                "min": 9,
+                "max": 11,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

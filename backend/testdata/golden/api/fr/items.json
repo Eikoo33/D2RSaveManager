@@ -1276,6 +1276,24 @@
                   "+2 de mana après chaque victime",
                   "Réduit les prix des marchands de 15%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 357,
+                    "min": 320,
+                    "max": 380,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 9,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -2589,6 +2607,32 @@
                   "Résistance au Feu : +30%",
                   "+4 pts de vie après chaque victime",
                   "37% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 46,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 12,
+                    "min": 1,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 4,
+                    "min": 1,
+                    "max": 5,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
