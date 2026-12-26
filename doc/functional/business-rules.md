@@ -2500,6 +2500,59 @@ Example, Ilda's mercenary (level 90), as in the game:
 | dexterity (41 − 40) | + 1 |
 | **total** | **2568** |
 
+### Defense of the character
+
+(Backlog task TASK-194)
+
+The defense of a character with one weapon set, without its skills. The game shows it on its Character screen.
+
+The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
+
+#### Base of the character
+
+`floor(dexterity / 4)`, with the dexterity of the character without its items. The classes have no other defense of their own (deduced from the game).
+
+#### What its items add
+
+Each source adds its part to the base. A source is an item with what its sockets hold, the own set bonuses of an item, or a whole set.
+
+| What | What it gives | Source |
+|---|---|---|
+| an **armour**: an item with a defense of its own, saved in the item | `floor(defense × (100 + item_armor_percent) / 100)`. The statistic `item_armor_percent` is the enhanced defense of this item alone | `itemstatcost.txt`, `item_armor_percent`, column `op`: 13, a percent of the defense of the item itself |
+| a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | deduced from the game, **to check** |
+| the own set bonuses of an armour | what their enhanced defense adds to this armour | the same as an armour |
+| every source | its flat defense, the statistic `armorclass` | `itemstatcost.txt`, `armorclass` |
+| every source | its defense per level, the statistic `item_armor_perlevel`: `floor(value × L / 8)`, with L the level of the character | `itemstatcost.txt`, `item_armor_perlevel`, columns `op`: 4 and `op param`: 3 |
+| the dexterity of its items | `floor(dexterity with items / 4) − floor(dexterity without items / 4)` | deduced from the game |
+
+The enhanced defense of an item without a defense of its own gives nothing, as for the mercenary. What the mercenary does not count is not counted here either: see [What gives nothing](#what-gives-nothing).
+
+#### Lines of the detail
+
+The lines add up to the defense with the items:
+
+1. the base line;
+2. one line per item, own set bonus or whole set that adds defense, in the order of the statistics;
+3. the dexterity line: what the dexterity of the items adds.
+
+A line at 0 is left out.
+
+Example: the reference character Eikar, a level 95 warlock. Its dexterity is 20 without its items and 27 with them.
+
+| Line | Weapon set I | Weapon set II |
+|---|---|---|
+| base, `floor(20 / 4)` | 5 | 5 |
+| helm of 102 | + 102 | + 102 |
+| grimoire of 49, + 154 % | + 124 | |
+| belt of 63, + 100 % | + 126 | + 126 |
+| gloves of 12, + 25 %, then + 10 | + 25 | + 25 |
+| dexterity (6 − 5) | + 1 | + 1 |
+| **total** | **383** | **259** |
+
+- The game shows 259 with the weapon set II.
+- The total of the weapon set I is **to check** in the game.
+- Eikar does not meet the requirements of its boots, nor those of the staff of its weapon set I. They give nothing.
+
 ### Horadric Cube
 
 (base code `box`; source: D2R behaviour)

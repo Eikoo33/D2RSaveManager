@@ -929,6 +929,9 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
 | Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail. Served as `MercenaryStats.defense` |
 | Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
+| Defense of the character | `d2r-core` | `statistics::defense::character_defense` | the defense with one weapon set, base and with items, with its detail. Not served yet |
+| Defense of the character | `d2r-core` | `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set |
+| Defense of the character | `d2r-core` | `Wearer::defense` of `statistics::defense` | the computation shared with the mercenary: the list of the lines, then their sum. A new source of defense is one more line of this list |
 | Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
 | Horadric Cube | | `hasCube` | the field that says a character has a cube grid |
 | Horadric Cube | | [`NO_CUBE`](api.md#no-cube) | the API code of a move to a cube that is not there |
