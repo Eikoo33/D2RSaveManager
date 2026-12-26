@@ -4,7 +4,7 @@ title: 'Overlay wave 2: card window, search extras, commands, settings and insta
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:36Z'
-updated_date: '2026-12-26T11:28:04Z'
+updated_date: '2026-12-26T14:39:08Z'
 labels:
   - frontend
   - backend
@@ -62,6 +62,10 @@ Second wave: what moved out of the first wave (TASK-179) to keep it small: movin
 | B | 8 | frontend-developer | Card page: pin, close, move by the head, several cards; commands `/close` and `/quit`; the settings view shows the shortcut that works, the one refused and a change not taken yet | 7, 5a, 12 | `9b42a828` / `ab4b2db5` | 4557 tests in 177 files, 100%, gate without gap, build green | done |
 | C | 13 | frontend-developer, doc-reviewer | Five passages of the documents completed after the reviews (limit of the cards, text of an unknown command, recent searches on Enter, shortcut not told yet) | 8 | `c358c8a7` / `5b7f1ec5` | documents only, links checked: 0 problem | done |
 | C | 10 | doc-reviewer, orchestrator | Wording of each document reviewed before its merge; merged result: Rust equal to the branch of increment 12 (3716 passed, 3 ignored), front equal to the branch of increment 8 (4557 tests); groma scan and lint (`4f1d3c5c`: 12 components created, 25 findings all accepted, none new) | 1 to 13 | `4f1d3c5c` | see increments 12 and 8 | done |
+| C | 16 | rust-developer | The overlay stays unseen until it knows its place (no window in the centre of the screen first); first card at the left with a margin of 16 px; the Windows key refused in a shortcut | 10 | `fd286a7f` / `d3618564` | GATES OK, 3728 passed, 3 ignored | done |
+| C | 14 | frontend-developer | Dead orders removed with the user's approval; `/quit` typed in full; `/set` renamed `/sets`; refusal texts without a reason; arrows of the fold; grip, pin and close visible on any background; row unselected after `/close` | 10 | `cc1b49fb` / `061c912f` | 4566 tests in 177 files, 100%, build green | done |
+| C | 17, 19 | rust-developer | Band and its button put back on top at each opening and each fold (seen under the game by the user); settings read as soon as saved; orders `settingsSaved`, `askPanel`, `cardClosed`, `panel`; clicks through the pinned cards while the panel is folded; the overlay started in a job that ends it with the application | 16 | `7f030d29`, `762218b6`, `452a35d4` / `d98096f0` | GATES OK at `4ecb3675`, 3746 passed, 3 ignored | done |
+| C | 18 | frontend-developer, doc-reviewer | Settings taken at once in the page; the fold arrow only on the band, down when folded and up when open; dot of the band green or red with the game; every button of a card hidden while the panel is folded; card that does not scroll (the copies, then the description); row of a closed card unselected; twelve facts of the documents fixed | 17 | `74a08c0e` … `26f45dee` / `cf52ab6a` | 4609 tests in 177 files, 100%, build green (at `23c9eea9`, documents only after) | done |
 | C | 11 | user | Trial in game from a local build, with what TASK-179 added after its own trial (automatic fold, place under the band, forced end) | 10 | | | to do |
 | D | 14 | developers | User guide, its screenshots and its PDF, at the end of the feature | 11 | | | to do |
 <!-- SECTION:PLAN:END -->
@@ -132,4 +136,16 @@ Open points, kept for the user (questions stopped on 2026-12-26):
 | 11 | Another program that closes the open panel counts as the user |
 
 Not checked by a test nor by hand: everything in real windows (cards, pin, move, shortcut refused by Windows, delay of a change, `/quit` from end to end, screen change), the Log tab against the real backend, the setup. They are in the trial of increment 11.
+
+| 2026-12-26 | The fold arrow is only on the band: down to open, up to fold. | user |
+| 2026-12-26 | The dot of the band is green when the game runs, red when it is stopped. | user |
+| 2026-12-26 | A change of the shortcut or of the place is taken at once. | user |
+| 2026-12-26 | The overlay ends when the application is killed. | user |
+| 2026-12-26 | The clicks go through a pinned card while the panel is folded (criterion moved here from TASK-185). | user |
+| 2026-12-26 | While the panel is folded, a pinned card shows none of its buttons. | user |
+| 2026-12-26 | A card does not scroll as a whole: only its list of copies, then its description. | user |
+| 2026-12-26 | `/quit` is typed in full; `/set` becomes `/sets`; its text is « Arrêter l'overlay »; a refusal gives no reason; the row is unselected when its card closes. | user |
+| 2026-12-26 | The choice of a copy (side window, clickable list in the card, or both) is kept as a question for later; nothing is started. | user |
+| 2026-12-26 | Groma (scan, lint, curation) is done at the very end of the overlay. | user |
+| 2026-12-26 | Hidden buttons of a card keep their place; the red of the dot is `--error`; the tips of the band do not show in the real overlay (the mouse goes through it). | developer, to show to the user |
 <!-- SECTION:NOTES:END -->

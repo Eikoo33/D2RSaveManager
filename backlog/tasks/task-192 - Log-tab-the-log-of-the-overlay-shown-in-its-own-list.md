@@ -4,7 +4,7 @@ title: 'Log tab: the log of the overlay shown in its own list'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T07:12:07Z'
-updated_date: '2026-12-26T11:28:20Z'
+updated_date: '2026-12-26T14:39:09Z'
 labels:
   - backend
   - frontend
@@ -71,4 +71,6 @@ Decisions and remarks after the delivery:
 | 2026-12-26 | An export that holds the log of the overlay is refused by the older versions: accepted | user |
 
 Not checked: the Log tab was not tried against the real backend. Open points kept for the user: an unreadable log of the overlay fails the export while the import skips it; two rare cases of the export documented and not fixed.
+
+| 2026-12-26 | The export of the data succeeds without the log of the overlay when it cannot be read (increment t180-15, `ca2139fd` / `fbdd7c23`, GATES OK 3718 passed, 3 ignored). | user |
 <!-- SECTION:NOTES:END -->
