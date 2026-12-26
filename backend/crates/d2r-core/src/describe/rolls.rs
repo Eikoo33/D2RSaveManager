@@ -227,7 +227,9 @@ fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -
 
 #[cfg(test)]
 mod tests {
+    use d2r_save::codec_tables::{SOURCES_105, SOURCES_105_EXPANSION};
     use d2r_save::item::{FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData};
+    use d2r_save::txt_table::TxtTable;
 
     use super::{Carrier, Property, Roll, RollPlace, RolledValue};
     use crate::describe::described_item::DescribedItem;
@@ -568,6 +570,74 @@ mod tests {
                 beyond_the_base,
                 [("Heaven's Light", 3, 2), ("Aldur's Gauntlet", 5, 3)]
             );
+        }
+    }
+
+    /// The most sockets the item type of the row `row` of `itemtypes.txt` takes at the item level
+    /// `level`: three limits, split by two levels. No row with a roll of sockets has one of these
+    /// two levels, so which limit they get does not matter.
+    fn max_sockets_of_type(types: &TxtTable, row: usize, level: i32) -> i32 {
+        let up_to = |threshold| level <= types.get_int(row, threshold);
+        let limit = if up_to("MaxSocketsLevelThreshold1") {
+            "MaxSockets1"
+        } else if up_to("MaxSocketsLevelThreshold2") {
+            "MaxSockets2"
+        } else {
+            "MaxSockets3"
+        };
+        types.get_int(row, limit)
+    }
+
+    #[test]
+    fn the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown() {
+        let expansion = (
+            GameKind::Expansion,
+            SOURCES_105_EXPANSION.itemtypes,
+            include_str!("../../donnees/excel/expansion/uniqueitems.txt"),
+            include_str!("../../donnees/excel/expansion/setitems.txt"),
+        );
+        let warlock = (
+            GameKind::Warlock,
+            SOURCES_105.itemtypes,
+            include_str!("../../donnees/excel/reign-of-the-warlock/uniqueitems.txt"),
+            include_str!("../../donnees/excel/reign-of-the-warlock/setitems.txt"),
+        );
+        for (kind, types, uniques, set_items) in [expansion, warlock] {
+            let ItemDescriber {
+                codec, properties, ..
+            } = ItemDescriber::game(kind);
+            let types = TxtTable::parse(types);
+            let mut checked = 0;
+            for (table, code) in [(uniques, "code"), (set_items, "item")] {
+                let table = TxtTable::parse(table);
+                for (row, n) in (0..table.size()).flat_map(|row| (1..=12).map(move |n| (row, n))) {
+                    let sockets = Property {
+                        code: table.get(row, &format!("prop{n}")).to_owned(),
+                        param: 0,
+                        value: table.get_int(row, &format!("min{n}")),
+                        max: table.get_int(row, &format!("max{n}")),
+                    };
+                    let Some(Roll {
+                        carrier: Carrier::Sockets,
+                        max,
+                        ..
+                    }) = properties.roll(codec, &sockets)
+                    else {
+                        continue;
+                    };
+                    let base = codec.item(table.get(row, code)).expect("a base");
+                    let base_type = (0..types.size())
+                        .find(|&of| types.get(of, "Code") == base.type_code)
+                        .expect("an item type");
+                    let shown = max.min(base.max_sockets);
+                    // the game makes the item at the level of its row or above
+                    let taken = max_sockets_of_type(&types, base_type, table.get_int(row, "lvl"));
+                    let name = table.get(row, "index");
+                    assert!(shown <= taken, "{name}: {shown} sockets, {taken} at most");
+                    checked += 1;
+                }
+            }
+            assert_eq!(checked, 10, "{kind:?}");
         }
     }
 
