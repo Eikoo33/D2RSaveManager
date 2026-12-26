@@ -88,6 +88,9 @@ pub(crate) trait System {
     /// Puts `window` above the other ones, without activating it.
     fn raise(&self, window: &Self::Window);
 
+    /// Asks the backend for the settings at once.
+    fn read_settings(&self);
+
     fn now(&self) -> Instant;
 
     /// The handle of `window` in Windows.
@@ -513,6 +516,10 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
             &format!("window.overlayShell?.receive({order})"),
         )
     }
+
+    fn read_settings(&mut self) {
+        self.windows.system.read_settings();
+    }
 }
 
 #[cfg(test)]
@@ -732,6 +739,10 @@ mod tests {
 
         fn raise(&self, window: &Part) {
             self.done(&format!("raise {}", window.name));
+        }
+
+        fn read_settings(&self) {
+            self.done("read the settings");
         }
 
         fn now(&self) -> Instant {
@@ -1101,6 +1112,14 @@ mod tests {
             ]
         );
         assert_eq!(logs.len(), 2, "{logs:?}");
+    }
+
+    #[test]
+    fn the_settings_saved_by_the_page_of_the_panel_are_read_at_once() {
+        let saved = Event::Page(Window::Panel, PageMessage::SettingsSaved);
+        let (gestures, logs) = after("", &[saved]);
+        assert_eq!(gestures, ["read the settings"]);
+        assert_eq!(logs, []);
     }
 
     #[test]

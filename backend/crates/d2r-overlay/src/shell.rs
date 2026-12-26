@@ -73,6 +73,9 @@ pub(crate) trait OverlayWindows {
 
     /// Tells the page of the panel the shortcut listened to and the one refused.
     fn tell_shortcut(&mut self) -> Result<(), Failure>;
+
+    /// Asks the backend for the settings at once.
+    fn read_settings(&mut self);
 }
 
 /// The overlay, started on its windows.
@@ -149,6 +152,7 @@ impl Shell {
                     tracing::info!("Overlay shown");
                 }
                 Command::TellShortcut => tell_shortcut(windows),
+                Command::ReadSettings => windows.read_settings(),
                 Command::Stop(cause) => {
                     if quit {
                         tracing::info!("Order of the panel page received: quit");
@@ -314,6 +318,10 @@ mod tests {
         fn tell_shortcut(&mut self) -> Result<(), Failure> {
             self.note("tell the shortcut".to_owned(), ())
         }
+
+        fn read_settings(&mut self) {
+            self.asked.push("read the settings".to_owned());
+        }
     }
 
     /// The places on a screen 1920 wide and this high.
@@ -448,6 +456,7 @@ mod tests {
             Event::ShortcutPressed,
             Event::ShortcutPressed,
             from_card(PageMessage::CloseCard),
+            Event::Page(Window::Panel, PageMessage::SettingsSaved),
         ];
         let (asked, logs) = after(FakeWindows::default(), &events);
         assert_eq!(
@@ -466,6 +475,7 @@ mod tests {
                 "CardId(0) frozen: false",
                 "show the panel",
                 "close CardId(0)",
+                "read the settings",
             ]
         );
         assert_eq!(logs, []);

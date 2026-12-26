@@ -138,6 +138,8 @@ pub enum Command {
     ShowBand,
     /// Tells the page of the panel which shortcut the overlay listens to.
     TellShortcut,
+    /// Asks the backend for the settings at once, without waiting for the next reading.
+    ReadSettings,
     /// Closes every window and ends the process.
     Stop(StopCause),
 }
@@ -335,6 +337,10 @@ impl Overlay {
             (_, Event::PlaceChosen(place)) => vec![Command::TakePlace(place)],
             (_, Event::Page(Window::Panel, PageMessage::AskShortcut)) => {
                 vec![Command::TellShortcut]
+            }
+            // folded too: the answer to a save may come after the fold
+            (_, Event::Page(Window::Panel, PageMessage::SettingsSaved)) => {
+                vec![Command::ReadSettings]
             }
             // sent for another window, or sent before the fold and received after it
             (_, Event::Page(..)) => vec![],
@@ -568,6 +574,7 @@ mod tests {
     const OTHER: Event = Event::Foreground(Foreground::Other);
     const NOBODY: Event = Event::Foreground(Foreground::None);
     const ASK_SHORTCUT: Event = page(Window::Panel, PageMessage::AskShortcut);
+    const SETTINGS_SAVED: Event = page(Window::Panel, PageMessage::SettingsSaved);
     const QUIT: Event = page(Window::Panel, PageMessage::Quit);
     const CENTRE: Event = Event::PlaceChosen(OverlayPlace::Centre);
 
@@ -718,6 +725,7 @@ mod tests {
                 Command::TakeShortcut(OverlayShortcut::default()),
             ),
             (ASK_SHORTCUT, Command::TellShortcut),
+            (SETTINGS_SAVED, Command::ReadSettings),
             (
                 content_height(Window::Panel, 300),
                 Command::ResizePanel(300.0),
@@ -1556,16 +1564,21 @@ mod tests {
     }
 
     #[test]
-    fn the_shortcut_is_told_to_the_page_of_the_panel_that_asks_it() {
-        for (from, commands) in [
-            (Window::Band, &[][..]),
-            (Window::Panel, &[Command::TellShortcut]),
-            (Window::Card(CardId(0)), &[]),
+    fn the_page_of_the_panel_alone_asks_the_shortcut_or_a_reading_of_the_settings() {
+        for (message, command) in [
+            (PageMessage::AskShortcut, Command::TellShortcut),
+            (PageMessage::SettingsSaved, Command::ReadSettings),
         ] {
-            let ask = page(from, PageMessage::AskShortcut);
-            for before in [&[][..], &[SHORTCUT, open_card("/Eikar#1")]] {
-                let events = [before, std::slice::from_ref(&ask)].concat();
-                assert_eq!(last_commands(&events), commands, "{events:?}");
+            for (from, commands) in [
+                (Window::Band, &[][..]),
+                (Window::Panel, std::slice::from_ref(&command)),
+                (CARD, &[]),
+            ] {
+                let ask = page(from, message.clone());
+                for before in [&[][..], &[SHORTCUT, open_card("/Eikar#1")]] {
+                    let events = [before, std::slice::from_ref(&ask)].concat();
+                    assert_eq!(last_commands(&events), commands, "{events:?}");
+                }
             }
         }
     }
@@ -1576,6 +1589,7 @@ mod tests {
             shortcut_chosen(),
             Event::PlaceChosen(OverlayPlace::Left),
             ASK_SHORTCUT,
+            SETTINGS_SAVED,
             QUIT,
             CLOSE_CARDS,
             SHORTCUT,
@@ -1622,6 +1636,7 @@ mod tests {
             shortcut_chosen(),
             Event::PlaceChosen(OverlayPlace::Left),
             ASK_SHORTCUT,
+            SETTINGS_SAVED,
             QUIT,
         ]
     }
@@ -1662,6 +1677,7 @@ mod tests {
             | Command::TakePlace(_)
             | Command::ShowBand
             | Command::TellShortcut
+            | Command::ReadSettings
             | Command::Stop(_) => None,
         }
     }
@@ -1750,7 +1766,10 @@ mod tests {
                 }
                 Command::ResizePanel(height) => self.panel_height = *height,
                 Command::ResizeCard(id, height) => self.card(*id).place.height = *height,
-                Command::TakeShortcut(_) | Command::TakePlace(_) | Command::TellShortcut => {}
+                Command::TakeShortcut(_)
+                | Command::TakePlace(_)
+                | Command::TellShortcut
+                | Command::ReadSettings => {}
                 Command::ShowBand => self.band_shown = true,
                 Command::Stop(_) => self.stopped = true,
             }
@@ -1911,6 +1930,7 @@ mod tests {
                         | Command::TakeShortcut(_)
                         | Command::TakePlace(_)
                         | Command::TellShortcut
+                        | Command::ReadSettings
                 ) {
                     assert_ne!(windows, previous, "{event:?} from {before:?}");
                 }
