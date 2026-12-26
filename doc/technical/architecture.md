@@ -2104,7 +2104,7 @@ Assembly and life cycle.
 | `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that takes too long to stop (below) |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
-- When [`d2r.tray`](configuration.md#notification-area-icon) is `true`, `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
+- `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. It only asks when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
 - `stop` and `open_settings` can wait 2 s.
 - After its call to `stop`, `stop_and_wait` waits 5 s at most (`LONGEST_END`). It stops waiting then, even if an overlay still closes.
 - `watch` and `stop_and_wait` end by force an overlay started by the application that still runs 5 s after its stop was asked.
@@ -2248,7 +2248,7 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 - The panel is created hidden, on the search.
 - The window of the card is created with the card and destroyed with it.
 
-A request to close any window, from Alt + F4 or from Windows, stops the overlay, like the order "stop".
+A request to close any window stops the overlay, like the order "stop". This request comes from Alt + F4 or from Windows.
 
 The panel and the card start at their height in `Places`. This height is also their largest height.
 

@@ -660,7 +660,7 @@ The search looks into these texts:
 | the item | the name, the base, the code of the base, the category, the quality |
 | its lines | the properties, the set bonuses |
 | an ethereal item | the words "ethereal" and "éthéré", whatever the item language |
-| an item with sockets | the words "socketed" and "serti", whatever the item language, and the number of sockets, always followed by "sockets" ("4 sockets", "1 sockets") |
+| an item with sockets | the words "socketed" and "serti" and the number of sockets, whatever the item language. The word "sockets" always follows the number ("4 sockets", "1 sockets") |
 | each socketed item | the same texts as in the rows above |
 | the owner | its name, the location of the item, the class of the character |
 | an archived owner | its archive folder |

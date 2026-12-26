@@ -515,6 +515,8 @@ Only one overlay runs per data folder too. It holds a lock of its own, on `d2r-o
 - Its menu holds: open the interface, back up now, rescan, the commands of the overlay, status of the game, of the overlay and of the last backup, open the logs folder, quit.
 - The commands of the overlay start it, stop it and open its settings (see [One icon](../design/overlay-study.md#one-icon)).
 - The program of the overlay is `d2r-overlay.exe`, beside the executable. Without it, the menu has no command and no status of the overlay.
-- Quit stops the overlay, then the application. If the application started the overlay, Quit waits for its end. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order, 2 s at most.
+- Quit stops the overlay, then the application. Its wait depends on who started the overlay:
+  - If the application started the overlay, Quit waits for its end. If the overlay still runs 5 s after its stop was asked, Quit ends it by force.
+  - For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
 - A failure to show the icon is logged and the server goes on without it. The overlay still follows the game. Only the value of `d2r.tray` counts.
 - With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server. Otherwise the overlay would open above the game of the person who plays.

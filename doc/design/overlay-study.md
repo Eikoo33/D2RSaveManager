@@ -27,7 +27,7 @@ Each result has a level of proof.
 | Level | Meaning |
 |---|---|
 | measured | a program gave the figure on one machine |
-| tested in game | the prototype or the overlay was tried above the game, and the person who played answered |
+| tested in game | the person who played tried the prototype or the overlay above the game, then answered |
 | read in the sources | the code of the library, or of this repository, says it |
 | documented | a page of Microsoft says it |
 | deduced | it follows from other facts, and nobody tried it |
@@ -202,7 +202,7 @@ The existing icon of `d2r-save-manager.exe` is the only one. Its menu has three 
 | stop the overlay | sends the order `stop` to the overlay |
 | open its settings | sends the order `open-settings` to the overlay |
 
-- The application looks for `d2r-overlay.exe` beside its own executable. It looks once, when it starts. With [`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`, it does not look, and the log says nothing of it.
+- The application looks for `d2r-overlay.exe` beside its own executable. It looks once, when it starts. With [`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`, it does not look. The log says nothing of it.
 - Without this program, the menu has no command and no line on the overlay. The application does not look at the game to start or stop the overlay. The log says so once, at the start.
 - A program installed later is seen at the next start of the application.
 - A line of the menu says whether the overlay runs.
@@ -336,7 +336,7 @@ flowchart TB
 - An overlay that the application has just started may not hold its lock yet. It cannot receive an order. The application then ends its process by force at once.
 - The 5 s start when the stop is asked. They include the wait for the order to be taken.
 - The application looks at the overlay every second. The end by force can therefore come 1 s later.
-- **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order, 2 s at most.
+- **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
 - `--quit` and Ctrl+C do not wait. They do not end a frozen overlay by force.
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
@@ -354,7 +354,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 
 **After `--quit` or Ctrl+C.** The application sends no order to the overlay. The overlay sees that the backend no longer answers. It then stops by itself, about 20 s later.
 
-**When the application starts again within about 15 s.** This is after `--quit` or Ctrl+C, because Quit stops the overlay. The setup and the uninstaller stop it too. The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
+**When the application starts again within about 15 s.** This case comes after `--quit` or Ctrl+C. It does not come after Quit, the setup or the uninstaller, because they stop the overlay. The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
 
 **When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
 
@@ -907,10 +907,12 @@ A test checks that no source of the overlay calls `set_focus` or a function that
 | `BroadcastChannel` and local storage between two windows | do the windows share a state without the process? | TASK-177 |
 | the keyboard lost by the open panel | what causes it? | TASK-177 |
 | the rest of the band in game | does the cursor of the game stay over it? | no task yet |
-| opening of a card in game | does the search keep the keyboard, and how long does the card take to show? The opening itself was tried in the game and works | no task yet |
+| opening of a card in game | does the search keep the keyboard, and how long does the card take to show? | no task yet |
 | bright scene, life bar of an enemy | do the texts read well, and does the band cover the bar? | no task yet |
 | start-up with the real pages, and memory over a long game | the real cost | TASK-186 |
 | frame rate with a counter | the real cost for the game | TASK-186 |
+
+The opening of a card was tried in the game. It works.
 
 The study found no reliable source on the frame rate cost of a WebView2 window above a game.
 
@@ -1133,7 +1135,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Risk | Level | Answer |
 |---|---|---|
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. The band no longer takes it in the test | to try again in game with the real windows |
-| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the card: its opening was tried in the game and works, but the keyboard was not looked at | a test checks that the window of the card is not focusable. The keyboard stays to look at in game |
+| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the card: it opens in the game, but nobody looked at the keyboard | a test checks that the window of the card is not focusable. The keyboard is still to check in game |
 | the game receives an Alt key when the panel opens | none: the overlay does not call the function of `tao` that sends it | a test reads the sources of the overlay |
 | Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |

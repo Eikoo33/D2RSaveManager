@@ -91,7 +91,7 @@ Both executables accept it.
 
 - Its menu: open the interface, back up now, rescan, start or stop the overlay, open its settings, status (game, overlay, last backup), open the logs folder, quit.
 - The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder. It looks once, when it starts. It does not look when the setting `d2r.tray` is `false`.
-- The setup installs this program. It can be missing, for example in a local build. The menu then shows nothing about the overlay. The application runs as if the overlay did not exist. The executable that looked for the program and did not find it writes one line in the log.
+- The setup installs this program. It can be missing, for example in a local build. The menu then shows nothing about the overlay. The application runs as if the overlay did not exist. When the executable looks for the program and does not find it, it writes one line in the log.
 - The menu is in the interface language.
 - Setting `d2r.tray`: see [configuration.md](../technical/configuration.md#notification-area-icon).
 
