@@ -18,7 +18,7 @@ use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
 use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rating};
-use d2r_core::statistics::damage::{Damage, character_damage, mercenary_damage};
+use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::two_weapons::character_two_weapons;
@@ -39,8 +39,8 @@ use crate::scan::saves_dto::{
 };
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
 use crate::scan::statistics_dto::{
-    AdvancedStatLine, CharacterStats, DamageLine, DetailedValue, MercenaryStats, SourceNames,
-    StatBreakdown, StatsWithSkills, WeaponStats,
+    AdvancedStatLine, CharacterStats, DetailedValue, MercenaryStats, SourceNames, StatBreakdown,
+    StatsWithSkills, WeaponStats,
 };
 use crate::scan::{
     Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
@@ -349,7 +349,7 @@ fn wearers(
             }),
             [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
                 character_damage(kind, character, weapon_set)
-                    .map(|damages| damage_lines(damages, character_names))
+                    .map(|damages| character_names.damages(damages))
             }),
             [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
                 ids(
@@ -387,7 +387,7 @@ fn wearers(
                     advanced_stat_lines(advanced, &mercenary_names),
                     DetailedValue::of_defense(defense, &mercenary_names),
                     DetailedValue::of_attack_rating(attack_rating, &mercenary_names),
-                    damage_lines(damage, &mercenary_names),
+                    mercenary_names.damages(damage),
                     ids(mercenary_unusable(kind, character), mercenary_records),
                 )
             },
@@ -422,14 +422,6 @@ fn advanced_stat_lines(lines: Vec<AdvancedLine>, names: &SourceNames<'_>) -> Vec
     lines
         .into_iter()
         .map(|line| AdvancedStatLine::new(line, names))
-        .collect()
-}
-
-/// The damages `damages` of a wearer, their sources named by `names`.
-fn damage_lines(damages: Vec<Damage>, names: &SourceNames<'_>) -> Vec<DamageLine> {
-    damages
-        .into_iter()
-        .map(|damage| DamageLine::new(damage, names))
         .collect()
 }
 

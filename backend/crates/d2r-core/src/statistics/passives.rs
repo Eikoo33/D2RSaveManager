@@ -22,18 +22,46 @@ pub(crate) fn passive_bonuses(
     bonuses(tables, skills, levels, str::is_empty)
 }
 
-/// The bonuses of each passive skill of `levels` that asks for a weapon (`passiveitype`) of the
-/// type `weapon_type` or of a type it descends from: the mastery of this weapon, whose
-/// statistics are of their own (`passive_mastery_melee_th`...).
-pub(crate) fn weapon_bonuses(
+/// What the masteries of a weapon give, a line per skill.
+#[derive(Default)]
+pub(super) struct WeaponMastery {
+    /// To the attack rating: a percent like the one of the other skills
+    /// (`item_tohit_percent`).
+    pub(super) attack_rating: Vec<(Source, StatTotals)>,
+    /// To the damage, in percent.
+    pub(super) damage: Vec<(Source, i64)>,
+}
+
+/// What the masteries of a weapon of the type `weapon_type` give: the passive skills of
+/// `levels` that ask for a weapon (`passiveitype`) of this type or of a type it descends from.
+/// Their statistics are of their own (`passive_mastery_melee_th` and
+/// `passive_mastery_melee_dmg`); those of a thrown weapon are left out.
+pub(super) fn weapon_mastery(
     tables: &CodecTables,
     skills: &SkillsAndClasses,
     levels: &CharacterSkills,
     weapon_type: &str,
-) -> Vec<(Source, StatTotals)> {
-    bonuses(tables, skills, levels, |asked| {
+) -> WeaponMastery {
+    let masteries = bonuses(tables, skills, levels, |asked| {
         !asked.is_empty() && tables.is_type(weapon_type, asked)
-    })
+    });
+    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+    let given = |stat: &str| -> Vec<(Source, i64)> {
+        let stat = id(stat);
+        masteries
+            .iter()
+            .map(|(source, totals)| (source.clone(), totals.get(stat)))
+            .filter(|&(_, percent)| percent != 0)
+            .collect()
+    };
+    let percent = id("item_tohit_percent");
+    WeaponMastery {
+        attack_rating: given("passive_mastery_melee_th")
+            .into_iter()
+            .map(|(source, value)| (source, [(percent, value)].into_iter().collect()))
+            .collect(),
+        damage: given("passive_mastery_melee_dmg"),
+    }
 }
 
 /// The bonuses of each passive skill of `levels` whose type of weapon is one that `counts`.

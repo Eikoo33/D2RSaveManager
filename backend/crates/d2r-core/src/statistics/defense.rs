@@ -18,7 +18,8 @@
 //!   set) gives nothing: `op` 13 only enhances the item that carries it;
 //! - the dexterity of the items raises the quarter of the dexterity.
 //!
-//! Verified in the game: Ilda's mercenary (2,568) and Eikar with its weapon set II (259).
+//! Verified in the game: Ilda's mercenary (2,568), Eikar with its weapon set II (259) and
+//! Valhara with her weapon set I (2,132).
 //!
 //! Not counted: the defense against melee or missiles (`armorclass_vs_hth`,
 //! `armorclass_vs_missile`), the auras and the skills.
@@ -626,6 +627,21 @@ mod tests {
             })
             .collect();
         (defense.base, defense.with_items, lines)
+    }
+
+    /// Valhara, an Amazon, shows 2132 in the game with her weapon set I (capture of the user).
+    #[test]
+    fn defense_of_the_reference_amazon_as_the_game_shows_it() {
+        let bytes = include_bytes!("../../../../testdata/saves/Valhara.d2s");
+        let valhara = d2r_save::character::read_d2s(bytes).expect("a reference save");
+        let [first, _] = character_statistics(GameKind::Warlock, &valhara).equipped;
+        let defense = character_defense(
+            GameKind::Warlock,
+            &valhara,
+            WeaponSet::First,
+            first.dexterity,
+        );
+        assert_eq!(defense.with_items, 2132);
     }
 
     /// Eikar, a warlock of dexterity 20 without its items and 27 with them, shows 259 in the

@@ -5692,6 +5692,7 @@
             },
             "defense": null,
             "attackRating": null,
+            "damage": null,
             "advanced": [
               {
                 "stat": "manarecoverybonus",
@@ -5787,6 +5788,7 @@
             },
             "defense": null,
             "attackRating": null,
+            "damage": null,
             "advanced": [
               {
                 "stat": "manarecoverybonus",

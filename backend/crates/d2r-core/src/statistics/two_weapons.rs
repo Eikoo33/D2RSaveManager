@@ -11,8 +11,8 @@
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating};
-use super::damage::{Damage, Weapon, character_weapons, held_weapon_damage};
-use super::passives::{passive_bonuses, weapon_bonuses};
+use super::damage::{Damage, Weapon, character_weapons, weapon_damage};
+use super::passives::{WeaponMastery, passive_bonuses, weapon_mastery};
 use super::skills::character_skills;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
@@ -62,52 +62,31 @@ pub fn character_two_weapons(
     Some(weapons.map(|weapon| {
         let other = if weapon.index == right { left } else { right };
         let totals = character_hit_totals(kind, character, weapon_set, other);
-        let masteries = weapon_bonuses(tables, skills, &levels, &weapon.base.type_code);
-        held_weapon(kind, character, &weapon, &totals, &passives, &masteries)
+        let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
+        held_weapon(kind, character, &weapon, &totals, &passives, mastery)
     }))
 }
 
 /// The values of `character` with `weapon`, one of the two it holds: `totals` are the bonuses
 /// of the items that count for its hits, `passives` those of the passive skills that ask for no
-/// weapon and `masteries` those of the skills that ask for this one.
+/// weapon and `mastery` what those that ask for this one give.
 fn held_weapon(
     kind: GameKind,
     character: &Character,
-    weapon: &Weapon<'_>,
+    weapon: &Weapon,
     totals: &DetailedTotals,
     passives: &[(Source, StatTotals)],
-    masteries: &[(Source, StatTotals)],
+    mastery: WeaponMastery,
 ) -> HeldWeapon {
-    let id = |name: &str| {
-        CodecTables::game(kind)
-            .stat_id(name)
-            .expect("a stat of the game")
-    };
-    let given_by_masteries = |stat: &str| -> Vec<(Source, i64)> {
-        let stat = id(stat);
-        masteries
-            .iter()
-            .map(|(source, totals)| (source.clone(), totals.get(stat)))
-            .filter(|&(_, percent)| percent != 0)
-            .collect()
-    };
-    // the attack rating of a mastery is a percent like the one of the other skills
-    let percent = id("item_tohit_percent");
-    let mut ratings = passives.to_vec();
-    ratings.extend(
-        given_by_masteries("passive_mastery_melee_th")
-            .into_iter()
-            .map(|(source, value)| (source, [(percent, value)].into_iter().collect())),
-    );
+    let ratings = [passives, &mastery.attack_rating].concat();
     let rating = |skills| {
         let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
         character_rating(kind, character, &bonuses)
     };
-    let damage = |skills| held_weapon_damage(kind, character, weapon, totals, skills);
-    let damages = given_by_masteries("passive_mastery_melee_dmg");
+    let damage = |skills| weapon_damage(kind, character, weapon, totals, skills);
     let with_skills = HeldWeaponWithSkills {
         attack_rating: ValueWithSkills::changed(rating(&ratings).detail),
-        damage: (!damages.is_empty()).then(|| damage(damages)),
+        damage: (!mastery.damage.is_empty()).then(|| damage(mastery.damage)),
     };
     HeldWeapon {
         index: weapon.index,

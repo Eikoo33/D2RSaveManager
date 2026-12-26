@@ -289,6 +289,14 @@ impl SourceNames<'_> {
             .collect()
     }
 
+    /// The lines of `damages`.
+    pub(crate) fn damages(&self, damages: Vec<Damage>) -> Vec<DamageLine> {
+        damages
+            .into_iter()
+            .map(|damage| DamageLine::new(damage, self))
+            .collect()
+    }
+
     /// `source` named: its kind, the name and the id of its item, the name of its set and the
     /// number of its active pieces, or the name and the level of its skill.
     pub(crate) fn name(&self, source: Source) -> NamedSource {
@@ -477,6 +485,10 @@ pub struct StatsWithSkills {
     pub defense: Option<ValueWithSkills>,
     /// The attack rating.
     pub attack_rating: Option<ValueWithSkills>,
+    /// The damages, every kind that is not 0, that the mastery of the only weapon of the
+    /// character changes; null with a weapon it can use in each hand, whose damages are in
+    /// `two_weapons`.
+    pub damage: Option<Vec<DamageLine>>,
     /// The advanced statistics that the skills change or add, in the order of the game; the
     /// others are not there.
     pub advanced: Vec<AdvancedStatLine>,
@@ -513,6 +525,7 @@ impl StatsWithSkills {
                 .into(),
             defense: values.defense.map(named),
             attack_rating: values.attack_rating.map(named),
+            damage: values.damage.map(|damages| names.damages(damages)),
             advanced: values
                 .advanced
                 .into_iter()
@@ -553,22 +566,16 @@ pub struct WeaponStatsWithSkills {
 impl WeaponStats {
     /// The values of the API, their sources and the weapon named by `names`.
     pub fn new(weapon: HeldWeapon, names: &SourceNames<'_>) -> Self {
-        let lines = |damages: Vec<Damage>| -> Vec<DamageLine> {
-            damages
-                .into_iter()
-                .map(|damage| DamageLine::new(damage, names))
-                .collect()
-        };
         WeaponStats {
             name: (names.item)(weapon.index),
             item_id: (names.item_id)(weapon.index),
             attack_rating: DetailedValue::of_attack_rating(weapon.attack_rating, names),
-            damage: lines(weapon.damage),
+            damage: names.damages(weapon.damage),
             with_skills: weapon.with_skills.map(|values| WeaponStatsWithSkills {
                 attack_rating: values
                     .attack_rating
                     .map(|rating| ValueWithSkills::new(rating, names)),
-                damage: values.damage.map(lines),
+                damage: values.damage.map(|damages| names.damages(damages)),
             }),
         }
     }
@@ -1291,18 +1298,26 @@ pub(crate) mod tests {
             },
             defense: Some(value(354)),
             attack_rating: None,
+            damage: Some(vec![Damage {
+                kind: DamageKind::Physical,
+                min: 9,
+                max: 19,
+                seconds: None,
+                detail: Vec::new(),
+            }]),
             advanced: vec![line.clone()],
         };
         let json = |value| format!(r#"{{"value":{value},"sources":{}}}"#, base_json(value));
         assert_eq!(
             serde_json::to_string(&StatsWithSkills::new(values, &NAMES)).expect("serializable"),
             format!(
-                r#"{{"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"defense":{},"attackRating":null,"advanced":[{}]}}"#,
+                r#"{{"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"defense":{},"attackRating":null,"damage":[{}],"advanced":[{}]}}"#,
                 json(1059),
                 json(85),
                 json(84),
                 json(52),
                 json(354),
+                serde_json::to_string(&physical(9, 19)).expect("serializable"),
                 serde_json::to_string(&AdvancedStatLine::new(line, &NAMES)).expect("serializable"),
             )
         );

@@ -462,16 +462,40 @@ fn totals_of(kind: GameKind, raw: &[(ItemSource, Vec<ItemStat>)], level: u8) -> 
 }
 
 /// The bonuses of the items active on `character` with `weapon_set` that count for it when it
-/// hits with one of its two weapons, the other one being the item `other`: the stats of the
-/// other weapon that act on the hits (`damagerelated`) are left out.
+/// hits with one of its two weapons, the other one being the item `other` ([`hit_totals`]).
 pub(crate) fn character_hit_totals(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
     other: usize,
 ) -> DetailedTotals {
+    let raw = character_source_stats(kind, character, weapon_set);
+    hit_totals(kind, raw, other, character.level)
+}
+
+/// The bonuses of the items that count for the mercenary of `character`, of type and level
+/// `mercenary`, when it hits with one of its two weapons, the other one being the item `other`
+/// ([`hit_totals`]).
+pub(crate) fn mercenary_hit_totals(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+    other: usize,
+) -> DetailedTotals {
+    let raw = mercenary_source_stats(kind, character, mercenary);
+    hit_totals(kind, raw, other, mercenary.1)
+}
+
+/// The bonuses of the stats `raw` by source that count for the hits of a weapon of a wearer of
+/// `level`, its other weapon being the item `other`: the stats of the other weapon that act on
+/// the hits (`damagerelated`, read in the tables of `kind`) are left out.
+fn hit_totals(
+    kind: GameKind,
+    mut raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    other: usize,
+    level: u8,
+) -> DetailedTotals {
     let tables = CodecTables::game(kind);
-    let mut raw = character_source_stats(kind, character, weapon_set);
     for (source, stats) in &mut raw {
         if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if *index == other)
         {
@@ -482,7 +506,7 @@ pub(crate) fn character_hit_totals(
             });
         }
     }
-    totals_of(kind, &raw, character.level)
+    totals_of(kind, &raw, level)
 }
 
 /// The stats of `active` items (with their index in the items of their owner) by source:

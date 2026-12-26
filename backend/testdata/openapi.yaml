@@ -2423,7 +2423,7 @@ components:
       description: 'the values of a character that its passive skills change, with its items of a weapon set: each one replaces the value with the items on the sheet; a value that no skill changes is null'
       type: object
       additionalProperties: false
-      required: [stamina, resistances, defense, attackRating, advanced]
+      required: [stamina, resistances, defense, attackRating, damage, advanced]
       properties:
         stamina:
           description: 'the maximum stamina; its sources are those of StatBreakdown, then one skill line per skill, before the rounding line'
@@ -2446,9 +2446,15 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         attackRating:
-          description: 'the attack rating; its sources are those of DetailedValue, a skill line per skill between the percent line and the rounding line'
+          description: 'the attack rating, the mastery of the weapon counted when the character can use one weapon only; with a weapon in each hand, the masteries are in twoWeapons; its sources are those of DetailedValue, a skill line per skill between the percent line and the rounding line'
           oneOf:
             - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        damage:
+          description: 'the damages, every kind that is not 0, when the mastery of the only weapon that the character can use changes them; the mastery changes the physical damage alone, by a skill line; null otherwise, and with a weapon in each hand, whose damages are in twoWeapons'
+          oneOf:
+            - type: array
+              items: { $ref: '#/components/schemas/DamageLine' }
             - type: 'null'
         advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'the advanced statistics that the skills change or add, in the order of the Advanced Stats screen of the game; stat and layer give the line of advanced that each one replaces, if any; the lines that no skill changes are not there' }
     ResistancesWithSkills:
@@ -2519,9 +2525,9 @@ components:
         equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
         advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'its advanced statistics with the items it wears; empty when they give none' }
         defense: { $ref: '#/components/schemas/DetailedValue', description: 'its defense, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills; base is the defense of its type at its level and floor(dexterity without the items / 4)' }
-        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7)' }
+        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7); with two weapons, that of the weapon of the right hand' }
         damage:
-          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage'
+          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); with two weapons, those of the weapon of the right hand, without the statistics of the other weapon that act on its hits; empty without any damage'
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         unusableItems:
@@ -2575,7 +2581,7 @@ components:
           type: [integer, 'null']
           format: int64
         sources:
-          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength, dexterity, percent, the passive skills (twoWeapons only) and rounding; the poison damage of twoWeapons can have a rounding too; a part at 0 on both bounds is left out'
+          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength, dexterity, percent, the passive skills (withSkills only) and rounding; the poison damage can have a rounding too; a part at 0 on both bounds is left out'
           type: array
           items: { $ref: '#/components/schemas/DamageSourceLine' }
     DamageSourceLine:
@@ -2585,7 +2591,7 @@ components:
       required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
-          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands of a character; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; skill: the damage a mastery gives (withSkills of twoWeapons only); rounding: the difference the rounding makes'
+          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands of a character; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; skill: the damage a mastery gives (withSkills only); rounding: the difference the rounding makes'
           type: string
           enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, skill, rounding]
         name:

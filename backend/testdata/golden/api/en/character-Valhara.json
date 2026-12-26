@@ -7546,6 +7546,7 @@
                 }
               ]
             },
+            "damage": null,
             "advanced": []
           },
           {
@@ -7647,6 +7648,7 @@
                 }
               ]
             },
+            "damage": null,
             "advanced": []
           }
         ]

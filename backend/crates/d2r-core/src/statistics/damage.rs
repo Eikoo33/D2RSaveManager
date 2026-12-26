@@ -1,18 +1,19 @@
-//! Damage of a wearer, without its skills: its physical damage and the elemental damages of
-//! its items, each with the detail of its sources. The mercenary's is the one the mercenary
-//! panel of the game shows; the character's depends on its weapon set.
+//! Damage of a wearer: its physical damage and the elemental damages of its items, each with
+//! the detail of its sources. The mercenary's is the one the mercenary panel of the game shows.
+//! The character's depends on its weapon set; the masteries of its weapon only count in the
+//! values with the skills ([`with_skills`](super::with_skills),
+//! [`two_weapons`](super::two_weapons)).
 
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use super::Source;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
-use crate::describe::stats;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, WeaponSet, character_counted_items, character_detailed_totals,
-    mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
+    mercenary_counted, mercenary_hit_totals, mercenary_items_detailed_totals, mercenary_level,
 };
 
 /// The kind of a damage.
@@ -58,20 +59,15 @@ pub struct Damage {
     pub detail: Vec<DamagePart>,
 }
 
-/// The damages of the mercenary of `character`; `None` without a mercenary, or when its type
-/// or its experience is unknown.
+/// The damages of the mercenary of `character`, with the weapon of its right hand when it holds
+/// two; `None` without a mercenary, or when its type or its experience is unknown.
 pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Damage>> {
     let tables = CodecTables::game(kind);
     let (mercenary_type, level) = mercenary_level(kind, character)?;
     let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
-    let detailed = mercenary_items_detailed_totals(kind, character, (mercenary_type, level));
-    let counted = mercenary_counted(kind, character, (mercenary_type, level));
-    // a mercenary holds one weapon
-    let weapon = weapons(tables, &counted, &hands(WeaponSet::First))
-        .into_iter()
-        .next();
+    let (weapon, detailed) = mercenary_weapon(kind, character, (mercenary_type, level));
     let wearer = Wearer {
         level,
         strength: attributes.strength,
@@ -81,7 +77,6 @@ pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Dam
         // the barbarian is the only mercenary that can hold a sword of both hands
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
         skills: Vec::new(),
-        two_weapons: false,
     };
     Some(damages(tables, &wearer, &detailed))
 }
@@ -95,34 +90,31 @@ pub fn character_damage(
     weapon_set: WeaponSet,
 ) -> Option<Vec<Damage>> {
     let tables = CodecTables::game(kind);
-    let counted = character_counted_items(kind, character, weapon_set);
-    let weapons = weapons(tables, &counted, &hands(weapon_set));
-    let wearer = match &weapons[..] {
-        [] => Wearer {
+    let wearer = match held_weapons(kind, character, weapon_set) {
+        [None, None] => Wearer {
             damage: BARE_HANDS_DAMAGE,
             attribute_bonuses: BARE_HANDS_BONUSES,
             ..Wearer::unarmed(character)
         },
-        [weapon] => Wearer::armed(character, weapon),
-        _ => return None,
+        [Some(weapon), None] | [None, Some(weapon)] => Wearer::armed(character, &weapon),
+        [Some(_), Some(_)] => return None,
     };
     let detailed = character_detailed_totals(kind, character, weapon_set);
     Some(damages(tables, &wearer, &detailed))
 }
 
-/// The damages of `character` with `weapon`, one of the two weapons it holds, the bonuses that
-/// count for the hits of this weapon being `detailed` and the percents of damage of the skills
-/// `skills`.
-pub(super) fn held_weapon_damage(
+/// The damages of `character` with `weapon`, its only weapon or one of the two it holds, the
+/// bonuses that count for the hits of this weapon being `detailed` and the percents of damage
+/// of the skills `skills`.
+pub(super) fn weapon_damage(
     kind: GameKind,
     character: &Character,
-    weapon: &Weapon<'_>,
+    weapon: &Weapon,
     detailed: &DetailedTotals,
     skills: Vec<(Source, i64)>,
 ) -> Vec<Damage> {
     let wearer = Wearer {
         skills,
-        two_weapons: true,
         ..Wearer::armed(character, weapon)
     };
     damages(CodecTables::game(kind), &wearer, detailed)
@@ -155,9 +147,6 @@ struct Wearer {
     weapon: Option<(usize, (i64, i64))>,
     /// The percents of damage of its skills.
     skills: Vec<(Source, i64)>,
-    /// Whether it holds two weapons. Two rules seen on such a character alone then apply: the
-    /// damage `item_normaldamage` counts, and the poison damages add up otherwise.
-    two_weapons: bool,
 }
 
 impl Wearer {
@@ -171,12 +160,11 @@ impl Wearer {
             attribute_bonuses: (0, 0),
             weapon: None,
             skills: Vec::new(),
-            two_weapons: false,
         }
     }
 
     /// `character` with `weapon` in its hands.
-    fn armed(character: &Character, weapon: &Weapon<'_>) -> Wearer {
+    fn armed(character: &Character, weapon: &Weapon) -> Wearer {
         let damage = weapon.damage(character.class_id == BARBARIAN);
         Wearer {
             attribute_bonuses: weapon.attribute_bonuses(),
@@ -192,12 +180,7 @@ fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> 
     let mut damages = vec![physical(tables, wearer, detailed)];
     let [fire, cold, lightning, magic] =
         ELEMENTS.map(|(kind, min, max)| elemental(tables, detailed, kind, (min, max)));
-    let poison = if wearer.two_weapons {
-        averaged_poison(tables, detailed)
-    } else {
-        poison(tables, detailed)
-    };
-    damages.extend([fire, cold, lightning, poison, magic]);
+    damages.extend([fire, cold, lightning, poison(tables, detailed), magic]);
     damages.retain(|damage| damage.min != 0 || damage.max != 0);
     damages
 }
@@ -243,27 +226,68 @@ fn elemental(
     }
 }
 
+/// The only weapon that `character` can use with `weapon_set`; `None` with bare hands or with
+/// a weapon in each hand.
+pub(super) fn single_weapon(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Option<Weapon> {
+    let [right, left] = held_weapons(kind, character, weapon_set);
+    right.xor(left)
+}
+
 /// The weapons that `character` can use in its right hand then in its left hand with
 /// `weapon_set`; `None` without one in each.
 pub(super) fn character_weapons(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
-) -> Option<[Weapon<'_>; 2]> {
-    let counted = character_counted_items(kind, character, weapon_set);
-    let [right, left] =
-        hands(weapon_set).map(|hand| weapons(CodecTables::game(kind), &counted, &[hand]).pop());
+) -> Option<[Weapon; 2]> {
+    let [right, left] = held_weapons(kind, character, weapon_set);
     right.zip(left).map(|(right, left)| [right, left])
 }
 
+/// The weapon that `character` can use in its right hand and the one in its left hand with
+/// `weapon_set`.
+fn held_weapons(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> [Option<Weapon>; 2] {
+    let counted = character_counted_items(kind, character, weapon_set);
+    in_hands(CodecTables::game(kind), &counted, hands(weapon_set))
+}
+
+/// The weapon that the mercenary of `character`, of type and level `mercenary`, hits with, and
+/// the bonuses of its items that count for its hits. Of two weapons, it is the one of the right
+/// hand: a choice of the application, which gives a mercenary one damage.
+pub(super) fn mercenary_weapon(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+) -> (Option<Weapon>, DetailedTotals) {
+    let counted = mercenary_counted(kind, character, mercenary);
+    match in_hands(CodecTables::game(kind), &counted, hands(WeaponSet::First)) {
+        [Some(right), Some(left)] => {
+            let totals = mercenary_hit_totals(kind, character, mercenary, left.index);
+            (Some(right), totals)
+        }
+        [right, left] => (
+            right.or(left),
+            mercenary_items_detailed_totals(kind, character, mercenary),
+        ),
+    }
+}
+
 /// A weapon in a hand of a wearer: its index in the items of the wearer and its base.
-pub(super) struct Weapon<'a> {
+pub(super) struct Weapon {
     pub(super) index: usize,
-    pub(super) base: &'a ItemBase,
+    pub(super) base: &'static ItemBase,
     ethereal: bool,
 }
 
-impl Weapon<'_> {
+impl Weapon {
     /// The base damage of the weapon as its wearer holds it: in both hands for a weapon of
     /// both hands (`2handed`) but a `1or2handed` sword a barbarian holds in one hand
     /// (`by_a_barbarian`), otherwise in one hand; half more for an ethereal weapon, rounded
@@ -293,27 +317,28 @@ impl Weapon<'_> {
     }
 }
 
-/// The weapons on the slots `hands` among the items `counted` of a wearer (those it can use,
-/// with their index), their base read in `tables`.
-fn weapons<'a>(
-    tables: &'a CodecTables,
+/// The weapon on each of the slots `hands` among the items `counted` of a wearer (those it can
+/// use, with their index), its base read in `tables`.
+fn in_hands(
+    tables: &'static CodecTables,
     counted: &[(usize, &Item)],
-    hands: &[u8],
-) -> Vec<Weapon<'a>> {
-    counted
-        .iter()
-        .filter(|(_, item)| hands.contains(&item.body_location))
-        .filter_map(|&(index, item)| {
-            tables
-                .item(&item.code)
-                .filter(|base| base.category == Category::Weapon)
-                .map(|base| Weapon {
-                    index,
-                    base,
-                    ethereal: item.flags.is_ethereal(),
-                })
-        })
-        .collect()
+    hands: [u8; 2],
+) -> [Option<Weapon>; 2] {
+    hands.map(|hand| {
+        counted
+            .iter()
+            .filter(|(_, item)| item.body_location == hand)
+            .find_map(|&(index, item)| {
+                tables
+                    .item(&item.code)
+                    .filter(|base| base.category == Category::Weapon)
+                    .map(|base| Weapon {
+                        index,
+                        base,
+                        ethereal: item.flags.is_ethereal(),
+                    })
+            })
+    })
 }
 
 /// The physical damage of `wearer` with the bonuses `detailed` of its items, the stats read
@@ -321,7 +346,8 @@ fn weapons<'a>(
 /// level resolved; the weapon with its base damage raised by its own enhanced damage), all
 /// raised by the strength and dexterity bonuses, by the enhanced damage of the sources other
 /// than the weapon that add no damage of their own and by its skills, rounded down once. The
-/// normal damage of the sources of a wearer of two weapons is then added.
+/// normal damage of the sources (`item_normaldamage`) is then added: seen in the game on a
+/// character with two weapons, to check with one weapon and for a mercenary.
 fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("mindamage"), id("maxdamage"));
@@ -363,11 +389,7 @@ fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) ->
             }
         }
         lines.push((Source::from(source.source.clone()), min, max));
-        normal.push(if wearer.two_weapons {
-            totals.get(normal_id)
-        } else {
-            0
-        });
+        normal.push(totals.get(normal_id));
     }
     // the percent an attribute gives: its bonus × the attribute with the items / 100
     let percent_of = |bonus: u32, base: u32, name: &str| {
@@ -456,53 +478,14 @@ fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
         .collect()
 }
 
-/// The poison damage the sources of `detailed` give, read in `tables`: for each source, its
-/// damage per frame (in 256ths) over its length, as its card shows it (rounded half up); in
-/// total, their sum over the average of their lengths, in seconds (25 frames), rounded down.
-fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
-    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
-    let (min_id, max_id, length_id) = (id("poisonmindam"), id("poisonmaxdam"), id("poisonlength"));
-    let mut lengths = Vec::new();
-    let lines: Vec<(Source, i64, i64)> = detailed
-        .sources
-        .iter()
-        .map(|source| {
-            let totals = &source.totals;
-            let length = totals.get(length_id);
-            if length > 0 {
-                lengths.push(length);
-            }
-            let over_length = |id: i32| {
-                let value = |value: i64| i32::try_from(value).expect("a stat of 32 bits");
-                stats::poison(value(totals.get(id)), value(length))
-            };
-            (
-                Source::from(source.source.clone()),
-                over_length(min_id),
-                over_length(max_id),
-            )
-        })
-        .collect();
-    let (min, max) = sums(&lines);
-    let frames: i64 = lengths.iter().sum();
-    Damage {
-        kind: DamageKind::Poison,
-        min,
-        max,
-        seconds: frames
-            .checked_div(FRAMES_PER_SECOND * i64::try_from(lengths.len()).expect("a few sources")),
-        detail: parts(lines),
-    }
-}
-
-/// The poison damage the sources of `detailed` give to a weapon of a wearer of two weapons,
-/// read in `tables`: their damages per frame (in 256ths) added up, over the average of their
-/// lengths in whole frames, rounded down. The part of a source is its own damage per frame
-/// over this average.
+/// The poison damage the sources of `detailed` give, read in `tables`: their damages per frame
+/// (in 256ths) added up, over the average of their lengths in whole frames, rounded down. The
+/// part of a source is its own damage per frame over this average.
 ///
-/// Verified in the game: two charms of Picsou, 21 over 75 frames and 86 over 150, give 46 to
-/// each weapon. Their cards, 6 and 50, would give 56.
-fn averaged_poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
+/// Verified in the game on a character with two weapons: two charms of Picsou, 21 over 75
+/// frames and 86 over 150, give 46 to each weapon. Their cards, 6 and 50, would give 56. To
+/// check with one weapon and for a mercenary.
+fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id, length_id) = (id("poisonmindam"), id("poisonmaxdam"), id("poisonlength"));
     let sources = || detailed.sources.iter();
@@ -816,6 +799,32 @@ mod tests {
         assert_eq!(of_the_cap(&[(MAX_DAMAGE_PER_LEVEL, 8)]), expected);
     }
 
+    /// The barbarian of act 5 that holds two swords (type 38, `1hs-Hell` of `hireling.txt`),
+    /// wearing `items`.
+    fn hiring_a_barbarian(items: Vec<Item>) -> Character {
+        Character {
+            mercenary_type: Some(38),
+            ..hiring(items)
+        }
+    }
+
+    /// Deduced from the rule of the two weapons of a character.
+    #[test]
+    fn a_mercenary_with_two_weapons_has_the_damages_of_the_one_of_its_right_hand() {
+        let right = || worn("ssd", 4, &[(MAX_DAMAGE, 5)]);
+        // the left hand comes first in the save: its strength counts, not its damages
+        let left = worn(
+            "hax",
+            5,
+            &[(STRENGTH, 10), (MAX_DAMAGE, 100), (FIRE_MAX, 9)],
+        );
+        let ring = worn("rin", 6, &[(STRENGTH, 10)]);
+        assert_eq!(
+            damages(&hiring_a_barbarian(vec![left, right()])),
+            damages(&hiring_a_barbarian(vec![ring, right()]))
+        );
+    }
+
     #[test]
     fn a_shield_is_not_a_weapon() {
         // Buckler on the left hand, Berserker Axe on the right one: as in the test above
@@ -846,6 +855,26 @@ mod tests {
                 vec![
                     part(Source::Base, 67, 74),
                     part(Source::Item { index: 0 }, 0, 47),
+                ]
+            )
+        );
+    }
+
+    #[test]
+    fn the_normal_damage_of_every_item_is_added_after_the_percents_of_the_mercenary() {
+        // Berserker Axe: (67 + 24) × 306 % = 278.46, (74 + 71) × 306 % = 443.7, then 400 and 7
+        let axe = worn("7wa", 4, &[(NORMAL_DAMAGE, 400)]);
+        let cap = worn("cap", 1, &[(NORMAL_DAMAGE, 7)]);
+        assert_eq!(
+            physical(&hiring(vec![axe, cap])),
+            (
+                278 + 407,
+                443 + 407,
+                vec![
+                    part(Source::Base, 67, 74),
+                    part(Source::Item { index: 1 }, 7, 7),
+                    part(Source::Item { index: 0 }, 424, 471),
+                    part(Source::Strength, 187, 298),
                 ]
             )
         );
@@ -933,14 +962,14 @@ mod tests {
     }
 
     #[test]
-    fn the_poison_damages_add_up_over_their_length_and_their_lengths_are_averaged() {
-        // 256–512 per frame in 256ths over 75 frames: 75–150 in 3 seconds
+    fn the_poison_damages_per_frame_add_up_over_the_average_of_their_lengths() {
+        // 256–512 per frame in 256ths over 75 frames
         let axe = worn(
             "7wa",
             4,
             &[(POISON_MIN, 256), (POISON_MAX, 512), (POISON_LENGTH, 75)],
         );
-        // 100 per frame over 125 frames: 48.8, rounded half up, in 5 seconds
+        // 100 per frame over 125 frames
         let cap = worn(
             "cap",
             1,
@@ -960,13 +989,14 @@ mod tests {
             [
                 Damage {
                     kind: DamageKind::Poison,
-                    min: 124,
-                    max: 199,
-                    // (75 + 125) / 2 frames, 25 per second
+                    // over (75 + 125) / 2 = 100 frames, 25 per second: 356 × 100 / 256 =
+                    // 139.1, 612 × 100 / 256 = 239.1
+                    min: 139,
+                    max: 239,
                     seconds: Some(4),
                     detail: vec![
-                        part(Source::Item { index: 1 }, 49, 49),
-                        part(Source::Item { index: 0 }, 75, 150),
+                        part(Source::Item { index: 1 }, 39, 39),
+                        part(Source::Item { index: 0 }, 100, 200),
                     ],
                 },
                 elemental(
@@ -1181,13 +1211,23 @@ mod tests {
         );
     }
 
-    /// The normal damage of Grief counts for a character of two weapons
-    /// ([`two_weapons`](super::super::two_weapons)). With one weapon, it is not counted yet: no
-    /// capture of the game shows it.
+    /// The rule comes from the capture of a character with two weapons
+    /// ([`two_weapons`](super::super::two_weapons)). To check in the game with one weapon.
     #[test]
-    fn the_normal_damage_of_a_single_weapon_is_not_counted() {
-        let axe = |stats| physical_of(&barbarian(vec![worn("hax", 4, stats)]));
-        assert_eq!(axe(&[(NORMAL_DAMAGE, 400)]), axe(&[]));
+    fn the_normal_damage_of_a_single_weapon_is_added_after_the_percents() {
+        // Hand Axe: 3–6 × 300 %, then 400
+        let axe = worn("hax", 4, &[(NORMAL_DAMAGE, 400)]);
+        assert_eq!(
+            physical_of(&barbarian(vec![axe])),
+            (
+                409,
+                418,
+                vec![
+                    part(Source::Item { index: 0 }, 403, 406),
+                    part(Source::Strength, 6, 12),
+                ]
+            )
+        );
     }
 
     #[test]

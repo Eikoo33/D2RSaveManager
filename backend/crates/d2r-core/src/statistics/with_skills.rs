@@ -6,8 +6,9 @@ use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines};
 use super::attack::character_rating;
+use super::damage::{Damage, single_weapon, weapon_damage};
 use super::defense::character_defense;
-use super::passives::passive_bonuses;
+use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::character_skills;
 use super::{Bonuses, Contribution, Detail, Elements, Source, character_base};
 use crate::codec_tables::CodecTables;
@@ -29,6 +30,8 @@ pub struct WithSkills {
     pub defense: Option<ValueWithSkills>,
     /// The attack rating.
     pub attack_rating: Option<ValueWithSkills>,
+    /// The damages, all of them when a skill changes one.
+    pub damage: Option<Vec<Damage>>,
     /// The lines of the advanced statistics that the skills change or add, in the order of the
     /// game.
     pub advanced: Vec<AdvancedLine>,
@@ -55,8 +58,20 @@ pub fn character_with_skills(
     let levels = character_skills(kind, skills, character, weapon_set);
     let tables = CodecTables::game(kind);
     let passives = passive_bonuses(tables, skills, &levels);
-    let bonuses =
-        Bonuses::from(character_detailed_totals(kind, character, weapon_set)).and_skills(&passives);
+    let totals = character_detailed_totals(kind, character, weapon_set);
+    let bonuses = Bonuses::from(totals.clone()).and_skills(&passives);
+    // with a weapon in each hand, each weapon has its own mastery (`two_weapons`)
+    let weapon = single_weapon(kind, character, weapon_set);
+    let mastery = weapon
+        .as_ref()
+        .map(|weapon| weapon_mastery(tables, skills, &levels, &weapon.base.type_code))
+        .unwrap_or_default();
+    let ratings = [&passives[..], &mastery.attack_rating].concat();
+    let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
+    let rating = character_rating(kind, character, &rating_bonuses);
+    let damage = weapon
+        .filter(|_| !mastery.damage.is_empty())
+        .map(|weapon| weapon_damage(kind, character, &weapon, &totals, mastery.damage));
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let breakdown = base.breakdown(tables, &bonuses);
@@ -71,7 +86,8 @@ pub fn character_with_skills(
                 ValueWithSkills::changed(hell)?,
             ])
         }),
-        attack_rating: ValueWithSkills::changed(character_rating(kind, character, &bonuses).detail),
+        attack_rating: ValueWithSkills::changed(rating.detail),
+        damage,
         advanced: advanced_lines(kind, &bonuses, language)
             .into_iter()
             .filter(|line| has_skill(&line.detail))
@@ -128,6 +144,7 @@ mod tests {
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
+    use crate::statistics::damage::{Damage, DamageKind, DamagePart};
     use crate::statistics::{Elements, Source};
 
     /// Identifiers of passive skills (`skills.txt`).
@@ -137,6 +154,14 @@ mod tests {
     const INCREASED_STAMINA: i32 = 141;
     const IRON_SKIN: i32 = 145;
     const NATURAL_RESISTANCE: i32 = 153;
+    const BLADE_MASTERY: i32 = 127;
+    const AXE_MASTERY: i32 = 128;
+    const THROWING_MASTERY: i32 = 135;
+    const LEVITATE: i32 = 383;
+
+    /// Classes (`Character.class_id`).
+    const BARBARIAN: u8 = 4;
+    const WARLOCK: u8 = 7;
 
     const WARMTH: i32 = 37;
     const FIRE_MASTERY: i32 = 61;
@@ -144,12 +169,16 @@ mod tests {
     const COLD_MASTERY: i32 = 65;
 
     /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `maxstamina`,
-    /// `item_armor_percent`, `armorclass`, `fireresist` and `item_tohit_percent`.
+    /// `item_armor_percent`, `armorclass`, `fireresist`, `firemindam`, `firemaxdam`,
+    /// `item_levelreq` and `item_tohit_percent`.
     const VITALITY: i32 = 3;
     const STAMINA: i32 = 11;
     const ENHANCED_DEFENSE: i32 = 16;
     const DEFENSE: i32 = 31;
     const FIRE_RESISTANCE: i32 = 39;
+    const FIRE_MIN: i32 = 48;
+    const FIRE_MAX: i32 = 49;
+    const LEVEL_REQUIREMENT: i32 = 92;
     const ATTACK_RATING_PERCENT: i32 = 119;
 
     /// A value and its lines.
@@ -295,6 +324,149 @@ mod tests {
                 ]
             ))
         );
+    }
+
+    /// A weapon of base `code` in the hand `slot`.
+    fn weapon(code: &str, slot: u8) -> Item {
+        Item {
+            code: code.to_owned(),
+            body_location: slot,
+            ..ring(&[])
+        }
+    }
+
+    /// The rule comes from the capture of a character with two weapons
+    /// ([`two_weapons`](super::super::two_weapons)). To check in the game with one weapon.
+    #[test]
+    fn the_mastery_of_a_single_weapon_raises_the_attack_rating() {
+        let barbarian = character(BARBARIAN, AXE_MASTERY, 1, vec![weapon("hax", 4)]);
+        let rating =
+            with_skills(&barbarian, WeaponSet::First).and_then(|values| values.attack_rating);
+        // 5 × (41 − 7) + 20 = 190, + 40 %
+        assert_eq!(
+            rating.as_ref().map(shown),
+            Some(named(
+                266,
+                &[("items", 0), ("Base", 190), (&skill(AXE_MASTERY, 1), 76)]
+            ))
+        );
+    }
+
+    /// A part of a damage.
+    fn part(source: Source, min: i64, max: i64) -> DamagePart {
+        DamagePart { source, min, max }
+    }
+
+    /// To check in the game with one weapon, like the attack rating.
+    #[test]
+    fn the_mastery_of_a_single_weapon_raises_its_physical_damage() {
+        let items = vec![weapon("hax", 4), ring(&[(FIRE_MIN, 1), (FIRE_MAX, 5)])];
+        let barbarian = Character {
+            strength: 200,
+            ..character(BARBARIAN, AXE_MASTERY, 1, items)
+        };
+        let damage = with_skills(&barbarian, WeaponSet::First).and_then(|values| values.damage);
+        let mastery = Source::Skill {
+            skill_id: AXE_MASTERY,
+            level: 1,
+        };
+        // Hand Axe: 3–6, + 200 % for the strength and + 28 %: 9.84 and 19.68
+        let expected = [
+            (
+                DamageKind::Physical,
+                (9, 19),
+                vec![
+                    part(Source::Item { index: 0 }, 3, 6),
+                    part(Source::Strength, 6, 12),
+                    part(mastery, 0, 1),
+                ],
+            ),
+            (
+                DamageKind::Fire,
+                (1, 5),
+                vec![part(Source::Item { index: 1 }, 1, 5)],
+            ),
+        ]
+        .map(|(kind, (min, max), detail)| Damage {
+            kind,
+            min,
+            max,
+            seconds: None,
+            detail,
+        });
+        assert_eq!(damage, Some(expected.to_vec()));
+    }
+
+    /// The attack rating and the physical damage of `character` that its skills change with
+    /// `weapon_set`.
+    fn hits(character: &Character, weapon_set: WeaponSet) -> Option<(i64, (i64, i64))> {
+        let values = with_skills(character, weapon_set)?;
+        let damages = values.damage.expect("a damage with the mastery");
+        assert_eq!(damages[0].kind, DamageKind::Physical);
+        let rating = values.attack_rating.expect("a rating with the mastery");
+        Some((rating.value, (damages[0].min, damages[0].max)))
+    }
+
+    #[test]
+    fn a_mastery_changes_nothing_without_a_single_weapon_of_its_type() {
+        let armed = |mastery, items| character(BARBARIAN, mastery, 1, items);
+        let beyond = Item {
+            stats: ring(&[(LEVEL_REQUIREMENT, 95)]).stats,
+            ..weapon("hax", 4)
+        };
+        for (mastery, items) in [
+            (AXE_MASTERY, vec![]),
+            (AXE_MASTERY, vec![weapon("buc", 5)]),
+            (AXE_MASTERY, vec![beyond]),
+            (AXE_MASTERY, vec![weapon("ssd", 4)]),
+            // each weapon has its own mastery (`two_weapons`)
+            (AXE_MASTERY, vec![weapon("hax", 4), weapon("hax", 5)]),
+            // a throwing knife: this mastery gives statistics to the thrown weapon only
+            (THROWING_MASTERY, vec![weapon("tkf", 4)]),
+        ] {
+            let barbarian = armed(mastery, items.clone());
+            assert_eq!(with_skills(&barbarian, WeaponSet::First), None, "{items:?}");
+        }
+    }
+
+    #[test]
+    fn the_mastery_of_a_single_weapon_follows_the_weapon_set_and_the_types_above_its_own() {
+        // a Throwing Knife on the left hand of the set II is a knife, so a blade: 190 + 40 %;
+        // 2–3 in the hand, + 30 % for the dexterity and + 28 %
+        let knife = weapon("tkf", 12);
+        let barbarian = character(BARBARIAN, BLADE_MASTERY, 1, vec![knife]);
+        assert_eq!(hits(&barbarian, WeaponSet::First), None);
+        assert_eq!(hits(&barbarian, WeaponSet::Second), Some((266, (3, 4))));
+    }
+
+    /// Picsou without the sword of his left hand: with Grief alone, the values that the game
+    /// shows for Grief beside this sword (capture of the user). To check in the game.
+    #[test]
+    fn the_reference_barbarian_keeps_the_values_of_a_sword_when_it_is_his_only_one() {
+        let mut picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
+        picsou
+            .items
+            .retain(|item| (item.mode, item.body_location) != (Mode::Equipped, 5));
+        let values = with_skills(&picsou, WeaponSet::First).expect("a mastery");
+        let damages = values.damage.expect("a damage with the mastery");
+        let total = damages.iter().fold((0, 0), |(min, max), damage| {
+            (min + damage.min, max + damage.max)
+        });
+        let rating = values.attack_rating.map(|rating| rating.value);
+        assert_eq!((rating, total), (Some(1742), (541, 632)));
+    }
+
+    /// Levitate asks for one weapon of any type and gives the statistics of a mastery. Not
+    /// checked in the game.
+    #[test]
+    fn levitate_counts_for_the_single_weapon_of_a_warlock() {
+        let items = vec![weapon("wst", 4), weapon("wa1", 5)];
+        let warlock = Character {
+            strength: 200,
+            ..character(WARLOCK, LEVITATE, 1, items)
+        };
+        // 5 × (41 − 7) + 5 = 175, + 40 %; War Staff: 12–28, + 200 % and + 25 %
+        assert_eq!(hits(&warlock, WeaponSet::First), Some((245, (39, 91))));
     }
 
     /// Eikar, a Warlock without a passive skill that the sheet counts.

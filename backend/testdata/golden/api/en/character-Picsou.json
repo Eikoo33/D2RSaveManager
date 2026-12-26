@@ -8392,6 +8392,7 @@
               ]
             },
             "attackRating": null,
+            "damage": null,
             "advanced": []
           },
           {
@@ -9267,6 +9268,7 @@
               ]
             },
             "attackRating": null,
+            "damage": null,
             "advanced": []
           }
         ],
