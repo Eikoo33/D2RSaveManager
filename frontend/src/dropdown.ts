@@ -22,6 +22,8 @@ export function useDropdown(root: Ref<HTMLElement | null>) {
     if (e.key !== 'Escape') return
     if ([...openWindows(), floatingAround(e.target)].some((box) => box && !box.contains(root.value))) return
     e.stopPropagation()
+    // the browser would empty the search field that has the focus: one key does one thing
+    e.preventDefault()
     close()
   }
   function show() {

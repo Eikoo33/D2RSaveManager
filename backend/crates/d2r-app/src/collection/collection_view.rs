@@ -11,7 +11,7 @@ use d2r_core::chronicle_sources::source_name;
 use d2r_core::codec_tables::{Category, CodecTables, ItemBase, Tier};
 use d2r_core::collection_catalogue::{Catalogue, CatalogueEntry, EntryKind, UniqueFamily};
 use d2r_core::language::Language;
-use d2r_core::search::normalize;
+use d2r_core::search::sort_text;
 use d2r_core::string_table::StringTable;
 use d2r_core::translations::text;
 
@@ -385,7 +385,7 @@ fn copies(
         }
     }
     for held in copies.values_mut() {
-        held.sort_by_cached_key(|copy| (copy.owner.archived, normalize(&copy.owner.owner_name)));
+        held.sort_by_cached_key(|copy| (copy.owner.archived, sort_text(&copy.owner.owner_name)));
     }
     copies
 }

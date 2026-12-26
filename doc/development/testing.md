@@ -212,8 +212,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4160, in 164 files | 100% | empty |
-| Rust backend | 3490 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 4202, in 164 files | 100% | empty |
+| Rust backend | 3508 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -241,7 +241,7 @@ The golden tests:
 | `d2r-save` | `golden_parse` | raw reading of the reference saves |
 | `d2r-core` | `golden_describe` | en / fr description of every item |
 | `d2r-core` | `golden_describe_stats` | text of each stat |
-| `d2r-app` | `golden_api` | API responses in en / fr, answered by the use cases without HTTP |
+| `d2r-app` | `golden_api` | API responses in en / fr, answered by the use cases without HTTP; search of the names with a ligature on the reference saves |
 | `d2r-http` | `contract_golden` | OpenAPI contract, validated by the API golden files |
 | `d2r-server` | `golden_replay` | API responses in en / fr, replayed against the assembled application |
 

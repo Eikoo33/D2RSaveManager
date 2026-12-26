@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DamageLine, SourceLine } from '../api'
+import { useSheetPart } from '../escape'
 import StatSources from './StatSources.vue'
 
 /**
@@ -8,7 +9,7 @@ import StatSources from './StatSources.vue'
  * `tag`. The value is underlined when it has sources. The pointer on the cell shows the detail. The focus pins it, by a
  * click or the keyboard: it stays until the focus leaves the cell. So a single detail is pinned at a time on a page.
  * The cell itself takes the focus of a click beside the value, or on the text of its pinned detail. Escape closes the
- * detail, and only it: the card or the window that holds the value does not hear the key.
+ * pinned detail with all that is open in the sheet (`useSheetPart`).
  * The names of the items are links in the pinned detail only: a detail shown by the pointer does not catch it. The
  * detail of a damage has no link.
  * Slots: the value, underlined, and `after`, what follows it in the cell.
@@ -42,14 +43,13 @@ function onFocusout(e: FocusEvent) {
   pinned.value = (e.currentTarget as Element).contains(e.relatedTarget as Node | null)
 }
 
-function onEscape(e: KeyboardEvent) {
-  if (!open.value) return
-  e.stopPropagation()
+function unpin() {
   // before the detail goes away with the link that may have the focus
   value.value!.focus({ preventScroll: true })
   pinned.value = false
   hovered.value = false
 }
+useSheetPart({ isOpen: () => open.value && pinned.value, close: unpin })
 </script>
 
 <template>
@@ -62,7 +62,6 @@ function onEscape(e: KeyboardEvent) {
     @focusin="pinned = true"
     @focusout="onFocusout"
     @click="pinned = true"
-    @keydown.esc="onEscape"
   >
     <button v-if="detailed" ref="value" type="button" class="link value" :aria-expanded="open"><slot /></button>
     <slot v-else />

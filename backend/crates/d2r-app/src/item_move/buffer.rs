@@ -17,6 +17,7 @@ use d2r_core::move_buffer::{
 };
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::Location;
+use d2r_core::search::spell_ligatures;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::stash::{StashTab, read_d2i};
@@ -438,7 +439,7 @@ impl BufferService<'_> {
         self.saves_dir.join(&file.folder).join(&file.name)
     }
 
-    /// The root (empty name), then the archive folders sorted by lower case name.
+    /// The root (empty name), then the archive folders in the order of the scan.
     fn folders(&self) -> Vec<String> {
         let mut archives: Vec<String> = self
             .saves
@@ -448,7 +449,7 @@ impl BufferService<'_> {
             .filter(|dir| is_archive_folder(self.saves, dir))
             .map(|dir| file_name(&dir))
             .collect();
-        archives.sort_by_cached_key(|name| name.to_lowercase());
+        archives.sort_by_cached_key(|name| spell_ligatures(&name.to_lowercase()));
         let mut folders = vec![String::new()];
         folders.extend(archives);
         folders
@@ -1811,6 +1812,15 @@ mod tests {
         );
         assert_eq!(modified_in(&with_root, "Gone"), modified(""));
         assert_eq!(modified_in(&with_root, "A"), modified("A"));
+    }
+
+    #[test]
+    fn an_archive_folder_with_a_ligature_is_searched_as_its_two_letters() {
+        let archives = store(
+            &["Zed", "Œuf"],
+            &[("Zed/Lydia.d2s", LYDIA), ("Œuf/Lydia.d2s", LYDIA)],
+        );
+        assert_eq!(modified_in(&archives, "Gone"), modified("Œuf"));
     }
 
     #[test]

@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
-use d2r_core::search::normalize;
+use d2r_core::search::{normalize, sort_text, spell_ligatures};
 
 use crate::save_files::eq_ignore_case;
 use crate::scan::items_dto::ItemRecord;
@@ -116,7 +116,7 @@ pub fn owner_items<'a>(snapshot: &'a Snapshot, owner_id: &str) -> Vec<&'a ItemRe
 }
 
 /// The unique item `id` and its copies, the first one giving its name and base: active owners
-/// first, then by normalized owner name.
+/// first, then by owner name ([`sort_text`]).
 pub fn unique_info(snapshot: &Snapshot, id: i32) -> Result<UniqueInfo, NotFound> {
     let copies: Vec<&ItemRecord> = snapshot
         .items
@@ -135,7 +135,7 @@ pub fn unique_info(snapshot: &Snapshot, id: i32) -> Result<UniqueInfo, NotFound>
 
 /// The runeword `name` made in a base of the category `category` (its key, such as `weap`)
 /// and its copies, the name compared normalized, the first copy giving its name and its
-/// category: active owners first, then by normalized owner name.
+/// category: active owners first, then by owner name ([`sort_text`]).
 pub fn runeword_info(
     snapshot: &Snapshot,
     name: &str,
@@ -164,10 +164,10 @@ pub fn runeword_info(
     })
 }
 
-/// The owners of `copies`: active owners first, then by normalized owner name.
+/// The owners of `copies`: active owners first, then by owner name ([`sort_text`]).
 fn sorted_owners(copies: &[&ItemRecord]) -> Vec<SetOwner> {
     let mut owners: Vec<SetOwner> = copies.iter().map(|record| set_owner(record)).collect();
-    owners.sort_by_cached_key(|owner| (owner.archived, normalize(&owner.owner_name)));
+    owners.sort_by_cached_key(|owner| (owner.archived, sort_text(&owner.owner_name)));
     owners
 }
 
@@ -194,7 +194,7 @@ pub fn set_info(snapshot: &Snapshot, key: &str) -> Result<SetInfo, NotFound> {
         .into_iter()
         .map(|member| {
             let mut owners = owners.remove(&member.id).unwrap_or_default();
-            owners.sort_by(|a, b| (a.archived, &a.owner_name).cmp(&(b.archived, &b.owner_name)));
+            owners.sort_by_cached_key(|owner| (owner.archived, spell_ligatures(&owner.owner_name)));
             SetMember {
                 id: member.id,
                 name: member.name,
@@ -796,7 +796,43 @@ mod tests {
         );
     }
 
+    /// Names of owners, out of order, one of them with a ligature.
+    const OWNERS: [&str; 4] = ["/Zed", "/Ofir", "/Œuf", "/Odin"];
+
+    /// The names of `owners`, in their order.
+    fn owner_names(owners: &[SetOwner]) -> Vec<&str> {
+        owners
+            .iter()
+            .map(|owner| owner.owner_name.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn the_copies_of_a_unique_are_sorted_by_owner_a_ligature_as_its_two_letters() {
+        let copies =
+            OWNERS.map(|owner| record(owner, 0, |record| record.item.unique_id = Some(10)));
+        let library = snapshot(Vec::new(), copies.into());
+        let shako = unique_info(&library, 10).expect("found");
+        assert_eq!(owner_names(&shako.owners), ["Odin", "Œuf", "Ofir", "Zed"]);
+    }
+
     const MAVINAS_BATTLE_HYMN: &str = "M'avina's Battle Hymn";
+
+    #[test]
+    fn the_copies_of_a_set_item_are_sorted_by_owner_a_ligature_as_its_two_letters() {
+        let copies = OWNERS.map(|owner| {
+            record(owner, 0, |record| {
+                record.item.set_key = Some(MAVINAS_BATTLE_HYMN.to_owned());
+                record.item.set_item_id = Some(90);
+            })
+        });
+        let library = snapshot(Vec::new(), copies.into());
+        let set = set_info(&library, MAVINAS_BATTLE_HYMN).expect("found");
+        assert_eq!(
+            owner_names(&set.members[0].owners),
+            ["Odin", "Œuf", "Ofir", "Zed"]
+        );
+    }
 
     #[test]
     fn a_set_lists_its_items_with_their_copies_active_first_then_by_owner_name() {

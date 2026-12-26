@@ -189,6 +189,15 @@ The interface is a web application, served on the user's machine by the backend,
   | size of the room search on the mules ([`EF-MULE-04`](#ef-mule-04)) | "Free space" / "Place libre" | "any" / "toutes", then each item size |
   | sort | "Sort" / "Trier" | "Name" / "Nom", "Level" / "Niveau", "Last played" / "Dernière partie" |
 
+  The list keeps the characters whose name holds the text typed:
+  - Case and accents do not count.
+  - "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+  - The spaces cut the text into parts. The name must hold every part, in any order.
+  - A part is found anywhere in the name, even in the middle of a word.
+  - The apostrophes `’` and `'` are the same.
+  - An apostrophe, a hyphen or an underscore in the name can also be typed as a space. So `l'oeil` and `l oeil` both find "L’Œil".
+  - An apostrophe cannot be left out: `loeil` does not find "L’Œil".
+
   The values of "Free space" and "Sort" are never cut. Beside an open sheet, these two controls stand side by side on one line.
 
 - <a id="ef-pers-03"></a>**EF-PERS-03** Left menu:
@@ -213,17 +222,21 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | a window is open and has the focus | the window closes. The sheet stays |
     | a window is open and has lost the focus | nothing closes, neither the window nor what is under it |
-    | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
-    | the pinned detail of a value has the focus | the detail closes. The sheet stays |
-    | a floating card is shown ([`EF-PERS-12`](#ef-pers-12)) | the card closes. The sheet stays |
-    | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
+    | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet and the text of a search field stay |
+    | the focus is in a search field that holds a text, in the sheet or in the list | the field empties. Nothing closes |
+    | the tab shows an item card, floating or docked, or the pinned detail of a value | everything open in the sheet closes at once. The sheet stays |
     | any other case | the sheet closes |
 
-    - When several cases apply, the first one of the table counts. There is one exception. A window can hold the pinned detail of a value, as the sheet of a backup does ([EF-RST-02](#ef-rst-02)). When this detail has the focus, it closes first. The window stays open.
+    - When several cases apply, the first one of the table counts.
+    - **Everything open in the sheet** is:
+      - every item card, even pinned ([`EF-PERS-12`](#ef-pers-12));
+      - the pinned detail of a value ([`RG-PERS-05`](#rg-pers-05)).
+    - A detail that only the mouse shows does not count as open.
+    - When Escape closes everything open in the sheet, the item of the card is no longer selected. The next Escape closes the sheet.
+    - The Skills tab and the Quests and Waypoints tab show no item card. There, Escape closes the sheet at once, even when cards are open on another tab.
     - A message of the last action does not change this order, even when one of its buttons has the focus.
-    - The next Escape closes the next thing. When nothing else is left to close, it closes the sheet.
-    - The docked card of the Items tab does not keep the sheet open. It goes away with the sheet.
-    - Escape does not close the sheet of a shared stash ([`EF-COF-01`](#ef-cof-01)).
+    - The sheet of a shared stash follows the same rule. But Escape never closes this sheet ([`EF-COF-01`](#ef-cof-01)).
+    - The sheet of a backup follows the same rule. The next Escape closes its window ([EF-RST-02](#ef-rst-02)).
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
@@ -249,7 +262,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Tab | Sentence (en / fr) | Place |
     |---|---|---|
     | Overview | "Click an item to see its properties." / « Cliquez sur un objet pour voir ses propriétés. » | at the end of the legend |
-    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend |
+    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend. Not shown for a save that cannot be read |
     | Mercenary | the same as on the Character tab | under the card of the mercenary |
     | Skills | "Click a skill to see the detail of its level. Blue: raised by items. Dashed: from items only." / « Cliquez sur une compétence pour voir le détail de son niveau. Bleu : augmenté par les objets. Pointillés : donné seulement par les objets. » | above the trees |
     | Quests | "Click a quest to see what it gives. What is done is dimmed. What is left stands out." / « Cliquez sur une quête pour voir ce qu'elle donne. Ce qui est fait est estompé. Ce qui reste ressort. » | beside the choice of the view |
@@ -257,8 +270,13 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | "Tick items to move them. Click a row to see the item and where it sits." / « Cochez des objets pour les déplacer. Cliquez sur une ligne pour voir l'objet et son emplacement. » | beside the filter |
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
-  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it. It is shown only when the second set holds an item. It is never shown for a mule.
-  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
+  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it.
+    - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
+    - It is never shown for a mule.
+    - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
+    - The sheet opens on set I. It goes back to set I when another character is opened.
+    - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
+  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
@@ -299,7 +317,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | a card docked at the right of the list |
     | Skills, Quests and Waypoints | none |
 
-    The docked card gives the owner, the place and the size of the item. Its ✕ closes it. The list then takes the whole width.
+    The docked card gives the owner, the place and the size of the item. Its ✕ closes it. Escape closes it with every other card. The list then takes the whole width.
 
   - **Side window**: three tabs have a side window.
 
@@ -391,6 +409,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
   - **Advanced statistics**: one line of text per statistic. They have no base column. Every line comes from the items. A click on a line opens its detail by source.
   - **Weapon set**: the "with its items" column, the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
+  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
+  - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Colours**: a legend at the top of the tab explains them.
@@ -533,11 +553,11 @@ The interface is a web application, served on the user's machine by the backend,
     | Action | Cards closed |
     |---|---|
     | ✕ of the band | this card, even pinned |
-    | Escape | the card focused last, even pinned |
+    | Escape | all, even pinned |
     | click outside the cards | the cards without a pin |
     | another character opened | all |
 
-    The next Escape closes the next card. When no card is left, it closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu open above the sheet closes first. While a window is open, Escape closes no card, even when the window has lost the focus.
+    Escape closes the pinned detail of a value too. The next Escape closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu open above the sheet closes first. A search field that has the focus and holds a text empties first. While a window is open, Escape closes no card, even when the window has lost the focus.
 
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
@@ -557,7 +577,7 @@ The interface is a web application, served on the user's machine by the backend,
     | with its own game identifier | this identifier, wherever the item is on the character |
     | compact, or with a duplicated identifier | the same content at the same place. So its card closes when the item was moved |
 
-  - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). There, Escape closes the window of the sheet.
+  - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). Escape closes all these cards. The next Escape closes the window of the sheet.
 
 - <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side. The *Shared stash* view has two windows: the locations and the sheet of the stash ([EF-COF-01](#ef-cof-01)).
   - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
@@ -607,7 +627,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | the mouse over the value | it shows. It closes when the mouse leaves |
     | a click on the value, or the focus by the keyboard | it stays open until the focus leaves it. Only one stays open at a time |
-    | Escape, with the focus in the cell of the value | it closes. The cards and the window behind stay open |
+    | Escape, with the focus in the cell of the value | it closes, with every item card of the sheet ([`EF-PERS-05`](#ef-pers-05)). The sheet stays open |
 
   - **Item links**: in a detail that stays open, the name of an item is a link. A click opens the card of the item over the tab ([`EF-PERS-12`](#ef-pers-12)). The detail of the damage has no such link.
   - **Where**:
@@ -662,7 +682,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. The application shows one of each.
   - **Bare hands**: a character without a weapon has the damage of its bare hands.
   - **Two weapons**: when the character holds a weapon in each hand and can use both, the line shows a dash instead of the damage. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
-  - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
+  - **Save that cannot be read**: the sheet does not show these lines ([`EF-PERS-08`](#ef-pers-08)).
   - **To check in the game**:
 
     | Value | What is to check |
@@ -826,7 +846,7 @@ The interface is a web application, served on the user's machine by the backend,
   - A game mode has one shared stash. The sheet shows the one of the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). It is a `.d2i` file of the saves folder.
   - The sheet takes the whole width beside the menu.
   - It has no ✕. Another entry of the menu leaves it.
-  - Escape does not close the sheet. It still closes what is open over it: a window, a menu or a floating card.
+  - Escape does not close the sheet. It still closes what is open over the sheet: a window, a menu or the item cards. All the item cards close at once. The item is then no longer selected.
   - Without a shared stash, the view says so.
 
 - <a id="ef-cof-02"></a>**EF-COF-02** Sheet of a shared stash. It has a header, then tabs, like the character sheet ([EF-PERS-05](#ef-pers-05)).
@@ -843,7 +863,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items / « Objets » | the list of the items of these tabs |
     | Runes / « Runes », Gems / « Gemmes », Materials / « Matériaux » | the stacks ([EF-COF-03](#ef-cof-03)). Only a stash of Reign of the Warlock has these tabs |
 
-  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)).
+  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)). "œ" and "oe" are the same text there too, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
@@ -864,7 +884,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Tab | Card |
     |---|---|
     | Overview | a floating card, beside the grid of the item. It works as on the character sheet ([EF-PERS-12](#ef-pers-12)) |
-    | Items | a card docked at the right of the list. Its ✕ closes it |
+    | Items | a card docked at the right of the list. Its ✕ or Escape closes it |
     | Runes, Gems, Materials | none |
 
   - **Scroll**: the sheet has the height of the browser window.
@@ -948,7 +968,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique.
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
-  - The copies are sorted: active holders first, then by holder name.
+  - The copies are sorted: active holders first, then by holder name. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
 
 - <a id="rg-obj-06"></a>**RG-OBJ-06** Copies of a runeword. Two items are copies of the same runeword when they carry the same runeword and their bases are of the same kind: weapon, body armour, helm or shield.
   - An Insight made in a polearm and an Insight made in a staff are copies of each other (two weapons).
@@ -1048,6 +1068,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
+  - **Ligatures and apostrophes**: "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too. The rule is in [business-rules.md](business-rules.md#ligatures-in-the-searched-text).
   - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets, filled or empty. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
   - **Field**: a ✕, "Clear the search" / "Vider la recherche", empties it. The cursor then goes back to the field. The ✕ shows only while the field holds text.
   - **Help**: the syntax is written under the field.
@@ -1079,7 +1100,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Reset**: "Reset filters" is above the results ([EF-RECH-08](#ef-rech-08)).
 
 - <a id="ef-rech-04"></a>**EF-RECH-04** Sort, count and pages of the results.
-  - **Sort**: by name, quality, owner or required level.
+  - **Sort**: by name, quality, owner or required level. In the names of the items and of the owners, "œ" is sorted as "oe" and "æ" as "ae". So "Œil" is among the names in "O", not after "Z" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
   - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
@@ -1170,6 +1191,16 @@ The interface is a web application, served on the user's machine by the backend,
   - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
   - **Height**: the card never leaves the window. When the room is short, the third block shrinks first and scrolls. The description scrolls after it.
   - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus. ↑ / ↓ then go on from this row.
+  - **Escape** does the same as ✕, wherever the focus is. Something else can use the key first. The first case that applies counts:
+
+    | Case when the user presses Escape | Result |
+    |---|---|
+    | a window is open and has the focus | the window closes. The card stays |
+    | a window is open and has lost the focus | nothing closes |
+    | a menu is open, with or without the focus | the menu closes. The card and the text of the search field stay |
+    | the focus is in the search field, and this field holds a text | the field empties. The card stays |
+    | an item is selected | the card closes. The item is no longer selected |
+    | no item is selected | nothing |
 
 ### 4.7 Navigation between views
 
@@ -1814,7 +1845,7 @@ Moving items between saves, and inside one save.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
-    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When this card closes by itself, its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front. A card that closes by itself behind another one leaves no mark.
+    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When this card closes by itself, its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front. A card that closes by itself behind another one leaves no mark. A card closed by ✕ or Escape leaves none either.
     - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 2 seconds. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
       - The mouse can come back on the item or on the card within the 2 seconds. The card then stays. The 2 seconds start again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
@@ -1822,8 +1853,9 @@ Moving items between saves, and inside one save.
       - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
       - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
       - A keyboard focus outside the card does not move. A focus that a click left inside the card is lost with it.
+      - When Escape empties a search field, the 2 seconds do not change.
       - The 2 seconds do not run while another tab or sub-tab is shown. They start again at the return.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time: the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
 
@@ -2263,7 +2295,12 @@ Moving items between saves, and inside one save.
     - Its rows and tiles have no buffer mark and no favourite mark.
     - The card of an item has no box of the favourite lists under it.
     - Its owners have no links.
-    - The cross of the sheet, Escape or a click outside the window closes it. The characters of the backup are still listed.
+    - The cross of the sheet or a click outside the window closes it.
+    - Each press of Escape does the first of these steps that applies:
+      1. empty the filter of the sheet, when it has the focus and holds a text;
+      2. close what is open in the sheet: the item cards and the detail of a value ([EF-PERS-05](#ef-pers-05));
+      3. close the window.
+    - After the window closes, the characters of the backup are still listed.
   - **Restore.** The button asks for a confirmation. The current character is set aside, not deleted. The result is then written in the sheet, under its header:
     - after a restore: where the character was restored, and the full path of the folder where the current one was set aside;
     - on a refusal: the reason.
@@ -2405,7 +2442,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     | the open list | when the open list takes a new name |
 
     A refused addition from "Add items" shows an error toast instead.
-  - **Window of the lists**. The lists are sorted by name regardless of case.
+  - **Window of the lists**. The lists are sorted by name regardless of case. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
     - Each list gives its number of items. When some are not found, it also gives their number: "3 items · 1 not found" / "3 objets · 1 introuvable".
     - A click opens a list. The first one is open when none is chosen. The open list has a gold line on its left.
     - ✎ ("Rename" / "Renommer") turns the name into a field. The name is selected in the field. The keys are written under it: "Enter renames, Escape cancels." / "Entrée renomme, Échap annule.".
@@ -2998,7 +3035,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
       | "Found" / "Trouvés" | the entries found |
       | "No longer owned" / "Plus possédés" | the entries found but no longer owned |
   - A field finds the entries by their name: "Find by name" / "Chercher par nom".
-    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents.
+    - The wall keeps the entries whose name holds the text typed. The text is read as in the filter of the characters ([EF-PERS-02](#ef-pers-02)). So `l'oeil` and `l oeil` both find "L’Œil d’Etlich".
     - The search and the filter apply together. A group left without any entry is hidden.
     - The numbers of the headings and of the filter buttons do not change with the search.
     - Every group is unfolded during the search. "Collapse all" is disabled. The folded groups come back when the field is empty.
@@ -3047,6 +3084,8 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | ✕ of the band | this card, even pinned |
     | Escape | the card focused last, even pinned |
     | click outside the cards | the cards without a pin |
+
+    When the focus is in a search field that holds a text, Escape empties the field. No card closes.
 
     The focus after the closing:
 
@@ -3501,7 +3540,7 @@ API errors are rendered in the interface language.
   | it opens | it is announced as a window, with its name. It takes the keyboard focus |
   | Tab or Shift+Tab is pressed | the focus stays inside the window. It goes from the last control to the first one, and from the first to the last with Shift+Tab |
   | a window opens over another | the focus stays in the window on top |
-  | Escape is pressed | only the window on top closes |
+  | Escape is pressed | only the window on top closes. The sheet of a backup first closes what is open in it ([EF-RST-02](#ef-rst-02)) |
   | the page is pressed outside the window | the window closes |
   | it closes | the focus returns to the control that opened it. Without that control, it goes to the window underneath |
 

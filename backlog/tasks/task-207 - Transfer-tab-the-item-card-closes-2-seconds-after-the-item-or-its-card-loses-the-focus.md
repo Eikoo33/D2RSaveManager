@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-26T18:49:41Z'
-updated_date: '2026-12-26T19:30:00Z'
+updated_date: '2026-12-26T20:49:30Z'
 labels:
   - frontend
   - docs
@@ -51,4 +51,8 @@ Decisions of 2026-12-26 (dialog with the user)
 | 2026-12-26 | A pinned card stays open | user |
 | 2026-12-26 | The item stays selected after its card closes. A click on it opens the card again | user |
 | 2026-12-26 | Branch feature/transfer-card-autoclose, from main after the merge of TASK-203 | orchestrator |
+
+| 2026-12-26 | The card opens on hover in the Transfer tab: after an automatic closing it opens again when the pointer is back on the item; a click keeps ticking the item | user |
+| 2026-12-26 | The gold mark of the item stays after its card closed by itself, until another card opens | user |
+| 2026-12-26 | A card opened with the keyboard stays open while the keyboard focus is on the item or in the card | orchestrator, confirmed by the user |
 <!-- SECTION:NOTES:END -->

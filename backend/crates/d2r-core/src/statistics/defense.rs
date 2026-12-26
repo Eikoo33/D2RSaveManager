@@ -51,9 +51,6 @@ pub struct Defense {
     pub detail: Detail,
 }
 
-/// The defense of a mercenary.
-pub type MercenaryDefense = Defense;
-
 /// The defense of the mercenary of `character`, of dexterity `base_dexterity` without its
 /// items and `dexterity` with them; `None` without a mercenary, or when its type or its
 /// experience is unknown.
@@ -62,7 +59,7 @@ pub fn mercenary_defense(
     character: &Character,
     base_dexterity: i64,
     dexterity: i64,
-) -> Option<MercenaryDefense> {
+) -> Option<Defense> {
     let (mercenary_type, level) = mercenary_level(kind, character)?;
     let base = i64::from(
         Mercenaries::game(kind)
@@ -180,7 +177,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{Defense, MercenaryDefense, character_defense, mercenary_defense};
+    use super::{Defense, character_defense, mercenary_defense};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
@@ -240,7 +237,7 @@ mod tests {
     }
 
     /// The defense of the mercenary of `character`, without dexterity.
-    fn defense(character: &Character) -> Option<MercenaryDefense> {
+    fn defense(character: &Character) -> Option<Defense> {
         mercenary_defense(GameKind::Warlock, character, 0, 0)
     }
 
@@ -259,7 +256,7 @@ mod tests {
     fn a_naked_mercenary_has_the_defense_of_its_type_and_level() {
         assert_eq!(
             defense(&hiring(vec![])),
-            Some(MercenaryDefense {
+            Some(Defense {
                 base: 1559,
                 with_items: 1559,
                 detail: detail(&[(Source::Base, 1559)]),
@@ -273,7 +270,7 @@ mod tests {
         let merc_items = vec![worn("rin", 6, None, &[(DEFENSE, 10)])];
         assert_eq!(
             mercenary_defense(GameKind::Warlock, &hiring(merc_items), 101, 110),
-            Some(MercenaryDefense {
+            Some(Defense {
                 base: 1584,
                 with_items: 1596,
                 detail: detail(&[
@@ -290,7 +287,7 @@ mod tests {
         // 100 / 4 and 103 / 4 both give 25
         assert_eq!(
             mercenary_defense(GameKind::Warlock, &hiring(vec![]), 100, 103),
-            Some(MercenaryDefense {
+            Some(Defense {
                 base: 1584,
                 with_items: 1584,
                 detail: detail(&[(Source::Base, 1584)]),
@@ -318,7 +315,7 @@ mod tests {
         ];
         assert_eq!(
             defense(&hiring(merc_items)),
-            Some(MercenaryDefense {
+            Some(Defense {
                 base: 1559,
                 with_items: 1723,
                 detail: detail(&[
@@ -403,7 +400,7 @@ mod tests {
 
     /// The mercenary of the reference character `bytes` (`backend/testdata/saves/`), with its
     /// dexterity without and with its items.
-    fn reference(bytes: &[u8]) -> Option<MercenaryDefense> {
+    fn reference(bytes: &[u8]) -> Option<Defense> {
         let character = d2r_save::character::read_d2s(bytes).expect("a reference save");
         let statistics = mercenary_statistics(GameKind::Warlock, &character).expect("a mercenary");
         mercenary_defense(
@@ -424,7 +421,7 @@ mod tests {
     fn defense_of_the_reference_mercenaries() {
         assert_eq!(
             reference(include_bytes!("../../../../testdata/saves/Ilda.d2s")),
-            Some(MercenaryDefense {
+            Some(Defense {
                 base: 1487,
                 with_items: 2568,
                 detail: detail(&[
