@@ -614,7 +614,8 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | Data | Where |
 |---|---|
 | opacity, start with the game | the keys [`overlayOpacity`](../technical/configuration.md#overlayopacity) and [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) of `settings.json` |
-| place, screen, shortcut, pinned cards kept, mouse going through, alert | new keys of `settings.json` |
+| place, shortcut | the keys [`overlayPlace`](../technical/configuration.md#overlayplace) and [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json`. The overlay does not read them yet |
+| screen, pinned cards kept, mouse going through, alert | new keys of `settings.json` |
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |

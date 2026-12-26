@@ -644,7 +644,8 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   liveScan, version, gameMode, gameModes: GameMode[], settingsVersion, collectionNovelties }
 Settings        { savesDir, savesDirImposed, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
                   showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked,
-                  maxFloatingCards, overlayOpacity, overlayStartWithGame, settingsVersion }
+                  maxFloatingCards, overlayOpacity, overlayStartWithGame, overlayPlace, overlayShortcut,
+                  settingsVersion }
 GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
@@ -668,6 +669,8 @@ LogEntry        { time, level, category, message, details }
 | `Settings` | [`maxFloatingCards`](configuration.md#maxfloatingcards) | the highest number of floating cards open at the same time on one screen. 10 by default, at least 1. Set in `settings.json` only: a change request ignores it |
 | `Settings` | [`overlayOpacity`](configuration.md#overlayopacity) | the opacity of the surfaces of the overlay, in percent. A whole number from 10 to 100, 50 by default |
 | `Settings` | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | whether the overlay starts when the game starts. True by default. The overlay stops when the game closes, whatever the value |
+| `Settings` | [`overlayPlace`](configuration.md#overlayplace) | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right` |
+| `Settings` | [`overlayShortcut`](configuration.md#overlayshortcut) | the shortcut that opens and folds the overlay. A text such as `Ctrl+Alt+F5`, in a [fixed form](configuration.md#shortcut-of-the-overlay). `Ctrl+Space` by default |
 | `Settings` | [`logLevel`](configuration.md#loglevel) | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |

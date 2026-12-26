@@ -1857,6 +1857,8 @@ A test of `d2r-server` `logging` reads back with `read_line` a line written by t
 |---|---|
 | `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
+| `settings::overlay_place` | `OverlayPlace` (`Left`, `Centre` by default, `Right`): the place of the overlay, with its key in the settings (`key`, `from_key`) |
+| `settings::overlay_shortcut` | `OverlayShortcut`: the shortcut of the overlay. `parse` reads its text and accepts only the exact form. `Display` writes this text |
 | `settings_store` | the port `SettingsStore` |
 | `settings::settings_error_reports` | the code and the en / fr text of each `SettingsError` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
@@ -1871,8 +1873,10 @@ The typed updates of `settings`:
 | `language_update` | a typed language. A blank one changes nothing |
 | `game_kind_update` | the same for the kind of game of the mode chosen |
 | `log_level_update` | the same for a log level |
+| `overlay_place_update` | the same for the place of the overlay |
+| `overlay_shortcut_update` | the same for the shortcut of the overlay |
 
-- All three go through the private `keyed_update`. It finds a typed value by its key, and builds the refusal of an unknown one.
+- They all go through the private `keyed_update`. It finds a typed value by its key or its text, and builds the refusal of an unknown one.
 - `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings.
 
 Instants and durations are `Timestamp` / `Duration` inside. They are milliseconds only at the edges: `d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`.
