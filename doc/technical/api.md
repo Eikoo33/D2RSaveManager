@@ -486,10 +486,9 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic. It is null with a usable weapon in each hand.
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. The poison damage can end with a rounding line too. See [data-model.md](data-model.md).
-
 - **`twoWeapons`**: the attack rating and the damages of each weapon of a mercenary who holds two usable weapons. The field is absent in the other cases.
 
-`twoWeapons` is an array of two `WeaponStats`: the weapon of the right hand, then the one of the left hand. The mercenary has one weapon set. So the array has no level for the sets. Its elements are those of [`twoWeapons` of `stats`](#twoweapons-of-stats). Their `withSkills` is always null.
+`twoWeapons` is an array of two `WeaponStats`: the weapon of the right hand, then the one of the left hand. The mercenary has one weapon set. So the array is not split by weapon set. Its elements are those of [`twoWeapons` of `stats`](#twoweapons-of-stats). Their `withSkills` is always null.
 
 | The mercenary holds | `attackRating` | `damage` | `twoWeapons` |
 |---|---|---|---|

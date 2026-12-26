@@ -927,7 +927,7 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 **Submodule `statistics/damage.rs`.** It gives the damages of a wearer:
 
 - `damage::character_damage(kind, character, WeaponSet)` for a character. It gives none with a usable weapon in each hand;
-- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none without a mercenary of known type and experience, nor with a usable weapon in each hand.
+- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none with a usable weapon in each hand. It also gives none without a mercenary of known type and experience.
 
 Both give a list of `Damage`:
 
@@ -959,7 +959,12 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
-**Submodule `statistics/two_weapons.rs`.** `two_weapons::character_two_weapons(kind, character, WeaponSet)` gives a `HeldWeapon` for each of the two weapons of a character. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. The function returns `None` without a usable weapon in each hand. `two_weapons::mercenary_two_weapons(kind, character)` does the same for its mercenary, without the skills. They read:
+**Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
+
+- `two_weapons::character_two_weapons(kind, character, WeaponSet)` for a character;
+- `two_weapons::mercenary_two_weapons(kind, character)` for its mercenary, without the skills.
+
+Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
 
 | What | For the character | For the mercenary |
 |---|---|---|

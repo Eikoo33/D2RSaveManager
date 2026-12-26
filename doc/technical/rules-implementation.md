@@ -1134,7 +1134,8 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 - a character with bare hands;
 - a character with one weapon or with two;
-- a mercenary, with one weapon, two or none.
+- a mercenary with bare hands;
+- a mercenary with one weapon or with two.
 
 ### Mastery of a weapon
 
@@ -1178,7 +1179,7 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` and `MercenaryStats.twoWeapons` |
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
-- With two weapons, `attack::mercenary_attack_rating` counts both. `attack::character_attack_rating` does the same.
+- With two weapons, `attack::mercenary_attack_rating` counts the statistics of both weapons. `attack::character_attack_rating` does the same.
 - The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
 - The test `each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage` of `character_scan.rs` checks the example of the mercenary. It changes a copy of Picsou in memory.
 
