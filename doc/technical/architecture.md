@@ -739,7 +739,7 @@ The function of the property row decides the value and the layer of the stat (`I
 | 17 | the value is the parameter |
 | 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
 | 10, 22 | the layer is the parameter: the skill tab, the skill |
-| 11 | the layer is the skill (the parameter) × 64 + its level (the maximum): a chance to cast |
+| 11 | the layer is the skill × 64 + its level, for a chance to cast. The skill is the parameter. The level is the maximum |
 | other | the layer is 0 |
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
 
@@ -895,7 +895,7 @@ The private `Wearer` holds the computation that both share. The sources come fro
 
 Both give an `AttackRating`:
 
-- `base`: the attack rating without the items. It comes from the dexterity and from `ClassDef.to_hit_factor` for a character, `Mercenaries::attributes` for a mercenary;
+- `base`: the attack rating without the items. It comes from the dexterity and from the own points of the wearer. `ClassDef.to_hit_factor` gives these points for a character. `Mercenaries::attributes` gives them for a mercenary;
 - `with_items`;
 - `detail`: a `Base` line, the item and set bonus lines, then the `Dexterity`, `Percent` and `Rounding` lines.
 
@@ -915,7 +915,7 @@ Both give a list of `Damage`:
 It is computed from:
 
 - the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, `BARE_HANDS_DAMAGE` for a character without a usable weapon;
-- the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`, their per level stats resolved (the elemental maximums per level need them);
+- the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
 - the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`;
 - the poison rule of the describer (`describe::stats::poison`).
 

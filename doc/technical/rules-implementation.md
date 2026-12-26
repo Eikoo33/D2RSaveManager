@@ -931,7 +931,7 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
 | Defense of the character | `d2r-core` | `statistics::defense::character_defense` | the defense with one weapon set, base and with items, with its detail. Not served yet |
 | Defense of the character | `d2r-core` | `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set |
-| Defense of the character | `d2r-core` | `Wearer::defense` of `statistics::defense` | the computation shared with the mercenary: the list of the lines, then their sum. A new source of defense is one more line of this list |
+| Defense of the character | `d2r-core` | `Wearer::defense` of `statistics::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
 | Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
 | Horadric Cube | | `hasCube` | the field that says a character has a cube grid |
 | Horadric Cube | | [`NO_CUBE`](api.md#no-cube) | the API code of a move to a cube that is not there |
@@ -1033,7 +1033,7 @@ Names in the code and the API:
 | the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
 | the totals of every statistic | `StatTotals`: statistic identifier and layer → sum of the active items |
 | the total of a statistic | `StatTotals::get`: the sum of its layers |
-| the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. The layer is the skill of an aura (`item_aura`). It is the skill and the level of a chance to cast |
+| the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
 | a part of a detail | `Contribution { source, value }` |
@@ -1059,7 +1059,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 | Function or type | What it does |
 |---|---|
-| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. |
+| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand |
 | `placement::attributes::character_counted_items` | the active items the character can use |
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
@@ -1107,7 +1107,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
 | `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
 | `StatTotals::layers` | the sums of a statistic, one per parameter |
-| `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text: it then gives no line |
+| `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text. Such a statistic gives no line |
 | `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
 
 - The language is the one of the items (`Languages.items`).

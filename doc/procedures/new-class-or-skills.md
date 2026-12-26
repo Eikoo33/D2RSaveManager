@@ -71,7 +71,7 @@ The columns of the game tables read for a class:
 | `charstats.txt` | `StrSkillTab1`–`3` | the keys of the "+n to <tab> Skills" modifiers |
 | `charstats.txt` | `StrClassOnly` | the key of the "(<class> Only)" suffix |
 | `charstats.txt` | `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` | the rates of life and stamina per vitality point, of mana per energy point |
-| `charstats.txt` | `ToHitFactor` | the points of attack rating the class starts with. The value is signed: it is negative for some classes. It is read into `ClassDef.to_hit_factor` |
+| `charstats.txt` | `ToHitFactor` | the points of attack rating the class starts with. The value is signed. It is negative for some classes. `ClassDef.to_hit_factor` holds it |
 | `charstats.txt` | `Expansion` | a separator row, not a class |
 | `properties.txt` | `code`, `val1`, `func1`, `stat1` | a property: its code, its parameter (the class id for a class skill property), its function (21) and its statistic |
 | `hireling.txt` | `Id`, `Class`, `equivalentcharclass`, `Version` | the mercenary row: identifier, monster class, equivalent character class, game version (100 = the expansion) |
@@ -101,7 +101,7 @@ The item statistics of a class:
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
-| Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`; the `Expansion` separator row is skipped. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
+| Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
 | Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (table above) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |

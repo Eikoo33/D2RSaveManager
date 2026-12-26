@@ -1894,7 +1894,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | otherwise | 0 | |
 
 - Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
-- Function 11, a chance to cast: the skill is the parameter of the property, the chance its minimum, and the level of the skill its maximum. Example: the full set bonus of Cow King's Leathers, `gethit-skill` with 42, 25 and 5, gives a 25 % chance to cast Static Field (the skill 42) at level 5.
+- Function 11 gives a chance to cast a skill. The parameter of the property is the skill. The minimum of the property is the chance. The maximum of the property is the level of the skill. Example: the full set bonus of Cow King's Leathers holds `gethit-skill` with 42, 25 and 5. It gives a 25 % chance to cast Static Field (the skill 42) at level 5.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
 **Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):
@@ -2154,7 +2154,7 @@ Choices of the application:
 
 #### Advanced statistics
 
-The game has a screen named "Advanced Stats". It lists the statistics that the active items give to the wearer. The advanced statistics are the lines of that screen. They exist for the character, with the weapon set chosen, and for its mercenary.
+The game has a screen named "Advanced Stats". It lists the statistics that the active items give to the wearer. The advanced statistics are the lines of that screen. The character has them, with the weapon set chosen. Its mercenary has them too.
 
 **Which statistics.** A statistic is on the screen when its column `advdisplay` of `itemstatcost.txt` is neither empty nor 0. 97 statistics have one. The strength, the life and the resistances have none.
 
@@ -2168,19 +2168,19 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 |---|---|---|---|
 | plain | most of them, such as `item_magicbonus` (magic find) | one line, the sum | deduced from the game |
 | per level | those with `op` 2, such as `item_find_magic_perlevel` (magic find per level) | no line of their own. Their value counts in the line of their target | `itemstatcost.txt` `op`, `op param`, `op stat1`. See [Per character level stats](#per-character-level-stats) |
-| aura | `item_aura` ("Level 12 Meditation Aura When Equipped") | one line per skill. The levels of a same aura are added | the parameter of the statistic is the skill (save format) |
-| chance to cast | `item_skillonattack`, `item_skillonkill`, `item_skillondeath`, `item_skillonhit`, `item_skillonlevelup`, `item_skillongethit`: a chance to cast a skill when the wearer attacks, kills, dies, strikes, gains a level or is struck | one line per skill and level. The chances of a same skill at a same level are added | the parameter is the skill × 64 + its level (save format) |
+| aura | `item_aura` ("Level 12 Meditation Aura When Equipped") | one line per skill. The levels of the same aura are added | the parameter of the statistic is the skill (save format) |
+| chance to cast | `item_skillonattack`, `item_skillonkill`, `item_skillondeath`, `item_skillonhit`, `item_skillonlevelup`, `item_skillongethit`: a chance to cast a skill when the wearer attacks, kills, dies, strikes, gains a level or is struck | one line per skill and level. The chances of the same skill at the same level are added | the parameter is the skill × 64 + its level (save format) |
 | reanimation | `item_reanimate` ("4% Reanimate as: Returned") | one line per monster | the parameter is the monster (save format) |
 | by time of the game | those with `op` 6, such as `item_absorb_cold_bytime` (cold absorbed, by time) | no line. The saved value packs several numbers, so a sum has no meaning | `itemstatcost.txt` `op` and `descfunc` 18. The missing line is a choice of the application |
 
 **What gives no line.**
 
-- A sum of 0 gives no line. Deduced from the game.
+- A sum of 0 gives no line. This is deduced from the game.
 - A statistic without text gives no line. Its column `descfunc` is empty.
 
 **Text.** The text of a line is the text of the game for the statistic, with the sum. The columns `descfunc`, `descstrpos` and `descstrneg` of `itemstatcost.txt` give it.
 
-**Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. A rounding part appears when the per level values, rounded down source by source, do not add up to the sum.
+**Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. The per level values are rounded down source by source. A rounding part appears when they do not add up to the sum.
 
 **How it was checked in the game.** Eikar with weapon set II has exactly 12 lines, in this order:
 
@@ -2199,7 +2199,7 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 | `item_slow` (target slowed) | 10 |
 | `item_pierce_fire_immunity` (fire immunity of the monsters sundered) | 300 |
 
-**Not checked in the game**: the lines of a mercenary, the sum of a same aura and the sum of a same chance to cast.
+**Not checked in the game**: the lines of a mercenary, the sum for the same aura and the sum for the same chance to cast.
 
 **Known limit**: the passive skills and the auras of skills are not counted.
 
@@ -2305,7 +2305,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 
 | Case | Base damage | Attribute bonus | Source |
 |---|---|---|---|
-| bare hands: no weapon | 1–2 | strength: 100 | deduced from the game, to check: no table gives these values |
+| bare hands: no weapon | 1–2 | strength: 100 | deduced from the game, to check. No table gives these values |
 | a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | deduced from the game, to check |
 | a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt` |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt` |
@@ -2322,7 +2322,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 The three steps of the [physical damage](#physical-damage) of the mercenary apply, with these differences:
 
 - The base part is the damage of the bare hands. It is absent with a weapon.
-- The bonus of an attribute is its percent for 100 points. With 100, one point gives 1 % of damage.
+- The bonus of an attribute is its percent for 100 points. With a bonus of 100, one point gives 1 % of damage.
 - The strength, the dexterity and the level are those of the character. The strength and the dexterity include its active items.
 - The bare hands have a strength bonus. The mercenary without a weapon has none.
 
@@ -2334,8 +2334,8 @@ The elemental damages follow the rules of the mercenary. The game counts them in
 
 | Character | Kind | Damage | Checked |
 |---|---|---|---|
-| Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | with the fire |
-| | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II, the sum of the two lines |
+| Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | together with the fire damage of the next row |
+| | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II. It is the sum of the two lines |
 | Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 955–6584: sum 108–744, × 885 % (dexterity 436, enhanced damage of the other items 349) | by hand, from the cards of her items. To check in the game |
 
 #### Limits
@@ -2606,13 +2606,13 @@ Example, Ilda's mercenary (level 90), as in the game:
 
 (Backlog task TASK-194)
 
-The defense of a character with one weapon set, without its skills. The game shows it on its Character screen.
+This rule gives the defense of a character with one weapon set, without its skills. The game shows it on its Character screen.
 
 The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
 
 #### Base of the character
 
-`floor(dexterity / 4)`, with the dexterity of the character without its items. The classes have no other defense of their own (deduced from the game).
+The base is `floor(dexterity / 4)`. The dexterity is the one of the character without its items. The classes have no other defense of their own (deduced from the game).
 
 #### What its items add
 
@@ -2620,14 +2620,14 @@ Each source adds its part to the base. A source is an item with what its sockets
 
 | What | What it gives | Source |
 |---|---|---|
-| an **armour**: an item with a defense of its own, saved in the item | `floor(defense × (100 + item_armor_percent) / 100)`. The statistic `item_armor_percent` is the enhanced defense of this item alone | `itemstatcost.txt`, `item_armor_percent`, column `op`: 13, a percent of the defense of the item itself |
+| an **armour**: an item with a defense of its own, saved in the item | `floor(defense × (100 + item_armor_percent) / 100)`. The statistic `item_armor_percent` is the enhanced defense of this item alone | `itemstatcost.txt`, `item_armor_percent`, column `op` (13). It is a percent of the defense of the item itself |
 | a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | deduced from the game, **to check** |
 | the own set bonuses of an armour | what their enhanced defense adds to this armour | the same as an armour |
 | every source | its flat defense, the statistic `armorclass` | `itemstatcost.txt`, `armorclass` |
-| every source | its defense per level, the statistic `item_armor_perlevel`: `floor(value × L / 8)`, with L the level of the character | `itemstatcost.txt`, `item_armor_perlevel`, columns `op`: 4 and `op param`: 3 |
+| every source | its defense per level, the statistic `item_armor_perlevel`. It gives `floor(value × L / 8)`. L is the level of the character | `itemstatcost.txt`, `item_armor_perlevel`, columns `op` (4) and `op param` (3) |
 | the dexterity of its items | `floor(dexterity with items / 4) − floor(dexterity without items / 4)` | deduced from the game |
 
-The enhanced defense of an item without a defense of its own gives nothing, as for the mercenary. What the mercenary does not count is not counted here either: see [What gives nothing](#what-gives-nothing).
+The enhanced defense of an item without a defense of its own gives nothing, as for the mercenary. What gives nothing to the mercenary gives nothing to the character either. See [What gives nothing](#what-gives-nothing).
 
 #### Lines of the detail
 
@@ -2651,9 +2651,9 @@ Example: the reference character Eikar, a level 95 warlock. Its dexterity is 20 
 | dexterity (6 − 5) | + 1 | + 1 |
 | **total** | **383** | **259** |
 
-- The game shows 259 with the weapon set II.
-- The total of the weapon set I is **to check** in the game.
-- Eikar does not meet the requirements of its boots, nor those of the staff of its weapon set I. They give nothing.
+- The game shows 259 with weapon set II.
+- The total of weapon set I is **to check** in the game.
+- The boots of Eikar and the staff of its weapon set I give nothing. Eikar does not meet their requirements.
 
 ### Attack rating of the character
 
@@ -2676,7 +2676,7 @@ The same items count as for the statistics of the character ([Active items](#act
 | 7 points of dexterity taken away | deduced from the game |
 | the bonus of the class | `charstats.txt`, column `ToHitFactor`. It is negative for some classes |
 | the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
-| the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. It counts in `tohit`: see [Per character level stats](#per-character-level-stats) |
+| the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. It counts in `tohit`. See [Per character level stats](#per-character-level-stats) |
 | the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent`. The percent per level `item_tohitpercent_perlevel` counts in it. The percents of the items are added |
 | the percent applies to the whole, the base included | deduced from the game, **to check** |
 
@@ -2684,7 +2684,7 @@ The same items count as for the statistics of the character ([Active items](#act
 
 | Not counted | Why |
 |---|---|
-| the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out: deduced from the game |
+| the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out (deduced from the game) |
 | the skills, the masteries and the auras | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
 
 #### Lines of the attack rating
@@ -2709,15 +2709,15 @@ Example: the reference character Eikar, a warlock. The bonus of its class is 5. 
 | dexterity, 5 × 7 | + 35 | + 35 |
 | **total** | **209** | **209** |
 
-- The game shows 209 with the weapon set II.
-- The total of the weapon set I is **to check** in the game.
+- The game shows 209 with weapon set II.
+- The total of weapon set I is **to check** in the game.
 - Eikar has no percent. So this example does not check the percent.
 
 ### Attack rating of the mercenary
 
 (Backlog task TASK-194)
 
-The attack rating of a mercenary, without its skills. **The whole computation is deduced from the game, to check.** No capture of the game confirms it.
+This rule gives the attack rating of a mercenary, without its skills. **The whole computation is deduced from the game, to check.** No capture of the game confirms it.
 
 The computation is the one of the [character](#computation-of-the-attack-rating), with another base:
 
@@ -2726,18 +2726,18 @@ The computation is the one of the [character](#computation-of-the-attack-rating)
 
 | Term | Where it comes from |
 |---|---|
-| the attack rating of its type at its level | `hireling.txt`, columns `AR`, `AR/Lvl` and `Level`: see [Base values at level L](#base-values-at-level-l) |
+| the attack rating of its type at its level | `hireling.txt`, columns `AR`, `AR/Lvl` and `Level`. See [Base values at level L](#base-values-at-level-l) |
 | 5 × (dexterity − 7) | deduced from the game, **to check**. It is the term of the character. No table says that a mercenary has it |
 | no bonus of a class | deduced from the game, **to check**. A mercenary is not a character of its equivalent class |
 | the bonuses of the items | the same statistics as for the character |
 
-What gives nothing and the lines are the same as for the character.
+What gives no attack rating is the same as for the character. The lines are the same too.
 
 Example: Ilda's mercenary, a desert mercenary hired in Hell, at level 90. Its dexterity is 161 without its items and 166 with them. The values are **to check** in the game.
 
 | Line | Attack rating |
 |---|---|
-| base: 1196 + 36 × 15 = 1736, + 5 × (161 − 7) = 770 | 2506 |
+| base: 1196 + 36 × 15 = 1736 for its type, and 5 × (161 − 7) = 770 for its dexterity | 2506 |
 | dexterity, 5 × 5 | + 25 |
 | percent: the 182 % of its runeword Insight | + 4606 |
 | **total** | **7137** |
