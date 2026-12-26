@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { ItemRecord } from '../api'
+import { useSheetPart } from '../escape'
 import { formatNumber, t } from '../i18n'
 import { itemFilter } from '../itemMatch'
 import { itemPlace } from '../itemPlace'
@@ -116,6 +117,7 @@ function closeCard() {
   ;(row ?? listEl.value!).focus()
   emit('close')
 }
+useSheetPart({ isOpen: () => !!props.selected, close: closeCard })
 
 /** true if an item of this list is chosen: all its checkboxes then stay visible */
 const checking = computed(() => !props.readOnly && props.items.some((r) => isPicked(r.id)))

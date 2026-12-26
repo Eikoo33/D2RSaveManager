@@ -1860,12 +1860,11 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     expect(card(w).exists()).toBe(false)
   })
 
-  it('leaves the card of the Items tab docked, open after a click outside or Escape', async () => {
+  it('leaves the card of the Items tab docked, open after a click outside', async () => {
     const w = await overview()
     await click(tabButton(w, 'Items').element)
     await click(w.get('.list .item').element)
     await click(w.get('.files').element)
-    await press(document.body, 'Escape')
     expect(w.get('.card-beside > .card-column').classes()).not.toContain('floating')
   })
 
@@ -1901,6 +1900,17 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
         expect(currentTab(w)).toBe('Character')
         expect(shown(w)).toBe(name)
       }
+    })
+
+    it('closes with Escape together with the pinned detail of a value, which keeps the focus', async () => {
+      const w = await character()
+      const value = w.get('.stats-main button.value').element
+      await click(value)
+      await click(w.get('.stats-main .sources .link').element)
+      expect(card(w).exists()).toBe(true)
+      await press(document.activeElement!, 'Escape')
+      expect([card(w).exists(), w.find('.sources').exists()]).toEqual([false, false])
+      expect(document.activeElement).toBe(value)
     })
   })
 
@@ -2051,7 +2061,7 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       expect(chosen(w)).toEqual(['Anneau'])
       await click(cards(w)[0].get('.description').element)
       expect(chosen(w)).toEqual(['Épée'])
-      await press(document.activeElement!, 'Escape')
+      await cards(w)[0].get('button.close').trigger('click')
       expect(names(w)).toEqual(['Anneau'])
       expect(chosen(w)).toEqual(['Anneau'])
     })
@@ -2070,7 +2080,6 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       expect(before[0]).toEqual(['330px', '120px', 'translate(20px, 15px)'])
       await click(tabButton(w, 'Items').element)
       expect(cards(w)).toHaveLength(0)
-      await press(document.body, 'Escape')
       await click(tabButton(w, 'Overview').element)
       expect(names(w)).toEqual(['Épée', 'Anneau'])
       expect(cards(w).map((c) => c.get('button.pin').attributes('aria-pressed'))).toEqual(['true', 'false'])
@@ -2112,6 +2121,28 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
       expect(wearers).toEqual([1, null])
     })
 
+    describe('closed by Escape', () => {
+      it('all go away at once, even pinned, and no item stays chosen', async () => {
+        const w = await two()
+        await press(document.activeElement!, 'Escape')
+        expect(names(w)).toEqual([])
+        expect(chosen(w)).toEqual([])
+        expect(document.activeElement).toBe(tile(w, 'Anneau').element)
+      })
+
+      it('the docked card of the Items tab goes away with the pinned ones, the focus back on its row', async () => {
+        const w = await two()
+        await click(tabButton(w, 'Items').element)
+        const row = w.get('.list .item.sel').element
+        await press(document.body, 'Escape')
+        expect(names(w)).toEqual([])
+        expect(w.find('.list .item.sel').exists()).toBe(false)
+        expect(document.activeElement).toBe(row)
+        await click(tabButton(w, 'Overview').element)
+        expect(names(w)).toEqual([])
+      })
+    })
+
     describe('after a new read of the sheet', () => {
       /** reads the sheet again, with these items */
       async function reread(w: W, items: ItemRecord[], character: Partial<CharacterInfo> = {}) {
@@ -2132,8 +2163,6 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
         expect(before[1]).toEqual(['354px', '144px', ''])
         expect(places(w)).toEqual(before)
         expect(chosen(w)).toEqual(['Épée'])
-        await press(document.body, 'Escape')
-        expect(names(w)).toEqual(['Anneau'])
       })
 
       it('shows the item as it is now, at its new place in the save', async () => {

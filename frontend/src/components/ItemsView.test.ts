@@ -1,5 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
+import { h, KeepAlive, ref } from 'vue'
 import {
   api,
   type BufferedItem,
@@ -11,10 +12,12 @@ import {
   type ItemRecord,
   type Status,
 } from '../api'
+import { confirmDialog, dialog } from '../dialogs'
 import { favourites } from '../favourites'
 import { LANGUAGES } from '../i18n'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
+import DialogHost from './DialogHost.vue'
 import FolderBadge from './FolderBadge.vue'
 import ItemsView from './ItemsView.vue'
 
@@ -768,6 +771,92 @@ describe('search', () => {
       await w.get('.card-column button.close').trigger('click')
       expect(w.find('.card-column').exists()).toBe(false)
       expect(w.get('.list .row').classes('sel')).toBe(false)
+    })
+
+    describe('Escape', () => {
+      const press = async (target: Element, key = 'Escape') => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+        await flushPromises()
+      }
+      /** the tab with the card of its only item */
+      async function chosen() {
+        items.mockResolvedValue(page([[rec('a')]]))
+        const w = await view(document.body)
+        await w.get('.list .row').trigger('click')
+        return w
+      }
+      const state = (w: W) => [w.find('.card-column').exists(), w.find('.row.sel').exists()]
+
+      it('closes the card like its cross, wherever the focus is; another press or key does nothing', async () => {
+        const w = await chosen()
+        await press(document.body, 'Enter')
+        expect(state(w)).toEqual([true, true])
+        for (let i = 0; i < 2; i++) {
+          await press(document.body)
+          expect(state(w)).toEqual([false, false])
+          expect(document.activeElement).toBe(w.get('.list .row').element)
+        }
+      })
+
+      it('closes the menu of the export first', async () => {
+        const w = await chosen()
+        await w.get('button.export').trigger('click')
+        const menu = () => w.find('.export-menu [role="menu"]').exists()
+        for (const from of ['.export-menu [role="menuitem"]', 'button.export']) {
+          if (!menu()) await w.get('button.export').trigger('click')
+          await press(w.get(from).element)
+          expect([from, menu(), ...state(w)]).toEqual([from, false, true, true])
+        }
+        await press(document.body)
+        expect(state(w)).toEqual([false, false])
+      })
+
+      it('closes the menu of a star first, even when the menu has lost the focus', async () => {
+        const w = await chosen()
+        await w.get('.favourite-buttons .star').trigger('click')
+        await press(document.body)
+        expect([w.find('.favourite-buttons [role="menu"]').exists(), ...state(w)]).toEqual([false, true, true])
+        await press(document.body)
+        expect(state(w)).toEqual([false, false])
+      })
+
+      it('leaves the card open while a window is open, or from a search field that holds a text', async () => {
+        const w = await chosen()
+        void confirmDialog('Sure?', '')
+        const dialogs = mount(DialogHost, { attachTo: document.body })
+        await flushPromises()
+        await press(document.body)
+        expect(state(w)).toEqual([true, true])
+        await press(dialogs.get('.dialog').element)
+        expect([dialog.current, ...state(w)]).toEqual([null, true, true])
+
+        const field = w.get<HTMLInputElement>('input[type="search"]').element
+        field.value = 'ring'
+        await press(field)
+        expect(state(w)).toEqual([true, true])
+        field.value = ''
+        await press(field)
+        expect(state(w)).toEqual([false, false])
+      })
+
+      it('leaves the card open while another tab is shown', async () => {
+        items.mockResolvedValue(page([[rec('a')]]))
+        const shown = ref(true)
+        const w = mount(() => h(KeepAlive, null, [shown.value ? h(ItemsView) : h('p')]), {
+          global: { stubs: STUBS },
+          attachTo: document.body,
+        })
+        await flushPromises()
+        await w.get('.list .row').trigger('click')
+        shown.value = false
+        await flushPromises()
+        await press(document.body)
+        shown.value = true
+        await flushPromises()
+        expect(w.find('.card-column').exists()).toBe(true)
+        await press(document.body)
+        expect(w.find('.card-column').exists()).toBe(false)
+      })
     })
   })
 

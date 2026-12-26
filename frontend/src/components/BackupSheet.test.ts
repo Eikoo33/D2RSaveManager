@@ -10,9 +10,12 @@ import {
   type RestoreResult,
   type Status,
 } from '../api'
-import { dialog } from '../dialogs'
+import { CHARACTER, EMPTY_SHEET, full, openTab } from '../characterSheet.fixture'
+import { confirmDialog, dialog } from '../dialogs'
+import { breakdown, characterStats } from '../statValues.fixture'
 import { store } from '../store'
 import BackupSheet from './BackupSheet.vue'
+import DialogHost from './DialogHost.vue'
 
 enableAutoUnmount(afterEach)
 
@@ -90,6 +93,79 @@ describe('sheet of a character of a backup', () => {
     store.status = { ...statusIn('en'), gameMode: { gameKind: 'rotw', hardcore: false } }
     await flushPromises()
     expect(w.emitted('close')).toHaveLength(1)
+  })
+})
+
+describe('Escape in the window, with the real sheet', () => {
+  const at = (id: string, x: number) => ({ ...full(id, 'inventory'), x, y: 0 })
+  /** source of the strength: a hidden quiver, which no tile of the Character tab draws */
+  const quiver = { kind: 'item' as const, name: 'Arrows', pieces: null, itemId: 'Arrows', value: 15 }
+
+  async function open() {
+    vi.spyOn(api, 'backupCharacter').mockResolvedValue({
+      ...EMPTY_SHEET,
+      items: [at('Shako', 0), at('Ring', 3)],
+      hiddenItems: [at('Arrows', 6)],
+      stats: { ...characterStats(), equippedSources: [breakdown({ strength: [quiver] }), breakdown()] },
+    } as never)
+    const w = mount(BackupSheet, {
+      props: { character: CHARACTER, copy: COPY },
+      global: { stubs: ['ItemTooltip'] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof open>>
+  const box = (w: W) => w.get<HTMLElement>('[role="dialog"][aria-modal]').element
+  const press = async (target: Element) => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flushPromises()
+  }
+  const show = async (w: W, name: string) => {
+    await w.get(`.tile[title="${name}"]`).trigger('click')
+    await flushPromises()
+  }
+  /** cards shown, and requests to close the window */
+  const state = (w: W) => [w.findAll('.card-column').length, w.emitted('close')?.length ?? 0]
+
+  it('closes every card first, even pinned, wherever the focus is in the window, then the window', async () => {
+    const w = await open()
+    await show(w, 'Shako')
+    await w.get('.card-column button.pin').trigger('click')
+    await show(w, 'Ring')
+    expect(state(w)).toEqual([2, 0])
+    await press(box(w))
+    expect(state(w)).toEqual([0, 0])
+    await press(document.activeElement!)
+    expect(state(w)).toEqual([0, 1])
+  })
+
+  it('closes a question open over the window first', async () => {
+    const w = await open()
+    await show(w, 'Shako')
+    void confirmDialog('Sure?', '')
+    const dialogs = mount(DialogHost, { attachTo: document.body })
+    await flushPromises()
+    await press(dialogs.get('.dialog').element)
+    expect([dialog.current, ...state(w)]).toEqual([null, 1, 0])
+    await press(document.activeElement!)
+    expect(state(w)).toEqual([0, 0])
+  })
+
+  it('keeps the focus in the window after the card of an item without a tile: the next press is heard', async () => {
+    const w = await open()
+    await openTab(w, 'Character')
+    w.get<HTMLElement>('.stats-main button.value').element.focus()
+    await flushPromises()
+    await w.get('.stats-main .sources .link').trigger('click')
+    w.get<HTMLElement>('.card-column').element.focus()
+    await flushPromises()
+    await press(document.activeElement!)
+    expect(state(w)).toEqual([0, 0])
+    expect(document.activeElement).toBe(box(w))
+    await press(document.activeElement!)
+    expect(state(w)).toEqual([0, 1])
   })
 })
 

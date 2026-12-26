@@ -1,5 +1,6 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, nextTick, ref, type Ref } from 'vue'
 import type { ItemRecord } from './api'
+import { provideSheetParts } from './escape'
 import { useFloatingCards } from './floatingCards'
 import { rereadItem } from './rereadItem'
 
@@ -11,7 +12,7 @@ import { rereadItem } from './rereadItem'
  * `body` places the floating cards and holds the tabs; they never open above `bar`, the bar of the tabs.
  */
 export function useSheetCards(body: Ref<HTMLElement | null>, bar: Ref<HTMLElement | null>) {
-  const { cards, front, open, close, hold, refresh, bind } = useFloatingCards<ItemRecord>({
+  const { cards, front, open, close, closeFront, hold, refresh, bind } = useFloatingCards<ItemRecord>({
     origin: () => body.value!,
     bar: () => bar.value!,
     opener: (id) => [...body.value!.querySelectorAll<HTMLElement>('.tile')].find((tile) => tile.dataset.itemId === id),
@@ -21,6 +22,7 @@ export function useSheetCards(body: Ref<HTMLElement | null>, bar: Ref<HTMLElemen
       body.value!.querySelector('[role="tabpanel"]')!,
     // a tile or a link opens a card; a tab of the sheet keeps the chosen item, which every tab shares
     keep: '.tile, .link, .subtabs',
+    onEscape: closeOpened,
   })
   /** the docked card was closed by its cross: the Items tab shows none, not even another pinned one, until a choice */
   const undocked = ref(false)
@@ -32,6 +34,27 @@ export function useSheetCards(body: Ref<HTMLElement | null>, bar: Ref<HTMLElemen
       open(item)
     },
   })
+
+  const openParts = provideSheetParts()
+  /**
+   * Escape closes at once all that is open in the sheet: its parts and every card, even pinned. It tells whether the
+   * tab showed something to close
+   */
+  function closeOpened() {
+    // read before the cards close: they move the focus, which can close a part
+    const parts = openParts()
+    const closed = closeFront()
+    if (!closed && !parts.length) return false
+    parts.forEach((part) => part.close())
+    cards.value = []
+    const box = body.value!.closest<HTMLElement>('[aria-modal]')
+    if (box) void nextTick(() => keepFocusIn(box))
+    return true
+  }
+  /** a card without a tile has nothing to give the focus to: a window that has lost it would not hear the next key */
+  function keepFocusIn(box: HTMLElement) {
+    if (!box.contains(document.activeElement)) box.focus({ preventScroll: true })
+  }
 
   return {
     cards,
