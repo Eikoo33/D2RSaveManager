@@ -762,7 +762,9 @@ Both sides of the search go through `word_list`:
 | key of a runeword in the catalogue of the collection, from its English name | `build` | `d2r-core` `collection_catalogue.rs` |
 | entry of a runeword in the catalogue, found by its name in the language of the items | `of_entries` (the index), `key_of` (the reading) | `d2r-core` `collection_catalogue.rs` |
 
-The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize`, and writes the ligatures as two letters. It does not cut the text into words. No sort uses it. Its callers are in [frontend.md](frontend.md#shared-helpers).
+The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize`, and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
+
+`nameFilter`, in the same file, cuts the text into words. It serves the filter of the characters and "Find by name". It cuts the text at the spaces, then each part at every character that is neither a letter nor a digit. It looks for each part anywhere in the name. The steps and the callers of both functions are in [frontend.md](frontend.md#shared-helpers).
 
 ### Ligatures in the sorted names
 

@@ -1248,8 +1248,20 @@ The rule holds for every search. The searches differ in how they read the text t
 |---|---|---|
 | the item search, in the Items tab and in "Add items" of the favourite lists | yes, but a text in quotes stays whole | at the start of a word |
 | the filter of the sheet of a character or of the shared stash | yes. Every word must be found | anywhere in the name, the base or the properties |
-| the filter of the characters | no. The whole text is searched, its inner spaces included | anywhere in the name |
-| "Find by name" of the collection wall | no. The whole text is searched, its inner spaces included | anywhere in the name |
+| the filter of the characters | yes, as explained below. Every part must be found, in any order | anywhere in the name |
+| "Find by name" of the collection wall | yes, as explained below. Every part must be found, in any order | anywhere in the name |
+
+The filter of the characters and "Find by name" read the text in two steps:
+
+1. The spaces cut the text into parts.
+2. Every character that is neither a letter nor a digit cuts a part into words. An apostrophe is such a character. The words of a part must follow each other in the name.
+
+| Text typed | What the two filters do |
+|---|---|
+| `l'oeil` | finds "L’Œil d’Etlich": one part of two words |
+| `l oeil` | finds it too: two parts |
+| `etlich oeil` | finds it too: the order of the parts does not matter |
+| `loeil` | does not find it: the name holds "l" and "oeil" as two words |
 
 In the item search:
 

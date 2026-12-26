@@ -956,7 +956,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique.
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
-  - The copies are sorted: active holders first, then by holder name.
+  - The copies are sorted: active holders first, then by holder name. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
 
 - <a id="rg-obj-06"></a>**RG-OBJ-06** Copies of a runeword. Two items are copies of the same runeword when they carry the same runeword and their bases are of the same kind: weapon, body armour, helm or shield.
   - An Insight made in a polearm and an Insight made in a staff are copies of each other (two weapons).
@@ -1088,7 +1088,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Reset**: "Reset filters" is above the results ([EF-RECH-08](#ef-rech-08)).
 
 - <a id="ef-rech-04"></a>**EF-RECH-04** Sort, count and pages of the results.
-  - **Sort**: by name, quality, owner or required level.
+  - **Sort**: by name, quality, owner or required level. In the names of the items and of the owners, "œ" is sorted as "oe" and "æ" as "ae". So "Œil" is among the names in "O", not after "Z" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
   - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
@@ -2406,7 +2406,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     | the open list | when the open list takes a new name |
 
     A refused addition from "Add items" shows an error toast instead.
-  - **Window of the lists**. The lists are sorted by name regardless of case.
+  - **Window of the lists**. The lists are sorted by name regardless of case. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
     - Each list gives its number of items. When some are not found, it also gives their number: "3 items · 1 not found" / "3 objets · 1 introuvable".
     - A click opens a list. The first one is open when none is chosen. The open list has a gold line on its left.
     - ✎ ("Rename" / "Renommer") turns the name into a field. The name is selected in the field. The keys are written under it: "Enter renames, Escape cancels." / "Entrée renomme, Échap annule.".

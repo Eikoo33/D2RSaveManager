@@ -498,7 +498,7 @@ The rest of the search is the same for every language.
   - no-break space → space.
 - The backend then writes each ligature as two letters (`spell_ligatures`, same file): `œ` → `oe`, `æ` → `ae`. The other special letters, such as the German `ß`, stay as they are. The decision below is about them.
 - It matches each term against the **start of a word** (`matches`).
-- The front-end filters make the same replacements (`normalizeSearchText`, `frontend/src/searchText.ts`), ligatures included. They do not cut the searched text into words.
+- The front-end filters make the same replacements (`normalizeSearchText`, `frontend/src/searchText.ts`), ligatures included. The two filters by name also cut the text into words (`nameFilter`, same file). They find a part of the text anywhere in a name, not only at the start of a word.
 
 *Decision* **A letter that players type in another way**, such as `ß` typed `ss`: ask whether the searches read both as the same text. The sorted lists then place the letter in the same way. If so:
 
