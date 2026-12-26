@@ -2625,6 +2625,134 @@ Five runewords of the game allow bases of two categories. Every other runeword a
 
 Exile allows the item type `pala` (paladin items). This type descends from no category. Its bases are paladin auric shields (`ashd`), so its copies are shields.
 
+### Ranges of the variable values of an item
+
+Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`; reference saves.
+
+Two copies of the same unique can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. The two values it lies between are its **range**.
+
+A row of `uniqueitems.txt` or `setitems.txt` names properties. A property is a code of `properties.txt`, such as `str` (strength). Each property has four columns:
+
+| What it holds | `uniqueitems.txt` | `setitems.txt` | Bonuses of a set item with the other items of its set |
+|---|---|---|---|
+| the code | `prop1` to `prop12` | `prop1` to `prop9` | `aprop1a` to `aprop5b` |
+| the parameter | `par1` … | `par1` … | `apar1a` … |
+| the minimum | `min1` … | `min1` … | `amin1a` … |
+| the maximum | `max1` … | `max1` … | `amax1a` … |
+
+A property is a roll when two conditions are met:
+
+1. its minimum differs from its maximum;
+2. its function reads these two columns as a range.
+
+The function of a property is the column `func1` of its row in `properties.txt`.
+
+```mermaid
+flowchart TD
+    A[Property of a unique or set item] --> B{Minimum = maximum?}
+    B -- yes --> N[Not a roll]
+    B -- no --> C{Code in properties.txt?}
+    C -- no --> N
+    C -- yes --> D{Function func1}
+    D -- "1, 2, 5, 6, 7, 8, 10, 17, 21, 22" --> S[Roll, saved on a statistic]
+    D -- 14 --> K[Roll, the number of sockets]
+    D -- another one --> N
+```
+
+#### Properties that are rolls
+
+The parameter of a statistic says what it applies to: a skill, a class, a skill tree. It is 0 when the table below gives none.
+
+| `func1` | Codes (examples) | Statistic that holds the value | Parameter of the statistic |
+|---|---|---|---|
+| 1 | `str`, `mag%`, `res-fire` | `stat1` of the row | |
+| 1, with 3 for the next statistics | `res-all`, `all-stats` | `stat1` of the row. The other statistics repeat the same value | |
+| 2 | `ac%` (enhanced defense) | `item_armor_percent` | |
+| 5 | `dmg-min` (minimum damage) | one of the three minimum damages, see below | |
+| 6 | `dmg-max` (maximum damage) | one of the three maximum damages, see below | |
+| 7 | `dmg%` (enhanced damage) | `item_maxdamage_percent` and `item_mindamage_percent`, equal | |
+| 8 | `cast1`, `move1`, `balance1` (speeds) | `stat1` of the row | |
+| 10 | `skilltab` (a skill tree) | `item_addskill_tab` | the class and the tree, see below |
+| 14 | `sock` (sockets) | none: the value is the number of sockets of the item | |
+| 17 | `hp/lvl` (life per level) | `stat1` of the row | |
+| 21 | `sor`, `pal` (skills of a class) | `item_addclassskills` | `val1` of the row: the class |
+| 22 | `skill`, `oskill`, `aura` | `item_singleskill`, `item_nonclassskill`, `item_aura` | the parameter of the property: the skill |
+
+The saved value has the same unit as the minimum and the maximum of the table.
+
+**Minimum and maximum damage.** The rows of the functions 5 and 6 name no statistic. The kind of the item decides where the value is saved:
+
+| Item | Minimum damage | Maximum damage |
+|---|---|---|
+| a weapon held in one hand | `mindamage` | `maxdamage` |
+| a weapon held in both hands | `secondary_mindamage` | `secondary_maxdamage` |
+| a sword held in one or both hands | not seen in a save | `maxdamage` and `secondary_maxdamage` |
+| any other item | the two above and `item_throw_mindamage` | the two above and `item_throw_maxdamage` |
+
+- The reference saves show this table on fixed values.
+- They hold no throwing weapon with such a property. Its statistics are not known.
+- No reference save holds a rolled one. The rule is deduced from the game, to check.
+- Example: the bow Cliffkiller rolls `dmg-min` from 5 to 10. Its value should be on `secondary_mindamage`.
+
+**Skill tree.** The table and the save number the skill trees in two ways:
+
+| Where | Number of the tree |
+|---|---|
+| parameter of `skilltab` in the tables | class × 3 + tree |
+| parameter of `item_addskill_tab` in the save | class × 8 + tree |
+
+- The class is its identifier: 0 for the Amazon, 3 for the Paladin.
+- The tree goes from 0 to 2.
+- Example: Seraph's Hymn has the parameter 11. It is the tree 2 of the Paladin. The save holds 26.
+- The reference saves confirm it on eleven uniques and set items, of six classes.
+
+**Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item. The range of the table can go above what the base takes. Aldur's Gauntlet rolls 2 to 5 sockets. Its base `9mt` takes 3 at most (`gemsockets` of `weapons.txt`). The highest number the game gives is deduced from the game, to check.
+
+**Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is no roll. No unique nor set item has a range on it. One row of the game has one: the runeword Fortitude (`runes.txt`), `hp/lvl` from 8 to 12, without parameter. A reference save holds a Fortitude with the value 8 on `item_hp_perlevel`. That the game picks the value in this range is deduced from the game, to check.
+
+#### Properties that are never rolls
+
+Their minimum and maximum can differ, but they mean something else.
+
+| `func1` | Codes (examples) | What the minimum and the maximum are |
+|---|---|---|
+| 15, with 16 for the next statistic | `dmg-fire`, `dmg-norm`, `dmg-cold` | the two ends of a damage, both fixed |
+| 11 | `hit-skill`, `gethit-skill` | the chance to cast a skill and its level |
+| 19 | `charged` | the charges of a skill and its level |
+| 12 | `skill-rand` (Ormus' Robes) | the first and the last skill among which the game picks one. Its level is the parameter |
+| 36 | `randclassskill` (Hellfire Torch) | the first and the last class among which the game picks one: 0 to 6 in the Expansion, 0 to 7 in Reign of the Warlock |
+
+Two other cases are never rolls:
+
+- The functions 20 (`indestruct`), 23 (`ethereal`) and 24 (`reanimate`, `state`) give a fixed property. Their minimum and maximum are equal in every row.
+- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. The tables do not say what they do.
+
+No unique nor set item gives a range to another function.
+
+#### Negative ranges
+
+The minimum stays the lower number, as in the table. The higher number is the better one.
+
+Example: the sunder charm Flame Rift lowers the fire resistance of its wearer. Its range goes from −90 to −70. The best charm has −70.
+
+#### Items outside their range
+
+A patch can change a range. It does not change the items already made. So an item can have a value outside its range, or miss a statistic that its row now gives.
+
+Example: the unique The Atlantian in a reference save of Reign of the Warlock.
+
+| Value | Enhanced damage |
+|---|---|
+| on the item | 207% |
+| range in Reign of the Warlock | 250% to 300% |
+| range in the Expansion | 200% to 250% |
+
+The save is of version 99, older than the current one (105). That the item was made with the older range is deduced from the game, to check.
+
+#### Items without a range here
+
+These ranges are those of the unique and set items. A magic, rare or crafted item takes its values from its affixes. Its ranges are not covered.
+
 ### Identifier and ethereal
 
 (source: save format)

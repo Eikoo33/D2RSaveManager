@@ -988,6 +988,26 @@ It sorts them by `(archived, search::normalize(owner_name))`, as `unique_info` d
 
 The name asked is in the item language, as `DescribedItem.name` is. The same runeword has another name in another item language.
 
+### Ranges of the variable values of an item
+
+`d2r-core` `properties/ranges.rs` tells whether a property is a roll, and where an item saves its value.
+
+| Function or type | What it does |
+|---|---|
+| `Properties::roll(tables, property)` | the `Roll` of a `Property`, or `None` when it is not one. The statistics are found by `CodecTables::stat_id` |
+| `Roll` | `carrier`, where the value is saved, then `min` and `max`, its range |
+| `Carrier::Stats` | the value is on a statistic: `ids`, the statistics that can hold it, and `layer`, their parameter as the save holds it |
+| `Carrier::Sockets` | the value is `Item.total_sockets` |
+
+`Properties::roll` reads the first function of the property only (`func1`).
+
+- `ids` holds several statistics for the functions 5, 6 and 7 (`implied_stats`). The value is on the first one the item holds. An item made with older tables can hold none.
+- `layer` of a `skilltab` is converted from class × 3 + tree to class × 8 + tree.
+- `None` covers equal bounds, bounds that are not a range, and an unknown code. Nothing tells these cases apart.
+- `Property.param` must already be a number. The columns `par1` … of `uniqueitems.txt` and `setitems.txt` sometimes hold the name of a skill.
+
+The tests `every_unique_item_is_classified` and `every_set_item_is_classified` go through every row of the two tables, in both kinds of game. They check the number of items and of rolls.
+
 ## Active items
 
 ### Which items are active
