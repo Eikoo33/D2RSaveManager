@@ -1,0 +1,44 @@
+---
+id: TASK-209
+title: 'Character sheet: mana and attack damage of Valhara differ from the game'
+status: In Progress
+assignee: []
+created_date: '2026-12-26T19:43:08Z'
+labels:
+  - backend
+milestone: m-12
+dependencies: []
+priority: medium
+type: bug
+ordinal: 217000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+On the user's capture of the Character screen (2026-12-26, Valhara, level 90 Amazon, Hell, weapon set I), two values of the sheet differ from the game. The current save and the reference save backend/testdata/saves/Valhara.d2s differ by 10 bytes only (checksum, date, 4 bytes at 2357-2360), so the equipment is the same. Every other value is equal (attributes, life 798, stamina 250, defense 2132, resistances 18 / -13 / 55 / 3, attack rating 5446 with Penetrate).
+
+| Value | Game | Application |
+|---|---|---|
+| Mana | 407 | 406 (base 148, Harlequin Crest 138, Death Turn 34, Doom Circle 4, Hellfire Torch 30, Renewed Bone Break 52) |
+| Attack damage | 919 - 6302 | physical 955 - 6584 |
+
+The cause is not known yet. To find from the game tables and the save, then fix. Developed on the branch of TASK-27 (same module, the limit of ten worktrees is reached), in its own commits.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The sheet of the reference save Valhara shows 407 of mana, like the game
+- [ ] #2 The sheet of the reference save Valhara shows 919 - 6302 of attack damage for the weapon set I, like the game
+- [ ] #3 The cause of each gap is written in business-rules.md with its source, and in rules-implementation.md
+- [ ] #4 The values of the other reference characters that change are listed in the notes and explained
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
