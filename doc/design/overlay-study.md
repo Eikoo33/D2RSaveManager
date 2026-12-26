@@ -440,27 +440,27 @@ The process knows which window sent a message. A page cannot act for another win
 While the overlay is folded, these messages have an effect:
 
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
-- `contentHeight` changes the height of the hidden panel, which stays hidden. It also changes the height of a pinned card.
-- `closeCard` closes a pinned card. `unpinCard` closes it too, since only a pinned card stays. The page sent them just before the fold.
+- `contentHeight` changes the height of the hidden panel. The panel stays hidden. This message also changes the height of a pinned card.
+- `closeCard` closes a pinned card. `unpinCard` closes it too: only a pinned card stays while the overlay is folded. The page sent these messages just before the fold.
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
 1. A new card is not pinned. Its address is `#/card/<key>`.
-2. The page sends `pinCard`. It changes nothing by itself.
-3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes: the page stays and receives the event `hashchange`.
+2. The page sends `pinCard`. The page changes nothing by itself.
+3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`.
 4. The page shows the card as pinned. `unpinCard` works in the same way, in the other direction.
 
 The encoded key never holds a `/`. A `/pinned` at the end of the address is therefore never a part of the key.
 
 **The move.** The page follows the mouse. The process moves the window.
 
-1. The player presses the head of the card, outside its buttons. The page captures the pointer, keeps `screenX` and `screenY`, and sends `grabCard`.
-2. At each move of the pointer, the page sends `moveCard`. `x` and `y` are the distances from the point of the press, to the right and down. They are not the distances from the previous message.
+1. The player presses the head of the card, outside its buttons. The page captures the pointer. It keeps `screenX` and `screenY`, then sends `grabCard`.
+2. At each move of the pointer, the page sends `moveCard`. `x` and `y` are the distances to the right and down from the point of the press. They are not the distances from the previous message.
 3. The page sends nothing at the end of the move. It stops when the pointer is released or when the capture is lost.
 
-- The page takes `screenX` and `screenY`, not `clientX` and `clientY`. The page moves with its window: `clientX` hardly changes.
+- The page takes `screenX` and `screenY`, not `clientX` and `clientY`. The page moves with its window. `clientX` therefore hardly changes.
 - The distances are integers, in logical pixels. The page rounds them.
-- Without `grabCard`, `moveCard` does nothing. A fold ends the move. So does another item in the same card.
+- Without `grabCard`, `moveCard` does nothing. A fold ends the move. Another item in the same card ends it too.
 
 **The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card sends it too. These rules apply:
 
@@ -481,7 +481,7 @@ Windows lets the mouse go through a whole window, or not at all. `tao` sets it w
 
 The small windows are therefore the only choice with this technology.
 
-The first four windows exist. The goals and the alert are to build. One part of the table is a proposal, which nobody has decided: the alert never takes the keyboard.
+The first four windows exist. The goals and the alert are to build. One part of the table is only a proposal: the alert never takes the keyboard. Nobody has decided it.
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
@@ -505,9 +505,9 @@ The first four windows exist. The goals and the alert are to build. One part of 
 - The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
 - The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
 - The band, the panel and the first card do not overlap at their opening. The button of the band can therefore be clicked while the panel is open.
-- The overlay creates the window of a card when the card opens. It destroys this window when the card closes. No window waits hidden: each one costs memory (see [Memory](#memory)).
-- A card that takes the place of another one keeps its window.
-- The reason is in `tao` (read in the sources). `tao` shows a new window without activating it. It activates a window that it shows again. A card window shown again would then take the keyboard from the search.
+- The overlay creates the window of a card when the card opens. It destroys this window when the card closes. No card window waits hidden, because each window costs memory (see [Memory](#memory)).
+- Another reason is in `tao` (read in the sources). `tao` shows a new window without activating it. It activates a window that it shows again. A card window shown again would then take the keyboard from the search.
+- An open card can take a new item. It then keeps its window.
 - The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
 
 **On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
@@ -524,7 +524,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 - The panel has the same place with or without a card.
 - `Places` keeps every window inside the screen.
 
-**Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application. The player chooses an item in the search:
+**Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application. This diagram starts when the player chooses an item in the search:
 
 ```mermaid
 flowchart TB
@@ -541,8 +541,8 @@ flowchart TB
 ```
 
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
-- The overlay reads it in the answers of the backend to its watch (see [When the overlay runs](#when-the-overlay-runs)). It uses 10 until the first answer, about 5 s after its start.
-- A lower limit closes no card at once. It counts at the next opening.
+- The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer, about 5 s after its start.
+- A lower limit closes no card at once. It applies at the next opening of a card.
 
 **Place of a new card.** `Places` takes the first of these places:
 
@@ -550,20 +550,20 @@ flowchart TB
 2. The columns at the left of the panel, from the nearest one.
 3. The place of the first card, moved down by steps of 32. When the bottom of the screen stops it, the same steps start again 32 further to the left.
 
-- A column is free when no card touches it.
-- A place of the third kind is free when no card has its corner less than 32 away, in both directions. The head of the card below stays in view.
+- A column is free when no card covers a part of it.
+- A place of the third kind is taken when the corner of a card is less than 32 away, both across and down. Otherwise, it is free. The head of the card below therefore stays in view.
 - Without any free place, the card opens at the place of the first one.
 - On a screen of 1920 × 1080, there are four columns: two at the right of the panel and two at its left.
 
 **A moved card.**
 
-- It stays inside the screen, whole.
+- The whole card stays inside the screen.
 - It keeps its place until it closes. The overlay does not remember this place afterwards.
-- A card that grows goes up when it would pass the bottom of the screen.
-- A card that takes the item of another row stays where the player has put it.
-- Grabbing a card puts it above the others.
+- When a growing card would pass the bottom of the screen, it goes up.
+- The card can take the item of another row. It then stays where the player has put it.
+- When the player grabs a card, it goes above the others.
 
-The room is the whole main screen. `tao` does not give the part left free by the taskbar. The game covers the taskbar.
+The cards can use the whole main screen. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.
 
 ### Window properties
 
@@ -581,7 +581,7 @@ The room is the whole main screen. `tao` does not give the part left free by the
 
 `with_position` receives physical pixels. A place in logical pixels can belong to two screens of different scales. `tao` could then choose the wrong one.
 
-`tao` also has `drag_window`. The overlay does not use it. This function hands the move to a loop of Windows. The overlay would then not decide the place, and nobody knows whether this loop activates the window.
+`tao` also has `drag_window`. The overlay does not use it. This function hands the move to a loop of Windows. The overlay would then not decide the place. Nobody knows whether this loop activates the window.
 
 The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity is therefore a matter of CSS. The setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) gives its value, from 10 to 100 %. Each surface of the page draws itself at the chosen opacity.
 
@@ -654,10 +654,10 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 | `EnableWindow(false)` on the window that holds the page | while the overlay is folded | the page receives neither the mouse nor the keyboard |
 
 - These measures are those of the band (see [The keyboard pitfall](#the-keyboard-pitfall)).
-- While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. Its page works again at once.
-- A card can still get the foreground while the panel is open, if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this, a pinned card would keep the keyboard.
-- A pinned card can close just after a fold. The overlay then leaves the hidden panel alone.
+- While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. The page of the card then works again at once.
+- While the panel is open, a card can still get the foreground. This happens if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this step, a pinned card would keep the keyboard.
 - When Windows refuses this step, the log records it.
+- A pinned card can close just after a fold. The overlay then leaves the hidden panel alone.
 
 A card was opened in the game, but nobody looked at the keyboard. Nobody has tried a pinned card in the game.
 
@@ -1069,7 +1069,7 @@ The front end reads the commands. Each command arrives with the view or the func
 
 | State | Exists | Missing |
 |---|---|---|
-| `pinned` | the item card, and its window, which stays when the overlay is folded | the button that pins it, in its page. The mouse going through it |
+| `pinned` | the item card and its window. This window stays when the overlay is folded | the button that pins it, in its page. The mouse going through it |
 | `hud` | nothing | the window of the goals, and the goals themselves |
 | `toast` | each scan records the new finds ([`EF-COL-03`](../functional/functional-specification.md#ef-col-03)) and marks them as new ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | the window, and showing each find once |
 
@@ -1226,7 +1226,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Risk | Level | Answer |
 |---|---|---|
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. The band no longer takes it in the test | to try again in game with the real windows |
-| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the cards, pinned ones above all: a card opens in the game, but nobody looked at the keyboard | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded. Tests check these three measures. The keyboard is still to check in game |
+| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the cards, above all the pinned ones. A card opens in the game, but nobody looked at the keyboard | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded. Tests check these three measures. The keyboard is still to check in game |
 | the game receives an Alt key when the panel opens | none: the overlay does not call the function of `tao` that sends it | a test reads the sources of the overlay |
 | Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |

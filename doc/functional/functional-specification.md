@@ -2613,7 +2613,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | a card of the overlay closed because too many cards are open | information |
   | the shortcut or the keyboard that Windows refuses to the overlay | warning |
-  | a card of the overlay that Windows leaves with the keyboard | warning |
+  | the keyboard that Windows leaves to a card of the overlay | warning |
   | an address or a message of the page of the overlay, refused | warning |
   | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its windows cannot be created | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
@@ -3435,7 +3435,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
-  - The search and the settings open right under the band. The first card opens beside them. None of these windows covers another one at its opening. The next cards have [their own places](#ef-ovl-04).
+  - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
@@ -3519,13 +3519,25 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
-  - **Another item**: it takes the place of the last card that is not pinned. The pinned cards stay. When every card is pinned, a new card opens. An item whose card is already open brings this card above the others.
-  - **Number of cards**: the limit is the one of the floating cards of the application ([EF-PERS-12](#ef-pers-12)), 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
-  - **Place of the next cards**: in the free room at the right of the panel, then at its left. Without free room, a card opens a little lower than the first one, so that the head of the card below stays in view.
+  - **Another item**:
+
+    | Case | Result |
+    |---|---|
+    | its card is already open | this card goes above the others |
+    | one or more cards are not pinned | the item takes the place of the one opened last. The pinned cards stay |
+    | every open card is pinned | a new card opens |
+
+  - **Number of cards**: the limit is that of the floating cards of the application ([EF-PERS-12](#ef-pers-12)). It is 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
+  - **Place of the next cards**: a card takes the first free place, in this order:
+
+    1. at the right of the panel;
+    2. at the left of the panel;
+    3. a little lower than the first card. The head of the card below stays in view.
+
   - **Pin**: a pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card never takes the keyboard from the game;
-    - a click on the card does nothing, and does not reach the game;
-    - the user opens the overlay to move, unpin or close the card.
+    - a click on the card does nothing. It does not reach the game;
+    - the user cannot move, unpin nor close the card. The user opens the overlay first.
   - **Move**: the user drags a card by its head. The card stays inside the screen. It keeps its place until it closes. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
