@@ -114,12 +114,20 @@ The full, numbered list of requirements is in the [functional specification](fun
 
   | Block | What it shows |
   |---|---|
-  | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), the remaining points, then the defense, the attack rating and the damage. A third column, **With skills**, shows when a passive skill changes one of these values |
-  | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets. A row **With skills** follows a resistance that a passive skill raises |
-  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest. The lines that change with the time of day in the game are left out. The lines that a passive skill changes or adds come last, under **With skills** |
+  | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), the remaining points, then the defense, the attack rating and the damage |
+  | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets |
+  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest. The lines that change with the time of day in the game are left out |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Values with the skills:** they count the items and the passive skills of the character, such as Natural Resistance, Iron Skin or the mastery of the weapon. The auras and the skills you cast are not counted. The detail of the value names each skill that counts, with its level, for example "Levitation Mastery (level 5)".
+  - **Values with the skills:** they count the items and the passive skills of the character, such as Natural Resistance, Iron Skin or the mastery of the weapon. The auras and the skills you cast are not counted. A block shows them only when a passive skill changes one of its values. The words **With skills** mark them:
+
+    | Block | Where the values with the skills are |
+    |---|---|
+    | **Statistics** | in a third column |
+    | **Resistances** | in a row under each resistance that a passive skill raises |
+    | **Advanced statistics** | in the last lines: those that a passive skill changes or adds |
+
+    The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)".
   - **Colours:** blue when the items or the skills raise a value, red when the items lower it, gold when it is at its maximum.
   - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open. A click on an item name in it then opens the card of the item.
   - **Colours of the detail**, the same in the Skills tab:
@@ -1156,7 +1164,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - A shared stash file lying in an archive folder is not backed up, without a message.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are not offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
 - The statistics of a character leave out the auras and the skills you cast. Those of its mercenary leave out every skill and every aura.
-- A Warlock with the skill Levitation Mastery may be able to use a weapon in the game that the application shows as unusable.
+- The game may let a Warlock with the skill Levitation Mastery use a weapon that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
 - A dated collection knows an item by its game identifier. So a runeword made in a base you held at its start does not count, unless the Chronicle dates its first find after the start.
 - A trophy cannot be deleted.

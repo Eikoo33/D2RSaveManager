@@ -487,7 +487,7 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. The poison damage can end with a rounding line too. See [data-model.md](data-model.md).
 
-With two weapons, `attackRating` and `damage` are those of the weapon of the right hand.
+When the mercenary holds two weapons, `attackRating` and `damage` are those of the weapon of the right hand.
 
 #### `defense`, `attackRating` and `damage` of `stats`
 

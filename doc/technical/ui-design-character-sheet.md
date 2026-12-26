@@ -606,11 +606,11 @@ The statistics of the mercenary, its defense, its attack rating and its damage a
 - **One** "Damage" row, grouped, not separated by type:
   - the total of every type, "min–max", spanning both value columns;
   - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it. Example: Zanarhi's 591–3048 in poison green;
-  - in the normal text colour without an elemental part;
+  - in the normal text colour without an elemental part.
 
-**Two weapons.** A character with a usable weapon in each hand has one group of rows per weapon, the right hand first:
+**Two weapons.** A character with a usable weapon in each hand has one group of rows per weapon. The weapon of the right hand comes first. A group holds:
 
-- the name of the weapon, on its own row, 6 px above. It is a link: gold when hovered, underlined at rest in `--gold-deep`, like the item names of a detail. A click opens the card of the weapon;
+- the name of the weapon, on its own row, with 6 px above it. The name is a link, gold when hovered. At rest, it is underlined in `--gold-deep`, like the item names of a detail. A click opens the card of the weapon;
 - its "Attack rating" and its "Damage", with labels indented 14 px. They have the columns and the colours above.
 
 These groups replace the single rows of the attack rating and of the damage.
@@ -634,7 +634,7 @@ How the largest elemental part is chosen:
   - its maximum in the Max column.
 - The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
 - Only the physical section lists its source lines under it: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding.
-- In a value with the skills, the physical section also names the mastery and its level: "Blade Mastery (level 6)".
+- In a value with the skills, the physical section also names the mastery and its level. Example: "Blade Mastery (level 6)".
 - The other types show their title row alone. An item repeated under each type (Insight three times) would be confusing.
 - The title rows are semi-bold.
 - The physical source lines are indented 14 px, so that they read as belonging to it. Their label is in `--muted`, their values in the normal text colour. A set bonus keeps its colour: set green, or the game's gold.
@@ -651,8 +651,8 @@ How the largest elemental part is chosen:
 - labels on the left;
 - "Base" (muted) and "With items" columns, right-aligned;
 - headers 11 px, muted;
-- a third column "With skills" / « Avec compétences », only when a passive skill changes a value of the two tables. A cell without such a value is empty;
-- a fixed layout (each value column 27 % of the width; with the third column, 19, 22 and 26 %), so that its columns line up with those of the table of the defense, the attack rating and the damage;
+- a third column "With skills" / « Avec compétences », only when a passive skill changes a value of this table or of the table of the defense, the attack rating and the damage. A cell without such a value is empty;
+- a fixed layout. Each value column takes 27 % of the width. With the third column, the value columns take 19, 22 and 26 %. So the columns line up with those of the table of the defense, the attack rating and the damage;
 - the points still to spend, stat and skill, are written once, in the "With items" column. They are `--gold` and semi-bold above 0.
 
 **Resistances table** (6 px above and below):
@@ -662,7 +662,7 @@ How the largest elemental part is chosen:
 - each cell reads "with items (base)", `-48 (-100)`, without the percent sign. The base in parentheses is 11 px and muted;
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`);
-- under each resistance that a passive skill raises, a row "With skills" / « Avec compétences ». Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. Without such a skill, there is no such row;
+- under each resistance that a passive skill raises, a row "With skills" / « Avec compétences ». Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. Without such a skill, the row is absent;
 - the label may wrap, the cells never do. So the table stays readable in a narrow column.
 
 **Advanced statistics list:**
@@ -690,7 +690,7 @@ How the largest elemental part is chosen:
 
 ### Detail of a value
 
-*(character statistics)* `StatSources`. Some values, with the items or with the skills, have a detail by source. Such a value is underlined with muted dots, 3 px under it. It has the `help` cursor and keeps its colour. When it is hovered or focused, the dots turn `--gold`. Its detail is a small floating block right under the value, aligned on its right edge. Under a line of the advanced statistics, the block is aligned on the left edge of the line.
+*(character statistics)* `StatSources`. Some values have a detail by source. They are values with the items or values with the skills. Such a value is underlined with muted dots, 3 px under it. It has the `help` cursor and keeps its colour. When it is hovered or focused, the dots turn `--gold`. Its detail is a small floating block right under the value, aligned on its right edge. Under a line of the advanced statistics, the block is aligned on the left edge of the line.
 
 **Placement**: absolute in the cell, `z-index: 20`, 2 px below.
 

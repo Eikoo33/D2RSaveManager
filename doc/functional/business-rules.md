@@ -2569,7 +2569,7 @@ A mastery is a passive skill (`passive` = 1 in `skills.txt`) that meets two cond
 - it asks for a type of weapon (`passiveitype`);
 - it gives an attack rating (`passive_mastery_melee_th`) or a damage (`passive_mastery_melee_dmg`) to the hits of this weapon.
 
-Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics, so they are not masteries here.
+Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics. So they are not masteries here.
 
 A mastery counts in the values with the skills only. It counts the same way with one weapon and with [two weapons](#two-weapons-in-hand).
 
@@ -2591,9 +2591,9 @@ The capture shows a character with two weapons. With one weapon, the four rules 
 
 The capture shows Blade Mastery only. The other masteries have the same two statistics. They are to check.
 
-**Levitate** is the name of `skills.txt`. The game and the sheet name this skill "Levitation Mastery".
+**Levitate** is the name of this skill in `skills.txt`. The game and the sheet name it "Levitation Mastery".
 
-It asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
+Levitate asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
 
 **Example to check.** With weapon set I and Grief as his only weapon, Picsou would have an attack rating of 1742 and a damage of 541–632. Grief has the same values when he holds his two weapons. A shield can add its own bonuses.
 
@@ -3695,7 +3695,7 @@ A skill counts when all these conditions are met:
 | Condition | Source |
 |---|---|
 | it is a passive skill | `skills.txt`, column `passive` = 1 |
-| it asks for no type of weapon. A skill that asks for one only counts as a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
+| it asks for no type of weapon. A skill that asks for a type counts only as a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
 | its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
 | the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
