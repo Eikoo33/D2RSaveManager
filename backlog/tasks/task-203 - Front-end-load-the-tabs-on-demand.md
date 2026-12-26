@@ -4,7 +4,7 @@ title: 'Front end: load the tabs on demand'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:14:11Z'
-updated_date: '2026-12-26T17:34:53Z'
+updated_date: '2026-12-26T17:39:22Z'
 labels:
   - frontend
 milestone: m-12
@@ -34,3 +34,12 @@ User's decision (2026-12-26): the build of the front end warns that a chunk is l
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | Split: each tab and the character sheet, each in its own file | user |
+| 2026-12-26 | While a view loads: a discreet text Loading, shown only if the load takes more than a fraction of a second | user |
+<!-- SECTION:NOTES:END -->
