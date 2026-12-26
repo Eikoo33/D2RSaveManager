@@ -993,9 +993,11 @@ The interface is a web application, served on the user's machine by the backend,
   - **Searched**:
     - the name, the base, the code, the category and the quality;
     - the properties and set bonuses;
+    - the sockets;
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
+  - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets, filled or empty. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
   - **Field**: a ✕, "Clear the search" / "Vider la recherche", empties it. The cursor then goes back to the field. The ✕ shows only while the field holds text.
   - **Help**: the syntax is written under the field.
   - **Examples**: buttons under the help. A click on an example replaces the text of the field.
@@ -1007,6 +1009,7 @@ The interface is a web application, served on the user's machine by the backend,
     | `ber\|jah` | one or the other (OR) |
     | `ring -magic` | excludes "magic" |
     | `"faster run/walk"` | exact phrase |
+    | `2 sockets` | exactly 2 sockets |
 
 - <a id="ef-rech-03"></a>**EF-RECH-03** Filters of the search, in this order:
 

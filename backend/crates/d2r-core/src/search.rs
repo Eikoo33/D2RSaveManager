@@ -1,6 +1,7 @@
 //! Text search: normalization of the searched text and of the query, query syntax and matching.
 //! Query syntax: words separated by spaces (all required), "exact phrases" in double quotes,
 //! alternatives with `|`, exclusion with `-word`. Each word is searched at the start of a word.
+//! A number followed by a word of the sockets is one phrase: `2 sockets` finds that count only.
 
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
@@ -14,6 +15,25 @@ pub enum Term {
     Include(String),
     /// The text must not contain the term.
     Exclude(String),
+}
+
+/// Words that name the sockets of an item, in English and in French, normalized. The searched text
+/// of an item holds them all, so that each one finds it whatever the language.
+const SOCKET_WORDS: [&str; 8] = [
+    "socket",
+    "sockets",
+    "socketed",
+    "serti",
+    "chasse",
+    "chasses",
+    "emplacement",
+    "emplacements",
+];
+
+/// Searched text of an item with `count` sockets: every word of the sockets, each one after the
+/// count, so that the phrase `2 sockets` finds the items with 2 sockets only.
+pub fn socket_text(count: u32) -> String {
+    SOCKET_WORDS.map(|word| format!("{count} {word}")).join(" ")
 }
 
 /// Normalized text for the search: canonical decomposition, marks removed (`\p{M}`), lowercase
@@ -82,6 +102,26 @@ fn split_terms(norm: &str) -> Vec<String> {
     terms
 }
 
+/// `terms`, each number followed by a word of the sockets joined to it as one phrase.
+fn join_socket_counts(terms: Vec<String>) -> Vec<String> {
+    let mut joined: Vec<String> = Vec::new();
+    for term in terms {
+        match joined.last_mut() {
+            Some(count) if is_number(count) && SOCKET_WORDS.contains(&term.as_str()) => {
+                count.push(' ');
+                count.push_str(&term);
+            }
+            _ => joined.push(term),
+        }
+    }
+    joined
+}
+
+/// Whether `term` only holds digits.
+fn is_number(term: &str) -> bool {
+    term.chars().all(|c| c.is_ascii_digit())
+}
+
 /// Term of one alternative (trimmed first, then the leading `-`), `None` without words. A lone
 /// `-` has no words either way.
 fn alternative(alt: &str) -> Option<Term> {
@@ -108,7 +148,7 @@ pub fn parse_query(q: Option<&str>) -> Vec<Vec<Term>> {
     let Some(q) = q else {
         return Vec::new();
     };
-    split_terms(&normalize(q))
+    join_socket_counts(split_terms(&normalize(q)))
         .iter()
         .map(|term| term.split('|').filter_map(alternative).collect::<Vec<_>>())
         .filter(|group| !group.is_empty())
@@ -127,7 +167,7 @@ pub fn matches(text: &str, query: &[Vec<Term>]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Term, matches, normalize, parse_query, words};
+    use super::{Term, matches, normalize, parse_query, socket_text, words};
 
     fn include(word: &str) -> Term {
         Term::Include(String::from(word))
@@ -325,6 +365,49 @@ mod tests {
         assert_eq!(
             parse_query(Some("rune\u{1C}ber\u{1F}jah")),
             vec![vec![include(" rune ber jah")]]
+        );
+    }
+
+    #[test]
+    fn a_number_and_a_word_of_the_sockets_are_one_phrase() {
+        assert_eq!(
+            parse_query(Some("sword 2 Châsses 3 skills")),
+            vec![
+                vec![include(" sword")],
+                vec![include(" 2 chasses")],
+                vec![include(" 3")],
+                vec![include(" skills")]
+            ]
+        );
+    }
+
+    #[test]
+    fn a_number_is_apart_from_a_word_of_the_sockets_that_does_not_follow_it() {
+        for (query, first, second) in [
+            ("sockets 2", " sockets", " 2"),
+            ("20% sockets", " 20", " sockets"),
+            ("+2 sockets", " 2", " sockets"),
+            ("2 sock", " 2", " sock"),
+        ] {
+            assert_eq!(
+                parse_query(Some(query)),
+                vec![vec![include(first)], vec![include(second)]],
+                "{query}"
+            );
+        }
+        assert_eq!(
+            parse_query(Some("2 -sockets")),
+            vec![vec![include(" 2")], vec![exclude(" sockets")]]
+        );
+    }
+
+    // --- socket_text ---
+
+    #[test]
+    fn the_text_of_the_sockets_holds_the_count_before_each_word() {
+        assert_eq!(
+            socket_text(1),
+            "1 socket 1 sockets 1 socketed 1 serti 1 chasse 1 chasses 1 emplacement 1 emplacements"
         );
     }
 

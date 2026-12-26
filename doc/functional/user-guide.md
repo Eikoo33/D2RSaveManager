@@ -426,10 +426,13 @@ Classic, the game without its expansions, is not supported: the application exis
 | `ber \| jah` | either one (OR) |
 | `ring -magic` | excludes "magic" |
 | `"faster run/walk"` | exact phrase |
+| `sockets` | items with sockets, whatever their number |
+| `2 sockets` | items with exactly 2 sockets, filled or empty |
 
 Search covers:
 - the name, base type and quality;
 - the properties, set bonuses included;
+- the sockets, in English (`socket`, `sockets`, `socketed`) and in French (`serti`, `châsse`, `emplacement`), with the number before the word;
 - socketed items;
 - the owner, its location, its class and its archive folder.
 

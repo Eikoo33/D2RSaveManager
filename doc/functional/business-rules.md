@@ -1230,6 +1230,32 @@ The properties of an item are merged into one list, from four origins:
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
 
+### Sockets in the searched text
+
+([`EF-RECH-02`](functional-specification.md#ef-rech-02); source of the number: the statistic 194 of `itemstatcost.txt`, the number of sockets of the item; the words are a choice of the application)
+
+The searched text of an item with sockets holds these words, whatever the item language:
+
+| Language | Words |
+|---|---|
+| English | `socket`, `sockets`, `socketed` |
+| French | `serti`, `châsse`, `châsses`, `emplacement`, `emplacements` |
+
+- Each word finds every item with sockets, whatever their number. The singular also finds an item with several sockets. The plural also finds an item with one socket.
+- A number just before one of these words is a number of sockets. `2 sockets` finds the items with exactly 2 sockets.
+- The number is the total number of sockets. A filled socket counts like an empty one.
+- An item without sockets holds none of these words.
+
+**Another number of the item never counts as its sockets.** The number and the word are searched together, side by side. So `2 sockets` does not find an item with 4 sockets and "+2 to All Skills".
+
+| Search | What it finds |
+|---|---|
+| `sockets 2` | the items with sockets that also have a word starting with 2. The number comes after the word, so it is not a number of sockets |
+| `20% sockets` | the items with sockets that also have a word starting with 20. A number with a sign is not a number of sockets |
+| `25 sockets` | nothing: no item has 25 sockets |
+
+**Known limit.** A word finds the words that start with it. So `chasse` also finds the French names that hold "Chasseur", such as "Arc de chasseur". `serti` also finds the French names that hold "serti de gemmes" or "sertie de gemmes".
+
 ### Status icons of the statistics
 
 ([`EF-OBJ-04`](functional-specification.md#ef-obj-04))
