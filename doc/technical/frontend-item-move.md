@@ -993,7 +993,9 @@ A duplicated identifier is shown by `DuplicateMark` (orange ⧉, key `badge.dupl
 | `takeOutOfBuffer` | removes an entry by its reference |
 | `emptyBuffer` | empties the buffer |
 | `closeNotice` | closes a message |
-| `toggleBuffer` | adds the item, or removes it when it is in the buffer |
+| `isBufferable(item)` | tells whether the buffer accepts the item: `isPickable`, and not compact |
+| `changeBuffer(item)` | adds the item, or removes it when it is in the buffer. Returns true when it was added. A refusal is thrown, the item named |
+| `toggleBuffer` | `changeBuffer` for a row: the result and the refusal are toasts |
 | `bufferEntryOf` | the buffer entry of an item, if any |
 | `followBuffer` | reads the buffer when a view opens, and counts the open views |
 
@@ -1013,7 +1015,7 @@ An icon-only button `.buffer-toggle`:
 - its look, and why this icon-only button is framed, are in [ui-design.md, Rules](ui-design.md#rules);
 - `aria-pressed`, `title` / `aria-label` `buffer.put` or `buffer.remove`, `@click.stop`.
 
-It is rendered only for a movable item (`isPickable`):
+It is rendered only for an item that the buffer accepts (`isBufferable`):
 
 - after the item button of each row of the list of `SheetItems`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`). The list has a 12 px right padding;
 - in the column of the buttons (`.row-buttons`) of each result or unfolded copy of the Items tab (`ItemResultRow`). When the item has no buffer button, the place of the button stays empty. A `div.result` holds the row and this column. This `div.result` carries:
@@ -1046,7 +1048,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 
 ### Reading the buffer
 
-- `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView`, `BufferPanel` and `FavouritesView`. It reads the buffer when a view opens and counts the open views.
+- `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView`, `BufferPanel`, `FavouritesView` and `OverlayCardActions`. It reads the buffer when a view opens and counts the open views.
 - A single module-level `watch` of `store.revision` reads it again while at least one view is open.
 
 ### Place of a buffer entry (`bufferPlace.ts`)
@@ -1189,14 +1191,15 @@ Each view that shows the lists calls `followFavourites()` in its `setup`:
 - `ItemsView`;
 - `MoveSelectionBar`;
 - `FavouritesView`;
-- `FavouritesPanel`.
+- `FavouritesPanel`;
+- `OverlayCardActions`, on the [card of the overlay](frontend.md#buttons-of-the-card).
 
 `followFavourites()` counts the open views:
 
 - the first one mounted reads the lists (`api.favourites()`);
 - a view opened next to another reads nothing;
 - a single module-level `watch` of `store.revision` reads them again once per change of the saves, while at least one view is open. The copies of the items may have changed;
-- a failed read is an error toast only, with no line in the views. The lists stay as they were.
+- a failed read is an error toast, with no line in the views of the application. The lists stay as they were. `favourites.loadError` keeps the message until a read succeeds. The card of the overlay shows it, because its page has no toast.
 
 | Read function | What it returns |
 |---|---|
@@ -1215,17 +1218,18 @@ For the item rows and the pick bar, each refusal is an error toast (`toastError`
 | `createFavouriteList(name, record?)` | creates the list, then adds the item. A refused list receives nothing |
 | `addToFavouriteList(list, records, create?)` | adds several items, see below |
 
-For the favourites views, each refusal is thrown, and the view shows it in place:
+For the favourites views and the card of the overlay, each refusal is thrown, and the view shows it in place:
 
 | Action | What it does |
 |---|---|
+| `changeFavourite(list, record, on)`, `createListWith(name, record)` | the changes of `toggleFavourite` and `createFavouriteList`, which call them |
 | `createList`, `renameList`, `deleteList` | change the lists |
 | `addToList(list, itemId)` | adds an item at the end |
 | `putBackInList(list, itemId, position)` | adds an item at an index of the entries, for "Undo" |
 | `removeFromList(list, id)` | removes an entry by its game identifier |
 | `favouritesToBuffer(list)` | puts the found items in the buffer, see below |
 
-`keepRefusal(refusal, action)` of `refusal.ts` runs such an action for a window. `FavouriteLists` and `FavouriteEntries` use it.
+`keepRefusal(refusal, action)` of `refusal.ts` runs such an action for a window. `FavouriteLists`, `FavouriteEntries` and `OverlayCardActions` use it.
 
 1. It clears the last refusal.
 2. It runs the action.
@@ -1352,7 +1356,7 @@ It holds one button, `button.small.star` (`aria-haspopup="menu"`, `aria-expanded
 
 #### `FavouriteListMenu`
 
-Pure: props `lists`, `checked?`; events `toggle`, `add`, `create`, `manage`, `escape`.
+Pure: props `lists`, `checked?`, `unmanaged?`; events `toggle`, `add`, `create`, `manage`, `escape`.
 
 `lists` is a `FavouriteList[]`. `checked` holds the names of the lists that hold the item.
 
@@ -1363,7 +1367,7 @@ It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-l
 3. the form `.create-form`, always visible:
    - a field (`favourites.newPlaceholder`);
    - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name;
-4. with `checked` only, `.foot`, with `button.link.manage` "Manage the lists" (`favourite.manage`). It emits `manage`.
+4. with `checked` and without `unmanaged`, `.foot`, with `button.link.manage` "Manage the lists" (`favourite.manage`). It emits `manage`.
 
 | Mode | One line per list | Emits |
 |---|---|---|

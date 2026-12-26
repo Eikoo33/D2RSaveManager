@@ -304,7 +304,7 @@ frontend/src/
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
-  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
+  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted). Shared
                     by dropdown.ts, floatingCards.ts and CharactersView
@@ -371,7 +371,7 @@ frontend/src/
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
-                    actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
+                    actions of the rows and of the pick bar (error toasts) and of the favourites views and the card of the overlay (refusals
                     thrown), favouritesToBuffer() (puts the found items of a list in the buffer, shows the new buffer, and
                     gives what became of each item), outcomeParts() (the outcomes to write)
   refusal.ts        keepRefusal(): runs an action and keeps the message of its refusal, which its window shows.
@@ -2437,7 +2437,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, messages, time of the data |
 | Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its start with the game |
-| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), then its copies. `CardTools` draws its ✕ |
+| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, then its copies. `CardTools` draws its ✕ |
+| Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |

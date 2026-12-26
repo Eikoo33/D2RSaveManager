@@ -283,7 +283,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
 - Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
 - Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
-- `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar` and `CollectionProgressChart` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
+- `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar`, `OverlayCardActions` and `CollectionProgressChart` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
 - Escape closes the list even when the list does not have the focus. `useDropdown` listens to the key on `document`, in the capture phase. So it hears the key before everything else. It then stops the event. It leaves the key alone in these cases:
 
   | Case | What closes |
@@ -4496,6 +4496,7 @@ What the card shows, from top to bottom:
 |---|---|---|
 | head | `OverlayPlace` | the owner and the place of the copy described, then the ✕ |
 | description | `ItemTooltip` | the first copy of the row, in the item language |
+| buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | copies, when there are two or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
 
 - `aria-current` marks the copy described in the list of the copies.
@@ -4551,6 +4552,36 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 3. Both bars then stay.
 
 In a window that is really too low, the page still scrolls, without a bar. The lists inside a surface keep their own bar.
+
+#### Buttons of the card
+
+`OverlayCardActions` receives the copy described (`ItemRecord`). It follows the rules of the buttons of an item row (`BufferToggle` and `FavouriteButtons`, see [frontend-item-move.md](frontend-item-move.md#buffer-button-buffertoggle)).
+
+| Button | Text | When it shows | A click |
+|---|---|---|---|
+| `.buffer` | `buffer.put`, or `buffer.in` when the item is in the buffer | when `isBufferable` accepts the item | puts the item in the buffer or removes it (`changeBuffer`) |
+| `.favourite` | ☆ or ★, then `overlay.cardFavourite` | always. It is disabled on a compact item | opens or closes the menu of the lists |
+
+- The menu is `FavouriteListMenu`, with `unmanaged`. It has no link "Manage the lists", because the overlay has no view for them.
+- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows.
+- The menu closes after each choice, on Escape, and on a click outside the buttons. This Escape does not fold the overlay.
+- A new copy described gets new buttons: the menu closes and the refusal leaves.
+
+**Reading.** The buttons call `followBuffer()` and `followFavourites()`. The buffer and the lists are read when the buttons show, then at each change of `store.revision`. After a refusal, both are read again, because another window may have changed them.
+
+**Messages.** The page of the overlay shows no toast. The messages are under the buttons:
+
+| Message | Source | When it leaves |
+|---|---|---|
+| a refused action, in `.error-text` | the error of the action | at the next action, or when `store.revision` changes |
+| a failed reading, in `.error-text` | `moveBuffer.loadError`, `favourites.loadError` | when the reading succeeds. It starts again at each new `store.status` |
+| an item that left the buffer, `buffer.removed` | the notices `removed` of `moveBuffer` | on its ✕ |
+
+- The same text shows once, even when two sources give it.
+- The backend gives a removed item only once, to the first page that reads the buffer. The card shows it for this reason.
+- The card does not show the unverified references. The buffer keeps them, and the application shows them.
+
+**No move.** No source of the page calls a route of the item move. A test of `overlay.test.ts` follows the imports of `overlay.ts` and checks it.
 
 ### Settings view of the overlay
 
@@ -4651,8 +4682,8 @@ Some backgrounds are a gold veil. The opacity does not change them:
 
 | Element | Veil |
 |---|---|
-| the chosen quick filter, the chosen row | 28 % |
-| the row under the pointer | 12 % |
+| the chosen quick filter, the chosen row, a ticked line of the menu of the lists | 28 % |
+| the row under the pointer, the line of this menu under the pointer or with the focus | 12 % |
 
 A new surface of the overlay follows two rules:
 
