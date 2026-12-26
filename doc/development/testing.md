@@ -217,7 +217,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 4252, in 173 files | 100% | empty |
-| Rust backend | 3554 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Rust backend | 3589 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -333,7 +333,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - Other fakes:
   - the router of `d2r-http` is tested on `FakeApp`, a fake of the application facade;
   - the icon on `tray/fakes.rs`, fakes of the ports of its menu;
-  - the overlay seen by the application on `overlay_control/fakes.rs` (its program) and `overlay_link/fakes.rs` (the end of the pipe that receives the orders);
+  - the overlay seen by the application on `overlay_control/fakes.rs` (its program, and a time that passes without waiting) and `overlay_link/fakes.rs` (the end of the pipe that receives the orders);
   - `xtask` on `fakes.rs`.
 - Logs are checked with `testing::log_capture`, a hand-written `tracing` subscriber, mutated like the code.
   - `captured` gives the level and the message of each event.

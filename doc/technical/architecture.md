@@ -2090,11 +2090,12 @@ Assembly and life cycle.
 | Item | What it does |
 |---|---|
 | `OverlayProgram`, `StartedOverlay` | the port to the program: whether it is installed, start it, read how it ended, end it by force |
+| `Time` | the port to the time: `now`, and `pause`, which waits. `MachineTime` is the real one. The tests give a time that passes without waiting |
 | `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application |
 | `OverlayControl::running` | whether the overlay runs: the process it started, or the lock of the overlay |
 | `OverlayControl::start` | starts the program with `--d2r.address`, `--d2r.port` and `--d2r.settings-file`, unless an overlay already runs. The port is the one the server listens on |
 | `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
-| `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application. After 5 s (`LONGEST_END`), it ends the overlay by force |
+| `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application. The wait lasts 5 s at most (`LONGEST_END`), whatever still closes. An overlay that still runs then is ended by force |
 | `OverlayControl::open_settings` | sends the order `open-settings` |
 | `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that still runs 5 s after its stop was asked |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
