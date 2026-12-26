@@ -1909,7 +1909,7 @@ A sub-tab, top → bottom:
 
 The Overlay sub-tab has the same look. It leaves out what would be false or useless there:
 
-- no filter by category: every event of the overlay has the same category;
+- no filter by category, and no column of the category in the table: every event of the overlay has the same category;
 - no level written at present, and no mark on the entries of the filter: the setting of the log level does not concern the overlay.
 
 The filter by level of the Log tab is a minimum, and says so:

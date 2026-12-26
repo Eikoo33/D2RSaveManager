@@ -374,7 +374,7 @@ describe('sub-tabs, one per log', () => {
     expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true'])
     expect(api.logs).toHaveBeenCalledTimes(2)
     expect(api.logs).toHaveBeenLastCalledWith({ source: 'overlay', level: 'info', lines: 200 })
-    expect(rows(w)).toEqual([['20:15:00.000', 'Warning', 'overlay', 'Page refused']])
+    expect(rows(w).map((r) => r.at(-1))).toEqual(['Page refused'])
   })
 
   it('offers on the overlay the same filter by level, without a category, a level written nor a mark', async () => {
@@ -392,6 +392,22 @@ describe('sub-tabs, one per log', () => {
     await selects(w)[0].setValue('error')
     await flushPromises()
     expect(api.logs).toHaveBeenLastCalledWith({ source: 'overlay', level: 'error', lines: 200 })
+  })
+
+  it('has no column of the category on the overlay, the message staying above its further lines', async () => {
+    const [entry] = OVERLAY.entries
+    const w = await openOverlay()
+    vi.mocked(api.logs).mockResolvedValue({ ...OVERLAY, entries: [{ ...entry, details: ['taken'] }] })
+    await buttonNamed(w, 'Refresh').trigger('click')
+    await flushPromises()
+    expect(w.findAll('thead th').map((c) => c.text())).toEqual(['Time', 'Level', 'Message'])
+    expect(rows(w)).toEqual([['20:15:00.000', 'Warning', 'Page refused Details (1)']])
+    expect(w.get('tr.day td').attributes('colspan')).toBe('3')
+    await w.get('tr.entry button').trigger('click')
+    expect(w.findAll('tr.details td').map((c) => [c.attributes('colspan'), c.text()])).toEqual([
+      ['2', ''],
+      [undefined, 'taken'],
+    ])
   })
 
   it('says that the overlay has written nothing yet, not when the filter may hide what it wrote', async () => {
@@ -435,7 +451,7 @@ describe('sub-tabs, one per log', () => {
     await show(w, 'Overlay')
     answer(VIEW)
     await flushPromises()
-    expect(rows(w).map((r) => r[3])).toEqual(['Page refused'])
+    expect(rows(w).map((r) => r.at(-1))).toEqual(['Page refused'])
   })
 
   it('reads the log of the overlay again with Refresh, and 200 more events at a request', async () => {

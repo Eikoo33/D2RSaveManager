@@ -2676,7 +2676,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
 
   | Point | On the Overlay sub-tab |
   |---|---|
-  | filter by category | not shown. Every event of the overlay has the same category |
+  | filter by category, column of the category | not shown. Every event of the overlay has the same category |
   | level on which the filter by level opens | Information, the lowest level the overlay writes |
   | level written at present, and the mark "(not written at present)" | not shown. The setting of the log level does not concern the overlay |
   | no event, with the filter on Information or Debug | "The overlay has not written any event yet." / "L'overlay n'a encore écrit aucun événement." |

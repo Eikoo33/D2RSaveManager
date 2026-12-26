@@ -141,14 +141,14 @@ watch([level, category, lines], load)
           <tr>
             <th>{{ t('log.time') }}</th>
             <th>{{ t('log.level') }}</th>
-            <th>{{ t('log.category') }}</th>
+            <th v-if="source === 'application'">{{ t('log.category') }}</th>
             <th>{{ t('log.message') }}</th>
           </tr>
         </thead>
         <tbody>
           <template v-for="{ day, events } in days" :key="day">
             <tr class="day">
-              <td colspan="4">{{ day }}</td>
+              <td :colspan="source === 'application' ? 4 : 3">{{ day }}</td>
             </tr>
             <template v-for="{ entry, index, time } in events" :key="index">
               <tr class="entry" :class="{ error: entry.level === 'ERROR', warn: entry.level === 'WARN' }">
@@ -156,7 +156,7 @@ watch([level, category, lines], load)
                 <td class="level" :class="{ 'error-text': entry.level === 'ERROR' }">
                   {{ t(`log.level.${entry.level.toLowerCase() as LogLevel}`) }}
                 </td>
-                <td class="category">{{ entry.category }}</td>
+                <td v-if="source === 'application'" class="category">{{ entry.category }}</td>
                 <td class="message" :class="{ 'error-text': entry.level === 'ERROR' }">
                   {{ entry.message }}
                   <button
@@ -171,7 +171,7 @@ watch([level, category, lines], load)
                 </td>
               </tr>
               <tr v-if="expanded.has(index)" class="details">
-                <td colspan="3" />
+                <td :colspan="source === 'application' ? 3 : 2" />
                 <td>
                   <pre>{{ entry.details.join('\n') }}</pre>
                 </td>

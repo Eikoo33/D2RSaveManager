@@ -2414,7 +2414,7 @@ What differs on the Overlay sub-tab:
 
 | Part | Application | Overlay |
 |---|---|---|
-| filter "Category" | shown | not shown. `category` is not sent, and the `categories` of the answer are not used |
+| filter "Category", column "Category" of the table | shown | not shown. `category` is not sent, and the `categories` of the answer are not used |
 | filter "Minimum level", when it opens | on the level written | on Information. The overlay always writes from this level |
 | level written, marks "(not written at present)" | shown | not shown. The [`logLevel`](configuration.md#loglevel) setting has no effect on the overlay |
 | `source` in the request | not sent | `overlay` |
@@ -2436,7 +2436,7 @@ The level written:
 A block of the table holds:
 
 - a row `tr.day` with the date;
-- one row per event, with its time, level, category and message.
+- one row per event, with its time, level, category and message. The Overlay sub-tab has no category.
 
 The API answers the oldest event first. `LogList` reverses the list.
 
