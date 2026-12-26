@@ -242,6 +242,7 @@ At the small size, the six tabs need about 540 px in English and 680 px in Frenc
 - A Mercenary tab that disappears falls back on Overview.
 - An item asked for by another view (`focus`) opens the Items tab to show its row.
 - The selected item, the weapon set and the text of the filter are shared by the tabs.
+- The weapon set goes back to **I** when another character is opened.
 - The statistics and the layout are not collapsible.
 
 **Overview**, top → bottom:
@@ -288,7 +289,7 @@ The other tabs have no bar. The bar is also absent when it has nothing to show.
 - its name, "Weapon set" / « Jeu d'armes », is written above the buttons (12 px, muted);
 - two joined buttons, **I** and **II**, 31 px high. Their tooltips are "Weapon set I" and "Weapon set II";
 - the button of the set shown has the `--chosen-bg` background, a `--gold` border and its text in `--gold-pale`;
-- it always shows, even when the second set is empty. It never shows for a mule.
+- it shows even when the second set is empty. It never shows for a mule, nor for a save that cannot be read.
 
 **The level and the experience** are drawn as on the mercenary card, at the same width (460 px at most):
 
@@ -379,7 +380,7 @@ Which panels appear:
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
 
-**Weapon-set toggle of the doll.** In the Transfer tab, the equipment title carries the **I / II** weapon-set toggle on its right end. The toggle appears only when a secondary weapon exists. On the sheet, the choice is in the bar under the tabs instead, and it always shows.
+**Weapon-set toggle of the doll.** In the Transfer tab, the equipment title carries the **I / II** weapon-set toggle on its right end. The toggle appears only when a secondary weapon exists. On the sheet, the choice is in the bar under the tabs instead. It shows even without a secondary weapon.
 
 - It is the shared view selector (`ViewSelector`) in its low size: two joined buttons, 20 px high, padding 0 × 8, 11 px.
 - The button of the set shown has the `--chosen-bg` background, a `--gold` border and its text in `--gold-pale`.
@@ -532,7 +533,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 | Advanced statistics | 340 px |
 
 - The gaps are 16 px between two blocks and 12 px between two rows.
-- A save that cannot be read has no statistics block. Only the legend and the doll stay. The red error line at the top of the sheet says why.
+- A save that cannot be read has no legend and no statistics block. Only the doll stays. The red error line at the top of the sheet says why.
 - The width of the tab chooses the rows:
 
   | Width of the tab | Rows |

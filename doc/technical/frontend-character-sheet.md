@@ -117,7 +117,7 @@ flowchart TD
   sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
   sheet --> lines["partial-read line, CarryConflicts, modification line"]
   sheet --> tabbar["div.subtabs: the tab bar"]
-  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set except for a mule"]
+  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set except for a mule and for a save that could not be read"]
   sheet --> body["div.body: one column, or two with a side window; one under 800 px of sheet, 1000 px on the Skills tab"]
   body --> left["div.tabs-column"]
   body -- "Overview, Character, Mercenary" --> floating["div.item-cards: one floating ItemCardColumn per open card"]
@@ -125,7 +125,7 @@ flowchart TD
   left --> pickbar["MoveSelectionBar"]
   left --> panel["the tab shown, role tabpanel"]
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
-  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, then for a save that could be read: StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
+  panel --> character["SheetCharacter: CharacterLayout part equipment and, for a save that could be read, LegendRow above it, then StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
   panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
   panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
@@ -302,7 +302,9 @@ Two readings can cross, and a reading can fail:
 
 - `offersWeaponSets` tells whether the tab shown offers the choice. The content of the second set does not matter. An empty set II shows empty hands on the doll and the values with bare hands.
 - A mule has no choice, since its sheet shows no equipment. Its `weaponSet` is always 0: the tabs show the set I.
-- `chosenWeaponSet` keeps the set chosen. It stays when another character is opened.
+- A save that could not be read has no choice either. Its character has no class (`classId` -1). A save read in part keeps the choice.
+- When the save could not be read, the bar of the Skills tab holds the help sentence alone. The Character tab has no bar.
+- `chosenWeaponSet` keeps the set chosen. It goes back to 0 (the set I) whenever the character id changes, like the chosen tab. A reload of the same character keeps it.
 - `WEAPON_SET_TABS` lists the tabs that offer the choice: Overview, Character, Skills.
 - The mercenary has a single set.
 
@@ -313,7 +315,7 @@ Each tab says in one line what a click does. The texts are in the interface lang
 | Tab | Key | Place |
 |---|---|---|
 | Overview | `detail.pick` | slot `help` of the `LegendRow` of `LayoutLegend` |
-| Character | `stats.help` | slot `help` of the `LegendRow` of `SheetCharacter` |
+| Character | `stats.help` | slot `help` of the `LegendRow` of `SheetCharacter`. Absent for a save that could not be read |
 | Mercenary | `stats.help` | `p.help-line` of `SheetMercenary`, under the card. Absent without statistics |
 | Skills | `skills.detail.pick` | `p.help-line` of the bar under the tabs |
 | Quests and Waypoints | `quests.help.quests` or `quests.help.waypoints`, by the view shown | `p.help-line` of `QuestsPanel`, beside the `ViewSelector` |
@@ -1134,8 +1136,8 @@ Each wearer has its own tab (character sheet in tabs).
 
 - Beside the two others, `.stats-side` has no room for its two parts on one line. The two parts then stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - A mule has no doll.
-- A save that could not be read has no `.stats-main` and no `.stats-side`. Its character has no class (`classId` -1), and the API gives zeros for its values. The legend and the doll stay.
-- A save read in part has a class. Its statistics are drawn, although `character.error` is set.
+- A save that could not be read has no legend, no `.stats-main` and no `.stats-side`. Its character has no class (`classId` -1), and the API gives zeros for its values. Only the doll stays.
+- A save read in part has a class. Its legend and its statistics are drawn, although `character.error` is set.
 - The level and the experience of the character are in the [bar under the tabs](#bar-under-the-tabs).
 
 #### Mercenary tab

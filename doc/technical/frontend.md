@@ -3689,7 +3689,7 @@ These options have no `count`.
 
 `layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `CharacterDetail` use it.
 
-The second weapon set is slots 11 and 12 of the equipment. `hasSecondWeaponSet(items)` tells whether one of them holds an item. `CharacterLayout` uses it: the Transfer tab offers no choice when both are empty. `CharacterDetail` does not use it: the sheet of a character always offers the choice, except for a mule.
+The second weapon set is slots 11 and 12 of the equipment. `hasSecondWeaponSet(items)` tells whether one of them holds an item. `CharacterLayout` uses it: the Transfer tab offers no choice when both are empty. `CharacterDetail` does not use it: the sheet of a character offers the choice even when both are empty. It offers none for a mule, nor for a save that could not be read.
 
 ## Global styles
 

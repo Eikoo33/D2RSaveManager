@@ -249,7 +249,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Tab | Sentence (en / fr) | Place |
     |---|---|---|
     | Overview | "Click an item to see its properties." / « Cliquez sur un objet pour voir ses propriétés. » | at the end of the legend |
-    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend |
+    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend. Not shown for a save that cannot be read |
     | Mercenary | the same as on the Character tab | under the card of the mercenary |
     | Skills | "Click a skill to see the detail of its level. Blue: raised by items. Dashed: from items only." / « Cliquez sur une compétence pour voir le détail de son niveau. Bleu : augmenté par les objets. Pointillés : donné seulement par les objets. » | above the trees |
     | Quests | "Click a quest to see what it gives. What is done is dimmed. What is left stands out." / « Cliquez sur une quête pour voir ce qu'elle donne. Ce qui est fait est estompé. Ce qui reste ressort. » | beside the choice of the view |
@@ -260,7 +260,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it.
     - It is always shown, even when the second set is empty. The equipment doll then shows empty hands, and the values are those with bare hands.
     - It is never shown for a mule.
-    - The set chosen stays chosen when another character is opened.
+    - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
+    - The sheet opens on the set I. It goes back to the set I when another character is opened.
+    - The set chosen stays chosen while the sheet stays on the same character. A change of tab or a new scan keeps it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
 
     | Tab | Items that do not match |
@@ -394,7 +396,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
   - **Advanced statistics**: one line of text per statistic. They have no base column. Every line comes from the items. A click on a line opens its detail by source.
   - **Weapon set**: the "with its items" column, the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
-  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The error stays at the top of the sheet.
+  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The legend of the colours and its help sentence are not shown either. The equipment doll stays. The error stays at the top of the sheet.
   - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
