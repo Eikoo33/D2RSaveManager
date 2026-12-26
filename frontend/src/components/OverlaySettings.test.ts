@@ -85,7 +85,7 @@ describe('saved settings', () => {
   it('tells what happens to the overlay when the game closes, whatever the setting', async () => {
     const w = await open()
     const hint = w.get('.field-hint')
-    expect(hint.text()).toBe('Whatever this setting, the application asks the overlay to stop when the game closes.')
+    expect(hint.text()).toBe('The application asks the overlay to stop when the game closes, whatever this setting says.')
     expect(checkbox(w).attributes('aria-describedby')).toBe(hint.attributes('id'))
   })
 
@@ -94,7 +94,7 @@ describe('saved settings', () => {
     expect(w.get('.overlay-content').text()).toContain('Opacité')
     expect(w.get('label:has(input)').text()).toBe("Lancer l'overlay avec le jeu")
     expect(w.get('.field-hint').text()).toBe(
-      "Quel que soit ce réglage, l'application demande à l'overlay de s'arrêter à la fermeture du jeu.",
+      "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.",
     )
   })
 

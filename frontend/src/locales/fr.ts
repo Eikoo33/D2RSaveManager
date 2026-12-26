@@ -1120,7 +1120,7 @@ const messages: Record<Key, string> = {
   'overlay.opacity': 'Opacité',
   'overlay.startWithGame': "Lancer l'overlay avec le jeu",
   'overlay.stopsWithGame':
-    "Quel que soit ce réglage, l'application demande à l'overlay de s'arrêter à la fermeture du jeu.",
+    "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.",
   'overlay.itemGone': "Cet objet n'est plus dans les sauvegardes.",
 }
 
