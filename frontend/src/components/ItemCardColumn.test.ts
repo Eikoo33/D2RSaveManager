@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { h, ref } from 'vue'
 import {
   api,
   type DescribedItem,
@@ -10,6 +10,7 @@ import {
   type SetInfo,
   type Status,
 } from '../api'
+import { lastCardTab } from '../cardTabs'
 import { favourites } from '../favourites'
 import { store } from '../store'
 import FolderBadge from './FolderBadge.vue'
@@ -64,6 +65,7 @@ const band = (w: Column) => w.findAll('.where > div').map((d) => d.text())
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
   store.navigate = null
+  lastCardTab.value = undefined
   favourites.lists = [{ name: 'Build', entries: [{ id: 'g', copies: [{ id: 'i1' }] }] }] as unknown as FavouriteList[]
   for (const name of ['set', 'unique', 'runeword'] as const) {
     vi.spyOn(api, name).mockReturnValue(new Promise<never>(() => {}))
@@ -229,6 +231,28 @@ describe('tabs of the card of an item', () => {
     expect(open(w)).toBe('copies-panel')
     await w.setProps({ item: described({ uniqueId: 249, rolls }) })
     expect(open(w)).toBe('rolls-panel')
+  })
+
+  /** two cards of a page, one per item: like the floating cards, another item is another card */
+  const cards = (...uniqueIds: number[]) =>
+    mount((p: { ids: number[] }) => p.ids.map((id) => h(ItemCardColumn, { key: id, ...cardOf(id) })), {
+      props: { ids: uniqueIds },
+    })
+  const cardOf = (uniqueId: number) => ({ item: described({ uniqueId, rolls }), itemId: `i${uniqueId}` })
+  /** what the open tab of each card shows */
+  const openTabs = (w: ReturnType<typeof cards>) => w.findAll('[role=tab][aria-selected=true]').map((tab) => tab.text())
+
+  it('keep the one chosen for the next card, which is another one', async () => {
+    const w = cards(248)
+    await w.findAll('[role=tab]')[1].trigger('click')
+    await w.setProps({ ids: [249] })
+    expect(openTabs(w)).toEqual(['Rolls'])
+  })
+
+  it('stay as they are on a card already open beside the one that is clicked', async () => {
+    const w = cards(248, 249)
+    await w.findAll('[role=tab]')[1].trigger('click')
+    expect(openTabs(w)).toEqual(['Rolls', 'Copies'])
   })
 
   it('leave a folded card, which opens again on the same one', async () => {

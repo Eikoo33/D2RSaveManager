@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef, watch, type Ref } from 'vue'
 import type { DescribedItem } from '../api'
 import type { ItemPlace } from '../bufferPlace'
-import { type CardTab, useCardTabs } from '../cardTabs'
+import { type CardTab, lastCardTab, useCardTabs } from '../cardTabs'
 import { useDraggableCard, type Offset } from '../draggableCard'
 import { t, tCount } from '../i18n'
 import CardTabs from './CardTabs.vue'
@@ -78,7 +78,7 @@ const tabs = computed(() => {
   if (props.copies && setKey) shown.push('set')
   return shown
 })
-const { open, role } = useCardTabs(() => tabs.value)
+const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
 </script>
 
 <template>
