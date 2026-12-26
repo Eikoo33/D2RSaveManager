@@ -2785,7 +2785,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
 | Overlay | `OverlayStage` | the overlay in an ordinary browser, in one page: the band, then only what is open |
 | Overlay | `OverlayBand` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
-| Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows and lines "do I own it?", those owned first, recent searches, commands, messages, time of the data |
+| Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, lines "do I own it?", recent searches, commands, messages, time of the data. What the player owns comes first |
 | Overlay | `OverlayResult` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
 | Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
 | Overlay | `OverlayCopies` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |

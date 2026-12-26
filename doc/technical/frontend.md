@@ -4691,7 +4691,7 @@ flowchart TD
     F --> H["one row OverlayResult per result"]
     F --> I{"how many rows does the entry have?"}
     I -->|one| J["its row also shows OverlayCopies"]
-    I -->|none or several| K["the 5 first entries get a line OverlayAnswer, those owned first"]
+    I -->|none or several| K["the entries owned come first. The first 5 entries get a line OverlayAnswer"]
     K --> L{"which rows and copies?"}
     L -->|several rows| M["line just above the first row"]
     L -->|"no row, a copy"| N["line above all the rows"]
@@ -4716,15 +4716,15 @@ flowchart TD
   |---|---|---|
   | a unique | `unique:<id>` | one |
   | a set item | `set:<id>` | one |
-  | a runeword | `runeword:<English name>` | one per family of bases |
+  | a runeword | `runeword:<English name>`, in lower case and without accents (`runeword:spirit`) | one per family of bases |
   | a rune | `rune:<code>` | one per item or stack |
 
 - The item language does not change `catalogueKey`. So a runeword finds its rows in every language.
 - A row without an entry has a null `catalogueKey`. It is a plain row, like a magic item.
-- `rowsOf` only sees the first page of the results, 100 rows. Beyond that, an entry can look like it has fewer rows, or none. `copyCount` stays right, because the backend counts it.
+- The first page of the results holds 100 rows. `rowsOf` only sees this page. Beyond 100 rows, an entry can seem to have fewer rows, or none. `copyCount` stays right, because the backend counts it.
 - `merged` holds the entries that have exactly one row. The key of the row gives its entry. The panel gives this entry to the `OverlayResult` of the row.
 - `unmerged` holds the other entries. They have no row, or several rows. Each one needs a line `OverlayAnswer`. The entries with a copy (`copyCount`) come first.
-- `MAX_ANSWERS` is the largest number of these lines: 5. The entries of `merged` do not count. `answers` holds the entries that get one, `moreAnswers` the number left. Three values place the lines:
+- `MAX_ANSWERS` is the largest number of these lines: 5. The entries of `merged` do not count. `answers` holds the entries that get a line. `moreAnswers` is the number of entries left. Three values place the lines:
 
   | Value | Entries | Place |
   |---|---|---|
@@ -4735,8 +4735,8 @@ flowchart TD
 - A merged row opens its card on a click or on Enter, like any result.
 - A click on a line opens the card of the first row of the entry. Without a row, the line has no class `opens` and does nothing.
 - An entry without a copy has its line only. The results hold the items of the saves only.
-- The lines above and below the rows are two lists of their own, outside the `listbox`. A line of `totals` is inside the `listbox`, with the role `presentation`. The arrows go through the rows only, so no line takes a number in the identifiers `overlay-line-<i>`.
-- The scroller `.results` holds the three lists. It goes back to its top when the text changes.
+- The lines above and below the rows are two lists of their own, outside the `listbox`. A line of `totals` is inside the `listbox`, with the role `presentation`. The arrows go through the rows only. So the lines of the entries have no identifier `overlay-line-<i>`.
+- The scroller `.results` holds the `listbox` and these two lists. It goes back to its top when the text changes.
 
 ### Recent searches of the overlay
 

@@ -3595,7 +3595,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The base is absent when it has the same name as the item. It is also absent when the copies have different bases.
     - One item: its owner, with its archive folder, then its location.
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
-    - An item that the Collection tracks, when this row is its only one: the row also answers "Do I own it?" ([EF-OVL-08](#ef-ovl-08)).
+    - An item that the Collection tracks: when it has a single row, this row also answers "Do I own it?" ([EF-OVL-08](#ef-ovl-08)).
   - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above. The lines "Do I own it?" have [their own places](#ef-ovl-08).
   - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247".
   - **Scrolling**: only the list of the rows scrolls. The panel has no scroll bar around it.
@@ -3781,7 +3781,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="ef-ovl-08"></a>**EF-OVL-08** "Do I own it?" in the search of the overlay. The typed text also searches the names of everything the Collection tracks: the uniques, the set items, the runes and the runewords. An item that the user does not have gets an answer too.
-  - **Place of the answer**: it depends on the number of results that show the entry, then on the copies.
+  - **Place of the answer**: it depends on the number of results that show the entry. Without a result, it also depends on the copies.
 
     | Results that show the entry | Example | Place of the answer |
     |---|---|---|
@@ -3808,8 +3808,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     A copy set in a socket counts as a copy. The answer says how many are socketed.
 
     The state comes from the global Collection of the game mode. The answer gives no state when this Collection is not started or cannot be read.
-  - **Number of lines**: 5 at most, wherever they are. The entries that the user owns take these lines first. When more entries need a line, a last line at the end of the list says "and 7 more" / "et 7 autres".
-  - **More than 100 results**: the answer only takes the results shown into account ([EF-OVL-03](#ef-ovl-03)). An entry can then look like it has fewer results, or none. An entry that looks like it has none has a line above the results, and a click on it opens nothing. The number of copies stays right.
+  - **Number of lines**: 5 at most in the whole list. The entries that the user owns take these lines first. When more entries need a line, the list ends with "and 7 more" / "et 7 autres".
+  - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results, or none. When it seems to have none, its line is above all the results. A click on this line opens nothing. The number of copies stays right.
   - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
   - **Click on a result with the answer**: its card opens, like the card of any result.
   - **Click on a line**: when the entry has several results, the card of the first one opens. A line without a result opens nothing.

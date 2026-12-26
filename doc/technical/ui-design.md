@@ -935,10 +935,10 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 **"Do I own it?"** When an entry of the Collection has one result, this result shows its answer. The other entries that the text names have a line. The lines and the results scroll together, in this order:
 
-1. the lines of the entries that the user owns without a result, such as an item in a socket;
-2. the results. The line of an entry with several results is just above the first one;
+1. the lines of the entries that have a copy but no result, such as an item in a socket;
+2. the results. An entry with several results has its line just above the first one;
 3. the lines of the entries without a copy;
-4. the number of the lines left out.
+4. the number of the entries left out.
 
 **The answer on a result.** The row keeps its height and its look.
 
@@ -951,7 +951,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - A line is 41 px high, a little less than a result. The picture comes first. It has no frame. An image is 26 px high at most. A pictogram, for an entry without an image, is 28 px high. The name follows, in the colour of its quality. The base is in `--muted`.
 - A runeword shows its runes, 24 px each, in place of a picture. It has no base.
 - The answer is on the right, in 13 px. The first line gives the number of copies, semi-bold and `--gold-pale`. Zero copies are in `--muted`. The second line gives the state of the Collection, in `--muted`. An entry without a state has no second line.
-- When more than 5 entries need a line, "and 7 more" / "et 7 autres" ends the list. The entries with their answer on a result do not count. This text is on the right, in `--muted`.
+- When more than 5 entries need a line, "and 7 more" / "et 7 autres" ends the list. This text is on the right, in `--muted`. The entries with their answer on a result do not count.
 - The lines have the veil of the fields behind them. A `--gold-deep` line separates the results from the lines above and below them. The line of an entry with several results only has the thin `--border` line of a row.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
 
