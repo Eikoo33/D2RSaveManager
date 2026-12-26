@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-25T23:03:39Z'
+updated_date: '2026-12-26T07:33:22Z'
 labels:
   - backend
   - frontend
@@ -139,10 +139,11 @@ First wave of the overlay above the game: the overlay opens in game from end to 
 | C | 10 | rust-developer | Start of the overlay by the application; menu of the tray icon: start, stop, settings, state shown; Quit stops the overlay first; start when the game starts and stop when it closes, according to the setting; an end of the overlay that nobody asked is logged; the lock is read without being taken; a second stop forces nothing | 2, 9, 11 | `7ed2fc38` to `ee58f6f9`, `2bab660e` `7869023d` `3944ab32` / `cdc65a81` | rust-test-runner: GATES OK, 3554 passed, 0 failed, 3 ignored; frontend-test-runner: 4252 tests in 173 files, 100 % lines and branches, build green (both on the branch that holds every increment) | done |
 | C | 11 | rust-developer | The overlay stops by itself when the backend no longer answers (one request every 5 s, stop after 3 failures in a row); the detection of a crash went to increment 10 | 9 | `8dca9166` `6c0e4b75` `deb475b4` / `67f38544` | rust-test-runner: GATES OK, 3528 passed, 0 failed, 3 ignored | done |
 | C | 14a | frontend-developer | Facts of the documents of the overlay pages corrected after the reviews (search, card, parameters of `GET /api/items`, coverage sentence of the README and of `ENF-07`); two guard tests | 6, 7 | `8f1cbb82` `1c81238c` `3ec93869` `b7e5427b` `9fad6c68` `50010246` `24b58e7e` / `0d9acd6e` | frontend-test-runner: 4252 tests in 173 files, 100 % lines and branches, build green | done |
-| D | 12 | user | Trial in game from a local build: the three display modes, the keyboard, the band, the search and the card | 5 to 11 | | | to do |
-| D | 13 | user and orchestrator | Trial of `--disable-gpu` in game; the result sets the default | 12 | | | to do |
-| D | 14 | developers, then doc-reviewer | Documents: architecture, front end, configuration, functional specification, design, development, testing | 12 | | | to do |
-| D | 15 | orchestrator | Full check by the two runners, merge into `feature/overlay`, groma scan and lint | 14 | | | to do |
+| D | 12 | user | Trial in game from a local build: the three display modes, the keyboard, the band, the search and the card | 5 to 11 | trial folder outside the repository, build of `cdc65a81` | hand trial by the user in D2R: accepted ("12 c'est bon"); the click on the button of the band and the opening of a card work | done |
+| D | 13 | user and orchestrator | Trial of `--disable-gpu` in game; the result sets the default | 12 | no code | measured in game: private memory 225 MB in normal mode, 196 MB with `--disable-gpu`; same look for the user: the normal mode stays the default, no setting | done |
+| D | 14b | rust-developer, then doc-reviewer | Panel right under the band and no window over another; the open panel folds by itself when the player leaves it; an overlay that does not end 5 s after its stop was asked is ended by force, and Quit waits 5 s at most; without the program of the overlay the application hides everything about it; result of `--disable-gpu` and facts of the Rust-side documents | 12, 13 | `5589c3d0` `cc7184b8` `eff4a5ff` `881e388e` `f815ddb4` `7ec88698` `5e8b609b` `34c3b059` `82690b4b` `c249e5db` / `bc9f3293` | rust-test-runner: GATES OK, 3589 passed, 0 failed, 3 ignored; diff mutations of the developer: 0 missed, 0 timeout | done |
+| D | 14c | frontend-developer, then doc-reviewer | Arrows of the band and of the panel turned over; no scroll bar around the surfaces; chosen row, emptied field and stacks of the card; hint sentence of the blank field; text of the stop with the game; facts of the front-end documents | 12 | `8361654b` `c0abb631` `3ff43ee0` `bbb05683` `882319bf` `27ef6b31` `b60579b1` / `2216aad5` | frontend-test-runner: 4334 tests in 173 files, 100 % lines and branches, build green | done |
+| D | 15 | orchestrator | Full check by the two runners on the merged result, groma scan and lint | 14b, 14c | `0621409d` (main merged, release 1.8.1), `22166a20` (groma scan) | on `2216aad5`: rust-test-runner GATES OK, 3589 passed, 0 failed, 3 ignored; frontend-test-runner 4334 tests in 173 files, 100 %, build green; groma lint: 25 findings, 25 accepted, 0 new | done |
 
 Events to log: overlay started, stopped, crashed; shortcut refused; WebView2 missing; overlay setting written; order received from the tray icon.
 
@@ -242,4 +243,21 @@ Decisions of 2026-12-25:
 | 2026-12-25 | Trait `Desktop`: `open` replaced by three gestures (`show`, `bring_to_front`, `give_keyboard`), so that their order is tested; closing order card, panel, band, button, then shortcut | developer, to confirm at the in-game trial |
 
 To show the user at the in-game trial, found by the reviewers: the open panel covers the button of the band, so a click on it cannot fold the panel; what a click in the card does to the keyboard is not tried; the Log tab offers the category `overlay` but does not read `d2r-overlay.log`; an invalid configuration of the overlay is written on a console the executable does not have. Facts of the documents found incomplete are kept for increment 14.
+
+Decisions of 2026-12-26:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | Increment 12 accepted; the click on the button of the band and the opening of a card were tried in game and work | user |
+| 2026-12-26 | `--disable-gpu`: same look in game, the normal mode stays the default, no setting | user |
+| 2026-12-26 | An overlay frozen after taking the stop order is ended by force by the application that started it; the delay of 5 s is confirmed | user |
+| 2026-12-26 | Without the program of the overlay beside the application, everything about the overlay is hidden | user |
+| 2026-12-26 | Text under the setting of the start with the game: "The overlay stops when the game closes.", without "always" (done in TASK-180) | user |
+| 2026-12-26 | The automatic fold must happen only when the player goes to the game, not to any other application (done in TASK-180) | user |
+| 2026-12-26 | Alt+F4 or a window closed by Windows stops the overlay, as built | user |
+| 2026-12-26 | The Log tab reads the log of the overlay in its own list: TASK-192 | user |
+| 2026-12-26 | The rule `max-width: 100%` of `.floats` (`OverlaySurface.vue`) is dead code and is removed (done in TASK-180) | user |
+| 2026-12-26 | The program of the overlay gets the icon of the application (done in TASK-180) | user |
+
+Still open before the task is closed: the automatic fold, the place under the band and the forced end were never seen in real windows; they are tried by the user with the trial of TASK-180. The acceptance criteria are checked after that trial.
 <!-- SECTION:NOTES:END -->
