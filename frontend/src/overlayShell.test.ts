@@ -31,6 +31,7 @@ describe('messages from the page to its window', () => {
     [{ type: 'moveCard', x: -16, y: 41 }, '{"type":"moveCard","x":-16,"y":41}'],
     [{ type: 'closeCards' }, '{"type":"closeCards"}'],
     [{ type: 'askShortcut' }, '{"type":"askShortcut"}'],
+    [{ type: 'settingsSaved' }, '{"type":"settingsSaved"}'],
     [{ type: 'quit' }, '{"type":"quit"}'],
     [{ type: 'contentHeight', height: 520 }, '{"type":"contentHeight","height":520}'],
   ])('posts %o as JSON text', (message, text) => {

@@ -23,10 +23,12 @@ export type PageMessage =
   | { type: 'grabCard' }
   /** distance of the pointer from the point where the card was grabbed, in whole logical pixels */
   | { type: 'moveCard'; x: number; y: number }
-  /** the three below are sent by the panel. The first one closes the cards that are not pinned */
+  /** the four below are sent by the panel. The first one closes the cards that are not pinned */
   | { type: 'closeCards' }
   /** the window answers with the order `shortcut` */
   | { type: 'askShortcut' }
+  /** a setting of the overlay has just been saved: the window reads them again at once */
+  | { type: 'settingsSaved' }
   /** stops the overlay */
   | { type: 'quit' }
   /** height of the surface shown, in logical pixels: the window takes it (overlayHeight.ts) */

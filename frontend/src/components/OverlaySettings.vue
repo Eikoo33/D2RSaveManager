@@ -47,6 +47,8 @@ async function sendWaiting() {
     waiting = null
     shortcutSent.value = 'overlayShortcut' in sent
     const saved = await saveSettings(sent)
+    // the overlay reads its settings again at once
+    sendToShell({ type: 'settingsSaved' })
     // a value changed again during the save stays shown
     const isSaved = ([name, value]: [string, unknown]) => saved[name as keyof Choice] === value
     chosen.value = Object.fromEntries(Object.entries(chosen.value).filter((entry) => !isSaved(entry)))

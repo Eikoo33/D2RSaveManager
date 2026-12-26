@@ -68,6 +68,7 @@ export function receiveMessage(message: PageMessage, sender?: string) {
     case 'closeCards':
       return closeCards()
     case 'askShortcut':
+    case 'settingsSaved':
       // it takes the shortcut of the settings at once, whatever Windows would say; the view asks once it has read them
       shortcutState.value = { listened: config.settings!.overlayShortcut, refused: null }
       break

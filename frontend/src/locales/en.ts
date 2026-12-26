@@ -1160,8 +1160,6 @@ const messages = {
   'overlay.shortcutDefault': 'Back to {shortcut}',
   'overlay.shortcutRefused': 'Windows refused {shortcut}. {listened} still opens the overlay.',
   'overlay.shortcutRefusedNone': 'Windows refused {shortcut}. The overlay has no shortcut: click its band to open it.',
-  'overlay.shortcutWaiting': 'The overlay takes this change within about 5 s. Until then, {listened} opens it.',
-  'overlay.shortcutWaitingNone': 'The overlay takes this change within about 5 s.',
   'overlay.key.shift': 'Shift',
   'overlay.key.space': 'Space',
   'overlay.startWithGame': 'Start the overlay with the game',

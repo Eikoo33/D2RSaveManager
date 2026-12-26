@@ -6,8 +6,8 @@ import { DEFAULT_SHORTCUT, isModifier, shortcutOf, shortcutState } from '../over
 
 /**
  * Shortcut of the overlay, in its settings. A click on the field starts a capture: the field then takes every key,
- * until a combination that the overlay takes, Escape, or the loss of the keyboard. A line under it tells which shortcut
- * works, when it is not the saved one: only the overlay knows it.
+ * until a combination that the overlay takes, Escape, or the loss of the keyboard. A line under it tells that Windows
+ * refused the saved shortcut, and which one works in its place: only the overlay knows it.
  */
 const props = defineProps<{
   /** shortcut to show, in the form of the setting */
@@ -39,16 +39,12 @@ watch(
   () => sendToShell({ type: 'askShortcut' }),
   { immediate: true },
 )
-/** the shortcut that works, when it is not the saved one; null when it is, or as long as the overlay tells none */
+/** what works in place of the saved shortcut, which Windows refused; null as long as the overlay tells no refusal */
 const works = computed(() => {
-  const { listened, refused } = shortcutState.value ?? { listened: null, refused: null }
-  if (listened === props.saved || (!listened && !refused)) return null
+  if (shortcutState.value?.refused !== props.saved) return null
+  const { listened } = shortcutState.value
   const names = { shortcut: readable(props.saved), listened: readable(listened ?? '') }
-  if (refused === props.saved) {
-    return { refused: true, text: t(listened ? 'overlay.shortcutRefused' : 'overlay.shortcutRefusedNone', names) }
-  }
-  // saved a moment ago: the overlay has not read it yet
-  return { refused: false, text: t(listened ? 'overlay.shortcutWaiting' : 'overlay.shortcutWaitingNone', names) }
+  return t(listened ? 'overlay.shortcutRefused' : 'overlay.shortcutRefusedNone', names)
 })
 
 function start() {
@@ -106,14 +102,7 @@ function onKeyup(e: KeyboardEvent) {
       <p :id="`${id}-under`" class="under" :class="{ 'error-text': error }" :role="error ? 'alert' : undefined">
         {{ error ?? t('overlay.shortcutHint') }}
       </p>
-      <p
-        v-if="works"
-        class="under works"
-        :class="{ 'error-text': works.refused }"
-        :role="works.refused ? 'alert' : 'status'"
-      >
-        {{ works.text }}
-      </p>
+      <p v-if="works" class="under works error-text" role="alert">{{ works }}</p>
     </div>
   </div>
 </template>

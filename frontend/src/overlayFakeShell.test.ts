@@ -76,7 +76,14 @@ describe('shortcut and stop of the fake shell', () => {
     config.settings = { overlayShortcut: 'Alt+F5' } as Settings
     receiveMessage({ type: 'toggle' })
     receiveMessage({ type: 'askShortcut' })
-    expect(shortcutState.value).toEqual({ listened: 'Alt+F5', refused: null })
+    expect(shortcutState.value).toMatchObject({ listened: 'Alt+F5', refused: null })
+  })
+
+  it('takes at once the shortcut that has just been saved', () => {
+    config.settings = { overlayShortcut: 'Alt+F7' } as Settings
+    receiveMessage({ type: 'toggle' })
+    receiveMessage({ type: 'settingsSaved' })
+    expect(shortcutState.value).toMatchObject({ listened: 'Alt+F7', refused: null })
   })
 
   it('stops with every window, even the pinned cards, until a view is asked', () => {

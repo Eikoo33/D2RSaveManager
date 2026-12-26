@@ -1166,8 +1166,6 @@ const messages: Record<Key, string> = {
   'overlay.shortcutRefused': "Windows a refusé {shortcut}. {listened} ouvre toujours l'overlay.",
   'overlay.shortcutRefusedNone':
     "Windows a refusé {shortcut}. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
-  'overlay.shortcutWaiting': "L'overlay prend ce changement en 5 s environ. D'ici là, {listened} l'ouvre.",
-  'overlay.shortcutWaitingNone': "L'overlay prend ce changement en 5 s environ.",
   'overlay.key.shift': 'Maj',
   'overlay.key.space': 'Espace',
   'overlay.startWithGame': "Lancer l'overlay avec le jeu",
