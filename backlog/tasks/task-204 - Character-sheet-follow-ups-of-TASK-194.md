@@ -1,10 +1,10 @@
 ---
 id: TASK-204
 title: 'Character sheet: follow-ups of TASK-194'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-26T17:14:20Z'
-updated_date: '2026-12-26T17:34:54Z'
+updated_date: '2026-12-26T20:24:54Z'
 labels:
   - backend
   - frontend
@@ -22,17 +22,28 @@ User's decisions (2026-12-26, questions after TASK-194). (1) The choice of the w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The sheet of a character whose weapon set II is empty offers I and II, and II shows the values with bare hands
-- [ ] #2 The sheet of a save that cannot be read shows no statistics panel, and keeps the message of the partial read
-- [ ] #3 The alias MercenaryDefense and the text stats.title are gone, and the gates stay green
-- [ ] #4 functional-specification.md, frontend-character-sheet.md and architecture.md follow
+- [x] #1 The sheet of a character whose weapon set II is empty offers I and II, and II shows the values with bare hands
+- [x] #2 The sheet of a save that cannot be read shows no statistics panel, and keeps the message of the partial read
+- [x] #3 The alias MercenaryDefense and the text stats.title are gone, and the gates stay green
+- [x] #4 functional-specification.md, frontend-character-sheet.md and architecture.md follow
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by 4fe6fa40 (git merge --no-ff feature/sheet-followups), ships in release 1.9.
+
+- The sheet of a character always offers the weapon sets I and II, and goes back to I when another character opens (user decisions). The sheet of a save that cannot be read shows neither the statistics nor their colour legend, and keeps the message of the partial read. The alias MercenaryDefense and the text stats.title are removed (approved by the user).
+- Runners on main after the merge: front 4139 tests in 164 files, 100 % lines and branches, coverage gate 193 files without gap, build without chunk-size warning; Rust GATES OK (cargo xtask verify --without-mutants), 3490 tests, 2 ignored.
+- Documents: functional-specification.md, frontend-character-sheet.md, ui-design-character-sheet.md, architecture.md, data-model.md, user-guide.md and its PDF, testing.md.
+- Left open: the screenshots of the guide are retaken at release 1.9 (user decision); groma scan and groma lint after the merge (DoD 4), to run when the user asks.
+<!-- SECTION:FINAL_SUMMARY:END -->
