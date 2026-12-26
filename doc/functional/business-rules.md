@@ -2358,9 +2358,17 @@ The base damage of the weapon, in `weapons.txt`:
 | minimum damage (`mindamage`) | the minimum |
 | maximum damage (`maxdamage`), or maximum damage per level (`item_maxdamage_perlevel`) | the maximum |
 
-- Source: `itemstatcost.txt`. The `op` 13 of the two enhanced damages makes them a percent of the `mindamage` and of the `maxdamage` of the item that carries them. The item keeps its percent for its own damage. That the item gives its percent to its wearer when it has no such damage is deduced from the game.
-- Confirmed by a capture of the game on Valhara. The jewel in her helm has 49 % enhanced damage and adds 10–30 damage. The 49 % do not count. The 300 % of her armour Fortitude count.
-- To check: an item with maximum damage only. The capture does not show that the two bounds are separate, nor that the damage of the helm and the damage of its jewel count together.
+- This percent is lost. It does not raise the damage that the item adds either.
+- Deduced from one capture of the game, on Valhara. The jewel in her helm has 49 % enhanced damage and adds 10–30 damage. The 49 % do not count. The 300 % of her armour Fortitude count.
+- A possible reason is in `itemstatcost.txt`. The `op` 13 of the two enhanced damages makes them a percent of the `mindamage` and of the `maxdamage` of the item that carries them. Each bound has its own statistic there, so the rule takes each bound apart. This is to check.
+
+Other readings give the same damage of Valhara. They are to check in the game:
+
+| Reading | An item that would show it, in an armour or a helm |
+|---|---|
+| the enhanced damage of a jewel never counts outside a weapon | a jewel with enhanced damage alone |
+| the percent is lost on both bounds as soon as the item adds any damage | a jewel with enhanced damage and maximum damage alone |
+| only the damage of the jewel itself counts, not the one of the item that holds it | a jewel with enhanced damage alone, in an item that adds damage |
 
 **Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
 
@@ -2465,7 +2473,7 @@ What supports the rules of this computation:
 | the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow |
 | the bonus of a weapon by the strength | deduced from the game, to check |
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the same capture |
-| the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items |
+| the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items. The exact limits of the exception are to check |
 | the maximum damage per level counts as flat damage | confirmed by the same capture: the bow of Valhara has 270 at level 90 |
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.

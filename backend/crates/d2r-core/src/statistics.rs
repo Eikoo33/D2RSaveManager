@@ -2185,6 +2185,8 @@ mod tests {
     #[test]
     fn the_mana_of_the_reference_amazon_keeps_the_fraction_of_her_save() {
         let valhara = reference(include_bytes!("../../../testdata/saves/Valhara.d2s"));
+        // 148.5 and 128 in 256ths
+        assert_eq!(valhara.max_mana, 148 * FIXED_POINT + 128);
         let statistics = of(&valhara);
         assert_eq!(statistics.base.mana, Some(148));
         assert_eq!(statistics.equipped[0].mana, Some(407));

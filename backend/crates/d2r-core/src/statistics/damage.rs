@@ -343,12 +343,13 @@ fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) ->
 
 /// What the enhanced damage `percent` of a source other than the weapon gives to the wearer
 /// on a bound of its damage, the source adding `flat` damage to this bound: nothing when it
-/// adds some. The enhanced damage is a percent of the damage of the item that carries it
-/// (`itemstatcost.txt`, `op` 13 of `item_mindamage_percent` and `item_maxdamage_percent`
-/// towards `mindamage` and `maxdamage`): that damage takes it, and the wearer has none left.
+/// adds some. The percent is lost: the flat damage of the source is not raised either.
 ///
-/// Verified in the game on Valhara alone: the 49 % of the jewel of her helm, which also adds
-/// 10-30 damage, are not in her 919-6302, the 300 % of her armour are.
+/// Deduced from one capture of the game, on Valhara: the 49 % of the jewel of her helm, which
+/// also adds 10-30 damage, are not in her 919-6302, the 300 % of her armour are. A possible
+/// reason is the `op` 13 of the two stats (`itemstatcost.txt`): a percent of the `mindamage`
+/// or of the `maxdamage` of the item that carries it. That each bound is apart comes from
+/// there, and is to check.
 fn enhanced_of_the_wearer(percent: i64, flat: i64) -> i64 {
     if flat == 0 { percent } else { 0 }
 }
