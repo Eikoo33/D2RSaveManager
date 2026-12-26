@@ -30,7 +30,9 @@ export const overlaySearch = reactive({
    * search
    */
   selected: null as string | null,
-  /** answer to the last search: null while the text is blank, before the first answer and after a failure */
+  /**
+   * answer to the last search: null while the text is blank or a command, before the first answer and after a failure
+   */
   results: null as ItemPage | null,
   /** why the last search failed, empty when it did not */
   error: '',
@@ -38,14 +40,21 @@ export const overlaySearch = reactive({
 
 let requestId = 0
 
-/** Searches the text, under the filter, with the engine of the Items tab. A blank text searches nothing. */
+/** true when a text, without its outer spaces, is a command and not a search */
+export const isCommand = (text: string) => text.startsWith('/')
+
+/**
+ * Searches the text, under the filter, with the engine of the Items tab. A blank text or a command searches nothing.
+ */
 export async function searchOverlay() {
   const id = ++requestId
   const q = overlaySearch.q.trim()
   let results: typeof overlaySearch.results = null
   let error = ''
   try {
-    if (q) results = await api.items({ q, ...QUICK_FILTERS[overlaySearch.filter], page: 0, size: PAGE_SIZE })
+    if (q && !isCommand(q)) {
+      results = await api.items({ q, ...QUICK_FILTERS[overlaySearch.filter], page: 0, size: PAGE_SIZE })
+    }
   } catch (e) {
     error = (e as Error).message
   }

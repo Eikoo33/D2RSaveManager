@@ -53,7 +53,14 @@ beforeEach(() => {
   store.status = null
   store.offline = false
   Object.assign(config, { loaded: false, settings: null, backup: null, version: undefined })
-  saved = { language: 'en', overlayOpacity: 50, overlayStartWithGame: true, settingsVersion: 1 } as Settings
+  saved = {
+    language: 'en',
+    overlayOpacity: 50,
+    overlayStartWithGame: true,
+    overlayPlace: 'centre',
+    overlayShortcut: 'Ctrl+Space',
+    settingsVersion: 1,
+  } as Settings
   answers = []
   location.hash = '#/settings'
   vi.spyOn(api, 'status').mockImplementation(async () => ({ ...saved }) as unknown as Status)
@@ -82,10 +89,10 @@ describe('saved settings', () => {
     expect(checkbox(w).element.closest('label')!.textContent).toBe('Start the overlay with the game')
   })
 
-  it('tells what happens to the overlay when the game closes, whatever the setting', async () => {
+  it('tells what happens to the overlay when the game closes', async () => {
     const w = await open()
     const hint = w.get('.field-hint')
-    expect(hint.text()).toBe('The application asks the overlay to stop when the game closes, whatever this setting says.')
+    expect(hint.text()).toBe('The overlay stops when the game closes.')
     expect(checkbox(w).attributes('aria-describedby')).toBe(hint.attributes('id'))
   })
 
@@ -93,9 +100,7 @@ describe('saved settings', () => {
     const w = await open({ language: 'fr' })
     expect(w.get('.overlay-content').text()).toContain('Opacité')
     expect(w.get('label:has(input)').text()).toBe("Lancer l'overlay avec le jeu")
-    expect(w.get('.field-hint').text()).toBe(
-      "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.",
-    )
+    expect(w.get('.field-hint').text()).toBe("L'overlay s'arrête à la fermeture du jeu.")
   })
 
   it('shows no value it has not read: the reason when the backend does not answer', async () => {
@@ -231,5 +236,189 @@ describe('window of the settings', () => {
     vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 230 } as DOMRect)
     resized(surface)
     expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":230}']])
+  })
+})
+
+describe('place of the overlay', () => {
+  const group = (w: VueWrapper) => w.get('[role="radiogroup"]')
+  const places = (w: VueWrapper) => group(w).findAll<HTMLInputElement>('input[type="radio"]')
+  const nameOf = (w: VueWrapper, place: HTMLInputElement) => w.get(`label[for="${place.id}"]`).text()
+  /** names of the chosen places: one, always */
+  const chosenPlaces = (w: VueWrapper) =>
+    places(w)
+      .filter((p) => p.element.checked)
+      .map((p) => nameOf(w, p.element))
+
+  it.each([
+    ['en', 'Place on the top edge', ['Left', 'Centre', 'Right']],
+    ['fr', 'Place sur le bord haut', ['Gauche', 'Centre', 'Droite']],
+  ] as const)('is one of three, the saved one chosen (%s)', async (language, title, names) => {
+    const w = await open({ language, overlayPlace: 'right' })
+    expect(w.get(`#${group(w).attributes('aria-labelledby')}`).text()).toBe(title)
+    expect(places(w).map((p) => nameOf(w, p.element))).toEqual(names)
+    expect(chosenPlaces(w)).toEqual([names[2]])
+    // one group: the arrows of the keyboard go from a place to the next one
+    expect(new Set(places(w).map((p) => p.element.name)).size).toBe(1)
+    expect(places(w)[0].element.name).not.toBe('')
+  })
+
+  it('is saved as soon as it is chosen', async () => {
+    const w = await open()
+    await places(w)[0].setValue()
+    await flushPromises()
+    expect(vi.mocked(api.saveSettings).mock.calls).toEqual([[{ overlayPlace: 'left', settingsVersion: 1 }]])
+    expect(chosenPlaces(w)).toEqual(['Left'])
+  })
+
+  it('goes back to the saved one when it is refused', async () => {
+    vi.mocked(api.saveSettings).mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Refused by the backend'))
+    const w = await open()
+    await places(w)[2].setValue()
+    await flushPromises()
+    expect(w.get('.error-text').text()).toBe('Refused by the backend')
+    expect(chosenPlaces(w)).toEqual(['Centre'])
+  })
+})
+
+describe('shortcut of the overlay', () => {
+  const HINT = 'Ctrl or Alt, then a key.'
+  const EXPECTED =
+    'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt + Tab and Alt + F4.'
+  const ctrl = { ctrlKey: true }
+  const field = (w: VueWrapper) => w.get<HTMLButtonElement>('.shortcut button')
+  const reset = (w: VueWrapper) => w.get<HTMLButtonElement>('.shortcut button + button')
+  /** line under the field: what is expected, or what went wrong */
+  const under = (w: VueWrapper) => w.get(`#${field(w).attributes('aria-describedby')}`)
+  const savedShortcuts = () => vi.mocked(api.saveSettings).mock.calls.map(([patch]) => patch.overlayShortcut)
+
+  async function startCapture(over: Partial<Settings> = {}) {
+    const w = await open(over)
+    field(w).element.focus()
+    await field(w).trigger('click')
+    return w
+  }
+  /** presses a key of the keyboard; true when the page kept it for itself */
+  async function press(w: VueWrapper, code: string, held: KeyboardEventInit = {}) {
+    const key = code === 'Escape' ? 'Escape' : ''
+    const keyCode = code.startsWith('Key') ? code.charCodeAt(3) : 0
+    const e = new KeyboardEvent('keydown', { code, key, keyCode, bubbles: true, cancelable: true, ...held })
+    field(w).element.dispatchEvent(e)
+    await flushPromises()
+    return e.defaultPrevented
+  }
+  const release = (w: VueWrapper, code: string) => field(w).trigger('keyup', { code })
+
+  it.each([
+    ['en', 'Open and fold', 'Ctrl + Shift + Space', HINT, 'Back to Ctrl + Space'],
+    ['fr', 'Ouvrir et replier', 'Ctrl + Maj + Espace', 'Ctrl ou Alt, puis une touche.', 'Revenir à Ctrl + Espace'],
+  ] as const)('is shown with the keys it needs (%s)', async (language, title, text, hint, back) => {
+    const w = await open({ language, overlayShortcut: 'Ctrl+Shift+Space' })
+    const names = field(w).attributes('aria-labelledby')!.split(' ')
+    expect(names.map((id) => w.get(`#${id}`).text())).toEqual([title, text])
+    expect(under(w).text()).toBe(hint)
+    expect(reset(w).text()).toBe(back)
+  })
+
+  it('is captured from the keys pressed, the modifier first, then saved', async () => {
+    const w = await startCapture()
+    expect(field(w).text()).toBe('Press the keys (Esc cancels)')
+    expect(await press(w, 'ControlLeft', ctrl)).toBe(true)
+    expect(api.saveSettings).not.toHaveBeenCalled()
+    expect(under(w).text()).toBe(HINT)
+    expect(await press(w, 'KeyD', ctrl)).toBe(true)
+    await release(w, 'ControlLeft')
+    expect(vi.mocked(api.saveSettings).mock.calls).toEqual([[{ overlayShortcut: 'Ctrl+D', settingsVersion: 1 }]])
+    expect(field(w).text()).toBe('Ctrl + D')
+    expect(under(w).text()).toBe(HINT)
+  })
+
+  it.each([
+    ['Shift alone with a key', 'KeyA', { shiftKey: true }],
+    ['Alt and Tab', 'Tab', { altKey: true }],
+    ['Alt and F4', 'F4', { altKey: true }],
+    ['Enter with a modifier', 'Enter', ctrl],
+    ['Escape with a modifier', 'Escape', ctrl],
+  ])('refuses %s, tells what is expected and goes on waiting', async (_, code, held) => {
+    const w = await startCapture()
+    expect(await press(w, code, held)).toBe(true)
+    expect(under(w).text()).toBe(EXPECTED)
+    expect(under(w).classes()).toContain('error-text')
+    expect(savedShortcuts()).toEqual([])
+    await press(w, 'F5', ctrl)
+    expect(savedShortcuts()).toEqual(['Ctrl+F5'])
+    expect(under(w).text()).toBe(HINT)
+  })
+
+  it('tells what is expected when a modifier is released without a key', async () => {
+    const w = await startCapture()
+    await press(w, 'AltLeft', { altKey: true })
+    await release(w, 'AltLeft')
+    expect(under(w).text()).toBe(EXPECTED)
+    expect(savedShortcuts()).toEqual([])
+  })
+
+  it('does not take for a combination the key that opened the capture, held or released', async () => {
+    const w = await startCapture()
+    expect(await press(w, 'Enter', { repeat: true })).toBe(true)
+    await release(w, 'Enter')
+    expect(under(w).text()).toBe(HINT)
+  })
+
+  it('stays as it is after Escape, which folds the overlay only once the capture is over', async () => {
+    const w = await startCapture()
+    await press(w, 'Escape')
+    expect(field(w).text()).toBe('Ctrl + Space')
+    expect(savedShortcuts()).toEqual([])
+    await press(w, 'Escape')
+    expect(w.find('.shortcut').exists()).toBe(false)
+  })
+
+  it('stays as it is when the field loses the keyboard', async () => {
+    const w = await startCapture()
+    await press(w, 'KeyA')
+    field(w).element.blur()
+    await flushPromises()
+    expect(field(w).text()).toBe('Ctrl + Space')
+    expect(under(w).text()).toBe(HINT)
+  })
+
+  it('leaves the keys to the page outside a capture', async () => {
+    const w = await open()
+    field(w).element.focus()
+    expect(await press(w, 'Tab')).toBe(false)
+    expect(await press(w, 'KeyD', ctrl)).toBe(false)
+    await release(w, 'ControlLeft')
+    expect(savedShortcuts()).toEqual([])
+    expect(under(w).text()).toBe(HINT)
+  })
+
+  it('goes back to the default one with its button', async () => {
+    const w = await open({ overlayShortcut: 'Alt+F5' })
+    await reset(w).trigger('click')
+    await flushPromises()
+    expect(savedShortcuts()).toEqual(['Ctrl+Space'])
+    expect(field(w).text()).toBe('Ctrl + Space')
+  })
+
+  it('shows under the field the message of the backend that refuses it, until the next capture', async () => {
+    vi.mocked(api.saveSettings).mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Refused by the backend'))
+    const w = await startCapture()
+    await press(w, 'KeyD', ctrl)
+    expect(under(w).text()).toBe('Refused by the backend')
+    expect(under(w).classes()).toContain('error-text')
+    expect(w.findAll('.error-text')).toHaveLength(1)
+    expect(field(w).text()).toBe('Ctrl + Space')
+    await field(w).trigger('click')
+    expect(under(w).text()).toBe(HINT)
+    await press(w, 'Escape')
+    expect(under(w).text()).toBe(HINT)
+  })
+
+  it('has nothing under its field when another setting is refused', async () => {
+    vi.mocked(api.saveSettings).mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Refused by the backend'))
+    const w = await open()
+    await choose(w, 70)
+    expect(under(w).text()).toBe(HINT)
+    expect(w.get('.error-text').text()).toBe('Refused by the backend')
   })
 })

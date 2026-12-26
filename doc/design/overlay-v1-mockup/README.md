@@ -38,7 +38,7 @@ The state `card` shows the search with the card of an item. It is the best start
 | `rest` | [rest](shots/rest.webp) | the folded band at the top of the screen |
 | `search` | [search](shots/search.webp) | the empty field, the recent searches |
 | `card` | [card](shots/card.webp) | the results of a search and the card of an item, with its copies |
-| `commands` | [commands](shots/commands.webp) | the commands typed after "/" |
+| `commands` | [commands](shots/commands.webp) | the commands typed after "/". The overlay lists more commands, in another order ([`EF-OVL-07`](../../functional/functional-specification.md#ef-ovl-07)) |
 | `settings` | [settings](shots/settings.webp) | the settings of the overlay, with its opacity |
 
 ### Judge a find
