@@ -283,7 +283,8 @@ frontend/src/
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted).
-                    inFilledSearch(): the target is a search field that holds a text, which goes first.
+                    inFilledSearch(): true when the target is a search field that holds a text. This field goes first.
+                    emptiesSearch(): Escape empties this field, whatever the browser does with the key.
                     useTabEscape(): Escape on a tab when nothing else uses the key (CharactersView, ItemsView).
                     provideSheetParts() and useSheetPart(): the parts of a sheet that Escape closes with its cards
                     (SheetItems, SourcedValue). Also used by dropdown.ts, floatingCards.ts and sheetCards.ts

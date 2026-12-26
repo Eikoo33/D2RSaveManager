@@ -1197,7 +1197,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | a window is open and has the focus | the window closes. The card stays |
     | a window is open and has lost the focus | nothing closes |
-    | a menu is open, with or without the focus | the menu closes. The card stays |
+    | a menu is open, with or without the focus | the menu closes. The card stays. The search field keeps its text |
     | the focus is in the search field, and this field holds a text | the field empties. The card stays |
     | an item is selected | the card closes. The item is no longer selected |
     | no item is selected | nothing |

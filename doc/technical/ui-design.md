@@ -3517,7 +3517,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 | Escape | closes every card, even pinned. It closes no card while another window is open |
 | click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
-- A search field that has the focus and holds a text empties first.
+- Escape first empties a search field that has the focus and holds a text.
 - The move of a replaced card is forgotten.
 - On another tab of the sheet, each open card finds a new place, unless the user has moved it:
   - beside the grid or the doll that holds its item;
