@@ -1193,7 +1193,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 ### Tabs and sub-tabs
 
-A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws every tab of the application: the six tabs of the header and the three sub-tab bars.
+A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws every tab of the application: the six tabs of the header and the tabs of every sub-tab bar.
 
 | State | Look |
 |---|---|
@@ -1206,9 +1206,11 @@ The gem and the line rely on `aria-selected`: a test checks that every tab bar s
 **Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a divider as wide as their content. The divider is a strip of worn gold between two dark lines, 4 px high ([Textures](#textures)). The gold line and the gem of the open tab lie on it. None styles its tabs locally. The bars are those of:
 
 - the Transfer tab;
-- a shared stash in the Transfer tab;
+- a shared stash shown on a side of the Transfer tab;
 - the Settings window;
-- the character sheet.
+- the Log tab of the Settings window;
+- the character sheet;
+- the sheet of a shared stash, in the Characters tab.
 
 A bar changes the look of its tabs with variables only:
 
@@ -1911,7 +1913,7 @@ A boxed note closes the right column. It says that the scan settings are in the 
 
 When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.
 
-**Log tab.** It has two sub-tabs, Application and Overlay. Application is open first. They are a sub-tab bar (`.subtabs`, section 5), at the top of the tab. The bar does not scroll. Each sub-tab shows one log.
+**Log tab.** It has two sub-tabs, Application and Overlay. Application is open first. They are a sub-tab bar (`.subtabs`, section 5), at the top of the tab. The bar stays in view while the table of the events scrolls. In a very low window, the whole tab scrolls, and the bar scrolls with it. Each sub-tab shows one log.
 
 A sub-tab, top → bottom:
 
