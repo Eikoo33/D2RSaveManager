@@ -1,19 +1,24 @@
-//! Defense of a mercenary, as the mercenary panel of the game shows it: the defense of its
-//! type at its level (`hireling.txt` `Defense` and `Def/Lvl`) and a quarter of its dexterity
-//! without items, rounded down, then what each source of the items it wears adds
-//! (`placement::attributes`: an item with its runeword and its sockets, its own set bonuses, a
-//! whole set), then what the dexterity the items add brings to that quarter (a quarter of the
-//! dexterity with the items, rounded down, verified in the game: Ilda's mercenary, 2,568):
+//! Defense of a wearer, as the game shows it: its defense without its items, then what each
+//! source of its items that count adds (`placement::attributes`: an item with its runeword
+//! and its sockets, its own set bonuses, a whole set), then what the dexterity the items add
+//! brings.
+//!
+//! The defense without the items is a quarter of the dexterity without them, rounded down. A
+//! mercenary adds to it the defense of its type at its level (`hireling.txt` `Defense` and
+//! `Def/Lvl`); a character has nothing else. The items then add:
 //!
 //! - an armour (an item with a defense of its own, the ethereal bonus already in the save)
 //!   gives its defense raised by its enhanced defense (`item_armor_percent`, `op` 13: a
 //!   percent of the defense of the item itself), rounded down, as its card in the game shows
 //!   it; its own set bonuses give what their enhanced defense adds to it;
 //! - every source adds its defense (`armorclass`) and its defense per level
-//!   (`item_armor_perlevel`, `op` 4: the value × the level of the mercenary / 2^`op param`,
+//!   (`item_armor_perlevel`, `op` 4: the value × the level of the wearer / 2^`op param`,
 //!   rounded down);
 //! - the enhanced defense of an item without a defense of its own (a weapon, a ring, a whole
-//!   set) gives nothing: `op` 13 only enhances the item that carries it.
+//!   set) gives nothing: `op` 13 only enhances the item that carries it;
+//! - the dexterity of the items raises the quarter of the dexterity.
+//!
+//! Verified in the game: Ilda's mercenary (2,568) and Eikar with its weapon set II (259).
 //!
 //! Not counted: the defense against melee or missiles (`armorclass_vs_hth`,
 //! `armorclass_vs_missile`), the auras and the skills.
@@ -27,7 +32,9 @@ use super::{Detail, Source, detail};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
-use crate::placement::attributes::{ItemSource, mercenary_level, mercenary_source_stats};
+use crate::placement::attributes::{
+    ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
+};
 
 /// The defense of a wearer: its base defense and its defense with its items, and the parts of
 /// the latter.
@@ -72,6 +79,26 @@ pub fn mercenary_defense(
     };
     let sources = mercenary_source_stats(kind, character, (mercenary_type, level));
     Some(wearer.defense(CodecTables::game(kind), sources))
+}
+
+/// The defense of `character` with the weapon set `weapon_set`, of dexterity `dexterity` with
+/// the items that count for it with this set. Its defense without its items is a quarter of
+/// its dexterity alone.
+pub fn character_defense(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    dexterity: i64,
+) -> Defense {
+    let sources = character_source_stats(kind, character, weapon_set);
+    let wearer = Wearer {
+        base: 0,
+        level: character.level,
+        base_dexterity: i64::from(character.dexterity),
+        dexterity,
+        items: &character.items,
+    };
+    wearer.defense(CodecTables::game(kind), sources)
 }
 
 /// What the defense of a wearer needs to know of it, besides the stats of its items.
@@ -153,10 +180,11 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{MercenaryDefense, mercenary_defense};
+    use super::{Defense, MercenaryDefense, character_defense, mercenary_defense};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
-    use crate::statistics::{Contribution, Source, mercenary_statistics};
+    use crate::placement::attributes::WeaponSet;
+    use crate::statistics::{Contribution, Source, character_statistics, mercenary_statistics};
 
     const ENHANCED_DEFENSE: i32 = 16;
     const DEFENSE: i32 = 31;
@@ -412,5 +440,223 @@ mod tests {
                 .map(|defense| defense.with_items),
             Some(1600)
         );
+    }
+
+    /// Amazon of level 50, of strength 82 and of dexterity 41, with `items`.
+    fn amazon(items: Vec<Item>) -> Character {
+        Character {
+            class_id: 0,
+            level: 50,
+            strength: 82,
+            dexterity: 41,
+            items,
+            ..Character::default()
+        }
+    }
+
+    /// The defense of `character` with the weapon set I, its items adding no dexterity.
+    fn first_set_defense(character: &Character) -> Defense {
+        let dexterity = i64::from(character.dexterity);
+        character_defense(GameKind::Warlock, character, WeaponSet::First, dexterity)
+    }
+
+    #[test]
+    fn a_naked_character_has_a_quarter_of_its_dexterity_rounded_down() {
+        // 41 / 4 = 10.25
+        assert_eq!(
+            first_set_defense(&amazon(vec![])),
+            Defense {
+                base: 10,
+                with_items: 10,
+                detail: detail(&[(Source::Base, 10)]),
+            }
+        );
+    }
+
+    #[test]
+    fn the_dexterity_the_items_add_to_a_character_has_its_own_line() {
+        // 41 / 4 = 10.25 and 49 / 4 = 12.25, rounded down: 2 more with items
+        let character = amazon(vec![]);
+        assert_eq!(
+            character_defense(GameKind::Warlock, &character, WeaponSet::First, 49),
+            Defense {
+                base: 10,
+                with_items: 12,
+                detail: detail(&[(Source::Base, 10), (Source::Dexterity, 2)]),
+            }
+        );
+    }
+
+    /// Charm of the inventory (page 0) or of the personal stash (page 4), with `stats`.
+    fn charm(page: u8, stats: &[(i32, i32)]) -> Item {
+        Item {
+            code: "cm1".to_owned(),
+            stats: self::stats(stats),
+            mode: Mode::Stored,
+            page: Some(page),
+            ..Item::new(0)
+        }
+    }
+
+    #[test]
+    fn the_armours_and_any_counted_item_of_a_character_add_their_defense() {
+        let items = vec![
+            // not counted: the personal stash
+            charm(4, &[(DEFENSE, 100)]),
+            charm(0, &[(DEFENSE, 7)]),
+            // 101 + 33 %, rounded down, + 20
+            worn(
+                "chn",
+                3,
+                Some(101),
+                &[(ENHANCED_DEFENSE, 33), (DEFENSE, 20)],
+            ),
+            // the enhanced defense of an item without defense gives nothing
+            worn("rin", 6, None, &[(ENHANCED_DEFENSE, 50), (DEFENSE, 10)]),
+        ];
+        assert_eq!(
+            first_set_defense(&amazon(items)),
+            Defense {
+                base: 10,
+                with_items: 181,
+                detail: detail(&[
+                    (Source::Base, 10),
+                    (Source::Item { index: 2 }, 154),
+                    (Source::Item { index: 3 }, 10),
+                    (Source::Item { index: 1 }, 7),
+                ]),
+            }
+        );
+    }
+
+    #[test]
+    fn the_defense_per_level_of_a_character_counts_eighths_of_its_level() {
+        // 3 × 50 / 8 = 18.75, rounded down
+        let items = vec![worn("rin", 6, None, &[(DEFENSE_PER_LEVEL, 3)])];
+        assert_eq!(
+            first_set_defense(&amazon(items)).detail,
+            detail(&[(Source::Base, 10), (Source::Item { index: 0 }, 18)])
+        );
+    }
+
+    #[test]
+    fn a_shield_adds_its_defense_with_the_weapon_set_that_holds_it() {
+        let items = vec![
+            worn("buc", 5, Some(6), &[]),
+            // 10 + 50 %
+            worn("buc", 12, Some(10), &[(ENHANCED_DEFENSE, 50)]),
+        ];
+        let character = amazon(items);
+        let with =
+            |weapon_set| character_defense(GameKind::Warlock, &character, weapon_set, 41).detail;
+        assert_eq!(
+            with(WeaponSet::First),
+            detail(&[(Source::Base, 10), (Source::Item { index: 0 }, 6)])
+        );
+        assert_eq!(
+            with(WeaponSet::Second),
+            detail(&[(Source::Base, 10), (Source::Item { index: 1 }, 15)])
+        );
+    }
+
+    #[test]
+    fn an_armour_a_character_is_not_strong_enough_for_adds_no_defense() {
+        // a chain mail requires a strength of 48
+        let character = Character {
+            strength: 47,
+            ..amazon(vec![worn("chn", 3, Some(101), &[(DEFENSE, 20)])])
+        };
+        assert_eq!(
+            first_set_defense(&character).detail,
+            detail(&[(Source::Base, 10)])
+        );
+    }
+
+    #[test]
+    fn the_set_bonuses_of_a_character_add_their_defense() {
+        let items = vec![
+            // Cathan's Mesh: 101 + 33 %; its own bonuses, with Cathan's Seal, raise the
+            // enhanced defense to 83 %: 184, 50 more, and add 10
+            set_piece(
+                ("chn", 26),
+                3,
+                Some(101),
+                &[(ENHANCED_DEFENSE, 33)],
+                &[(ENHANCED_DEFENSE, 50), (DEFENSE, 10)],
+            ),
+            set_piece(("rin", 29), 6, None, &[], &[]),
+        ];
+        assert_eq!(
+            first_set_defense(&amazon(items)).detail,
+            detail(&[
+                (Source::Base, 10),
+                (Source::Item { index: 0 }, 134),
+                (Source::OwnSetBonus { index: 0 }, 60),
+            ])
+        );
+    }
+
+    /// The defense of the reference warlock Eikar with the weapon set `weapon_set`, each item
+    /// named by its slot: its base defense, its total and its lines.
+    fn eikar(weapon_set: WeaponSet) -> (i64, i64, Vec<(String, i64)>) {
+        let bytes = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+        let character = d2r_save::character::read_d2s(bytes).expect("a reference save");
+        let [first, second] = character_statistics(GameKind::Warlock, &character).equipped;
+        let statistics = match weapon_set {
+            WeaponSet::First => first,
+            WeaponSet::Second => second,
+        };
+        let defense = character_defense(
+            GameKind::Warlock,
+            &character,
+            weapon_set,
+            statistics.dexterity,
+        );
+        let lines = defense
+            .detail
+            .into_iter()
+            .map(|Contribution { source, value }| {
+                let name = match source {
+                    Source::Item { index } => {
+                        format!("slot {}", character.items[index].body_location)
+                    }
+                    other => format!("{other:?}"),
+                };
+                (name, value)
+            })
+            .collect();
+        (defense.base, defense.with_items, lines)
+    }
+
+    /// Eikar, a warlock of dexterity 20 without its items and 27 with them, shows 259 in the
+    /// game with its weapon set II: its helm, its belt (63 + 100 %) and its gloves
+    /// (12 + 25 %, + 10). Its boots, whose requirements are not met, add nothing.
+    #[test]
+    fn defense_of_the_reference_warlock_as_the_game_shows_it() {
+        let lines = [
+            ("Base", 5),
+            ("slot 1", 102),
+            ("slot 8", 126),
+            ("slot 10", 25),
+            ("Dexterity", 1),
+        ]
+        .map(|(name, value)| (name.to_owned(), value));
+        assert_eq!(eikar(WeaponSet::Second), (5, 259, lines.to_vec()));
+    }
+
+    /// With the weapon set I, the grimoire in the left hand adds its defense, 49 + 154 % (not
+    /// checked in the game); its staff, whose requirements are not met, adds nothing.
+    #[test]
+    fn defense_of_the_reference_warlock_with_its_grimoire() {
+        let lines = [
+            ("Base", 5),
+            ("slot 1", 102),
+            ("slot 5", 124),
+            ("slot 8", 126),
+            ("slot 10", 25),
+            ("Dexterity", 1),
+        ]
+        .map(|(name, value)| (name.to_owned(), value));
+        assert_eq!(eikar(WeaponSet::First), (5, 383, lines.to_vec()));
     }
 }
