@@ -2106,7 +2106,7 @@ Assembly and life cycle.
 | `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
 | `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application (limits below) |
 | `OverlayControl::open_settings` | sends the order `open-settings` |
-| `OverlayControl::watch` | looks at the process it started. It logs an end that the application did not ask for: as information when the exit code is `STOPPED_FROM_PANEL`, as a warning otherwise. It ends by force an overlay that takes too long to stop (below) |
+| `OverlayControl::watch` | looks at the process it started. It logs an end that the application did not ask for. The line is an information when the exit code is `STOPPED_FROM_PANEL`. Otherwise, it is a warning. It ends by force an overlay that takes too long to stop (below) |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
 - `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. It only asks when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.

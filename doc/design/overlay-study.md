@@ -364,14 +364,14 @@ flowchart TB
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives a warning with its exit code.
 
-A stop asked in the panel is not such an end. The overlay then ends with the exit code 10, and the log gives a line of information. Two gestures count as a stop asked in the panel:
+A stop asked in the panel is not such an end. The overlay then ends with the exit code 10. The log gives a line of information. Two gestures count as a stop asked in the panel:
 
 - the message `quit` of its page;
-- a request to close the open panel. Alt + F4 sends this request. Another program can send it too, and the overlay cannot tell the difference.
+- a request to close the open panel. Alt + F4 sends this request. Another program can send it too. The overlay cannot tell the difference.
 
-A hidden panel receives no key. A request to close it comes from another program, and the end counts as one that nobody asked for.
+A hidden panel receives no key. A request to close it comes from another program. The end then counts as one that nobody asked for.
 
-Such an end has one of these causes:
+An end that nobody asked for has one of these causes:
 
 - a crash;
 - a window closed from outside, except the open panel;
@@ -843,7 +843,9 @@ flowchart TB
 
 - Only the game folds the panel. Alt + Tab to the game folds it too.
 - The player can go to a browser, then to the game. The panel folds once the game is in front.
-- To know whether a window is one of the game, the overlay looks for its process. This takes about 10 ms. The overlay keeps the answer for the last window asked only. When it asks about another window, then about the first one again, it looks for the process again. It keeps the answer even when one of its own windows comes to the front. It forgets the answer at the next opening of the panel.
+- The overlay looks for the process of a window. The process tells whether the window is one of the game. This takes about 10 ms.
+- The overlay keeps the answer for one window only, the last one that it asked about. A question about another window replaces this answer. For the first window, the overlay must then look for the process again.
+- The overlay keeps the answer even when one of its own windows comes to the front. It forgets the answer at the next opening of the panel.
 - The last case of the table has two causes. Windows has not given the foreground to the panel yet, or has refused it.
 - At each opening, the overlay forgets what it saw before. The order "open the settings" of the icon counts as an opening.
 - A folded overlay does not look at the foreground.

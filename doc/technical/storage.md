@@ -678,9 +678,9 @@ When its log is full, the overlay renames its files one after the other. It star
 |---|---|
 | the current log is missing, because the overlay has just renamed it | the rolled files, from `.1.log` |
 | a rolled file is missing, because the overlay has just renamed it | the current log and the files before the missing number. The older files are not in this zip |
-| the overlay renames its files between two reads | the same events twice: the export reads a file, then reads it again under its next number |
+| the overlay renames its files between two reads | the same events twice. The export reads a file, then reads it again under its next number |
 
-- The export reads the files from the most recent to the oldest. A file renamed between two reads is therefore read twice instead of being left out.
+- The export reads the files from the most recent to the oldest. So a file renamed between two reads is read twice. It is not left out.
 - These cases are rare and last an instant. A new export holds every file.
 - The import accepts such a zip. It leaves out the logs of the overlay.
 

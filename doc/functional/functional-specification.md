@@ -995,7 +995,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the properties and set bonuses;
     - for an ethereal item, the words "ethereal" and "éthéré", whatever the item language;
     - for an item with sockets, the words "socketed" and "serti", whatever the item language;
-    - for an item with sockets, their number followed by the word "socket" or "sockets", whatever the item language: "1 socket", "4 sockets";
+    - for an item with sockets, the number of sockets, then the word "socket" or "sockets", whatever the item language: "1 socket", "4 sockets";
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
@@ -2604,7 +2604,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that the application cannot start | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
-  | an overlay started by the application that the user stops from its panel | information |
+  | an overlay started by the application, then stopped by the user from its panel | information |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
@@ -3440,7 +3440,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
     - Shift without Ctrl or Alt is refused. Such a shortcut would take the capital letters from every program.
     - Alt + Tab and Alt + F4 are refused, because Windows uses them. They are also refused with Ctrl or Shift added.
-    - The settings file follows the same rule. A refused shortcut in the file is ignored, and the default one is used.
+    - The settings file follows the same rule. The application ignores a refused shortcut in the file. It then uses the default one.
     - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
     - Escape stops the capture without any change. This Escape does not fold the overlay.
     - The capture also stops when the field loses the keyboard.
@@ -3570,7 +3570,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Place of the next cards**: a card takes the first free place, in this order:
 
     1. at the right of the search or the settings;
-    2. at their left. The first card opens there when the overlay is at the right of the screen;
+    2. at the left of the search or the settings. The first card opens there when the overlay is at the right of the screen;
     3. a little lower than the first card. The head of the card below stays in view.
 
   - **Pin**: a pinned card stays on the screen when the overlay folds. While the overlay is folded:
