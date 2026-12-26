@@ -2742,13 +2742,25 @@ flowchart TD
 
 **Where they are used.** `App` makes the six tabs. `CharactersView` makes the character sheet. `BackupSheet` imports `CharacterDetail` directly. So the file of the sheet comes with the Backups tab.
 
-**First tab.** The tab shown at the start is the last one chosen. So no tab is in the main file. The application asks for the file of the first tab as soon as it starts. A load from the same machine ends well before the 200 ms. So "Loading…" does not show.
+**First tab.** The tab shown at the start is the last one chosen. So no tab is in the two files loaded at the start (see "Shared code" below). The application asks for the file of the first tab as soon as it starts.
+
+**Measured time.** A load from the same machine ends well before the 200 ms. So "Loading…" does not show. The measure:
+
+- **How:** a build served by `d2r-server` on the same machine, opened five times in headless Edge. Each time, the browser had an empty cache.
+- **First tab:** its files arrive in 9 to 14 ms.
+- **Each other tab and the character sheet:** 6 to 31 ms from the click to the view in the page.
+- **"Loading…"** never showed after a click.
 
 **Failure.** The usual cause is an update of the application while the page is open. The files of the former build are gone, and the page still asks for them. Asking again would fail again. Only a new page knows the new names. So the button reloads the page (`location.reload()`). The browser always checks `index.html` with the server before it uses it (`cache_rule` of `d2r-server`).
 
-**Opening a view on a target.** `store.navigate` and `store.openFavourites` keep the request until the view reads it (see [Global state](#global-state)). A view that is not loaded yet reads it when it is mounted. The prop `focus` gives the character sheet the item to select. The sheet selects this item once it has read its items.
+**Opening a view on a target.** `store.navigate` and `store.openFavourites` keep the request until the view reads it (see [Global state](#global-state)). A view that is not loaded yet reads it after its load:
 
-**Tab left before its file is loaded.** The `KeepAlive` of `App` has `include="/./"`. This pattern matches every name. A view has no name before its file is loaded. So it is not kept alive yet, and leaving the tab removes it. Without this pattern, Vue would mount the view behind the tab shown. The Collection tab would then mark its finds as seen. A loaded view is kept alive.
+- `TransferView` reads `store.openFavourites` as soon as it is mounted.
+- `CharactersView` first reads its lists of characters and shared stashes. It then reads `store.navigate` and opens the sheet (`applyNavigation`).
+
+The prop `focus` gives the character sheet the item to select. The sheet selects this item once it has read its items.
+
+**Tab left before its file is loaded.** The `KeepAlive` of `App` has `:include="/./"`. This pattern matches every name. A view has no name before its file is loaded. So it is not kept alive yet, and leaving the tab removes it. Without this pattern, Vue would mount the view behind the tab shown. The Collection tab would then mark its finds as seen. A loaded view is kept alive.
 
 **Styles.** The style sheets are not split with the views. `vite.config.ts` puts them in two files. Both are loaded with the page, in this order:
 
@@ -2757,7 +2769,14 @@ flowchart TD
 
 So a rule of `style.css` or `textures.css` wins over an equally specific rule of a component. A style sheet loaded with its view would come last, and its rule would win. The development server loads the style sheets that way. A page can then look different there. The build is right.
 
-**Shared code.** The code that several views use goes into files of its own. The build names each of these files after one of its modules. The largest one holds Vue and the texts of the interface. Its name is `_plugin-vue_export-helper`.
+**Shared code.** The code that several views use goes into files of its own. The build names each of these files after one of its modules.
+
+The page loads two JavaScript files at the start:
+
+- `index-*.js`: the header, the settings, the dialogs;
+- `_plugin-vue_export-helper-*.js`: Vue, the texts of the interface and the shared modules `i18n.ts`, `api.ts` and `store.ts`. It is the largest file.
+
+The other shared files are loaded with the first view that needs them (see [Size of the JavaScript files](../development/development.md#size-of-the-javascript-files)).
 
 ## Archive badges
 

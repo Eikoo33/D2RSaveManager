@@ -3501,7 +3501,7 @@ API errors are rendered in the interface language.
 
 - <a id="enf-09"></a>**ENF-09 Loading of the screens**: each tab and the character sheet are loaded the first time they are shown.
   - **Long load**: "Loading…" / « Chargement… » shows in their place. A short load shows nothing.
-  - **Failure**: "This view could not be loaded." / « Cette vue n'a pas pu être chargée. » shows in their place. The button "Reload the page" / « Recharger la page » starts the page again on the same tab. This failure happens when the application was updated while the page was open.
+  - **Failure**: "This view could not be loaded." / « Cette vue n'a pas pu être chargée. » shows in their place. The button "Reload the page" / « Recharger la page » starts the page again on the same tab. This failure mostly happens when the application was updated while the page was open. It also happens when the application is stopped.
   - **Link to a sheet or to the favourites**: it opens its target, even when the tab is not loaded yet.
 
 ## 7. Known limitations
