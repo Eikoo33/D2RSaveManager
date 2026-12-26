@@ -1889,10 +1889,12 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
 | 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 11 | the skill × 64 + its level | the property `gethit-skill` (chance to cast a skill when struck) gives `item_skillongethit` |
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
 - Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
+- Function 11, a chance to cast: the skill is the parameter of the property, the chance its minimum, and the level of the skill its maximum. Example: the full set bonus of Cow King's Leathers, `gethit-skill` with 42, 25 and 5, gives a 25 % chance to cast Static Field (the skill 42) at level 5.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
 **Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):

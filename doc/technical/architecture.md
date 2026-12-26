@@ -739,6 +739,7 @@ The function of the property row decides the value and the layer of the stat (`I
 | 17 | the value is the parameter |
 | 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
 | 10, 22 | the layer is the parameter: the skill tab, the skill |
+| 11 | the layer is the skill (the parameter) × 64 + its level (the maximum): a chance to cast |
 | other | the layer is 0 |
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
 
