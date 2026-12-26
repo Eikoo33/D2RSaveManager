@@ -18,8 +18,8 @@ function cardOf([, encodedId, pin]: RegExpExecArray): OverlayView {
 }
 
 /**
- * View of an address: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>` or `#/card/<item id>/pinned`, the id through
- * `encodeURIComponent`.
+ * View of an address: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>` or `#/card/<item id>/pinned`, the id
+ * through `encodeURIComponent`.
  * Any other address shows the band: an empty view would be an invisible window that takes the clicks of the game.
  */
 export function viewOf(hash: string): OverlayView {

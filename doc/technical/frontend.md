@@ -4639,7 +4639,7 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them.
   - The next opening shows the last view again: the search or the settings. The first opening shows the search.
 - An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
-- An address or an order shows its view alone. The cards open before leave, even pinned.
+- An address or an order shows its view alone. It closes every other card, even pinned.
 - `contentHeight` does nothing here. In one page, a surface already has the height of its content.
 - `grabCard` and `moveCard` do nothing here. The cards have no window to move.
 - The number of cards has no limit here.

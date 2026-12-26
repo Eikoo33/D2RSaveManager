@@ -356,7 +356,8 @@ describe('pin and closing of the card', () => {
   it('keeps its buttons without an item to describe', async () => {
     items.mockResolvedValue(found())
     const w = await open('unique:248', true)
-    expect(w.findAll('.overlay-head button').map((b) => b.attributes('aria-label'))).toEqual(['Unpin this card', 'Close'])
+    const labels = w.findAll('.overlay-head button').map((b) => b.attributes('aria-label'))
+    expect(labels).toEqual(['Unpin this card', 'Close'])
   })
 })
 

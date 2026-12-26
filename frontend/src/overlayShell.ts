@@ -41,7 +41,7 @@ declare global {
 /** true in a window of the overlay, false in an ordinary browser */
 export const hasNativeShell = () => window.ipc !== undefined
 
-/** `sender`: item of the card that sends a message for itself. Only the fake shell needs it, its cards are in one page */
+/** `sender`: item of the card that sends a message for itself, for the fake shell alone: one page has all its cards */
 export function sendToShell(message: PageMessage, sender?: string) {
   if (window.ipc) window.ipc.postMessage(JSON.stringify(message))
   else receiveMessage(message, sender)

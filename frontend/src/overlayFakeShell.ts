@@ -4,8 +4,8 @@ import type { OverlayView } from './overlayViews'
 
 /**
  * Stand-in for the windows of the overlay in an ordinary browser: one page shows every view (OverlayStage), and this
- * module opens and closes them as the native shell does. The windows have no place here: a card cannot be moved, and the
- * number of cards has no limit.
+ * module opens and closes them as the native shell does. The windows have no place here: a card cannot be moved, and
+ * the number of cards has no limit.
  */
 export const fakeShell = reactive({
   /** false: only the band and the pinned cards show */
