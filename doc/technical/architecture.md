@@ -906,6 +906,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 | the breakdowns | their `equipped_sources` |
 | the defense | `MercenaryStats.defense` (`d2r-app` `MercenaryDefense::new`) |
 | the damages | `MercenaryStats.damage` (`DamageLine::new`) |
+| the advanced statistics | `CharacterStats.advanced` / `MercenaryStats.advanced` (`AdvancedStatLine::new`) |
 | the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
 
 #### quest_names
