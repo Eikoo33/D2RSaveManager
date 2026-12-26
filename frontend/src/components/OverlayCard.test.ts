@@ -335,6 +335,14 @@ describe('pieces of the set of the item', () => {
     await reread()
     expect(w.get('.set').attributes('role')).toBeUndefined()
   })
+
+  it('stay in view with the reason when they cannot be read again', async () => {
+    const w = await openSet()
+    set.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    await reread()
+    expect(w.get('.set .error-text').text()).toBe('Backend unreachable')
+    expect(w.findAll('.set .piece')).toHaveLength(2)
+  })
 })
 
 describe('buttons of the card', () => {
