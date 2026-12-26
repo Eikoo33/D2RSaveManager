@@ -2627,7 +2627,7 @@ Exile allows the item type `pala` (paladin items). This type descends from no ca
 
 ### Ranges of the variable values of an item
 
-Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`; reference saves.
+Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt` (Fortitude), `weapons.txt` (`gemsockets`); reference saves.
 
 Two copies of the same unique can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
 
@@ -2654,10 +2654,15 @@ flowchart TD
     B -- no --> C{Code in properties.txt?}
     C -- no --> N
     C -- yes --> D{Function func1}
-    D -- "1, 2, 5, 6, 7, 8, 10, 17, 21, 22" --> S[Roll, saved on a statistic]
+    D -- "1, 2, 5, 6, 7, 8, 10, 21, 22" --> S[Roll, saved on a statistic]
     D -- 14 --> K[Roll, the number of sockets]
     D -- another one --> N
 ```
+
+Two functions have a special case:
+
+- The function 8 has a range in Reign of the Warlock only.
+- The function 17 has a range on a runeword only, see "Value per level" below. The diagram leaves it out.
 
 #### Properties that are rolls
 
@@ -2674,24 +2679,33 @@ The parameter of a statistic says what the statistic applies to: a skill, a clas
 | 8 | `cast1`, `move1`, `balance1` (speeds) | `stat1` of the row | |
 | 10 | `skilltab` (a skill tree) | `item_addskill_tab` | the class and the tree, see below |
 | 14 | `sock` (sockets) | none: the value is the number of sockets of the item | |
-| 17 | `hp/lvl` (life per level) | `stat1` of the row | |
+| 17, on a runeword only | `hp/lvl` (life per level) | `stat1` of the row | |
 | 21 | `sor`, `pal` (skills of a class) | `item_addclassskills` | `val1` of the row: the class |
 | 22 | `skill`, `oskill`, `aura` | `item_singleskill`, `item_nonclassskill`, `item_aura` | the parameter of the property: the skill |
 
 The saved value has the same unit as the minimum and the maximum of the table.
 
-**Minimum and maximum damage.** The rows of the functions 5 and 6 name no statistic. The kind of the item decides where the value is saved:
+**Minimum and maximum damage.** The rows of the functions 5 and 6 name no statistic. The value can be on three statistics:
 
-| Item | Minimum damage | Maximum damage |
-|---|---|---|
-| a weapon held in one hand | `mindamage` | `maxdamage` |
-| a weapon held in both hands | `secondary_mindamage` | `secondary_maxdamage` |
-| a sword held in one or both hands | not seen in a save | `maxdamage` and `secondary_maxdamage` |
-| any other item | `mindamage`, `secondary_mindamage` and `item_throw_mindamage` | `maxdamage`, `secondary_maxdamage` and `item_throw_maxdamage` |
+| Property | Statistics that can hold it |
+|---|---|
+| `dmg-min` | `mindamage`, `secondary_mindamage`, `item_throw_mindamage` |
+| `dmg-max` | `maxdamage`, `secondary_maxdamage`, `item_throw_maxdamage` |
 
-- The reference saves show this table on fixed values.
-- They hold no throwing weapon with such a property. The statistics of a throwing weapon are not known.
-- They hold no item whose minimum or maximum damage is a roll. For a roll, this table is deduced from the game, to check.
+The application does not look at the kind of the item. It reads the first of the three statistics that the item holds.
+
+The reference saves hold these properties with fixed values. They show which statistics an item saves:
+
+| Item | `dmg-min` | `dmg-max` | Examples in the saves |
+|---|---|---|---|
+| a weapon held in one hand | `mindamage` | `maxdamage` | Gull |
+| a weapon held in both hands | `secondary_mindamage` | not seen | Brainhew |
+| a sword held in one or both hands | not seen | `maxdamage` and `secondary_maxdamage` | Ripsaw |
+| a throwing weapon | not seen | not seen | none |
+| any other item | the three statistics | the three statistics | Bloodfist, Razortail |
+
+- When an item saves several of these statistics, they have the same value.
+- No reference save holds a rolled minimum or maximum damage. A roll is saved like a fixed value. This is deduced from the game, to check.
 - Example: the bow Cliffkiller rolls `dmg-min` from 5 to 10. Its value should be on `secondary_mindamage`.
 
 **Skill tree.** The tables and the save do not number the skill trees in the same way:
@@ -2708,7 +2722,11 @@ The saved value has the same unit as the minimum and the maximum of the table.
 
 **Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item.
 
-The range of the table can go above what the base takes. Example: Aldur's Gauntlet rolls 2 to 5 sockets. Its base, the Jagged Star (`9mt`), takes 3 at most (`gemsockets` of `weapons.txt`). The highest number the game gives is deduced from the game, to check.
+The range of the table can go above what the base takes. Example: Aldur's Rhythm rolls 2 to 5 sockets. Its base, the Jagged Star (`9mt`), takes 3 at most (`gemsockets` of `weapons.txt`).
+
+- The range shown is the one of the table, 2 to 5. The application does not lower its maximum to the one of the base.
+- The two copies of the reference saves have 3 and 2 sockets.
+- The game never gives more sockets than the base takes. The best copy of Aldur's Rhythm then has 3. This is deduced from the game, to check.
 
 **Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is not a roll. No unique nor set item has a range on this function.
 
@@ -2730,8 +2748,9 @@ Their minimum and maximum can differ, but they mean something else.
 | 12 | `skill-rand` (Ormus' Robes) | the first and the last skill the game can pick |
 | 36 | `randclassskill` (Hellfire Torch) | the first and the last class the game can pick |
 
-- The game picks one skill for `skill-rand`. The level of this skill is the parameter.
-- The game picks one class for `randclassskill`. The classes go from 0 to 6 in the Expansion, and from 0 to 7 in Reign of the Warlock.
+- The game picks one skill for `skill-rand`. This is deduced from the game, to check: no reference save holds Ormus' Robes. The parameter is the level of the skill.
+- The game picks one class for `randclassskill`. The reference saves confirm it: their four Hellfire Torches give the skills of four different classes.
+- In the table, the classes go from 0 to 6 in the Expansion, and from 0 to 7 in Reign of the Warlock.
 
 Two other cases are never rolls:
 
@@ -2748,9 +2767,9 @@ Example: the sunder charm Flame Rift lowers the fire resistance of its wearer. I
 
 #### Items outside their range
 
-A patch can change a range. It does not change the items already made. So an item can have a value outside its range, or miss a statistic that its row now gives.
+A patch can change a range: the two kinds of game have different ranges for some items. It does not change the items already made. This is deduced from the game, to check. So an item can have a value outside its range, or miss a statistic that its row now gives.
 
-Example: the unique The Atlantian in a reference save of Reign of the Warlock.
+Example: the unique The Atlantean in a reference save of Reign of the Warlock.
 
 | Value | Enhanced damage |
 |---|---|
@@ -2760,13 +2779,16 @@ Example: the unique The Atlantian in a reference save of Reign of the Warlock.
 
 The save has the version 99. The current version is 105. The item was made with the older range. This is deduced from the game, to check.
 
-The value of an item falls in one of three cases:
+The unique Ethereal Edge of another reference save gives the same clue. Its enhanced damage is 158%. The range is 220% to 260% in Reign of the Warlock, and 150% to 180% in the Expansion.
+
+A roll has one of four outcomes:
 
 | Case | What it means |
 |---|---|
 | the item holds the value, from the minimum to the maximum | the value is in range |
 | the item holds the value, below the minimum or above the maximum | the value is **out of range** |
 | the item does not hold the statistic | the value is **missing**, not 0 |
+| the game has no text for the statistic | the roll is **left out**, see [Rolls without a line on the card](#rolls-without-a-line-on-the-card) |
 
 ```mermaid
 flowchart TD
@@ -2785,9 +2807,9 @@ The reference saves hold two such items. Every other value of their unique and s
 
 | Item | Property | Value | Range |
 |---|---|---|---|
-| The Atlantian | enhanced damage | 207% | 250% to 300% |
-| The Atlantian | levels of Zeal | missing | 2 to 5 |
-| The Atlantian | attack rating | missing | 100 to 125 |
+| The Atlantean | enhanced damage | 207% | 250% to 300% |
+| The Atlantean | levels of Zeal | missing | 2 to 5 |
+| The Atlantean | attack rating | missing | 100 to 125 |
 | Ethereal Edge | enhanced damage | 158% | 220% to 260% |
 
 A missing value cannot be a value of 0. No range of a unique or set item holds 0.
@@ -2804,7 +2826,7 @@ A missing value cannot be a value of 0. No range of a unique or set item holds 0
 
 - The card shows the number of sockets apart from the properties.
 - A missing value has no line.
-- A jewel with a minimum or maximum damage hides the damages of a weapon held in both hands. The card then shows the damages of one hand only.
+- A jewel with a minimum or maximum damage hides the damages of a weapon held in both hands. The card then shows the damages of one hand only. No reference save holds such a weapon. This is deduced from the game, to check.
 
 The game has no text for three statistics. Their rolls are left out:
 
