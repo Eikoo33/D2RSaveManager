@@ -4569,8 +4569,11 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 
   | `matchingCommands(text)` | Text shown | When it shows |
   |---|---|---|
-  | at least one command | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter. It leaves when the text changes |
-  | no command | `overlay.commandUnknown`, in place of the list (`message`) | as soon as the text is typed. Enter does nothing |
+  | at least one command | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
+  | no command | `overlay.commandUnknown`, in place of the list (`message`) | as soon as the text is typed |
+
+  - `overlay.commandNotYet` leaves when the text changes.
+  - While `overlay.commandUnknown` shows, Enter does nothing.
 
 - The list has the `key` of the `mode`. So the list of the commands starts from its top, even when the results were scrolled.
 

@@ -931,7 +931,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
     | the overlay has not taken the change yet | `--muted` |
     | Windows refused the shortcut | `--error` |
 
-    As long as the overlay has said nothing about its shortcut, this line does not show.
+    This line does not show as long as the overlay has said nothing about its shortcut.
 - The [mockup](../design/overlay-v1-mockup/README.md) also shows three checkboxes for the pinned cards, the mouse and the new finds. They do not exist yet.
 - There is no choice of the screen.
 - There is no "Save" button. A choice is saved as soon as it is made.
