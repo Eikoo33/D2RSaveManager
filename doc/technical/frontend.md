@@ -4545,7 +4545,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 
 **Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
 
-**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the exact size of its surface, so it has no room for a bar. Without this rule, a window too low for an instant would keep two bars:
+**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for the card. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
 1. A vertical bar shows. It takes some of the width.
 2. So a horizontal bar shows too. It takes some of the height.
@@ -4563,7 +4563,7 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 | `.favourite` | ☆ or ★, then `overlay.cardFavourite` | always. It is disabled on a compact item | opens or closes the menu of the lists |
 
 - The menu is `FavouriteListMenu`, with `unmanaged`. It has no link "Manage the lists", because the overlay has no view for them.
-- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows.
+- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, the page scrolls.
 - The menu closes after each choice, on Escape, and on a click outside the buttons. This Escape does not fold the overlay.
 - A new copy described gets new buttons: the menu closes and the refusal leaves.
 

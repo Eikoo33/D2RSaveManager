@@ -10,6 +10,7 @@ use d2r_core::translations::text_with;
 use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport, bad_request, error, owned};
 use crate::settings::SettingsError;
 use crate::settings::log_level::LogLevel;
+use crate::settings::overlay_place::OverlayPlace;
 
 impl ToErrorReport for SettingsError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
@@ -64,6 +65,16 @@ impl ToErrorReport for SettingsError {
                 language,
                 "error.settings.unknownGameKind",
                 &[("value", value), ("values", &GameKind::accepted_keys())],
+            ),
+            SettingsError::UnknownOverlayPlace { value } => text_with(
+                language,
+                "error.settings.unknownOverlayPlace",
+                &[("value", value), ("values", &OverlayPlace::accepted_keys())],
+            ),
+            SettingsError::InvalidOverlayShortcut { value } => text_with(
+                language,
+                "error.settings.invalidOverlayShortcut",
+                &[("value", value)],
             ),
             SettingsError::GameModeLocked => owned(language, "error.settings.gameModeLocked"),
             SettingsError::SettingsChanged { .. } => {
@@ -249,6 +260,38 @@ mod tests {
                 ErrorCode::BadRequest,
                 "Unknown log level: trace (accepted values: error, warn, info, debug)",
                 "Niveau de journal inconnu : trace (valeurs acceptées : error, warn, info, debug)",
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_place_of_the_overlay_is_a_bad_request_naming_it_and_the_accepted_values() {
+        let error = SettingsError::UnknownOverlayPlace {
+            value: "top".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown overlay place: top (accepted values: left, centre, right)",
+                "Place de l'overlay inconnue : top (valeurs acceptées : left, centre, right)",
+            )
+        );
+    }
+
+    #[test]
+    fn an_invalid_shortcut_of_the_overlay_is_a_bad_request_naming_it_and_what_is_expected() {
+        let error = SettingsError::InvalidOverlayShortcut {
+            value: "Space".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Invalid overlay shortcut: Space (expected: Ctrl, Alt or Shift, then a letter, a \
+                 digit, F1 to F12, Space or Tab, such as Ctrl+Space)",
+                "Raccourci de l'overlay invalide : Space (attendu : Ctrl, Alt ou Shift, puis une \
+                 lettre, un chiffre, F1 à F12, Space ou Tab, comme Ctrl+Space)",
             )
         );
     }

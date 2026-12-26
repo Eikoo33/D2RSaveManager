@@ -7,6 +7,8 @@ use crate::inbound::{Application, SettingsCommands};
 use crate::scan::library::ScanTrigger;
 use crate::scan::scan_history::ScanFilter;
 use crate::settings::log_level::LogLevel;
+use crate::settings::overlay_place::OverlayPlace;
+use crate::settings::overlay_shortcut::OverlayShortcut;
 use crate::settings::settings_store::StoredSettings;
 use crate::settings::{SettingsError, SettingsUpdate};
 
@@ -90,6 +92,8 @@ fn the_settings_of_the_overlay_do_not_scan_again() {
         .update_settings(&SettingsUpdate {
             overlay_opacity: Some(80),
             overlay_start_with_game: Some(false),
+            overlay_place: Some(OverlayPlace::Right),
+            overlay_shortcut: OverlayShortcut::parse("Alt+F5"),
             ..SettingsUpdate::default()
         })
         .unwrap();
@@ -97,6 +101,8 @@ fn the_settings_of_the_overlay_do_not_scan_again() {
     assert_eq!(changed.version, version + 1);
     assert_eq!(changed.settings.overlay_opacity, 80);
     assert!(!changed.settings.overlay_start_with_game);
+    assert_eq!(changed.settings.overlay_place, OverlayPlace::Right);
+    assert_eq!(changed.settings.overlay_shortcut.to_string(), "Alt+F5");
     let after = facade.snapshot(&scan_settings(&facade));
     assert_eq!(after.fingerprint, before.fingerprint);
     assert_eq!(facade.last_scan_trigger(), trigger);
