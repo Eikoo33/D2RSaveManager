@@ -1,9 +1,10 @@
 ---
 id: TASK-181
 title: 'Overlay wave 3: judge a find (already owned, reference card, rolls, try-on)'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:41Z'
+updated_date: '2026-12-26T15:11:13Z'
 labels:
   - backend
   - frontend
@@ -42,3 +43,11 @@ Third wave: the rules that tell whether a found item is worth keeping. They are 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | Wave 3 is launched; the questions are asked later. The increments that need no decision are built first. | user |
+<!-- SECTION:NOTES:END -->
