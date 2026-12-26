@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend for the settings. The answer holds its shortcut. It also shows that the backend still answers. `d2r-server` starts the overlay. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend for the settings. The answer holds its shortcut. It also shows that the backend still answers. `d2r-server` starts the overlay, which ends with it. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -97,7 +97,7 @@ graph TD
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
-| `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
+| `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit`, `process-wrap` |
 | `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon, the watch of the backend. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra`, `d2r-app` (the type of the shortcut) | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `tracing-subscriber` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
@@ -2108,7 +2108,8 @@ Assembly and life cycle.
 |---|---|
 | `OverlayProgram`, `StartedOverlay` | the port to the program. It says whether the program is installed. It starts the program, reads how it ended and ends it by force |
 | `Time` | the port to the time. `now` gives the time. `pause` waits. `MachineTime` is the real time. The tests give a time that passes without waiting |
-| `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application |
+| `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application. `start` puts the program in a job (below) |
+| `spawn_in_job` | starts a command in a Windows Job Object of its own, through the crate `process-wrap` |
 | `OverlayControl::running` | whether the overlay runs: the process it started, or the lock of the overlay |
 | `OverlayControl::start` | starts the program with `--d2r.address`, `--d2r.port` and `--d2r.settings-file`, unless an overlay already runs. The port is the one the server listens on |
 | `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
@@ -2125,6 +2126,18 @@ Assembly and life cycle.
 - `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits while `start` launches the program. This wait lasts the time Windows takes to create the process.
 - When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. For an overlay started without the application, `stop` sends the order again.
 - An overlay started without the application is never ended by force. `OverlayControl` does not hold its process.
+
+A Windows Job Object ends the overlay with the application, even when the application is killed:
+
+1. `spawn_in_job` creates the overlay suspended, puts it in a new job, then resumes it. The processes that it starts belong to the job too.
+2. `KillOnDrop` gives the job the limit `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. Windows ends the processes of the job when its last handle closes.
+3. The application holds the only handle, until its own end. The overlay does not inherit it.
+4. When the application ends, Windows closes the handle. The overlay and its WebView2 processes end at once.
+
+- Each start of the overlay has its own job. The handles of the former jobs stay open until the end of the application. A handle closed sooner would end WebView2 processes that still close.
+- `StartedOverlay` only looks at the process of the overlay, not at its whole job. It also ends only this process by force.
+- The application can itself be in a job, for example the one of `cargo`. Windows then nests the two jobs.
+- When the job fails, `process-wrap` ends the suspended process before it runs. `Executable` then starts the program again without a job and logs a warning.
 
 **`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
 

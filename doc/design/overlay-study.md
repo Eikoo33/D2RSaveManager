@@ -184,6 +184,7 @@ flowchart TB
     Icon -->|"start, stop, settings"| Control
     Control -->|"starts it, watches its end, ends it by force if needed"| Loop
     Control -->|"pipe of the overlay: stops it, opens its settings"| Loop
+    Main -.->|"ends: Windows ends the overlay it started"| Overlay
     Loop --> Band
     Loop --> Panel
     Loop --> Cards
@@ -289,6 +290,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
 | the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
 | the player stops the overlay from its panel (message `quit`), or closes the open panel with Alt + F4 | the overlay stops by itself. Its exit code tells the application that the player asked for it |
+| the application ends in another way: it is killed, it crashes, or it gets `--quit` or Ctrl+C | Windows ends at once the overlay that the application started. An overlay started without the application stops by itself, about 20 s later |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the application stops the overlay, then quits |
 
@@ -360,7 +362,7 @@ flowchart TB
 - The 5 s start when the stop is asked. They include the wait for the order to be taken.
 - The application looks at the overlay every second. The end by force can therefore come 1 s later.
 - **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
-- `--quit` and Ctrl+C do not wait. They do not end a frozen overlay by force.
+- `--quit` and Ctrl+C send no order and do not wait. The next section says what becomes of the overlay.
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives a warning with its exit code.
 
@@ -385,9 +387,21 @@ The table [Exit code of a stop](../technical/architecture.md#exit-code-of-a-stop
 
 The log of the overlay often gives the cause. It says nothing of a crash. The application does not see the exit code of an overlay started without it.
 
-**After `--quit` or Ctrl+C.** The application sends no order to the overlay. The overlay sees that the backend no longer answers. It then stops by itself, about 20 s later.
+**When the application ends without Quit.** The application can be killed, for example by the Task Manager. It can crash. `--quit` or Ctrl+C can stop it. It then sends no order to the overlay.
 
-**When the application starts again within about 15 s.** This case comes after `--quit` or Ctrl+C. It does not come after Quit, the setup or the uninstaller, because they stop the overlay. The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
+| Overlay | What becomes of it |
+|---|---|
+| started by the application | Windows ends it at once, with its WebView2 processes |
+| started without the application | it sees that the backend no longer answers. It stops by itself, about 20 s later |
+
+The application starts the overlay in a job. A job is a group of processes that Windows handles together. The application holds the only handle of this job. When the application ends, Windows closes the handle and ends every process of the job. This does not need any code of the application to run.
+
+- The overlay ended this way does not close its windows itself. Its log says nothing of this end.
+- Quit is not concerned. The overlay has already ended when the application ends.
+- An overlay that stops while the application runs is not concerned either. Its WebView2 processes close by themselves.
+- Windows can refuse the job. The overlay then starts without it, and the log gives a warning. This overlay stops by itself, like an overlay started without the application.
+
+**When the application starts again within about 15 s.** This case only concerns an overlay outside a job. It was started without the application, or Windows refused its job. The case does not come after Quit, the setup or the uninstaller, because they stop the overlay. The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
 
 **When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
 
@@ -402,7 +416,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 
 - One answer sets the count of failures back to zero.
 - `GET /api/status` does not suit, because it can wait for a scan.
-- The overlay stops about 20 s after the end of the backend. Windows takes about 2 s to refuse each request.
+- An overlay started without the application stops about 20 s after the end of the backend. Windows takes about 2 s to refuse each request.
 - It stops about 30 s after the last answer of a frozen backend.
 - The overlay sends a first request as soon as its hidden panel is created. The answer gives its [place](#place-on-the-top-edge) and its [shortcut](#keyboard-and-mouse). The overlay needs its place to show. A failure of this request does not count.
 - The next requests follow the rule of the table. A backend that is not ready yet has at least 15 s to answer.

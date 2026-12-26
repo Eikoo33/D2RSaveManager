@@ -374,6 +374,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
 | The program of the overlay is not beside the executable when the application starts | `INFO` | `The overlay is not installed: the application runs without it`. It is written once per start, and never when [`d2r.tray`](#notification-area-icon) is `false` |
 | The program of the overlay cannot be started, or has gone since the start of the application | `WARN` | `Cannot start the overlay: <path of the program>: <error>` |
+| The overlay starts, but Windows refuses the job that ends it with the application ([When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)) | `WARN` | `The overlay will not end at once if the application is killed: <error>`. The line of the start follows |
 | The application sends the order `stop`, and the overlay receives it | `INFO` | `Stop of the overlay asked: <menu of the notification-area icon, the application quits or the game closed>`. Nothing is logged when no overlay runs |
 | A stop is asked again while the overlay started by the application still closes | `INFO` | `Stop of the overlay already asked: <reason of the stop>` |
 | The overlay started by the application takes no order. The application ends its process | `WARN` | `Overlay ended by force, it took no order: <reason of the stop>` |
@@ -555,5 +556,6 @@ Only one overlay runs per data folder too. It holds a lock of its own, on `d2r-o
 - Quit stops the overlay, then the application. Its wait depends on who started the overlay:
   - If the application started the overlay, Quit waits for its end. If the overlay still runs 5 s after its stop was asked, Quit ends it by force.
   - For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
+- If the application ends without Quit, Windows ends at once the overlay that it started (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)).
 - A failure to show the icon is logged and the server goes on without it. The overlay still follows the game. Only the value of `d2r.tray` counts.
 - With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server. Otherwise the overlay would open above the game of the person who plays.

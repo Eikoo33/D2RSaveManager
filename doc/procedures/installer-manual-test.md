@@ -790,7 +790,7 @@ To start the overlay by hand:
 **Steps**
 
 1. Note the date of `d2r-overlay.exe` in the installation folder.
-2. Leave the application running. Without it, the overlay stops by itself after about 20 s. The case then checks nothing.
+2. Leave the application running. Without it, the overlay of run a ends at once, and the one of run b stops by itself after about 20 s. The case then checks nothing.
 3. Open the Details tab of the Task Manager. It lists `d2r-overlay.exe`.
 4. With the overlay shown, run the setup and install in the same folder. Stop on the last page of the setup, before Finish.
 
@@ -800,7 +800,7 @@ To start the overlay by hand:
 2. On the last page of the setup, the Task Manager no longer lists `d2r-overlay.exe`.
 3. No message says that a file is in use. The setup asks for no restart of Windows.
 4. `d2r-overlay.exe` is the one of the setup.
-5. The last lines of `logs\d2r-overlay.log` hold `Overlay stopped`. This line shows a clean stop, not an end by force.
+5. In run b, the last lines of `logs\d2r-overlay.log` hold `Overlay stopped`. This line shows a clean stop, not an end by force. In run a, this line is missing: Windows ends the overlay with the application that started it.
 
 ### Case 7.8: data moved while the overlay runs (`EF-INS-02`, `RG-INS-02`)
 

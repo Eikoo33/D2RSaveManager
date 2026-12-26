@@ -16,6 +16,8 @@ d2r-infra = { path = "../d2r-infra" }
 d2r-http = { path = "../d2r-http" }
 # The server of the router: HTTP/1.1 over tokio (the router alone is in d2r-http).
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+# The overlay started in a Windows Job Object, so that it ends with the application, even killed.
+process-wrap = { version = "11.1.0", default-features = false, features = ["job-object", "kill-on-drop", "std"] }
 # Runtime of the server and of the timers of the schedulers, console events (Ctrl+C, closing),
 # quit from the icon.
 tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "net", "signal", "sync", "time"] }

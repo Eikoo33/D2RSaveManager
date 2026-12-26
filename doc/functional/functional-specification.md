@@ -2602,6 +2602,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a stop asked a second time, for an overlay started by the application | information |
   | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
   | the overlay that the application cannot start | warning |
+  | an overlay started, but that will not end at once if the application is killed ([EF-OVL-05](#ef-ovl-05)) | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
   | an overlay started by the application, then stopped by the user from its panel. When another program closes the open panel, the log says the same | information |
@@ -3654,7 +3655,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the user stops the overlay with the command `/quit` ([EF-OVL-07](#ef-ovl-07)), or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
   | another program or Windows closes a window of the overlay | the overlay stops |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
-  | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
+  | the application is killed, for example from the Task Manager, or crashes | the overlay that the application started ends at once |
+  | the application stops in another way than from its icon, for example with Ctrl+C | the overlay that the application started ends at once |
+  | the application ends, and the overlay was started without it | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
   | the application has never answered the overlay | the overlay stops by itself, about 20 s after its start. It has shown nothing ([EF-OVL-02](#ef-ovl-02)) |
   | the band cannot be created | the overlay stops at once. The log gives the reason |
@@ -3679,9 +3682,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | started without it | the overlay takes the order | 2 s |
 
     An overlay started without the application may not take the order in time. The application stops all the same. The overlay then stops by itself, about 20 s later.
-  - The application can stop in another way than from its icon, then start again within about 15 s. The overlay then goes on. It counts as started without the application. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
+  - An overlay started without the application can outlive it for a moment. If the application starts again within about 15 s, the overlay goes on. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
   - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game. An overlay started without the application does not stop with the game either.
   - **Program that cannot start.** The application goes on without the overlay. The log gives the reason. The user can try again from the menu.
+  - **Overlay that Windows does not tie to the application.** The overlay starts all the same. The log gives a warning. If the application is killed, this overlay stops by itself, about 20 s later.
   - The menu of the notification-area icon has three commands for the overlay:
 
     | Command | Can be chosen |
