@@ -668,7 +668,12 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 
 Example: `{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.7.0","exportedAt":1797757507000}`.
 
-**A file that cannot be read** fails the whole export. Nothing is sent. The log gives the path and the reason.
+**A file that cannot be read:**
+
+| File | The export |
+|---|---|
+| a log of the overlay, the current one or a rolled one | succeeds without this file. The other logs of the overlay are in the zip. The log of the application gives the path and the reason, as a warning |
+| any other file, or the folder of the favourite lists of a mode | fails as a whole. Nothing is sent. The log of the application gives the path and the reason, as an error |
 
 ### Export while the overlay renames its logs
 

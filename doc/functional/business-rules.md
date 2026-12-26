@@ -1095,7 +1095,8 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 - The older files of the log of the overlay are numbered from 1. The export takes them in order and stops at the first missing number.
 - The current log of the overlay can be missing for an instant, while the overlay renames it. The zip then holds its older files.
 - The export writes nothing, in the data folder nor in the saves.
-- A file that cannot be read fails the whole export: no partial zip is sent.
+- A log of the overlay that cannot be read is left out of the zip. The export goes on with the other files.
+- Any other file that cannot be read fails the whole export: no partial zip is sent.
 
 ### What is imported
 

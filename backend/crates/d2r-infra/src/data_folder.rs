@@ -7,7 +7,7 @@
 //! The stores write each file through a temporary file then rename it: a file read here is
 //! always whole, the old one or the new one. Their temporary files (`.tmp`, `.renamed`) are
 //! left out. The log of the overlay is not written that way: the overlay appends to it, so it is
-//! read up to what it holds at that moment.
+//! read up to what it holds at that moment, and it is left out of an export when it cannot be read.
 
 use std::fs;
 use std::io::{self, Cursor, Read, Write};
@@ -17,7 +17,8 @@ use d2r_app::backup::backup_history::BackupHistoryData;
 use d2r_app::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use d2r_app::collection::trophy::Trophy;
 use d2r_app::data::data_folder::{
-    CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
+    CheckedContent, DataFile, DataFileBytes, DataFolder, ExportedFiles, Manifest,
+    UnreadableDataFile, ZipEntry,
 };
 use d2r_app::favourites::favourite_list::FavouriteList;
 use d2r_app::scan::scan_history::ScanHistoryData;
@@ -114,7 +115,7 @@ fn unreadable(path: String, error: &io::Error) -> UnreadableDataFile {
 }
 
 impl DataFolder for FsDataFolder {
-    fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile> {
+    fn exported_files(&self) -> Result<ExportedFiles, UnreadableDataFile> {
         let mut candidates = vec![DataFile::Settings];
         for mode in GameMode::ALL {
             candidates.extend([
@@ -126,20 +127,32 @@ impl DataFolder for FsDataFolder {
         for mode in GameMode::ALL {
             candidates.extend(self.favourite_lists(mode)?);
         }
+        candidates.extend([DataFile::ScanHistory, DataFile::BackupHistory]);
+        let mut exported = ExportedFiles::default();
+        for file in candidates {
+            exported.files.extend(self.read(file)?);
+        }
         // the current log is missing for an instant, while the overlay renames it `.1`
-        candidates.extend([
-            DataFile::ScanHistory,
-            DataFile::BackupHistory,
-            DataFile::OverlayLog(0),
-        ]);
+        match self.read(DataFile::OverlayLog(0)) {
+            Ok(read) => exported.files.extend(read),
+            Err(error) => exported.unreadable_logs.push(error),
+        }
         // from the most recent: a file renamed between two reads is read twice instead of being left out
-        let rolled_logs =
-            (1..).map_while(|number| self.read(DataFile::OverlayLog(number)).transpose());
-        candidates
-            .into_iter()
-            .filter_map(|file| self.read(file).transpose())
-            .chain(rolled_logs)
-            .collect()
+        for number in 1.. {
+            let log = DataFile::OverlayLog(number);
+            match self.read(log.clone()) {
+                Ok(Some(read)) => exported.files.push(read),
+                Ok(None) => break,
+                Err(error) => {
+                    exported.unreadable_logs.push(error);
+                    // the same error for every number (a disk that no longer answers) ends too
+                    if !self.exists(&log) {
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(exported)
     }
 
     /// The manifest first, then each file in the order of `files`, deflated.
@@ -342,7 +355,9 @@ mod tests {
 
     /// The files the export of `dir` holds.
     fn exported(dir: &Path) -> Vec<DataFileBytes> {
-        FsDataFolder::new(dir).exported_files().expect("readable")
+        let exported = FsDataFolder::new(dir).exported_files().expect("readable");
+        assert_eq!(exported.unreadable_logs, []);
+        exported.files
     }
 
     #[test]
@@ -371,9 +386,7 @@ mod tests {
             write(dir.path(), path, path.as_bytes());
         }
 
-        let files = FsDataFolder::new(dir.path())
-            .exported_files()
-            .expect("readable");
+        let files = exported(dir.path());
 
         let file = |file: DataFile| {
             let bytes = file.path().into_bytes();
@@ -460,15 +473,70 @@ mod tests {
     }
 
     #[test]
-    fn a_log_of_the_overlay_that_cannot_be_read_fails_the_export_with_its_path() {
+    fn the_logs_of_the_overlay_that_cannot_be_read_are_left_out_and_told() {
         let dir = TempDir::new().expect("temporary folder");
-        // a folder in place of the rolled file: it exists, but cannot be read
-        fs::create_dir_all(dir.path().join("logs/d2r-overlay.1.log")).expect("folder");
-        write(dir.path(), "logs/d2r-overlay.log", b"");
-        let error = FsDataFolder::new(dir.path())
+        let logs = [0, 1, 2, 3].map(|number| DataFile::OverlayLog(number).path());
+        for path in &logs {
+            write(dir.path(), path, path.as_bytes());
+        }
+        write(dir.path(), "settings.json", b"{}");
+        // held by another program, without sharing
+        let _held = [&logs[0], &logs[2]].map(|path| {
+            OpenOptions::new()
+                .read(true)
+                .share_mode(0)
+                .open(dir.path().join(path))
+                .expect("opened")
+        });
+
+        let exported = FsDataFolder::new(dir.path())
             .exported_files()
-            .expect_err("unreadable");
-        assert_eq!(error.path, "logs/d2r-overlay.1.log");
+            .expect("exported");
+
+        let held: Vec<String> = exported.files.iter().map(|held| held.file.path()).collect();
+        assert_eq!(
+            held,
+            [
+                "settings.json",
+                "logs/d2r-overlay.1.log",
+                "logs/d2r-overlay.3.log"
+            ]
+        );
+        let left_out: Vec<(&str, bool)> = exported
+            .unreadable_logs
+            .iter()
+            .map(|log| (log.path.as_str(), log.reason.contains("os error 32")))
+            .collect();
+        assert_eq!(
+            left_out,
+            [
+                ("logs/d2r-overlay.log", true),
+                ("logs/d2r-overlay.2.log", true)
+            ]
+        );
+    }
+
+    /// A folder has the name of a rolled log: it cannot be read, and it is not a log.
+    #[test]
+    fn the_logs_of_the_overlay_stop_at_an_unreadable_one_that_is_not_a_file() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(dir.path().join("logs/d2r-overlay.1.log")).expect("folder");
+        for path in ["logs/d2r-overlay.log", "logs/d2r-overlay.2.log"] {
+            write(dir.path(), path, b"");
+        }
+
+        let exported = FsDataFolder::new(dir.path())
+            .exported_files()
+            .expect("exported");
+
+        let held: Vec<String> = exported.files.iter().map(|held| held.file.path()).collect();
+        assert_eq!(held, ["logs/d2r-overlay.log"]);
+        let left_out: Vec<&str> = exported
+            .unreadable_logs
+            .iter()
+            .map(|log| log.path.as_str())
+            .collect();
+        assert_eq!(left_out, ["logs/d2r-overlay.1.log"]);
     }
 
     #[test]

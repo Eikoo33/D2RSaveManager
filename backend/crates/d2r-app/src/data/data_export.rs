@@ -1,7 +1,7 @@
 //! The export of the data: the files of the data folder that an export holds, with a manifest,
 //! in a zip named and dated by the export.
 
-use crate::data::data_folder::{DataFolder, Manifest, UnreadableDataFile};
+use crate::data::data_folder::{DataFolder, ExportedFiles, Manifest, UnreadableDataFile};
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;
 
@@ -15,15 +15,22 @@ pub struct DataExportFile {
     pub bytes: Vec<u8>,
 }
 
-/// The zip of the files of `folder` that an export holds, dated by `clock`; the first file
-/// that cannot be read fails the export.
+/// The zip of the files of `folder` that an export holds, dated by `clock`. A log of the
+/// overlay that cannot be read is left out, with a warning; the first other file that cannot be
+/// read fails the export.
 pub fn export_data(
     folder: &dyn DataFolder,
     clock: &dyn Clock,
 ) -> Result<DataExportFile, UnreadableDataFile> {
-    let files = folder
+    let ExportedFiles {
+        files,
+        unreadable_logs,
+    } = folder
         .exported_files()
         .inspect_err(|error| tracing::error!("The data cannot be exported: {error}"))?;
+    for log in unreadable_logs {
+        tracing::warn!("Log of the overlay left out of the data export: {log}");
+    }
     let exported_at = clock.now();
     let manifest = Manifest {
         application_version: env!("CARGO_PKG_VERSION").to_owned(),
@@ -101,6 +108,45 @@ mod tests {
         let clock = FakeClock::new(EXPORTED_AT + 15 * 3_600_000, 0).in_zone(|_| 7200);
         let exported = export_data(&FakeDataFolder::default(), &clock).expect("exported");
         assert_eq!(exported.name, "d2r-save-manager-data-20261221-020507.zip");
+    }
+
+    #[test]
+    fn the_logs_of_the_overlay_that_cannot_be_read_are_left_out_with_a_warning_each() {
+        let folder = FakeDataFolder::default()
+            .with_file(DataFile::Settings, b"{}")
+            .with_file(DataFile::OverlayLog(1), b"older")
+            .unreadable_log(DataFile::OverlayLog(0), "access denied")
+            .unreadable_log(DataFile::OverlayLog(2), "used by another process");
+        let clock = FakeClock::new(EXPORTED_AT, 0);
+
+        let (exported, logs) = captured(|| export_data(&folder, &clock));
+
+        let zip = format!(
+            "manifest {} {EXPORTED_AT}\nsettings.json\nlogs/d2r-overlay.1.log",
+            env!("CARGO_PKG_VERSION")
+        );
+        assert_eq!(
+            exported.map(|exported| exported.bytes),
+            Ok(zip.clone().into_bytes())
+        );
+        let left_out = "Log of the overlay left out of the data export";
+        assert_eq!(
+            logs,
+            [
+                (
+                    Level::WARN,
+                    format!("{left_out}: logs/d2r-overlay.log: access denied")
+                ),
+                (
+                    Level::WARN,
+                    format!("{left_out}: logs/d2r-overlay.2.log: used by another process")
+                ),
+                (
+                    Level::INFO,
+                    format!("Data exported: 2 files, {} bytes", zip.len())
+                ),
+            ]
+        );
     }
 
     #[test]

@@ -1440,7 +1440,7 @@ paths:
         `exportedAt` in milliseconds since 1970), then, at their path of the data folder and as they are on the disk,
         `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`,
         `favourites/<mode>/<list>.json`, `history/scans.json`, `history/backups.json`, `logs/d2r-overlay.log` and its rolled files `logs/d2r-overlay.<number>.log`,
-        each only when it exists. The move buffers, the versions set aside, the logs of the application, the locks, the files of WebView2,
+        each only when it exists. A log of the overlay that cannot be read is left out too. The move buffers, the versions set aside, the logs of the application, the locks, the files of WebView2,
         `known_hosts` and the temporary files are left out. Nothing is written.
       responses:
         '200':
@@ -1454,7 +1454,7 @@ paths:
             application/zip:
               schema: { type: string, description: 'bytes of the zip, its entries deflated' }
         '500':
-          description: A file of the data folder could not be read (`DATA_EXPORT_FAILED`, the message naming its path); nothing is sent
+          description: A file of the data folder other than a log of the overlay could not be read (`DATA_EXPORT_FAILED`, the message naming its path); nothing is sent
           content:
             application/json:
               schema:
@@ -1834,7 +1834,7 @@ components:
         - BACKUP_DELETION_RUNNING # 409: a deletion of a backup is running, so another deletion, a restore of the collection and an import are refused
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
-        - DATA_EXPORT_FAILED # 500: a file of the data folder could not be read, the data are not exported
+        - DATA_EXPORT_FAILED # 500: a file of the data folder other than a log of the overlay could not be read, the data are not exported
         - DATA_IMPORT_NOT_AN_EXPORT # 400: the file to import is not an export of the data
         - DATA_IMPORT_UNREADABLE_FILE # 400: a file of the export to import is refused by the reader of its kind
         - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
