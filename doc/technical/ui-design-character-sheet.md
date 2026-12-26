@@ -380,7 +380,7 @@ Which panels appear:
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
 
-**Weapon-set toggle of the doll.** In the Transfer tab, the equipment title carries the **I / II** weapon-set toggle on its right end. The toggle appears only when a secondary weapon exists. On the sheet, the choice is in the bar under the tabs instead. It shows even without a secondary weapon.
+**Weapon-set toggle of the doll.** In the Transfer tab, the equipment title carries the **I / II** weapon-set toggle on its right end. The toggle appears only when a secondary weapon exists. On the sheet, the choice is in the bar under the tabs instead. That choice shows even without a secondary weapon.
 
 - It is the shared view selector (`ViewSelector`) in its low size: two joined buttons, 20 px high, padding 0 × 8, 11 px.
 - The button of the set shown has the `--chosen-bg` background, a `--gold` border and its text in `--gold-pale`.

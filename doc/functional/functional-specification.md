@@ -258,11 +258,11 @@ The interface is a web application, served on the user's machine by the backend,
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
   - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it.
-    - It is always shown, even when the second set is empty. The equipment doll then shows empty hands, and the values are those with bare hands.
+    - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
-    - The sheet opens on the set I. It goes back to the set I when another character is opened.
-    - The set chosen stays chosen while the sheet stays on the same character. A change of tab or a new scan keeps it.
+    - The sheet opens on set I. It goes back to set I when another character is opened.
+    - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
 
     | Tab | Items that do not match |
@@ -396,7 +396,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
   - **Advanced statistics**: one line of text per statistic. They have no base column. Every line comes from the items. A click on a line opens its detail by source.
   - **Weapon set**: the "with its items" column, the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
-  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The legend of the colours and its help sentence are not shown either. The equipment doll stays. The error stays at the top of the sheet.
+  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays. The error stays at the top of the sheet.
   - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
