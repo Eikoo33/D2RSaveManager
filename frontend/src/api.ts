@@ -845,6 +845,11 @@ export interface Facet {
 export interface ItemGroup {
   /** opaque key: `unique:<id>`, `set:<id>`, `runeword:<normalised name>:<family>` or `item:<id>` */
   key: string
+  /**
+   * key of its entry in the catalogue (`CatalogueMatch.key`), whatever the language of the items; null when the
+   * catalogue of the kind of game shown does not hold the item
+   */
+  catalogueKey: string | null
   items: ItemRecord[]
 }
 
