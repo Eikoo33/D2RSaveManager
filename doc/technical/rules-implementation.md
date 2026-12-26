@@ -1047,7 +1047,9 @@ The sources of a part:
 - `Quest`: Anya's scrolls;
 - `Percent`;
 - `Strength`: what the strength gives to the physical damage;
-- `Dexterity`: what the dexterity gives to the physical damage, or what the dexterity of the items adds to the defense or to the attack rating;
+- `Dexterity`, one of two parts:
+  - what the dexterity gives to the physical damage;
+  - what the dexterity of the items adds to the defense or to the attack rating;
 - `Penalty`;
 - `Cap`;
 - `Rounding`.
@@ -1069,7 +1071,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
 | `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
 
-The parts of a damage are in `Damage.detail`, a list of `DamagePart { source, min, max }`. A part holds its source, and what this source gives to the minimum and to the maximum.
+`Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
 
 ### Defense of the character
 
@@ -1080,7 +1082,7 @@ Rules: [Defense of the character](../functional/business-rules.md#defense-of-the
 | `character_defense(kind, character, weapon_set, dexterity)` | the defense of the character with a `WeaponSet`. `dexterity` is its dexterity with the items of this set. Served as `CharacterStats.defense` |
 | `Defense` | the result: `base`, `with_items` and `detail`, the lines by source |
 | `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set. The values per level are not resolved |
-| `Wearer` | what the computation needs besides the statistics: own defense (0 for a character), level, dexterity without and with items, items |
+| `Wearer` | what the computation needs besides the statistics: its own defense (0 for a character), its level, its dexterity without and with the items, its items |
 | `Wearer::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
 | `Wearer::item_lines` | what each source gives: its flat defense, its defense per level and the enhanced defense of an armour |
 
@@ -1119,18 +1121,18 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
 | `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
 | `StatTotals::layers` | the sums of a statistic, one per parameter |
-| `ItemDescriber::shown_sign` | the factor 1 or -1 that gives a value the sign shown by the text. The total chooses it, for the line and for all its parts |
+| `ItemDescriber::shown_sign` | the factor, 1 or -1, that gives a value the sign of its text. The total chooses the factor. The line and all its parts share it |
 | `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text. Such a statistic gives no line |
 | `d2r-app` `AdvancedStatLine::new` | a line of the API, its sources named. Served as `CharacterStats.advanced` (one list per weapon set) and `MercenaryStats.advanced` |
 | `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
 
-- The language is the one of the items: `character_scan` of `d2r-app` passes `Languages.items` to both functions.
+- The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
 - The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
 - `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
-- `shown_value` of `describe/stat.rs` converts such a value, by the `descfunc` of the statistic (5 and 10). The text and the lines both use it.
-- `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text does not use it: it already has its sign. It is -1 in two cases:
-  - the string of the game contains `-%d`, a minus written before the number. These are the statistics `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
-  - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is `damageresist`: a sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
+- `shown_value` of `describe/stat.rs` converts such a value. It does so when the `descfunc` of the statistic is 5 or 10. This column of `itemstatcost.txt` chooses the form of the text. The text and the lines both use it.
+- `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
+  - the string of the game contains `-%d`. The minus is written before the number. This is the case of `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
+  - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is the case of `damageresist`. A sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
 - The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers every advanced statistic, both kinds of game and both languages.
 
 ### Resistances

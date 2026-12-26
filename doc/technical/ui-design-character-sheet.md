@@ -597,17 +597,17 @@ The statistics of the mercenary, its defense, its attack rating and its damage a
 
 ### Defense, attack rating and damage
 
-*(mercenary information, character statistics)* A small table without header (`table.stats.combat`), for the character and for the mercenary. It sits under the main statistics, in the same box. It has the column widths of the statistics.
+*(mercenary information, character statistics)* The character and the mercenary each have a small table without header (`table.stats.combat`). It sits under the main statistics, in the same box. It has the column widths of the statistics.
 
 **Rows:**
 
 - "Defense", with Base and With items (blue when raised).
-- "Attack rating", the same.
+- "Attack rating", with the same two columns and the same colours.
 - **One** "Damage" row, grouped, not separated by type:
   - the total of every type, "min–max", spanning both value columns;
   - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it. Example: Zanarhi's 591–3048 in poison green;
   - in the normal text colour without an elemental part;
-  - a faint `—` for a character with a weapon in each hand. Its tip says that this damage is not computed yet.
+  - a faint `—` for a character with a weapon in each hand. Its tooltip says that this damage is not computed yet.
 
 How the largest elemental part is chosen:
 
@@ -655,12 +655,12 @@ How the largest elemental part is chosen:
 
 **Advanced statistics list:**
 
-- one line of text per statistic, the text of the game, in one column;
+- one line per statistic, in one column. Its text is the text of the game;
 - 2 px above and below the text, 4 px on its sides;
-- the text in `--text`. It takes no blue: every line comes from the items;
-- the text underlined with muted dots, like any value that has a detail. The whole row opens the detail;
+- the text in `--text`. It is never blue, because every line comes from the items;
+- the text underlined with muted dots, like any value that has a detail. The whole line opens the detail;
 - a long text wraps. There is never a horizontal scroll;
-- the box has no scroll of its own. It takes the height of its lines, and the whole sheet scrolls;
+- the box has no scroll of its own. It takes the height of its lines. The whole sheet scrolls;
 - a faint `—` when the items give no line.
 
 **Colours of a value:**
@@ -676,7 +676,7 @@ For a resistance, the colour applies to the "with items" value only.
 
 ### Detail of a value
 
-*(character statistics)* `StatSources`. Some "with items" values have a detail by source. Such a value is underlined with muted dots, 3 px under it. It has the `help` cursor and keeps its colour. When it is hovered or focused, the dots turn `--gold`. Its detail is a small floating block right under the value, aligned on its right edge. Under a line of the advanced statistics, it is aligned on the left edge.
+*(character statistics)* `StatSources`. Some "with items" values have a detail by source. Such a value is underlined with muted dots, 3 px under it. It has the `help` cursor and keeps its colour. When it is hovered or focused, the dots turn `--gold`. Its detail is a small floating block right under the value, aligned on its right edge. Under a line of the advanced statistics, the block is aligned on the left edge of the line.
 
 **Placement**: absolute in the cell, `z-index: 20`, 2 px below.
 
@@ -700,7 +700,7 @@ For a resistance, the colour applies to the "with items" value only.
 
 The same rows have the same colours in the skill compositions and the skills summary.
 
-A text without a number, such as "Monster Fire Immunity is Sundered", has the names of its sources only. Its block has neither value nor "Total" row.
+Some texts of the advanced statistics have no number, such as "Monster Fire Immunity is Sundered". The block of such a text shows only the names of its sources. It has neither value nor "Total" row.
 
 **Behaviour:**
 

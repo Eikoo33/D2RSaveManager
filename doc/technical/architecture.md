@@ -689,7 +689,10 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_unusable(kind, character, WeaponSet)`, `mercenary_unusable(kind, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
 | `known` | private | the items that the tables of the kind know (`CodecTables::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |
 
-`kind` is the `GameKind`, the kind of game. The function reads the game tables of this kind. `mercenary` is a pair `(u16, u8)`: the type and the level of the mercenary, as `mercenary_level` gives them.
+Arguments that several of these functions take:
+
+- `kind` is the `GameKind`, the kind of game. Each function reads the game tables of this kind.
+- `mercenary` is a pair `(u16, u8)`. It holds the type and the level of the mercenary. The function `mercenary_level` gives this pair.
 
 `op` is the column of `itemstatcost.txt` giving the operation by which a stat changes another one: 2 is a value per character level. `op_stat1` (`op stat1`) is the first stat it changes.
 
@@ -833,7 +836,7 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` has no `Strength` nor `Dexterity` part. These two are in the details of the submodules below.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in the difficulty where the scroll was read and in the next ones. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
@@ -911,7 +914,9 @@ Both give a list of `Damage`:
 
 - `Damage { kind, min, max, seconds, detail }`.
 - `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out.
-- `DamagePart { source, min, max }`. `Source::Strength` is what the strength gives, with the weapon or with bare hands. `Source::Dexterity` is what the dexterity gives with the weapon. Bare hands have no dexterity bonus.
+- `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
+  - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
+  - `Source::Dexterity`: the damage the dexterity gives with a weapon. Bare hands have no dexterity bonus.
 
 It is computed from:
 
@@ -1307,11 +1312,14 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | Type | What it is |
 |---|---|
 | `CharacterStats`, `MercenaryStats`, `StatValues` | the statistics of `CharacterDetail`, made from those of `d2r_core::statistics` |
-| `AdvancedStatLine` | a line of the advanced statistics (`CharacterStats.advanced`, `MercenaryStats.advanced`), made from an `AdvancedLine` of `d2r_core::statistics::advanced` by `AdvancedStatLine::new`, its sources named like the detail |
-| `DetailedValue` | a defense or an attack rating of a wearer, its sources named like the detail |
-| `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of a wearer (`CharacterStats.damage`, `MercenaryStats.damage`), made from those of `d2r_core::statistics::damage` by `DamageLine::new`, their sources named like the detail |
+| `AdvancedStatLine` | a line of the advanced statistics (`CharacterStats.advanced`, `MercenaryStats.advanced`) |
+| `DetailedValue` | a defense or an attack rating of a wearer |
+| `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of a wearer (`CharacterStats.damage`, `MercenaryStats.damage`) |
 | `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
 
+- `AdvancedStatLine::new` makes a line from an `AdvancedLine` of `d2r_core::statistics::advanced`.
+- `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`.
+- The sources of `AdvancedStatLine`, `DetailedValue` and `DamageLine` are named like those of `StatBreakdown`.
 - `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` is in the physical damage only. `dexterity` is in the physical damage, the defense and the attack rating.
 - `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
@@ -2108,7 +2116,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
 | Sheets | `CharacterDetail` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
 | Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
-| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, main statistics (with the defence, the attack rating and the damage), resistances and advanced statistics |
+| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage |
 | Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
 | Sheets | `SheetItems` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
@@ -2154,7 +2162,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
-| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items, one part of the statistics block per use: main statistics (with the defence, the attack rating and the damage) or resistances |
+| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage |
 | Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line |
 | Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | detail by source |

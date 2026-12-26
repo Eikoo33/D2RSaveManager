@@ -2014,7 +2014,7 @@ A per character level statistic is a statistic whose `op` is 2 in `itemstatcost.
 
 | `op` | Stats | Why |
 | --- | --- | --- |
-| 4 and 5 | defence and damage per level, 214, 215, 218, 219 | the defense and the damage of a wearer resolve 214 and 218 themselves (below) |
+| 4 and 5 | defense and damage per level, 214, 215, 218, 219 | the defense and the damage of a wearer resolve 214 and 218 themselves (below) |
 | 6, 7 | the stats by time | |
 | 8, 9 | vitality and energy turned into life, mana and stamina by class | done by the statistics themselves |
 
@@ -2169,7 +2169,7 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 
 **Order.** The lines follow the order of the rows of `itemstatcost.txt`. The lines of one statistic follow the order of its parameter. The order of the parameter is a choice of the application.
 
-**Value.** The value of a line is the total of the active items, as for every statistic of a wearer. The items count. The own set bonuses and the bonuses of the whole set count too: this is deduced from the game, to check. An item whose requirements are not met gives nothing.
+**Value.** The value of a line is the total of the active items, as for every statistic of a wearer. The items count. The own set bonuses and the bonuses of the whole set count too. That these bonuses count is deduced from the game, to check. An item whose requirements are not met gives nothing.
 
 **Kinds of statistic.**
 
@@ -2190,7 +2190,7 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 
 **Text.** The text of a line is the text of the game for the statistic, with the sum. The columns `descfunc`, `descstrpos` and `descstrneg` of `itemstatcost.txt` give it.
 
-**Sign.** The value of a line and the values of its parts have the sign that the text shows: two items with 9 give "-18% to Enemy Physical Damage Resistance", the value -18 and the parts -9 and -9.
+**Sign.** The value of a line and the values of its parts have the sign that the text shows. Example: two items have 9 each. The text is "-18% to Enemy Physical Damage Resistance". The value is -18. The parts are -9 and -9.
 
 **Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. The per level values are rounded down source by source. A rounding part appears when they do not add up to the sum.
 
@@ -2211,7 +2211,7 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 | `item_slow` (target slowed) | 10 |
 | `item_pierce_fire_immunity` (fire immunity of the monsters sundered) | 300 |
 
-None of these 12 statistics has a parameter. So Eikar confirms the plain statistics and the order of the rows. He does not confirm the lines of an aura, of a chance to cast nor of a reanimation.
+None of these 12 statistics has a parameter. So Eikar confirms the plain statistics and the order of the rows. He does not confirm the lines of an aura, of a chance to cast or of a reanimation.
 
 **Known limit**: the passive skills and the auras of skills are not counted.
 
@@ -2352,12 +2352,12 @@ What supports the rules of this computation:
 | the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it together with the base 1–2 |
 | the bonuses of a weapon, by the strength and by the dexterity | deduced from the game, to check |
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | deduced from the game, to check |
-| the enhanced damage of the weapon raises its base damage alone. The one of the other items raises the whole sum | deduced from the game, to check |
+| the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum | deduced from the game, to check |
 | the maximum damage per level counts as flat damage | deduced from the game, to check |
 
-The elemental damages follow the rules of the mercenary: [fire, cold, lightning and magic](#fire-cold-lightning-and-magic-damage), and [poison](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
+The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
 
-The game shows a single damage line. It counts the fire damage in it: the damage of Eikar confirms it. For the cold, the lightning, the poison and the magic, this is deduced from the game, to check. The application keeps one line per kind.
+The game shows a single damage line. This line includes the fire damage. The damage of Eikar confirms it. The line also includes the cold, the lightning, the poison and the magic damage. This second rule is deduced from the game, to check. The application keeps one line per kind.
 
 ##### Reference values of the character
 
@@ -2703,17 +2703,20 @@ The same items count as for the statistics of the character ([Active items](#act
 |---|---|
 | 5 points per point of dexterity | deduced from the game. The attack rating of Eikar confirms it |
 | 7 points of dexterity taken away | deduced from the game. The attack rating of Eikar confirms it |
-| the bonus of the class | `charstats.txt`, column `ToHitFactor`. It is negative for some classes. The game confirms it for the Warlock. For the other classes, its use is deduced from the game, to check |
+| the bonus of the class | `charstats.txt`, column `ToHitFactor` |
 | the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
 | the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. It counts in `tohit`. See [Per character level stats](#per-character-level-stats). This is deduced from the game, to check |
-| the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent`. The percent per level `item_tohitpercent_perlevel` counts in it. The percents of the items are added. This is deduced from the game, to check |
+| the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent` |
 | the percent applies to the whole, the base included | deduced from the game, to check |
+
+- The bonus of the class is negative for some classes. The game confirms this bonus for the Warlock. For the other classes, its use is deduced from the game, to check.
+- The percents of the items are added. The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Both rules are deduced from the game, to check.
 
 #### What gives no attack rating
 
 | Not counted | Why |
 |---|---|
-| the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out: this is deduced from the game, to check |
+| the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out. This is deduced from the game, to check |
 | the skills, the masteries and the auras | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
 
 #### Lines of the attack rating

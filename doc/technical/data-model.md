@@ -403,6 +403,11 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison, magic. The skills do not count. See `DamageLine` |
 | `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)). `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::character_unusable` |
 
+The `damage` of a weapon set of a character is null in two cases:
+
+- The character can use the weapon of each of its two hands. The application does not compute these damages (Backlog task TASK-196). The interface shows a dash.
+- The save could not be read. The defenses and the attack ratings are then 0, without sources.
+
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
                   advanced: AdvancedStatLine[], defense: DetailedValue, attackRating: DetailedValue,
@@ -421,30 +426,31 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
 | `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
 | `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
 
-The `damage` of a weapon set of a character is null in two cases:
-
-- The character can use the weapon of each of its two hands. The application does not compute these damages (Backlog task TASK-196). The interface shows a dash.
-- The save could not be read. The defenses and the attack ratings are then 0, without sources.
-
 ```ts
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
 ```
 
-A line of the Advanced Stats screen of the game: the sum of one statistic over the active items. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
+A line of the Advanced Stats screen of the game. It gives the sum of one statistic over the active items. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
 
 | Field | Meaning |
 |---|---|
 | `stat` | the name of the statistic, column `Stat` of `itemstatcost.txt` (`item_magicbonus` is the magic find). It does not depend on the language |
-| `layer` | the parameter of the statistic: the skill of an aura, the skill × 64 + the level of a chance to cast, the monster of a reanimation. 0 without parameter |
+| `layer` | the parameter of the statistic, 0 without parameter. See the table below |
 | `text` | the text of the game with the sum, in the item language |
-| `value` | the sum, in the unit of the text and with the sign it shows: -18 for "-18% to Enemy Physical Damage Resistance" |
+| `value` | the sum, in the unit of the text. It has the sign that the text shows: -18 for "-18% to Enemy Physical Damage Resistance" |
 | `numbered` | whether the text shows a number |
 | `sources` | the parts of `value`, adding up to it: `item`, `ownSetBonus`, `setBonus` and `rounding` lines. There is no `base` line. A part at 0 is left out |
+
+| Statistic | Its `layer` |
+|---|---|
+| an aura | the skill |
+| a chance to cast | the skill × 64 + the level |
+| a reanimation | the monster |
 
 - **Order.** The lines are in the order of the screen of the game.
 - **Key.** Two lines can have the same `stat`, such as two auras. `stat` and `layer` together identify a line in its list.
 - **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
-- **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` and the parts are the percentages of the text, value × 100 / 128 rounded toward 0. A `rounding` part closes the difference.
+- **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` and the parts are the percentages of the text. Each one is the number of the save × 100 / 128, rounded toward 0. A `rounding` part closes the difference.
 
 ```ts
 DetailedValue   { base, withItems, sources: SourceLine[] }
@@ -459,7 +465,7 @@ A defense or an attack rating, of a character or of its mercenary. Computed by `
 
 | Field | Meaning |
 |---|---|
-| `base` | the value without the items. What its own dexterity gives is included |
+| `base` | the value without the items. It includes what the own dexterity of the wearer gives |
 | `withItems` | the value with the active items |
 | `sources` | the detail, adding up to `withItems`. A line at 0 is left out |
 
@@ -468,7 +474,8 @@ Order of the lines of `sources`:
 1. a `base` line, equal to `base`;
 2. the `item`, `ownSetBonus` and `setBonus` lines;
 3. a `dexterity` line: what the dexterity of the items adds;
-4. for an attack rating, a `percent` line (the percent bonuses of the items) then a `rounding` line.
+4. for an attack rating only, a `percent` line: what the percent bonuses of the items add;
+5. for an attack rating only, a `rounding` line.
 
 ```ts
 StatValues      { strength, dexterity, vitality: number | null, energy: number | null, life, mana: number | null,
@@ -554,7 +561,7 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 
 | `kind` | What the line holds |
 |---|---|
-| `base` | the damage of a mercenary for its type at its level, or that of the bare hands of a character. Physical only |
+| `base` | physical only: the damage of the type of a mercenary at its level, or the damage of the bare hands of a character |
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
 | `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands of a character |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
