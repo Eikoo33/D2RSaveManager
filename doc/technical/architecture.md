@@ -2036,7 +2036,7 @@ Assembly and life cycle.
 | `services` | `ServerPorts<C>`, `services`, `services_at`: the construction of the application facade, no logic (below) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
-| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay. `serve` leaves the overlay out when its program is not installed |
+| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay. `serve` leaves the overlay out when its program is not installed, or when `d2r.tray` is `false` |
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
@@ -2100,13 +2100,13 @@ Assembly and life cycle.
 | `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that takes too long to stop (below) |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
-- `serve` of `startup` asks `OverlayProgram::installed` once, when the application starts. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
+- When [`d2r.tray`](configuration.md#notification-area-icon) is `true`, `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
 - `stop` and `open_settings` can wait 2 s.
 - After its call to `stop`, `stop_and_wait` waits 5 s at most (`LONGEST_END`). It stops waiting then, even if an overlay still closes.
 - `watch` and `stop_and_wait` end by force an overlay started by the application that still runs 5 s after its stop was asked.
 - `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
 - `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits while `start` launches the program. This wait lasts the time Windows takes to create the process.
-- When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. An overlay started without the application receives the order again.
+- When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. For an overlay started without the application, `stop` sends the order again.
 - An overlay started without the application is never ended by force. `OverlayControl` does not hold its process.
 
 **`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
@@ -2155,7 +2155,7 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. No window covers another one |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. The button is over the band. Otherwise, no window covers another one |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view. In the address of a card, it encodes the key of the row of the search results |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
@@ -2171,12 +2171,14 @@ The logic, without any window:
 - a press of the shortcut;
 - a message of a page;
 - a click on the button of the band;
-- the closing of a window.
+- a request to close a window.
 
 Each function of the trait `System` makes a single gesture or asks a single question:
 
-- the gestures: create, show, hide, load, resize, give the keyboard;
-- the questions: the time, the handle of a window, the handle of the window in the foreground.
+- the gestures on a window: create it, show it, hide it, resize it, put it in the foreground, let the mouse go through it, make it refuse the activation by a click;
+- the gestures on a page: create it, load an address, give it the keyboard, disable it;
+- the gesture on the keyboard: take the shortcut;
+- the questions: the main screen, the time, the identifier of a window, its handle, the handle of the window in the foreground.
 
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
 
@@ -2242,7 +2244,7 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 - The panel is created hidden, on the search.
 - The window of the card is created with the card and destroyed with it.
 
-Closing any window stops the overlay, like the order "stop".
+A request to close any window, from Alt + F4 or from Windows, stops the overlay, like the order "stop".
 
 The panel and the card start at their height in `Places`. This height is also their largest height.
 
