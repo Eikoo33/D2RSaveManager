@@ -1013,7 +1013,7 @@ The module `properties::columns` reads the properties of a row. `RunewordDef.pro
 - The function `PropertyStat::layer` gives the `layer` of `Carrier::Stats`. For a `skilltab`, it converts the parameter from class × 3 + tab to class × 8 + tab. `Properties::stats` uses the same function.
 - `None` covers the cases below. Nothing tells them apart.
   - The bounds are equal.
-  - The bounds are not a range of values. A random skill (function 12) and a random class (function 36) are in this case: their bounds are identifiers.
+  - The bounds are not a range of values. Examples: the bounds of a random skill (function 12) and of a random class (function 36) are identifiers.
   - The function is 17. It gives the values per level.
   - The code is unknown.
 - `Property.param` must already be a number. The columns `par1` …, `apar1a` … and `T1Param1` … sometimes hold the name of a skill. Example: `apar2a` of M'avina's Caster holds `Nova`. The function `param` of `properties::columns` replaces this name with the identifier of the skill. It gives 0 for an unknown name.
@@ -1058,7 +1058,7 @@ The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the uniq
 
 - the text of each roll shows the number saved, apart from the sign;
 - no roll is on a statistic per level. The name of such a statistic holds `perlevel`;
-- no roll is on a statistic whose text shows another number. The description functions (`descfunc` of `itemstatcost.txt`) 5, 10, 11, 17 and 18 do so;
+- no roll is on a statistic whose text shows another number. The description functions 5, 10, 11, 17 and 18 (`descfunc` of `itemstatcost.txt`) show such a number;
 - nine rolls have no text;
 - no range holds 0;
 - no other property of the same list adds to the value of a roll. The properties of a row are one list. Its own set bonuses are another one. An item saves these lists apart.

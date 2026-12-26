@@ -1889,7 +1889,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
 | 17 | its parameter, with one exception below | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
-The full set bonus `fade` of Natalya's Odium is the exception for the function 17. Its parameter is empty. Its minimum and its maximum are 1. This property is a visual effect only (`*Notes` of `properties.txt`). The application gives it the value 0. No statistic it shows reads `fade`.
+The full set bonus `fade` of Natalya's Odium is the exception for the function 17. Its parameter is empty. Its minimum and its maximum are 1. This property is only a visual effect (`*Notes` of `properties.txt`). The application gives it the value 0. The statistics it shows do not use `fade`.
 
 **Parameter of each stat** (called the layer of the stat in the save).
 
@@ -2748,9 +2748,9 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 
 #### Values per level
 
-The function 17 is the first function of the properties per level. Examples: `hp/lvl` (life), `str/lvl` (strength).
+The properties per level have the function 17 in `func1`. Examples: `hp/lvl` (life), `str/lvl` (strength).
 
-Three other properties have this function too. They do not depend on the level:
+Three other properties have it in `func1` too. They do not depend on the level:
 
 | Property | What it gives |
 |---|---|
@@ -2758,7 +2758,7 @@ Three other properties have this function too. They do not depend on the level:
 | `rep-quant` | the item restores its quantity with time |
 | `fade` | a visual effect |
 
-The value of the function 17 is the parameter of the property. The minimum and the maximum are then empty. So the property has no range.
+Normally, the function 17 takes its value from the parameter of the property. The minimum and the maximum are then empty. So the property has no range.
 
 Four rows leave the parameter empty. Their value is in the minimum and the maximum:
 
@@ -2769,7 +2769,7 @@ Four rows leave the parameter empty. Their value is in the minimum and the maxim
 | full set bonus of Natalya's Odium | `fade` | 1 and 1 |
 | runeword Fortitude | `hp/lvl` (life per level) | 8 and 12 |
 
-So Fortitude is the only one with a range:
+So only Fortitude has a range:
 
 - Its property `hp/lvl` goes from 8 to 12.
 - A reference save holds a Fortitude with the value 8 on the statistic `item_hp_perlevel`.

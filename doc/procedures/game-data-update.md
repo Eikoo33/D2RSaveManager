@@ -1108,7 +1108,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    - its range does not hold 0;
    - its text shows the number saved, apart from the sign;
    - the name of its stat does not hold `perlevel`. A value per level is not a roll;
-   - the description function of its stat (`descfunc` of `itemstatcost.txt`) is not 5, 10, 11, 17 nor 18. These functions show another number than the one saved;
+   - the description function of its stat (`descfunc` of `itemstatcost.txt`) is none of 5, 10, 11, 17 and 18. These functions show a number other than the one saved;
    - no other property of the same list adds to it. The properties of the row are one list. The own set bonuses of a set item are another list.
 
    It also counts the values without text. There are nine in each kind of game.

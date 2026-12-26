@@ -799,7 +799,7 @@ The function of the property row decides the value and the layer of the stat (`I
 | Function | What it gives |
 |---|---|
 | 16 | the value is the maximum |
-| 17 | the value is the parameter, even when it is empty: the full set bonus `fade` of Natalya's Odium gets 0. Nothing reads this statistic |
+| 17 | the value is the parameter, even when it is empty |
 | 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
 | 10 | the layer is the skill tab: class × 8 + tab |
 | 22 | the layer is the parameter: the skill |
@@ -807,6 +807,8 @@ The function of the property row decides the value and the layer of the stat (`I
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
 
 For the function 10, the parameter of the table is class × 3 + tab. An item saves class × 8 + tab.
+
+For the function 17, an empty parameter gives 0. Example: the full set bonus `fade` of Natalya's Odium. Nothing reads this statistic.
 
 The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. `PropertyStat::layer` gives the layer to `Properties::stats` and to `Properties::roll`. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
 
