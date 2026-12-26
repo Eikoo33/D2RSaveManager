@@ -3499,7 +3499,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend does not answer, a new search starts once it answers again.
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the panel. Several cards can be open at once.
-  - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
+  - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder. The pin and the ✕ are on the right.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
@@ -3532,13 +3532,15 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     1. at the right of the panel;
     2. at the left of the panel;
-    3. a little lower than the first card. The head of the card below stays in view.
+    3. a little lower than the first card, step by step. The head of the card below stays in view;
+    4. when the bottom of the screen stops these steps, the same steps a little further to the left;
+    5. without any free place, exactly on the place of the first card.
 
-  - **Pin**: a pinned card stays on the screen when the overlay folds. While the overlay is folded:
+  - **Pin**: a button of the head. It is "Pin this card" / "Épingler cette fiche". On a pinned card, it is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card never takes the keyboard from the game;
     - a click on the card does nothing. It does not reach the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first.
-  - **Move**: the user drags a card by its head. The card stays inside the screen. It keeps its place until it closes. The overlay does not remember this place afterwards.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside the screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.

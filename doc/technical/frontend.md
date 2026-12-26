@@ -3264,7 +3264,7 @@ The favourite lists keep their height.
 
 ### Buttons of a card (`CardTools`)
 
-`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn` and `CollectionEntryDetail` use it. The band of the card is positioned, so the buttons sit in its corner.
+`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail` and `OverlayCard` use it. The band of the card is positioned, so the buttons sit in its corner.
 
 | Prop | What it does |
 |---|---|
@@ -4421,14 +4421,15 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
+| `overlay.html#/card/<key>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
-- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
+- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address, so it holds no `/`. An empty or badly encoded key is not the address of a card. Neither is an address with something else than `/pinned` after the key.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
-- The page follows a change of its address.
+- The page follows a change of its address. When only `/pinned` changes, the card stays as it is and does not read its item again.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there.
+`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there. The head of a card has the class `grip`, and each press on it gives the event `press`.
 
 ### Search of the overlay
 
@@ -4494,7 +4495,7 @@ What the card shows, from top to bottom:
 
 | Part | Component | Content |
 |---|---|---|
-| head | `OverlayPlace` | the owner and the place of the copy described, then the ✕ |
+| head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
 | description | `ItemTooltip` | the first copy of the row, in the item language |
 | copies, when there are two or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
 
@@ -4503,6 +4504,20 @@ What the card shows, from top to bottom:
 - A single copy has no list. The head already gives its owner and its place.
 - When there is no copy to describe, the head shows the title `itemCard.label`.
 - The list shows five copies and a half, then it scrolls.
+
+**Pin and ✕.** The property `pinned` comes from the address. The pin sends `pinCard`, or `unpinCard` on a pinned card. The ✕ sends `closeCard`. The page changes nothing by itself. The shell loads the new address, or closes the window.
+
+**Move.** `moveWindow(down, send)` of `overlayMove.ts` follows the pointer. The card calls it at each press on its head.
+
+1. A press on a button of the head does nothing here. Neither does a press with another button than the main one.
+2. The head captures the pointer. The page sends `grabCard`.
+3. At each move of the pointer, the page sends `moveCard` with the distance from the point of the press. It reads `screenX` and `screenY`, and rounds the distance.
+4. The page sends nothing when the distance is the same as in the last message. The browser can tell a move when the window moves under a still pointer.
+5. The page stops at `pointerup`, `pointercancel` or `lostpointercapture`. It sends no message.
+
+`useDraggableCard` does not fit here. It moves an element inside its page. Here, the whole window moves.
+
+**No keyboard.** The window of a card never takes the keyboard. So nothing in the card needs a key. `OverlayApp` still listens to Escape in this view. It only counts in an ordinary browser, or if the page gets the keyboard by accident.
 
 **When the card reads its item.** The card reads its item in four cases:
 
@@ -4580,11 +4595,17 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 | `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
-| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | the choice of a result in the search |
-| `{"type":"closeCard"}` | close the card | the ✕ of the card |
+| `{"type":"openCard","itemId":"…"}` | open the card of an item. It takes the place of the last card that is not pinned | the choice of a result in the search |
+| `{"type":"closeCard"}` | close this card | the ✕ of the card |
+| `{"type":"pinCard"}` | pin this card | the pin of a card that is not pinned |
+| `{"type":"unpinCard"}` | unpin this card | the pin of a pinned card |
+| `{"type":"grabCard"}` | start a move of this card | a press on the head of the card |
+| `{"type":"moveCard","x":-16,"y":41}` | move this card. `x` and `y` are the distances from the point of the press, to the right and down. They are integers, in logical pixels | the pointer that moves after this press |
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings and the card, when they are shown and when their height changes |
 
 The `itemId` of `openCard` is the key of a row of the search results.
+
+The messages of a card do not name it. The shell knows which window sent them. The fake shell has every card in one page, so it cannot know. A card therefore gives its key as the second argument of `sendToShell`. This argument never goes into the message.
 
 A view never changes by itself after a message. The shell answers with a new address or with an order.
 
@@ -4608,15 +4629,20 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 |---|---|---|
 | the band | at the top | always |
 | the search or the settings | under the band | when the panel is open |
-| the card | beside the panel | when a card is open |
+| the cards | side by side, at the right of the panel | when a card is open. A pinned card also shows while the overlay is folded |
 
 - `fakeShell` holds what is open. `receiveMessage` does what a message asks.
 - The fake shell follows the rules of the shell:
   - While the overlay is folded, only `toggle` does something.
-  - Folding closes the card.
+  - A new item takes the place of the last card that is not pinned. When every card is pinned, one more card opens. An item whose card is open opens nothing.
+  - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
+  - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them.
   - The next opening shows the last view again: the search or the settings. The first opening shows the search.
 - An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
+- An address or an order shows its view alone. The cards open before leave, even pinned.
 - `contentHeight` does nothing here. In one page, a surface already has the height of its content.
+- `grabCard` and `moveCard` do nothing here. The cards have no window to move.
+- The number of cards has no limit here.
 - The views are the same components as in the windows. They only know `sendToShell`.
 
 ### Opacity of the surfaces

@@ -828,7 +828,8 @@ The card has up to three parts, from top to bottom:
 1. The head tells where the copy described is.
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
-   - The ✕ is in the corner.
+   - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
+   - The head is a grip: it has the six dots at its left edge and the move cursor. The user drags the card by it.
 2. The description is the one of the item card of the application.
 3. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
@@ -849,6 +850,8 @@ A message can take the place of the item in three cases:
 - an error occurred.
 
 The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
+
+**Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The rest of the card does not change, whether the overlay is open or folded. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 

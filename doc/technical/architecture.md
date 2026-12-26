@@ -249,6 +249,7 @@ frontend/src/
                     surfaces of the overlay
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by
                     OverlayPanel, OverlaySettings and OverlayCard
+  overlayMove.ts    moveWindow(): tells the window of a card how far the pointer drags its head. Used by OverlayCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
