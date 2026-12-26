@@ -979,6 +979,8 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 
 The key of the row of a runeword is `runeword:<normalized name>:<category key>`, such as `runeword:spirit:shld`. `search::normalize` writes the name in lower case, without accents.
 
+This key changes with the item language. `ItemGroup.catalogue_key` does not: it holds the key of the entry of the collection, such as `runeword:spirit`. `search_items` takes it from the first copy of the row, with `Catalogue::key_of` (see [An item and its entry](#an-item-and-its-entry)).
+
 `runeword_info` keeps the copies:
 
 - whose `DescribedItem.runeword` is true;
@@ -1244,7 +1246,7 @@ The keys `unique:` and `set:` are those of the grouping of the search results (`
 - it adds the category of the base;
 - it uses the name in the item language.
 
-So it never equals the catalogue key.
+So it never equals the catalogue key. A row of the results holds the catalogue key in another field, `ItemGroup.catalogue_key`.
 
 ### One catalogue per kind of game
 
@@ -1299,6 +1301,11 @@ A key can leave the catalogue of a mode, such as `unique:401` in Reign of the Wa
 | set item | the entry `set:<set_item_id>` |
 | runeword | its `name`, normalized, among the names of the runewords in the language of the description. `DescribedItem` holds no runeword identifier |
 | any other item | the entry `rune:<code>`, which only runes have |
+
+The two searches below both use `key_of`, so their keys are equal:
+
+- the item search, for `ItemGroup.catalogue_key` (`search_items` of `d2r-app` `scan/item_search.rs`);
+- the search of the catalogue, to count the copies of an entry (`copies` of `d2r-app` `collection/catalogue_search.rs`).
 
 `Catalogue::key_of_saved` gives the same key from the saved item, in the same order:
 
@@ -1836,13 +1843,14 @@ The cases of `catalogue_tests.rs`:
 - the copies in a socket;
 - the three states;
 - a collection not started or unreadable;
-- the reference saves, where the counts are those of the groups of `search_items`.
+- the reference saves, where the counts are those of the groups of `search_items` with the same `catalogue_key`;
+- the reference saves in English and in French, where each item has the same `catalogue_key`.
 
 The comparison with `search_items` has three limits:
 
 - `search_items` lists no item in a socket. In the reference saves, one entry other than the runes has such a copy: `unique:424` (Protector's Stone).
-- The test leaves out every group `item:<id>` of `search_items`, the runes and all the other ones. It also leaves out the runes of the catalogue.
-- The groups `unique:401` and `unique:402` have no entry in the catalogue of Reign of the Warlock. They are two sunder charms of the Expansion.
+- The test leaves out the runes, on both sides. A stack of runes is one item of `search_items` and several copies of its entry.
+- The groups `unique:401` and `unique:402` have no `catalogue_key`: the catalogue of Reign of the Warlock leaves them out. They are two sunder charms of the Expansion.
 
 ### Percentages of the collection
 

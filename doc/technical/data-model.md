@@ -656,7 +656,7 @@ For `runes`, `gems` and `materials`: a stack of the materials tab counts its qua
 FolderInfo      { name, label, active, characterCount, holdsOtherModes }
 ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[],
                   codes: Facet[] }
-ItemGroup       { key, items: ItemRecord[] }
+ItemGroup       { key, catalogueKey, items: ItemRecord[] }
 Facet           { key, label, count }
 ExportSheet     { sheet, label, items: ItemRecord[] }
 ```
@@ -665,6 +665,7 @@ ExportSheet     { sheet, label, items: ItemRecord[] }
 |---|---|---|
 | `ItemPage` | `codes` | the base types of the chosen categories. Bases with the same name form one entry. Its key is their codes joined by ",". Empty without a category |
 | `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>:<category key of the base>` (such as `runeword:spirit:shld`; [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) or `item:<id>` |
+| `ItemGroup` | `catalogueKey` | the `key` of its entry in the catalogue of the collection ([`CatalogueMatch`](#collection)): `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). It is the same in every item language. Null when the catalogue of the kind of game shown does not hold the item |
 | `ExportSheet` | `sheet` | `uniques`, `sets`, `runewords`, `rares`, `tempered`, `crafted`, `magic`, `normal`, `charms` or `materials` |
 | `ExportSheet` | `label` | the label of the sheet in the interface language |
 | `ExportSheet` | `items` | as the item search returns them. At least one |
@@ -1081,7 +1082,7 @@ The tree of the wall:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`). A runeword row of the results has another key, which adds the category of its base |
+| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`). A runeword row of the results has another key, which adds the category of its base. The field `ItemGroup.catalogueKey` holds the key of the entry for every row |
 | `name` | string | in the item language |
 | `code` | string or null | the code of the base, for its picture. Null for a runeword |
 | `category` | string or null | the category of the base (`DescribedItem.category`), for its pictogram when no picture exists. Null for a runeword |
