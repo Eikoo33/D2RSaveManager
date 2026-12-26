@@ -701,7 +701,7 @@ A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a
 | `name` or `category` absent | 400 | [`MISSING_PARAMETER`](#missing-parameter) | `Missing parameter: category` / `Paramètre manquant : category` |
 | no copy of that name in a base of that category | 404 | [`NOT_FOUND`](#not-found) | `Runeword not found: Spirit (weap)` / `Mot runique introuvable : Spirit (weap)` |
 
-The copies are sorted like those of `/unique`: active owners first, then by owner name without accents nor capitals. `name` and `categoryLabel` are those of the first copy found.
+The copies are sorted like those of `/unique`: active owners first, then by owner name without accents nor capitals, a ligature as its two letters. `name` and `categoryLabel` are those of the first copy found.
 
 ### Restore from a backup
 

@@ -561,7 +561,7 @@ Names and case:
 - names are unique **regardless of case** (Unicode lower case);
 - the names of the list files that cannot be read count too: such a file is never overwritten;
 - a rename may change the case only;
-- lists are sorted by name regardless of case;
+- lists are sorted by name regardless of case, a [ligature](#ligatures-in-the-sorted-names) as its two letters;
 - every action finds a list regardless of case (`Runes`, `runes`).
 
 ### Deleting a list, removing an entry
@@ -1261,7 +1261,30 @@ In the item search:
 
 In the other searches, `eil` finds "Œil".
 
-The order of the names does not follow this rule. In the results of the item search sorted by name, "Œ" comes after "Z". In the list of the characters sorted by name, "Œ" is beside "Oe".
+The sorted lists read the ligatures in the same way: see [Ligatures in the sorted names](#ligatures-in-the-sorted-names).
+
+### Ligatures in the sorted names
+
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02))
+
+A list sorted by name reads a ligature as its two letters, as a French dictionary does: `œ` as `oe`, `æ` as `ae`. The capital ligatures follow the same rule. The rule is a choice of the application.
+
+Example: "Maître de la bête", "Œil de l’aigle", "Paix de la nature". "Œil" is among the names in "O", not after "Z".
+
+A ligature inside a name follows the rule too: "Cœur de serval" comes before "Corbeau".
+
+The rule holds for these lists:
+
+| List | Names sorted |
+|---|---|
+| the results of the item search | the items, or their owners when the list is sorted by owner |
+| the copies of a unique, of a runeword, of a set item or of an entry of the collection | the owners |
+| the favourite lists | the lists |
+| the archive folders, and so the order of the scan | the folders |
+| the [skill bonuses](#skill-bonuses-of-the-items) of a character | the sources, then the targets |
+| the list of the characters | the characters |
+
+The German `ß` is not a ligature for this rule. It stays as it is, in the searches too.
 
 ### Sockets in the searched text
 

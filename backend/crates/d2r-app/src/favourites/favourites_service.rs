@@ -73,7 +73,8 @@ pub struct FavouritesService<'a> {
 
 impl FavouritesService<'_> {
     /// Every list that can be read, sorted by name regardless of case, the ligatures as two
-    /// letters; loaded under the lock of the changes, as loading may take back a list an interrupted rename left aside.
+    /// letters; loaded under the lock of the changes, as loading may take back a list an
+    /// interrupted rename left aside.
     pub fn lists(&self) -> Result<Vec<FavouriteList>, FavouritesError> {
         let _writing = self.writing();
         let mut lists = self.load()?.lists;

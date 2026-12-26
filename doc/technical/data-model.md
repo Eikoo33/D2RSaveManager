@@ -688,7 +688,7 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 | `RunewordInfo` | `name` | the name of the runeword in the item language, that of its first copy |
 | `RunewordInfo` | `category` | the category key of the base of its copies: `weap`, `tors`, `helm` or `shld` (`DescribedItem.category`) |
 | `RunewordInfo` | `categoryLabel` | the label of that category, that of its first copy (`DescribedItem.categoryLabel`) |
-| `RunewordInfo` | `owners` | the copies made in a base of that category, at least one. Active owners come first, then by owner name without accents nor capitals ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) |
+| `RunewordInfo` | `owners` | the copies made in a base of that category, at least one. Active owners come first, then by owner name without accents nor capitals, a ligature as its two letters ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) |
 
 ### State and settings
 
@@ -1085,7 +1085,7 @@ The tree of the wall:
 | `runes` | string[] | the codes of the runes of a runeword, in the order they go into the item. Its picture is these runes side by side. `[]` for the other entries |
 | `state` | string | `missing`, `owned` or `notOwned`, see below |
 | `find` | `EntryFind` or null | its find. Null when `missing` |
-| `copies` | `CollectionCopy[]` | the copies of the last scan, active owners first, then by owner name (regardless of case and accents). `[]` unless `owned` |
+| `copies` | `CollectionCopy[]` | the copies of the last scan, active owners first, then by owner name (regardless of case and accents, a ligature as its two letters). `[]` unless `owned` |
 
 | `state` | When |
 |---|---|
