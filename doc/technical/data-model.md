@@ -556,7 +556,8 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 |---|---|
 | `base` | the damage of a mercenary for its type at its level, or that of the bare hands of a character. Physical only |
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
-| `strength`, `dexterity` | physical only: the damage the attribute gives with the weapon |
+| `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands of a character |
+| `dexterity` | physical only: the damage the dexterity gives with the weapon |
 | `percent` | physical only: the damage the enhanced damage of the other items gives |
 | `rounding` | physical only: the rounding |
 
