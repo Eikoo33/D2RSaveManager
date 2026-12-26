@@ -469,6 +469,14 @@ mod tests {
     }
 
     #[test]
+    fn the_shown_sign_of_function_29_is_opposite_under_0_only() {
+        let describer = ItemDescriber::game(GameKind::Warlock);
+        let def = describer.codec.stat(DAMAGERESIST).expect("a stat");
+        let signs = [-1, 0, 1].map(|sum| describer.shown_sign(def, sum));
+        assert_eq!(signs, [-1, 1, 1]);
+    }
+
+    #[test]
     fn a_stat_per_level_grows_with_the_character_level_and_has_a_second_text() {
         // 12 * 50 / 2^3 = 75
         assert_eq!(
