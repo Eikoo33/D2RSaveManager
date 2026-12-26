@@ -70,9 +70,10 @@ describe('advanced statistics of a wearer', () => {
   })
 
   describe('with the skills', () => {
+    const warmth = skillLine('Warmth', 10, 138)
     const REGENERATE = { stat: 'manarecoverybonus', text: 'Regenerate Mana 45%', value: 45 }
     const SKILLED = [
-      advancedLine({ ...REGENERATE, text: 'Regenerate Mana 183%', value: 183, sources: [skillLine('Warmth', 10, 138)] }),
+      advancedLine({ ...REGENERATE, text: 'Regenerate Mana 183%', value: 183, sources: [warmth] }),
       advancedLine({ stat: 'passive_fire_mastery', text: '+100% to Fire Skill Damage', value: 100 }),
     ]
 

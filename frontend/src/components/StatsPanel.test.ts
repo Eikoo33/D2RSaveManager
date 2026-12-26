@@ -727,7 +727,8 @@ describe('statistics of a wearer', () => {
     })
 
     it('has no more column than before when the skills change none of these values', () => {
-      for (const withSkills of [null, statsWithSkills({ resistances: { ...statsWithSkills().resistances, fire: [] } })]) {
+      const none = statsWithSkills()
+      for (const withSkills of [null, { ...none, resistances: { ...none.resistances, fire: [] } }]) {
         const w = main(withSkills)
         expect(w.findAll('table.stats thead th')).toHaveLength(3)
         expect(w.findAll('table').map((t) => t.classes('with-skills'))).toEqual([false, false])

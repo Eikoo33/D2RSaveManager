@@ -17,9 +17,9 @@ import SourcedValue from './SourcedValue.vue'
 /**
  * Statistics of a wearer (character or mercenary), in the order of the screen of the game: base (save, without items)
  * and with its items, then with its passive skills when they change one of the values shown. A raised value is blue, a
- * lowered one red, as in the game: the one with the items against the base, the one with the skills against the one with
- * the items. A resistance at its maximum is gold. The resistances, in their own table, show the three difficulties side by side: "with items (base)",
- * words written over their labels.
+ * lowered one red, as in the game: the value with the items against the base, the value with the skills against the
+ * value with the items. A resistance at its maximum is gold. The resistances, in their own table, show the three
+ * difficulties side by side: "with items (base)", words written over their labels.
  * `only` chooses the part shown, one column of the statistics block of the sheet (character or mercenary).
  */
 const props = withDefaults(
@@ -277,7 +277,9 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
             :total="c.equipped"
             @pick="emit('pick', $event)"
           >
-            <span class="equipped" :class="[change(c.equipped, c.base), capped(r, c.equipped)]">{{ formatNumber(c.equipped) }}</span>
+            <span class="equipped" :class="[change(c.equipped, c.base), capped(r, c.equipped)]">{{
+              formatNumber(c.equipped)
+            }}</span>
             <template #after
               >{{ ' ' }}<span class="base">({{ formatNumber(c.base) }})</span></template
             >
@@ -380,7 +382,8 @@ td {
   padding-left: 14px;
   color: var(--muted);
 }
-/* value raised by the items or by the skills: blue, like the raised statistics on the screen of the game; lowered: red */
+/* value raised by the items or by the skills: blue, like the raised statistics on the screen of the game; lowered:
+   red */
 .raised {
   color: var(--blue);
 }

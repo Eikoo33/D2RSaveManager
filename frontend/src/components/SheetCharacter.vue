@@ -9,7 +9,8 @@ import StatsPanel from './StatsPanel.vue'
 /**
  * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the
  * defence, the attack rating and the damage), then the resistances and the advanced statistics, under the first two or,
- * in a wide window, beside them. A legend explains the colours of the values.
+ * in a wide window, beside them. Each block also shows the values that the passive skills change. With two weapons in
+ * hand, each weapon has its attack rating and its damage. A legend explains the colours of the values.
  */
 defineProps<{
   character: CharacterInfo
