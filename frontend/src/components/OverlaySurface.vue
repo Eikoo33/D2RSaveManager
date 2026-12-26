@@ -35,7 +35,7 @@ defineProps<{ kind: 'panel' | 'card'; title: string }>()
 /* the rounded corners cut the textures */
 .overlay-surface.floats {
   width: 304px;
-  /* in a window too low for the card, the page scrolls: its scroll bar takes some of the width */
+  /* never wider than its window */
   max-width: 100%;
   overflow: hidden;
 }

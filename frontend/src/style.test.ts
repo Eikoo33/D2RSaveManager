@@ -691,8 +691,10 @@ describe('scroll bars', () => {
   })
 
   it('leaves no other colour of scroll bar', () => {
+    // the page of the overlay has no bar at all around its surfaces (overlayHtml.test.ts)
+    const inCss = ['scrollbar-width: thin', 'scrollbar-color: var(--gold-deep) #0a0908', 'scrollbar-width: none']
     for (const source of [css, ...Object.values(components)]) {
-      expect(source.match(/scrollbar-(color|width):/g) ?? []).toHaveLength(source === css ? 2 : 0)
+      expect(source.match(/scrollbar-(color|width):[^;]+/g) ?? []).toEqual(source === css ? inCss : [])
     }
   })
 })

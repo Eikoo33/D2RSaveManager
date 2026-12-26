@@ -173,6 +173,11 @@ body {
 .overlay > body {
   background: transparent;
 }
+/* a window has the exact size of its surface: the room of one scroll bar would call the other one, and both would stay.
+   In a window too low, the page still scrolls, without a bar */
+:root.overlay {
+  scrollbar-width: none;
+}
 
 h1,
 h2,

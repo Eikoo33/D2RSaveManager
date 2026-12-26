@@ -221,6 +221,39 @@ describe('key that the next save can give to another item', () => {
     expect(w.find('.tooltip').exists()).toBe(true)
   })
 
+  const stack = (code: string, quantity: number | null, over: Partial<ItemRecord> = {}) =>
+    copy({
+      item: shako({ name: `Rune ${code}`, code, category: 'rune', quality: 'normal', quantity }),
+      compact: true,
+      contentHash: `${code}-${quantity}`,
+      ...over,
+    })
+
+  it('follows a stack whose quantity changes', async () => {
+    items.mockResolvedValue(found(stack('r30', 4)))
+    const w = await open('item:/SharedStash#4')
+    items.mockResolvedValue(found(stack('r30', 3, { locationLabel: 'Materials' })))
+    await reread()
+    expect(w.find('.tooltip').exists()).toBe(true)
+    expect(w.get('.overlay-head .place').text()).toBe('Materials')
+  })
+
+  it.each([
+    ['the stack of another item', stack('r30', 4), stack('r31', 4)],
+    ['another item that is no stack', stack('ear', null), stack('ear', null, { contentHash: 'other' })],
+    [
+      'another duplicate of the same base with a quantity',
+      stack('jav', 40, { compact: false }),
+      stack('jav', 60, { compact: false }),
+    ],
+  ])('says that the item is gone when the key names %s', async (_, before, after) => {
+    items.mockResolvedValue(found(before))
+    const w = await open('item:/Eikar#4')
+    items.mockResolvedValue(found(after))
+    await reread()
+    expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
+  })
+
   it('compares nothing with the item of the previous key', async () => {
     const w = await open('item:/Eikar#4')
     items.mockResolvedValue(found(copy({ contentHash: 'bb' })))
