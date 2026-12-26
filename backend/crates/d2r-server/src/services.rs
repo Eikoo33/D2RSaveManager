@@ -538,6 +538,27 @@ mod tests {
     }
 
     #[test]
+    fn the_older_logs_of_each_source_are_read_while_its_current_one_is_renamed() {
+        let fixture = Fixture::new();
+        let logs = fixture.path("data/logs");
+        fs::create_dir_all(&logs).unwrap();
+        for file in ["d2r-save-manager.1.log", "d2r-overlay.1.log"] {
+            let line = format!("2026-12-18 13:20:56.508 INFO  [server]     {file}\n");
+            fs::write(logs.join(file), line).unwrap();
+        }
+        let services = fixture.services();
+        let read = [LogSource::Application, LogSource::Overlay].map(|source| {
+            let query = LogQuery {
+                source,
+                ..LogQuery::default()
+            };
+            let entries = services.recent_logs(&query).entries.into_iter();
+            entries.map(|entry| entry.message).collect::<Vec<_>>()
+        });
+        assert_eq!(read, [["d2r-save-manager.1.log"], ["d2r-overlay.1.log"]]);
+    }
+
+    #[test]
     fn a_backup_deleted_by_the_user_goes_to_the_recycle_bin_of_the_services() {
         let fixture = Fixture::new().with_copies();
         let backup = fixture.path("copies").join("20261216-ROTW");

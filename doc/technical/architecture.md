@@ -1820,7 +1820,7 @@ The format of the log lines and the reading of the logs ([`EF-JRN-01`](../functi
 |---|---|
 | `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder. `OVERLAY_LOG`: the name of the log files of the overlay. `log_file_name(name, number)`: the name of the current file (0) or of a rolled one |
 | `log_line` | the single source of the format of a line (below) |
-| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>`. The `source` of the query (`LogSource`: `Application` or `Overlay`) tells the facade which files to give |
+| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. The current file can be missing. The rolled files stop at the first missing number. `LogLineCount` is `PageSize<1000, 200>`. The `source` of the query (`LogSource`: `Application` or `Overlay`) tells the facade which files to give |
 | `log_files` | the port `LogFiles` |
 | `logs_dto` | the API DTOs of the logs: `RecentLogs` and its `LogEntry` |
 

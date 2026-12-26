@@ -598,7 +598,7 @@ Deleting a list deletes its file. The items stay in their saves.
 
 The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules, except for the level. It always writes from the level `info`. Each process renames its file when it is full. So two processes never write in the same file.
 
-The application also reads the files of the overlay, without a lock. The overlay can write or rename them during the read.
+The application also reads the files of the overlay, without a lock. The overlay can write or rename them during the read. The current file is missing for an instant while its process renames it. The read then goes on with the rolled files, from `.1.log` up to the first missing number. The same rule applies to the files of the application.
 
 | Crate | Module | What it does |
 |---|---|---|
