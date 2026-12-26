@@ -1,15 +1,18 @@
-//! Damage of a mercenary, as the mercenary panel of the game shows it: its physical damage
-//! and the elemental damages of the items it wears, each with the detail of its sources.
+//! Damage of a wearer, without its skills: its physical damage and the elemental damages of
+//! its items, each with the detail of its sources. The mercenary's is the one the mercenary
+//! panel of the game shows; the character's depends on its weapon set.
 
 use d2r_save::character::Character;
+use d2r_save::item::Item;
 
 use super::Source;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
 use crate::describe::stats;
 use crate::game_mode::GameKind;
-use crate::mercenaries::{Mercenaries, MercenaryAttributes};
+use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
-    DetailedTotals, ItemSource, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
+    DetailedTotals, ItemSource, WeaponSet, character_counted_items, character_detailed_totals,
+    mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
 };
 
 /// The kind of a damage.
@@ -64,17 +67,94 @@ pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Dam
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
     let detailed = mercenary_items_detailed_totals(kind, character, (mercenary_type, level));
-    let mut damages = vec![physical(
-        tables,
-        (level, attributes),
-        &detailed,
-        weapon(kind, character, (mercenary_type, level)),
-    )];
+    let counted = mercenary_counted(kind, character, (mercenary_type, level));
+    // a mercenary holds one weapon
+    let weapon = weapons(tables, &counted, hands(WeaponSet::First))
+        .into_iter()
+        .next();
+    let wearer = Wearer {
+        level,
+        strength: attributes.strength,
+        dexterity: attributes.dexterity,
+        damage: attributes.damage,
+        attribute_bonuses: weapon.as_ref().map_or((0, 0), Weapon::attribute_bonuses),
+        // the barbarian is the only mercenary that can hold a sword of both hands
+        weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
+    };
+    Some(damages(tables, &wearer, &detailed))
+}
+
+/// The damages of `character` with the weapon set `weapon_set`, without its skills; `None`
+/// with a weapon it can use in each hand, whose damages are not computed (Backlog task
+/// TASK-196).
+pub fn character_damage(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Option<Vec<Damage>> {
+    let tables = CodecTables::game(kind);
+    let counted = character_counted_items(kind, character, weapon_set);
+    let weapons = weapons(tables, &counted, hands(weapon_set));
+    let (damage, attribute_bonuses, weapon) = match &weapons[..] {
+        [] => (BARE_HANDS_DAMAGE, BARE_HANDS_BONUSES, None),
+        [weapon] => {
+            let base = weapon.damage(character.class_id == BARBARIAN);
+            (
+                (0, 0),
+                weapon.attribute_bonuses(),
+                Some((weapon.index, base)),
+            )
+        }
+        _ => return None,
+    };
+    let wearer = Wearer {
+        level: character.level,
+        strength: character.strength,
+        dexterity: character.dexterity,
+        damage,
+        attribute_bonuses,
+        weapon,
+    };
+    let detailed = character_detailed_totals(kind, character, weapon_set);
+    Some(damages(tables, &wearer, &detailed))
+}
+
+/// The class of the barbarian (`Character.class_id`).
+const BARBARIAN: u8 = 4;
+
+/// The minimum and maximum damage of a character without a weapon it can use: game knowledge,
+/// to check (no table of the game gives it).
+const BARE_HANDS_DAMAGE: (u32, u32) = (1, 2);
+
+/// The percents of damage 100 points of strength and of dexterity give to a character without
+/// a weapon it can use, as `StrBonus` and `DexBonus` of `weapons.txt` do: game knowledge, to
+/// check (no table of the game gives them).
+const BARE_HANDS_BONUSES: (u32, u32) = (100, 0);
+
+/// What the damages of a wearer come from, besides the bonuses of its items.
+struct Wearer {
+    level: u8,
+    /// Strength without the items.
+    strength: u32,
+    /// Dexterity without the items.
+    dexterity: u32,
+    /// Its own minimum and maximum damage, added to those of its weapon.
+    damage: (u32, u32),
+    /// The percents of damage 100 points of strength and of dexterity give.
+    attribute_bonuses: (u32, u32),
+    /// The weapon in its hands: its index in the items of the wearer, and its base damage.
+    weapon: Option<(usize, (i64, i64))>,
+}
+
+/// The damages of `wearer` with the bonuses `detailed` of its items, the stats read in
+/// `tables`: those that are not 0, in the order of the game.
+fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Vec<Damage> {
+    let mut damages = vec![physical(tables, wearer, detailed)];
     let [fire, cold, lightning, magic] =
-        ELEMENTS.map(|(kind, min, max)| elemental(tables, &detailed, kind, (min, max)));
-    damages.extend([fire, cold, lightning, poison(tables, &detailed), magic]);
+        ELEMENTS.map(|(kind, min, max)| elemental(tables, detailed, kind, (min, max)));
+    damages.extend([fire, cold, lightning, poison(tables, detailed), magic]);
     damages.retain(|damage| damage.min != 0 || damage.max != 0);
-    Some(damages)
+    damages
 }
 
 /// The elemental damages without length, in the order of the game (the poison between the
@@ -118,8 +198,7 @@ fn elemental(
     }
 }
 
-/// The weapon a mercenary holds among the items of `character`: its index in
-/// `Character.merc_items` and its base.
+/// A weapon in a hand of a wearer: its index in the items of the wearer and its base.
 struct Weapon<'a> {
     index: usize,
     base: &'a ItemBase,
@@ -127,11 +206,13 @@ struct Weapon<'a> {
 }
 
 impl Weapon<'_> {
-    /// The base damage of the weapon as a mercenary holds it: in both hands for a weapon of
-    /// both hands (`2handed`) but a sword a barbarian holds in one hand (`1or2handed`),
-    /// otherwise in one hand; half more for an ethereal weapon, rounded down.
-    fn damage(&self) -> (i64, i64) {
-        let (min, max) = if self.base.two_handed && !self.base.one_or_two_handed {
+    /// The base damage of the weapon as its wearer holds it: in both hands for a weapon of
+    /// both hands (`2handed`) but a `1or2handed` sword a barbarian holds in one hand
+    /// (`by_a_barbarian`), otherwise in one hand; half more for an ethereal weapon, rounded
+    /// down.
+    fn damage(&self, by_a_barbarian: bool) -> (i64, i64) {
+        let in_one_hand = by_a_barbarian && self.base.one_or_two_handed;
+        let (min, max) = if self.base.two_handed && !in_one_hand {
             self.base.two_hand_damage
         } else {
             self.base.one_hand_damage
@@ -146,18 +227,26 @@ impl Weapon<'_> {
         };
         (ethereal(min), ethereal(max))
     }
+
+    /// The percents of damage 100 points of strength and of dexterity give with the weapon
+    /// (`StrBonus` and `DexBonus` of `weapons.txt`).
+    fn attribute_bonuses(&self) -> (u32, u32) {
+        (self.base.strength_bonus, self.base.dexterity_bonus)
+    }
 }
 
-/// The weapon the mercenary of `character`, of type and level `mercenary`, holds: a weapon on
-/// a hand (slot 4 or 5; a mercenary only has worn items) that counts for it (see
-/// [`mercenary_counted`]), `None` if it holds none; its base read in the tables of the kind of
-/// game `kind`.
-fn weapon(kind: GameKind, character: &Character, mercenary: (u16, u8)) -> Option<Weapon<'static>> {
-    mercenary_counted(kind, character, mercenary)
-        .into_iter()
-        .filter(|(_, item)| HANDS.contains(&item.body_location))
-        .find_map(|(index, item)| {
-            CodecTables::game(kind)
+/// The weapons on the slots `hands` among the items `counted` of a wearer (those it can use,
+/// with their index), their base read in `tables`.
+fn weapons<'a>(
+    tables: &'a CodecTables,
+    counted: &[(usize, &Item)],
+    hands: [u8; 2],
+) -> Vec<Weapon<'a>> {
+    counted
+        .iter()
+        .filter(|(_, item)| hands.contains(&item.body_location))
+        .filter_map(|&(index, item)| {
+            tables
                 .item(&item.code)
                 .filter(|base| base.category == Category::Weapon)
                 .map(|base| Weapon {
@@ -166,19 +255,15 @@ fn weapon(kind: GameKind, character: &Character, mercenary: (u16, u8)) -> Option
                     ethereal: item.flags.is_ethereal(),
                 })
         })
+        .collect()
 }
 
-/// The physical damage of a mercenary of `level` and `attributes` wearing items of bonuses
-/// `detailed`, holding `weapon`, the stats read in `tables`: its damage of `hireling.txt`,
-/// then each source with its flat damage (its maximum damage per level resolved; the weapon
-/// with its base damage raised by its own enhanced damage), all raised by the strength and dexterity bonuses of the weapon and by the
-/// enhanced damage of the other sources, rounded down once.
-fn physical(
-    tables: &CodecTables,
-    (level, attributes): (u8, MercenaryAttributes),
-    detailed: &DetailedTotals,
-    weapon: Option<Weapon<'_>>,
-) -> Damage {
+/// The physical damage of `wearer` with the bonuses `detailed` of its items, the stats read
+/// in `tables`: its own damage, then each source with its flat damage (its maximum damage per
+/// level resolved; the weapon with its base damage raised by its own enhanced damage), all
+/// raised by the strength and dexterity bonuses and by the enhanced damage of the sources
+/// other than the weapon, rounded down once.
+fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("mindamage"), id("maxdamage"));
     let (enhanced_min, enhanced_max) = (id("item_mindamage_percent"), id("item_maxdamage_percent"));
@@ -188,8 +273,8 @@ fn physical(
         .expect("a stat of the game");
     let mut lines = vec![(
         Source::Base,
-        i64::from(attributes.damage.0),
-        i64::from(attributes.damage.1),
+        i64::from(wearer.damage.0),
+        i64::from(wearer.damage.1),
     )];
     // the enhanced damage of the sources other than the weapon, on the minimum and the maximum
     let mut percent = (0, 0);
@@ -198,17 +283,15 @@ fn physical(
         let (mut min, mut max) = (
             totals.get(min_id),
             totals.get(max_id)
-                + (totals.get(per_level.id) * i64::from(level)).div_euclid(1 << per_level.op_param),
+                + (totals.get(per_level.id) * i64::from(wearer.level))
+                    .div_euclid(1 << per_level.op_param),
         );
         let enhanced = (totals.get(enhanced_min), totals.get(enhanced_max));
-        match weapon.as_ref().filter(|weapon| {
-            source.source
-                == (ItemSource::Item {
-                    index: weapon.index,
-                })
-        }) {
-            Some(weapon) => {
-                let (base_min, base_max) = weapon.damage();
+        match wearer
+            .weapon
+            .filter(|&(index, _)| source.source == ItemSource::Item { index })
+        {
+            Some((_, (base_min, base_max))) => {
                 min += enhance(base_min, enhanced.0);
                 max += enhance(base_max, enhanced.1);
             }
@@ -216,19 +299,14 @@ fn physical(
         }
         lines.push((Source::from(source.source.clone()), min, max));
     }
-    // the percent an attribute gives with the weapon: its bonus × the attribute / 100
-    let bonus = |bonus: fn(&ItemBase) -> u32, base: u32, name: &str| {
+    // the percent an attribute gives: its bonus × the attribute with the items / 100
+    let percent_of = |bonus: u32, base: u32, name: &str| {
         let attribute = i64::from(base) + detailed.total.get(id(name));
-        weapon.as_ref().map_or(0, |weapon| {
-            (i64::from(bonus(weapon.base)) * attribute).div_euclid(100)
-        })
+        (i64::from(bonus) * attribute).div_euclid(100)
     };
-    let strength = bonus(|base| base.strength_bonus, attributes.strength, "strength");
-    let dexterity = bonus(
-        |base| base.dexterity_bonus,
-        attributes.dexterity,
-        "dexterity",
-    );
+    let (strength_bonus, dexterity_bonus) = wearer.attribute_bonuses;
+    let strength = percent_of(strength_bonus, wearer.strength, "strength");
+    let dexterity = percent_of(dexterity_bonus, wearer.dexterity, "dexterity");
     let (sum_min, sum_max) = sums(&lines);
     let share = |(min, max): (i64, i64)| {
         (
@@ -325,17 +403,24 @@ fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
 /// Frames of the game in a second.
 const FRAMES_PER_SECOND: i64 = 25;
 
-/// The slots of the hands, where a mercenary holds its weapon.
-const HANDS: [u8; 2] = [4, 5];
+/// The slots of the hands of the weapon set `weapon_set`; a mercenary only has the set I.
+fn hands(weapon_set: WeaponSet) -> [u8; 2] {
+    match weapon_set {
+        WeaponSet::First => [4, 5],
+        WeaponSet::Second => [11, 12],
+    }
+}
 
 #[cfg(test)]
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{FLAG_ETHEREAL, Item, ItemFlags, ItemStat, Mode, QualityData};
 
-    use super::{Damage, DamageKind, DamagePart, mercenary_damage};
+    use super::{BARBARIAN, Damage, DamageKind, DamagePart, character_damage, mercenary_damage};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
+    use crate::placement::attributes::WeaponSet;
+    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
 
     /// A desert mercenary of act 2 in Hell (type 34) of level 94, strength 206 and dexterity
@@ -831,6 +916,296 @@ mod tests {
         assert_eq!(
             mercenary_damage(GameKind::Warlock, &Character::default()),
             None
+        );
+    }
+
+    /// The class of the paladin (`Character.class_id`).
+    const PALADIN: u8 = 3;
+
+    /// A barbarian of level 90, strength 200 and dexterity 60, wearing `items`.
+    fn barbarian(items: Vec<Item>) -> Character {
+        Character {
+            class_id: BARBARIAN,
+            level: 90,
+            strength: 200,
+            dexterity: 60,
+            items,
+            ..Character::default()
+        }
+    }
+
+    /// The physical damage of `character` with the weapon set I, its minimum, its maximum and
+    /// its parts, its only damage.
+    fn physical_of(character: &Character) -> (i64, i64, Vec<DamagePart>) {
+        let mut damages = character_damage(GameKind::Warlock, character, WeaponSet::First)
+            .expect("no weapon in each hand");
+        assert_eq!(damages.len(), 1, "a physical damage alone");
+        let damage = damages.remove(0);
+        assert_eq!((damage.kind, damage.seconds), (DamageKind::Physical, None));
+        (damage.min, damage.max, damage.detail)
+    }
+
+    #[test]
+    fn a_character_with_bare_hands_hits_for_1_to_2_raised_by_its_strength() {
+        // 1 × 300 % = 3, 2 × 300 % = 6
+        assert_eq!(
+            physical_of(&barbarian(Vec::new())),
+            (
+                3,
+                6,
+                vec![part(Source::Base, 1, 2), part(Source::Strength, 2, 4)]
+            )
+        );
+    }
+
+    #[test]
+    fn a_weapon_replaces_the_damage_of_the_bare_hands() {
+        // Hand Axe: 3–6, 1 % per point of strength; +100 % and +5 maximum: 6–17; × 300 %
+        let axe = worn("hax", 4, &enhanced(100, 5));
+        assert_eq!(
+            physical_of(&barbarian(vec![axe])),
+            (
+                18,
+                51,
+                vec![
+                    part(Source::Item { index: 0 }, 6, 17),
+                    part(Source::Strength, 12, 34),
+                ]
+            )
+        );
+    }
+
+    /// `character` with the class `class_id`.
+    fn of_class(class_id: u8, character: Character) -> Character {
+        Character {
+            class_id,
+            ..character
+        }
+    }
+
+    #[test]
+    fn a_two_handed_sword_has_its_damage_in_one_hand_for_a_barbarian_only() {
+        let classes = SkillsAndClasses::game(GameKind::Warlock);
+        let only = |class_id: u8| {
+            classes
+                .class_def(i32::from(class_id))
+                .map(|class| &class.class_only[..])
+        };
+        assert_eq!(
+            (only(BARBARIAN), only(PALADIN)),
+            (Some("BarOnly"), Some("PalOnly"))
+        );
+        let sword = || barbarian(vec![worn("2hs", 4, &[])]);
+        // Two-Handed Sword: 2–9 in one hand, 8–17 in both, 1 % per point of strength
+        assert_eq!(
+            physical_of(&sword()),
+            (
+                6,
+                27,
+                vec![
+                    part(Source::Item { index: 0 }, 2, 9),
+                    part(Source::Strength, 4, 18),
+                ]
+            )
+        );
+        assert_eq!(
+            physical_of(&of_class(PALADIN, sword())),
+            (
+                24,
+                51,
+                vec![
+                    part(Source::Item { index: 0 }, 8, 17),
+                    part(Source::Strength, 16, 34),
+                ]
+            )
+        );
+    }
+
+    #[test]
+    fn a_weapon_in_each_hand_gives_no_damage() {
+        let axes = barbarian(vec![worn("hax", 4, &[]), worn("hax", 5, &[])]);
+        assert_eq!(
+            character_damage(GameKind::Warlock, &axes, WeaponSet::First),
+            None
+        );
+    }
+
+    #[test]
+    fn each_weapon_set_has_its_own_weapon() {
+        // Hand Axe in the set I: 3–6; Short Sword in the set II: 2–7; × 300 %
+        let armed = barbarian(vec![worn("hax", 4, &[]), worn("ssd", 11, &[])]);
+        let bounds = |weapon_set| {
+            let damages = character_damage(GameKind::Warlock, &armed, weapon_set);
+            damages.map(|damages| (damages[0].min, damages[0].max))
+        };
+        assert_eq!(bounds(WeaponSet::First), Some((9, 18)));
+        assert_eq!(bounds(WeaponSet::Second), Some((6, 21)));
+        // the left hand of the set II counts too
+        let twice = barbarian(vec![worn("ssd", 11, &[]), worn("ssd", 12, &[])]);
+        assert_eq!(
+            character_damage(GameKind::Warlock, &twice, WeaponSet::Second),
+            None
+        );
+    }
+
+    #[test]
+    fn a_weapon_the_character_cannot_use_leaves_the_other_hand_or_the_bare_hands() {
+        let bare_hands = physical_of(&barbarian(Vec::new()));
+        // an axe that requires the level 95, beyond the character of level 90
+        let beyond = |slot| worn("hax", slot, &[(LEVEL_REQUIREMENT, 95)]);
+        assert_eq!(physical_of(&barbarian(vec![beyond(4)])), bare_hands);
+        // Short Sword on the left hand: 2–7 × 300 %
+        let armed = barbarian(vec![beyond(4), worn("ssd", 5, &[])]);
+        let (min, max, _) = physical_of(&armed);
+        assert_eq!((min, max), (6, 21));
+    }
+
+    #[test]
+    fn a_shield_leaves_the_weapon_of_the_other_hand_or_the_bare_hands() {
+        let shield = || worn("buc", 5, &[]);
+        let axe = || worn("hax", 4, &[]);
+        assert_eq!(
+            physical_of(&barbarian(vec![shield()])),
+            physical_of(&barbarian(Vec::new()))
+        );
+        assert_eq!(
+            physical_of(&barbarian(vec![axe(), shield()])),
+            physical_of(&barbarian(vec![axe()]))
+        );
+    }
+
+    #[test]
+    fn a_bow_is_raised_by_the_dexterity_and_not_by_the_strength() {
+        // Short Bow: 1–4 in both hands, 1 % per point of dexterity: × 160 %
+        let archer = barbarian(vec![worn("sbw", 4, &[]), worn("aqv", 5, &[])]);
+        assert_eq!(
+            physical_of(&archer),
+            (
+                1,
+                6,
+                vec![
+                    part(Source::Item { index: 0 }, 1, 4),
+                    part(Source::Dexterity, 0, 2),
+                ]
+            )
+        );
+    }
+
+    #[test]
+    fn an_ethereal_weapon_of_a_character_has_half_more_base_damage() {
+        // Hand Axe: 3 × 3 / 2 = 4.5, rounded down, and 6 × 3 / 2 = 9; × 300 %
+        let axe = Item {
+            flags: ItemFlags::new(FLAG_ETHEREAL),
+            ..worn("hax", 4, &[])
+        };
+        let (min, max, _) = physical_of(&barbarian(vec![axe]));
+        assert_eq!((min, max), (12, 27));
+    }
+
+    #[test]
+    fn the_items_of_a_character_raise_the_damage_of_its_bare_hands() {
+        // +50 % enhanced damage, +3 maximum damage, +20 strength, and 8/8 maximum damage per
+        // level, at level 90: 90
+        let mut stats = enhanced(50, 3).to_vec();
+        stats.extend([(STRENGTH, 20), (MAX_DAMAGE_PER_LEVEL, 8)]);
+        // 1 × (100 + 220 + 50) % = 3.7, (2 + 93) × 370 % = 351.5
+        assert_eq!(
+            physical_of(&barbarian(vec![worn("cap", 1, &stats)])),
+            (
+                3,
+                351,
+                vec![
+                    part(Source::Base, 1, 2),
+                    part(Source::Item { index: 0 }, 0, 93),
+                    part(Source::Strength, 2, 209),
+                    part(Source::Percent, 0, 47),
+                ]
+            )
+        );
+    }
+
+    /// Eikar, a warlock of strength 47 + 7. The game shows "2-10" with the weapon set II, whose
+    /// hands are empty: the physical and the fire damages together. In the set I, he cannot use
+    /// his staff, and his grimoire is no weapon.
+    #[test]
+    fn damages_of_the_reference_warlock_as_the_game_shows_them() {
+        let eikar = reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"));
+        // a ring of +1 maximum damage, gloves of 1–6 fire damage (Magefist)
+        let (ring, gloves) = (Source::Item { index: 21 }, Source::Item { index: 9 });
+        for weapon_set in [WeaponSet::First, WeaponSet::Second] {
+            let damages = character_damage(GameKind::Warlock, &eikar, weapon_set)
+                .expect("no weapon in each hand");
+            assert_eq!(
+                damages,
+                [
+                    Damage {
+                        kind: DamageKind::Physical,
+                        // 1 × 154 % = 1.54, (2 + 1) × 154 % = 4.62
+                        min: 1,
+                        max: 4,
+                        seconds: None,
+                        detail: vec![
+                            part(Source::Base, 1, 2),
+                            part(ring.clone(), 0, 1),
+                            part(Source::Strength, 0, 1),
+                        ],
+                    },
+                    elemental(DamageKind::Fire, 1, 6, vec![part(gloves.clone(), 1, 6)]),
+                ],
+                "{weapon_set:?}"
+            );
+            let shown = damages.iter().fold((0, 0), |(min, max), damage| {
+                (min + damage.min, max + damage.max)
+            });
+            assert_eq!(shown, (2, 10));
+        }
+    }
+
+    /// Valhara, an Amazon of level 90 and dexterity 436 with her items (weapon set I), and her
+    /// bow Eternity (base `amc`), of 14–72 in both hands, 1 % per point of dexterity. The
+    /// values are those of the cards of her items.
+    #[test]
+    fn damages_of_the_reference_amazon_with_her_bow() {
+        let valhara = reference(include_bytes!("../../../../testdata/saves/Valhara.d2s"));
+        let item = |index: usize, min: i64, max: i64| part(Source::Item { index }, min, max);
+        assert_eq!(
+            character_damage(GameKind::Warlock, &valhara, WeaponSet::First),
+            Some(vec![
+                Damage {
+                    kind: DamageKind::Physical,
+                    // off the bow, +349 % enhanced damage (Harlequin Crest 49, Fortitude 300):
+                    // 108 × 885 % = 955.8, 744 × 885 % = 6584.4
+                    min: 955,
+                    max: 6584,
+                    seconds: None,
+                    detail: vec![
+                        // Harlequin Crest: "Adds 10-30 damage"
+                        item(31, 10, 30),
+                        // Eternity: +386 % enhanced damage, +9 minimum damage, +3 maximum
+                        // damage per level: 14 × 486 % + 9, 72 × 486 % + 270
+                        item(42, 77, 619),
+                        // Death Turn, Razortail, War Traveler
+                        item(34, 6, 0),
+                        item(36, 0, 10),
+                        item(37, 15, 25),
+                        // the charms of her inventory
+                        item(3, 0, 10),
+                        item(4, 0, 9),
+                        item(5, 0, 10),
+                        item(6, 0, 12),
+                        item(7, 0, 8),
+                        item(17, 0, 9),
+                        item(20, 0, 2),
+                        part(Source::Dexterity, 470, 3243),
+                        part(Source::Percent, 376, 2596),
+                        part(Source::Rounding, 1, 1),
+                    ],
+                },
+                // Lava Gout, a charm, Highlord's Wrath
+                elemental(DamageKind::Fire, 13, 46, vec![item(38, 13, 46)]),
+                elemental(DamageKind::Cold, 3, 7, vec![item(3, 3, 7)]),
+                elemental(DamageKind::Lightning, 1, 30, vec![item(32, 1, 30)]),
+            ])
         );
     }
 }
