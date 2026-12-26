@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
+  type BackupOverview,
+  type BackupRun,
   type DescribedItem,
   type GameMode,
   type ItemGroup,
@@ -10,6 +12,7 @@ import {
   type ItemRecord,
   type Status,
 } from '../api'
+import { overlayBackup } from '../overlayCommands'
 import { recentSearches } from '../overlayRecent'
 import { overlaySearch } from '../overlaySearch'
 import { stubResizeObserver } from '../resizeObserver.fixture'
@@ -99,6 +102,7 @@ beforeEach(() => {
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
   recentSearches.value = []
+  Object.assign(overlayBackup, { running: false, run: null, refusal: null })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
 })
 
@@ -500,6 +504,7 @@ describe('recent searches', () => {
     await field(w).setValue('  ')
     await press(w, 'Enter')
     expect(recentSearches.value).toEqual([])
+    expect(w.find('.refused').exists()).toBe(false)
     expect(posted).toEqual([])
   })
 
@@ -550,6 +555,221 @@ describe('recent searches', () => {
     store.status = { ...store.status!, language: 'fr' }
     recentSearches.value = ['shako']
     expect((await open()).get('.section-title').text()).toBe('Recherches récentes')
+  })
+})
+
+describe('commands', () => {
+  const commands = (w: VueWrapper) => rows(w).map((r) => r.get('.command').text())
+  const greyed = (w: VueWrapper) => w.findAll('[aria-disabled="true"]').map((r) => r.get('.command').text())
+  const selected = (w: VueWrapper) => w.findAll('[aria-selected="true"]').map((r) => r.get('.command').text())
+  const NOT_YET = 'This command is not available yet.'
+
+  it('are listed with what they do as soon as "/" is typed; the ones to come are greyed', async () => {
+    const w = await open()
+    await type(w, '/')
+    expect(rows(w).map((r) => r.findAll('span').map((s) => s.text()))).toEqual([
+      ['/run', 'Count one more run', 'soon'],
+      ['/backup', 'Back up the saves now', 'Enter'],
+      ['/room', 'Find a mule with room for an item', 'soon'],
+      ['/spare', 'List the copies you can part with', 'soon'],
+      ['/cube', 'List the runes you can upgrade', 'soon'],
+      ['/goals', 'Open your goals', 'soon'],
+      ['/char', 'Show the resistances, speeds and quests of a character', 'soon'],
+      ['/fold', 'Fold the overlay', ''],
+    ])
+    expect(greyed(w)).toEqual(['/run', '/room', '/spare', '/cube', '/goals', '/char'])
+    expect(w.get('.section-title').text()).toBe('Commands')
+    expect(w.get('[role="listbox"]').attributes('aria-label')).toBe('Commands')
+    expect(w.find('.filters').exists()).toBe(false)
+  })
+
+  it('are never sent to the search of items', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    vi.mocked(api.items).mockClear()
+    await field(w).setValue(' /fo')
+    expect(commands(w)).toEqual(['/fold'])
+    expect(overlaySearch.results).toBeNull()
+    await vi.advanceTimersByTimeAsync(220)
+    store.revision++
+    await flushPromises()
+    w.unmount()
+    await open()
+    expect(api.items).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['/b', ['/backup']],
+    ['/R', ['/run', '/room']],
+    ['/room 2x3', ['/room']],
+  ])('that start with the word typed are listed: "%s"', async (text, listed) => {
+    const w = await open()
+    await type(w, text)
+    expect(commands(w)).toEqual(listed)
+  })
+
+  it('has a short message for an unknown one', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/zzz')
+    expect(rows(w)).toEqual([])
+    expect(w.find('.section-title').exists()).toBe(false)
+    expect(w.get('.empty').text()).toBe('No command with this name. Type / alone to see them all.')
+    await press(w, 'Enter')
+    expect(w.find('.refused').exists()).toBe(false)
+    expect(w.get('.empty').text()).toBe('No command with this name. Type / alone to see them all.')
+    expect(posted).toEqual([])
+  })
+
+  it('folds the overlay with /fold, chosen with the arrows, which skip the greyed ones', async () => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/')
+    expect(selected(w)).toEqual(['/backup'])
+    await press(w, 'ArrowUp')
+    expect(selected(w)).toEqual(['/backup'])
+    await press(w, 'ArrowDown')
+    expect(selected(w)).toEqual(['/fold'])
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[7].attributes('id'))
+    expect(rows(w)[7].text()).toContain('Enter')
+    await press(w, 'Enter')
+    expect(posted).toEqual([{ type: 'fold' }])
+    expect(field(w).element.value).toBe('')
+    expect(recentSearches.value).toEqual([])
+  })
+
+  it('chooses the first one that works again when the text changes', async () => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const w = await open()
+    await type(w, '/')
+    await press(w, 'ArrowDown')
+    await type(w, '/ ')
+    expect(selected(w)).toEqual(['/backup'])
+  })
+
+  it('does nothing at a click on a greyed one', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/')
+    await rows(w)[0].trigger('click')
+    expect(field(w).element.value).toBe('/')
+    expect(selected(w)).toEqual(['/backup'])
+    expect(posted).toEqual([])
+  })
+
+  it('says that a greyed one is not available yet on Enter, until the text changes', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/run')
+    expect(selected(w)).toEqual([])
+    expect(w.find('.refused').exists()).toBe(false)
+    await press(w, 'Enter')
+    expect(w.get('.refused').text()).toBe(NOT_YET)
+    expect(commands(w)).toEqual(['/run'])
+    expect(field(w).element.value).toBe('/run')
+    expect(posted).toEqual([])
+    expect(recentSearches.value).toEqual([])
+    await type(w, '/ru')
+    expect(w.find('.refused').exists()).toBe(false)
+  })
+
+  it('are announced under a blank field, in the language of the interface', async () => {
+    const w = await open()
+    expect(w.get('.command-hint').text()).toBe('Type / for the commands.')
+    store.status = { ...store.status!, language: 'fr' }
+    await type(w, '/')
+    expect(w.find('.command-hint').exists()).toBe(false)
+    expect(rows(w)[0].text()).toContain('bientôt')
+    expect(rows(w)[1].text()).toContain('Faire un backup maintenant')
+    expect(w.get('.section-title').text()).toBe('Commandes')
+  })
+})
+
+describe('command /backup', () => {
+  const report = (w: VueWrapper) => w.find('.report')
+  const run = (over: Partial<BackupRun> = {}) =>
+    ({
+      lastRun: {
+        startedAt: new Date(2026, 11, 26, 21, 14).toISOString(),
+        copiedFiles: 3,
+        unchangedFiles: 9,
+        error: null,
+        gitStatus: null,
+        gitMessage: null,
+        ...over,
+      },
+    }) as BackupOverview
+  async function backUp(w: VueWrapper) {
+    await type(w, '/backup')
+    await press(w, 'Enter')
+    await flushPromises()
+  }
+
+  it('backs up once, empties the field, and says that the backup runs, then its result', async () => {
+    let answer!: (o: BackupOverview) => void
+    vi.spyOn(api, 'runBackup').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const w = await open()
+    expect(report(w).exists()).toBe(false)
+    await backUp(w)
+    expect(field(w).element.value).toBe('')
+    expect(report(w).text()).toBe('Backup in progress…')
+    await type(w, '/b')
+    await rows(w)[0].trigger('click')
+    expect(api.runBackup).toHaveBeenCalledTimes(1)
+    answer(run())
+    await flushPromises()
+    expect(report(w).text()).toBe('Backed up at 09:14 PM: 3 files copied.')
+    expect(recentSearches.value).toEqual([])
+  })
+
+  it.each([
+    [1, 'Backed up at 09:14 PM: 1 file copied.'],
+    [0, 'Backed up at 09:14 PM: no change.'],
+  ])('says it when %i file was copied', async (copiedFiles, text) => {
+    vi.spyOn(api, 'runBackup').mockResolvedValue(run({ copiedFiles }))
+    const w = await open()
+    await backUp(w)
+    expect(report(w).text()).toBe(text)
+    expect(report(w).find('.error-text').exists()).toBe(false)
+  })
+
+  it('gives the refusal of the backend, in red, and can be asked again', async () => {
+    vi.spyOn(api, 'runBackup').mockRejectedValue(new ApiError(409, 'BACKUP_RUNNING', 'A backup is already running'))
+    const w = await open()
+    await backUp(w)
+    expect(report(w).text()).toBe('A backup is already running')
+    expect(report(w).find('.error-text').exists()).toBe(true)
+    vi.mocked(api.runBackup).mockResolvedValue(run())
+    await backUp(w)
+    expect(report(w).text()).toBe('Backed up at 09:14 PM: 3 files copied.')
+  })
+
+  it('gives the reason of a backup that failed, in red and alone', async () => {
+    vi.spyOn(api, 'runBackup').mockResolvedValue(run({ error: 'Disk full' }))
+    const w = await open()
+    await backUp(w)
+    expect(report(w).text()).toBe('Disk full')
+    expect(report(w).find('.error-text').exists()).toBe(true)
+  })
+
+  it('gives the reason of git under the copy done', async () => {
+    vi.spyOn(api, 'runBackup').mockResolvedValue(run({ gitStatus: 'ERROR', gitMessage: 'push refused' }))
+    const w = await open()
+    await backUp(w)
+    expect(report(w).get('p:not(.error-text)').text()).toBe('Backed up at 09:14 PM: 3 files copied.')
+    expect(report(w).get('.error-text').text()).toBe('push refused')
+  })
+
+  it('keeps its result when the panel shows again, until a text is typed', async () => {
+    vi.spyOn(api, 'runBackup').mockResolvedValue(run())
+    const w = await open()
+    await backUp(w)
+    w.unmount()
+    const again = await open()
+    expect(report(again).exists()).toBe(true)
+    await field(again).setValue('s')
+    expect(report(again).exists()).toBe(false)
   })
 })
 

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { instantMs } from '../api'
 import { noSaveInMode } from '../gameMode'
 import { formatDate, formatDayOf, formatHour, t, tCount, tItem } from '../i18n'
 import { useListKeys } from '../listKeys'
-import { overlaySearch as search, QUICK_FILTERS, type QuickFilter, searchOverlay } from '../overlaySearch'
+import { isCommand, overlaySearch as search, QUICK_FILTERS, type QuickFilter, searchOverlay } from '../overlaySearch'
+import { forgetBackup, matchingCommands, overlayBackup as backup, type OverlayCommand } from '../overlayCommands'
 import { usePostedHeight } from '../overlayHeight'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
@@ -23,15 +25,26 @@ onMounted(() => {
 onUnmounted(() => window.removeEventListener('focus', takeKeyboard))
 
 const typed = computed(() => search.q.trim())
+/** what the text asks for: the recent searches while it is blank */
+const mode = computed(() => {
+  if (!typed.value) return 'recent'
+  return isCommand(typed.value) ? 'commands' : 'results'
+})
 /** key of the chosen line of a list that is not the results */
 const chosenLine = ref<string | null>(null)
+/** Enter was pressed on a command that is not available yet */
+const refused = ref(false)
 
 let timer: number | undefined
 watch([() => search.q, () => search.filter, () => store.revision], ([q], [before]) => {
   clearTimeout(timer)
-  if (q !== before) chosenLine.value = null
-  // a blank text has nothing to wait for: the rows or the reason of a failure leave at once
-  if (q !== before && typed.value) timer = window.setTimeout(searchOverlay, 220)
+  if (q !== before) {
+    chosenLine.value = null
+    refused.value = false
+    if (typed.value) forgetBackup()
+  }
+  // a blank text and a command have nothing to wait for: the rows or the reason of a failure leave at once
+  if (q !== before && mode.value === 'results') timer = window.setTimeout(searchOverlay, 220)
   else void searchOverlay()
 })
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes
@@ -62,10 +75,10 @@ function filterBy(id: QuickFilter) {
 
 const rows = computed(() => search.results?.entries ?? [])
 
-/** a line that the arrows and Enter choose: its key, and what it does once chosen */
+/** a line of the list shown: its key, and what it does once chosen. Without `run`, it cannot be chosen */
 interface Line {
   id: string
-  run: () => void
+  run?: () => void
 }
 function openCard(key: string) {
   rememberSearch(typed.value)
@@ -76,29 +89,50 @@ function searchAgain(text: string) {
   rememberSearch(text)
   Object.assign(search, { q: text, filter: 'all' })
 }
+const commands = computed(() => matchingCommands(typed.value))
+function runCommand({ run }: OverlayCommand) {
+  if (!run) return
+  search.q = ''
+  run()
+}
+/** end of the line of a command: the key that runs the chosen one, or that it is still to come */
+function mentionOf(command: OverlayCommand, chosen: boolean) {
+  if (!command.run) return t('overlay.commandSoon')
+  return chosen ? t('overlay.enterKey') : ''
+}
 /** the list shown: its name, its lines, and the key of the chosen one */
-const shown = computed<{ title: string; lines: Line[]; chosen: string | null }>(() =>
-  typed.value
-    ? {
+const shown = computed<{ title: string; lines: Line[]; chosen: string | null | undefined }>(() => {
+  switch (mode.value) {
+    case 'recent':
+      return {
+        title: t('overlay.recent'),
+        lines: recentSearches.value.map((text) => ({ id: text, run: () => searchAgain(text) })),
+        chosen: chosenLine.value,
+      }
+    case 'commands':
+      return {
+        title: t('overlay.commands'),
+        lines: commands.value.map((c) => ({ id: c.name, run: c.run && (() => runCommand(c)) })),
+        // the first one that works is chosen at once: its name and Enter are enough
+        chosen: chosenLine.value ?? commands.value.find((c) => c.run)?.name,
+      }
+    case 'results':
+      return {
         title: t('tab.items'),
         lines: rows.value.map(({ key }) => ({ id: key, run: () => openCard(key) })),
         chosen: search.selected,
       }
-    : {
-        title: t('overlay.recent'),
-        lines: recentSearches.value.map((text) => ({ id: text, run: () => searchAgain(text) })),
-        chosen: chosenLine.value,
-      },
-)
+  }
+})
 const chosenIndex = computed(() => shown.value.lines.findIndex((line) => line.id === shown.value.chosen))
 const list = ref<HTMLElement | null>(null)
-/** arrows on the lines; without a chosen one, they take the first one */
+/** arrows on the lines that can be chosen; without a chosen one, they take the first one */
 const moveChoice = useListKeys(
-  () => shown.value.lines,
+  () => shown.value.lines.filter((line) => line.run),
   computed({
     get: () => shown.value.lines[chosenIndex.value] ?? null,
     set: (line) => {
-      if (typed.value) search.selected = line!.id
+      if (mode.value === 'results') search.selected = line!.id
       else chosenLine.value = line!.id
     },
   }),
@@ -109,8 +143,10 @@ const moveChoice = useListKeys(
 
 function onKey(e: KeyboardEvent) {
   if (e.key !== 'Enter') return moveChoice(e)
-  if (typed.value) rememberSearch(typed.value)
-  shown.value.lines[chosenIndex.value]?.run()
+  if (mode.value === 'results') rememberSearch(typed.value)
+  const chosen = shown.value.lines[chosenIndex.value]
+  if (chosen) chosen.run!()
+  else refused.value = mode.value === 'commands' && commands.value.length > 0
 }
 
 /** when the data were read: the time alone when it was today */
@@ -125,8 +161,24 @@ const readAt = computed(() => {
 const failure = computed(() => search.error || (store.offline ? t('offline') : ''))
 /** text in place of the rows, empty while the first answer is awaited */
 const message = computed(() => {
-  if (!typed.value) return recentSearches.value.length ? '' : t('favourites.searchHelp')
+  if (mode.value === 'recent') return recentSearches.value.length ? '' : t('favourites.searchHelp')
+  if (mode.value === 'commands') return commands.value.length ? '' : t('overlay.commandUnknown')
   return search.results && !rows.value.length ? (noSaveInMode.value ?? t('items.none')) : ''
+})
+
+/** what the last backup asked here did, empty when it failed */
+const backupDone = computed(() => {
+  if (backup.running) return t('backup.running')
+  const { run } = backup
+  if (!run || run.error) return ''
+  const time = formatHour(instantMs(run.startedAt))
+  const n = run.copiedFiles
+  return n ? tCount('overlay.backedUp', n, { time, n }) : t('overlay.backedUpNothing', { time })
+})
+/** why it failed, or why git refused its commit or its push once the files were copied */
+const backupFailure = computed(() => {
+  const { run, refusal } = backup
+  return refusal ?? run?.error ?? (run?.gitStatus === 'ERROR' ? run.gitMessage : null)
 })
 
 const surface = useTemplateRef('surface')
@@ -174,7 +226,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       <OverlayButton icon="fold" :label="t('overlay.fold')" @click="sendToShell({ type: 'fold' })" />
     </template>
 
-    <div class="filters" role="group" :aria-label="t('items.quality')">
+    <div v-if="mode !== 'commands'" class="filters" role="group" :aria-label="t('items.quality')">
       <button
         v-for="{ id, label } in filters"
         :key="id"
@@ -186,9 +238,13 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
         {{ label() }}
       </button>
     </div>
+    <div v-if="backupDone || backupFailure" class="report" role="status">
+      <p v-if="backupDone">{{ backupDone }}</p>
+      <p v-if="backupFailure" class="error-text">{{ backupFailure }}</p>
+    </div>
     <p v-if="failure" class="failure error-text" role="alert">{{ failure }}</p>
     <p v-else-if="message" class="empty">{{ message }}</p>
-    <h2 v-if="!typed && recentSearches.length" class="section-title">{{ shown.title }}</h2>
+    <h2 v-if="mode !== 'results' && shown.lines.length" class="section-title">{{ shown.title }}</h2>
     <!-- the press of the mouse on a row does not take the keyboard from the field -->
     <ul
       v-show="shown.lines.length"
@@ -199,7 +255,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       :aria-label="shown.title"
       @mousedown.prevent
     >
-      <template v-if="typed">
+      <template v-if="mode === 'results'">
         <OverlayResult
           v-for="(g, i) in rows"
           :id="`overlay-line-${i}`"
@@ -209,6 +265,22 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
           :selected="i === chosenIndex"
           @click="openCard(g.key)"
         />
+      </template>
+      <template v-else-if="mode === 'commands'">
+        <li
+          v-for="(c, i) in commands"
+          :id="`overlay-line-${i}`"
+          :key="c.name"
+          class="option text command-line"
+          role="option"
+          :aria-selected="i === chosenIndex"
+          :aria-disabled="c.run ? undefined : true"
+          @click="runCommand(c)"
+        >
+          <span class="command">{{ c.name }}</span>
+          <span class="what">{{ t(c.label) }}</span>
+          <span class="key">{{ mentionOf(c, i === chosenIndex) }}</span>
+        </li>
       </template>
       <template v-else>
         <li
@@ -224,6 +296,8 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
         </li>
       </template>
     </ul>
+    <p v-if="mode === 'recent'" class="hint command-hint">{{ t('overlay.commandHint') }}</p>
+    <p v-if="refused" class="hint refused" role="status">{{ t('overlay.commandNotYet') }}</p>
     <footer class="foot">
       <span v-if="readAt" class="read-at">{{ readAt }}</span>
       <span v-if="search.results && search.results.entryTotal > rows.length" class="rows-shown">
@@ -305,7 +379,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   border-bottom: 1px solid var(--border);
   cursor: pointer;
 }
-.option:hover {
+.option:hover:not([aria-disabled]) {
   background: color-mix(in srgb, var(--gold) 12%, transparent);
 }
 /* the same gold bar as every selection, over a light gold veil: the game shows through */
@@ -321,12 +395,59 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.command-line {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.command {
+  font-weight: 600;
+  color: var(--gold-pale);
+}
+.what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.key {
+  font-size: 13px;
+  color: var(--muted);
+}
+/* command that is not available yet: pale like a disabled button, but for the mention that says why */
+.command-line[aria-disabled] {
+  cursor: default;
+}
+.command-line[aria-disabled] > :not(.key) {
+  opacity: 0.45;
+}
 .section-title {
   margin: 0;
+}
+.hint {
+  margin: 0;
+  padding: 8px 2px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* a long reason of git scrolls: the panel keeps its height */
+.report {
+  max-height: 56px;
+  padding: 0 2px 8px;
+  overflow-y: auto;
+  font-size: 13.5px;
+}
+.report p {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 /* room for the message above the rows, in the height of the window */
 .failure ~ .results {
   max-height: 330px;
+}
+.report ~ .results {
+  max-height: 314px;
+}
+.report ~ .failure ~ .results {
+  max-height: 240px;
 }
 .foot {
   display: flex;
