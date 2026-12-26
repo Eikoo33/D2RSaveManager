@@ -1980,7 +1980,7 @@ components:
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
         maxFloatingCards: { type: integer, format: int32, minimum: 1, description: 'highest number of item cards shown at once (10 by default); set only in the file settings.json, never by this API' }
         overlayOpacity: { type: integer, format: int32, minimum: 10, maximum: 100, description: 'opacity of the surfaces of the overlay, in percent (50 by default)' }
-        overlayStartWithGame: { type: boolean, description: 'whether the overlay starts when the game starts (true by default); it stops when the game closes, whatever the value' }
+        overlayStartWithGame: { type: boolean, description: 'whether the overlay starts when the game starts (true by default); at the end of the game, the application asks it to stop, whatever the value' }
         overlayPlace: { type: string, enum: [left, centre, right], description: 'where the band and the panel of the overlay sit at the top of the screen (centre by default)' }
         overlayShortcut: { type: string, pattern: '^(Ctrl\+(Alt\+)?(Shift\+)?|Alt\+(Shift\+)?|Shift\+)(Space|Tab|[A-Z0-9]|F[1-9]|F1[0-2])$', description: 'keyboard shortcut that opens and folds the overlay (Ctrl+Space by default): at least one of Ctrl, Alt and Shift, in this order, then one key' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }

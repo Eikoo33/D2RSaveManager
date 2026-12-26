@@ -9,7 +9,7 @@ The state of each part of the overlay:
 | the [page of the overlay](../../technical/frontend.md#page-of-the-overlay) | its views exist |
 | the search, the settings view and the card | they work |
 | the [logic of the overlay](../../technical/architecture.md#d2r-overlay-modules) | written, in a crate of its own |
-| the windows above the game | the band, the panel and the card exist. The user has tried them in the game |
+| the windows above the game | the band, the panel and the card exist. They were tried in the game |
 
 The overlay is a small window of its own, above Diablo II: Resurrected. The player searches an item of the saves, judges a find and prepares the storage without leaving the game.
 

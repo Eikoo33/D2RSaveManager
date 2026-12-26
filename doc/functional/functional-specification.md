@@ -993,6 +993,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Searched**:
     - the name, the base, the code, the category and the quality;
     - the properties and set bonuses;
+    - for an ethereal item, the words "ethereal" and "éthéré", whatever the item language;
+    - for an item with sockets, the words "socketed" and "serti", whatever the item language;
+    - for an item with sockets, the number of sockets;
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
@@ -2598,7 +2601,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a start of the overlay asked while one already runs | information |
   | a stop asked a second time, for an overlay started by the application | information |
   | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
-  | the overlay that the application cannot start or stop, or that takes no order | warning |
+  | the overlay that the application cannot start | warning |
+  | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
@@ -3431,10 +3435,13 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The first time, the overlay opens on the search.
   - The search and the settings open right under the band. The card opens beside them. None of these windows covers another one.
   - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
+  - On a low screen, the card moves up. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the card of an item.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It also folds when the user goes to any other application.
-  - A click in a window of the overlay does not fold it.
-  - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it.
+  - A click in a window of the overlay does not fold it, with two exceptions:
+    - the arrow of the band;
+    - the button "Fold (Esc)" / "Replier (Échap)" of the search and of the settings.
+  - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
@@ -3484,7 +3491,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search. The message is above them.
     - A message in red takes the place of the other messages.
-    - When the field becomes blank, the rows and the reason of a failed search leave at once.
+    - When the field becomes blank, the rows and the reason of a failed search leave at once. While the backend does not answer, the message "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" stays.
   - **Failed search**: it starts again by itself.
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
@@ -3518,8 +3525,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   |---|---|
   | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
-  | the user quits the application from its icon | the overlay stops, then the application stops |
-  | a window of the overlay is closed | the overlay stops |
+  | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
+  | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
@@ -3532,10 +3539,17 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | it does not take the order to stop within 2 s | the application ends it by force | it goes on |
     | it still runs 5 s after its stop was asked | the application ends it by force | it goes on |
 
-    An overlay that has just started may not be able to take an order yet. The application then ends it by force at once.
-  - When the user quits from the icon, the application waits for the end of the overlay it started. It waits 5 s at most.
-  - When the application starts again within a few seconds, the overlay goes on. It then counts as started without the application.
-  - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game.
+    An overlay that the application has just started may not be able to take an order yet. The application then ends it by force at once.
+  - When the user quits from the icon, the application waits for the overlay before it stops:
+
+    | Overlay | The application waits until | At most |
+    |---|---|---|
+    | started by the application | the overlay ends | 5 s |
+    | started without it | the overlay takes the order | 2 s |
+
+    An overlay started without the application may not take the order in time. The application stops all the same. The overlay then stops by itself, about 20 s later.
+  - The application can stop in another way than from its icon, then start again within about 15 s. The overlay then goes on. It counts as started without the application. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
+  - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game. An overlay started without the application does not stop with the game either.
   - **Program that cannot start.** The application goes on without the overlay. The log gives the reason. The user can try again from the menu.
   - The menu of the notification-area icon has three commands for the overlay:
 
@@ -3631,7 +3645,10 @@ API errors are rendered in the interface language.
 
 - <a id="enf-07"></a>**ENF-07 Quality** (see [testing.md](../development/testing.md)):
   - 100% line and branch coverage. The only exception is the code of the overlay that acts on the desktop of the user.
-  - Mutation tests on every crate of the backend. The exception is the same.
+  - Mutation tests on every crate of the backend. They leave out three things:
+    - that same code of the overlay;
+    - the fakes that replace the outside world in the tests;
+    - the entry point of the development tool.
 
 - <a id="enf-08"></a>**ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 

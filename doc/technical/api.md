@@ -225,7 +225,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | [`maxFloatingCards`](configuration.md#maxfloatingcards) | integer from 1, `10` by default | the highest number of floating cards open at the same time on one screen ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Served only: a change request ignores it |
 | [`overlayOpacity`](configuration.md#overlayopacity) | 10–100, `50` by default | the opacity of the surfaces of the overlay, in percent |
-| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts with the game. The overlay stops when the game closes, whatever the value |
+| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts with the game. At the end of the game, the application asks the overlay to stop, whatever the value |
 | [`overlayPlace`](configuration.md#overlayplace) | `left` / `centre` / `right`, `centre` by default | where the overlay sits at the top of the screen |
 | [`overlayShortcut`](configuration.md#overlayshortcut) | a shortcut, `Ctrl+Space` by default | the shortcut that opens and folds the overlay. Its text follows a [fixed form](configuration.md#shortcut-of-the-overlay) |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
@@ -660,7 +660,7 @@ The search looks into these texts:
 | the item | the name, the base, the code of the base, the category, the quality |
 | its lines | the properties, the set bonuses |
 | an ethereal item | the words "ethereal" and "éthéré", whatever the item language |
-| an item with sockets | the words "socketed" and "serti", whatever the item language, and the number of sockets ("4 sockets") |
+| an item with sockets | the words "socketed" and "serti" and the number of sockets, whatever the item language. The word "sockets" always follows the number ("4 sockets", "1 sockets") |
 | each socketed item | the same texts as in the rows above |
 | the owner | its name, the location of the item, the class of the character |
 | an archived owner | its archive folder |

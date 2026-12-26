@@ -76,7 +76,7 @@ Both executables accept it. It asks the instance running on the same data folder
 
 ### Icon of the executables
 
-Both executables carry the project icon, shown by the Explorer and the Task Manager. The icon file is `crates/d2r-server/icons/d2r-save-manager.ico`. `build.rs` and `resources.rc` embed it through `embed-resource`.
+Both executables carry the project icon, shown by the Explorer and the Task Manager. The icon file is `crates/d2r-server/icons/d2r-save-manager.ico`. `build.rs` and `resources.rc` embed it through `embed-resource`. `d2r-overlay.exe` carries the same icon. Its own `build.rs` and `resources.rc` embed the same file.
 
 ### `--open`
 
@@ -90,8 +90,8 @@ Both executables accept it.
 ### Notification-area icon
 
 - Its menu: open the interface, back up now, rescan, start or stop the overlay, open its settings, status (game, overlay, last backup), open the logs folder, quit.
-- The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder. It looks once, when it starts.
-- The setup installs this program. It can be missing, for example in a local build. The menu then shows nothing about the overlay. The application runs as if the overlay did not exist. The log says once per start that the program is missing.
+- The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder. It looks once, when it starts. It does not look when the setting `d2r.tray` is `false`.
+- The setup installs this program. It can be missing, for example in a local build. The menu then shows nothing about the overlay. The application runs as if the overlay did not exist. When the executable looks for the program and does not find it, it writes one line in the log.
 - The menu is in the interface language.
 - Setting `d2r.tray`: see [configuration.md](../technical/configuration.md#notification-area-icon).
 
@@ -548,7 +548,7 @@ The script works in four steps:
 2. The script crops each size from that screenshot.
 3. It writes the multi-size `.ico` **twice**:
    - `installer/windows/d2r-save-manager.ico`: the icon of the setup;
-   - `backend/crates/d2r-server/icons/d2r-save-manager.ico`: the icon of the executables.
+   - `backend/crates/d2r-server/icons/d2r-save-manager.ico`: the icon of the executables, `d2r-overlay.exe` included.
 4. It writes the other files cropped from the same screenshot:
    - `backend/crates/d2r-server/icons/tray-32.rgba`: the icon of the notification area, the 32 px image as raw RGBA;
    - `frontend/public/favicon-16.png` and `favicon-32.png`: the icons of the browser tab.
