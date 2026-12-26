@@ -14,6 +14,14 @@ describe('normalised search text', () => {
     expect(normalizeSearchText('Œil, cœur, Ægis, nævus')).toBe('oeil, coeur, aegis, naevus')
   })
 
+  it('writes a curly apostrophe as a straight one', () => {
+    expect(normalizeSearchText('L’Arc d’Ondal')).toBe("l'arc d'ondal")
+  })
+
+  it('writes a no-break space as a space', () => {
+    expect(normalizeSearchText('Sceau\u00A0: Rancœur')).toBe('sceau : rancoeur')
+  })
+
   it('keeps the spaces, the digits and the punctuation', () => {
     expect(normalizeSearchText('  +2 à  Sorcière ')).toBe('  +2 a  sorciere ')
   })

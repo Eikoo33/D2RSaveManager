@@ -44,6 +44,17 @@ describe('filter of the items of a sheet', () => {
       [eye.item.name],
     ])
   })
+
+  it('finds a curly apostrophe by a straight one, and a straight one by a curly one', () => {
+    const etlich = record('L’Œil d’Etlich', 'Amulette', [])
+    const khalim = record("Khalim's Eye", 'Eye', [])
+    const found = (text: string) => [etlich, khalim].filter(itemFilter(text)).map((r) => r.item.name)
+    expect(["l'oeil", 'l’œil', 'khalim’s'].map(found)).toEqual([
+      [etlich.item.name],
+      [etlich.item.name],
+      [khalim.item.name],
+    ])
+  })
 })
 
 describe('items left out by a filter', () => {
