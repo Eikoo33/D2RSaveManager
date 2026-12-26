@@ -13,8 +13,8 @@ import OverlaySettings from './OverlaySettings.vue'
 import OverlayStage from './OverlayStage.vue'
 
 /**
- * Root of the page of the overlay (overlay.html). A window of the overlay shows one view: the one of its address, then
- * the ones that the shell orders. An ordinary browser shows them all (OverlayStage).
+ * Root of the page of the overlay (overlay.html). A window of the overlay shows one view: the one of its address. An
+ * ordinary browser shows them all (OverlayStage).
  */
 const native = hasNativeShell()
 const view = shallowRef(viewOf(location.hash))
@@ -32,7 +32,7 @@ watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
 
 let stopFollowing: () => void
 onMounted(() => {
-  stopFollowing = followShell((ordered) => (view.value = ordered))
+  stopFollowing = followShell()
   window.addEventListener('hashchange', readAddress)
   window.addEventListener('keydown', foldOnEscape)
 })

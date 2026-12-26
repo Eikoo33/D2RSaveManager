@@ -4847,20 +4847,17 @@ The `x` and `y` of `moveCard` are the distances from the point of the press, to 
 
 The messages of a card do not name it. The shell knows which window sent them. The fake shell has every card in one page, so it cannot know. A card therefore gives its key as the second argument of `sendToShell`. This argument never goes into the message.
 
-A view never changes by itself after a message. The shell answers with a new address or with an order. It can also close the window.
+A view never changes by itself after a message. The shell changes it with a new address. It can also close the window.
 
-**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. The list of orders is closed too (type `ShellOrder`):
+**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. There is one order (type `ShellOrder`):
 
 | Order | What the page does |
 |---|---|
-| `{"type":"showSearch"}` | shows the search |
-| `{"type":"showSettings"}` | shows the settings |
-| `{"type":"showCard","itemId":"…"}` | shows the card of this item |
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works). The view does not change |
 
 [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 
-The page ignores any other order. An order does not change the address of the page. The program of the overlay sends only `shortcut`. It changes the view with a new address.
+The page ignores any other order. An order never changes the view. Only a new address does.
 
 ### Fake shell
 
@@ -4884,8 +4881,8 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - `quit` removes every surface, the band and the pinned cards included (`stopped`). The page stays empty. A reload or a new address brings the surfaces back.
   - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them.
   - The next opening shows the last view again: the search or the settings. The first opening shows the search.
-- An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
-- An address or an order shows its view alone. It closes every other card, even pinned.
+- An address opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
+- An address shows its view alone. It closes every other card, even pinned.
 - `contentHeight` does nothing here. In one page, a surface already has the height of its content.
 - `grabCard` and `moveCard` do nothing here. The cards have no window to move.
 - The number of cards has no limit here.
