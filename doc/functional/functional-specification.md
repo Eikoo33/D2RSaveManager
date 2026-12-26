@@ -938,7 +938,7 @@ The interface is a web application, served on the user's machine by the backend,
     - on the sheet of a character or of a shared stash, the card keeps its height and the sheet scrolls;
     - in the Transfer tab, the card stays inside the window and scrolls inside itself. The rolls give their height first, then the description, then the favourite lists. The owner, the place, the size and the buttons of the card always stay in view.
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
-  - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item. A value per character level does not show as a roll. Example: the life of the runeword Fortitude.
+  - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
 
 - <a id="ef-obj-06"></a>**EF-OBJ-06** Tab "Copies" of a runeword: a box of its copies, exactly like the box of a unique.
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
