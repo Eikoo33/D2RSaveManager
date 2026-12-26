@@ -152,7 +152,7 @@ A value the game picked in a range when it made a unique item, a set item or a r
 |---|---|
 | `place` | the list of the item that holds the line of the value: `properties` or `setBonuses`. `sockets` stands for the number of sockets, the field `sockets` of the item |
 | `line` | the index of the line in that list. Absent when the card has no line for the value |
-| `value` | the value of the item, without what its sockets add. For a runeword, without what its superior base adds either. Null when the item does not hold the property |
+| `value` | the value of the item, without what its sockets or the superior base of a runeword add. Null when the item does not hold the property |
 | `min`, `max` | the range of the game tables. `max` is the best value, also in a negative range (-90 to -70). For `sockets`, `max` is never above what the base takes |
 | `inRange` | true when `value` is between `min` and `max`, both included. False when `value` is null |
 | `text` | the text of the roll alone, in the item language. Present only without `line`, and never for `sockets` |
@@ -181,9 +181,9 @@ The last example is the life per level of Fortitude.
 - An item that is not identified has its rolls too, like its `properties`.
 - A socketed item can split "All Resistances" into four lines. `line` is then the line of the fire resistance.
 - A minimum damage and a maximum damage are two rolls that can have the same `line`.
-- The text of the line can show a higher number than `value`. The line adds the socketed items, and the superior base of a runeword.
+- The text of the line can show a higher number than `value`. The line also counts the socketed items and the superior base of a runeword.
 - `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
-- The life per level of the runeword Fortitude has another unit than its line: `value` 8 is 8 eighths of a point per level. Its line shows "+90 to Life (Based on Character Level)" at level 90.
+- The life per level of the runeword Fortitude is in eighths of a point per level. Its line has another unit. Example: `value` is 8, for 8 eighths of a point per level. At level 90, the line shows "+90 to Life (Based on Character Level)".
 - Some texts write a minus themselves. The roll shown as "-5% to Enemy Magic Resistance" has the `value` 5.
 - A roll of a statistic without text in the game is not served: `maxdurability`, `item_extrablood`, `coldlength`.
 - A socketed unique jewel has its own `rolls`, in `socketed`.
@@ -1111,7 +1111,7 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `kind` | string | `unique`, `setItem`, `rune` or `runeword` |
 | `baseName` | string or null | the name of the base, in the item language. Null for a runeword |
 | `state` | string or null | the `state` of `CollectionEntry`, in the global collection of the mode shown. Null when this collection is not started or cannot be read |
-| `copyCount` | integer | the number of copies the last scan holds, those in a socket included, see below |
+| `copyCount` | integer | the number of copies the last scan holds. It includes the copies in a socket. See below |
 | `socketedCount` | integer | how many of these copies are in a socket of another item |
 
 `copyCount` by kind of entry:
@@ -1122,17 +1122,17 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | a runeword | each item, whatever its base |
 | a rune | each rune. A stack counts its quantity |
 
-The search results (`GET /items`) list no item in a socket. For a unique, a set item or a runeword, they hold `copyCount` − `socketedCount` copies. A runeword has one row per category of base there.
+The search results (`GET /items`) list no item in a socket. For a unique, a set item or a runeword, they hold `copyCount` − `socketedCount` copies. In these results, a runeword has one row per category of base.
 
-Example: two copies, one of them in a socket, give `copyCount` 2 and `socketedCount` 1.
+Example: one copy in a socket and one copy outside give `copyCount` 2 and `socketedCount` 1.
 
 `state` and `copyCount`:
 
 | `state` | `copyCount` |
 |---|---|
-| `owned` | 1 or more. All the copies can be in sockets: a unique jewel, a rune |
+| `owned` | 1 or more. A unique jewel or a rune can have all its copies in sockets |
 | `notOwned` | 0 |
-| `missing` | 0, or more when the collection did not record the copy |
+| `missing` | 0 without a copy. 1 or more when the collection did not record the copy |
 
 The collection does not record a rune in two cases:
 

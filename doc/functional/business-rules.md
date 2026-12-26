@@ -2629,7 +2629,7 @@ Exile allows the item type `pala` (paladin items). This type descends from no ca
 
 Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt`, `weapons.txt` and `armor.txt` (`gemsockets`), `itemtypes.txt` (`MaxSockets1` to `MaxSockets3`); reference saves.
 
-Two copies of the same unique, or of the same runeword, can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
+Two copies of the same unique can have different values. So can two copies of the same runeword. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
 
 A row of `uniqueitems.txt`, `setitems.txt` or `runes.txt` names properties. A property is a code of `properties.txt`, such as `str` (strength). Each property has four columns:
 
@@ -2727,7 +2727,7 @@ The reference saves hold these properties with fixed values. They show which sta
 
 **Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item.
 
-A base takes a limited number of sockets. The column `gemsockets` of `weapons.txt` and `armor.txt` gives it. The range of the table can go above it. The range shown then stops at what the base takes:
+A base takes a limited number of sockets. The column `gemsockets` of `weapons.txt` and `armor.txt` gives this limit. The maximum of the table can be above the limit. The range shown then stops at the limit:
 
 | Item | Base | Range of the table | The base takes | Range shown |
 |---|---|---|---|---|
@@ -2735,8 +2735,8 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 | Heaven's Light | Mighty Scepter | 1 to 3 | 2 | 1 to 2 |
 
 - The game never gives more sockets than the base takes. This is deduced from the game, to check. The two copies of Aldur's Rhythm in the reference saves have 3 and 2 sockets.
-- The minimum of the table is always below what the base takes. So it never changes.
-- The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). It depends on the level of the item. It is never lower than the range shown, at the level of each row (`lvl`). So the application does not read it.
+- The minimum of the table is always below this limit. So the minimum never changes.
+- The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). This second limit depends on the level of the item. At the level of each row (`lvl`), it is never lower than the maximum shown. So the application does not read this second limit.
 
 **Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is not a roll. No unique nor set item has a range on this function.
 
@@ -2745,8 +2745,8 @@ Only one row of the game has such a range: the runeword Fortitude (`runes.txt`).
 - Its property `hp/lvl` goes from 8 to 12, without parameter.
 - A reference save holds a Fortitude with the value 8 on `item_hp_perlevel`.
 - The game picks the value in this range. This is deduced from the game, to check.
-- The value is in eighths of a point of life per level. 8 gives 1 point per level, 12 gives 1.5.
-- The card shows the life for the level of the character. Example: "+90 to Life (Based on Character Level)" at level 90, for the value 8.
+- The value is in eighths of a point of life per level. The value 8 gives 1 point per level. The value 12 gives 1.5 points.
+- The card shows the life for the level of the character. Example: at level 90, the value 8 shows "+90 to Life (Based on Character Level)".
 
 #### Properties that are never rolls
 
@@ -2767,7 +2767,7 @@ Their minimum and maximum can differ, but they mean something else.
 Two other cases are never rolls:
 
 - The functions 20 (`indestruct`), 23 (`ethereal`) and 24 (`reanimate`, `state`) give a fixed property. Their minimum and maximum are equal in every row.
-- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. `runes.txt` has one, `eternity-update` of the runeword Eternity. The tables do not say what they do.
+- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. `runes.txt` has one such code: `eternity-update`, on the runeword Eternity. The tables do not say what they do.
 
 No unique item, set item nor runeword gives a range to another function.
 
@@ -2831,9 +2831,14 @@ A missing value cannot be a value of 0. No range holds 0.
 
 - The range applies to the value that the item itself saves. What its sockets add does not count.
 - A line of the card can show another value. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets. Its own value is 22.
-- A runeword adds its own statistics to those of its base. The range applies to those of the runeword alone. Example: a superior base with 15% of enhanced damage, and the runeword Insight with 240%. The card shows 255%. The value of the roll is 240. This is deduced from the save format, to check: no reference save holds a runeword in a superior base.
+- A runeword adds its own statistics to those of its base. The range applies to the statistics of the runeword alone.
+  - Example: a superior base has 15% of enhanced damage. The runeword Insight gives 240%. The card shows 255%. The value of the roll is 240.
+  - This is deduced from the save format, to check. No reference save holds a runeword in a superior base.
 - One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage. Each one has its range.
-- One roll can give several statistics the same value, such as the four resistances. The card then shows one line. A socketed item can split it into one line per statistic. Example: a jewel of fire resistance changes the fire resistance alone. The card then shows four lines. The range goes with one line only, the one of the first statistic: the fire resistance or the strength.
+- One roll can give several statistics the same value, such as the four resistances. The card then shows one line.
+- A socketed item can split this line into one line per statistic.
+  - Example: a jewel of fire resistance changes the fire resistance alone. The card then shows four lines.
+  - The range goes with the line of the first statistic only. This statistic is the fire resistance or the strength.
 - A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. How the save holds these rolls is deduced from the game, to check.
 
 #### Item not identified

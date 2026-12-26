@@ -1555,10 +1555,10 @@ The parameter `q`:
 - The route searches the name of the entry. It does not search the name of its base.
 - The route searches the catalogue of the kind of game shown. It never finds an item outside this catalogue, even when a save holds it.
 - The route searches and gives the name in the item language ([`itemLanguage`](configuration.md#itemlanguage)).
-- The entries whose whole name is `q` come first. Accents and capitals are ignored. The others follow in the order of the catalogue.
+- The entries whose whole name is `q` come first. This comparison ignores accents and capitals. The others follow in the order of the catalogue.
 - The answer holds every match, without page nor limit. The whole catalogue holds 676 entries at most.
-- `copyCount` counts the copies of the last scan. The copies in a socket are included.
+- `copyCount` counts the copies of the last scan. It includes the copies in a socket.
 - `socketedCount` tells how many of these copies are in a socket.
-- `state` needs the last scan and the collection. So an entry never found can have copies (see [data-model.md](data-model.md#collection)).
+- `state` depends on the last scan and on the collection. An entry the collection never recorded can still have copies (see [data-model.md](data-model.md#collection)).
 - The route records nothing. It is served while D2R runs.
 

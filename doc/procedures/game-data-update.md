@@ -482,7 +482,7 @@ What the columns are:
 | `namestr` | item tables | key of the name in the strings |
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
-| `gemsockets` | item tables | highest number of sockets the base takes. The range of the sockets of a unique or set item stops there |
+| `gemsockets` | item tables | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
 | `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed weapon a barbarian holds in one hand |
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
@@ -516,13 +516,13 @@ What the readers do:
 | Reader | What it does |
 |---|---|
 | `uniques_and_sets.rs` | unique items and set items with their properties, set names and set bonuses |
-| `runewords.rs` | runewords with their properties, found by the string id of their name |
+| `runewords.rs` | runewords with their properties. A runeword is found by the string id of its name |
 | `collection_catalogue.rs` | the catalogue of the collection, built from the readers above and the codec tables: no table of its own |
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
-| `properties/columns.rs` | the properties of a row: their code, their parameter (a number or the name of a skill), their minimum and their maximum |
-| `properties/ranges.rs` | which properties of a unique item, a set item or a runeword have a range of values, and where the item saves the value: a stat, or its number of sockets |
+| `properties/columns.rs` | the properties of a row. Each one has a code, a parameter (a number or the name of a skill), a minimum and a maximum |
+| `properties/ranges.rs` | which properties of a unique item, a set item or a runeword have a range of values. It also tells where the item saves the value: in a stat, or in its number of sockets |
 | `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
@@ -555,9 +555,9 @@ What the columns are:
 | `Name` | `runes.txt` | key of the name of the runeword |
 | `complete` | `runes.txt` | 1 when the game makes the runeword. The collection counts only those |
 | `Rune1` … `Rune6` | `runes.txt` | the runes of the runeword, in order. The collection shows them |
-| `T1Code1` … `T1Code7` | `runes.txt` | the properties of the runeword, those of its runes left out |
+| `T1Code1` … `T1Code7` | `runes.txt` | the properties of the runeword. The properties of its runes are left out |
 | `T1Param1` … `T1Param7` | `runes.txt` | the parameter of each property: a number or the name of a skill |
-| `T1Min1` … `T1Min7`, `T1Max1` … `T1Max7` | `runes.txt` | the minimum and the maximum of each property. A runeword owned shows the range of its values |
+| `T1Min1` … `T1Min7`, `T1Max1` … `T1Max7` | `runes.txt` | the minimum and the maximum of each property. An owned runeword shows the range of its values |
 | `name` | affix tables | key of the name of the affix |
 | `levelreq` | `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` | required level |
 | `Name` | `lowqualityitems.txt` | key of the name ("Crude", "Cracked"…) |
@@ -1096,7 +1096,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
    | a runeword, a changed range of one | `every_runeword_is_classified` | `properties/ranges.rs` | the same numbers, for the rows of `runes.txt` |
-   | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game, the sockets left out. It also checks the rules under this table |
+   | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game. The sockets are left out. It also checks the rules under this table |
    | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | the items whose table gives more sockets than the base takes |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
@@ -1104,8 +1104,8 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks three rules on each value with a range saved on a stat:
 
    - its range does not hold 0;
-   - its text shows the number saved, apart from the sign. The life per level of the runeword Fortitude is the only exception, which the test names;
-   - no other property of the same list adds to it. The properties of the row are one list, the own set bonuses of a set item are another one.
+   - its text shows the number saved, apart from the sign. The life per level of the runeword Fortitude is the only exception. The test names it;
+   - no other property of the same list adds to it. The properties of the row are one list. The own set bonuses of a set item are another list.
 
    It also counts the values without text. There are nine in each kind of game.
 
