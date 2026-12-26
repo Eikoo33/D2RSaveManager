@@ -5,6 +5,7 @@
 use std::process::ExitCode;
 
 use d2r_server::logging::install_globally;
+use global_hotkey::hotkey::HotKey;
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager};
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
@@ -18,22 +19,37 @@ use crate::{event, startup, win32};
 /// The desktop of the Windows session.
 struct UserDesktop;
 
+/// A shortcut taken from Windows, given back once dropped.
+struct TakenShortcut {
+    manager: GlobalHotKeyManager,
+    key: HotKey,
+}
+
+impl Drop for TakenShortcut {
+    fn drop(&mut self) {
+        // refused: Windows gives it back with the window of the manager
+        let _ = self.manager.unregister(self.key);
+    }
+}
+
 impl Desktop for UserDesktop {
     const VISIBLE: bool = true;
 
-    type Shortcut = GlobalHotKeyManager;
+    type Shortcut = TakenShortcut;
 
+    /// Only the first handler given to `global-hotkey` counts: it is the same for every shortcut.
     fn take_shortcut(
         &self,
+        key: HotKey,
         events: EventLoopProxy<Event>,
-    ) -> Result<GlobalHotKeyManager, global_hotkey::Error> {
+    ) -> Result<TakenShortcut, global_hotkey::Error> {
         let manager = GlobalHotKeyManager::new()?;
-        manager.register(event::shortcut())?;
+        manager.register(key)?;
         GlobalHotKeyEvent::set_event_handler(Some(event::on_shortcut(move |event| {
             // refused once the loop has ended: nothing left to do
             let _ = events.send_event(event);
         })));
-        Ok(manager)
+        Ok(TakenShortcut { manager, key })
     }
 
     fn show(&self, window: &Window) {

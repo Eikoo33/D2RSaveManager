@@ -2543,7 +2543,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
 ### 4.17 Logs
 
-The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
+The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). The overlay writes a log of its own, in the same format. The application can read that log too. The filter by level and the number of events are the same. When the overlay never ran, its log has no event. Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
 
 - <a id="ef-jrn-01"></a>**EF-JRN-01** What the log records, in English, each line with its date, its level and its category:
 
@@ -2609,6 +2609,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that stops because the application no longer answers | information |
   | a second overlay that ends at once, because one already runs on the same data folder | information |
   | an order of the notification-area icon received by the overlay | information |
+  | a stop of the overlay asked in its panel | information |
+  | the shortcut that the overlay listens to, at its start and after a change | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | a card of the overlay closed because too many cards are open | information |
@@ -2665,7 +2667,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
 
 - <a id="ef-jrn-04"></a>**EF-JRN-04** "Open the logs folder" / "Ouvrir le dossier des journaux" opens the folder of the log files in the Explorer of Windows. It is a button of the Log tab, a button of the Data tab and an entry of the menu of the notification-area icon.
 
-- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
+- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The application never sends the log anywhere. The zip of an export holds the log of the overlay ([EF-DON-01](#ef-don-01)). That log leaves the machine only with that zip. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
 - <a id="rg-jrn-02"></a>**RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
 
@@ -3336,10 +3338,11 @@ The data of the application live in its data folder ([storage.md](../technical/s
   |---|---|
   | the settings | the buffers of the items to move |
   | the collection of each game mode | the versions set aside: characters, collections and dated collections |
-  | the dated collection of each game mode | the logs |
+  | the dated collection of each game mode | the log of the application |
   | the trophies of each game mode | the technical files of the data folder |
-  | the favourite lists of each game mode | |
+  | the favourite lists of each game mode | the files of the browser engine of the overlay |
   | the history of the scans and the history of the backups | the saves of the game |
+  | the log of the overlay, with its older files | |
 
   - The Data tab lists what the export holds and what it does not hold. The saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
@@ -3383,6 +3386,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
      "Import" stays disabled until an answer is picked. The bottom of the window says why: "Choose which dated collections you keep." / "Choisissez les collections datées à garder.". This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
   3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept.
+     - The log of the overlay is not imported. This machine keeps its own.
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore ([EF-COL-11](#ef-col-11)). One choice of the user covers the whole zip.
      - A trophy of the zip can have the start date of the dated collection in progress. It then ends that dated collection, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete.
@@ -3422,6 +3426,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
+  - The shortcut that opens the overlay is a setting too. It has no field yet. Its default is Ctrl + Space. [EF-OVL-02](#ef-ovl-02) says how the overlay follows it.
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
   - Three light gold backgrounds do not follow the opacity: the chosen filter, the chosen row and the row under the pointer.
@@ -3433,6 +3438,16 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
 
+  - A keyboard shortcut opens the overlay above the game. The same shortcut folds it. It is Ctrl + Space by default.
+  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change within about 5 s, without a restart.
+  - Another program may already use the shortcut:
+
+    | Case | What happens |
+    |---|---|
+    | the overlay already has a shortcut | the overlay keeps it. It still works |
+    | the overlay has no shortcut: every one was refused since its start | the overlay goes on without a shortcut. The user opens it with a click on the band |
+
+    In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. If the window of the game is not found or is minimised, it shows on the main screen. No setting chooses the screen.
@@ -3556,6 +3571,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
   | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
+  | the panel of the overlay asks for the stop | the overlay stops, as with the menu of the icon |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |

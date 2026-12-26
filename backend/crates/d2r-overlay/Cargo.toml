@@ -17,6 +17,8 @@ all = "warn"
 cast_possible_truncation = "warn"
 
 [dependencies]
+# The shortcut of the overlay, as the settings write it.
+d2r-app = { path = "../d2r-app" }
 # The configuration, the address of the interface and the logs, those of the backend.
 d2r-server = { path = "../d2r-server" }
 # The folder of the settings, which is the data folder, and the process of the game.

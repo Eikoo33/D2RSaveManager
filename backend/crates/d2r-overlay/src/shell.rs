@@ -4,7 +4,10 @@
 
 use std::ops::ControlFlow;
 
-use crate::overlay::{CardId, Command, Event, Overlay};
+use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+
+use crate::overlay::{CardId, Command, Event, Overlay, Window};
+use crate::page_message::PageMessage;
 use crate::placement::{Place, Places};
 
 /// Why a window could not be created or changed (English text for the logs).
@@ -52,6 +55,13 @@ pub(crate) trait OverlayWindows {
 
     /// Gives `card` this height, in logical pixels.
     fn resize_card(&mut self, card: CardId, height: f64);
+
+    /// Listens to the shortcut `wanted`, or keeps the former one if the system refuses it.
+    /// Whether what [`OverlayWindows::tell_shortcut`] says has changed.
+    fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool;
+
+    /// Tells the page of the panel the shortcut listened to and the one refused.
+    fn tell_shortcut(&mut self) -> Result<(), Failure>;
 }
 
 /// The overlay, started on its windows.
@@ -75,6 +85,7 @@ impl Shell {
         event: Event,
         windows: &mut impl OverlayWindows,
     ) -> ControlFlow<()> {
+        let quit = event == Event::Page(Window::Panel, PageMessage::Quit);
         for command in self.overlay.handle(event) {
             match command {
                 Command::ShowPanel => {
@@ -111,7 +122,18 @@ impl Shell {
                 Command::CloseCard(card) => windows.close_card(card),
                 Command::ResizePanel(height) => windows.resize_panel(height),
                 Command::ResizeCard(card, height) => windows.resize_card(card, height),
-                Command::Stop => return ControlFlow::Break(()),
+                Command::TakeShortcut(wanted) => {
+                    if windows.take_shortcut(wanted) {
+                        tell_shortcut(windows);
+                    }
+                }
+                Command::TellShortcut => tell_shortcut(windows),
+                Command::Stop => {
+                    if quit {
+                        tracing::info!("Order of the panel page received: quit");
+                    }
+                    return ControlFlow::Break(());
+                }
             }
         }
         ControlFlow::Continue(())
@@ -132,6 +154,11 @@ impl Shell {
     }
 }
 
+/// Tells the page of the panel the shortcut of the overlay.
+fn tell_shortcut(windows: &mut impl OverlayWindows) {
+    done("tell the shortcut to the settings", windows.tell_shortcut());
+}
+
 /// What `result` gives; its failure is logged, `action` naming what was asked.
 fn done<T>(action: &str, result: Result<T, Failure>) -> Option<T> {
     result
@@ -144,6 +171,7 @@ mod tests {
     use std::num::NonZeroU32;
     use std::ops::ControlFlow;
 
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
 
@@ -162,6 +190,8 @@ mod tests {
         broken: bool,
         /// Where the windows go before the opening of the panel.
         moved: Option<Places>,
+        /// Whether a shortcut taken changes what the page knows.
+        shortcut_changed: bool,
         asked: Vec<String>,
     }
 
@@ -225,6 +255,15 @@ mod tests {
 
         fn resize_card(&mut self, card: CardId, height: f64) {
             self.asked.push(format!("{card:?} height: {height}"));
+        }
+
+        fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool {
+            self.asked.push(format!("take {wanted}"));
+            self.shortcut_changed
+        }
+
+        fn tell_shortcut(&mut self) -> Result<(), Failure> {
+            self.note("tell the shortcut".to_owned(), ())
         }
     }
 
@@ -341,6 +380,25 @@ mod tests {
     }
 
     #[test]
+    fn a_change_of_the_shortcut_is_told_to_the_page_at_once_or_when_it_asks() {
+        let chosen = Event::ShortcutChosen(OverlayShortcut::default());
+        let asked = Event::Page(Window::Panel, PageMessage::AskShortcut);
+        for (shortcut_changed, event, expected) in [
+            (true, &chosen, &["take Ctrl+Space", "tell the shortcut"][..]),
+            (false, &chosen, &["take Ctrl+Space"]),
+            (false, &asked, &["tell the shortcut"]),
+        ] {
+            let windows = FakeWindows {
+                shortcut_changed,
+                ..FakeWindows::default()
+            };
+            let (done, logs) = after(windows, std::slice::from_ref(event));
+            assert_eq!(done, expected);
+            assert_eq!(logs, []);
+        }
+    }
+
+    #[test]
     fn the_keyboard_refused_by_windows_is_logged_once_per_opening() {
         let windows = FakeWindows {
             keyboard_refused: true,
@@ -368,6 +426,7 @@ mod tests {
             Event::Page(Window::Panel, PageMessage::OpenSettings),
             open_card("7"),
             open_card("7"),
+            Event::Page(Window::Panel, PageMessage::AskShortcut),
         ];
         let (asked, logs) = after(windows, &events);
         // nothing is left of a card that failed: its row opens it again
@@ -377,6 +436,7 @@ mod tests {
                 "close CardId(0)",
                 "CardId(1) at 1296, 60: http://127.0.0.1:8080/overlay.html#/card/7",
                 "close CardId(1)",
+                "tell the shortcut",
             ]
         );
         let failure = |what: &str| (Level::ERROR, format!("Cannot {what}: broken"));
@@ -387,6 +447,7 @@ mod tests {
                 failure("change the view of the panel of the overlay"),
                 failure("show a card of the overlay"),
                 failure("show a card of the overlay"),
+                failure("tell the shortcut to the settings of the overlay"),
             ]
         );
     }
@@ -422,6 +483,23 @@ mod tests {
                 ControlFlow::Break(())
             );
             assert_eq!(windows.asked, Vec::<String>::new());
+        }
+    }
+
+    #[test]
+    fn a_stop_asked_by_the_panel_is_logged_and_one_of_another_page_is_ignored() {
+        let quit = |from| {
+            let event = Event::Page(from, PageMessage::Quit);
+            let mut shell = started();
+            captured(|| shell.handle(event, &mut FakeWindows::default()))
+        };
+        let asked = "Order of the panel page received: quit".to_owned();
+        assert_eq!(
+            quit(Window::Panel),
+            (ControlFlow::Break(()), vec![(Level::INFO, asked)])
+        );
+        for from in [Window::Band, Window::Card(CardId(0))] {
+            assert_eq!(quit(from), (ControlFlow::Continue(()), vec![]));
         }
     }
 }

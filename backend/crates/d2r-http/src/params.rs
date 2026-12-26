@@ -104,6 +104,8 @@ pub(crate) enum ParameterType {
     ExportFormat,
     /// A level of the logs: `error`, `warn`, `info` or `debug`.
     LogLevel,
+    /// The process whose logs are read: `application` or `overlay`.
+    LogSource,
     /// A collection shown: `global`, `dated` or `trophy`.
     CollectionShown,
     /// A choice of the dated collection: `keep` or `replace`.
@@ -147,6 +149,9 @@ impl ToErrorReport for InvalidParameter {
             }
             ParameterType::LogLevel => {
                 text(language, "error.parameter.logLevelExpected").to_owned()
+            }
+            ParameterType::LogSource => {
+                text(language, "error.parameter.logSourceExpected").to_owned()
             }
             ParameterType::CollectionShown => {
                 text(language, "error.parameter.collectionExpected").to_owned()
