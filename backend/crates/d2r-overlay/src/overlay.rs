@@ -140,6 +140,8 @@ pub enum Command {
     TellShortcut,
     /// Tells the page of the panel that the card of the row of this key has closed.
     TellCardClosed(String),
+    /// Tells the page of this window, the band or a card, whether the panel is open.
+    TellPanel(Window, bool),
     /// Asks the backend for the settings at once, without waiting for the next reading.
     ReadSettings,
     /// Closes every window and ends the process.
@@ -348,6 +350,9 @@ impl Overlay {
             (_, Event::Page(Window::Panel, PageMessage::AskShortcut)) => {
                 vec![Command::TellShortcut]
             }
+            (_, Event::Page(Window::Band, PageMessage::AskPanel)) => {
+                vec![self.tell_panel(Window::Band)]
+            }
             // folded too: the answer to a save may come after the fold
             (_, Event::Page(Window::Panel, PageMessage::SettingsSaved)) => {
                 vec![Command::ReadSettings]
@@ -365,14 +370,28 @@ impl Overlay {
 
     /// Shows the panel, on a gesture of the player only: it takes the keyboard.
     fn open(&mut self) -> Vec<Command> {
-        let mut commands = vec![];
-        if matches!(self.state, State::Folded) {
-            commands.extend(self.cards.iter().map(|card| Command::UnfreezeCard(card.id)));
+        self.foreground = Held::NotYet;
+        if matches!(self.state, State::Open) {
+            return vec![Command::ShowPanel];
         }
         self.state = State::Open;
-        self.foreground = Held::NotYet;
+        let unfrozen = self.cards.iter().map(|card| Command::UnfreezeCard(card.id));
+        let mut commands: Vec<Command> = unfrozen.collect();
         commands.push(Command::ShowPanel);
+        commands.extend(self.tell_panel_to_all());
         commands
+    }
+
+    /// Tells the page of `window` whether the panel is open.
+    fn tell_panel(&self, window: Window) -> Command {
+        Command::TellPanel(window, matches!(self.state, State::Open))
+    }
+
+    /// Tells the page of the band and that of each card whether the panel is open.
+    fn tell_panel_to_all(&self) -> impl Iterator<Item = Command> {
+        let cards = self.cards.iter().map(|card| Window::Card(card.id));
+        let pages = std::iter::once(Window::Band).chain(cards);
+        pages.map(|window| self.tell_panel(window))
     }
 
     /// Folds the open panel once the game has had the foreground for two looks in a row, after
@@ -406,6 +425,7 @@ impl Overlay {
             }
         }
         commands.push(Command::HidePanel);
+        commands.extend(self.tell_panel_to_all());
         commands
     }
 
@@ -469,6 +489,9 @@ impl Overlay {
         let Some(index) = self.cards.iter().position(|card| card.id == id) else {
             return vec![];
         };
+        if message == PageMessage::AskPanel {
+            return vec![self.tell_panel(Window::Card(id))];
+        }
         let card = &mut self.cards[index];
         match (self.state, message) {
             // sent before the fold and received after it, "unpin" closes the card like the fold
@@ -585,8 +608,14 @@ mod tests {
     const NOBODY: Event = Event::Foreground(Foreground::None);
     const ASK_SHORTCUT: Event = page(Window::Panel, PageMessage::AskShortcut);
     const SETTINGS_SAVED: Event = page(Window::Panel, PageMessage::SettingsSaved);
+    const ASK_PANEL: Event = page(Window::Band, PageMessage::AskPanel);
     const QUIT: Event = page(Window::Panel, PageMessage::Quit);
     const CENTRE: Event = Event::PlaceChosen(OverlayPlace::Centre);
+
+    /// What the opening of the panel does without a card.
+    const OPENED: [Command; 2] = [Command::ShowPanel, Command::TellPanel(Window::Band, true)];
+    /// What the fold does without a card.
+    const FOLDED: [Command; 2] = [Command::HidePanel, Command::TellPanel(Window::Band, false)];
 
     fn shortcut_chosen() -> Event {
         Event::ShortcutChosen(OverlayShortcut::default())
@@ -718,7 +747,7 @@ mod tests {
                 [take.clone(), Command::ShowBand]
             );
             assert_eq!(overlay.handle(chosen), [take]);
-            assert_eq!(overlay.handle(SHORTCUT), [Command::ShowPanel]);
+            assert_eq!(overlay.handle(SHORTCUT), OPENED);
         }
     }
 
@@ -733,7 +762,7 @@ mod tests {
             // neither the panel nor its settings open once the place is known
             let shown = [Command::TakePlace(OverlayPlace::Centre), Command::ShowBand];
             assert_eq!(overlay.handle(CENTRE), shown);
-            assert_eq!(overlay.handle(SHORTCUT), [Command::ShowPanel]);
+            assert_eq!(overlay.handle(SHORTCUT), OPENED);
         }
     }
 
@@ -762,14 +791,14 @@ mod tests {
     #[test]
     fn the_shortcut_or_a_click_on_the_band_opens_the_panel() {
         for gesture in [SHORTCUT, TOGGLE] {
-            assert_eq!(last_commands(&[gesture]), [Command::ShowPanel]);
+            assert_eq!(last_commands(&[gesture]), OPENED);
         }
     }
 
     #[test]
     fn the_shortcut_the_band_or_a_fold_hides_the_open_panel() {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
-            assert_eq!(last_commands(&[SHORTCUT, gesture]), [Command::HidePanel]);
+            assert_eq!(last_commands(&[SHORTCUT, gesture]), FOLDED);
         }
     }
 
@@ -778,7 +807,7 @@ mod tests {
     #[test]
     fn a_page_only_acts_for_its_own_window() {
         use Window::{Band, Panel};
-        let fold = [&close_card(0)[..], &[Command::HidePanel]].concat();
+        let fold = [&close_card(0)[..], &FOLDED].concat();
         for (message, senders, commands) in [
             (PageMessage::Toggle, &[Band][..], &fold[..]),
             (PageMessage::Fold, &[Panel, CARD], &fold),
@@ -832,7 +861,7 @@ mod tests {
     #[test]
     fn only_the_band_opens_the_folded_overlay() {
         for (from, commands) in [
-            (Window::Band, &[Command::ShowPanel][..]),
+            (Window::Band, &OPENED[..]),
             (Window::Panel, &[]),
             (CARD, &[]),
         ] {
@@ -967,21 +996,24 @@ mod tests {
                 [
                     &[Command::FreezeCard(CardId(0))],
                     &close_card(1)[..],
-                    &[Command::HidePanel],
+                    &FOLDED,
+                    &[Command::TellPanel(CARD, false)],
                 ]
                 .concat()
             );
         }
         for (opening, commands) in [
-            (SHORTCUT, vec![Command::ShowPanel]),
-            (TOGGLE, vec![Command::ShowPanel]),
-            (TRAY_SETTINGS, vec![navigate(SETTINGS), Command::ShowPanel]),
+            (SHORTCUT, &[][..]),
+            (TOGGLE, &[]),
+            (TRAY_SETTINGS, &[navigate(SETTINGS)]),
         ] {
             let events = [&two_cards()[..], &[FOLD, opening]].concat();
-            let position = commands.len() - 1;
-            let mut expected = commands;
-            expected.insert(position, Command::UnfreezeCard(CardId(0)));
-            assert_eq!(last_commands(&events), expected);
+            let unfreeze = [Command::UnfreezeCard(CardId(0))];
+            let tell = [Command::TellPanel(CARD, true)];
+            assert_eq!(
+                last_commands(&events),
+                [commands, &unfreeze, &OPENED, &tell].concat()
+            );
         }
         // already open: nothing to give back
         let events = [&two_cards()[..], &[TRAY_SETTINGS, TRAY_SETTINGS]].concat();
@@ -1238,7 +1270,7 @@ mod tests {
         );
         assert_eq!(
             last_commands(&[SHORTCUT, open_card("/Eikar#1"), CLOSE_CARD, FOLD]),
-            [Command::HidePanel]
+            FOLDED
         );
     }
 
@@ -1289,12 +1321,12 @@ mod tests {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
             assert_eq!(
                 last_commands(&[SHORTCUT, open_card("/Eikar#1"), gesture]),
-                [&close_card(0)[..], &[Command::HidePanel]].concat()
+                [&close_card(0)[..], &FOLDED].concat()
             );
         }
         assert_eq!(
             last_commands(&[SHORTCUT, open_card("/Eikar#1"), FOLD, SHORTCUT]),
-            [Command::ShowPanel]
+            OPENED
         );
     }
 
@@ -1330,8 +1362,8 @@ mod tests {
             let mut overlay = started();
             overlay.handle(SHORTCUT);
             overlay.handle(OPEN_SETTINGS);
-            assert_eq!(overlay.handle(FOLD), [Command::HidePanel]);
-            assert_eq!(overlay.handle(gesture), [Command::ShowPanel]);
+            assert_eq!(overlay.handle(FOLD), FOLDED);
+            assert_eq!(overlay.handle(gesture), OPENED);
             // the settings are still there: only the search has to be loaded
             assert_eq!(overlay.handle(OPEN_SETTINGS), []);
             assert_eq!(overlay.handle(OPEN_SEARCH), [navigate(SEARCH)]);
@@ -1342,7 +1374,7 @@ mod tests {
     fn the_icon_opens_the_settings_even_when_the_overlay_is_folded() {
         assert_eq!(
             last_commands(&[TRAY_SETTINGS]),
-            [navigate(SETTINGS), Command::ShowPanel]
+            [&[navigate(SETTINGS)][..], &OPENED].concat()
         );
         assert_eq!(
             last_commands(&[SHORTCUT, TRAY_SETTINGS]),
@@ -1479,19 +1511,16 @@ mod tests {
     #[test]
     fn the_panel_folds_with_its_card_when_the_player_goes_back_to_the_game() {
         for gesture in [SHORTCUT, TOGGLE] {
-            assert_eq!(
-                last_commands(&[gesture, OURS, GAME, GAME]),
-                [Command::HidePanel]
-            );
+            assert_eq!(last_commands(&[gesture, OURS, GAME, GAME]), FOLDED);
         }
         assert_eq!(
             last_commands(&[TRAY_SETTINGS, OURS, open_card("/Eikar#1"), GAME, GAME]),
-            [&close_card(0)[..], &[Command::HidePanel]].concat()
+            [&close_card(0)[..], &FOLDED].concat()
         );
         // folded for good: the shortcut opens it again
         assert_eq!(
             last_commands(&[SHORTCUT, OURS, GAME, GAME, GAME, SHORTCUT]),
-            [Command::ShowPanel]
+            OPENED
         );
     }
 
@@ -1507,7 +1536,7 @@ mod tests {
         ] {
             // still open: the shortcut folds it
             let events = [&[SHORTCUT], looks, &[SHORTCUT]].concat();
-            assert_eq!(last_commands(&events), [Command::HidePanel], "{looks:?}");
+            assert_eq!(last_commands(&events), FOLDED, "{looks:?}");
         }
     }
 
@@ -1522,7 +1551,7 @@ mod tests {
             &[SHORTCUT, OURS, GAME, TRAY_SETTINGS],
         ] {
             let events = [before, &[GAME, GAME, GAME, SHORTCUT]].concat();
-            assert_eq!(last_commands(&events), [Command::HidePanel], "{before:?}");
+            assert_eq!(last_commands(&events), FOLDED, "{before:?}");
         }
     }
 
@@ -1531,7 +1560,7 @@ mod tests {
         assert_eq!(last_commands(&[SHORTCUT, OURS, OTHER, OTHER, OTHER]), []);
         assert_eq!(
             last_commands(&[SHORTCUT, OURS, OTHER, OTHER, GAME, GAME]),
-            [Command::HidePanel]
+            FOLDED
         );
         // the overlay has not had the foreground: the player folds the panel
         assert_eq!(last_commands(&[SHORTCUT, OTHER, GAME, GAME, GAME]), []);
@@ -1616,6 +1645,8 @@ mod tests {
             Event::PlaceChosen(OverlayPlace::Left),
             ASK_SHORTCUT,
             SETTINGS_SAVED,
+            ASK_PANEL,
+            from_card(0, PageMessage::AskPanel),
             QUIT,
             CLOSE_CARDS,
             SHORTCUT,
@@ -1663,6 +1694,8 @@ mod tests {
             Event::PlaceChosen(OverlayPlace::Left),
             ASK_SHORTCUT,
             SETTINGS_SAVED,
+            ASK_PANEL,
+            from_card(0, PageMessage::AskPanel),
             QUIT,
         ]
     }
@@ -1704,6 +1737,7 @@ mod tests {
             | Command::ShowBand
             | Command::TellShortcut
             | Command::TellCardClosed(_)
+            | Command::TellPanel(..)
             | Command::ReadSettings
             | Command::Stop(_) => None,
         }
@@ -1736,6 +1770,8 @@ mod tests {
         /// The window that has the keyboard, the game when there is none.
         keyboard: Option<Window>,
         stopped: bool,
+        /// What each page was told of the panel, in the order of the commands.
+        told_open: Vec<(Window, bool)>,
     }
 
     impl Windows {
@@ -1748,6 +1784,7 @@ mod tests {
                 panel_height: 544.0,
                 keyboard: None,
                 stopped: false,
+                told_open: vec![],
             }
         }
 
@@ -1798,6 +1835,7 @@ mod tests {
                 | Command::TellShortcut
                 | Command::TellCardClosed(_)
                 | Command::ReadSettings => {}
+                Command::TellPanel(window, open) => self.told_open.push((*window, *open)),
                 Command::ShowBand => self.band_shown = true,
                 Command::Stop(_) => self.stopped = true,
             }
@@ -1912,6 +1950,46 @@ mod tests {
         });
     }
 
+    #[test]
+    fn the_band_and_a_card_ask_whether_the_panel_is_open_and_the_panel_does_not() {
+        let folded = [&two_cards()[..], &[FOLD]].concat();
+        for (before, open) in [(&two_cards()[..], true), (&folded, false)] {
+            for (from, told) in [
+                (Window::Band, Some(Window::Band)),
+                (CARD, Some(CARD)),
+                (Window::Panel, None),
+                // closed, or never opened
+                (Window::Card(CardId(7)), None),
+            ] {
+                let ask = page(from, PageMessage::AskPanel);
+                let events = [before, &[ask]].concat();
+                let told = told.map(|window| Command::TellPanel(window, open));
+                assert_eq!(last_commands(&events), Vec::from_iter(told), "{from:?}");
+            }
+        }
+    }
+
+    /// A page that was told, or that asked once loaded, always knows the state of the panel.
+    #[test]
+    fn the_band_and_the_open_cards_are_told_when_the_panel_opens_or_folds() {
+        at_each_event(|event, before, _, after| {
+            let mut told = after.told_open[before.told_open.len()..].to_vec();
+            if before.panel_shown == after.panel_shown {
+                // only the page that asks
+                let asks = matches!(event, Event::Page(_, PageMessage::AskPanel));
+                assert!(told.len() <= usize::from(asks), "{event:?} from {before:?}");
+            } else {
+                let cards = after.cards.iter().map(|card| Window::Card(card.id));
+                let pages = [Window::Band].into_iter().chain(cards);
+                let mut expected: Vec<_> = pages.map(|page| (page, after.panel_shown)).collect();
+                let by_page = |(page, _): &(Window, bool)| format!("{page:?}");
+                expected.sort_by_key(by_page);
+                told.sort_by_key(by_page);
+                assert_eq!(told, expected, "{event:?} from {before:?}");
+            }
+        });
+    }
+
     /// Whatever closes a card, or shows another row in its window, the row is told once.
     #[test]
     fn every_row_whose_card_closes_is_told_to_the_page_of_the_panel() {
@@ -1981,6 +2059,7 @@ mod tests {
                         | Command::TakePlace(_)
                         | Command::TellShortcut
                         | Command::TellCardClosed(_)
+                        | Command::TellPanel(..)
                         | Command::ReadSettings
                 ) {
                     assert_ne!(windows, previous, "{event:?} from {before:?}");

@@ -502,16 +502,30 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         Some(windows.go_to(windows.monitor, place))
     }
 
-    /// The order is lost when the page is not loaded yet: the page asks for it once it is.
     fn tell_shortcut(&mut self) -> Result<(), Failure> {
         let order = self.windows.shortcut.order();
         self.tell(Window::Panel, &order)
     }
 
-    fn tell(&mut self, _: Window, order: &str) -> Result<(), Failure> {
-        let Windows { panel, system, .. } = &*self.windows;
+    /// An order is lost when the page is not loaded yet: the page asks for it once it is.
+    fn tell(&mut self, window: Window, order: &str) -> Result<(), Failure> {
+        let Windows {
+            cards,
+            panel,
+            band,
+            system,
+            ..
+        } = &*self.windows;
+        let page = match window {
+            Window::Band => band.as_ref().map(|band| &band.surface.page),
+            Window::Panel => Some(&panel.page),
+            Window::Card(id) => {
+                let card = cards.iter().find(|card| card.id == id);
+                card.map(|card| &card.surface.page)
+            }
+        };
         let script = format!("window.overlayShell?.receive({order})");
-        system.run_script(&panel.page, &script)
+        page.map_or(Ok(()), |page| system.run_script(page, &script))
     }
 
     fn read_settings(&mut self) {
@@ -778,11 +792,16 @@ mod tests {
     const NEVER_ACTIVATE_CARD: &str = "never activate card 0";
     const CREATE_CARD_PAGE: &str = "create the page of card 0, Page(Card(CardId(0)), Fold): \
                                     http://127.0.0.1:8080/overlay.html#/card/7";
-    const SHOW_PANEL: [&str; 3] = [
+    const SHOW_PANEL: [&str; 4] = [
         "show the panel",
         "bring the panel to the front",
         "give the keyboard to the page of the panel",
+        BAND_TOLD_OPEN,
     ];
+    const BAND_TOLD_OPEN: &str = "run in the page of the band: \
+                                  window.overlayShell?.receive({\"open\":true,\"type\":\"panel\"})";
+    const BAND_TOLD_FOLDED: &str = "run in the page of the band: \
+                                    window.overlayShell?.receive({\"open\":false,\"type\":\"panel\"})";
 
     const SCREEN: Screen = Screen {
         width: 1920,
@@ -886,6 +905,14 @@ mod tests {
         format!(
             "run in the page of the panel: window.overlayShell?.receive(\
              {{\"listened\":{listened},\"refused\":{refused},\"type\":\"shortcut\"}})"
+        )
+    }
+
+    /// The gesture that tells the page of `window` whether the panel is open.
+    fn told_panel(window: &str, open: bool) -> String {
+        format!(
+            "run in the page of {window}: window.overlayShell?.receive(\
+             {{\"open\":{open},\"type\":\"panel\"}})"
         )
     }
 
@@ -1128,6 +1155,22 @@ mod tests {
     }
 
     #[test]
+    fn a_page_that_asks_whether_the_panel_is_open_is_answered_alone() {
+        let ask = |from| Event::Page(from, PageMessage::AskPanel);
+        let (gestures, _) = after("", &[ask(Window::Band), ask(CARD)]);
+        assert_eq!(gestures, [BAND_TOLD_FOLDED]);
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            from_card(PageMessage::PinCard),
+            open_card("8"),
+            ask(Window::Card(CardId(1))),
+        ];
+        let (gestures, _) = after("", &events);
+        assert_eq!(gestures.last(), Some(&told_panel("card 1", true)));
+    }
+
+    #[test]
     fn a_shortcut_refused_leaves_the_former_one_and_the_page_knows_both() {
         let events = [shortcut_chosen("Ctrl+Space"), shortcut_chosen("Alt+F5")];
         let (gestures, logs) = after("take the shortcut alt+F5", &events);
@@ -1254,6 +1297,7 @@ mod tests {
                 "enable the page of card 0",
                 "move card 0 to 2576, 152",
                 "resize card 0 to 304 x 474",
+                &told_panel("card 0", true),
             ]
         );
         // it then moves and grows on this screen
@@ -1270,6 +1314,7 @@ mod tests {
                 "enable the page of card 0",
                 "move card 0 to 308, 26",
                 "resize card 0 to 152 x 200",
+                &told_panel("card 0", true),
             ]
         );
     }
@@ -1282,7 +1327,7 @@ mod tests {
         gestures.taken();
         // the icon asks for the settings: the panel only takes the keyboard again
         follow(&mut session, &[Event::Tray(TrayOrder::OpenSettings)]);
-        assert_eq!(gestures.taken()[1..], SHOW_PANEL);
+        assert_eq!(gestures.taken()[1..], SHOW_PANEL[..3]);
         follow(&mut session, &[Event::ShortcutPressed]);
         gestures.taken();
         follow(&mut session, &[Event::ShortcutPressed]);
@@ -1429,11 +1474,12 @@ mod tests {
             ],
         );
         assert_eq!(
-            gestures[3..],
+            gestures[4..],
             [
                 "load in the page of the panel: http://127.0.0.1:8080/overlay.html#/settings",
                 "resize the panel to 640 x 300",
                 "hide the panel",
+                BAND_TOLD_FOLDED,
             ]
         );
     }
@@ -1449,7 +1495,7 @@ mod tests {
         ];
         let (gestures, _) = after("", &events);
         assert_eq!(
-            gestures[3..],
+            gestures[4..],
             [
                 CREATE_CARD,
                 NEVER_ACTIVATE_CARD,
@@ -1471,7 +1517,7 @@ mod tests {
         let events = [Event::ShortcutPressed, open_card("7"), open_card("8")];
         let (gestures, _) = after("", &events);
         assert_eq!(
-            gestures[6..],
+            gestures[7..],
             [
                 "raise card 0",
                 "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/8",
@@ -1492,7 +1538,7 @@ mod tests {
         ];
         let (gestures, logs) = after("", &events);
         assert_eq!(
-            gestures[6..],
+            gestures[7..],
             [
                 "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/7/pinned",
                 "create card 1 at 1616, 60, 304 x 728, visible",
@@ -1504,10 +1550,14 @@ mod tests {
                 "end of card 1",
                 &told_closed("8"),
                 "hide the panel",
+                BAND_TOLD_FOLDED,
+                &told_panel("card 0", false),
                 "enable the page of card 0",
                 "show the panel",
                 "bring the panel to the front",
                 "give the keyboard to the page of the panel",
+                BAND_TOLD_OPEN,
+                &told_panel("card 0", true),
             ]
         );
         assert_eq!(logs, []);
@@ -1564,6 +1614,7 @@ mod tests {
                     "end of card 0",
                     told,
                     "hide the panel",
+                    BAND_TOLD_FOLDED,
                 ],
             ),
             (
@@ -1573,6 +1624,8 @@ mod tests {
                     "disable the page of card 0",
                     front,
                     "hide the panel",
+                    BAND_TOLD_FOLDED,
+                    &told_panel("card 0", false),
                 ],
             ),
         ] {
@@ -1650,9 +1703,9 @@ mod tests {
         ] {
             let events = [Event::ShortcutPressed, open_card("7"), open_card("7")];
             let (gestures, logs) = after(refused, &events);
-            assert_eq!(gestures[3..3 + tried.len()], *tried);
+            assert_eq!(gestures[4..4 + tried.len()], *tried);
             assert_eq!(
-                gestures[3 + tried.len()..],
+                gestures[4 + tried.len()..],
                 [
                     &told_closed("7"),
                     "create card 1 at 1296, 60, 304 x 728, visible",
@@ -1672,7 +1725,7 @@ mod tests {
         let events = [Event::ShortcutPressed, open_card("7"), open_card("8")];
         let (gestures, logs) = after(refused, &events);
         assert_eq!(
-            gestures[6..],
+            gestures[7..],
             [
                 "raise card 0",
                 refused,
@@ -1756,7 +1809,8 @@ mod tests {
                 "end of the page of card 0",
                 "end of card 0",
                 &told_closed("7"),
-                "hide the panel"
+                "hide the panel",
+                BAND_TOLD_FOLDED,
             ]
         );
         assert_eq!(flow, ControlFlow::Wait);
@@ -1808,7 +1862,7 @@ mod tests {
         assert_eq!(gestures.taken(), Vec::<String>::new());
         wake(&mut session, LOOK_PAUSE, GAME);
         wake(&mut session, LOOK_PAUSE, GAME);
-        assert_eq!(gestures.taken(), ["hide the panel"]);
+        assert_eq!(gestures.taken(), ["hide the panel", BAND_TOLD_FOLDED]);
     }
 
     /// Finding the process of a window costs far more than a look.

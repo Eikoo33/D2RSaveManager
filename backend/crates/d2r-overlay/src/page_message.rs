@@ -36,6 +36,8 @@ pub enum PageMessage {
     ContentHeight(NonZeroU32),
     /// Asks which shortcut the overlay listens to, and which one it was refused.
     AskShortcut,
+    /// Asks whether the panel is open.
+    AskPanel,
     /// Says that the settings of the overlay have just been saved.
     SettingsSaved,
     /// Stops the overlay.
@@ -71,6 +73,7 @@ impl PageMessage {
                 Kind::OpenSettings => Ok(PageMessage::OpenSettings),
                 Kind::OpenSearch => Ok(PageMessage::OpenSearch),
                 Kind::AskShortcut => Ok(PageMessage::AskShortcut),
+                Kind::AskPanel => Ok(PageMessage::AskPanel),
                 Kind::SettingsSaved => Ok(PageMessage::SettingsSaved),
                 Kind::Quit => Ok(PageMessage::Quit),
                 Kind::OpenCard | Kind::ContentHeight | Kind::MoveCard => Err(RefusedMessage::Field),
@@ -124,6 +127,7 @@ enum Kind {
     OpenSearch,
     ContentHeight,
     AskShortcut,
+    AskPanel,
     SettingsSaved,
     Quit,
 }
@@ -172,6 +176,7 @@ mod tests {
                 PageMessage::ContentHeight(NonZeroU32::MAX),
             ),
             (r#"{"type":"askShortcut"}"#, PageMessage::AskShortcut),
+            (r#"{"type":"askPanel"}"#, PageMessage::AskPanel),
             (r#"{"type":"settingsSaved"}"#, PageMessage::SettingsSaved),
             (r#"{"type":"quit"}"#, PageMessage::Quit),
         ] {
@@ -236,6 +241,8 @@ mod tests {
             r#"{"type":"openSearch","height":300}"#,
             r#"{"type":"askShortcut","itemId":"/Eikar#0"}"#,
             r#"{"type":"askShortcut","height":300}"#,
+            r#"{"type":"askPanel","itemId":"/Eikar#0"}"#,
+            r#"{"type":"askPanel","height":300}"#,
             r#"{"type":"settingsSaved","itemId":"/Eikar#0"}"#,
             r#"{"type":"settingsSaved","height":300}"#,
             r#"{"type":"quit","itemId":"/Eikar#0"}"#,

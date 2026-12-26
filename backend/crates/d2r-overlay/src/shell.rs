@@ -157,6 +157,10 @@ impl Shell {
                 }
                 Command::TellShortcut => tell_shortcut(windows),
                 Command::TellCardClosed(key) => tell_card_closed(&key, windows),
+                Command::TellPanel(window, open) => {
+                    let told = windows.tell(window, &page_order::panel(open));
+                    done("tell the state of the panel to a page", told);
+                }
                 Command::ReadSettings => windows.read_settings(),
                 Command::Stop(cause) => {
                     if quit {
@@ -395,6 +399,9 @@ mod tests {
 
     const CARD: Window = Window::Card(CardId(0));
 
+    /// The band told that the panel opens.
+    const TOLD_OPEN: &str = r#"tell Band: {"open":true,"type":"panel"}"#;
+
     fn open_card(key: &str) -> Event {
         Event::Page(Window::Panel, PageMessage::OpenCard(key.to_owned()))
     }
@@ -483,6 +490,7 @@ mod tests {
             [
                 "panel height: 300",
                 "show the panel",
+                r#"tell Band: {"open":true,"type":"panel"}"#,
                 "panel: http://127.0.0.1:8080/overlay.html#/settings",
                 "CardId(0) at 1296, 60: http://127.0.0.1:8080/overlay.html#/card/unique%3A7",
                 "CardId(0) height: 200",
@@ -491,8 +499,12 @@ mod tests {
                 "move CardId(0) to 1290, 65",
                 "CardId(0) frozen: true",
                 "hide the panel",
+                r#"tell Band: {"open":false,"type":"panel"}"#,
+                r#"tell Card(CardId(0)): {"open":false,"type":"panel"}"#,
                 "CardId(0) frozen: false",
                 "show the panel",
+                r#"tell Band: {"open":true,"type":"panel"}"#,
+                r#"tell Card(CardId(0)): {"open":true,"type":"panel"}"#,
                 "close CardId(0)",
                 r#"tell Panel: {"itemId":"unique:7","type":"cardClosed"}"#,
                 "read the settings",
@@ -508,14 +520,19 @@ mod tests {
             ..FakeWindows::default()
         };
         let (asked, _) = after(windows(), &[Event::ShortcutPressed]);
-        assert_eq!(asked, ["show the panel"]);
+        assert_eq!(asked, ["show the panel", TOLD_OPEN]);
         let (asked, _) = after(
             windows(),
             &[height(Window::Panel, 500), Event::ShortcutPressed],
         );
         assert_eq!(
             asked,
-            ["panel height: 500", "panel height: 374", "show the panel"]
+            [
+                "panel height: 500",
+                "panel height: 374",
+                "show the panel",
+                TOLD_OPEN
+            ]
         );
     }
 
@@ -539,7 +556,7 @@ mod tests {
             let (asked, _) = after(windows, &events);
             let card = "http://127.0.0.1:8080/overlay.html#/card/8";
             assert_eq!(
-                asked[4..],
+                asked[5..],
                 [
                     "take the place left".to_owned(),
                     format!("CardId(1) at {corner}: {card}")
@@ -576,6 +593,8 @@ mod tests {
                 "move CardId(0) to 1296, 26",
                 "CardId(0) height: 374",
                 "show the panel",
+                TOLD_OPEN,
+                r#"tell Card(CardId(0)): {"open":true,"type":"panel"}"#,
             ]
         );
     }
@@ -606,7 +625,7 @@ mod tests {
             ..FakeWindows::default()
         };
         let (asked, logs) = after(windows, &[Event::ShortcutPressed]);
-        assert_eq!(asked, ["show the panel"]);
+        assert_eq!(asked, ["show the panel", TOLD_OPEN]);
         assert_eq!(
             logs,
             [(
@@ -632,7 +651,7 @@ mod tests {
         let (asked, logs) = after(windows, &events);
         // nothing is left of a card that failed: its row opens it again
         assert_eq!(
-            asked[3..],
+            asked[4..],
             [
                 "close CardId(0)",
                 r#"tell Panel: {"itemId":"7","type":"cardClosed"}"#,
@@ -647,6 +666,7 @@ mod tests {
             logs,
             [
                 failure("show the panel of the overlay"),
+                failure("tell the state of the panel to a page of the overlay"),
                 failure("change the view of the panel of the overlay"),
                 failure("show a card of the overlay"),
                 failure("tell a closed card to the panel of the overlay"),
