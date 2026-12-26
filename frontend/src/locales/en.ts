@@ -1112,6 +1112,7 @@ const messages = {
   'overlay.filter.bases': 'Bases',
   'overlay.readAt': 'Saves read at {time}',
   'overlay.readOn': 'Saves read on {date}',
+  'overlay.recent': 'Recent searches',
   'overlay.opacity': 'Opacity',
   'overlay.startWithGame': 'Start the overlay with the game',
   'overlay.stopsWithGame': 'The overlay stops when the game closes.',

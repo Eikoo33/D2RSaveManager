@@ -10,6 +10,7 @@ import {
   type ItemRecord,
   type Status,
 } from '../api'
+import { recentSearches } from '../overlayRecent'
 import { overlaySearch } from '../overlaySearch'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
@@ -97,6 +98,7 @@ beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
+  recentSearches.value = []
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
 })
 
@@ -449,6 +451,105 @@ describe('chosen row that leaves the results', () => {
       await type(w, 'shako ')
     })
     expect(chosen(w)).toEqual(['Harlequin Crest'])
+  })
+})
+
+describe('recent searches', () => {
+  const texts = (w: VueWrapper) => rows(w).map((r) => r.text())
+  const selected = (w: VueWrapper) => w.findAll('[aria-selected="true"]').map((r) => r.text())
+
+  it('takes the place of the help while the field is blank, the newest first', async () => {
+    recentSearches.value = ['faster cast', 'shako']
+    const w = await open()
+    expect(w.find('.empty').exists()).toBe(false)
+    expect(w.get('.section-title').text()).toBe('Recent searches')
+    expect(texts(w)).toEqual(['faster cast', 'shako'])
+    expect(w.get('[role="listbox"]').attributes('aria-label')).toBe('Recent searches')
+    await field(w).setValue('s')
+    expect(w.find('.section-title').exists()).toBe(false)
+    expect(rows(w)).toEqual([])
+    await vi.advanceTimersByTimeAsync(220)
+    expect(names(w)).toHaveLength(3)
+    expect(w.get('[role="listbox"]').attributes('aria-label')).toBe('Items')
+  })
+
+  it('has no title as long as nothing was searched', async () => {
+    expect((await open()).find('.section-title').exists()).toBe(false)
+  })
+
+  it('keeps a text when Enter is pressed or when a card opens, not at each key', async () => {
+    const w = await open()
+    await type(w, 'sha')
+    await type(w, 'shako')
+    expect(recentSearches.value).toEqual([])
+    await press(w, 'ArrowDown')
+    expect(recentSearches.value).toEqual([])
+    await press(w, 'Enter')
+    expect(recentSearches.value).toEqual(['shako'])
+    await type(w, ' ornate ')
+    await rows(w)[1].trigger('click')
+    expect(recentSearches.value).toEqual(['ornate', 'shako'])
+    await type(w, 'tyrael')
+    await press(w, 'Enter')
+    expect(recentSearches.value).toEqual(['tyrael', 'ornate', 'shako'])
+  })
+
+  it('keeps nothing when Enter is pressed in a blank field', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await field(w).setValue('  ')
+    await press(w, 'Enter')
+    expect(recentSearches.value).toEqual([])
+    expect(posted).toEqual([])
+  })
+
+  it('searches the one clicked among all the items, in one request, and puts it at the top', async () => {
+    const posted = nativeShell()
+    recentSearches.value = ['faster cast', 'shako']
+    overlaySearch.filter = 'set'
+    const w = await open()
+    await rows(w)[1].trigger('click')
+    await vi.advanceTimersByTimeAsync(220)
+    expect(field(w).element.value).toBe('shako')
+    expect(w.get('.filters [aria-pressed="true"]').text()).toBe('All')
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ q: 'shako', page: 0, size: 100 }]])
+    expect(names(w)).toHaveLength(3)
+    expect(recentSearches.value).toEqual(['shako', 'faster cast'])
+    expect(posted).toEqual([])
+  })
+
+  it('is chosen with the arrows and Enter; the results then have no chosen row', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    recentSearches.value = ['faster cast', 'shako', 'tyrael']
+    const w = await open()
+    expect(selected(w)).toEqual([])
+    await press(w, 'ArrowDown')
+    expect(selected(w)).toEqual(['faster cast'])
+    await press(w, 'ArrowDown')
+    expect(selected(w)).toEqual(['shako'])
+    expect(field(w).attributes('aria-expanded')).toBe('true')
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[1].attributes('id'))
+    expect((scroll.mock.contexts.at(-1) as Element).textContent).toContain('shako')
+    await press(w, 'Enter')
+    await vi.advanceTimersByTimeAsync(220)
+    expect(names(w)).toHaveLength(3)
+    expect(chosen(w)).toEqual([])
+    await type(w, '')
+    expect(selected(w)).toEqual([])
+  })
+
+  it('stays under the message when the backend does not answer', async () => {
+    recentSearches.value = ['shako']
+    store.offline = true
+    const w = await open()
+    expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
+    expect(texts(w)).toEqual(['shako'])
+  })
+
+  it('has its title in the language of the interface', async () => {
+    store.status = { ...store.status!, language: 'fr' }
+    recentSearches.value = ['shako']
+    expect((await open()).get('.section-title').text()).toBe('Recherches récentes')
   })
 })
 

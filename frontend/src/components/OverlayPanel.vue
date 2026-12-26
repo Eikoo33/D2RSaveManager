@@ -5,6 +5,7 @@ import { formatDate, formatDayOf, formatHour, t, tCount, tItem } from '../i18n'
 import { useListKeys } from '../listKeys'
 import { overlaySearch as search, QUICK_FILTERS, type QuickFilter, searchOverlay } from '../overlaySearch'
 import { usePostedHeight } from '../overlayHeight'
+import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
 import { store } from '../store'
 import OverlayButton from './OverlayButton.vue'
@@ -21,17 +22,18 @@ onMounted(() => {
 })
 onUnmounted(() => window.removeEventListener('focus', takeKeyboard))
 
+const typed = computed(() => search.q.trim())
+/** key of the chosen line of a list that is not the results */
+const chosenLine = ref<string | null>(null)
+
 let timer: number | undefined
-watch(
-  () => search.q,
-  (q) => {
-    clearTimeout(timer)
-    // a blank text has nothing to wait for: the rows or the reason of a failure leave at once
-    if (q.trim()) timer = window.setTimeout(searchOverlay, 220)
-    else void searchOverlay()
-  },
-)
-watch([() => search.filter, () => store.revision], () => void searchOverlay())
+watch([() => search.q, () => search.filter, () => store.revision], ([q], [before]) => {
+  clearTimeout(timer)
+  if (q !== before) chosenLine.value = null
+  // a blank text has nothing to wait for: the rows or the reason of a failure leave at once
+  if (q !== before && typed.value) timer = window.setTimeout(searchOverlay, 220)
+  else void searchOverlay()
+})
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes
 // back with the same saves
 watch(
@@ -59,27 +61,56 @@ function filterBy(id: QuickFilter) {
 }
 
 const rows = computed(() => search.results?.entries ?? [])
+
+/** a line that the arrows and Enter choose: its key, and what it does once chosen */
+interface Line {
+  id: string
+  run: () => void
+}
+function openCard(key: string) {
+  rememberSearch(typed.value)
+  search.selected = key
+  sendToShell({ type: 'openCard', itemId: key })
+}
+function searchAgain(text: string) {
+  rememberSearch(text)
+  Object.assign(search, { q: text, filter: 'all' })
+}
+/** the list shown: its name, its lines, and the key of the chosen one */
+const shown = computed<{ title: string; lines: Line[]; chosen: string | null }>(() =>
+  typed.value
+    ? {
+        title: t('tab.items'),
+        lines: rows.value.map(({ key }) => ({ id: key, run: () => openCard(key) })),
+        chosen: search.selected,
+      }
+    : {
+        title: t('overlay.recent'),
+        lines: recentSearches.value.map((text) => ({ id: text, run: () => searchAgain(text) })),
+        chosen: chosenLine.value,
+      },
+)
+const chosenIndex = computed(() => shown.value.lines.findIndex((line) => line.id === shown.value.chosen))
 const list = ref<HTMLElement | null>(null)
-const selectedRow = computed(() => rows.value.findIndex((g) => g.key === search.selected))
-/** arrows on the rows, each one held by its first copy; without a chosen row, they take the first one */
+/** arrows on the lines; without a chosen one, they take the first one */
 const moveChoice = useListKeys(
-  () => rows.value.map((g) => g.items[0]),
+  () => shown.value.lines,
   computed({
-    get: () => rows.value[selectedRow.value]?.items[0] ?? null,
-    set: (record) => (search.selected = rows.value.find((g) => g.items[0].id === record!.id)!.key),
+    get: () => shown.value.lines[chosenIndex.value] ?? null,
+    set: (line) => {
+      if (typed.value) search.selected = line!.id
+      else chosenLine.value = line!.id
+    },
   }),
   list,
   '[aria-selected="true"]',
   () => -1,
 )
 
-function choose(key: string) {
-  search.selected = key
-  sendToShell({ type: 'openCard', itemId: key })
-}
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Enter' && selectedRow.value !== -1) choose(rows.value[selectedRow.value].key)
-  else moveChoice(e)
+  if (e.key !== 'Enter') return moveChoice(e)
+  if (typed.value) rememberSearch(typed.value)
+  shown.value.lines[chosenIndex.value]?.run()
 }
 
 /** when the data were read: the time alone when it was today */
@@ -94,7 +125,7 @@ const readAt = computed(() => {
 const failure = computed(() => search.error || (store.offline ? t('offline') : ''))
 /** text in place of the rows, empty while the first answer is awaited */
 const message = computed(() => {
-  if (!search.q.trim()) return t('favourites.searchHelp')
+  if (!typed.value) return recentSearches.value.length ? '' : t('favourites.searchHelp')
   return search.results && !rows.value.length ? (noSaveInMode.value ?? t('items.none')) : ''
 })
 
@@ -122,8 +153,8 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
           role="combobox"
           aria-autocomplete="list"
           aria-controls="overlay-results"
-          :aria-expanded="rows.length > 0"
-          :aria-activedescendant="selectedRow === -1 ? undefined : `overlay-result-${selectedRow}`"
+          :aria-expanded="shown.lines.length > 0"
+          :aria-activedescendant="chosenIndex === -1 ? undefined : `overlay-line-${chosenIndex}`"
           @keydown="onKey"
         />
         <button
@@ -157,24 +188,41 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     </div>
     <p v-if="failure" class="failure error-text" role="alert">{{ failure }}</p>
     <p v-else-if="message" class="empty">{{ message }}</p>
+    <h2 v-if="!typed && recentSearches.length" class="section-title">{{ shown.title }}</h2>
     <!-- the press of the mouse on a row does not take the keyboard from the field -->
     <ul
-      v-show="rows.length"
+      v-show="shown.lines.length"
       id="overlay-results"
       ref="list"
       class="results"
       role="listbox"
-      :aria-label="t('tab.items')"
+      :aria-label="shown.title"
       @mousedown.prevent
     >
-      <OverlayResult
-        v-for="(g, i) in rows"
-        :id="`overlay-result-${i}`"
-        :key="g.key"
-        :group="g"
-        :selected="i === selectedRow"
-        @click="choose(g.key)"
-      />
+      <template v-if="typed">
+        <OverlayResult
+          v-for="(g, i) in rows"
+          :id="`overlay-line-${i}`"
+          :key="g.key"
+          class="option"
+          :group="g"
+          :selected="i === chosenIndex"
+          @click="openCard(g.key)"
+        />
+      </template>
+      <template v-else>
+        <li
+          v-for="(text, i) in recentSearches"
+          :id="`overlay-line-${i}`"
+          :key="text"
+          class="option text"
+          role="option"
+          :aria-selected="i === chosenIndex"
+          @click="searchAgain(text)"
+        >
+          {{ text }}
+        </li>
+      </template>
     </ul>
     <footer class="foot">
       <span v-if="readAt" class="read-at">{{ readAt }}</span>
@@ -252,6 +300,29 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   padding: 0;
   overflow-y: auto;
   list-style: none;
+}
+.option {
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.option:hover {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+}
+/* the same gold bar as every selection, over a light gold veil: the game shows through */
+.option[aria-selected='true'] {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
+}
+/* a line of text alone: 8 of them show without scrolling */
+.text {
+  padding: 0 8px;
+  overflow: hidden;
+  line-height: 34px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.section-title {
+  margin: 0;
 }
 /* room for the message above the rows, in the height of the window */
 .failure ~ .results {
