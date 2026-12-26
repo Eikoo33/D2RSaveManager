@@ -1072,6 +1072,30 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 The parts of a damage are a list of sources.
 
+### Attack rating of the character
+
+Rules: [Attack rating of the character](../functional/business-rules.md#attack-rating-of-the-character). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_attack_rating(kind, character, weapon_set)` | the attack rating of the character with a `WeaponSet`. Not served yet |
+| `AttackRating` | the result: `base`, `with_items` and `detail`, the lines by source |
+| `ClassDef.to_hit_factor` of `skills_and_classes` | the bonus of the class. An unknown class has none |
+| `placement::attributes::character_detailed_totals` | the statistics of the items that count, in total and by source. The values per level are already in their statistic |
+| `base_attack_rating` | the base: the own points of the wearer and its dexterity without items |
+| `PER_DEXTERITY`, `DEXTERITY_WITHOUT_RATING` | the 5 and the 7 of the formula. No table of the game gives them |
+| `attack_rating` | the total and the lines. The mercenary shares it. A new source of attack rating is one more line of its list |
+
+### Attack rating of the mercenary
+
+Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-rating-of-the-mercenary). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `mercenary_attack_rating(kind, character)` | the attack rating of the mercenary. `None` without a mercenary of known type and experience. Not served yet |
+| `MercenaryAttributes.attack_rating` of `mercenaries` | the attack rating of its type at its level. `Mercenaries::attributes` gives it |
+| `placement::attributes::mercenary_items_detailed_totals` | the statistics of the items of the mercenary, in total and by source |
+
 ### Advanced statistics
 
 `d2r-core` `statistics/advanced.rs` gives the lines of [Advanced statistics](../functional/business-rules.md#advanced-statistics).

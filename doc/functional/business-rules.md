@@ -2424,6 +2424,7 @@ In the formulas, `Level` is the level of that row.
 | dexterity ([`RG-DEP-08`](functional-specification.md#rg-dep-08)) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
 | life ([`EF-PERS-09`](functional-specification.md#ef-pers-09)) | `HP` + `HP/Lvl` × (L − `Level`) | whole points | none |
 | minimum and maximum damage | `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8 | eighths | down |
+| attack rating | `AR` + `AR/Lvl` × (L − `Level`) | whole points | none |
 | each resistance | `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4, the same for `ResistCold`, `ResistLightning`, `ResistPoison` | quarters | down: a **hypothesis** |
 
 What supports each formula:
@@ -2431,6 +2432,7 @@ What supports each formula:
 - **Strength, dexterity**: not checked in the game nor in D2MOO. The rows of the table are consistent with the formula for the dexterity. For the strength, some rows are one point above: the Rogue gives 76 at level 36 by the formula, 77 in its row.
 - **Strength, dexterity**: the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity.
 - **Damage**: the rows of the table follow from each other so. The desert mercenary has 24–31 at level 43, that is 7–14 + 4 × 34 / 8, and 67–74 at level 94 in Hell.
+- **Attack rating**: the rows of the table follow from each other so. The Rogue has 406 at level 36, that is 10 + 12 × 33.
 - **Resistances**: the rows of the table follow from each other so. The desert mercenary has 86 at level 43, that is 18 + 8 × 34 / 4.
 
 - The strength and the dexterity of a mercenary are not read in the save.
@@ -2652,6 +2654,93 @@ Example: the reference character Eikar, a level 95 warlock. Its dexterity is 20 
 - The game shows 259 with the weapon set II.
 - The total of the weapon set I is **to check** in the game.
 - Eikar does not meet the requirements of its boots, nor those of the staff of its weapon set I. They give nothing.
+
+### Attack rating of the character
+
+(Backlog task TASK-194)
+
+The attack rating decides the chance to hit of an attack. This rule gives the attack rating of a character with one weapon set, without its skills. The game shows it on its Character screen.
+
+The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
+
+#### Computation of the attack rating
+
+1. **Base**: 5 × (dexterity without items − 7) + the bonus of the class.
+2. **Flat bonus**: add the attack rating of the items.
+3. **Dexterity**: add 5 × the dexterity of the items.
+4. **Percent**: multiply the whole by (100 + the percent of the items) / 100. Round down once.
+
+| Term | Where it comes from |
+|---|---|
+| 5 points per point of dexterity | deduced from the game |
+| 7 points of dexterity taken away | deduced from the game |
+| the bonus of the class | `charstats.txt`, column `ToHitFactor`. It is negative for some classes |
+| the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
+| the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. It counts in `tohit`: see [Per character level stats](#per-character-level-stats) |
+| the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent`. The percent per level `item_tohitpercent_perlevel` counts in it. The percents of the items are added |
+| the percent applies to the whole, the base included | deduced from the game, **to check** |
+
+#### What gives no attack rating
+
+| Not counted | Why |
+|---|---|
+| the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out: deduced from the game |
+| the skills, the masteries and the auras | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+
+#### Lines of the attack rating
+
+The lines add up to the attack rating with the items:
+
+1. the base line;
+2. one line per item, own set bonus or whole set that adds attack rating, in the order of the statistics;
+3. the dexterity line: what the dexterity of the items adds;
+4. the percent line: what the percent of the items adds, rounded down;
+5. the rounding line. The values per level are rounded down source by source. This line holds the difference with the total.
+
+A line at 0 is left out.
+
+Example: the reference character Eikar, a warlock. The bonus of its class is 5. Its dexterity is 20 without its items and 27 with them.
+
+| Line | Weapon set I | Weapon set II |
+|---|---|---|
+| base, 5 × (20 − 7) + 5 | 70 | 70 |
+| first ring | + 28 | + 28 |
+| second ring | + 76 | + 76 |
+| dexterity, 5 × 7 | + 35 | + 35 |
+| **total** | **209** | **209** |
+
+- The game shows 209 with the weapon set II.
+- The total of the weapon set I is **to check** in the game.
+- Eikar has no percent. So this example does not check the percent.
+
+### Attack rating of the mercenary
+
+(Backlog task TASK-194)
+
+The attack rating of a mercenary, without its skills. **The whole computation is deduced from the game, to check.** No capture of the game confirms it.
+
+The computation is the one of the [character](#computation-of-the-attack-rating), with another base:
+
+1. **Base**: the attack rating of its type at its level + 5 × (dexterity without items − 7).
+2. **Flat bonus, dexterity and percent**: the same steps as for the character, with the items of the mercenary.
+
+| Term | Where it comes from |
+|---|---|
+| the attack rating of its type at its level | `hireling.txt`, columns `AR`, `AR/Lvl` and `Level`: see [Base values at level L](#base-values-at-level-l) |
+| 5 × (dexterity − 7) | deduced from the game, **to check**. It is the term of the character. No table says that a mercenary has it |
+| no bonus of a class | deduced from the game, **to check**. A mercenary is not a character of its equivalent class |
+| the bonuses of the items | the same statistics as for the character |
+
+What gives nothing and the lines are the same as for the character.
+
+Example: Ilda's mercenary, a desert mercenary hired in Hell, at level 90. Its dexterity is 161 without its items and 166 with them. The values are **to check** in the game.
+
+| Line | Attack rating |
+|---|---|
+| base: 1196 + 36 × 15 = 1736, + 5 × (161 − 7) = 770 | 2506 |
+| dexterity, 5 × 5 | + 25 |
+| percent: the 182 % of its runeword Insight | + 4606 |
+| **total** | **7137** |
 
 ### Horadric Cube
 
