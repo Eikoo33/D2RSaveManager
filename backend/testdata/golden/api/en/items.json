@@ -16,6 +16,7 @@
       "entries": [
         {
           "key": "set:69",
+          "catalogueKey": "set:69",
           "items": [
             {
               "id": "5a5bfa04",
@@ -94,6 +95,7 @@
         },
         {
           "key": "set:68",
+          "catalogueKey": "set:68",
           "items": [
             {
               "id": "de66c779",
@@ -247,6 +249,7 @@
         },
         {
           "key": "set:66",
+          "catalogueKey": "set:66",
           "items": [
             {
               "id": "cc81772a",
@@ -326,6 +329,7 @@
         },
         {
           "key": "item:9f2e5d7f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9f2e5d7f",
@@ -389,6 +393,7 @@
         },
         {
           "key": "item:16799bd4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "16799bd4",
@@ -452,6 +457,7 @@
         },
         {
           "key": "item:7a55cc6b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7a55cc6b",
@@ -515,6 +521,7 @@
         },
         {
           "key": "item:d327bad9",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d327bad9",
@@ -584,6 +591,7 @@
         },
         {
           "key": "item:a3a95457",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a3a95457",
@@ -648,6 +656,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#171",
@@ -702,6 +711,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#145",
+          "catalogueKey": "rune:r11",
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#145",
@@ -756,6 +766,7 @@
         },
         {
           "key": "item:e730ad0e",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e730ad0e",
@@ -814,6 +825,7 @@
         },
         {
           "key": "unique:345",
+          "catalogueKey": "unique:345",
           "items": [
             {
               "id": "66bc4e0f",
@@ -995,6 +1007,7 @@
         },
         {
           "key": "set:51",
+          "catalogueKey": "set:51",
           "items": [
             {
               "id": "db749517",
@@ -1057,6 +1070,7 @@
         },
         {
           "key": "unique:373",
+          "catalogueKey": "unique:373",
           "items": [
             {
               "id": "2d51edbf",
@@ -1130,6 +1144,7 @@
         },
         {
           "key": "item:/Lydia#69edc693",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#69edc693",
@@ -1189,6 +1204,7 @@
         },
         {
           "key": "item:Archive/Lydia#69edc693",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#69edc693",
@@ -1248,6 +1264,7 @@
         },
         {
           "key": "item:858aeaa7",
+          "catalogueKey": null,
           "items": [
             {
               "id": "858aeaa7",
@@ -1304,6 +1321,7 @@
         },
         {
           "key": "unique:380",
+          "catalogueKey": "unique:380",
           "items": [
             {
               "id": "694e23b8",
@@ -1415,6 +1433,7 @@
         },
         {
           "key": "unique:273",
+          "catalogueKey": "unique:273",
           "items": [
             {
               "id": "7de30d32",
@@ -1490,6 +1509,7 @@
         },
         {
           "key": "unique:5",
+          "catalogueKey": "unique:5",
           "items": [
             {
               "id": "1480f363",
@@ -1564,6 +1584,7 @@
         },
         {
           "key": "unique:301",
+          "catalogueKey": "unique:301",
           "items": [
             {
               "id": "5f60a9ad",
@@ -1658,6 +1679,7 @@
         },
         {
           "key": "unique:150",
+          "catalogueKey": "unique:150",
           "items": [
             {
               "id": "6fc643fd",
@@ -1735,6 +1757,7 @@
         },
         {
           "key": "unique:256",
+          "catalogueKey": "unique:256",
           "items": [
             {
               "id": "590a139c",
@@ -1803,6 +1826,7 @@
         },
         {
           "key": "item:5d67b158",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5d67b158",
@@ -1867,6 +1891,7 @@
         },
         {
           "key": "item:/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#2f020e91",
@@ -1947,6 +1972,7 @@
         },
         {
           "key": "item:Archive/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#2f020e91",
@@ -2027,6 +2053,7 @@
         },
         {
           "key": "item:d7b62b28",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d7b62b28",
@@ -2107,6 +2134,7 @@
         },
         {
           "key": "item:82077a13",
+          "catalogueKey": null,
           "items": [
             {
               "id": "82077a13",
@@ -2165,6 +2193,7 @@
         },
         {
           "key": "item:a342669f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a342669f",
@@ -2240,6 +2269,7 @@
         },
         {
           "key": "set:45",
+          "catalogueKey": "set:45",
           "items": [
             {
               "id": "92bc330d",
@@ -2301,6 +2331,7 @@
         },
         {
           "key": "unique:142",
+          "catalogueKey": "unique:142",
           "items": [
             {
               "id": "26e353e5",
@@ -2369,6 +2400,7 @@
         },
         {
           "key": "unique:207",
+          "catalogueKey": "unique:207",
           "items": [
             {
               "id": "6f9eaa28",
@@ -2442,6 +2474,7 @@
         },
         {
           "key": "unique:116",
+          "catalogueKey": "unique:116",
           "items": [
             {
               "id": "f1b5b219",
@@ -2516,6 +2549,7 @@
         },
         {
           "key": "unique:26",
+          "catalogueKey": "unique:26",
           "items": [
             {
               "id": "f632012f",
@@ -2593,6 +2627,7 @@
         },
         {
           "key": "item:/Lydia#5cd39989",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#5cd39989",
@@ -2655,6 +2690,7 @@
         },
         {
           "key": "item:Archive/Lydia#5cd39989",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#5cd39989",
@@ -2717,6 +2753,7 @@
         },
         {
           "key": "unique:103",
+          "catalogueKey": "unique:103",
           "items": [
             {
               "id": "a89248cf",
@@ -2858,6 +2895,7 @@
         },
         {
           "key": "unique:414",
+          "catalogueKey": "unique:414",
           "items": [
             {
               "id": "5f48eaf4",
@@ -2968,6 +3006,7 @@
         },
         {
           "key": "unique:20",
+          "catalogueKey": "unique:20",
           "items": [
             {
               "id": "4318b23d",
@@ -3035,6 +3074,7 @@
         },
         {
           "key": "item:1a0cb4b0",
+          "catalogueKey": null,
           "items": [
             {
               "id": "1a0cb4b0",
@@ -3098,6 +3138,7 @@
         },
         {
           "key": "item:9704f016",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9704f016",
@@ -3154,6 +3195,7 @@
         },
         {
           "key": "unique:387",
+          "catalogueKey": "unique:387",
           "items": [
             {
               "id": "3c0463a1",
@@ -3229,6 +3271,7 @@
         },
         {
           "key": "unique:137",
+          "catalogueKey": "unique:137",
           "items": [
             {
               "id": "83cb38ff",
@@ -3307,6 +3350,7 @@
         },
         {
           "key": "unique:8",
+          "catalogueKey": "unique:8",
           "items": [
             {
               "id": "2a82f6ac",
@@ -3391,6 +3435,7 @@
         },
         {
           "key": "item:9f71de5f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9f71de5f",
@@ -3450,6 +3495,7 @@
         },
         {
           "key": "item:6cd8d8c1",
+          "catalogueKey": null,
           "items": [
             {
               "id": "6cd8d8c1",
@@ -3509,6 +3555,7 @@
         },
         {
           "key": "item:d85b8e0b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d85b8e0b",
@@ -3568,6 +3615,7 @@
         },
         {
           "key": "item:c5558ba8",
+          "catalogueKey": null,
           "items": [
             {
               "id": "c5558ba8",
@@ -3622,6 +3670,7 @@
         },
         {
           "key": "set:115",
+          "catalogueKey": "set:115",
           "items": [
             {
               "id": "4897adc0",
@@ -3686,6 +3735,7 @@
         },
         {
           "key": "runeword:bulwark:helm",
+          "catalogueKey": "runeword:bulwark",
           "items": [
             {
               "id": "96dc7a83",
@@ -3877,6 +3927,7 @@
         },
         {
           "key": "unique:198",
+          "catalogueKey": "unique:198",
           "items": [
             {
               "id": "0c65f4ff",
@@ -3963,6 +4014,7 @@
         },
         {
           "key": "item:f3c07533",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f3c07533",
@@ -4017,6 +4069,7 @@
         },
         {
           "key": "unique:130",
+          "catalogueKey": "unique:130",
           "items": [
             {
               "id": "e4e73500",
@@ -4093,6 +4146,7 @@
         },
         {
           "key": "unique:100",
+          "catalogueKey": "unique:100",
           "items": [
             {
               "id": "7ef98480",
@@ -4169,6 +4223,7 @@
         },
         {
           "key": "unique:378",
+          "catalogueKey": "unique:378",
           "items": [
             {
               "id": "e8d8cb2e",
@@ -4264,6 +4319,7 @@
         },
         {
           "key": "set:26",
+          "catalogueKey": "set:26",
           "items": [
             {
               "id": "bd9b65d1",
@@ -4326,6 +4382,7 @@
         },
         {
           "key": "set:25",
+          "catalogueKey": "set:25",
           "items": [
             {
               "id": "3d0a391f",
@@ -4391,6 +4448,7 @@
         },
         {
           "key": "unique:104",
+          "catalogueKey": "unique:104",
           "items": [
             {
               "id": "099b263f",
@@ -4472,6 +4530,7 @@
         },
         {
           "key": "item:3ca91f7b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "3ca91f7b",
@@ -4526,6 +4585,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#167",
@@ -4580,6 +4640,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#165",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#165",
@@ -4634,6 +4695,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#173",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#173",
@@ -4688,6 +4750,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#174",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#174",
@@ -4742,6 +4805,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#179",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#179",
@@ -4796,6 +4860,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#178",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#178",
@@ -4850,6 +4915,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#160",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#160",
@@ -4904,6 +4970,7 @@
         },
         {
           "key": "item:1d605792",
+          "catalogueKey": null,
           "items": [
             {
               "id": "1d605792",
@@ -4967,6 +5034,7 @@
         },
         {
           "key": "item:477cf30c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "477cf30c",
@@ -5031,6 +5099,7 @@
         },
         {
           "key": "set:8",
+          "catalogueKey": "set:8",
           "items": [
             {
               "id": "09d751d3",
@@ -5092,6 +5161,7 @@
         },
         {
           "key": "item:/Lydia#de502584",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#de502584",
@@ -5156,6 +5226,7 @@
         },
         {
           "key": "item:Archive/Lydia#de502584",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#de502584",
@@ -5220,6 +5291,7 @@
         },
         {
           "key": "unique:401",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#caf0e5f6",
@@ -5349,6 +5421,7 @@
         },
         {
           "key": "unique:129",
+          "catalogueKey": "unique:129",
           "items": [
             {
               "id": "27021e81",
@@ -5426,6 +5499,7 @@
         },
         {
           "key": "unique:155",
+          "catalogueKey": "unique:155",
           "items": [
             {
               "id": "fc5747bf",
@@ -5502,6 +5576,7 @@
         },
         {
           "key": "item:27d47224",
+          "catalogueKey": null,
           "items": [
             {
               "id": "27d47224",
@@ -5571,6 +5646,7 @@
         },
         {
           "key": "unique:222",
+          "catalogueKey": "unique:222",
           "items": [
             {
               "id": "77f3f3cb",
@@ -5645,6 +5721,7 @@
         },
         {
           "key": "runeword:coven:helm",
+          "catalogueKey": "runeword:coven",
           "items": [
             {
               "id": "7ee3b2bd",
@@ -5836,6 +5913,7 @@
         },
         {
           "key": "set:99",
+          "catalogueKey": "set:99",
           "items": [
             {
               "id": "b926358f",
@@ -5897,6 +5975,7 @@
         },
         {
           "key": "unique:271",
+          "catalogueKey": "unique:271",
           "items": [
             {
               "id": "3f2d794f",
@@ -5995,6 +6074,7 @@
         },
         {
           "key": "runeword:crescent moon:weap",
+          "catalogueKey": "runeword:crescent moon",
           "items": [
             {
               "id": "9e2c9ad3",
@@ -6183,6 +6263,7 @@
         },
         {
           "key": "item:27cc81ad",
+          "catalogueKey": null,
           "items": [
             {
               "id": "27cc81ad",
@@ -6239,6 +6320,7 @@
         },
         {
           "key": "unique:214",
+          "catalogueKey": "unique:214",
           "items": [
             {
               "id": "f2ebbcbf",
@@ -6311,6 +6393,7 @@
         },
         {
           "key": "unique:143",
+          "catalogueKey": "unique:143",
           "items": [
             {
               "id": "5d52d2e3",
@@ -6387,6 +6470,7 @@
         },
         {
           "key": "unique:83",
+          "catalogueKey": "unique:83",
           "items": [
             {
               "id": "b0012b6d",
@@ -6463,6 +6547,7 @@
         },
         {
           "key": "item:/Lydia#d4ff5090",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#d4ff5090",
@@ -6543,6 +6628,7 @@
         },
         {
           "key": "item:Archive/Lydia#d4ff5090",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#d4ff5090",
@@ -6623,6 +6709,7 @@
         },
         {
           "key": "item:17c661fd",
+          "catalogueKey": null,
           "items": [
             {
               "id": "17c661fd",
@@ -6714,6 +6801,7 @@
         },
         {
           "key": "set:48",
+          "catalogueKey": "set:48",
           "items": [
             {
               "id": "01b4ad81",
@@ -6775,6 +6863,7 @@
         },
         {
           "key": "set:47",
+          "catalogueKey": "set:47",
           "items": [
             {
               "id": "672d727b",
@@ -6836,6 +6925,7 @@
         },
         {
           "key": "item:3f75753a",
+          "catalogueKey": null,
           "items": [
             {
               "id": "3f75753a",
@@ -6890,6 +6980,7 @@
         },
         {
           "key": "unique:296",
+          "catalogueKey": "unique:296",
           "items": [
             {
               "id": "ef68fd12",
@@ -7159,6 +7250,7 @@
         },
         {
           "key": "item:51594105",
+          "catalogueKey": null,
           "items": [
             {
               "id": "51594105",
@@ -7224,6 +7316,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#164",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#164",
@@ -7278,6 +7371,7 @@
         },
         {
           "key": "unique:48",
+          "catalogueKey": "unique:48",
           "items": [
             {
               "id": "691820fe",
@@ -7352,6 +7446,7 @@
         },
         {
           "key": "unique:290",
+          "catalogueKey": "unique:290",
           "items": [
             {
               "id": "f2e7e4d1",
@@ -7467,6 +7562,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#148",
+          "catalogueKey": "rune:r14",
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#148",
@@ -7521,6 +7617,7 @@
         },
         {
           "key": "item:584dcc74",
+          "catalogueKey": null,
           "items": [
             {
               "id": "584dcc74",
@@ -7602,6 +7699,7 @@
         },
         {
           "key": "item:32013c61",
+          "catalogueKey": null,
           "items": [
             {
               "id": "32013c61",
@@ -7682,6 +7780,7 @@
         },
         {
           "key": "unique:70",
+          "catalogueKey": "unique:70",
           "items": [
             {
               "id": "5e30ca21",
@@ -7757,6 +7856,7 @@
         },
         {
           "key": "item:73992a14",
+          "catalogueKey": null,
           "items": [
             {
               "id": "73992a14",

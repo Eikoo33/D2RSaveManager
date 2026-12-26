@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "item:39b77677",
+          "catalogueKey": null,
           "items": [
             {
               "id": "39b77677",
@@ -100,6 +101,7 @@
         },
         {
           "key": "item:234a10b6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "234a10b6",
@@ -185,6 +187,7 @@
         },
         {
           "key": "set:65",
+          "catalogueKey": "set:65",
           "items": [
             {
               "id": "64efc75c",
@@ -273,6 +276,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#171",
@@ -327,6 +331,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#167",

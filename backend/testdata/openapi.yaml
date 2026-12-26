@@ -3037,11 +3037,15 @@ components:
     ItemGroup:
       type: object
       additionalProperties: false
-      required: [key, items]
+      required: [key, catalogueKey, items]
       properties:
         key:
           type: string
           pattern: '^(unique:[0-9]+|set:[0-9]+|runeword:.+:[a-z]+|item:.+)$'
+        catalogueKey:
+          type: [string, 'null']
+          pattern: '^(unique|set|rune|runeword):.+$'
+          description: '`key` of its entry in the catalogue of the collection (`CatalogueMatch.key`), the same in every language of the items; null when the catalogue of the kind of game shown does not hold the item'
         items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemRecord' } }
     ExportSheet:
       description: A sheet of the JSON export of the inventory, the items of one type

@@ -288,7 +288,7 @@ Found by reading the code (2026-12-17).
 |---|---|---|
 | export | category `Misc` | normal quality → sheet "Runes, gems and materials"; other qualities → the sheet of the quality (`Sheet::of`, [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs)) |
 | collection | a weapon or armour type without `UICategory`, or whose `UICategory` has no string | its uniques go to a type group of the collection (table below). The test `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` of `d2r-core` `codec_tables.rs` fails first. Decide the type with the user |
-| search | `category=` value that is no category | the value keeps no item (`keeps(&categories, item.category.code())`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search_items`). Given alone, it answers an empty page, without error. In a list, the other values still keep their items |
+| search | `category=` value that is no category | the value keeps no item (`keeps(&categories, item.category.code())`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search`, called by `search_items`). Given alone, it answers an empty page, without error. In a list, the other values still keep their items |
 | facet order | category key not in `Category::PRIORITY` | it comes last (`ordered`, `unwrap_or(usize::MAX)`). This cannot happen with the enum |
 
 The type group of a unique in the collection, for a weapon or armour type:

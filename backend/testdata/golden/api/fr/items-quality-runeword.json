@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "runeword:arete:weap",
+          "catalogueKey": "runeword:edge",
           "items": [
             {
               "id": "94900d8b",
@@ -206,6 +207,7 @@
         },
         {
           "key": "runeword:cabale:helm",
+          "catalogueKey": "runeword:coven",
           "items": [
             {
               "id": "7ee3b2bd",
@@ -397,6 +399,7 @@
         },
         {
           "key": "runeword:croissant de lune:weap",
+          "catalogueKey": "runeword:crescent moon",
           "items": [
             {
               "id": "9e2c9ad3",
@@ -585,6 +588,7 @@
         },
         {
           "key": "runeword:esprit:shld",
+          "catalogueKey": "runeword:spirit",
           "items": [
             {
               "id": "64e8cf73",
@@ -1040,6 +1044,7 @@
         },
         {
           "key": "runeword:eternite:weap",
+          "catalogueKey": "runeword:eternity",
           "items": [
             {
               "id": "00000000",
@@ -1294,6 +1299,7 @@
         },
         {
           "key": "runeword:fierte:weap",
+          "catalogueKey": "runeword:pride",
           "items": [
             {
               "id": "2a69cdb4",
@@ -1516,6 +1522,7 @@
         },
         {
           "key": "runeword:flamme vacillante:helm",
+          "catalogueKey": "runeword:flickering flame",
           "items": [
             {
               "id": "e1d9a31d",
@@ -1708,6 +1715,7 @@
         },
         {
           "key": "runeword:fortitude:tors",
+          "catalogueKey": "runeword:fortitude",
           "items": [
             {
               "id": "201c1f90",
@@ -1920,6 +1928,7 @@
         },
         {
           "key": "runeword:glace:weap",
+          "catalogueKey": "runeword:ice",
           "items": [
             {
               "id": "/Lydia#86b96c3e",
@@ -2367,6 +2376,7 @@
         },
         {
           "key": "runeword:legislateur:weap",
+          "catalogueKey": "runeword:lawbringer",
           "items": [
             {
               "id": "210ef597",
@@ -2555,6 +2565,7 @@
         },
         {
           "key": "runeword:mania:weap",
+          "catalogueKey": "runeword:mania",
           "items": [
             {
               "id": "6926f596",
@@ -2732,6 +2743,7 @@
         },
         {
           "key": "runeword:rempart:helm",
+          "catalogueKey": "runeword:bulwark",
           "items": [
             {
               "id": "96dc7a83",
@@ -2923,6 +2935,7 @@
         },
         {
           "key": "runeword:spiritualite:weap",
+          "catalogueKey": "runeword:insight",
           "items": [
             {
               "id": "04d99db1",
@@ -3627,6 +3640,7 @@
         },
         {
           "key": "runeword:traitrise:tors",
+          "catalogueKey": "runeword:treachery",
           "items": [
             {
               "id": "1460e9ff",

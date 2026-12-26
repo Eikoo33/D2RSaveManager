@@ -562,6 +562,17 @@ pub(super) fn reference_snapshot(
     mode: GameMode,
     misc_items: MiscItems,
 ) -> Snapshot {
+    reference_snapshot_in(store, mode, misc_items, Language::En)
+}
+
+/// The same as [`reference_snapshot`], the items described in `language`, the interface in
+/// English.
+pub(super) fn reference_snapshot_in(
+    store: &FakeStore,
+    mode: GameMode,
+    misc_items: MiscItems,
+    language: Language,
+) -> Snapshot {
     scan_saves(
         store,
         &FakeClock::new(0, 0),
@@ -569,7 +580,7 @@ pub(super) fn reference_snapshot(
             saves_dir: PathBuf::from(SAVES),
             languages: Languages {
                 ui: Language::En,
-                items: Language::En,
+                items: language,
             },
             misc_items,
             game_mode: mode,
