@@ -708,9 +708,9 @@ describe('tabs of the header and sub-tabs', () => {
   it('knows every tab bar of the application', () => {
     expect(tabBars).toEqual([
       './App.vue',
+      './components/CardTabs.vue',
       './components/CharacterDetail.vue',
       './components/LogPanel.vue',
-      './components/OverlayCardTabs.vue',
       './components/SettingsDialog.vue',
       './components/StashDetail.vue',
       './components/StashTabs.vue',
@@ -1231,7 +1231,7 @@ describe('card of the overlay', () => {
     expect(rule(surface, '.floats .overlay-head')).toContain('flex: none;')
     expect(rule(surface, '.floats .overlay-content')).toContain('min-height: 0;')
     expect(rule(scoped('OverlayCardActions'), '.card-actions')).toContain('flex: none;')
-    expect(rule(scoped('OverlayCardTabs'), '.subtabs')).toContain('flex: none;')
+    expect(rule(scoped('CardTabs'), '.subtabs')).toContain('flex: none;')
     const part = components['./components/overlayCardPart.css']
     expect(rule(part, '.card-part')).toContain('flex: 0 1000000 auto;')
     expect(rule(part, '.card-part')).toContain('min-height: 104px;')

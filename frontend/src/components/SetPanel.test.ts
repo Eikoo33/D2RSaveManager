@@ -64,6 +64,27 @@ beforeEach(() => {
 })
 
 describe('items of a set', () => {
+  it('marks the owners that are mules, but not a shared stash of the same name', async () => {
+    store.status = { language: 'en', muleRegex: '^Mule' } as Status
+    vi.spyOn(api, 'set').mockResolvedValue({
+      ...SIGHT,
+      members: [
+        member(10, "Cathan's Sigil", [
+          owner('i1', 'MuleSet'),
+          owner('i2', 'Azula'),
+          owner('i3', 'MuleStash', { ownerType: 'stash' }),
+        ]),
+      ],
+    })
+    const w = mount(SetPanel, { props: { item: item('3') } })
+    await flushPromises()
+    expect(w.findAll('.owners li').map((li) => li.findAll('.badge.mule').map((b) => b.text()))).toEqual([
+      ['Mule'],
+      [],
+      [],
+    ])
+  })
+
   it('shows nothing and asks for nothing for an item outside a set', () => {
     const set = vi.spyOn(api, 'set')
     const w = mount(SetPanel, { props: { item: item(null) } })

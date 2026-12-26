@@ -3,7 +3,7 @@ import type { DescribedItem } from '../api'
 import { t, tCount } from '../i18n'
 import RollsList from './RollsList.vue'
 
-/** Block of the rolls of a unique or set item on its card (`ItemCardColumn`); nothing for an item without any. */
+/** Block of the rolls of an item on its card (`ItemCardColumn`); nothing for an item without any. */
 defineProps<{ item: DescribedItem }>()
 </script>
 

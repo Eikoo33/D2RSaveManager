@@ -68,6 +68,7 @@ beforeEach(() => {
   serve({}, 1)
   // the card keeps its title while it waits for its item
   vi.spyOn(api, 'items').mockReturnValue(new Promise(() => {}))
+  vi.spyOn(api, 'catalogue').mockResolvedValue([])
 })
 
 afterEach(() => {

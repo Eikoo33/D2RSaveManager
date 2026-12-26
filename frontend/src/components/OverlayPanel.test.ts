@@ -5,6 +5,7 @@ import {
   ApiError,
   type BackupOverview,
   type BackupRun,
+  type CatalogueMatch,
   type DescribedItem,
   type GameMode,
   type ItemGroup,
@@ -70,6 +71,24 @@ const BER: ItemGroup = {
   ],
 }
 
+const entry = (key: string, name: string, over: Partial<CatalogueMatch> = {}): CatalogueMatch => ({
+  key,
+  kind: 'unique',
+  name,
+  baseName: 'Grand Charm',
+  code: 'cm3',
+  category: 'char',
+  uniqueId: null,
+  setItemId: null,
+  runes: [],
+  state: 'owned',
+  copyCount: 5,
+  socketedCount: 0,
+  ...over,
+})
+const HARLEQUIN = entry('unique:248', 'Harlequin Crest', { baseName: 'Shako', code: 'uap', category: 'helm' })
+const JALAL = entry('unique:249', "Jalal's Mane", { baseName: 'Totemic Mask', state: 'missing', copyCount: 0 })
+
 const open = async () => {
   const w = mount(OverlayPanel, { attachTo: document.body })
   await flushPromises()
@@ -101,9 +120,11 @@ beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
+  Object.assign(overlaySearch, { catalogue: [], catalogueError: '' })
   recentSearches.value = []
   for (const asked of [overlayBackup, overlayScan]) Object.assign(asked, { running: false, answer: null, refusal: null })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
+  vi.spyOn(api, 'catalogue').mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -201,6 +222,216 @@ describe('search of the overlay', () => {
     await w.get('button[aria-label="Clear the search"]').trigger('click')
     expect(field(w).element.value).toBe('')
     expect(document.activeElement).toBe(field(w).element)
+  })
+})
+
+describe('entries of the catalogue above the results', () => {
+  const answers = (w: VueWrapper) => w.findAll('.answers .entry')
+
+  it('are asked with the text of the search, once with it', async () => {
+    const w = await open()
+    await field(w).setValue(' shako ')
+    await vi.advanceTimersByTimeAsync(219)
+    expect(api.catalogue).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(vi.mocked(api.catalogue).mock.calls).toEqual([['shako']])
+  })
+
+  it('say whether the player owns them, and whether the Collection found them once', async () => {
+    vi.mocked(api.catalogue).mockResolvedValue([
+      entry('unique:359', "Gheed's Fortune"),
+      entry('unique:424', "Protector's Stone", { baseName: 'Jewel', copyCount: 3, socketedCount: 1 }),
+      entry('unique:418', "Gheed's Wager", { baseName: 'Troll Belt', state: 'notOwned', copyCount: 0 }),
+      JALAL,
+      entry('unique:1', 'The Gnasher', { baseName: 'Hand Axe', state: null, copyCount: 1 }),
+    ])
+    const w = await open()
+    await type(w, 'g')
+    expect(answers(w).map((a) => a.findAll('.item-name, .base, .count, .collection').map((e) => e.text()))).toEqual([
+      ["Gheed's Fortune", 'Grand Charm', '5 copies', 'Collection: already found'],
+      ["Protector's Stone", 'Jewel', '3 copies, 1 of them socketed', 'Collection: already found'],
+      ["Gheed's Wager", 'Troll Belt', '0 copies', 'Collection: already found'],
+      ["Jalal's Mane", 'Totemic Mask', '0 copies', 'Collection: never found'],
+      ['The Gnasher', 'Hand Axe', '1 copy'],
+    ])
+    expect(answers(w).map((a) => a.get('.count').classes().includes('none'))).toEqual([false, false, true, true, false])
+  })
+
+  // an exclusion alone names nearly the whole catalogue
+  it.each([
+    ['-magic', 0],
+    ['-magic -"faster run/walk"', 0],
+    ['jah|-zod', 0],
+    ['ring -magic', 1],
+    ['"mal rune"', 1],
+    ['two-handed', 1],
+  ])('are asked only for a text that names something: %s', async (text, asked) => {
+    const w = await open()
+    await type(w, text)
+    expect(api.items).toHaveBeenCalledTimes(1)
+    expect(api.catalogue).toHaveBeenCalledTimes(asked)
+  })
+
+  it.each([
+    ['All', ['unique:248', 'set:13', 'runeword:fortitude', 'rune:r31']],
+    ['Unique', ['unique:248']],
+    ['Set', ['set:13']],
+    ['Runeword', ['runeword:fortitude']],
+    ['Magic and rare', []],
+    ['Bases', []],
+  ])('follow the quick filter "%s"', async (filter, keys) => {
+    const matches = [
+      entry('unique:248', 'unique:248'),
+      entry('set:13', 'set:13', { kind: 'setItem' }),
+      entry('runeword:fortitude', 'runeword:fortitude', { kind: 'runeword', runes: ['r01', 'r12'] }),
+      entry('rune:r31', 'rune:r31', { kind: 'rune' }),
+    ]
+    vi.mocked(api.catalogue).mockResolvedValue(matches)
+    const w = await open()
+    await type(w, 'x')
+    await w.findAll('.filters button').find((b) => b.text() === filter)!.trigger('click')
+    await flushPromises()
+    expect(answers(w).map((a) => a.get('.item-name').text())).toEqual(keys)
+  })
+
+  it.each([
+    [5, 5, []],
+    [6, 5, ['and 1 more']],
+    [12, 5, ['and 7 more']],
+  ])('show at most 5 lines, then how many are left: %i entries', async (total, lines, rest) => {
+    const matches = Array.from({ length: total }, (_, i) => entry(`unique:${i}`, `Entry ${i}`))
+    vi.mocked(api.catalogue).mockResolvedValue(matches)
+    const w = await open()
+    await type(w, 'entry')
+    expect(answers(w)).toHaveLength(lines)
+    expect(w.findAll('.answers .more').map((m) => m.text())).toEqual(rest)
+  })
+
+  it.each([
+    ['a unique', HARLEQUIN, 'unique:248'],
+    ['a rune', entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30' }), 'item:stash#1'],
+    [
+      'a runeword, on its first base',
+      entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, runes: ['r07', 'r10'] }),
+      'runeword:spirit:shld',
+    ],
+  ])('open the card of their row at a click: %s', async (_, match, key) => {
+    const posted = nativeShell()
+    vi.mocked(api.items).mockResolvedValue(
+      page([
+        { key: 'runeword:spiritual:weap', items: [rec('a')] },
+        { key: 'runeword:spirit:shld', items: [rec('b')] },
+        { key: 'runeword:spirit:weap', items: [rec('c')] },
+        { key: 'item:x', items: [rec('d')] },
+        { key: 'item:stash#1', items: [rec('Stash', {}, { code: 'r30', name: 'Ber Rune' })] },
+        CREST,
+      ]),
+    )
+    vi.mocked(api.catalogue).mockResolvedValue([match])
+    const w = await open()
+    await type(w, 'text')
+    expect(answers(w)[0].classes()).toContain('opens')
+    await answers(w)[0].trigger('click')
+    expect(posted).toEqual([{ type: 'openCard', itemId: key }])
+    expect(overlaySearch.selected).toBe(key)
+    expect(recentSearches.value).toEqual(['text'])
+  })
+
+  it.each([
+    ['never found', JALAL],
+    ['only in a socket', entry('unique:424', "Protector's Stone", { copyCount: 1, socketedCount: 1 })],
+  ])('do nothing at a click without a row: an entry %s', async (_, match) => {
+    const posted = nativeShell()
+    vi.mocked(api.catalogue).mockResolvedValue([match])
+    const w = await open()
+    await type(w, 'text')
+    expect(answers(w)[0].classes()).not.toContain('opens')
+    await answers(w)[0].trigger('click')
+    expect(posted).toEqual([])
+    expect(recentSearches.value).toEqual([])
+  })
+
+  it('draw the runes of a runeword, and do not repeat the name of a rune', async () => {
+    vi.mocked(api.catalogue).mockResolvedValue([
+      entry('runeword:steel', 'Steel', { kind: 'runeword', baseName: null, code: null, runes: ['r03', 'r01'] }),
+      entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30' }),
+    ])
+    const w = await open()
+    await type(w, 'text')
+    expect(answers(w).map((a) => a.findAll('.pic img').length)).toEqual([2, 1])
+    expect(answers(w).map((a) => a.find('.base').exists())).toEqual([false, false])
+  })
+
+  it('do not hide the results when they cannot be read, and are asked again at the next status', async () => {
+    vi.mocked(api.catalogue).mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'Unexpected error'))
+    const w = await open()
+    await type(w, 'shako')
+    expect(w.findAll('.error-text').map((e) => e.text())).toEqual(['Unexpected error'])
+    expect(names(w)).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
+    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN])
+    await answerStatus()
+    expect(w.find('.error-text').exists()).toBe(false)
+    expect(answers(w)).toHaveLength(1)
+  })
+
+  it('stay when only the results cannot be read', async () => {
+    vi.mocked(api.items).mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'Broken index'))
+    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN])
+    const w = await open()
+    await type(w, 'shako')
+    expect(w.get('.error-text').text()).toBe('Broken index')
+    expect(answers(w)).toHaveLength(1)
+    expect(w.get('.results').isVisible()).toBe(true)
+  })
+
+  it('come back into view when the text changes', async () => {
+    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN])
+    const w = await open()
+    await type(w, 'sha')
+    w.get('.results').element.scrollTop = 200
+    await type(w, 'shako')
+    expect(w.get('.results').element.scrollTop).toBe(0)
+  })
+
+  describe('never found', () => {
+    const dimmed = (w: VueWrapper) => w.findAll('[role="option"].missing')
+
+    it('have a dimmed row too, after the results, that nothing chooses', async () => {
+      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+      const posted = nativeShell()
+      vi.mocked(api.items).mockResolvedValue(page([CREST]))
+      vi.mocked(api.catalogue).mockResolvedValue([
+        HARLEQUIN,
+        JALAL,
+        entry('unique:418', "Gheed's Wager", { state: 'notOwned', copyCount: 0 }),
+        entry('unique:2', 'Unknown', { state: null, copyCount: 0 }),
+        entry('rune:r31', 'Jah Rune', { kind: 'rune', state: 'missing', copyCount: 1 }),
+      ])
+      const w = await open()
+      await type(w, 'a')
+      expect(rows(w).map((r) => r.get('.item-name').text())).toEqual(['Harlequin Crest', "Jalal's Mane"])
+      expect(dimmed(w).map((r) => r.findAll('.base, .none').map((e) => e.text()))).toEqual([
+        ['Totemic Mask', 'Not owned'],
+      ])
+      expect(dimmed(w)[0].attributes('aria-disabled')).toBe('true')
+      await dimmed(w)[0].trigger('click')
+      expect(posted).toEqual([])
+      await press(w, 'ArrowDown')
+      await press(w, 'ArrowDown')
+      expect(chosen(w)).toEqual(['Harlequin Crest'])
+    })
+
+    it('take the place of "No item matches", but not of the message of a mode without a save', async () => {
+      vi.mocked(api.items).mockResolvedValue(page([]))
+      vi.mocked(api.catalogue).mockResolvedValue([JALAL])
+      const w = await open()
+      await type(w, 'jalal')
+      expect(w.find('.empty').exists()).toBe(false)
+      expect(dimmed(w)).toHaveLength(1)
+      store.status = { ...store.status!, gameModes: [] }
+      await flushPromises()
+      expect(w.get('.empty').text()).toBe('No save in Reign of the Warlock, Softcore.')
+    })
   })
 })
 

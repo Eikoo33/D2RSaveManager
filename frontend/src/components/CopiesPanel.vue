@@ -4,16 +4,17 @@ import { t } from '../i18n'
 import CopyList from './CopyList.vue'
 
 /**
- * Block of the copies of an item (unique, runeword) under its card: the title band (the icon in the default slot, the
- * name in the quality colour `tone`, `count` discreet), the sentence `only` when it is the only one, then the copies
- * (`CopyList`). `info` is null as long as the answer is not there.
+ * Block of the copies of an item (unique, runeword, piece of a set) under its card: the title band (the icon in the
+ * default slot, the name in the quality colour `tone`, `count` discreet), the sentence `only` when it is the only one,
+ * then the copies (`CopyList`). `info` is null as long as the answer is not there.
  */
 defineProps<{
   loading: boolean
   info: { name: string; owners: SetOwner[] } | null
   count: string
-  only: string
-  tone: 'unique' | 'runeword'
+  /** nothing for a piece of a set, whose single copy has no block */
+  only?: string
+  tone: 'unique' | 'runeword' | 'set'
   itemId?: string
   readOnly?: boolean
 }>()

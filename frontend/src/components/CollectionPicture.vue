@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { CollectionEntry } from '../api'
+import type { CatalogueMatch, CollectionEntry } from '../api'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
- * Picture of an entry of the collection, on its tile and in its card: its image, or the pictogram of its category; a
- * runeword: its runes side by side, in order. Its box is 44 px high and an image 64 px wide at most, unless the parent
- * sets --pic-height and --pic-width. It says nothing to a screen reader: the name is next to it.
+ * Picture of an entry of the collection, on its tile, in its card and in the panel of the overlay: its image, or the
+ * pictogram of its category; a runeword: its runes side by side, in order. Its box is 44 px high and an image 64 px
+ * wide at most, unless the parent sets --pic-height and --pic-width. It says nothing to a screen reader: the name is
+ * next to it.
  */
-const props = defineProps<{ entry: CollectionEntry }>()
+const props = defineProps<{ entry: CollectionEntry | CatalogueMatch }>()
 
 const runeword = computed(() => props.entry.runes.length > 0)
 const pictures = computed(() =>

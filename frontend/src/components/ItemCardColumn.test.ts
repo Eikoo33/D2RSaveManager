@@ -1,7 +1,16 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
-import { api, type DescribedItem, type FavouriteList, type ItemRecord, type RolledValue, type Status } from '../api'
+import { h, ref } from 'vue'
+import {
+  api,
+  type DescribedItem,
+  type FavouriteList,
+  type ItemRecord,
+  type RolledValue,
+  type SetInfo,
+  type Status,
+} from '../api'
+import { lastCardTab } from '../cardTabs'
 import { favourites } from '../favourites'
 import { store } from '../store'
 import FolderBadge from './FolderBadge.vue'
@@ -47,15 +56,16 @@ const column = (props: Props = {}) =>
   mount(ItemCardColumn, { props: { item: described(), itemId: 'i1', ...props } })
 type Column = ReturnType<typeof column>
 
-/** blocks of the column, top to bottom, by the class that names what they hold */
+/** blocks drawn in the column, top to bottom, by the class that names what they hold */
 const blocks = (w: Column) =>
-  w.findAll('.card-column > .card-block').map((b) => b.classes().filter((c) => c !== 'card-block'))
+  w.findAll('.card-column > .card-block:not([hidden])').map((b) => b.classes().filter((c) => c !== 'card-block'))
 /** lines of the top band */
 const band = (w: Column) => w.findAll('.where > div').map((d) => d.text())
 
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
   store.navigate = null
+  lastCardTab.value = undefined
   favourites.lists = [{ name: 'Build', entries: [{ id: 'g', copies: [{ id: 'i1' }] }] }] as unknown as FavouriteList[]
   for (const name of ['set', 'unique', 'runeword'] as const) {
     vi.spyOn(api, name).mockReturnValue(new Promise<never>(() => {}))
@@ -76,14 +86,6 @@ describe('card of an item, a column of blocks', () => {
 
   it('shows the copies of a runeword in the last block, with a header like the one of a unique', () => {
     expect(blocks(column({ item: described({ runeword: true }) }))[2]).toEqual(['copies-panel', 'runeword-panel'])
-  })
-
-  it('shows the rolls of the item with their number, between its favourite lists and its copies', () => {
-    const rolls: RolledValue[] = [{ place: 'sockets', value: 1, min: 1, max: 2, inRange: true }]
-    const w = column({ item: described({ uniqueId: 248, rolls }) })
-    expect(blocks(w).map(([first]) => first)).toEqual(['description', 'item-favourite-lists', 'rolls-panel', 'copies-panel'])
-    expect(w.get('.rolls-panel .card-band').findAll('h4, .faint').map((e) => e.text())).toEqual(['Rolls', '1 roll'])
-    expect(w.findAll('.rolls-panel > .rolls > li')).toHaveLength(1)
   })
 
   it('keeps the rolls without the copies, but not once folded', async () => {
@@ -129,6 +131,137 @@ describe('card of an item, a column of blocks', () => {
   it('marks the requirements that the wearer does not meet', () => {
     const w = column({ wearer: { level: 1, strength: 10, dexterity: 10 } })
     expect(w.get('.line.unmet').text()).toBe('Required Strength: 50')
+  })
+})
+
+describe('tabs of the card of an item', () => {
+  const rolls: RolledValue[] = [{ place: 'sockets', value: 1, min: 1, max: 2, inRange: true }]
+  const tabs = (w: Column) => w.findAll('[role=tab]').map((b) => [b.text(), b.attributes('aria-selected')])
+  const click = (w: Column, i: number) => w.findAll('[role=tab]')[i].trigger('click')
+  /** what the open tab shows: its block, the last one */
+  const open = (w: Column) => blocks(w).at(-1)![0]
+  /** the set of the piece 10, with these owners */
+  const setOwnedBy = (...owners: string[]) =>
+    vi.mocked(api.set).mockResolvedValue({
+      key: '3',
+      name: "Cathan's Traps",
+      members: [
+        {
+          id: 10,
+          name: "Cathan's Sigil",
+          owners: owners.map((n) => ({ itemId: n, ownerName: n, ownerType: 'character' })),
+        },
+        { id: 11, name: "Cathan's Seal", owners: ['x', 'y', 'z'].map((n) => ({ itemId: n, ownerName: n })) },
+      ],
+    } as unknown as SetInfo)
+  const piece = (over: Partial<DescribedItem> = {}) =>
+    described({ name: "Cathan's Sigil", quality: 'set', setKey: '3', setItemId: 10, ...over })
+
+  it('separate the copies from the rolls, the copies first, under the favourite lists', async () => {
+    const w = column({ item: described({ uniqueId: 248, rolls }) })
+    expect(tabs(w)).toEqual([
+      ['Copies', 'true'],
+      ['Rolls', 'false'],
+    ])
+    expect(blocks(w)).toEqual([
+      ['description'],
+      ['item-favourite-lists'],
+      ['card-tabs'],
+      ['copies-panel', 'unique-panel'],
+    ])
+    await click(w, 1)
+    expect(tabs(w).map(([, selected]) => selected)).toEqual(['false', 'true'])
+    expect(blocks(w).slice(2)).toEqual([['card-tabs'], ['rolls-panel']])
+    expect(w.get('.rolls-panel .card-band').findAll('h4, .faint').map((e) => e.text())).toEqual(['Rolls', '1 roll'])
+    expect(w.findAll('.rolls-panel > .rolls > li')).toHaveLength(1)
+    expect(api.unique).toHaveBeenCalledOnce()
+  })
+
+  it('show the rolls of a runeword beside its copies, with the figures of the backend', async () => {
+    const line: RolledValue = { place: 'properties', line: 0, value: 8, min: 8, max: 12, inRange: true }
+    const w = column({ item: described({ runeword: true, properties: ['+99 to Life'], rolls: [line] }) })
+    await flushPromises()
+    expect(w.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Copies', 'Rolls'])
+    await w.findAll('[role=tab]')[1].trigger('click')
+    expect(w.get('.rolls-panel li').text()).toMatch(/^\+99 to Life.*8.*8–12$/)
+  })
+
+  it('are three for a piece of a set that has several copies: its copies, its rolls, its set', async () => {
+    setOwnedBy('Eikar', 'Ilda')
+    const w = column({ item: piece({ rolls }), itemId: 'Ilda' })
+    await flushPromises()
+    expect(tabs(w).map(([name]) => name)).toEqual(['Copies', 'Rolls', 'Set'])
+    expect(open(w)).toBe('copies-panel')
+    expect(w.get('.copies-panel .card-band').text()).toBe("Cathan's Sigil2 copies")
+    expect(w.findAll('.copies-panel li').map((li) => li.text())).toEqual(['Eikar', 'Ilda'])
+    expect(w.get('.copies-panel li.self').text()).toBe('Ilda')
+    await click(w, 2)
+    expect(open(w)).toBe('set-panel')
+    expect(api.set).toHaveBeenCalledOnce()
+  })
+
+  it('leave out the copies of a piece of a set that has a single one: its band tells where it is', async () => {
+    setOwnedBy('Eikar')
+    const w = column({ item: piece({ rolls }) })
+    await flushPromises()
+    expect(tabs(w).map(([name]) => name)).toEqual(['Rolls', 'Set'])
+    expect(open(w)).toBe('rolls-panel')
+  })
+
+  it('have no bar for a single part, shown at once', () => {
+    const w = column({ item: described({ uniqueId: 248 }) })
+    expect(w.find('[role=tablist]').exists()).toBe(false)
+    expect(open(w)).toBe('copies-panel')
+    expect(w.get('.copies-panel').attributes('role')).toBeUndefined()
+  })
+
+  it('make a panel of what they show, for the screen readers', async () => {
+    const w = column({ item: described({ uniqueId: 248, rolls }) })
+    expect(w.get('.copies-panel').attributes('role')).toBe('tabpanel')
+    await click(w, 1)
+    expect(w.get('.rolls-panel').attributes('role')).toBe('tabpanel')
+  })
+
+  it('keep the one chosen for another item that has it, and through an item without it', async () => {
+    const w = column({ item: described({ uniqueId: 248, rolls }) })
+    await click(w, 1)
+    await w.setProps({ item: described({ uniqueId: 249, rolls }) })
+    expect(open(w)).toBe('rolls-panel')
+    await w.setProps({ item: described({ uniqueId: 250 }) })
+    expect(open(w)).toBe('copies-panel')
+    await w.setProps({ item: described({ uniqueId: 249, rolls }) })
+    expect(open(w)).toBe('rolls-panel')
+  })
+
+  /** two cards of a page, one per item: like the floating cards, another item is another card */
+  const cards = (...uniqueIds: number[]) =>
+    mount((p: { ids: number[] }) => p.ids.map((id) => h(ItemCardColumn, { key: id, ...cardOf(id) })), {
+      props: { ids: uniqueIds },
+    })
+  const cardOf = (uniqueId: number) => ({ item: described({ uniqueId, rolls }), itemId: `i${uniqueId}` })
+  /** what the open tab of each card shows */
+  const openTabs = (w: ReturnType<typeof cards>) => w.findAll('[role=tab][aria-selected=true]').map((tab) => tab.text())
+
+  it('keep the one chosen for the next card, which is another one', async () => {
+    const w = cards(248)
+    await w.findAll('[role=tab]')[1].trigger('click')
+    await w.setProps({ ids: [249] })
+    expect(openTabs(w)).toEqual(['Rolls'])
+  })
+
+  it('stay as they are on a card already open beside the one that is clicked', async () => {
+    const w = cards(248, 249)
+    await w.findAll('[role=tab]')[1].trigger('click')
+    expect(openTabs(w)).toEqual(['Rolls', 'Copies'])
+  })
+
+  it('leave a folded card, which opens again on the same one', async () => {
+    const w = column({ item: described({ uniqueId: 248, rolls }) })
+    await click(w, 1)
+    await w.setProps({ folded: true })
+    expect(blocks(w)).toEqual([['description']])
+    await w.setProps({ folded: false })
+    expect(open(w)).toBe('rolls-panel')
   })
 })
 

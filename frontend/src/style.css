@@ -724,6 +724,19 @@ input::placeholder {
 .card-block:empty {
   display: none;
 }
+/* part of a card whose tab is not open */
+.card-block[hidden] {
+  display: none;
+}
+/* tabs of a card: a band joined to the block of the open one. The room at the bottom is for the gem of the open tab */
+.card-block.card-tabs {
+  flex: none;
+  padding-bottom: 4px;
+}
+.card-tabs ~ .card-block {
+  margin-top: calc(-1 * var(--card-gap));
+  border-top: 0;
+}
 /* title band of a block: its name on the left, its count or its content on the right */
 .card-band {
   display: flex;
@@ -782,6 +795,15 @@ input::placeholder {
   background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
   box-shadow: var(--shadow-float);
 }
+.card-column.floating > .card-tabs {
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+.card-column.floating > .card-tabs ~ .card-block {
+  border-top: 0;
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
 .card-column.floating .chip-list > li {
   border-radius: var(--radius-float);
 }
@@ -817,6 +839,9 @@ input::placeholder {
 }
 .card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *) {
   min-height: 93px;
+}
+.card-beside > .card-column > .card-tabs {
+  flex: none;
 }
 .card-beside > .card-column > .item-favourite-lists {
   flex: none;

@@ -1030,8 +1030,8 @@ On the Items tab, the card of the chosen item is docked at the right of the list
 |---|---|---|
 | 1. description | a band with the owner, the place and the size of the item, then the description of the item (`ItemTooltip`) | never |
 | 2. favourite lists *(favourite lists)* | a band with "★ Favourite lists" and the number of lists, then one chip per list that holds the item (`ItemFavouriteLists`). The name in a chip is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
-| 3. rolls | the rolls of the item (`RollsPanel`, see [`RollsList`](ui-design.md#rollslist)) | the item has no roll |
-| 4. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
+| 3. tabs | "Copies", "Rolls" and "Set" ([Tabs of the item card](ui-design.md#tabs-of-the-item-card)) | the item has fewer than two of them |
+| 4. open tab | the copies of the item (`UniquePanel`, `RunewordPanel`, `CopiesPanel`), its rolls (`RollsPanel`, see [`RollsList`](ui-design.md#rollslist)) or the pieces of its set (`SetPanel`) | the item has none of these |
 
 The chips of the favourite lists take three lines at most.
 
@@ -1044,13 +1044,14 @@ The chips of the favourite lists take three lines at most.
 
 - the name on the left, in the display font: 14 px, letter spacing 0.06em, `--gold-pale`, on a dark gradient;
 - the name of a set, of a unique or of a runeword keeps the colour of its quality. A unique and a runeword have their 26 px picture before the name;
-- the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For a unique or a runeword, the number of copies;
+- the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For the copies of a unique, of a runeword or of a piece of a set, the number of copies;
 - a 1 px `--gold-deep` line under the band.
 
-**Copies** (`CopyList`). Under the band of a unique or of a runeword, and under each piece of a set:
+**Copies** (`CopyList`). The list is under the band of a unique, of a runeword, or of a piece of a set that has two copies or more. It is also under each piece in the tab "Set". Its look:
 
 - one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
 - the owner, then the place of the item (muted). The owner is a link to its sheet;
+- the badge "Mule" of a mule;
 - the folder badge of an archived owner;
 - a line never wraps: a long place is cut with an ellipsis;
 - the copy whose card is shown is bold, in `--gold-pale`.

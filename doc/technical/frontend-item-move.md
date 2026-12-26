@@ -366,7 +366,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 
 #### Windows of the sub-tab
 
-`MoveView` fills the height left under the strip. The sub-tab never scrolls as a whole. Each window scrolls its own content.
+`MoveView` fills the height left under the strip. Each window scrolls its own content. The cards lie over the windows, not inside them. So the page scrolls when a card passes the bottom of the window ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)).
 
 From top to bottom, `MoveView` holds:
 
@@ -777,7 +777,7 @@ A refusal has the text `itemMove.refused`, which names the item. `showUndoRefusa
 
 Hovering an item opens its card over the windows. No column is kept for the cards.
 
-Each card is an `ItemCardColumn` with `floating` and without its last block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has the description, the favourite lists that hold the item (`ItemFavouriteLists`), then the [rolls](frontend.md#rolls-of-an-item-rollslist) of a unique or set item (`RollsPanel`).
+Each card is an `ItemCardColumn` with `floating` and without the tabs "Copies" and "Set" (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has the description, the favourite lists that hold the item (`ItemFavouriteLists`), then the [rolls](frontend.md#rolls-of-an-item-rollslist) of the item (`RollsPanel`). These cards have one tab at most, so they have no tab bar.
 
 `useHoverCards` of `hoverCards.ts` holds the cards. This section gives what `MoveView` adds. Two sections of `frontend.md` describe the rest:
 
@@ -1283,7 +1283,7 @@ It is the second block of the item card. `ItemCardColumn` mounts it right after 
 | Transfer › Move | the item of each open card: a hovered item, a buffer entry (`BufferedItem.itemId`) or the first copy of a favourite |
 | Transfer › Favourites | the item of each open card: the first copy of a hovered entry, or a hovered search result |
 
-The rolls of a unique or set item come after it (`RollsPanel`). In the first three rows, the set or the copies of the item follow (`SetPanel`, `UniquePanel`, `RunewordPanel`). The floating cards of the Transfer tab do not show them.
+The [tabs of the item card](frontend.md#tabs-of-the-item-card) come after it. In the floating cards of the Transfer tab, only the rolls come after it.
 
 Its content:
 
@@ -1412,7 +1412,7 @@ The button "Show every list" is in `.item-filter`, in the strip of `TransferView
 
 (`FavouritesView`, [`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02), [`EF-FAV-07`](../functional/functional-specification.md#ef-fav-07), [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08))
 
-The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left under the strip. It never scrolls as a whole: each window scrolls its own content. Its sizes are in [ui-design.md, Favourites sub-tab](ui-design.md#favourites-sub-tab).
+The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left under the strip. Each window scrolls its own content. The page scrolls only when a card passes the bottom of the window, as in Move. Its sizes are in [ui-design.md, Favourites sub-tab](ui-design.md#favourites-sub-tab).
 
 `FavouritesView` keeps what the windows share:
 

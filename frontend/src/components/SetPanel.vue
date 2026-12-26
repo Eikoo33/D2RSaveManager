@@ -13,6 +13,8 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
 const { info, loading } = useSetInfo(() => props.item.setKey, toastError)
+// the owners of the piece shown are its copies
+defineExpose({ info })
 </script>
 
 <template>

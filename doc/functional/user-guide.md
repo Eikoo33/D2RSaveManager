@@ -247,9 +247,16 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Full-text search** with filters (saves, quality, type, ethereal, in the move buffer, sockets, owner) and sorting. Copies of the same unique or set item are grouped on one row. So are the copies of a runeword made in the same kind of base: weapon, body armour, helm or shield.
 - **Full export of the inventory** from the Items tab, as CSV files (in a zip), JSON or an Excel workbook: every item of every character and stash, archived ones included, sorted into sheets by type.
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card. Each icon shows its number. Its meaning is written beside it when the row is wide enough, and always shows when you hover it. These words are in the item language.
-- **Card of an item:** its owner, its place and its size at the top, then its description. The favourite lists that hold it come next, then its rolls, then its set or its copies.
-- **Rolls:** the game picks some values of a unique or set item in a range. The box **Rolls** of its card lists them. A bar shows where each value stands: a full bar is the best value. The value and its range are beside the bar. **Out of range** marks an item made with older rules of the game. **Missing** marks a property that the item does not have.
-- **Sets, uniques and runewords:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are. Under a runeword, all its copies made in the same kind of base: a Phoenix made in a shield lists the other Phoenix shields, not a Phoenix made in a weapon.
+- **Card of an item:** its owner, its place and its size are at the top. Its description comes next, then the favourite lists that hold it. The last part shows its copies, its rolls or its set. When the item has several of them, each one has its tab: **Copies**, **Rolls** and **Set**. When the item has only one, there is no tab. Its box shows directly. The tab you choose stays open for the next item that has it. In the **Transfer** tab, the card shows the rolls only. It shows neither the copies nor the set.
+- **Rolls:** some values of a unique, of a set item or of a runeword are not fixed. The game picks each one in a range. The box **Rolls** of the card lists them. A bar shows where each value stands. A full bar is the best value. The value and its range are beside the bar. Two words can take the place of the bar:
+  - **out of range**: the value is outside the current range of the game. The value and the range stay beside the word;
+  - **missing**: the item does not have the property. Only the range is beside the word.
+- **Sets, uniques and runewords:** two parts of the card concern them. In both, a mule has the badge **Mule** after its name.
+  - **Set**, for a set item, lists every item of the set and who owns it.
+  - **Copies** lists the copies of the item, and where they are:
+    - for a unique, all its copies;
+    - for a set item, all its copies, when you own it several times;
+    - for a runeword, all its copies made in the same kind of base. A Phoenix made in a shield lists the other Phoenix shields. It does not list a Phoenix made in a weapon.
 - **Navigation:** the underlined name of a character or of a stash is a link. It opens the sheet on the item concerned.
 
 

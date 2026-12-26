@@ -158,7 +158,8 @@ onDeactivated(() => (active.value = false))
 </template>
 
 <style scoped>
-/* the tab fills the height of the window and never scrolls as a whole: the content of each window does */
+/* the tab fills the height of the window: the content of each window scrolls. A floating card higher than the room left
+   makes the page scroll */
 .favourites-view {
   position: relative;
   container: favourites-view / inline-size;

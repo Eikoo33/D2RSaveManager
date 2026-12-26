@@ -1292,9 +1292,9 @@ The front end reads the commands. Each command works once the view or the functi
 
 | State | Exists | Missing |
 |---|---|---|
-| `missing` | the collection gives each entry, found or not, with its copies ([`EF-COL-06`](../functional/functional-specification.md#ef-col-06)) | one line of answer: the number of copies, or "never found". `/items` only finds items present in the saves |
+| `missing` | the collection gives each entry, found or not, with its copies ([`EF-COL-06`](../functional/functional-specification.md#ef-col-06)) | nothing: the search answers with the number of copies and the state of the Collection ([`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08)) |
 | `reference` | the name, the base and the required level of each unique and set item. The backend reads the ranges of their values | the description of an item from the game tables alone, with its ranges. The button "Set as a goal" |
-| `rolls` | the rolls of a unique or set item, each one placed in its range, in the tab "Rolls" of the card ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) and on the item card of the application ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)) | the rule of the score, the rolls of a runeword |
+| `rolls` | the rolls of a unique, of a set item or of a runeword, each one placed in its range, in the tab "Rolls" of the card ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) and on the item card of the application ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)) | nothing. There is no score of the item |
 | `tryon` | the statistics with and without items, the requirements of an item ([`EF-OBJ-05`](../functional/functional-specification.md#ef-obj-05)) and whether its wearer meets them ([`RG-OBJ-05`](../functional/functional-specification.md#rg-obj-05)) | computing the statistics again with one item in place of another |
 | `set` | the pieces of a set, their holders and their places (`SetInfo` of `/set`, [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) | nothing: the tab "Set" of the card shows them ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) |
 
@@ -1332,13 +1332,13 @@ These rules serve the overlay and the ordinary application. Each one goes into [
 
 | Rule | Possible source | Risk |
 |---|---|---|
-| ranges of the values | the columns `min1` to `max12` of `uniqueitems.txt`, `min1` to `max9` of `setitems.txt`, `T1Min1` to `T1Max7` of `runes.txt` | low for the uniques and the set items: the code reads their columns. Medium for the runewords: the code does not read the columns of `runes.txt` |
-| score of the rolls | the ranges | medium: to define with the user |
+| ranges of the values | the columns `min1` to `max12` of `uniqueitems.txt`, `min1` to `max9` of `setitems.txt`, `T1Min1` to `T1Max7` of `runes.txt` | low: the code reads the columns of the three tables |
+| score of the rolls | the ranges | medium: to define with the user, in Backlog task TASK-200 |
 | reference card | the ranges | medium: a second way to describe an item, without a real item |
 | try-on | the [statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer) | high: the whole computing runs again with one item replaced |
 | runewords that can be made | the runes and the bases of the saves, compared with the recipes of `runes.txt`: see [Runewords that can be made](#runewords-that-can-be-made) | medium: the code reads the runes of a recipe, not its base types |
 | cube upgrades | `cubemain.txt`, the cube recipes of the game, to embed with its licence | low |
-| spare copies | the copies and the score | medium: to write with the user |
+| spare copies | the copies and the score (Backlog task TASK-200) | medium: to write with the user |
 | speed breakpoints | not in the embedded tables. Tables known to the players, to cite as a source | high: they depend on the class, the shape and the weapon |
 | goals | a choice of the application | medium |
 | runs of a session | the writes of the saves: see [Runs of a session](#runs-of-a-session) | high: no reliable sign is known |
@@ -1439,7 +1439,8 @@ flowchart LR
 
 | Part | Needs |
 |---|---|
-| reference card, score of the rolls | the ranges of the values |
+| reference card | the ranges of the values |
+| score of the rolls (Backlog task TASK-200) | the ranges of the values |
 | spare copies | the score and the try-on |
 | goal on a runeword | the runewords that can be made |
 | goals on screen | the goals |
@@ -1466,7 +1467,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 
 | Point | Proposal | Task |
 |---|---|---|
-| score of a roll | the plain mean of the variable values, runewords included | TASK-181 |
+| score of a roll | the plain mean of the variable values, runewords included | TASK-200 |
 | source of the speed breakpoints | the tables known to the players, cited and validated by the user | TASK-184 |
 | detection rule of a run | none before the capture | TASK-178 |
 | how long a session lasts | it is lost when the application stops | TASK-184 |

@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { ref, watch, type Ref } from 'vue'
+import { computed, ref, useTemplateRef, watch, type Ref } from 'vue'
 import type { DescribedItem } from '../api'
 import type { ItemPlace } from '../bufferPlace'
+import { type CardTab, lastCardTab, useCardTabs } from '../cardTabs'
 import { useDraggableCard, type Offset } from '../draggableCard'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
+import CardTabs from './CardTabs.vue'
 import CardTools from './CardTools.vue'
+import CopiesPanel from './CopiesPanel.vue'
 import FolderBadge from './FolderBadge.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemSize from './ItemSize.vue'
+import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import OwnerLink from './OwnerLink.vue'
 import RollsPanel from './RollsPanel.vue'
@@ -20,8 +24,8 @@ import UniquePanel from './UniquePanel.vue'
  * 1. the description, the last block to scroll; above it a band with the owner, the place and the size of the item
  *    (`place`), or no band. On a read-only sheet, the owner is not a link;
  * 2. the favourite lists that hold the item: no block when no list does, nor on a read-only sheet;
- * 3. the rolls of a unique or set item: no block for an item without any;
- * 4. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
+ * 3. one part at a time, chosen by tabs when there are several: its copies (unique, runeword, piece of a set that has
+ *    more than one), its rolls, the pieces of its set. Without `copies`, only the rolls.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
  * floats, and its band becomes the grip that moves the card. A floating card is a dialog. The band has a ✕ when the
  * page listens to `close`, docked or floating, and a floating card has a pin when the page listens to `pin` (several
@@ -59,6 +63,22 @@ const column = ref<HTMLElement | null>(null)
 const { dragging, style, startDrag, keepInside } = useDraggableCard(column, () => props.floating, props.offset)
 // a moved card keeps its place for the next item, which may make it higher
 watch(() => props.item, keepInside, { flush: 'post' })
+
+const setPanel = useTemplateRef<InstanceType<typeof SetPanel>>('setPanel')
+/** copies of a piece of a set: the owners of this piece in its set, once read */
+const setCopies = computed(
+  () => setPanel.value?.info?.members.filter((m) => m.id === props.item.setItemId).flatMap((m) => m.owners) ?? [],
+)
+/** parts that have something to show. The band already tells where the single copy of a piece of a set is */
+const tabs = computed(() => {
+  const { uniqueId, runeword, rolls, setKey } = props.item
+  const shown: CardTab[] = []
+  if (props.copies && (uniqueId != null || runeword || setCopies.value.length > 1)) shown.push('copies')
+  if (rolls) shown.push('rolls')
+  if (props.copies && setKey) shown.push('set')
+  return shown
+})
+const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
 </script>
 
 <template>
@@ -115,11 +135,36 @@ watch(() => props.item, keepInside, { flush: 'post' })
       <ItemTooltip :item="item" :wearer="wearer" :compact="folded" />
     </div>
     <ItemFavouriteLists v-if="!folded && !readOnly" :item-id="itemId" :name="item.name" />
-    <RollsPanel v-if="!folded" :item="item" />
-    <template v-if="!folded && copies">
-      <SetPanel :item="item" :item-id="itemId" :read-only="readOnly" />
-      <UniquePanel :item="item" :item-id="itemId" :read-only="readOnly" />
-      <RunewordPanel :item="item" :item-id="itemId" :read-only="readOnly" />
+    <template v-if="!folded">
+      <div v-if="tabs.length > 1" class="card-block card-tabs"><CardTabs v-model="open" :tabs="tabs" /></div>
+      <!-- the panels that read their data stay there while another tab is open: they do not read it again -->
+      <template v-if="copies">
+        <UniquePanel :item="item" :item-id="itemId" :read-only="readOnly" :role="role" :hidden="open !== 'copies'" />
+        <RunewordPanel :item="item" :item-id="itemId" :read-only="readOnly" :role="role" :hidden="open !== 'copies'" />
+        <CopiesPanel
+          v-if="setCopies.length > 1"
+          :loading="false"
+          :info="{ name: item.name, owners: setCopies }"
+          :count="tCount('unique.copies', setCopies.length, { n: setCopies.length })"
+          tone="set"
+          :item-id="itemId"
+          :read-only="readOnly"
+          :role="role"
+          :hidden="open !== 'copies'"
+        >
+          <ItemTypeIcon small :item="item" />
+        </CopiesPanel>
+      </template>
+      <RollsPanel :item="item" :role="role" :hidden="open !== 'rolls'" />
+      <SetPanel
+        v-if="copies"
+        ref="setPanel"
+        :item="item"
+        :item-id="itemId"
+        :read-only="readOnly"
+        :role="role"
+        :hidden="open !== 'set'"
+      />
     </template>
   </div>
 </template>
@@ -129,11 +174,12 @@ watch(() => props.item, keepInside, { flush: 'post' })
 .card-column {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  --card-gap: 8px;
+  gap: var(--card-gap);
   min-width: 0;
 }
 .card-column.floating {
-  gap: 6px;
+  --card-gap: 6px;
 }
 .where.grip {
   /* room for the mark of the grip */

@@ -249,7 +249,7 @@ describe('pieces of the set of the item', () => {
     expect(w.get('.set h3').text()).toBe("Cathan's Traps 1 of 2 owned")
     expect(w.findAll('.set .piece-name').map((name) => name.text())).toEqual(["Cathan's Sigil", "Cathan's Seal"])
     expect(w.findAll('.set .piece').map((p) => p.findAll('.owners li, .none').map((o) => o.text()))).toEqual([
-      ['Eikar · Inventory', 'Ilda · Inventory', 'MuleSet · InventoryMules'],
+      ['Eikar · Inventory', 'Ilda · Inventory', 'MuleSet · InventoryMuleMules'],
       ['Not owned'],
     ])
   })

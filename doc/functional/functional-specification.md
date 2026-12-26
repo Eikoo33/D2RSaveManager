@@ -470,8 +470,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
     1. the description, never cut;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
-    3. the rolls of a unique or set item ([EF-OBJ-07](#ef-obj-07));
-    4. the pieces of its set, or the copies of the unique or of the runeword.
+    3. one tab at a time: its copies, its rolls or the pieces of its set ([EF-OBJ-02](#ef-obj-02)).
   - **Place at the opening**:
 
     | Case | Place |
@@ -508,7 +507,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the properties and the set bonuses | hidden |
     | the line of an ethereal item or of an item with sockets | hidden |
     | the list of the socketed items | hidden |
-    | the favourite lists, the rolls, the pieces of the set and the copies | hidden |
+    | the favourite lists, the tabs and their content | hidden |
 
     - Each card folds on its own. A new card always opens unfolded.
     - The card stays folded until the user unfolds it or closes it. A move, the pin, another tab of the sheet and a scan do not unfold it.
@@ -890,31 +889,59 @@ The interface is a web application, served on the user's machine by the backend,
   - **Shown**: the card of the item shows them ([`EF-OBJ-05`](#ef-obj-05)). Fields of the API: [data-model.md](../technical/data-model.md).
   - **Move warnings**: the strength and dexterity warnings of the move compare with these values ([`RG-DEP-08`](#rg-dep-08)).
 
-- <a id="ef-obj-02"></a>**EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
-  - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
-  - for a unique, a box that lists all its copies and their holders, the current copy highlighted;
-  - for a runeword, the box of [`EF-OBJ-06`](#ef-obj-06).
+- <a id="ef-obj-02"></a>**EF-OBJ-02** The sheet comes with the item's size in the inventory. The copies of the item, its [rolls](#ef-obj-07) and its set follow. Each one has its tab. One tab shows at a time.
 
-- <a id="ef-obj-07"></a>**EF-OBJ-07** Rolls of a unique or set item. A roll is a value that the game picked in a range when it made the item ([Ranges of the variable values of an item](business-rules.md#ranges-of-the-variable-values-of-an-item)).
-  - **Where**: a box "Rolls" / "Tirages" on the card of the item, after the favourite lists. It is on every item card of the application, also in the Transfer tab and on the sheet of a backup. The card of the overlay has a tab for it ([`EF-OVL-04`](#ef-ovl-04)).
+  | Tab | When it exists | What it shows |
+  |---|---|---|
+  | "Copies" / "Exemplaires" | the item is a unique, a runeword, or a set piece owned several times | the box of the copies |
+  | "Rolls" / "Tirages" | the item has at least one roll | the box of the rolls ([EF-OBJ-07](#ef-obj-07)) |
+  | "Set" / "Ensemble" | the item belongs to a set | the box of the set |
+
+  - The first tab of the item is open. The user can choose another one. The chosen tab stays open for the next item, when this item has it too. It also stays for the next card that opens. The other cards already open keep their own tab.
+  - With a single tab, there is no tab bar. Its box shows at once.
+  - In the Transfer tab of the application, the card only shows the rolls.
+  - A mule has the badge "Mule" after its name, in the copies and in the set.
+
+  The boxes:
+  - **Set**: all the pieces of the set and the number of pieces owned. Each piece shows its holders and its location, archives included.
+  - **Copies of a set piece** owned several times: its copies and their holders. A single copy has no such box, because the band of the card already tells where it is.
+  - **Copies of a unique**: all its copies and their holders. The current copy is highlighted.
+  - **Copies of a runeword**: the box of [`EF-OBJ-06`](#ef-obj-06).
+
+- <a id="ef-obj-07"></a>**EF-OBJ-07** Rolls of a unique, of a set item or of a runeword. A roll is a value that the game picked in a range when it made the item ([Ranges of the variable values of an item](business-rules.md#ranges-of-the-variable-values-of-an-item)).
+  - **Where**: the tab "Rolls" / "Tirages" on the card of the item, under the favourite lists ([EF-OBJ-02](#ef-obj-02)). It is on every item card of the application, also in the Transfer tab and on the sheet of a backup. The card of the overlay has this tab too ([`EF-OVL-04`](#ef-ovl-04)).
   - **When**: only for an item that has at least one roll. A folded card does not show it.
   - **Each roll** shows:
     - the text of the property, as in the description;
     - a bar that places the value between the lowest one and the best one;
     - the value, then the range.
-  - **Value**: it is the one of the item alone. The text can give a higher number, because it adds the socketed items.
+  - **Value**: it is the one of the roll alone. The text of the property can give another number:
+
+    | Case | What the text gives |
+    |---|---|
+    | the sockets give the same property | the total, with the socketed items |
+    | a runeword in a superior base | the total, with the bonus of the base |
+    | the life of the runeword Fortitude, which grows with the level | the life at the level of the character |
+
+    - No reference save shows a runeword in a superior base. This case is still to check ([Value of the item and line of its card](business-rules.md#value-of-the-item-and-line-of-its-card)).
+    - The roll of Fortitude is in eighths of a point of life per level. Example: at level 90, a roll of 8 in the range 8–12 gives the text "+90 to Life".
+
   - **Sockets**: when their number is a roll, they have their own line, "Sockets" / "Châsses".
   - **Cases without a bar**:
 
     | Case | What shows | Tooltip |
     |---|---|---|
-    | the value is out of the range | "out of range" / "hors plage", the value and the range | "The item was made with older rules of the game." / "L’objet a été créé avec d’anciennes règles du jeu." |
+    | the value is out of the range | "out of range" / "hors plage", the value and the range | "Outside the current range of the game." / "Hors de la plage actuelle du jeu." |
     | the item does not have the property | "missing" / "absent" and the range. The text of the property gives its lowest value | "The item does not have this property." / "L’objet n’a pas cette propriété." |
 
+  - **Unidentified item**: its rolls show, like its properties.
+  - **Tall card**: a floating card with many rolls can pass the bottom of the window. The card is never cut. The user scrolls to see its end:
+    - on the sheet of a character or of a shared stash, the sheet scrolls;
+    - in the Transfer tab, the whole page scrolls.
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
   - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
 
-- <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique.
+- <a id="ef-obj-06"></a>**EF-OBJ-06** Tab "Copies" of a runeword: a box of its copies, exactly like the box of a unique.
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
   - The copies are sorted: active holders first, then by holder name.
@@ -1135,10 +1162,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Blocks**, under each other:
     1. the description;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
-    3. the rolls of a unique or set item ([EF-OBJ-07](#ef-obj-07));
-    4. the pieces of its set, or the copies of the unique or of the runeword.
+    3. one tab at a time: its copies, its rolls or the pieces of its set ([EF-OBJ-02](#ef-obj-02)).
   - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
-  - **Height**: the card never leaves the window. When the room is short, the rolls and the last block shrink first and scroll. The description scrolls after it.
+  - **Height**: the card never leaves the window. When the room is short, the open tab shrinks first and scrolls. The description scrolls after it.
   - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus. ↑ / ↓ then go on from this row.
 
 ### 4.7 Navigation between views
@@ -1712,7 +1738,7 @@ Moving items between saves, and inside one save.
     1. the two sub-tabs;
     2. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
     3. the pick bar ([EF-DEP-02](#ef-dep-02)).
-  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole.
+  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The page only scrolls when an item card passes the bottom of the window ([EF-OBJ-07](#ef-obj-07)).
 
     | Place | Window |
     |---|---|
@@ -2340,7 +2366,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
   The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Both sub-tabs take the full width of the application.
 
-- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole.
+- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The page only scrolls when an item card passes the bottom of the window ([EF-OBJ-07](#ef-obj-07)).
 
   | Place | Window |
   |---|---|
@@ -3591,13 +3617,21 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|
     | the field is blank, and there is no recent search | "Type a name or a property." / "Saisissez un nom ou une propriété." |
     | the field is blank | "Type / for the commands." / "Tapez / pour les commandes.", under the recent searches or under the message above |
-    | the field holds a text, and nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
+    | the field holds a text, and neither an item nor an entry of the Collection matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
     | the field holds a text, and the game mode has no save | the message of the Items tab, which names the mode |
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search. The message is above them.
-    - A message in red takes the place of the other messages.
+    - A message in red takes the place of the other messages of this table. Only one message in red shows at a time.
+    - The search asks for two things: the items, and the entries of the Collection that the text names ([EF-OVL-08](#ef-ovl-08)). Each one can fail alone:
+
+      | What fails | Message in red | What stays under it |
+      |---|---|---|
+      | the search of the items | its reason | the lines "Do I own it?" and the dimmed rows. The results leave |
+      | the reading of the entries | its reason | the results |
+      | both | the reason of the search of the items | nothing |
+      | the backend stops answering after a search | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" | everything, until the next search |
+
     - When the field becomes blank, the rows and the reason of a failed search leave at once. While the backend does not answer, the message "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" stays.
   - **Failed search**: it starts again by itself.
     - When the backend refuses the search, a new search starts every few seconds.
@@ -3634,7 +3668,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The card can take another item. The chosen tab stays open when the new item has it too.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
-    - Each piece shows one line per copy: its owner, then its place. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
+    - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
     - The list marks the piece and the copy described.
     - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
@@ -3745,6 +3779,35 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - When the overlay stops during the game, the application does not start it again. The user can start it from the menu.
   - The notification-area icon can be turned off at the start of the application. The application then neither starts nor stops the overlay.
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
+
+- <a id="ef-ovl-08"></a>**EF-OVL-08** "Do I own it?" in the search of the overlay. The typed text also searches the names of everything the Collection tracks: the uniques, the set items, the runes and the runewords. An item that the user does not have gets an answer too.
+  - **Lines above the results**: each matching entry has one line. The line shows its picture, its name, its base, then the answer. A runeword shows its runes.
+  - **The answer** gives two facts: the copies in the saves, then the state of the entry in the Collection.
+
+    | Case | Text |
+    |---|---|
+    | the number of copies in the saves | "3 copies" / "3 exemplaires", "0 copies" / "0 exemplaire" |
+    | some of these copies are in a socket | "3 copies, 1 of them socketed" / "3 exemplaires, dont 1 serti" |
+    | the Collection found the entry at least once | "Collection: already found" / "Collection : déjà trouvé" |
+    | the Collection never found it | "Collection: never found" / "Collection : jamais trouvé" |
+
+    A copy set in a socket counts as a copy. The answer says how many are socketed.
+
+    The state comes from the global Collection of the game mode. The line gives no state when this Collection is not started or cannot be read.
+  - **Number of lines**: 5 at most. When more entries match, a last line says "and 7 more" / "et 7 autres".
+  - **Entry never found, without a copy**: it also has a dimmed row after the results. The row says "Not owned" / "Non possédé". Every such entry has its row, even beyond the 5 lines. The user cannot choose this row. A rune made in the cube can have copies while the Collection never found it. Such a rune has no dimmed row.
+  - **Click on a line**: the card of the item opens, like a click on its result. A runeword made on several kinds of base has several results. The click then opens the first one. A line without a result opens nothing.
+  - **Keyboard**: the arrows go through the results only.
+  - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
+  - **Exclusion**: a text that only excludes words shows no line. Such a text would match nearly every entry.
+
+    | Text | What it holds | Lines |
+    |---|---|---|
+    | `-magic` | an exclusion alone | none |
+    | `jah\|-zod` | alternatives, one of them an exclusion | none |
+    | `ring -magic` | a word beside the exclusion | the entries that match |
+
+  - **Failure**: when these entries cannot be read, the reason shows in red. The results stay. When the search of the items fails too, only the reason of the search of the items shows. The search starts again by itself, like a failed search ([EF-OVL-03](#ef-ovl-03)).
 
 - <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
   - **What enters the list**: a search joins the list when the user opens the card of a result or presses Enter in the field. Typing alone keeps nothing.
