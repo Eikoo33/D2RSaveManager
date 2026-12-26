@@ -21,7 +21,7 @@ const copies = computed(() => {
 
 <template>
   <OverlayEntry :entry="entry" :class="{ opens }">
-    <span class="count">{{ copies }}</span>
+    <span class="count" :class="{ none: !entry.copyCount }">{{ copies }}</span>
     <span v-if="entry.state" class="collection">
       {{ t(entry.state === 'missing' ? 'overlay.answer.neverFound' : 'overlay.answer.alreadyFound') }}
     </span>
@@ -39,6 +39,7 @@ const copies = computed(() => {
   font-weight: 600;
   color: var(--gold-pale);
 }
+.count.none,
 .collection {
   color: var(--muted);
 }

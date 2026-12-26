@@ -253,6 +253,7 @@ describe('entries of the catalogue above the results', () => {
       ["Jalal's Mane", 'Totemic Mask', '0 copies', 'Collection: never found'],
       ['The Gnasher', 'Hand Axe', '1 copy'],
     ])
+    expect(answers(w).map((a) => a.get('.count').classes().includes('none'))).toEqual([false, false, true, true, false])
   })
 
   // an exclusion alone names nearly the whole catalogue
