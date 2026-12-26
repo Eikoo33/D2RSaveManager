@@ -9,8 +9,7 @@ import SourcedValue from './SourcedValue.vue'
  * and with its items. A value raised by the items is blue, a lowered one red, as in the game; a resistance at its
  * maximum is gold. The resistances, in their own table, show the three difficulties side by side: "with items (base)",
  * words written over their labels.
- * `only` chooses the part shown, one column of the statistics block of the sheet (character or mercenary). The other
- * statistics have no base column, it is always 0.
+ * `only` chooses the part shown, one column of the statistics block of the sheet (character or mercenary).
  */
 const props = withDefaults(
   defineProps<{
@@ -18,8 +17,8 @@ const props = withDefaults(
     equipped: StatValues
     /** unspent points, character only */
     points?: { stat: number; skill: number }
-    /** part shown: main statistics, resistances or others (speeds, finds, reductions) */
-    only: 'main' | 'resistances' | 'others'
+    /** part shown: main statistics or resistances */
+    only: 'main' | 'resistances'
     /** detail by source of the values with items, shown by each value (`SourcedValue`) */
     sources?: StatBreakdown
     /** defence of the mercenary, in a table under the main statistics */
@@ -40,21 +39,10 @@ const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 type Values = { base: number; equipped: number }
 /** value of a resistance cell, with its detail */
 type Cell = Values & { sources: SourceLine[] }
-type Row = Values & { key: string; label: string; percent?: boolean; remaining?: boolean; sources: SourceLine[] }
+type Row = Values & { key: string; label: string; remaining?: boolean; sources: SourceLine[] }
 /** resistance: its maximum, shown under the label, and its values by difficulty (normal, nightmare, hell) */
 type Resistance = { key: string; label: string; max: number; cells: Cell[] }
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
-type Bonus =
-  | 'attackSpeed'
-  | 'castRate'
-  | 'hitRecovery'
-  | 'runWalk'
-  | 'blockRate'
-  | 'magicFind'
-  | 'goldFind'
-  | 'damageReduced'
-  | 'damageReducedPercent'
-  | 'magicDamageReduced'
 type Element = 'fire' | 'cold' | 'lightning' | 'poison'
 
 /** row of a statistic, left out when it has no value (mercenary: no vitality, no energy…) */
@@ -84,21 +72,6 @@ const resistance = (key: Element): Resistance => ({
     sources: props.sources?.resistances[key][i] ?? [],
   })),
 })
-/** speeds, finds and reductions: a row that is 0 with and without items is hidden */
-const bonus = (key: Bonus, percent: boolean): Row[] =>
-  props.base[key] || props.equipped[key]
-    ? [
-        {
-          key,
-          label: t(`stats.${key}`),
-          base: props.base[key],
-          equipped: props.equipped[key],
-          percent,
-          sources: props.sources?.[key] ?? [],
-        },
-      ]
-    : []
-
 const head = computed(() => [
   ...simple('strength'),
   ...simple('dexterity'),
@@ -124,19 +97,6 @@ const defense = computed((): Row[] =>
     : [],
 )
 const resistances = computed(() => (['fire', 'cold', 'lightning', 'poison'] as const).map(resistance))
-const bonuses = computed(() => [
-  ...bonus('attackSpeed', true),
-  ...bonus('castRate', true),
-  ...bonus('hitRecovery', true),
-  ...bonus('runWalk', true),
-  ...bonus('blockRate', true),
-  ...bonus('magicFind', true),
-  ...bonus('goldFind', true),
-  ...bonus('damageReduced', false),
-  ...bonus('damageReducedPercent', true),
-  ...bonus('magicDamageReduced', false),
-])
-
 /** damage of every type added up, the poison for its total over its duration */
 const damageTotal = computed(() =>
   props.damage.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
@@ -152,7 +112,6 @@ const damageColor = computed(() => {
   return parts.length ? ['damage', parts[0].kind] : []
 })
 
-const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
 /** resistance at its maximum (the values received are already capped) */
 const capped = (r: Resistance, n: number) => ({ capped: n >= r.max })
@@ -171,15 +130,14 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     <tbody>
       <tr v-for="r in head" :key="r.key">
         <th :colspan="r.remaining ? 2 : undefined">{{ r.label }}</th>
-        <td v-if="!r.remaining" class="base">{{ show(r, r.base) }}</td>
+        <td v-if="!r.remaining" class="base">{{ formatNumber(r.base) }}</td>
         <SourcedValue
           class="equipped"
           :class="[change(r), { remaining: r.remaining && r.equipped }]"
           :lines="r.sources"
           :total="r.equipped"
-          :percent="r.percent"
           @pick="emit('pick', $event)"
-          >{{ show(r, r.equipped) }}</SourcedValue
+          >{{ formatNumber(r.equipped) }}</SourcedValue
         >
       </tr>
     </tbody>
@@ -189,7 +147,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     <tbody>
       <tr v-for="r in defense" :key="r.key">
         <th>{{ r.label }}</th>
-        <td class="base">{{ show(r, r.base) }}</td>
+        <td class="base">{{ formatNumber(r.base) }}</td>
         <SourcedValue
           class="equipped"
           :class="change(r)"
@@ -197,7 +155,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
           :total="r.equipped"
           enhanced="defense"
           @pick="emit('pick', $event)"
-          >{{ show(r, r.equipped) }}</SourcedValue
+          >{{ formatNumber(r.equipped) }}</SourcedValue
         >
       </tr>
       <!-- damage: a single row without a base, the value (sum of every type) takes the two columns; its detail shows
@@ -239,31 +197,6 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       </tr>
     </tbody>
   </table>
-  <!-- other statistics: their base, always 0, is not shown and they have their own column title, or a dash when none
-       has a value -->
-  <table v-if="only === 'others' && bonuses.length" class="stats">
-    <thead>
-      <tr>
-        <th />
-        <th>{{ t('stats.equipped') }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="r in bonuses" :key="r.key">
-        <th>{{ r.label }}</th>
-        <SourcedValue
-          class="equipped"
-          :class="change(r)"
-          :lines="r.sources"
-          :total="r.equipped"
-          :percent="r.percent"
-          @pick="emit('pick', $event)"
-          >{{ show(r, r.equipped) }}</SourcedValue
-        >
-      </tr>
-    </tbody>
-  </table>
-  <p v-else-if="only === 'others'" class="none faint">—</p>
 </template>
 
 <style scoped>
@@ -317,9 +250,6 @@ td {
 }
 .resistances td .base {
   font-size: 11px;
-}
-.none {
-  margin: 2px 4px;
 }
 .base {
   color: var(--muted);

@@ -16,6 +16,7 @@ import {
   rows,
   column,
   strength,
+  advanced,
 } from '../characterSheet.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
@@ -23,7 +24,7 @@ enableAutoUnmount(afterEach)
 beforeEach(resetSheet)
 
 describe('Character tab', () => {
-  it('Character: side by side, its doll, its statistics, then its resistances above the others', async () => {
+  it('Character: side by side, doll and statistics, then resistances above advanced statistics', async () => {
     const items = [...ITEMS, SECOND_WEAPON]
     answer({ items })
     const w = await sheet(CHARACTER, {}, 'Character')
@@ -33,20 +34,21 @@ describe('Character tab', () => {
     expect(wearer(w, 'character').element.firstElementChild).toBe(doll.element)
     expect(doll.props()).toMatchObject({ name: 'Azula', items, weaponSet: 0 })
     expect(layoutPart(w, 'mercenary')).toBeUndefined()
-    expect(rows(w)).toEqual([['doll'], ['Statistics'], ['Resistances', 'Other']])
+    expect(rows(w)).toEqual([['doll'], ['Statistics'], ['Resistances', 'Advanced statistics']])
     expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
     expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining5Skill')
     expect(column(w, 'character', 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
-    expect(column(w, 'character', 'Other').get('.none').text()).toBe('—')
+    expect(advanced(w, 'character')).toEqual(['74% Better Chance of Getting Magic Items'])
     await chooseWeaponSet(w, 'II')
     expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
     expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
+    expect(advanced(w, 'character')).toEqual(['+20% Faster Cast Rate'])
   })
 
   it('Character: shows the card of an item named in the detail of a value, from each block', async () => {
     answer()
     const w = await sheet(CHARACTER, {}, 'Character')
-    const blocks = w.findAllComponents({ name: 'StatsPanel' })
+    const blocks = ['StatsPanel', 'AdvancedStats'].flatMap((name) => w.findAllComponents({ name }))
     expect(blocks).toHaveLength(3)
     for (const block of blocks) {
       block.vm.$emit('pick', 'Shako')

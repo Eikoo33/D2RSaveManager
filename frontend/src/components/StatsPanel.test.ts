@@ -12,9 +12,6 @@ const EQUIPPED = statValues({
   life: 1234,
   resistances: { fire: [75, 75, 15], cold: [30, -10, -70], lightning: [0, -40, -100], poison: [-10, -50, -110] },
   maxResistances: { fire: 80, cold: 75, lightning: 75, poison: 75 },
-  castRate: 20,
-  magicFind: 150,
-  damageReduced: 7,
 })
 
 /** rows of the statistics, resistances left out: [label, base, with items] */
@@ -122,22 +119,10 @@ describe('statistics of a wearer', () => {
     expect(rows(w).map((r) => r[0])).toEqual(['Strength', 'Dexterity', 'Life'])
   })
 
-  it('shows every speed, find and reduction that is not 0, in French', () => {
+  it('shows the main statistics and the resistances in French', () => {
     store.status = { language: 'fr' } as Status
-    const all = statValues({
-      attackSpeed: 1,
-      castRate: 2,
-      hitRecovery: 3,
-      runWalk: 4,
-      blockRate: 5,
-      magicFind: 6,
-      goldFind: 7,
-      damageReduced: 8,
-      damageReducedPercent: 9,
-      magicDamageReduced: 10,
-    })
-    const part = (only: 'main' | 'resistances' | 'others') =>
-      mount(StatsPanel, { props: { base: BASE, equipped: all, points: { stat: 0, skill: 0 }, only } })
+    const part = (only: 'main' | 'resistances') =>
+      mount(StatsPanel, { props: { base: BASE, equipped: BASE, points: { stat: 0, skill: 0 }, only } })
     const main = part('main')
     expect(main.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'Avec objets'])
     const res = part('resistances')
@@ -164,41 +149,6 @@ describe('statistics of a wearer', () => {
       ['Vie', '55', '55'],
       ['Mana', '10', '10'],
     ])
-    const others = part('others')
-    expect(others.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Avec objets'])
-    expect(rows(others)).toEqual([
-      ["Vitesse d'attaque", '1 %'],
-      ['Vitesse de sort', '2 %'],
-      ['Récupération après un coup', '3 %'],
-      ['Marche/course', '4 %'],
-      ['Vitesse de blocage', '5 %'],
-      ["Découverte d'objets magiques", '6 %'],
-      ["Découverte d'or", '7 %'],
-      ['Dégâts réduits', '8'],
-      ['Dégâts réduits (%)', '9 %'],
-      ['Dégâts magiques réduits', '10'],
-    ])
-  })
-
-  describe('other statistics', () => {
-    it('shows the other statistics only, without a base column (always 0), with items in blue', () => {
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'others' } })
-      expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
-      expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'With items'])
-      expect(w.find('td.base').exists()).toBe(false)
-      expect(rows(w)).toEqual([
-        ['Faster cast rate', '20%'],
-        ['Magic find', '150%'],
-        ['Damage reduced', '7'],
-      ])
-      expect(row(w, 'Magic find').get('td.equipped').classes()).toContain('raised')
-    })
-
-    it('shows a dash when no other statistic has a value', () => {
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: BASE, only: 'others' } })
-      expect(w.find('table').exists()).toBe(false)
-      expect(w.get('.none').text()).toBe('—')
-    })
   })
 
   describe('detail of a value with items, on hover', () => {
@@ -326,29 +276,14 @@ describe('statistics of a wearer', () => {
       expect(res.find('.sources').exists()).toBe(false)
     })
 
-    it('keeps the percent sign of a statistic in percent', async () => {
-      const sources = breakdown({ castRate: [line('item', 20, 'Spirit')] })
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'others' } })
-      const cell = row(w, 'Faster cast rate').get('td.equipped')
-      await cell.trigger('mouseenter')
-      expect(tip(w)).toEqual([
-        ['Spirit', '+20%'],
-        ['Total', '20%'],
-      ])
-      await cell.trigger('mouseleave')
-      expect(w.find('.sources').exists()).toBe(false)
-    })
-
     it('pins the detail of a value with the focus, and asks to show the item clicked in it', async () => {
       const shako = { ...line('item', 15, 'Shako'), itemId: 'shako' }
       const sources = breakdown({
         strength: [shako],
-        castRate: [shako],
         resistances: { ...breakdown().resistances, cold: [[shako], [], []] },
       })
       const parts = [
         ['main', 'Strength', '45'],
-        ['others', 'Faster cast rate', '20%'],
         ['resistances', 'Cold', '30'],
       ] as const
       for (const [only, label, value] of parts) {

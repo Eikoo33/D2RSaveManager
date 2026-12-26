@@ -18,6 +18,7 @@ import {
   rows,
   column,
   strength,
+  advanced,
 } from '../characterSheet.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
@@ -25,7 +26,7 @@ enableAutoUnmount(afterEach)
 beforeEach(resetSheet)
 
 describe('Mercenary tab', () => {
-  it('Mercenary: its card, its doll and its statistics, then below its resistances and the others', async () => {
+  it('Mercenary: card, doll and statistics, then below resistances and advanced statistics', async () => {
     answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
     const w = await sheet(WITH_MERC, {}, 'Mercenary')
     expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
@@ -42,14 +43,14 @@ describe('Mercenary tab', () => {
     expect(children.indexOf(body.element)).toBe(2)
     expect(rows(w, 'mercenary')).toEqual([
       ['doll', 'Statistics'],
-      ['Resistances', 'Other'],
+      ['Resistances', 'Advanced statistics'],
     ])
     expect(body.element.lastElementChild!.classList.contains('stats-row')).toBe(true)
     const doll = layoutPart(w, 'mercenary')
     expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
     expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
     expect(layoutPart(w, 'equipment')).toBeUndefined()
-    expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Other']])
+    expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Advanced statistics']])
     expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
     // its defence and its damage with its main statistics, only there; each panel shows its part
     const tables = (title: string) =>
@@ -58,12 +59,12 @@ describe('Mercenary tab', () => {
         .map((t) => t.classes().join(' '))
     expect(tables('Statistics')).toEqual(['stats', 'stats combat'])
     expect(tables('Resistances')).toEqual(['resistances'])
-    expect(tables('Other')).not.toContain('stats combat')
+    expect(tables('Advanced statistics')).toEqual([])
+    expect(advanced(w, 'mercenary')).toEqual(['Level 12 Meditation Aura When Equipped'])
     const panels = w.findAllComponents({ name: 'StatsPanel' })
     expect(panels.map((p) => [p.props('only'), p.props('defense'), p.props('damage')])).toEqual([
       ['main', MERC.defense, MERC.damage],
       ['resistances', undefined, []],
-      ['others', undefined, []],
     ])
     for (const p of panels)
       expect(p.props()).toMatchObject({
@@ -106,8 +107,10 @@ describe('Mercenary tab', () => {
   it('Mercenary: shows the card of an item named in the detail of a value or of the level of its skill', async () => {
     answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
     const w = await sheet(WITH_MERC, {}, 'Mercenary')
-    for (const name of ['MercenaryCard', 'StatsPanel']) {
-      for (const from of w.findAllComponents({ name })) {
+    for (const name of ['MercenaryCard', 'StatsPanel', 'AdvancedStats']) {
+      const blocks = w.findAllComponents({ name })
+      expect(blocks, name).not.toHaveLength(0)
+      for (const from of blocks) {
         from.vm.$emit('pick', 'Insight')
         await flushPromises()
         expect(tooltipItem(w).props('item'), name).toMatchObject({ name: 'Insight' })

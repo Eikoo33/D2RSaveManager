@@ -15,7 +15,7 @@ import {
 import CharacterDetail from './components/CharacterDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
-import { breakdown, characterStats, statValues } from './statValues.fixture'
+import { advancedLine, breakdown, characterStats, statValues } from './statValues.fixture'
 import { store } from './store'
 
 // Shared test data of the character sheet: the sheet (CharacterDetail) and its tabs (SheetOverview, SheetCharacter,
@@ -195,6 +195,10 @@ export const WEARER_STATS: CharacterStats = {
   equipped: [SET_I, SET_II],
   equippedSources: [breakdown({ strength: [line(45)] }), breakdown({ strength: [line(60)] })],
   unusableItems: [['Shako'], ['Épée']],
+  advanced: [
+    [advancedLine()],
+    [advancedLine({ stat: 'item_fastercastrate', text: '+20% Faster Cast Rate', value: 20 })],
+  ],
 }
 export const MERC: MercenaryStats = {
   level: 72,
@@ -204,6 +208,9 @@ export const MERC: MercenaryStats = {
   defense: { base: 200, withItems: 450, sources: [] },
   damage: [{ kind: 'cold', min: 5, max: 12, seconds: null, sources: [] }],
   unusableItems: ['Insight'],
+  advanced: [
+    advancedLine({ stat: 'item_aura', layer: 120, text: 'Level 12 Meditation Aura When Equipped', value: 12 }),
+  ],
 }
 export const INFO: MercenaryInfo = {
   name: 'Hazade',
@@ -270,3 +277,8 @@ export const strength = (w: W, who: 'character' | 'mercenary', title: string) =>
     .findAll('tbody tr')[0]
     .findAll('td')
     .map((c) => c.text())
+/** texts of the advanced statistics of a wearer */
+export const advanced = (w: W, who: 'character' | 'mercenary') =>
+  column(w, who, 'Advanced statistics')
+    .findAll('li')
+    .map((l) => l.text())

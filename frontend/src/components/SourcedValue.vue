@@ -19,10 +19,8 @@ const props = withDefaults(
     lines?: SourceLine[]
     /** damage of the mercenary, by type: replaces `lines` */
     damage?: DamageLine[]
-    /** value, or minimum and maximum of damage */
-    total: number | { min: number; max: number }
-    /** statistic in percent */
-    percent?: boolean
+    /** value, or minimum and maximum of damage; null for a text without a number, whose sources are only named */
+    total: number | { min: number; max: number } | null
     /** defense or damage: names the line of the enhanced defense or damage */
     enhanced?: 'defense' | 'damage'
   }>(),
@@ -73,7 +71,6 @@ function onEscape(e: KeyboardEvent) {
       :lines="lines"
       :damage="damage"
       :total="total"
-      :percent="percent"
       :enhanced="enhanced"
       :pickable="pinned"
       @pick="emit('pick', $event)"

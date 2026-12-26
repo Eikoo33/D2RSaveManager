@@ -693,6 +693,8 @@ export interface CharacterStats {
    * not counted with this weapon set, because their requirements are not met (red background, as in the game)
    */
   unusableItems: string[][]
+  /** advanced statistics, always two lists: weapon set I, weapon set II */
+  advanced: AdvancedStatLine[][]
 }
 
 /** `level`: for the requirements of its items */
@@ -710,6 +712,8 @@ export interface MercenaryStats {
   damage: DamageLine[]
   /** ids (`ItemRecord.id`) of the items of the mercenary not counted, because their requirements are not met */
   unusableItems: string[]
+  /** advanced statistics; [] when its items give none */
+  advanced: AdvancedStatLine[]
 }
 
 /** damage type, in the order of the screen of the game */
@@ -771,6 +775,21 @@ export interface SourceLine {
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number
+}
+
+/** line of the Advanced Stats screen of the game; `stat` and `layer` together identify it in its list */
+export interface AdvancedStatLine {
+  /** name of the statistic in `itemstatcost.txt`, the same in every language */
+  stat: string
+  /** parameter of the statistic (skill of an aura…), 0 without parameter */
+  layer: number
+  /** complete text of the game, in the language of the items */
+  text: string
+  value: number
+  /** false: the text shows no number, and neither do its sources */
+  numbered: boolean
+  /** lines that add up to `value` */
+  sources: SourceLine[]
 }
 
 /** detail by source of each value with items; [] for a missing value */
