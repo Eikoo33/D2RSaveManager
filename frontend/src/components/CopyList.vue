@@ -7,7 +7,8 @@ import OwnerLink from './OwnerLink.vue'
 
 /**
  * Copies of an item (unique, runeword, piece of a set), one line each: the owner then the place, a link to its sheet,
- * the badge of a mule and the folder of an archived owner. The copy `itemId` is marked. With `readOnly`, plain text without a link.
+ * the badge of a mule and the folder of an archived owner. The copy `itemId` is marked. With `readOnly`, plain text
+ * without a link.
  */
 defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
 </script>

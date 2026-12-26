@@ -347,7 +347,7 @@ export interface DescribedItem {
   equipSlots: number[]
   /** statistic icons chosen by the backend, in their display order; missing when there is none */
   badges?: ItemStatBadge[]
-  /** values that the game picked in a range when it made the unique or set item; missing when there is none */
+  /** values that the game picked in a range when it made the item; missing when there is none */
   rolls?: RolledValue[]
 }
 

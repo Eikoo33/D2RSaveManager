@@ -4,9 +4,9 @@ import { t } from '../i18n'
 import CopyList from './CopyList.vue'
 
 /**
- * Block of the copies of an item (unique, runeword, piece of a set) under its card: the title band (the icon in the default slot, the
- * name in the quality colour `tone`, `count` discreet), the sentence `only` when it is the only one, then the copies
- * (`CopyList`). `info` is null as long as the answer is not there.
+ * Block of the copies of an item (unique, runeword, piece of a set) under its card: the title band (the icon in the
+ * default slot, the name in the quality colour `tone`, `count` discreet), the sentence `only` when it is the only one,
+ * then the copies (`CopyList`). `info` is null as long as the answer is not there.
  */
 defineProps<{
   loading: boolean

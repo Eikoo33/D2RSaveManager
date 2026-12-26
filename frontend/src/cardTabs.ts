@@ -6,8 +6,8 @@ export type CardTab = 'copies' | 'rolls' | 'set'
 /**
  * Open tab of the card of an item, in the application and in the overlay. `tabs()` gives those that have something to
  * show, in order: the first one is open until the user chooses another. The choice stays when the card takes another
- * item, or for the time that its tab is gone. `role`: what a tab shows is a panel for the screen readers; without a bar,
- * it is a part of the card like the others.
+ * item, or for the time that its tab is gone. `role`: what a tab shows is a panel for the screen readers; without a
+ * bar, it is a part of the card like the others.
  */
 export function useCardTabs(tabs: () => CardTab[]) {
   const chosen = ref<CardTab>()

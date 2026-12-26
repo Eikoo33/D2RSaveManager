@@ -1,7 +1,15 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { api, type DescribedItem, type FavouriteList, type ItemRecord, type RolledValue, type SetInfo, type Status } from '../api'
+import {
+  api,
+  type DescribedItem,
+  type FavouriteList,
+  type ItemRecord,
+  type RolledValue,
+  type SetInfo,
+  type Status,
+} from '../api'
 import { favourites } from '../favourites'
 import { store } from '../store'
 import FolderBadge from './FolderBadge.vue'
@@ -136,7 +144,11 @@ describe('tabs of the card of an item', () => {
       key: '3',
       name: "Cathan's Traps",
       members: [
-        { id: 10, name: "Cathan's Sigil", owners: owners.map((n) => ({ itemId: n, ownerName: n, ownerType: 'character' })) },
+        {
+          id: 10,
+          name: "Cathan's Sigil",
+          owners: owners.map((n) => ({ itemId: n, ownerName: n, ownerType: 'character' })),
+        },
         { id: 11, name: "Cathan's Seal", owners: ['x', 'y', 'z'].map((n) => ({ itemId: n, ownerName: n })) },
       ],
     } as unknown as SetInfo)
@@ -161,6 +173,15 @@ describe('tabs of the card of an item', () => {
     expect(w.get('.rolls-panel .card-band').findAll('h4, .faint').map((e) => e.text())).toEqual(['Rolls', '1 roll'])
     expect(w.findAll('.rolls-panel > .rolls > li')).toHaveLength(1)
     expect(api.unique).toHaveBeenCalledOnce()
+  })
+
+  it('show the rolls of a runeword beside its copies, with the figures of the backend', async () => {
+    const line: RolledValue = { place: 'properties', line: 0, value: 8, min: 8, max: 12, inRange: true }
+    const w = column({ item: described({ runeword: true, properties: ['+99 to Life'], rolls: [line] }) })
+    await flushPromises()
+    expect(w.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Copies', 'Rolls'])
+    await w.findAll('[role=tab]')[1].trigger('click')
+    expect(w.get('.rolls-panel li').text()).toMatch(/^\+99 to Life.*8.*8–12$/)
   })
 
   it('are three for a piece of a set that has several copies: its copies, its rolls, its set', async () => {

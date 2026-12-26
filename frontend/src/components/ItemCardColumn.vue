@@ -25,7 +25,7 @@ import UniquePanel from './UniquePanel.vue'
  *    (`place`), or no band. On a read-only sheet, the owner is not a link;
  * 2. the favourite lists that hold the item: no block when no list does, nor on a read-only sheet;
  * 3. one part at a time, chosen by tabs when there are several: its copies (unique, runeword, piece of a set that has
- *    more than one), its rolls (unique or set item), the pieces of its set. Without `copies`, only the rolls.
+ *    more than one), its rolls, the pieces of its set. Without `copies`, only the rolls.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
  * floats, and its band becomes the grip that moves the card. A floating card is a dialog. The band has a ✕ when the
  * page listens to `close`, docked or floating, and a floating card has a pin when the page listens to `pin` (several
