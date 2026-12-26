@@ -1292,9 +1292,9 @@ The front end reads the commands. Each command works once the view or the functi
 
 | State | Exists | Missing |
 |---|---|---|
-| `missing` | the collection gives each entry, found or not, with its copies ([`EF-COL-06`](../functional/functional-specification.md#ef-col-06)) | one line of answer: the number of copies, or "never found". `/items` only finds items present in the saves |
+| `missing` | the collection gives each entry, found or not, with its copies ([`EF-COL-06`](../functional/functional-specification.md#ef-col-06)) | nothing: the search answers with the number of copies and the state of the Collection ([`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08)) |
 | `reference` | the name, the base and the required level of each unique and set item. The backend reads the ranges of their values | the description of an item from the game tables alone, with its ranges. The button "Set as a goal" |
-| `rolls` | the rolls of a unique or set item, each one placed in its range, in the tab "Rolls" of the card ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) and on the item card of the application ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)) | the rule of the score, the rolls of a runeword |
+| `rolls` | the rolls of a unique, of a set item or of a runeword, each one placed in its range, in the tab "Rolls" of the card ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) and on the item card of the application ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)) | nothing. There is no score of the item |
 | `tryon` | the statistics with and without items, the requirements of an item ([`EF-OBJ-05`](../functional/functional-specification.md#ef-obj-05)) and whether its wearer meets them ([`RG-OBJ-05`](../functional/functional-specification.md#rg-obj-05)) | computing the statistics again with one item in place of another |
 | `set` | the pieces of a set, their holders and their places (`SetInfo` of `/set`, [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) | nothing: the tab "Set" of the card shows them ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) |
 

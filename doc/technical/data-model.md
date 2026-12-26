@@ -8,7 +8,7 @@ The JSON DTOs returned by the API.
 - **Field order.** Fields come in the order shown. Two exceptions keep the field order of earlier versions. Both are histories, written by `d2r-http` `views/history.rs`:
   - `ScanRun`: from `startedAt` to `errorCount`, then the other fields in alphabetical order;
   - `BackupRun`: all its fields in alphabetical order.
-- **TypeScript.** The matching types are in `frontend/src/api.ts`. The type of [RolledValue](#rolledvalue) is added with the front.
+- **TypeScript.** The matching types are in `frontend/src/api.ts`.
 - **Contract.** The contract of each schema is [openapi.yaml](openapi.yaml).
 
 ## Where they live in the Rust code

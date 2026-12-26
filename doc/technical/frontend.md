@@ -653,7 +653,7 @@ Two lists declare this container:
 
 ### Copies of a unique or a runeword
 
-Two blocks list every copy of the same item and where it is. They belong to the last block of the item card. `ItemCardColumn` mounts them after `SetPanel`, unless its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show under the card of:
+Two blocks list every copy of the same item and where it is. They are the tab "Copies" of the item card. `ItemCardColumn` leaves them out when its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show in the card of:
 
 - the Items tab (`ItemsView`);
 - the character sheet (`CharacterDetail`, with `readOnly` on a dated backup);
@@ -693,13 +693,13 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 | `loading` | `boolean` | shows "Loading…" while there is no answer yet |
 | `info` | `{ name, owners }` or null | the name and the copies; null before the answer |
 | `count` | `string` | the text of the count, on the right of the band |
-| `only` | `string` | the sentence shown when there is one copy |
-| `tone` | `'unique' \| 'runeword'` | the quality colour of the name (`q-unique`, `q-runeword`) |
+| `only` | `string`, optional | the sentence shown when there is one copy. A piece of a set gives none: its single copy has no block |
+| `tone` | `'unique' \| 'runeword' \| 'set'` | the quality colour of the name (`q-unique`, `q-runeword`, `q-set`) |
 | `itemId`, `readOnly` | optional | given to `CopyList` |
 
 - Its default slot holds the picture of the item, before the name.
 - The global class `card-band` of `style.css` gives the band the display font.
-- `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
+- `UniquePanel` and `RunewordPanel` use `CopiesPanel`. `ItemCardColumn` uses it too, for a piece of a set that has several copies.
 
 `SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner. It does not use `useCopiesLoading`. It loads its set with `useSetInfo(setKey, onFailure)` of `setInfo.ts`. The [card of the overlay](#tabs-of-the-card) uses the same function.
 
@@ -728,6 +728,8 @@ What `SetPanel` shows:
 
 - "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
 - A failure shows an error toast. If the panel already shows the pieces of this set, they stay. Otherwise, the panel is empty.
+
+`SetPanel` exposes `info`. `ItemCardColumn` reads in it the owners of the piece shown: they are its copies.
 
 ### Keyboard
 
@@ -3202,8 +3204,8 @@ It emits no event.
 |---|---|---|
 | 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except beside a list (see [Card beside a list](#card-beside-a-list-card-beside)) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
-| 3. rolls | `RollsPanel`: the [rolls](#rolls-of-an-item-rollslist) of a unique or set item | the item has no `rolls` |
-| 4. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
+| 3. tab bar | `CardTabs`, in a `div.card-block.card-tabs` | there are fewer than two tabs |
+| 4. open tab | the panel of the open tab, see [Tabs of the item card](#tabs-of-the-item-card) | there is no tab |
 
 | Prop | Type | What it is |
 |---|---|---|
@@ -3212,7 +3214,7 @@ It emits no event.
 | `wearer` | `Wearer`, optional | the wearer, given to `ItemTooltip` for the unmet requirements |
 | `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
 | `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
-| `copies` | `boolean`, true by default | false hides the last block, the set or the copies. The rolls stay |
+| `copies` | `boolean`, true by default | false removes the tabs "Copies" and "Set". The rolls stay |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
 | `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
 | `folded` | `boolean`, optional | the card is folded: see [Folded card](#folded-card) |
@@ -3265,6 +3267,32 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives |
 
+#### Tabs of the item card
+
+`tabs` of `ItemCardColumn` lists the tabs that have something to show, in this order:
+
+| Tab | When it exists | Panel |
+|---|---|---|
+| `copies` | `copies` is true, and the item is a unique, a runeword, or a piece of a set that has two copies or more | `UniquePanel`, `RunewordPanel` or `CopiesPanel` |
+| `rolls` | the item has `rolls` | `RollsPanel`: the [rolls](#rolls-of-an-item-rollslist) |
+| `set` | `copies` is true, and the item has a `setKey` | `SetPanel` |
+
+- The copies of a piece of a set are the owners of this piece in the set that `SetPanel` reads. So no request is added. This tab comes with the answer.
+- A closed panel stays in the page with the attribute `hidden`. So it does not read its data again when the user comes back to its tab.
+- `CardTabs` and `useCardTabs` are shared with the [card of the overlay](#tabs-of-the-card).
+
+`useCardTabs(tabs)` of `cardTabs.ts` holds the open tab:
+
+| Field | Content |
+|---|---|
+| `open` | the tab chosen last, when the item has it. Otherwise, the first tab |
+| `role` | `tabpanel` when there is a bar, for the content of the tab. Undefined otherwise |
+
+- The choice stays when the card takes another item. It also stays while its tab is gone.
+- The labels are `itemCard.tab.copies`, `itemCard.tab.rolls` and `itemCard.tab.set`, in the interface language.
+- A tab is a button. The Tab key reaches it and the Enter key opens it.
+- `CardTabs` draws nothing for a single tab.
+
 #### Folded card
 
 With `folded`, the card keeps its band and the top of its description. `v-if` removes the rest from the page.
@@ -3273,7 +3301,7 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 |---|---|
 | the band | keeps `CardTools` and the grip, without its lines |
 | `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.runes`, `.base` and `.meta` stay |
-| `ItemFavouriteLists`, `RollsPanel`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
+| `ItemFavouriteLists`, the tabs and their panels | removed. The chosen tab is kept |
 
 - `.runes` is there for a runeword only.
 - `.base` is there only when the base name differs from the name.
@@ -3300,7 +3328,7 @@ The sheet of a backup is 900 px wide at most. Its card always takes 306 px.
 
 When the blocks are higher than the room, they shrink in this order:
 
-1. the rolls and the last block (set or copies), together, each one down to 93 px: its band and two lines of text. Their lists scroll;
+1. the panel of the open tab, down to 93 px: its band and two lines of text. Its list scrolls. The tab bar keeps its height;
 2. the description, down to 160 px. It scrolls;
 3. then the whole column scrolls.
 
@@ -3308,13 +3336,13 @@ The favourite lists keep their height.
 
 ### Rolls of an item (`RollsList`)
 
-A roll is a value that the game picked in a range when it made a unique or set item ([rule](../functional/business-rules.md#ranges-of-the-variable-values-of-an-item)). The backend gives the rolls in `DescribedItem.rolls` ([`RolledValue`](data-model.md#rolledvalue)). An item without a roll has no such field.
+A roll is a value that the game picked in a range when it made a unique, a set item or a runeword ([rule](../functional/business-rules.md#ranges-of-the-variable-values-of-an-item)). The backend gives the rolls in `DescribedItem.rolls` ([`RolledValue`](data-model.md#rolledvalue)). An item without a roll has no such field.
 
 | Part | Where | Role |
 |---|---|---|
 | `rollLines(item)` | `rolls.ts` | gives the content of each line |
 | `RollsList` | `components/` | draws the lines, in a `ul.rolls` |
-| `RollsPanel` | `components/` | the block of the item card: a `section.card-block`, a title band with `rolls.title` and `rolls.count`, then `RollsList` |
+| `RollsPanel` | `components/` | the tab "Rolls" of the [item card](#tabs-of-the-item-card): a `section.card-block`, a title band with `rolls.title` and `rolls.count`, then `RollsList` |
 | `OverlayCard` | `components/` | the tab "Rolls" of the [card of the overlay](#tabs-of-the-card): the count, then `RollsList` |
 
 What `rollLines` gives for each roll, in the order of the backend:
@@ -3363,7 +3391,7 @@ It emits `fold`, `pin` and `close`. Without `foldable`, `pinnable` nor `closable
 
 ### List of copies (`CopyList`)
 
-`CopyList` lists the copies of an item, one line each (`ul.owners`). `CopiesPanel` uses it for a unique and a runeword. `SetPanel` and `OverlayCardSet` use it for each piece of a set.
+`CopyList` lists the copies of an item, one line each (`ul.owners`). `CopiesPanel` uses it for a unique, a runeword and a piece of a set. `SetPanel` and `OverlayCardSet` use it for each piece of a set.
 
 | Prop | Type | What it is |
 |---|---|---|
@@ -3376,7 +3404,8 @@ It emits no event.
 A line is a `li`. It holds:
 
 1. an `OwnerLink`: the owner, then its place (`locationLabel`) as `detail`. It gets the `itemId` of the copy, so the click opens the sheet on the item. A place that is too long is cut with "…";
-2. a `FolderBadge` with the folder of an archived owner.
+2. the badge "Mule" (`mule.badge`) when the owner is a character whose name `isMule` recognises. A shared stash never has it;
+3. a `FolderBadge` with the folder of an archived owner.
 
 ### Floating card moved by its band (`useDraggableCard`)
 
@@ -4010,7 +4039,7 @@ The front end has eight tab bars:
 | the sub-tabs of the Transfer tab | `TransferView` | `.subtabs` |
 | the tabs of a shared stash in the Transfer tab | `StashTabs` | `.subtabs` |
 | the sub-tabs of the Log tab | `LogPanel` | `.subtabs` |
-| the tabs of a card of the overlay | `OverlayCardTabs` | `.subtabs` |
+| the tabs of the card of an item, in the application and in the overlay | `CardTabs` | `.subtabs` |
 
 A bar changes the look of its tabs with these variables, set on the bar:
 
@@ -4547,7 +4576,7 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 
 ### Search of the overlay
 
-(`OverlayPanel`, `OverlayResult`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
+(`OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
 
 The text of the field decides which list the panel shows. `mode` of `OverlayPanel` names this list:
 
@@ -4557,9 +4586,9 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 | starts with "/" (`isCommand`) | `commands` | the [commands](#commands-of-the-overlay) |
 | any other text | `results` | the results of the search |
 
-`overlaySearch` holds the text, the filter, the chosen row, the results and the reason of a failure. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
+`overlaySearch` holds the text, the filter, the chosen row, the results, the entries of the catalogue and the reasons of the failures. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
 
-**The request.** `searchOverlay()` sends one request with `api.items`, like the Items tab. It asks for the first page of 100 rows.
+**The requests.** `searchOverlay()` sends a request with `api.items`, like the Items tab. It asks for the first page of 100 rows. It also sends one with `api.catalogue`, for the [entries of the catalogue](#entries-of-the-catalogue-in-the-search).
 
 - A blank text and a command send no request.
 - `QUICK_FILTERS` gives the parameters that each filter adds:
@@ -4583,7 +4612,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 | at once, when the text becomes blank or a command | nothing is asked. The rows and the message of a failed search leave without delay |
 | at once, when the filter alone changes | the user clicked on a filter |
 | when `store.revision` changes | the saves changed |
-| when the last search failed and the backend answers its status (`store.status`) | the backend may answer the search now |
+| when one of the two last requests failed and the backend answers its status (`store.status`) | the backend may answer the search now |
 | when the panel shows | the saves may have changed while it was closed |
 
 [`useStatusPolling`](#shared-composables) changes `store.revision` and `store.status`.
@@ -4611,6 +4640,40 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 - The field has the type `text`, not `search`. Escape folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
 
 **The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too.
+
+#### Entries of the catalogue in the search
+
+`api.catalogue(q)` ([`GET /api/catalogue`](api.md#search-of-the-catalogue)) gives the uniques, the set items, the runes and the runewords that the text names ([`CatalogueMatch`](data-model.md#collection)). The panel says whether the player owns them.
+
+```mermaid
+flowchart TD
+    A[a text to search] --> B[api.items]
+    A --> C{"does the filter keep a kind of entry, and does the text name something?"}
+    C -->|yes| D[api.catalogue]
+    C -->|no| E[no entry]
+    B --> F[both answers show together]
+    D --> F
+    E --> F
+    F --> G["at most 5 lines OverlayAnswer, then the number left"]
+    F --> H["the results, OverlayResult"]
+    F --> I["one dimmed row OverlayEntry per entry never found"]
+```
+
+- `CATALOGUE_KINDS` gives the kinds that each quick filter keeps. "Magic and rare" and "Bases" keep none, so the route is not asked.
+- `namesSomething` refuses a text made only of exclusions. A group of alternatives with an exclusion, such as `jah|-zod`, counts as one too. Such a text names nearly the whole catalogue.
+- Both answers show together. So the results do not move under the mouse.
+- When one request fails, the answer of the other one shows. `catalogueError` holds the message of `api.catalogue`. The panel shows one message only: the one of the results first.
+
+| Part | What it shows |
+|---|---|
+| `OverlayEntry` | the picture (`CollectionPicture`), the name in its colour (`entryTone`), the base when it differs from the name |
+| `OverlayAnswer` | an `OverlayEntry`, then the copies (`copyCount`), the part in a socket (`socketedCount`) and the `state` |
+
+- `MAX_ANSWERS` is the largest number of lines: 5.
+- `rowOf` finds the result of an entry. A unique and a set item have the key of their row. A runeword has one row per family of bases, and its key starts with the one of the entry. A rune has a row like any other item: `rowOf` compares its code.
+- A click on a line opens the card of this row. Without a row, the line has no class `opens` and does nothing.
+- An entry never found has the `state` `missing` and no copy. Its row is an option with `aria-disabled`. The arrows skip it.
+- The lines are a list of their own, outside the `listbox`. Both are in the scroller `.results`. It goes back to its top when the text changes.
 
 ### Recent searches of the overlay
 
@@ -4717,7 +4780,7 @@ What the card shows, from top to bottom:
 | head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
 | description (`.text`) | `ItemTooltip` | the first copy of the row, in the item language |
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
-| tab bar, when there are two tabs or more | `OverlayCardTabs` | the [tabs](#tabs-of-the-card) |
+| tab bar, when there are two tabs or more | `CardTabs` | the [tabs](#tabs-of-the-card) |
 | tab "Copies", when there are two copies or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
 | tab "Rolls", for an item that has rolls | `RollsList` | the [rolls](#rolls-of-an-item-rollslist) of the copy described |
 | tab "Set", for an item of a set | `OverlayCardSet` | the pieces of the set, each one with its owners |
@@ -4786,15 +4849,14 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 
 | Tab | Label | When it exists |
 |---|---|---|
-| `copies` | `overlay.cardTab.copies` | the item has two copies or more |
-| `rolls` | `overlay.cardTab.rolls` | the item has `rolls` |
-| `set` | `overlay.cardTab.set` | the item has a `setKey` |
+| `copies` | `itemCard.tab.copies` | the item has two copies or more |
+| `rolls` | `itemCard.tab.rolls` | the item has `rolls` |
+| `set` | `itemCard.tab.set` | the item has a `setKey` |
 
-- `OverlayCardTabs` draws the bar. It draws nothing for a single tab. The content of this tab then shows right under the buttons.
+- `CardTabs` draws the bar, like on the [item card of the application](#tabs-of-the-item-card). It draws nothing for a single tab. The content of this tab then shows right under the buttons.
 - Without any tab, the card ends with its buttons.
-- `chosen` holds the last tab clicked. It is `copies` at the start.
-- `tab` is the tab shown. It is `chosen` when this tab exists for the item. Otherwise, it is the first tab.
-- `chosen` stays when the card takes another item. So a user who compares sets stays on the tab "Set".
+- `useCardTabs` holds the open tab: the one clicked last, when the item has it. Otherwise, it is the first tab.
+- The choice stays when the card takes another item. So a user who compares sets stays on the tab "Set".
 - The labels are in the interface language (`t()`), like the title of the copies.
 - Only a click changes the tab. No tab listens to a key. In an ordinary browser, a tab is a button like any other. The Tab key reaches it and the Enter key opens it.
 - The bar has the role `tablist`, and its buttons the role `tab`. The content has the role `tabpanel` only when there is a bar.
