@@ -3399,7 +3399,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
      - take those of the zip. Those in progress are set aside first.
 
      "Import" stays disabled until an answer is picked. The bottom of the window says why: "Choose which dated collections you keep." / "Choisissez les collections datées à garder.". This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
-  3. **Import**: the files of the zip replace those on this machine, without a copy. The files the zip does not hold are kept. The exceptions are:
+  3. **Import**: the files of the zip replace those on this machine, without a copy. The files the zip does not hold are kept.
      - The log of the overlay is not imported. This machine keeps its own.
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore ([EF-COL-11](#ef-col-11)). One choice of the user covers the whole zip.

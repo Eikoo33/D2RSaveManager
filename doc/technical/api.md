@@ -971,7 +971,7 @@ A mode whose trophies end no dated collection has an entry in `trophies` and non
 `import` writes the files and answers `DataImportResult`:
 
 1. The import is refused at once while another import runs. It is then refused while one of these runs: a backup of the saves, the deletion of a backup, or a restore of the collection.
-2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import. The exceptions are:
+2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
    - The logs of the overlay are never written.
    - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
