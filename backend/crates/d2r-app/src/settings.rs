@@ -27,6 +27,8 @@ use thiserror::Error;
 use crate::save_files::eq_ignore_case;
 use crate::save_store::SaveStore;
 use crate::settings::log_level::{LogLevel, LogLevelSwitch};
+use crate::settings::overlay_place::OverlayPlace;
+use crate::settings::overlay_shortcut::OverlayShortcut;
 use crate::settings::settings_store::{SettingsStore, StoredSettings};
 
 /// Highest interval of the automatic scan and of the copies while the game runs, in minutes.
@@ -90,6 +92,10 @@ pub struct Settings {
     pub overlay_opacity: i32,
     /// Whether the overlay starts when the game starts and stops when it closes.
     pub overlay_start_with_game: bool,
+    /// Where the band and the panel of the overlay sit at the top of the screen.
+    pub overlay_place: OverlayPlace,
+    /// Shortcut that opens and folds the overlay.
+    pub overlay_shortcut: OverlayShortcut,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -275,6 +281,8 @@ impl<S: SettingsStore> AppSettings<S> {
             max_floating_cards: DEFAULT_FLOATING_CARDS,
             overlay_opacity: DEFAULT_OVERLAY_OPACITY,
             overlay_start_with_game: true,
+            overlay_place: OverlayPlace::default(),
+            overlay_shortcut: OverlayShortcut::default(),
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -985,6 +993,18 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     if let Some(start) = stored.overlay_start_with_game {
         settings.overlay_start_with_game = start;
     }
+    if let Some(key) = stored.overlay_place {
+        match OverlayPlace::from_key(&key) {
+            Some(place) => settings.overlay_place = place,
+            None => tracing::warn!("Unknown overlay place ignored: {key}"),
+        }
+    }
+    if let Some(text) = stored.overlay_shortcut {
+        match OverlayShortcut::parse(&text) {
+            Some(shortcut) => settings.overlay_shortcut = shortcut,
+            None => tracing::warn!("Unknown overlay shortcut ignored: {text}"),
+        }
+    }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
         backup.enabled = enabled;
@@ -1130,6 +1150,8 @@ mod tests {
         is_valid_git_message, language_update, local_path, log_level_update,
     };
     use crate::settings::log_level::LogLevel;
+    use crate::settings::overlay_place::OverlayPlace;
+    use crate::settings::overlay_shortcut::OverlayShortcut;
     use crate::settings::settings_store::{SettingsStore, StoredSettings};
     use crate::testing::log_capture::captured;
     use crate::testing::log_levels::FakeLogLevels;
@@ -1145,6 +1167,11 @@ mod tests {
 
     fn detected() -> PathBuf {
         PathBuf::from("detected")
+    }
+
+    /// The shortcut of the overlay whose text is `text`.
+    fn shortcut(text: &str) -> OverlayShortcut {
+        OverlayShortcut::parse(text).expect("a shortcut")
     }
 
     /// The time `hour:minute`.
@@ -1346,6 +1373,8 @@ mod tests {
                 max_floating_cards: 10,
                 overlay_opacity: 50,
                 overlay_start_with_game: true,
+                overlay_place: OverlayPlace::Centre,
+                overlay_shortcut: shortcut("Ctrl+Space"),
                 backup: default_backup(),
             }
         );
@@ -1411,6 +1440,8 @@ mod tests {
                 max_floating_cards: 10,
                 overlay_opacity: 50,
                 overlay_start_with_game: true,
+                overlay_place: OverlayPlace::Centre,
+                overlay_shortcut: shortcut("Ctrl+Space"),
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1478,6 +1509,8 @@ mod tests {
             max_floating_cards: Some(4),
             overlay_opacity: Some(80),
             overlay_start_with_game: Some(false),
+            overlay_place: Some("right".to_owned()),
+            overlay_shortcut: Some("Ctrl+Alt+F5".to_owned()),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -1505,6 +1538,8 @@ mod tests {
                 max_floating_cards: 4,
                 overlay_opacity: 80,
                 overlay_start_with_game: false,
+                overlay_place: OverlayPlace::Right,
+                overlay_shortcut: shortcut("Ctrl+Alt+F5"),
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1996,6 +2031,8 @@ mod tests {
             max_floating_cards: 10,
             overlay_opacity: 80,
             overlay_start_with_game: false,
+            overlay_place: OverlayPlace::Centre,
+            overlay_shortcut: shortcut("Ctrl+Space"),
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
@@ -2048,6 +2085,27 @@ mod tests {
             logged,
             [
                 (Level::WARN, "Unknown log level ignored: verbose".to_owned()),
+                (Level::INFO, "Saves folder: detected".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn an_unknown_place_or_shortcut_of_the_overlay_of_the_file_is_ignored_with_a_warning() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            overlay_place: Some("top".to_owned()),
+            overlay_shortcut: Some("ctrl+space".to_owned()),
+            ..StoredSettings::default()
+        });
+        let (settings, logged) = captured(|| settings(&configured(""), &store));
+        assert_eq!(settings.overlay_place, OverlayPlace::Centre);
+        assert_eq!(settings.overlay_shortcut, shortcut("Ctrl+Space"));
+        let warning = |text: &str| (Level::WARN, text.to_owned());
+        assert_eq!(
+            logged,
+            [
+                warning("Unknown overlay place ignored: top"),
+                warning("Unknown overlay shortcut ignored: ctrl+space"),
                 (Level::INFO, "Saves folder: detected".to_owned())
             ]
         );

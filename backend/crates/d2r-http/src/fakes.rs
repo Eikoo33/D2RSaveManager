@@ -18,6 +18,8 @@ use d2r_app::scan::scan_history::{ScanFilter, ScanRecord};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::log_level::LogLevel;
+use d2r_app::settings::overlay_place::OverlayPlace;
+use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 use d2r_app::settings::{Backup, Settings, TimeOfDay, VersionedSettings};
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::log_capture::{Logged, captured};
@@ -164,6 +166,8 @@ impl FakeApp {
                 max_floating_cards: 10,
                 overlay_opacity: 50,
                 overlay_start_with_game: true,
+                overlay_place: OverlayPlace::default(),
+                overlay_shortcut: OverlayShortcut::default(),
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),
