@@ -570,7 +570,7 @@ The pure domain.
 | `move_buffer` | references of the items to move: [below](#move_buffer) |
 | `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
-| `properties` | `properties.txt`: the stats of a property: [below](#properties) |
+| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
@@ -779,6 +779,8 @@ The function of the property row decides the value and the layer of the stat (`I
 | 10, 22 | the layer is the parameter: the skill tab, the skill |
 | other | the layer is 0 |
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
+
+The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives the range of a value picked when the game makes the item (`Roll`), and where the item saves it (`Carrier`). See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
 
 #### mercenaries
 

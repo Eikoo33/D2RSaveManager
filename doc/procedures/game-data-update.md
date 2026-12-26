@@ -520,6 +520,7 @@ What the readers do:
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
+| `properties/ranges.rs` | whether a property of a unique or set item is a range, and the stat that holds its value |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |
@@ -1078,6 +1079,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
+   | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
 
