@@ -801,12 +801,14 @@ The function of the property row decides the value and the layer of the stat (`I
 | 16 | the value is the maximum |
 | 17 | the value is the parameter |
 | 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
-| 10 | the layer is the skill tab as an item saves it: class × 8 + tab. The parameter of the table is class × 3 + tab |
+| 10 | the layer is the skill tab: class × 8 + tab |
 | 22 | the layer is the parameter: the skill |
 | other | the layer is 0 |
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
 
-The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. `PropertyStat::layer` gives the layer to both functions. The `Carrier` of the roll says where the item saves this value. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
+For the function 10, the parameter of the table is class × 3 + tab. An item saves class × 8 + tab.
+
+The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. `PropertyStat::layer` gives the layer to `Properties::stats` and to `Properties::roll`. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
 
 #### mercenaries
 

@@ -1010,8 +1010,12 @@ The module `properties::columns` reads the properties of a row. `RunewordDef.pro
 `Properties::roll` reads the first function of the property only (`func1`).
 
 - `ids` holds several statistics for the functions 5, 6 and 7 (`implied_stats`). The value is on the first one the item holds. An item made with older tables can hold none.
-- `PropertyStat::layer` gives `layer`. It converts the parameter of a `skilltab` from class × 3 + tree to class × 8 + tree. `Properties::stats` uses the same function.
-- `None` covers equal bounds, bounds that are not a range, a value per level (function 17), and an unknown code. Nothing tells these cases apart.
+- The function `PropertyStat::layer` gives the `layer` of `Carrier::Stats`. For a `skilltab`, it converts the parameter from class × 3 + tree to class × 8 + tree. `Properties::stats` uses the same function.
+- `None` covers the cases below. Nothing tells them apart.
+  - The bounds are equal.
+  - The bounds are not a range.
+  - The value is a value per level (function 17).
+  - The code is unknown.
 - `Property.param` must already be a number. The columns `par1` …, `apar1a` … and `T1Param1` … sometimes hold the name of a skill. Example: `apar2a` of M'avina's Caster holds `Nova`. The function `param` of `properties::columns` replaces this name with the identifier of the skill. It gives 0 for an unknown name.
 
 The tests `every_unique_item_is_classified`, `every_set_item_is_classified` and `every_runeword_is_classified` go through the three tables, in both kinds of game. They check the number of items and of rolls.
@@ -1044,7 +1048,7 @@ The tests `every_unique_item_is_classified`, `every_set_item_is_classified` and 
 - The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
 - The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `stats` of `describe::stats::Properties`. This type holds the lines of a card. It is not `properties::Properties`, the table `properties.txt`. The index is the one of the line that describes the statistic read.
 - The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
-- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. `Properties::roll` leaves out the values per level, whose text would show another number.
+- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. `Properties::roll` leaves out the values per level. Their text would show another number.
 
 The test `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` checks each roll of sockets of the unique items and of the set items against its base. It checks that the minimum is below what the base takes. It names the two items whose maximum is lowered. No runeword has a property `sock`.
 

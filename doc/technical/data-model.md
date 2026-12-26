@@ -180,7 +180,7 @@ Examples:
 - A minimum damage and a maximum damage are two rolls that can have the same `line`.
 - The text of the line can show a higher number than `value`. The line also counts the socketed items. For a runeword, it also counts what a superior base adds. This last point is deduced from the save format, to check: no reference save holds a runeword in a superior base.
 - `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
-- A value per character level is not served, such as the life per level of the runeword Fortitude. The save does not hold it in the unit of its line.
+- A value per character level is not served. Example: the life per level of the runeword Fortitude. The save and the line do not give such a value in the same unit.
 - Some texts write a minus themselves. The roll shown as "-5% to Enemy Magic Resistance" has the `value` 5.
 - A roll of a statistic without text in the game is not served: `maxdurability`, `item_extrablood`, `coldlength`.
 - A socketed unique jewel has its own `rolls`, in `socketed`.

@@ -1894,10 +1894,12 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | Function | Parameter | Example |
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
-| 10 | the class × 8 + the tree. The parameter of the property is the class × 3 + the tree | the property `skilltab` (+N to a skill tree) with the parameter 10 gives `item_addskill_tab` with the parameter 25: the tree 1 of the Paladin (class 3) |
+| 10 | class × 8 + tree, see below | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
+- The function 10 changes the number of the skill tree. The parameter of the property is class × 3 + tree. The parameter of the statistic is class × 8 + tree.
+- Example: `skilltab` with the parameter 10 is the tree 1 of the Paladin (class 3). It gives `item_addskill_tab` with the parameter 25.
 - Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
@@ -2669,7 +2671,7 @@ Some functions do not have a range on every kind of item:
 | 5, 10, 21 | yes | no | no |
 | 6, 14 | yes | yes | no |
 | 8 | in Reign of the Warlock only, such as Gheed's Wager | no | four runewords, in both kinds of game: Dream, Grief, Spirit and Unbending Will |
-| 17 | no | no | one runeword. The application leaves this range out, see [Values per level](#values-per-level) |
+| 17 | no | no | one runeword, left out, see [Values per level](#values-per-level) |
 
 #### Properties that are rolls
 
@@ -2741,17 +2743,17 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 
 #### Values per level
 
-The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty. So the property has no range.
+The function 17 normally takes its value from the parameter. The minimum and the maximum of the property are then empty. So the property has no range.
 
 Only one row of the game gives a range to this function: the runeword Fortitude (`runes.txt`). No unique nor set item has one.
 
 - Its property `hp/lvl` (life per level) goes from 8 to 12, without parameter.
 - A reference save holds a Fortitude with the value 8 on the statistic `item_hp_perlevel`.
 - The game picks the value in this range. This is deduced from the game, to check.
-- The value is in eighths of a point of life per level. The value 8 gives 1 point per level. The value 12 gives 1.5 points.
+- The value counts eighths of a point of life per level. The value 8 gives 1 point per level. The value 12 gives 1.5 points.
 - The card shows the life for the level of the character. Example: at level 90, the value 8 shows "+90 to Life (Based on Character Level)".
 
-The number saved and the number of the card do not have the same unit. So the application leaves out every range of the function 17. The other rolls of Fortitude stay, such as its resistances.
+The saved value and the number on the card do not have the same unit. So the application leaves out every range of the function 17. It keeps the other rolls of Fortitude, such as its resistances.
 
 #### Properties that are never rolls
 

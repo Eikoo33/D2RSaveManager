@@ -1106,7 +1106,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks three rules on each value with a range saved on a stat:
 
    - its range does not hold 0;
-   - its text shows the number saved, apart from the sign. A value per level is not a roll, so the test refuses a roll on a statistic per level;
+   - its text shows the number saved, apart from the sign. A value per level is not a roll. So the test refuses a roll on a statistic per level;
    - no other property of the same list adds to it. The properties of the row are one list. The own set bonuses of a set item are another list.
 
    It also counts the values without text. There are nine in each kind of game.
