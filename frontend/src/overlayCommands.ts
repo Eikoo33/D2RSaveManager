@@ -11,6 +11,8 @@ export interface OverlayCommand {
   label: Key
   /** what runs once it is chosen; missing while the command is not available: it is then greyed */
   run?: () => void
+  /** Enter never runs it from the start of its name: the user types it in full, or chooses its row */
+  inFull?: true
 }
 
 /** What a command asked the backend. It lives as long as the page, not as the panel */
@@ -66,7 +68,7 @@ const COMMANDS: OverlayCommand[] = [
   { name: '/scan', label: 'overlay.command.scan', run: () => void ask(overlayScan, rescan) },
   { name: '/settings', label: 'overlay.command.settings', run: () => sendToShell({ type: 'openSettings' }) },
   { name: '/close', label: 'overlay.command.close', run: () => sendToShell({ type: 'closeCards' }) },
-  { name: '/quit', label: 'overlay.command.quit', run: () => sendToShell({ type: 'quit' }) },
+  { name: '/quit', label: 'overlay.command.quit', run: () => sendToShell({ type: 'quit' }), inFull: true },
   { name: '/buffer', label: 'overlay.command.buffer' },
   { name: '/fav', label: 'overlay.command.fav' },
   { name: '/rw', label: 'overlay.command.rw' },
@@ -84,11 +86,12 @@ const firstWord = (text: string) => text.toLowerCase().split(/\s/)[0]
 export const matchingCommands = (text: string) => COMMANDS.filter(({ name }) => name.startsWith(firstWord(text)))
 
 /**
- * command that Enter runs without any other choice: the one typed in full, otherwise the first available one. None when
- * the one typed in full is not available: a longer name (`/settings` for `/set`) is not what the user wrote
+ * command that Enter runs without any other choice: the one typed in full, otherwise the first available one
+ * that does not have to be. None when the one typed in full is not available: a longer name (`/settings` for `/set`) is
+ * not what the user wrote
  */
 export function defaultCommand(text: string): OverlayCommand | undefined {
   const found = matchingCommands(text)
-  const command = found.find(({ name }) => name === firstWord(text)) ?? found.find(({ run }) => run)
+  const command = found.find(({ name }) => name === firstWord(text)) ?? found.find(({ run, inFull }) => run && !inFull)
   return command?.run && command
 }

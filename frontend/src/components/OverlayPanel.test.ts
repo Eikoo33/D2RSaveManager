@@ -663,8 +663,10 @@ describe('commands', () => {
 
   it.each([
     ['/sett', 'openSettings'],
+    ['/c', 'closeCards'],
     ['/close', 'closeCards'],
     ['/quit', 'quit'],
+    [' /QUIT ', 'quit'],
   ])('asks the window with %s: %s', async (text, message) => {
     const posted = nativeShell()
     const w = await open()
@@ -672,6 +674,31 @@ describe('commands', () => {
     await press(w, 'Enter')
     expect(posted).toEqual([{ type: message }])
     expect(field(w).element.value).toBe('')
+  })
+
+  // it stops the overlay until the next start of the game: a slip of the keyboard must not run it
+  it.each(['/q', '/qui'])('does not stop the overlay on "%s" then Enter, and says nothing', async (text) => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, text)
+    expect(commands(w)).toEqual(['/quit'])
+    expect(selected(w)).toEqual([])
+    await press(w, 'Enter')
+    expect(posted).toEqual([])
+    expect(field(w).element.value).toBe(text)
+    expect(w.find('.refused').exists()).toBe(false)
+  })
+
+  it.each<[string, (w: VueWrapper) => Promise<void>]>([
+    ['with the arrow then Enter', (w) => press(w, 'ArrowDown').then(() => press(w, 'Enter'))],
+    ['with a click', (w) => rows(w)[0].trigger('click')],
+  ])('stops the overlay on "/q" once /quit is chosen %s', async (_, choose) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/q')
+    await choose(w)
+    expect(posted).toEqual([{ type: 'quit' }])
   })
 
   it('does not take a longer name for a greyed one typed in full', async () => {

@@ -4545,13 +4545,14 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 
 (`overlayCommands.ts`, [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
 
-`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has three fields:
+`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has four fields:
 
 | Field | Role |
 |---|---|
 | `name` | what the user types, with its "/" |
 | `label` | the key of its text |
 | `run` | what it does. The field is missing while the command is not available |
+| `inFull` | `true` for `/quit` only. The start of its name is not enough for Enter to run it |
 
 - To make a command available, add its `run`. It then goes up with the available ones by itself.
 - `matchingCommands(text)` gives the commands whose name starts with the first word of the text.
@@ -4561,15 +4562,17 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
   |---|---|
   | an available command, typed in full | this command |
   | a command that is not available, typed in full | none |
-  | any other text | the first available command of `matchingCommands(text)` |
+  | any other text | the first available command of `matchingCommands(text)` without `inFull`. None when there is no such command, for example for `/q` |
 
 - `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
 - A command without `run` has `aria-disabled`.
+- `/quit` runs in three cases: typed in full then Enter, chosen with the arrows then Enter, or clicked.
 - When there is no command to run, the text shown depends on `matchingCommands(text)`:
 
   | `matchingCommands(text)` | Text shown | When it shows |
   |---|---|---|
-  | at least one command | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
+  | at least one command that is not available | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
+  | `/quit` alone, for `/q` | none. Its row stays in the list, not chosen | – |
   | no command | `overlay.commandUnknown`, in place of the list (`message`) | as soon as the text is typed |
 
   - `overlay.commandNotYet` leaves when the text changes.
