@@ -7,7 +7,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::logs::logs_dto::{LogEntry, RecentLogs};
-use d2r_app::logs::recent_logs::{LogLineCount, LogQuery};
+use d2r_app::logs::recent_logs::{LogLineCount, LogQuery, LogSource};
 use d2r_app::settings::log_level::LogLevel;
 use d2r_core::language::Language;
 use serde_json::{Value, json};
@@ -39,12 +39,13 @@ async fn send(app: &Arc<FakeApp>, method: &str, uri: &str) -> (u16, Option<Strin
     )
 }
 
-/// The query of `count` entries, from `level` up, of `category`.
+/// The query of `count` entries of the backend, from `level` up, of `category`.
 fn query(count: u32, level: Option<LogLevel>, category: Option<&str>) -> LogQuery {
     LogQuery {
         lines: LogLineCount::new(count).unwrap(),
         level,
         category: category.map(str::to_owned),
+        source: LogSource::Application,
     }
 }
 
@@ -78,7 +79,7 @@ async fn the_last_entries_are_served_with_every_category() {
 }
 
 #[tokio::test]
-async fn the_number_the_level_and_the_category_are_read_an_empty_one_being_absent() {
+async fn the_number_the_level_the_category_and_the_source_are_read_an_empty_one_being_absent() {
     let app = Arc::new(FakeApp::new());
     for (params, expected) in [
         ("lines=1", query(1, None, None)),
@@ -96,7 +97,15 @@ async fn the_number_the_level_and_the_category_are_read_an_empty_one_being_absen
             "level=debug&category=Not%20known",
             query(200, Some(LogLevel::Debug), Some("Not known")),
         ),
-        ("lines=&level=&category=", query(200, None, None)),
+        ("lines=&level=&category=&source=", query(200, None, None)),
+        ("source=application", query(200, None, None)),
+        (
+            "source=overlay&level=warn&lines=50",
+            LogQuery {
+                source: LogSource::Overlay,
+                ..query(50, Some(LogLevel::Warn), None)
+            },
+        ),
     ] {
         let (status, _, _) = send(&app, "GET", &format!("/api/logs?{params}")).await;
         assert_eq!(status, 200, "{params}");
@@ -109,7 +118,7 @@ async fn the_number_the_level_and_the_category_are_read_an_empty_one_being_absen
 }
 
 #[tokio::test]
-async fn a_number_or_a_level_out_of_range_is_refused_in_the_order_of_the_parameters() {
+async fn a_number_a_level_or_a_source_out_of_range_is_refused_in_the_order_of_the_parameters() {
     let app = Arc::new(FakeApp::new());
     for (params, refusal) in [
         // goldens `api/en/error-logs-lines-zero.json`, `error-logs-lines-over-maximum.json`,
@@ -128,6 +137,19 @@ async fn a_number_or_a_level_out_of_range_is_refused_in_the_order_of_the_paramet
         (
             "level=WARN",
             "level: 'WARN' (error, warn, info or debug expected)",
+        ),
+        (
+            "source=game&level=trace",
+            "level: 'trace' (error, warn, info or debug expected)",
+        ),
+        // golden `api/en/error-logs-source-unknown.json`
+        (
+            "source=game",
+            "source: 'game' (application or overlay expected)",
+        ),
+        (
+            "source=Overlay",
+            "source: 'Overlay' (application or overlay expected)",
         ),
     ] {
         let (status, _, body) = send(&app, "GET", &format!("/api/logs?{params}")).await;
@@ -155,6 +177,10 @@ async fn the_refusals_are_written_in_the_interface_language() {
         (
             "level=trace",
             "level : « trace » (error, warn, info ou debug attendu)",
+        ),
+        (
+            "source=game",
+            "source : « game » (application ou overlay attendu)",
         ),
     ] {
         let (status, _, body) = send(&app, "GET", &format!("/api/logs?{params}")).await;
