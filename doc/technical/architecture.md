@@ -1214,7 +1214,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
-| `CollectionCommands` | HTTP, routes `/api/collection…` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown (below). Part of Application |
+| `CollectionCommands` | HTTP, routes `/api/collection…`, `/api/catalogue` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown, and the search of its catalogue (below). Part of Application |
 | `DataCommands` | HTTP, routes `/api/data/export`, `/api/data/import/inspect`, `/api/data/import` | the export and the import of the data (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
 | `TrayFacade` and its `LastCopy` | icon, overlay | what the menu of the icon reads and runs, `open_logs_folder` included. `overlay_starts_with_game` reads the setting for the overlay |
@@ -1245,7 +1245,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 
 `CollectionCommands` (`inbound/collection_commands.rs`):
 
-- `collection` and `mark_collection_seen`: `CollectionService::view` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
+- `collection`, `search_catalogue` and `mark_collection_seen`: `CollectionService::view`, `search_catalogue` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
 - `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `SharedCollections::list_copies` of `collection::backup_copies`);
 - `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder;
@@ -1623,6 +1623,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `backup_copies` | the backups of the collection of a mode, in the dated folders, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
+| `catalogue_search` | `search_catalogue`, the search behind `CollectionService::search_catalogue` (below) |
+| `catalogue_dto` | the API DTOs of this search: `CatalogueMatch`, `CatalogueKind` |
 | `collection_dto` | the API DTOs of the Collection tab. `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s. `CollectionBackup`: the backup of the collection in a dated folder. `CollectionRestored`: the answer of its restore ([data-model.md](data-model.md#collection)) |
 | `start_snapshot` | `StartSnapshot`, what the saves of a mode held when a dated collection started (below) |
 | `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
@@ -1659,6 +1661,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `mark_seen` | clears those of the global collection, then those of the dated collection while the setting is on |
 | `current` | gives the collection of a mode as it is held, to back it up with the saves |
 | `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
+| `search_catalogue` | gives the entries of the catalogue whose name matches a text, with their copies in the snapshot and their state in the global collection. Records nothing |
 | `CollectionError` | why a collection could not be changed |
 
 - `record_scan` runs after each scan.
@@ -1675,6 +1678,14 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 - the state and the copies of each entry;
 - the last finds;
 - the progress day by day.
+
+`search_catalogue` builds the `CatalogueMatch`es (`catalogue_dto`) of a typed name:
+
+- `d2r_core::collection_catalogue::search_names` finds the entries.
+- The number of copies comes from the items of the snapshot.
+- The state comes from the global collection of the mode.
+- `EntryPicture` (`collection_dto`) holds what shows the picture of an entry. `CollectionEntry` and `CatalogueMatch` share it.
+- The rules: [Search of the catalogue](rules-implementation.md#search-of-the-catalogue).
 
 `Collection`:
 
@@ -1983,7 +1994,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
-| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection` (the global collection, the dated collection or a trophy, chosen by `which` and `started`), `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore` and `GET/POST/DELETE /api/collection/dated`, through `CollectionCommands`; the answer `CollectionSeen` ([api.md](api.md#collection)) |
+| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection` (the global collection, the dated collection or a trophy, chosen by `which` and `started`), `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated` and `GET /api/catalogue`, through `CollectionCommands`; the answer `CollectionSeen` ([api.md](api.md#collection)) |
 | `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body and the query parameters (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); `dated_choice` reads the choice `dated` of the import; all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`. The second is a command answered 204 without a body (`without_answer`, below) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |

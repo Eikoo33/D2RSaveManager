@@ -176,6 +176,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
 | GET | `/collection/copies` | `CollectionBackup[]`: the backups of the collection of the mode shown, newest first |
 | POST | `/collection/restore` | `{ day, dated? }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup, and brings back its dated collection and its trophies |
+| GET | `/catalogue?q=` | `CatalogueMatch[]`: the entries of the catalogue whose name matches `q`, owned or not (see [Search of the catalogue](#search-of-the-catalogue)) |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
 | POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again. The logs of the overlay are not written. `dated` (`keep` or `replace`) chooses between two dated collections |
@@ -198,7 +199,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-07`](../functional/functional-specification.md#ef-dep-07) |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08) |
-| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
+| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`, `GET /api/catalogue`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
 | Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | [`EF-COP-01`](../functional/functional-specification.md#ef-cop-01) to [`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), [`EF-GIT-01`](../functional/functional-specification.md#ef-git-01) to [`EF-GIT-03`](../functional/functional-specification.md#ef-git-03) |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08) |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | [`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02) to [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04) |
@@ -1524,3 +1525,34 @@ The golden files record 5 exchanges of the global collection, between `collectio
 - its novelties cleared;
 - the list of its backups (`[]`: the backup of the replay holds none);
 - the restores refused for a missing `day` and for a backup without the collection.
+
+### Search of the catalogue
+
+`GET /catalogue?q=` answers "do I already own this item?" from its name. The item search (`GET /items`) finds only the items the saves hold. This route finds every entry of the catalogue of the collection: the uniques, the set items, the runes and the runewords. Type: [`CatalogueMatch`](data-model.md#collection). Code: [rules-implementation.md](rules-implementation.md#search-of-the-catalogue).
+
+```json
+[
+  {
+    "key": "unique:359", "kind": "unique", "name": "Gheed's Fortune", "baseName": "Grand Charm",
+    "code": "cm3", "category": "char", "uniqueId": 359, "setItemId": null, "runes": [],
+    "state": "owned", "copyCount": 5
+  }
+]
+```
+
+The parameter `q`:
+
+| `q` | Answer |
+|---|---|
+| a name, or the start of its words | the entries that match. The syntax is that of the [item search](#item-search). The name of the base is not searched |
+| an exclusion alone (`-word`) | every other entry of the catalogue |
+| empty, blank or without a word | `[]` |
+| absent | 400 [`MISSING_PARAMETER`](#missing-parameter) |
+
+- The catalogue is the one of the kind of game shown. An item outside the catalogue is never found, even when a save holds it.
+- The name is searched and served in the item language ([`itemLanguage`](configuration.md#itemlanguage)).
+- The entries named exactly `q` come first. The others follow in the order of the catalogue.
+- Every match is served. There is neither page nor limit: the whole catalogue holds 676 entries at most.
+- `copyCount` and `state` have two different sources. One does not follow from the other (see [data-model.md](data-model.md#collection)).
+- The route records nothing. It is served while D2R runs.
+
