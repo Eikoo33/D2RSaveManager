@@ -445,7 +445,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 
 | Address | What the view shows | State |
 |---|---|---|
-| `#/band` | the band | built, without its count, which shows "–". The dot is green while the game runs, red otherwise |
+| `#/band` | the band | built, without its count. The band shows "–" in its place. The dot is green while the game runs, red otherwise |
 | `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |

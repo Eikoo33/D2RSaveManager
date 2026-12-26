@@ -189,7 +189,13 @@ Where each one is used:
   - a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip` (the item card);
   - the Warlock class: the name of a Warlock and the border of its portrait (`CLASS_COLOR` of `classIcons.ts`).
 - **`--error`**: the text of an error message (`.error-text`), and the dot of the [band of the overlay](#surfaces-of-the-overlay) while the game does not run. Its ratios are in [Contrast of the texts](#contrast-of-the-texts) ([`ENF-06`](../functional/functional-specification.md#enf-06)).
-- **`--ok`**: the detected git repository of the Backups settings, the result of a backup that copied files, the outcome of a restore, a history run that changed something, the bar and the percentage of a complete collection or category, the dot of the [band of the overlay](#surfaces-of-the-overlay) while the game runs. A soft green, paler than the green of sets.
+- **`--ok`**: a soft green, paler than the green of sets. It is used for:
+  - the detected git repository of the Backups settings;
+  - the result of a backup that copied files;
+  - the outcome of a restore;
+  - a history run that changed something;
+  - the bar and the percentage of a complete collection or category;
+  - the dot of the [band of the overlay](#surfaces-of-the-overlay) while the game runs.
 - **`--warn`**: the text of a notice, of a `warn` badge and of a warning line; the ★ of a quest reward still to collect. It is never the gold of what is chosen.
 - **`--duplicate`**:
   - *(TASK-49)* the duplicated identifier mark ⧉ (`DuplicateMark`);
@@ -829,8 +835,9 @@ The panel shows the search or the settings.
 | the game does not run | `--error` | "The game is not running." / "Le jeu n'est pas lancé." |
 | nothing is known yet | `--muted` | none |
 
-- `--error` is the red that goes with `--ok`. It is the lighter red. So the dot, 8 px wide, stays visible above a dark scene. `--red` is for the borders.
-- The colour is not the only signal: the tip gives the state in words.
+- The dot is 8 px wide.
+- `--error` is the red that goes with `--ok`. It is the lighter red. So the dot stays visible above a dark scene. `--red` is for the borders.
+- The colour is not the only signal. The tip gives the state in words.
 - In the real overlay, the mouse goes through the band. The tip then never shows.
 
 **Card of an item.** The card is 304 px wide.
@@ -879,7 +886,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
-**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. So nothing moves in the card when the overlay folds or opens. An open menu of the lists is the exception: it closes, and the card gets shorter.
+**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. So nothing moves in the card when the overlay folds or opens. There is one exception. An open menu of the lists closes, and the card gets shorter.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
@@ -933,7 +940,13 @@ The row of a command has three parts:
 
 The head, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Five parts scroll with a bar: the list of the panel, a long result of a command, the copies of a card, its description when the window is too low, and its menu of the favourite lists.
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Five parts scroll with a bar:
+
+- the list of the panel;
+- a long result of a command;
+- the copies of a card;
+- the description of a card, when the window is too low;
+- the menu of the favourite lists of a card.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 

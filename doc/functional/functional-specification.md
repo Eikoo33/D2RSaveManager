@@ -3501,7 +3501,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     In both cases, the log gives the refusal. The settings of the overlay show it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - **Band**: it shows a dot, an arrow and the place of a count. The count is not there yet.
-    - The dot is green while the game runs. It is red while the game does not run. It follows the end of the game within 2 s, and its start within 10 s.
+    - The dot is green while the game runs. It is red while the game does not run. It turns red within 2 s after the end of the game. It turns green within 10 s after the start of the game.
     - The arrow points down while the overlay is folded. A click then opens the overlay.
     - The arrow points up while the overlay is open. A click then folds it.
   - The band comes back above the game each time the overlay opens or folds.
@@ -3647,7 +3647,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
   - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
-  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. In the search, the row of a card that closes is no longer chosen.
+  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. When a card closes, its row in the search is no longer chosen.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
 
@@ -3739,7 +3739,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
-  - **`/close`**: the panel stays open. The pinned cards stay too. The chosen row of the search is no longer chosen when its card closes.
+  - **`/close`**: the panel stays open. The pinned cards stay too. When a card closes, its row in the search is no longer chosen.
   - **`/quit`**: the overlay stops at once. The pinned cards close too. [EF-OVL-05](#ef-ovl-05) says when it starts again.
     - The user types it in full, then presses Enter.
     - The user can also choose its row with ↑ / ↓ then Enter, or click it.

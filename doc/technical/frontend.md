@@ -4459,7 +4459,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 (`OverlayBand`, [`EF-OVL-02`](../functional/functional-specification.md#ef-ovl-02))
 
-The band is one button, with three parts: a dot, an arrow and the place of a count. A click sends the message `toggle`. The count is not read yet: the band shows "–".
+The band is one button, with three parts: a dot, an arrow and the place of a count. A click sends the message `toggle`. The count is not read yet. The band shows "–" in its place.
 
 **The arrow.** It follows `panelOpen` of `overlayOrders.ts`:
 
@@ -4477,7 +4477,7 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 | the game does not run | `off`: red | `overlay.gameStopped` |
 | no status yet | none: muted | none |
 
-- The band has no timer of its own. [`useStatusPolling`](#shared-composables) reads the status every 2 s while the game runs, every 10 s otherwise. So the dot turns red 2 s at most after the end of the game. It turns green 10 s at most after its start.
+- The band has no timer of its own. [`useStatusPolling`](#shared-composables) reads the status every 2 s while the game runs, every 10 s otherwise. So the dot turns red 2 s at most after the end of the game. It turns green 10 s at most after the start of the game.
 - When the backend does not answer, the dot keeps the last known state.
 - `aria-describedby` gives the tip of the dot to a screen reader, after the name of the button.
 - In the real overlay, the mouse goes through the window of the band ([windows of the overlay](../design/overlay-study.md#one-small-window-per-surface)). So the two tips only show in an ordinary browser.
@@ -4723,7 +4723,7 @@ Only a pinned card stays while the panel is folded. The mouse then goes through 
   - every button of the card has `visibility: hidden`: the pin, the ✕, "Put in the buffer", "Favourite" and the ✕ of a message;
   - the head has no grip.
 - The hidden buttons keep their room. So the text, the copies and the window do not move. The place of the two buttons under the description stays empty.
-- `OverlayCardActions` closes the menu of the lists at each change of `panelOpen`. Only then does the card get shorter. The menu stays closed when the panel opens again.
+- `OverlayCardActions` closes the menu of the lists at each change of `panelOpen`. The card gets shorter only if this menu was open. The menu stays closed when the panel opens again.
 - The messages under the buttons stay.
 
 #### Height of a card
@@ -4743,7 +4743,7 @@ flowchart TD
 ```
 
 - Each of the two areas has its own scroll bar.
-- The bar of the description is over its padding (`100cqw` in `OverlayCard`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text, and the text would change the bar.
+- The bar of the description is over its padding (`100cqw` in `OverlayCard`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
 - A card without a list of copies only shrinks its description.
 - An open menu of the lists keeps its height. On a very low screen, a long menu can cut the copies below it. They come back when the menu closes.
 
@@ -4879,7 +4879,7 @@ flowchart TD
     C -->|"no: it is null"| S["overlay.shortcutRefusedNone: the overlay has no shortcut"]
 ```
 
-**After a save.** The field shows the new shortcut as soon as the backend has answered. The program of the overlay has not taken it yet. It first reads the settings, then sends the order `shortcut`. During this short time, the view shows no second line, and the former shortcut still works. If Windows refuses the new one, the red line shows when the order comes.
+**After a save.** The field shows the new shortcut as soon as the backend has answered. The program of the overlay has not taken it yet. It first reads the settings, then sends the order `shortcut`. During this short time, the view shows no second line. The former shortcut still works. If Windows refuses the new one, the red line shows when the order comes.
 
 - In an ordinary browser, the [fake shell](#fake-shell) answers with the saved shortcut. So no line shows.
 
@@ -4927,7 +4927,7 @@ A view never changes by itself after a message. The shell changes it with a new 
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
-- `cardClosed` also comes when another item takes the place of the one of a card. It then holds the key of the former item. The row just chosen has another key, so it stays chosen.
+- `cardClosed` also comes when a card takes another item. It then holds the key of the former item. The row just chosen has another key, so it stays chosen.
 - `panelOpen` is `null` until the first order `panel`.
 
 The page ignores any other order. An order never changes the view. Only a new address does.
@@ -4959,7 +4959,7 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 - An address opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
 - An address shows its view alone. It closes every other card, even pinned.
 - `contentHeight` does nothing here. In one page, a surface already has the height of its content.
-- A card is never higher than the page under its top edge. A low browser window therefore shows what a card does in a window too low.
+- A card never goes below the bottom of the page. To see a card in a window too low, make the browser window lower.
 - `grabCard` and `moveCard` do nothing here. The cards have no window to move.
 - The number of cards has no limit here.
 - The views are the same components as in the windows. They only know `sendToShell`.

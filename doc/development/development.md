@@ -314,12 +314,14 @@ An ordinary browser does not have the windows of the overlay. The [fake shell](.
 | the command `/close` | the cards that are not pinned close |
 | the command `/quit` | everything disappears, the band included. Reload the page to start again |
 | a second click on the band | the panel folds. The cards that are not pinned close. The arrow of the band points down again |
-| a change in the settings of the overlay | it is saved. The stand-in of the program takes the new shortcut at once, and never refuses it |
+| a change in the settings of the overlay | it is saved. The fake shell takes the new shortcut at once. It never refuses it |
 | Escape | the same as a second click on the band |
 
 While the panel is folded, a pinned card stays in view, without its buttons. The mouse does not reach it.
 
-The dot of the band follows the real state of the game, given by the backend. A card is never higher than the page: make the browser window lower to see its copies, then its description, scroll.
+The backend gives the real state of the game. The dot of the band follows it.
+
+A card is never higher than the page. To see it scroll, make the browser window lower. The copies scroll first, then the description.
 
 The addresses `overlay.html#/panel`, `#/settings`, `#/card/<key>` and `#/card/<key>/pinned` open the page on a view. They are useful to take a screenshot.
 
