@@ -496,7 +496,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1`, `disableChronicle`, `prop1` … `prop12` with their `par`, `min`, `max` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
 | `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func`, `disableChronicle`, `prop1` … `prop9` with their `par`, `min`, `max`, `aprop1a` … `aprop5b` with their `apar`, `amin`, `amax` | `*ID` | whole game file |
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
-| `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
+| `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6`, `T1Code1` … `T1Code7` with their `T1Param`, `T1Min`, `T1Max` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
 | `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name` | **row position** (from 1: suffixes then prefixes) | whole game file |
 | `lowqualityitems.txt` | `affixes.rs` | `Name` | **row position** (from 0) | the `Name` column only |
@@ -515,12 +515,13 @@ What the readers do:
 | Reader | What it does |
 |---|---|
 | `uniques_and_sets.rs` | unique items and set items with their properties, set names and set bonuses |
-| `runewords.rs` | runewords, found by the string id of their name |
+| `runewords.rs` | runewords with their properties, found by the string id of their name |
 | `collection_catalogue.rs` | the catalogue of the collection, built from the readers above and the codec tables: no table of its own |
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
-| `properties/ranges.rs` | which properties of a unique or set item have a range of values, and where the item saves the value: a stat, or its number of sockets |
+| `properties/columns.rs` | the properties of a row: their code, their parameter (a number or the name of a skill), their minimum and their maximum |
+| `properties/ranges.rs` | which properties of a unique item, a set item or a runeword have a range of values, and where the item saves the value: a stat, or its number of sockets |
 | `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
@@ -1081,15 +1082,17 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)` (with its `properties` and `own_bonuses`), `set_members("<set index>")`, `set_bonuses("<set index>")` |
    | a unique or a set item, a changed `prop…` or `aprop…` | `the_rows_of_the_game_that_have_a_property` | `uniques_and_sets.rs` | the number of rows with a property, and of set items with an own set bonus |
    | a property code of a unique or a set item | `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` | `uniques_and_sets.rs` | the exact list of the codes missing from `properties.txt` |
-   | a skill named by a unique or a set item | `every_skill_name_of_the_game_gives_its_skill` | `uniques_and_sets.rs` | every name is in `skills.txt`, whatever the case |
+   | a skill named by a unique item, a set item or a runeword | `every_skill_name_of_the_game_gives_its_skill` | `uniques_and_sets.rs` | every name is in `skills.txt`, whatever the case |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game(<kind>).runeword(<string id>)` gives the new `name_key` |
+   | a changed `T1Code…` of a runeword | `the_properties_of_runewords_of_the_game` | `runewords.rs` | the properties of Fortitude and of Insight |
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md) |
    | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
-   | a unique or a set item, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game, the sockets left out. It also checks the rules under this table |
+   | a runeword, a changed range of one | `every_runeword_is_classified` | `properties/ranges.rs` | the same numbers, for the rows of `runes.txt` |
+   | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game, the sockets left out. It also checks the rules under this table |
    | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | the items whose table gives more sockets than the base takes |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
@@ -1097,7 +1100,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks three rules on each value with a range saved on a stat:
 
    - its range does not hold 0;
-   - its text shows the number saved, apart from the sign;
+   - its text shows the number saved, apart from the sign. The life per level of the runeword Fortitude is the only exception, which the test names;
    - no other property of the same list adds to it. The properties of the row are one list, the own set bonuses of the item are another one.
 
    It also counts the values without text. There are nine in each kind of game.

@@ -92,7 +92,7 @@ An item as the game describes it, in a given language.
 | `requiredClass` | the class the type of the base is restricted to. `id` as `CharacterInfo.classId` (0 Amazon … 7 Warlock), `name` in the item language. Null when every class can use it |
 | `properties` | the lines as displayed in the game: the stats of the item, of its runeword and of its socketed items (gems, runes, jewels), merged |
 | `badges` | the statistics shown as icons in the item lists, see [Badge](#badge). Absent when there is none |
-| `rolls` | the values the game picked in a range when it made the unique or set item, see [RolledValue](#rolledvalue). Absent when there is none |
+| `rolls` | the values the game picked in a range when it made the unique item, the set item or the runeword, see [RolledValue](#rolledvalue). Absent when there is none |
 | `socketed` | the socketed items, sorted in socket order |
 | `setKey`, `setItemId` | a set item |
 | `uniqueId` | a unique item (`uniqueitems.txt`) |
@@ -141,7 +141,7 @@ The backend chooses the statistics and their order. The front end draws them (`i
 
 ### RolledValue
 
-A value the game picked in a range when it made a unique or set item.
+A value the game picked in a range when it made a unique item, a set item or a runeword.
 
 ```ts
 { place: "properties" | "setBonuses" | "sockets", line?: number,
@@ -152,7 +152,7 @@ A value the game picked in a range when it made a unique or set item.
 |---|---|
 | `place` | the list of the item that holds the line of the value: `properties` or `setBonuses`. `sockets` stands for the number of sockets, the field `sockets` of the item |
 | `line` | the index of the line in that list. Absent when the card has no line for the value |
-| `value` | the value of the item, without what its sockets add. Null when the item does not hold the property |
+| `value` | the value of the item, without what its sockets add. For a runeword, without what its superior base adds either. Null when the item does not hold the property |
 | `min`, `max` | the range of the game tables. `max` is the best value, also in a negative range (-90 to -70). For `sockets`, `max` is never above what the base takes |
 | `inRange` | true when `value` is between `min` and `max`, both included. False when `value` is null |
 | `text` | the text of the roll alone, in the item language. Present only without `line`, and never for `sockets` |
@@ -172,14 +172,18 @@ Examples:
 { "place": "properties", "line": 1, "value": 207, "min": 250, "max": 300, "inRange": false }
 { "place": "properties", "value": null, "min": 2, "max": 5, "inRange": false, "text": "+2 to Zeal (Paladin Only)" }
 { "place": "sockets", "value": 1, "min": 1, "max": 2, "inRange": true }
+{ "place": "properties", "line": 5, "value": 8, "min": 8, "max": 12, "inRange": true }
 ```
+
+The last example is the life per level of Fortitude.
 
 - The order is that of the properties in the row of the game table. The bonuses of the set come last.
 - An item that is not identified has its rolls too, like its `properties`.
 - A socketed item can split "All Resistances" into four lines. `line` is then the line of the fire resistance.
 - A minimum damage and a maximum damage are two rolls that can have the same `line`.
-- The text of the line can show a higher number than `value`. The line adds the socketed items.
+- The text of the line can show a higher number than `value`. The line adds the socketed items, and the superior base of a runeword.
 - `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
+- The life per level of the runeword Fortitude has another unit than its line: `value` 8 is 8 eighths of a point per level. Its line shows "+90 to Life (Based on Character Level)" at level 90.
 - Some texts write a minus themselves. The roll shown as "-5% to Enemy Magic Resistance" has the `value` 5.
 - A roll of a statistic without text in the game is not served: `maxdurability`, `item_extrablood`, `coldlength`.
 - A socketed unique jewel has its own `rolls`, in `socketed`.

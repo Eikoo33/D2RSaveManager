@@ -2627,18 +2627,20 @@ Exile allows the item type `pala` (paladin items). This type descends from no ca
 
 ### Ranges of the variable values of an item
 
-Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt` (Fortitude), `weapons.txt` and `armor.txt` (`gemsockets`), `itemtypes.txt` (`MaxSockets1` to `MaxSockets3`); reference saves.
+Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt`, `weapons.txt` and `armor.txt` (`gemsockets`), `itemtypes.txt` (`MaxSockets1` to `MaxSockets3`); reference saves.
 
-Two copies of the same unique can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
+Two copies of the same unique, or of the same runeword, can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
 
-A row of `uniqueitems.txt` or `setitems.txt` names properties. A property is a code of `properties.txt`, such as `str` (strength). Each property has four columns:
+A row of `uniqueitems.txt`, `setitems.txt` or `runes.txt` names properties. A property is a code of `properties.txt`, such as `str` (strength). Each property has four columns:
 
-| What it holds | `uniqueitems.txt` | `setitems.txt` | Bonuses of a set item with the other items of its set |
-|---|---|---|---|
-| the code | `prop1` to `prop12` | `prop1` to `prop9` | `aprop1a` to `aprop5b` |
-| the parameter | `par1` … | `par1` … | `apar1a` … |
-| the minimum | `min1` … | `min1` … | `amin1a` … |
-| the maximum | `max1` … | `max1` … | `amax1a` … |
+| What it holds | `uniqueitems.txt` | `setitems.txt` | Bonuses of a set item with the other items of its set | `runes.txt` |
+|---|---|---|---|---|
+| the code | `prop1` to `prop12` | `prop1` to `prop9` | `aprop1a` to `aprop5b` | `T1Code1` to `T1Code7` |
+| the parameter | `par1` … | `par1` … | `apar1a` … | `T1Param1` … |
+| the minimum | `min1` … | `min1` … | `amin1a` … | `T1Min1` … |
+| the maximum | `max1` … | `max1` … | `amax1a` … | `T1Max1` … |
+
+The parameter is a number, or the name of a skill.
 
 A property is a roll when two conditions are met:
 
@@ -2649,20 +2651,23 @@ The function of a property is the column `func1` of its row in `properties.txt`.
 
 ```mermaid
 flowchart TD
-    A[Property of a unique or set item] --> B{Minimum = maximum?}
+    A[Property of a unique item, a set item or a runeword] --> B{Minimum = maximum?}
     B -- yes --> N[Not a roll]
     B -- no --> C{Code in properties.txt?}
     C -- no --> N
     C -- yes --> D{Function func1}
-    D -- "1, 2, 5, 6, 7, 8, 10, 21, 22" --> S[Roll, saved on a statistic]
+    D -- "1, 2, 5, 6, 7, 8, 10, 17, 21, 22" --> S[Roll, saved on a statistic]
     D -- 14 --> K[Roll, the number of sockets]
     D -- another one --> N
 ```
 
-Two functions have a special case:
+Some functions have a range in a few tables only:
 
-- The function 8 has a range in Reign of the Warlock only.
-- The function 17 has a range on a runeword only, see "Value per level" below. The diagram leaves it out.
+| Function | Where it has a range |
+|---|---|
+| 5, 6, 10, 14, 21 | on a unique or set item only |
+| 8, on a unique or set item | in Reign of the Warlock only |
+| 17 | on one runeword only, see "Value per level" below |
 
 #### Properties that are rolls
 
@@ -2740,6 +2745,8 @@ Only one row of the game has such a range: the runeword Fortitude (`runes.txt`).
 - Its property `hp/lvl` goes from 8 to 12, without parameter.
 - A reference save holds a Fortitude with the value 8 on `item_hp_perlevel`.
 - The game picks the value in this range. This is deduced from the game, to check.
+- The value is in eighths of a point of life per level. 8 gives 1 point per level, 12 gives 1.5.
+- The card shows the life for the level of the character. Example: "+90 to Life (Based on Character Level)" at level 90, for the value 8.
 
 #### Properties that are never rolls
 
@@ -2760,9 +2767,9 @@ Their minimum and maximum can differ, but they mean something else.
 Two other cases are never rolls:
 
 - The functions 20 (`indestruct`), 23 (`ethereal`) and 24 (`reanimate`, `state`) give a fixed property. Their minimum and maximum are equal in every row.
-- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. The tables do not say what they do.
+- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. `runes.txt` has one, `eternity-update` of the runeword Eternity. The tables do not say what they do.
 
-No unique nor set item gives a range to another function.
+No unique item, set item nor runeword gives a range to another function.
 
 #### Negative ranges
 
@@ -2809,7 +2816,7 @@ flowchart TD
     R -- no --> O[Out of range]
 ```
 
-The reference saves hold two such items. Every other value of their unique and set items is inside its range.
+The reference saves hold two such items. Every other value of their unique items, set items and runewords is inside its range.
 
 | Item | Property | Value | Range |
 |---|---|---|---|
@@ -2818,12 +2825,13 @@ The reference saves hold two such items. Every other value of their unique and s
 | The Atlantean | attack rating | missing | 100 to 125 |
 | Ethereal Edge | enhanced damage | 158% | 220% to 260% |
 
-A missing value cannot be a value of 0. No range of a unique or set item holds 0.
+A missing value cannot be a value of 0. No range holds 0.
 
 #### Value of the item and line of its card
 
 - The range applies to the value that the item itself saves. What its sockets add does not count.
 - A line of the card can show another value. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets. Its own value is 22.
+- A runeword adds its own statistics to those of its base. The range applies to those of the runeword alone. Example: a superior base with 15% of enhanced damage, and the runeword Insight with 240%. The card shows 255%. The value of the roll is 240.
 - One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage. Each one has its range.
 - One roll can give several statistics the same value, such as the four resistances. The card then shows one line. A socketed item can split it into one line per statistic. Example: a jewel of fire resistance changes the fire resistance alone. The card then shows four lines. The range goes with one line only, the one of the first statistic: the fire resistance or the strength.
 - A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. How the save holds these rolls is deduced from the game, to check.
@@ -2848,7 +2856,11 @@ The game has no text for three statistics. Their rolls are left out:
 
 #### Items without a range here
 
-This section covers the unique and set items only. A magic, rare or crafted item takes its values from its affixes. Its ranges are not covered.
+This section covers the unique items, the set items and the runewords.
+
+- A magic, rare or crafted item takes its values from its affixes. Its ranges are not covered.
+- The runes of a runeword give fixed values. They have no range.
+- The enhanced damage or defense of a superior base has no range here.
 
 ### Identifier and ethereal
 
