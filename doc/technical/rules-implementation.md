@@ -739,7 +739,8 @@ The words are fixed, like "ethere ethereal" for an ethereal item. The user never
 1. `normalize` removes the accents and the capitals.
 2. `split_terms` separates the terms.
 3. `join_socket_counts` looks for a term made of digits only. It joins this term and the next one when the next one is in `SOCKET_WORDS`. `2 châsses` becomes the phrase `2 chasses`.
-4. `alternative` reads the `|` and the `-` of each term.
+4. `parse_query` cuts each term at the `|`.
+5. `alternative` reads the `-` at the start of each part.
 
 Step 3 compares whole terms. A term with a `|` or a `-` is never joined. The quoted phrases give these searches:
 

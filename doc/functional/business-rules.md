@@ -1259,8 +1259,10 @@ The searched text of an item with sockets holds these words, whatever the item l
 | `tab 2 sockets` | the items with exactly 2 sockets that also have a word starting with "tab" | the number always goes with the word of the sockets that follows it |
 | `sockets tab 2` | the items with sockets that also have a word starting with "tab" and a word starting with 2 | the number comes after the word, so it is not a number of sockets |
 | `2 sock` | the items with a word starting with 2 and a word starting with "sock" | after a number, the word of the sockets must be typed in full |
+| `2\|3 sockets` | the items with sockets that also have a word starting with 2 or 3 | the `\|` separates 2 and 3 only, so neither is a number of sockets |
+| `"2 sockets\|3 sockets"` | the items with exactly 2 or exactly 3 sockets | the quotes keep each number with its word |
 
-**Known limit.** A word finds the words that start with it. So `chasse` also finds the French names that hold "Chasseur", such as "Arc de chasseur". `serti` also finds the French names that hold "serti de gemmes" or "sertie de gemmes".
+**Known limit.** A word finds the words that start with it. So `chasse` also finds the French names that hold "Chasseur", such as "Arc de chasseur".
 
 ### Status icons of the statistics
 

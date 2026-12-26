@@ -423,11 +423,12 @@ Classic, the game without its expansions, is not supported: the application exis
 |---|---|
 | `harlequin` | items with a word starting with "harlequin" (accents and case ignored) |
 | `fire resist` | both terms (AND) |
-| `ber \| jah` | either one (OR) |
+| `ber\|jah` | either one (OR), without spaces around `\|` |
 | `ring -magic` | excludes "magic" |
 | `"faster run/walk"` | exact phrase |
 | `sockets` | items with sockets, whatever their number |
 | `2 sockets` | items with exactly 2 sockets, filled or empty |
+| `"2 sockets\|3 sockets"` | items with exactly 2 or exactly 3 sockets |
 
 Search covers:
 - the name, base type and quality;
@@ -436,7 +437,7 @@ Search covers:
 - socketed items;
 - the owner, its location, its class and its archive folder.
 
-The words of the sockets are `socket`, `sockets` and `socketed` in English, `serti`, `châsse` and `emplacement` in French. Type the number of sockets before the word.
+The words of the sockets are `socket`, `sockets` and `socketed` in English, `serti`, `châsse`, `châsses`, `emplacement` and `emplacements` in French. Type the number of sockets before the word. For two numbers, write the word after each one and put quotes around the whole.
 
 The search field is at the top of the **Search** window. Under it, the buttons of examples replace the text of the field.
 
