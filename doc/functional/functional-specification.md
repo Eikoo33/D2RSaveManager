@@ -2604,6 +2604,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that the application cannot start | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
+  | an overlay started by the application that the user stops from its panel | information |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
@@ -3584,8 +3585,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
-  | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
-  | the panel of the overlay asks for the stop | the overlay stops, as with the menu of the icon |
+  | the user stops the overlay from its panel, or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
+  | another program or Windows closes a window of the overlay | the overlay stops |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |

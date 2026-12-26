@@ -6,7 +6,7 @@ use std::ops::ControlFlow;
 
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 
-use crate::overlay::{CardId, Command, Event, Overlay, Window};
+use crate::overlay::{CardId, Command, Event, Overlay, StopCause, Window};
 use crate::page_message::PageMessage;
 use crate::placement::{Place, Places};
 
@@ -79,12 +79,13 @@ impl Shell {
         }
     }
 
-    /// Does what `event` asks to `windows`. Breaks once the overlay must stop.
+    /// Does what `event` asks to `windows`. Breaks once the overlay must stop, with the
+    /// reason.
     pub(crate) fn handle(
         &mut self,
         event: Event,
         windows: &mut impl OverlayWindows,
-    ) -> ControlFlow<()> {
+    ) -> ControlFlow<StopCause> {
         let quit = event == Event::Page(Window::Panel, PageMessage::Quit);
         for command in self.overlay.handle(event) {
             match command {
@@ -128,11 +129,11 @@ impl Shell {
                     }
                 }
                 Command::TellShortcut => tell_shortcut(windows),
-                Command::Stop => {
+                Command::Stop(cause) => {
                     if quit {
                         tracing::info!("Order of the panel page received: quit");
                     }
-                    return ControlFlow::Break(());
+                    return ControlFlow::Break(cause);
                 }
             }
         }
@@ -176,7 +177,7 @@ mod tests {
     use tracing::Level;
 
     use super::{Failure, OverlayWindows, Shell};
-    use crate::overlay::{CardId, Event, TrayOrder, Window};
+    use crate::overlay::{CardId, Event, StopCause, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::placement::{Place, Places, Screen};
 
@@ -480,7 +481,7 @@ mod tests {
             let mut windows = FakeWindows::default();
             assert_eq!(
                 started().handle(event, &mut windows),
-                ControlFlow::Break(())
+                ControlFlow::Break(StopCause::Other)
             );
             assert_eq!(windows.asked, Vec::<String>::new());
         }
@@ -496,7 +497,10 @@ mod tests {
         let asked = "Order of the panel page received: quit".to_owned();
         assert_eq!(
             quit(Window::Panel),
-            (ControlFlow::Break(()), vec![(Level::INFO, asked)])
+            (
+                ControlFlow::Break(StopCause::AskedInPanel),
+                vec![(Level::INFO, asked)]
+            )
         );
         for from in [Window::Band, Window::Card(CardId(0))] {
             assert_eq!(quit(from), (ControlFlow::Continue(()), vec![]));

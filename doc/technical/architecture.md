@@ -2089,6 +2089,7 @@ Assembly and life cycle.
 | `pipe_name` | the name of the pipe of the overlay for a data folder. `quit::hash_of` gives the hash that both pipes share |
 | `send` | writes an order in the pipe. It answers a `Delivery`: `Received` or `NotRunning`. When the overlay runs but does not take the order, `send` waits 2 s at most, then fails |
 | `lock` | the lock of the overlay, on the file `d2r-overlay.lock`. The module `single_instance` has the code of this lock and of the lock of the backend |
+| `STOPPED_FROM_PANEL` | the exit code of an overlay that the user stops from its panel |
 | `running` | whether an overlay runs on a data folder. It looks at the lock without taking it (`single_instance::held_file`). It starts nothing and creates nothing |
 
 **`overlay_control`.** `OverlayControl` holds the overlay of the data folder. The menu of the icon (`Tray`) and `GameFollower` share it. `OverlayControl` logs what it does, in the category `server`.
@@ -2103,7 +2104,7 @@ Assembly and life cycle.
 | `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
 | `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application (limits below) |
 | `OverlayControl::open_settings` | sends the order `open-settings` |
-| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that takes too long to stop (below) |
+| `OverlayControl::watch` | looks at the process it started. It logs an end that the application did not ask for: as information when the exit code is `STOPPED_FROM_PANEL`, as a warning otherwise. It ends by force an overlay that takes too long to stop (below) |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
 - `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. It only asks when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
@@ -2165,12 +2166,12 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay and its cards. The overlay is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay and its cards. The overlay is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the screen of the overlay, in logical pixels. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The address of a pinned card ends with `/pinned` |
-| `event` | functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
+| `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut and the limit of the cards in the answer of the backend. One reading gives both. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
@@ -2192,7 +2193,7 @@ Three functions of `Places` give the place of a card:
 - a press of the shortcut;
 - a message of a page;
 - a click on the button of the band;
-- a request to close a window.
+- a request to close a window. `About` says which window it is about.
 
 Each function of the trait `System` makes a single gesture or asks a single question:
 
@@ -2300,7 +2301,7 @@ While the panel is shown, `session` looks at the foreground before it closes a c
 
 `session` takes no shortcut while it creates the windows. It takes the shortcut at the first `Event::ShortcutChosen`.
 
-A request to close any window stops the overlay, like the order "stop". This request comes from Alt + F4 or from Windows.
+A request to close any window stops the overlay. This request comes from Alt + F4, from another program or from Windows. `of_window` gives `Event::PanelClosed` for the panel and the order "stop" for the other windows.
 
 The panel and the cards start at their height in `Places`. This height is also their largest height.
 
@@ -2326,7 +2327,10 @@ The panel and the cards start at their height in `Places`. This height is also t
 | open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
 | folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
 | folded or open | `askShortcut` | tell the shortcut to the page of the panel |
-| folded or open | "stop" from the icon, `quit`, or the backend no longer answers | stop |
+| folded or open | `quit` | stop, asked in the panel |
+| open | the panel is asked to close (`PanelClosed`) | stop, asked in the panel |
+| folded | the panel is asked to close (`PanelClosed`) | stop, for another cause |
+| folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
 
 The looks at the foreground come from the module `session`.
 
@@ -2374,7 +2378,19 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 | `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
 | an `itemId` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
 
-`quit` stops the overlay like the order "stop" of the icon. `Shell` logs who asked for it.
+`quit` stops the overlay. `Shell` logs who asked for it.
+
+**Exit code of a stop.** The command `Stop` carries a `StopCause`. `StopCause::exit_code` gives the exit code of the process:
+
+| `StopCause` | Exit code |
+|---|---|
+| `AskedInPanel` | 10, the constant `STOPPED_FROM_PANEL` of `overlay_link` |
+| `Other` | 0 |
+
+1. `Session::follow` ends the event loop with this code.
+2. `native::run` returns it.
+3. `startup::run` ends the process with it.
+4. `OverlayControl` reads it and chooses the line of its log.
 
 <a id="order-of-the-shortcut"></a>**Order of the shortcut.** The overlay tells the page of the panel which shortcut works. It runs this script in the page:
 

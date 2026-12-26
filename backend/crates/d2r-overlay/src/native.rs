@@ -73,8 +73,9 @@ fn screen(monitor: &MonitorHandle) -> Screen {
     }
 }
 
-/// Creates the windows of the overlay on `desktop`, then runs them until the overlay stops.
-pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
+/// Creates the windows of the overlay on `desktop`, then runs them until the overlay stops. Gives
+/// the code of the end of their loop.
+pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<i32, Failure> {
     let mut event_loop = EventLoopBuilder::<Event>::with_user_event()
         .with_any_thread(true)
         .build();
@@ -96,7 +97,7 @@ pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
         // refused once the loop has ended: nothing left to do
         let _ = events.send_event(event);
     });
-    event_loop.run_return(|event, target, flow| {
+    Ok(event_loop.run_return(|event, target, flow| {
         let happened = match event {
             LoopEvent::UserEvent(event) => Happened::Event(event),
             LoopEvent::WindowEvent {
@@ -105,8 +106,7 @@ pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
             _ => Happened::Other,
         };
         *flow = session.follow(happened, target);
-    });
-    Ok(())
+    }))
 }
 
 /// The windows of `tao` and the pages of `wry`, on a desktop.

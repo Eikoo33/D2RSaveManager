@@ -286,7 +286,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | the game closes | the application asks the overlay to stop, even when the player started it from the menu or without the application |
 | the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
 | the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
-| the page of the panel asks the overlay to stop (message `quit`) | the overlay stops by itself. The application is not told |
+| the player stops the overlay from its panel (message `quit`), or closes the open panel with Alt + F4 | the overlay stops by itself. Its exit code tells the application that the player asked for it |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the application stops the overlay, then quits |
 
@@ -299,11 +299,14 @@ The overlay also stops when one of its windows is asked to close (see [developme
 ```mermaid
 flowchart TB
     Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked?"}
-    Ended -->|"yes"| Warn["Log its exit code. Do not start it again"]
+    Ended -->|"yes"| Panel{"Does its exit code say that the player stopped it from the panel?"}
+    Panel -->|"yes"| Told["Log it as information. Do not start it again"]
+    Panel -->|"no"| Warn["Log a warning with its exit code. Do not start it again"]
     Ended -->|"no"| Late{"Does it still run 5 s after its stop was asked?"}
     Late -->|"yes"| ForceLate["End its process by force"]
     Late -->|"no"| Change
-    Warn --> Change{"What changed for the game?"}
+    Told --> Change{"What changed for the game?"}
+    Warn --> Change
     ForceLate --> Change
     Change -->|"nothing"| Wait["Wait 1 s"]
     Change -->|"it started"| Setting{"overlayStartWithGame?"}
@@ -357,13 +360,19 @@ flowchart TB
 - **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
 - `--quit` and Ctrl+C do not wait. They do not end a frozen overlay by force.
 
-**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
+**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives a warning with its exit code.
+
+A stop asked in the panel is not such an end. The overlay then ends with the exit code 10, and the log gives a line of information. Two gestures count as a stop asked in the panel:
+
+- the message `quit` of its page;
+- a request to close the open panel. Alt + F4 sends this request. Another program can send it too, and the overlay cannot tell the difference.
+
+A hidden panel receives no key. A request to close it comes from another program, and the end counts as one that nobody asked for.
 
 Such an end has one of these causes:
 
 - a crash;
-- a stop asked in the panel (message `quit`);
-- a window closed from outside;
+- a window closed from outside, except the open panel;
 - a process ended from outside, for example by the Task Manager;
 - a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
 - another overlay that took the lock first;

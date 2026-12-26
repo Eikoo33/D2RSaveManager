@@ -10,6 +10,7 @@
 use std::num::NonZeroUsize;
 
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+use d2r_server::overlay_link::STOPPED_FROM_PANEL;
 pub use d2r_server::overlay_link::TrayOrder;
 
 use crate::page_message::PageMessage;
@@ -32,6 +33,8 @@ pub enum Event {
     CardLimit(NonZeroUsize),
     /// The backend no longer answers.
     BackendLost,
+    /// The panel is asked to close, by Alt + F4 or by another program.
+    PanelClosed,
     /// The shortcut of the settings, given again at each reading of the settings.
     ShortcutChosen(OverlayShortcut),
 }
@@ -62,6 +65,26 @@ pub enum Window {
     Panel,
     /// The card of an item.
     Card(CardId),
+}
+
+/// Why the overlay stops.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StopCause {
+    /// The player asked for it in the panel.
+    AskedInPanel,
+    /// Anything else: an order of the application, the loss of the backend, a window closed from
+    /// outside.
+    Other,
+}
+
+impl StopCause {
+    /// The code that the process ends with, read by the application that started it.
+    pub(crate) fn exit_code(self) -> u8 {
+        match self {
+            StopCause::AskedInPanel => STOPPED_FROM_PANEL,
+            StopCause::Other => 0,
+        }
+    }
 }
 
 /// What to do to the windows.
@@ -104,7 +127,7 @@ pub enum Command {
     /// Tells the page of the panel which shortcut the overlay listens to.
     TellShortcut,
     /// Closes every window and ends the process.
-    Stop,
+    Stop(StopCause),
 }
 
 /// Where the overlay is.
@@ -226,14 +249,11 @@ impl Overlay {
     pub fn handle(&mut self, event: Event) -> Vec<Command> {
         match (self.state, event) {
             (State::Stopped, _) => vec![],
-            (
-                _,
-                Event::Tray(TrayOrder::Stop)
-                | Event::BackendLost
-                | Event::Page(Window::Panel, PageMessage::Quit),
-            ) => {
-                self.state = State::Stopped;
-                vec![Command::Stop]
+            // no key reaches a hidden panel: only another program can close it
+            (_, Event::Page(Window::Panel, PageMessage::Quit))
+            | (State::Open, Event::PanelClosed) => self.stop(StopCause::AskedInPanel),
+            (_, Event::Tray(TrayOrder::Stop) | Event::BackendLost | Event::PanelClosed) => {
+                self.stop(StopCause::Other)
             }
             (_, Event::Tray(TrayOrder::OpenSettings)) => {
                 let mut commands = self.navigate(View::Settings);
@@ -280,6 +300,12 @@ impl Overlay {
             // sent for another window, or sent before the fold and received after it
             (_, Event::Page(..)) => vec![],
         }
+    }
+
+    /// Stops the overlay for `cause`: no event changes anything any more.
+    fn stop(&mut self, cause: StopCause) -> Vec<Command> {
+        self.state = State::Stopped;
+        vec![Command::Stop(cause)]
     }
 
     /// Shows the panel, on a gesture of the player only: it takes the keyboard.
@@ -468,7 +494,7 @@ mod tests {
     use d2r_app::testing::log_capture::captured;
     use tracing::Level;
 
-    use super::{CardId, Command, Event, Foreground, Overlay, TrayOrder, Window};
+    use super::{CardId, Command, Event, Foreground, Overlay, StopCause, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::placement::{Place, Places, Screen};
 
@@ -493,6 +519,7 @@ mod tests {
     const OPEN_SEARCH: Event = page(Window::Panel, PageMessage::OpenSearch);
     const TRAY_SETTINGS: Event = Event::Tray(TrayOrder::OpenSettings);
     const TRAY_STOP: Event = Event::Tray(TrayOrder::Stop);
+    const STOP: Command = Command::Stop(StopCause::Other);
     const OURS: Event = Event::Foreground(Foreground::Overlay);
     const GAME: Event = Event::Foreground(Foreground::Game);
     const OTHER: Event = Event::Foreground(Foreground::Other);
@@ -1286,19 +1313,28 @@ mod tests {
     #[test]
     fn the_overlay_stops_on_the_order_of_the_icon_or_without_its_backend() {
         for event in [TRAY_STOP, Event::BackendLost] {
-            assert_eq!(last_commands(std::slice::from_ref(&event)), [Command::Stop]);
+            assert_eq!(last_commands(std::slice::from_ref(&event)), [STOP]);
             assert_eq!(
                 last_commands(&[SHORTCUT, open_card("/Eikar#1"), event]),
-                [Command::Stop]
+                [STOP]
             );
         }
+    }
+
+    #[test]
+    fn closing_the_panel_stops_the_overlay_as_asked_by_the_player_only_while_it_is_open() {
+        let asked = [Command::Stop(StopCause::AskedInPanel)];
+        assert_eq!(last_commands(&[SHORTCUT, Event::PanelClosed]), asked);
+        // no key reaches a hidden panel: another program closes it
+        assert_eq!(last_commands(&[Event::PanelClosed]), [STOP]);
+        assert_eq!(last_commands(&[SHORTCUT, FOLD, Event::PanelClosed]), [STOP]);
     }
 
     #[test]
     fn only_the_page_of_the_panel_stops_the_overlay_even_folded_since() {
         for (from, commands) in [
             (Window::Band, &[][..]),
-            (Window::Panel, &[Command::Stop]),
+            (Window::Panel, &[Command::Stop(StopCause::AskedInPanel)]),
             (Window::Card(CardId(0)), &[]),
         ] {
             let quit = page(from, PageMessage::Quit);
@@ -1341,6 +1377,7 @@ mod tests {
             TRAY_SETTINGS,
             TRAY_STOP,
             Event::BackendLost,
+            Event::PanelClosed,
             content_height(Window::Panel, 300),
             content_height(CARD, 300),
         ] {
@@ -1371,6 +1408,7 @@ mod tests {
             TRAY_SETTINGS,
             TRAY_STOP,
             Event::BackendLost,
+            Event::PanelClosed,
             OURS,
             GAME,
             OTHER,
@@ -1415,7 +1453,7 @@ mod tests {
             | Command::ResizeCard(..)
             | Command::TakeShortcut(_)
             | Command::TellShortcut
-            | Command::Stop => None,
+            | Command::Stop(_) => None,
         }
     }
 
@@ -1502,7 +1540,7 @@ mod tests {
                 Command::ResizePanel(height) => self.panel_height = *height,
                 Command::ResizeCard(id, height) => self.card(*id).place.height = *height,
                 Command::TakeShortcut(_) | Command::TellShortcut => {}
-                Command::Stop => self.stopped = true,
+                Command::Stop(_) => self.stopped = true,
             }
         }
     }
