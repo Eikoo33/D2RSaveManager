@@ -521,7 +521,7 @@ This field gives the attack rating and the damages of each weapon of a character
 - The game shows the values with the skills. Without `withSkills`, it shows those with the items.
 - The attack rating of `withSkills` of the weapon counts every passive skill, Penetrate included. It replaces the attack rating of `withSkills` of `stats`.
 
-Example: the reference character Picsou, with weapon set I. The example shows the weapon of the left hand. It leaves out the `withSkills` lines that are the same as without the skills, and the cold, lightning and poison damages.
+Example: the reference character Picsou, with weapon set I. The example shows the weapon of the left hand. It leaves out the elemental damages. In the two `attackRating`, it only keeps the line of the skill.
 
 ```json
 {

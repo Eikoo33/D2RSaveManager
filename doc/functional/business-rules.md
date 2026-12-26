@@ -2491,7 +2491,7 @@ A damage line of the game includes the elemental damages:
 
 ##### Two weapons in hand
 
-A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. The first line is the one of the right hand.
+A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is the one of the right hand. No other capture confirms this order, so it is to check.
 
 The rules come from a capture of the Character screen. It shows Picsou with weapon set I and the plain Attack. He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand.
 
@@ -2542,6 +2542,7 @@ A mastery is a passive skill that asks for a type of weapon.
 | Claw Mastery | Assassin | `h2h` | `ln12`: 30, 10 | `ln34`: 35, 4 |
 
 - Only the capture of Blade Mastery exists. The others have the same columns. They are to check.
+- Levitate of the Warlock has the same two statistics. It is not in the table: it asks for one weapon, and a Warlock cannot hold two.
 - Throwing Mastery only gives statistics for the thrown weapons. It does not count here.
 - With one weapon, the application counts no mastery. This is a limit of the application.
 
