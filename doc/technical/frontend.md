@@ -4477,7 +4477,7 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 | the game does not run | `off`: red | `overlay.gameStopped` |
 | no status yet | none: muted | none |
 
-- The band has no timer of its own. [`useStatusPolling`](#shared-composables) reads the status every 2 s while the game runs, every 10 s otherwise. So the dot turns red 2 s at most after the end of the game. It turns green 10 s at most after the start of the game.
+- The band has no timer of its own. [`useStatusPolling`](#shared-composables) reads the status every 2 s while the game runs, every 10 s otherwise. The delay starts again after each answer. So the dot turns red about 2 s after the end of the game. It turns green about 10 s after its start, often sooner. It can take longer when the answer waits for a scan.
 - When the backend does not answer, the dot keeps the last known state.
 - `aria-describedby` gives the tip of the dot to a screen reader, after the name of the button.
 - In the real overlay, the mouse goes through the window of the band ([windows of the overlay](../design/overlay-study.md#one-small-window-per-surface)). So the two tips only show in an ordinary browser.
@@ -4865,7 +4865,7 @@ The saved shortcut is not always the one that opens the overlay. Another program
 
 1. `OverlayShortcut` sends `askShortcut` when it shows. It sends this message again each time the saved shortcut changes.
 2. The program answers with the order `shortcut`. It also sends this order by itself when something changes.
-3. `followShell` keeps the last order in `shortcutState` of `overlayShortcut.ts`. The order has two fields:
+3. `receiveOrder` of `overlayOrders.ts` keeps the last order in `shortcutState` of `overlayShortcut.ts`. The order has two fields:
    - `listened` is the shortcut that opens the overlay;
    - `refused` is the one that Windows refused.
 4. When `refused` is the saved shortcut, `works` of `OverlayShortcut` gives a second line under the field, in `.error-text`. Otherwise, there is no second line.
@@ -4879,7 +4879,7 @@ flowchart TD
     C -->|"no: it is null"| S["overlay.shortcutRefusedNone: the overlay has no shortcut"]
 ```
 
-**After a save.** The field shows the new shortcut as soon as the backend has answered. The program of the overlay has not taken it yet. It first reads the settings, then sends the order `shortcut`. During this short time, the view shows no second line. The former shortcut still works. If Windows refuses the new one, the red line shows when the order comes.
+**After a save.** The field shows the new shortcut at once, before the request. If the backend refuses it, the field shows the saved shortcut again. If the backend accepts it, the program of the overlay reads the settings, then sends the order `shortcut`. Until this order, the view shows no second line. The former shortcut still works. If Windows refuses the new one, the red line shows when the order comes.
 
 - In an ordinary browser, the [fake shell](#fake-shell) answers with the saved shortcut. So no line shows.
 
@@ -4948,7 +4948,7 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 - The fake shell follows the rules of the shell:
   - While the overlay is folded, only `toggle` does something. `askPanel` still gets its answer.
   - Each opening and each fold gives the order `panel`.
-  - Each card that closes or takes another item gives the order `cardClosed`. `quit` gives none.
+  - Each card that closes or takes another item gives the order `cardClosed`. There are two exceptions: `quit`, and a new address that replaces the cards.
   - A new item takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When the card of an item is already open, choosing this item opens nothing.
   - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
   - `closeCards` closes the cards that are not pinned. The panel stays open.

@@ -2551,8 +2551,14 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 | `itemId` | text | the key of the row, as `openCard` gave it |
 
 - The order goes to the page of the panel only.
-- It goes for every reason: the ✕, `closeCards`, a fold, the limit of the cards, a card that cannot be shown.
-- It also goes when an open card takes another item.
+- It goes each time a card closes:
+  - the user closes it with the ✕;
+  - the page sends `closeCards`;
+  - the overlay folds and the card is not pinned;
+  - `unpinCard` arrives after a fold;
+  - the limit of the cards is passed;
+  - the card cannot be shown, or cannot load its new address.
+- It also goes when an open card takes another item. `itemId` is then the key of the former item.
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
 

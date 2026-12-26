@@ -837,8 +837,8 @@ The panel shows the search or the settings.
 
 - The dot is 8 px wide.
 - `--error` is the red that goes with `--ok`. It is the lighter red. So the dot stays visible above a dark scene. `--red` is for the borders.
-- The colour is not the only signal. The tip gives the state in words.
-- In the real overlay, the mouse goes through the band. The tip then never shows.
+- The tips of the band show only when the page is open in a browser.
+- In the real overlay, the mouse goes through the band. Its tips never show. The colour of the dot is then the only signal on the screen.
 
 **Card of an item.** The card is 304 px wide.
 
@@ -971,6 +971,8 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 |---|---|
 | the band, while the panel is folded | down. The tip says "Open the overlay" / "Ouvrir l'overlay" |
 | the band, while the panel is open | up. The tip says "Fold the overlay (Esc)" / "Replier l'overlay (Échap)" |
+
+These two tips show only in a browser, like the tips of the dot.
 
 The band is the only place with an arrow. The search and the settings have no button that folds.
 

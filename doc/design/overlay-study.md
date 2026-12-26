@@ -403,7 +403,7 @@ What becomes of the overlay depends on how it was started:
 The application starts the overlay in a job. A job is a group of processes that Windows handles together. The application holds the only handle of this job. When the application ends, Windows closes the handle and ends every process of the job. The application runs no code for this.
 
 - An overlay ended this way does not close its windows itself. Its log says nothing of this end.
-- After Quit, the overlay has already ended by itself when the application ends. Windows then ends only its WebView2 processes that are still closing.
+- After Quit, the overlay has already ended when the application ends. It ended by itself. If it still ran 5 s after its stop was asked, the application ended it by force. Windows then ends only its WebView2 processes that are still closing.
 - When an overlay stops while the application runs, Windows ends nothing. The WebView2 processes of the overlay close by themselves.
 - Windows can refuse the job. The overlay then starts without it, and the log gives a warning. This overlay stops by itself, like an overlay started without the application.
 
@@ -445,7 +445,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 
 | Address | What the view shows | State |
 |---|---|---|
-| `#/band` | the band | built, without its count. The band shows "–" in its place. The dot is green while the game runs, red otherwise |
+| `#/band` | the band | built, without its count. The band shows "–" in its place. The dot is green while the game runs, red while it does not run, grey before the first status |
 | `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |

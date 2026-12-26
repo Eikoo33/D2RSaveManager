@@ -3501,7 +3501,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     In both cases, the log gives the refusal. The settings of the overlay show it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - **Band**: it shows a dot, an arrow and the place of a count. The count is not there yet.
-    - The dot is green while the game runs. It is red while the game does not run. It turns red within 2 s after the end of the game. It turns green within 10 s after the start of the game.
+    - The dot is green while the game runs. It is red while the game does not run. It is grey until the overlay knows the state of the game.
+    - The dot turns red about 2 s after the end of the game. It turns green about 10 s after the start of the game, often sooner. A scan in progress can delay these changes.
     - The arrow points down while the overlay is folded. A click then opens the overlay.
     - The arrow points up while the overlay is open. A click then folds it.
   - The band comes back above the game each time the overlay opens or folds.
@@ -3524,7 +3525,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
   - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). The search and the settings have no button that folds.
-  - A click in a window of the overlay does not fold it. The arrow of the band is the only exception.
+  - Only two clicks in the overlay fold it: a click on the arrow of the band, and a click on `/fold` in the list of the commands. Any other click in a window of the overlay does not fold it.
   - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
 
@@ -3600,7 +3601,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
     - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). The card can be the first to learn it. The message then shows under its buttons until the user closes it. The application does not show it again.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
-  - **Fixed parts**: the head, the description and the two buttons do not move. Only the list of the copies scrolls. On a low screen, or with a very long item, the list becomes shorter. If the room is still too small, the description scrolls in its own area. The head and the buttons stay in view.
+  - **Fixed parts**: the head and the two buttons never move. The list of the copies scrolls. When the window is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
@@ -3686,7 +3687,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | started without it | the overlay takes the order | 2 s |
 
     An overlay started without the application may not take the order in time. The application stops all the same. The overlay then stops by itself, about 20 s later.
-  - An overlay started without the application can outlive it for a moment. If the application starts again within about 15 s, the overlay goes on. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
+  - Two overlays can outlive the application for a moment: an overlay started without the application, and an overlay that Windows does not tie to the application. If the application starts again within about 15 s, the overlay goes on. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
   - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game. An overlay started without the application does not stop with the game either.
   - **Program that cannot start.** The application goes on without the overlay. The log gives the reason. The user can try again from the menu.
   - **Overlay that Windows does not tie to the application.** The overlay starts all the same. The log gives a warning. If the application is killed, this overlay stops by itself, about 20 s later.
