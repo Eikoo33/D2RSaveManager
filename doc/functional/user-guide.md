@@ -131,10 +131,10 @@ The full, numbered list of requirements is in the [functional specification](fun
     | orange | the Hellfire Torch |
     | yellow | Annihilus |
 
-- **Defense, attack rating and damage:** they are at the end of the **Statistics** block, for the weapon set displayed. The bonuses of the skills are not counted.
-- **Advanced statistics:** each line is a text of the game, with the total of all the items. Hover a line to see which items give it. A statistic that no item gives has no line.
+- **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The bonuses of the skills are not counted.
+- **Advanced statistics:** each line is written as in the game. It gives the total of all the items. Hover a line to see which items give it. A statistic that no item gives has no line.
 - **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points.
-- **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part. A dash replaces it for a character that holds two weapons: this damage is not computed yet.
+- **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part. A character that holds two weapons has a dash instead. Its damage is not computed yet.
   - **Detail of the damage:** the minimum and the maximum of each type, and where the physical damage comes from. Each type has its colour in the game: fire red, cold blue, lightning yellow, poison green, magic orange. The poison also gives its duration. The item names of this detail are not links.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
@@ -171,7 +171,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items, down to the defense, the attack rating and the damage. The resistances for the three difficulties and the advanced statistics are below. The card of the clicked amulet floats over the sheet.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items. The statistics end with the defense, the attack rating and the damage. The resistances for the three difficulties and the advanced statistics are below. The card of the clicked amulet floats over the sheet.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
