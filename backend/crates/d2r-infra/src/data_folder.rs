@@ -770,6 +770,8 @@ mod tests {
                 DataFile::BackupHistory,
                 versioned(&BackupHistoryData::default()),
             ),
+            // a log has no reader: any text is accepted
+            (DataFile::OverlayLog(1), b"cut li".to_vec()),
         ] {
             assert_eq!(
                 folder.check(&file, &bytes),

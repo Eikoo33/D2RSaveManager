@@ -20,9 +20,9 @@ pub(super) struct LogParams {
     source: Option<String>,
 }
 
-/// `GET /api/logs?lines=&level=&category=&source=`: the last `lines` entries (200 by default, from 1
-/// to 1000) from the level `level` up, of the category `category`, in the logs of
-/// `source` (`application` by default, or `overlay`); an empty parameter is absent.
+/// `GET /api/logs?lines=&level=&category=&source=`: the last `lines` entries (200 by default,
+/// from 1 to 1000) from the level `level` up, of the category `category`, in the logs of `source`
+/// (`application` by default, or `overlay`); an empty parameter is absent.
 pub(super) fn recent_logs(
     state: &ApiState,
     Query(params): Query<LogParams>,

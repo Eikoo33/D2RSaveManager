@@ -79,7 +79,10 @@ mod tests {
         written.write_all(b"first\n").unwrap();
         assert_eq!(files.lines(0), Some(vec!["first".to_owned()]));
 
+        // a read in progress does not keep the process from rolling its file
+        let reading = fs::File::open(dir.path().join("app.log")).unwrap();
         written.write_all(b"second\n").unwrap();
+        drop(reading);
 
         assert_eq!(files.lines(0), Some(vec!["second".to_owned()]));
         assert_eq!(files.lines(1), Some(vec!["first".to_owned()]));

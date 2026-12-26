@@ -1,5 +1,5 @@
-//! The log commands of the facade: the recent lines of the logs of the backend or of the overlay, and
-//! their folder opened.
+//! The log commands of the facade: the recent lines of the logs of the backend or of the
+//! overlay, and their folder opened.
 
 use crate::folder_opener::FolderOpener;
 use crate::inbound::LogCommands;
