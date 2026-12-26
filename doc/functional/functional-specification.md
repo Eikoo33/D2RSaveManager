@@ -2602,7 +2602,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a stop asked a second time, for an overlay started by the application | information |
   | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
   | the overlay that the application cannot start | warning |
-  | an overlay started, but that will not end at once if the application is killed ([EF-OVL-05](#ef-ovl-05)) | warning |
+  | the start of an overlay that will not end at once if the application is killed ([EF-OVL-05](#ef-ovl-05)) | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
   | an overlay started by the application, then stopped by the user from its panel. When another program closes the open panel, the log says the same | information |
@@ -3646,7 +3646,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
-  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. In the search, the row of a card that closes is no longer chosen.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
