@@ -695,26 +695,53 @@ describe('sheet of the character', () => {
       expect(layoutPart(w, 'equipment').props('hideWeaponSets')).toBe(true)
     })
 
-    it('is not shown when the second set is empty, nor for a mule, which has no equipment', async () => {
+    it('is not shown for a mule, which has no equipment', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       expect(weaponSetChoice(await overview({ ...CHARACTER, name: 'MuleA' })).exists()).toBe(false)
-      answer()
-      expect(weaponSetChoice(await overview()).exists()).toBe(false)
     })
 
-    it('is shown for a second set that holds only a hidden item, a quiver', async () => {
-      const quiver = { ...full('Arrows', 'equipped'), x: 12, y: 0 } as ItemRecord
-      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, hiddenItems: [quiver] } as never)
-      expect(weaponSetChoice(await overview()).exists()).toBe(true)
+    it('is not shown for a save that could not be read, but is for a save read in part', async () => {
+      const error = 'Unexpected end of file'
+      answer({ items: [] })
+      const w = await overview({ ...CHARACTER, classId: -1, error })
+      const partial = await overview({ ...CHARACTER, error })
+      for (const label of ['Overview', 'Character', 'Skills']) {
+        await openTab(w, label)
+        expect(weaponSetChoice(w).exists(), label).toBe(false)
+        await openTab(partial, label)
+        expect(weaponSetChoice(partial).exists(), label).toBe(true)
+      }
     })
 
-    it('shows the first set of a character whose second one is empty, whatever was chosen before', async () => {
+    it('leaves the help sentence of the Skills tab alone in the bar for a save that could not be read', async () => {
+      answer({ items: [] })
+      const w = await overview({ ...CHARACTER, classId: -1, error: 'Unexpected end of file' })
+      await openTab(w, 'Skills')
+      expect(w.findAll('.sheet-bar > *').map((e) => e.classes())).toEqual([['help-line']])
+      await openTab(w, 'Character')
+      expect(w.find('.sheet-bar').exists()).toBe(false)
+    })
+
+    it('stays on the set chosen for the same character, and goes back to I for the next one', async () => {
       const w = await overview()
       await chooseWeaponSet(w, 'II')
+      await openTab(w, 'Character')
+      await openTab(w, 'Overview')
       expect(overviewLayout(w).props('weaponSet')).toBe(1)
-      answer()
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
       await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
       await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+    })
+
+    it('is the set I for a character that becomes a mule while the set II is shown', async () => {
+      const w = await overview()
+      await chooseWeaponSet(w, 'II')
+      store.status = { language: 'en', muleRegex: '^Azula' } as Status
+      await flushPromises()
+      expect(weaponSetChoice(w).exists()).toBe(false)
       expect(overviewLayout(w).props('weaponSet')).toBe(0)
     })
 

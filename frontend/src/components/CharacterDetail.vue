@@ -48,7 +48,7 @@ import { CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { provideSourceTones } from '../charmTones'
 import { skillKey } from '../skillKeys'
-import { hasSecondWeaponSet, weaponSetOptions } from '../weaponSets'
+import { weaponSetOptions } from '../weaponSets'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -103,15 +103,14 @@ const loading = ref(false)
 let shownId = ''
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
-/** there is a weapon set to choose: the second one holds an item, quiver included; a mule shows no equipment */
-const hasWeaponSets = computed(() => !mule.value && hasSecondWeaponSet([...items.value, ...hiddenItems.value]))
+/** weapon set chosen: the first one when the sheet opens and on each change of character */
 const chosenWeaponSet = ref(0)
 /**
- * weapon set shown by the tabs (0 = I, 1 = II): its weapons, its statistics with items, its skill levels; the first one
- * when there is none to choose
+ * weapon set shown by the tabs (0 = I, 1 = II): its weapons, its statistics with items, its skill levels. An empty set
+ * II gives the values with bare hands. A mule shows no equipment and has no choice: always the first one
  */
 const weaponSet = computed({
-  get: () => (hasWeaponSets.value ? chosenWeaponSet.value : 0),
+  get: () => (mule.value ? 0 : chosenWeaponSet.value),
   set: (set) => (chosenWeaponSet.value = set),
 })
 /** what the floating cards are measured from: the tab bar, the body that places them */
@@ -232,7 +231,10 @@ const tabs = computed<Tab[]>(() => [
 const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'overview'))
 /** experience written in the bar of the Character tab */
 const shownExperience = computed(() => (shownTab.value === 'character' ? experience.value : null))
-const offersWeaponSets = computed(() => hasWeaponSets.value && WEAPON_SET_TABS.includes(shownTab.value))
+/** choice of the weapon set: none for a mule, nor for a save that could not be read (no class) */
+const offersWeaponSets = computed(
+  () => !mule.value && props.character.classId >= 0 && WEAPON_SET_TABS.includes(shownTab.value),
+)
 /**
  * quest chosen in the Quests and waypoints tab, detailed in the right column (the summary if none); forgotten when
  * leaving the tab, so also on a change of character (back to the overview)
@@ -313,6 +315,7 @@ watch(
   () => {
     clearForced()
     tab.value = 'overview'
+    chosenWeaponSet.value = 0
   },
 )
 
@@ -449,7 +452,10 @@ async function restore() {
     </div>
 
     <!-- what acts on the tab, above its columns: at the same place on each tab, whatever their width -->
-    <div v-if="shownTab === 'overview' || shownTab === 'skills' || shownExperience || offersWeaponSets" class="sheet-bar">
+    <div
+      v-if="shownTab === 'overview' || shownTab === 'skills' || shownExperience || offersWeaponSets"
+      class="sheet-bar"
+    >
       <template v-if="shownTab === 'overview'">
         <MoveMenu
           v-if="!readOnly"
