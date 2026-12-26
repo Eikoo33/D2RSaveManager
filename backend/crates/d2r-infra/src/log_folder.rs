@@ -45,11 +45,13 @@ impl LogFiles for LogFolder {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::io::Write;
 
     use d2r_app::logs::log_files::LogFiles;
     use tempfile::TempDir;
 
     use super::LogFolder;
+    use crate::rolling_file::RollingFile;
 
     #[test]
     fn the_lines_of_the_current_file_then_of_the_rolled_ones_are_read() {
@@ -66,6 +68,24 @@ mod tests {
         assert_eq!(files.lines(1), Some(vec!["rolled \u{fffd}".to_owned()]));
         assert_eq!(files.lines(2), Some(Vec::new()));
         assert_eq!(files.lines(3), None);
+    }
+
+    #[test]
+    fn the_files_are_read_while_their_process_writes_and_rolls_them() {
+        let dir = TempDir::new().expect("temporary folder");
+        let files = LogFolder::new(dir.path().to_path_buf(), "app");
+        // held open for writing until the end, as the overlay holds its own
+        let mut written = RollingFile::open(dir.path(), "app", 7, 1).unwrap();
+        written.write_all(b"first\n").unwrap();
+        assert_eq!(files.lines(0), Some(vec!["first".to_owned()]));
+
+        // a read in progress does not keep the process from rolling its file
+        let reading = fs::File::open(dir.path().join("app.log")).unwrap();
+        written.write_all(b"second\n").unwrap();
+        drop(reading);
+
+        assert_eq!(files.lines(0), Some(vec!["second".to_owned()]));
+        assert_eq!(files.lines(1), Some(vec!["first".to_owned()]));
     }
 
     #[test]

@@ -2543,7 +2543,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
 ### 4.17 Logs
 
-The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
+The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). The overlay writes a log of its own, in the same format. The application can read that log too. The filter by level and the number of events are the same. When the overlay never ran, its log has no event. Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
 
 - <a id="ef-jrn-01"></a>**EF-JRN-01** What the log records, in English, each line with its date, its level and its category:
 
@@ -2611,7 +2611,9 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an order of the notification-area icon received by the overlay | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
+  | a card of the overlay closed because too many cards are open | information |
   | the shortcut or the keyboard that Windows refuses to the overlay | warning |
+  | the keyboard that Windows leaves to a card of the overlay | warning |
   | an address or a message of the page of the overlay, refused | warning |
   | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its windows cannot be created | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
@@ -2663,7 +2665,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
 
 - <a id="ef-jrn-04"></a>**EF-JRN-04** "Open the logs folder" / "Ouvrir le dossier des journaux" opens the folder of the log files in the Explorer of Windows. It is a button of the Log tab, a button of the Data tab and an entry of the menu of the notification-area icon.
 
-- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
+- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The application never sends the log anywhere. The zip of an export holds the log of the overlay ([EF-DON-01](#ef-don-01)). That log leaves the machine only with that zip. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
 - <a id="rg-jrn-02"></a>**RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
 
@@ -3334,10 +3336,11 @@ The data of the application live in its data folder ([storage.md](../technical/s
   |---|---|
   | the settings | the buffers of the items to move |
   | the collection of each game mode | the versions set aside: characters, collections and dated collections |
-  | the dated collection of each game mode | the logs |
+  | the dated collection of each game mode | the log of the application |
   | the trophies of each game mode | the technical files of the data folder |
-  | the favourite lists of each game mode | |
+  | the favourite lists of each game mode | the files of the browser engine of the overlay |
   | the history of the scans and the history of the backups | the saves of the game |
+  | the log of the overlay, with its older files | |
 
   - The Data tab lists what the export holds and what it does not hold. The saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
@@ -3381,6 +3384,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
      "Import" stays disabled until an answer is picked. The bottom of the window says why: "Choose which dated collections you keep." / "Choisissez les collections datées à garder.". This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
   3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept.
+     - The log of the overlay is not imported. This machine keeps its own.
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore ([EF-COL-11](#ef-col-11)). One choice of the user covers the whole zip.
      - A trophy of the zip can have the start date of the dated collection in progress. It then ends that dated collection, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete.
@@ -3433,10 +3437,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
-  - The search and the settings open right under the band. The card opens beside them. None of these windows covers another one.
+  - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
-  - On a low screen, the card moves up. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
-  - Folding the overlay closes the card of an item.
+  - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
+  - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It also folds when the user goes to any other application.
   - A click in a window of the overlay does not fold it, with two exceptions:
     - the arrow of the band;
@@ -3496,7 +3500,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
 
-- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The card opens beside the panel. Only one card is open at a time. Another item takes the place of the previous one.
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the panel. Several cards can be open at once.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
   - **Buttons**: they are under the description. They act on the copy described.
@@ -3531,7 +3535,27 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
-  - **Closing**: the ✕ closes the card. Escape folds the whole overlay. The card closes with it.
+  - **Another item**:
+
+    | Case | Result |
+    |---|---|
+    | its card is already open | this card goes above the others |
+    | one or more cards are not pinned | the item takes the place of the one opened last. The pinned cards stay |
+    | every open card is pinned | a new card opens |
+
+  - **Number of cards**: the limit is that of the floating cards of the application ([EF-PERS-12](#ef-pers-12)). It is 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
+  - **Place of the next cards**: a card takes the first free place, in this order:
+
+    1. at the right of the panel;
+    2. at the left of the panel;
+    3. a little lower than the first card. The head of the card below stays in view.
+
+  - **Pin**: a pinned card stays on the screen when the overlay folds. While the overlay is folded:
+    - the card never takes the keyboard from the game;
+    - a click on the card does nothing. It does not reach the game;
+    - the user cannot move, unpin nor close the card. The user opens the overlay first.
+  - **Move**: the user drags a card by its head. The card stays inside the screen. It keeps its place until it closes. The overlay does not remember this place afterwards.
+  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
 

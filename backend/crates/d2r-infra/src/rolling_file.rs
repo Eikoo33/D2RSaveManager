@@ -6,6 +6,8 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use d2r_app::logs::log_file_name;
+
 /// A log file that rolls once it would exceed its size.
 #[derive(Debug)]
 pub struct RollingFile {
@@ -55,10 +57,7 @@ impl RollingFile {
 
 /// The file `<name>.log` of `folder` (`number` 0) or its rolled file `<name>.<number>.log`.
 pub(crate) fn numbered(folder: &Path, name: &str, number: usize) -> PathBuf {
-    match number {
-        0 => folder.join(format!("{name}.log")),
-        _ => folder.join(format!("{name}.{number}.log")),
-    }
+    folder.join(log_file_name(name, number))
 }
 
 /// The file at `path` opened for appending, created if missing, and its size.

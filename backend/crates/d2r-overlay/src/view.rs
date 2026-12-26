@@ -9,8 +9,13 @@ pub enum View {
     Search,
     /// The settings of the overlay, in the panel.
     Settings,
-    /// The card of the row of the search that has this key (`item:/Eikar#0`, `unique:7`).
-    Card(String),
+    /// The card of a row of the search.
+    Card {
+        /// The key of the row (`item:/Eikar#0`, `unique:7`).
+        key: String,
+        /// Whether the card stays when the panel folds, which its page shows.
+        pinned: bool,
+    },
 }
 
 impl View {
@@ -21,7 +26,10 @@ impl View {
             View::Band => "band".to_owned(),
             View::Search => "panel".to_owned(),
             View::Settings => "settings".to_owned(),
-            View::Card(id) => format!("card/{}", encoded(id)),
+            View::Card { key, pinned } => {
+                let pinned = if *pinned { "/pinned" } else { "" };
+                format!("card/{}{pinned}", encoded(key))
+            }
         };
         let interface = interface_url.trim_end_matches('/');
         format!("{interface}/overlay.html#/{fragment}")
@@ -48,6 +56,13 @@ mod tests {
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
 
+    fn card(key: &str, pinned: bool) -> View {
+        View::Card {
+            key: key.to_owned(),
+            pinned,
+        }
+    }
+
     #[test]
     fn each_view_has_its_address_on_the_overlay_page() {
         for (view, address) in [
@@ -58,8 +73,12 @@ mod tests {
                 "http://127.0.0.1:8080/overlay.html#/settings",
             ),
             (
-                View::Card("7".to_owned()),
-                "http://127.0.0.1:8080/overlay.html#/card/7",
+                card("unique:7", false),
+                "http://127.0.0.1:8080/overlay.html#/card/unique%3A7",
+            ),
+            (
+                card("unique:7", true),
+                "http://127.0.0.1:8080/overlay.html#/card/unique%3A7/pinned",
             ),
         ] {
             assert_eq!(view.address(INTERFACE), address);
@@ -75,7 +94,7 @@ mod tests {
     }
 
     #[test]
-    fn the_id_of_an_item_is_encoded_in_the_address_of_its_card() {
+    fn the_key_of_a_row_is_encoded_in_the_address_of_its_card() {
         for (id, encoded) in [
             ("/Eikar#0", "%2FEikar%230"),
             ("Archive/Lydia#51", "Archive%2FLydia%2351"),
@@ -86,7 +105,7 @@ mod tests {
             ("../?a=1&b", "..%2F%3Fa%3D1%26b"),
         ] {
             assert_eq!(
-                View::Card(id.to_owned()).address(INTERFACE),
+                card(id, false).address(INTERFACE),
                 format!("http://127.0.0.1:8080/overlay.html#/card/{encoded}")
             );
         }

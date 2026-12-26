@@ -179,7 +179,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
 | POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again. `dated` (`keep` or `replace`) chooses between two dated collections |
-| GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
+| GET | `/logs?lines=&level=&category=&source=` | `RecentLogs`: the last events of the logs of the application or of the overlay, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download, see below. `format` is required: `csv`, `json` or `xlsx` |
 
@@ -302,25 +302,36 @@ The code: `d2r-app` `settings::check_version`, which compares the number sent wi
 | `lines` | integer from 1 to 1000: the number of events answered | 200 |
 | `level` | `error`, `warn`, `info` or `debug`, in lower case: the lowest level answered | every level |
 | `category` | a category of the logs (`scan`, `git`…), compared exactly | every category |
+| `source` | `application` or `overlay`, in lower case: whose logs are read | `application` |
 
 - **Events.** An event is a dated line of the log and its continuation lines (`details`, without their indentation). The events that pass the filters are answered from the oldest to the newest.
+- **Source.** The overlay is another process. It writes its own files, in the same format.
+
+  | `source` | Files read |
+  |---|---|
+  | `application` | `d2r-save-manager.log`, then its rolled files |
+  | `overlay` | `d2r-overlay.log`, then its rolled files |
+
+  The other parameters apply to both sources in the same way.
 - **Files read.** The current file first, then the rolled ones from the newest while events are missing. The reading stops at the first file that does not exist. A file that cannot be read gives no line.
 - **Line out of format.** A line that is neither dated nor indented (a file of an earlier version, a cut line) is kept whole as a continuation line of the event before it. Before the first event of a file, it is ignored.
-- **Categories.** `categories` is the sorted list of every category the application writes, `app` included, whatever the events answered. An unknown `category` answers no event.
-- **No log file.** The answer has no event. It is not an error.
-- **Refusals**, 400 [`BAD_REQUEST`](#bad-request), `lines` checked before `level`:
+- **Categories.** `categories` is the sorted list of every category of the logs, `app` included. It is the same whatever the source and the events answered. An unknown `category` answers no event.
+- **No log file.** The answer has no event. It is not an error. The source `overlay` has no log file when the overlay never ran.
+- **File in use.** The overlay may write or rename its file during the read. The read takes no lock. So the overlay never waits.
+- **Refusals**, 400 [`BAD_REQUEST`](#bad-request). The parameters are checked in this order: `lines`, `level`, `source`.
 
   | Request | Message (en) |
   |---|---|
   | `lines=0`, `lines=1001` | `Invalid value of lines: '0' (integer from 1 to 1000 expected)` |
   | `lines=ten` | `Invalid value of lines: 'ten' (integer expected)` |
   | `level=verbose`, `level=WARN` | `Invalid value of level: 'verbose' (error, warn, info or debug expected)` |
+  | `source=game`, `source=Overlay` | `Invalid value of source: 'game' (application or overlay expected)` |
 
 - An empty parameter (`level=`) counts as absent.
 
 `POST /logs/open-folder` ([`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04)) opens the folder `logs` of the data folder in the Explorer of Windows and answers **204** without a body. The folder is created first when it does not exist. When it cannot be created, a warning is logged, nothing opens and the answer is still 204.
 
-The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the reading and the filters) and `logs::log_line` (a line read back), ports `LogFiles` and `FolderOpener`.
+The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the reading and the filters), its type `LogSource` (the source asked for) and `logs::log_line` (a line read back), ports `LogFiles` and `FolderOpener`.
 
 ### Histories
 
@@ -881,7 +892,7 @@ Tests:
 
 ### Export of the data
 
-`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists and the histories ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists, the histories and the log of the overlay ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
 
 - Nothing is written: the files are read as they are on the disk.
 - The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`.
@@ -938,10 +949,11 @@ The two routes check the zip whole first, the same way, before anything is writt
    - `settings.json`;
    - `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`;
    - `favourites/<mode>/<list>.json`, with a list name Windows accepts;
-   - `history/scans.json`, `history/backups.json`.
+   - `history/scans.json`, `history/backups.json`;
+   - `logs/d2r-overlay.log`, `logs/d2r-overlay.<number>.log`.
 
    A folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
-4. each file is read by the reader of its kind, the one the application reads it with. A newer version of its format is refused.
+4. each file is read by the reader of its kind, the one the application reads it with. A newer version of its format is refused. The logs of the overlay are an exception: they have no reader. This step skips them, and `import` never writes them.
 
 `inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. Its `datedCollections` has one entry per mode, in this order:
 
