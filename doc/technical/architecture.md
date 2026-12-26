@@ -312,9 +312,9 @@ frontend/src/
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
-  setInfo.ts        pieces of a set and their owners (useSetInfo): one answer kept per set until the next scan, late
-                    answer dropped, failure given to the caller. ownedPieces() counts the pieces owned. Shared by
-                    SetPanel and OverlayCard
+  setInfo.ts        pieces of a set and their owners (useSetInfo). It keeps one answer per set until the next scan.
+                    It drops a late answer. It gives a failure to the caller. ownedPieces() counts the pieces
+                    owned. Shared by SetPanel and OverlayCard
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted). Shared
@@ -2744,7 +2744,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies or the pieces of its set. `CardTools` draws its ✕ |
 | Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
-| Overlay | `OverlayCardTabs` | the tab bar of the card, not drawn for a single tab |
+| Overlay | `OverlayCardTabs` | the tab bar of the card. A single tab has no bar |
 | Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |
 | Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |

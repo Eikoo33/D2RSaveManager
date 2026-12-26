@@ -859,16 +859,22 @@ The card has up to five parts, from top to bottom:
    - The menu of the lists opens under the buttons and pushes the tabs down. It has one line per list, and no field. The card has no text field at all.
    - Without any list, a click on the second button shows a centred line in place of the menu.
    - A refusal is a red line under the buttons.
-4. The tab bar is under the buttons: "Copies" / "Exemplaires", then "Set" / "Ensemble".
-   - It is a [sub-tab bar](#tabs-and-sub-tabs), with its gold strip and its gem. Its tabs are 36 px high and share the width of the card. Their letters are closer than in the application (0.03em).
+4. The tab bar is under the buttons. The tab "Copies" / "Exemplaires" comes first, then "Set" / "Ensemble".
+   - It is a [sub-tab bar](#tabs-and-sub-tabs), with its gold strip and its gem.
+   - Its tabs are 36 px high. They share the width of the card.
+   - Their letters are closer than in the application (0.03em).
    - A tab exists only when it has something to show.
    - A single tab has no bar. A `--gold-deep` line then separates the buttons from its content.
 5. The content of the open tab comes last.
-   - **Copies**: only for an item that has at least two copies. Their number is in `--gold`, in the display font. Each copy has two lines, like the head. A hairline separates two copies.
-   - **Set**: only for an item of a set. The name of the set is in the green of the sets, in the display font. The number of pieces owned follows it, in `--muted`.
-     - A hairline separates two pieces. The name of a piece is in bold.
-     - A piece owned is in the green of the sets. Its owners are under it, one line each. They have no underline, because a click on them does nothing.
-     - A piece not owned is in `--muted`, with "Not owned" / "Non possédé" under it. The collection wall also writes a missing entry in `--muted`. The mockup shows it in red. The application keeps this red for the errors.
+   - **Copies**: this tab exists only for an item that has at least two copies.
+     - The number of copies is in `--gold`, in the display font.
+     - Each copy has two lines, like the head. A hairline separates two copies.
+   - **Set**: this tab exists only for an item of a set.
+     - The name of the set is in the green of the sets, in the display font. The number of pieces owned follows it, in `--muted`.
+     - The name of a piece is in bold. A hairline separates two pieces.
+     - The name of a piece owned is in the green of the sets. Its owners are under it, one line each. They have no underline, because a click on them does nothing.
+     - The name of a piece not owned is in `--muted`, like a missing entry on the collection wall. "Not owned" / "Non possédé" is under it, in `--muted` too.
+     - The mockup shows a piece not owned in red. The application keeps this red for the errors.
 
 The copy described stands out in the list of the copies:
 
@@ -876,9 +882,9 @@ The copy described stands out in the list of the copies:
 - Its owner is in `--gold-pale`.
 - It has no background, because a background would hide the game.
 
-In the tab "Set", the piece described has the same gold bar. The copy described is in bold and `--gold-pale` among its owners.
+In the tab "Set", the piece described has the same gold bar. Among its owners, the line of the copy described is in bold and `--gold-pale`.
 
-The list of a tab is at most 240 px high, then scrolls. This is five copies and a half. The half copy tells that the list goes on.
+The list of a tab is at most 240 px high. Beyond that, it scrolls. In the tab "Copies", this height shows five copies and a half. The half copy tells that the list goes on.
 
 **Fixed card.** The card never slides inside its window. Its head, its two buttons and its tab bar always stay in view. When the window is too low:
 
@@ -895,7 +901,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
-**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. So nothing moves in the card when the overlay folds or opens. The open tab keeps its content, and the gold strip above it. There is one exception. An open menu of the lists closes, and the card gets shorter.
+**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. The open tab keeps its content, and the gold strip above it. So nothing moves in the card when the overlay folds or opens. There is one exception. An open menu of the lists closes, and the card gets shorter.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
@@ -1045,7 +1051,8 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the panel of the overlay | `OverlayPanel` |
-| the copy described on the card of the overlay, or its piece in the tab "Set" | `OverlayCard`, `OverlayCardSet` |
+| the copy described, in the tab "Copies" of the card of the overlay | `OverlayCard` |
+| the piece described, in the tab "Set" of the card of the overlay | `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |
 | the chosen quest | `QuestsPanel` |
 | the level row of the shown weapon set, in the detail of a skill | `SkillDetails` |

@@ -459,7 +459,8 @@ The page reuses these parts of the front end:
 | `api.ts` | the client of the API |
 | `i18n.ts` | the texts in English and French |
 | `ItemTooltip` | the text of an item, as in the game |
-| `setInfo.ts`, `CopyList` | the reading of the pieces of a set, and the list of their owners |
+| `setInfo.ts` | the reading of the pieces of a set |
+| `CopyList` | the list of the owners of a piece |
 | `itemBadges.ts`, `itemTypeIcons.ts` | the status icons and the type icons |
 | `UniquePanel`, `SetPanel`, `RunewordPanel` | the copies of an item, or the pieces of a set, with their owners |
 | `copyDifferences.ts` | the lines that differ between the copies of an item |
@@ -1260,7 +1261,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
-| `card` | the search, the item card, the card of the overlay with its two buttons, buffer and favourite, and its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
+| `card` | the search, the item card, the card of the overlay with its copies, its buffer button and its favourite button ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
 | `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Six work: `/fold`, `/backup`, `/scan`, `/settings`, `/close` and `/quit` | the 12 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 

@@ -3609,9 +3609,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     - A click opens a tab. The card opens on the first one.
     - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
-    - The tab chosen stays open when the card takes another item that has this tab.
+    - The card can take another item. The chosen tab stays open when the new item has it too.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
-  - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names are in the item language.
+  - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
     - Each piece shows all its owners with their place. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
     - The list marks the piece and the copy described.
@@ -3654,7 +3654,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card keeps its description and the content of its open tab, at the same place;
-    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite", no tab. Their places stay empty. Its head no longer shows the dots of the move. An open menu of the lists closes;
+    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite", no tab. Their places stay empty;
+    - the head no longer shows the dots of the move;
+    - an open menu of the lists closes;
     - the card never takes the keyboard from the game;
     - a click on the card goes through it and reaches the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first. The buttons then come back, and the card receives the clicks again.

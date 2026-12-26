@@ -709,15 +709,15 @@ What `useSetInfo` returns:
 |---|---|
 | `info` | the set, its pieces and their owners (`SetInfo`), or `null` |
 | `loading` | the set shown is being read |
-| `failure` | why the set shown could not be read. It is empty when it was read |
+| `failure` | the message of the error when the set shown could not be read, empty otherwise |
 | `load` | reads the set shown again |
 
-How it reads (`api.set(setKey)`):
+How `useSetInfo` reads the set (`api.set(setKey)`):
 
 - It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
-- Only the last request of each set since the last scan counts (`requests`). It drops the answer and the failure of an older request. This answer is neither shown nor kept.
-- An answer can come once another set is shown. If it answers the last request of its set, it is kept for later.
-- When the item changes to another set, the pieces of the former one leave at once (`lastKey`).
+- Only the last request of each set since the last scan counts (`requests`). `useSetInfo` drops the answer and the failure of an older request. It neither shows nor keeps this answer.
+- An answer can come once another set is shown. If it answers the last request of its set, `useSetInfo` keeps it for later.
+- When the item changes to another set, `useSetInfo` forgets the pieces of the former one at once (`lastKey`).
 - At a new revision, the pieces shown stay until the new answer.
 - `onFailure` receives each failure, even the one of a set that is no longer shown. `SetPanel` gives `toastError`.
 
@@ -4748,27 +4748,30 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 - `OverlayCardTabs` draws the bar. It draws nothing for a single tab. The content of this tab then shows right under the buttons.
 - Without any tab, the card ends with its buttons.
 - `chosen` holds the last tab clicked. It is `copies` at the start.
-- `tab` is the tab shown. It is `chosen`, or the first tab when `chosen` does not exist for this item.
+- `tab` is the tab shown. It is `chosen` when this tab exists for the item. Otherwise, it is the first tab.
 - `chosen` stays when the card takes another item. So a user who compares sets stays on the tab "Set".
 - The labels are in the interface language (`t()`), like the title of the copies.
-- Only a click changes the tab. No tab listens to a key. In an ordinary browser, a tab is a button like any other: Tab reaches it, Enter opens it.
+- Only a click changes the tab. No tab listens to a key. In an ordinary browser, a tab is a button like any other. The Tab key reaches it and the Enter key opens it.
 - The bar has the role `tablist`, and its buttons the role `tab`. The content has the role `tabpanel` only when there is a bar.
 
 **Tab "Set".** `OverlayCardSet` shows the set that `useSetInfo` gives to `OverlayCard` (see [Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)):
 
 - The title gives the name of the set, then the number of pieces owned (`set.owned`).
-- Each piece has its name, in the item language. `CopyList` with `readOnly` lists its owners. The order is the one of the API: the active owners first, then the archived ones with their folder.
+- Each piece has its name, in the item language.
+- `CopyList` with `readOnly` lists the owners of the piece, in the order of the API. The active owners come first. The archived ones follow, with their folder.
 - A piece without an owner shows `set.none`.
 - `aria-current` marks the piece described. The class `self` marks the copy described among its owners.
 - A click on a piece or on an owner does nothing.
-- The set is read as soon as the item is known, even when its tab is not open. So a change of tab does not wait.
+- `OverlayCard` reads the set as soon as it knows the item, even when the tab "Set" is not open. So a change of tab does not wait.
 
 What the tab shows in place of the pieces:
 
 | Case | Text |
 |---|---|
 | the first answer is not there yet | `loading` |
-| the reading failed | the message of the error, in the class `.error-text`. The card reads the set again at the next `store.status` |
+| the reading failed | the message of the error, in the class `.error-text` |
+
+After a failed reading, the card reads the set again at the next `store.status`.
 
 `overlayCardPart.css` holds the style that the tabs share: the title, the list and its scroll. `OverlayCard` and `OverlayCardSet` load it in their scoped style.
 
@@ -4780,8 +4783,8 @@ Only a pinned card stays while the panel is folded. The mouse then goes through 
 - While `panelOpen` is `false`, the card gives `bare` to `OverlaySurface`:
   - every button of the card has `visibility: hidden`: the pin, the ✕, "Put in the buffer", "Favourite", the tabs and the ✕ of a message;
   - the head has no grip.
-- The hidden buttons keep their room. So the text, the open tab and the window do not move. The place of the two buttons under the description stays empty.
-- The place of the tabs stays empty too. The gold strip under them stays. The open tab keeps its content.
+- The hidden buttons keep their room. So the text, the content of the open tab and the window do not move. The place of the two buttons under the description stays empty.
+- The place of the tabs stays empty too. The gold strip under them stays. The content of the open tab stays too.
 - `OverlayCardActions` closes the menu of the lists at each change of `panelOpen`. The card gets shorter only if this menu was open. The menu stays closed when the panel opens again.
 - The messages under the buttons stay.
 
@@ -4804,14 +4807,14 @@ flowchart TD
 - Each of the two areas has its own scroll bar.
 - The bar of the description is over its padding (`100cqw` in `OverlayCard`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
 - A card without any tab only shrinks its description.
-- The list of a tab is never higher than 240 px. The number of copies or of owners never makes the card too high.
-- An open menu of the lists keeps its height. On a very low screen, a long menu can cut the open tab below it. The tab comes back when the menu closes.
+- The list of a tab is never higher than 240 px. So the number of copies or of owners never makes the card too high.
+- An open menu of the lists keeps its height. On a very low screen, a long menu can cut the content of the open tab below it. This content comes back when the menu closes.
 
 **The height sent to the window.** `usePostedHeight(surface, contents)` of `overlayHeight.ts` posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
 
 - The function measures the surface without its limit of height. It puts the limit back at once, with the scroll of each area. Otherwise, a card limited by its window would send the height of this window. The window could then never grow again.
 - A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list of the open tab.
-- A change of tab puts another list in the card. The observer watches it at once. So the card posts its new height.
+- A change of tab puts another list in the card. The observer watches this list at once. So the card posts its new height.
 
 **No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for the card. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
@@ -4835,7 +4838,7 @@ In a window too low for the search or the settings, the page still scrolls, with
   - It has no link "Manage the lists", because the overlay has no view for them.
 - Without any list, a click on `.favourite` shows no menu. The line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
 - The buttons read the lists again when the menu opens. The user may have created one in the application.
-- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, [the open tab then the description shrink](#height-of-a-card).
+- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, [the list of the open tab shrinks, then the description](#height-of-a-card).
 - The menu closes after each choice, on a click outside the buttons, and when the panel folds or opens. In a browser, Escape closes it too, without folding the overlay.
 - When the copy described changes, the card gets new buttons. The menu closes and the refusal leaves.
 
