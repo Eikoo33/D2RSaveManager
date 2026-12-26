@@ -2051,8 +2051,8 @@ Assembly and life cycle.
 | `http_client` | a minimal HTTP client, tests only |
 | `src/main.rs` | `d2r-server.exe` |
 | `src/bin/d2r-save-manager.rs` | `d2r-save-manager.exe`, no console |
-| `build.rs` + `resources.rc` | the icon embedded in both executables, through embed-resource |
-| `icons/d2r-save-manager.ico` | the icon of both executables, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
+| `build.rs` + `resources.rc` | the icon embedded in both executables, through the crate `embed-resource` |
+| `icons/d2r-save-manager.ico` | the icon of both executables and of `d2r-overlay.exe`, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
 | `icons/tray-32.rgba` | the icon of the notification area: the simplified drawing at 32 × 32, raw RGBA, rows top to bottom. `make_icon.py` writes it |
 
 **`services`.**
@@ -2222,6 +2222,7 @@ The windows:
 | `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcut with `global-hotkey` |
 | `win32` | functions `take_foreground`, `foreground`, `disable`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
+| `build.rs` + `resources.rc` | | the icon embedded in `d2r-overlay.exe`, through the crate `embed-resource`. It is the file `icons/d2r-save-manager.ico` of `d2r-server`, not a copy |
 
 **What the tests run.**
 

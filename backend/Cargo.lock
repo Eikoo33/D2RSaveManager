@@ -608,6 +608,7 @@ dependencies = [
  "d2r-app",
  "d2r-infra",
  "d2r-server",
+ "embed-resource",
  "global-hotkey",
  "serde",
  "serde_json",

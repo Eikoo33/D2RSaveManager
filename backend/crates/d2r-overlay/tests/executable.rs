@@ -19,3 +19,32 @@ fn the_overlay_opens_no_console_above_the_game() {
     const WINDOWS_GUI: u16 = 2;
     assert_eq!(subsystem(env!("CARGO_BIN_EXE_d2r-overlay")), WINDOWS_GUI);
 }
+
+/// Whether `image` holds the bytes `part`.
+fn holds(image: &[u8], part: &[u8]) -> bool {
+    image.windows(part.len()).any(|window| window == part)
+}
+
+/// The images of the Windows icon file at `path`, as an executable that embeds it holds them.
+fn images_of(path: &str) -> Vec<Vec<u8>> {
+    let icon = fs::read(path).unwrap();
+    let dword = |at: usize| u32::from_le_bytes(icon[at..at + 4].try_into().unwrap()) as usize;
+    let count = usize::from(u16::from_le_bytes([icon[4], icon[5]]));
+    // after the header (6 bytes), one entry of 16 bytes per image: its size, then its place
+    (0..count)
+        .map(|index| 6 + 16 * index)
+        .map(|entry| icon[dword(entry + 12)..][..dword(entry + 8)].to_vec())
+        .collect()
+}
+
+#[test]
+fn the_overlay_carries_the_icon_of_the_application() {
+    let icon = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../d2r-server/icons/d2r-save-manager.ico"
+    );
+    let images = images_of(icon);
+    let program = fs::read(env!("CARGO_BIN_EXE_d2r-overlay")).unwrap();
+    let carried: Vec<bool> = images.iter().map(|image| holds(&program, image)).collect();
+    assert_eq!(carried, [true; 6]);
+}
