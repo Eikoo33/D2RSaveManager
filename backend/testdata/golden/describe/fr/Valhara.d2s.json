@@ -1700,14 +1700,6 @@
       "rolls": [
         {
           "inRange": true,
-          "line": 5,
-          "max": 12,
-          "min": 8,
-          "place": "properties",
-          "value": 8
-        },
-        {
-          "inRange": true,
           "line": 8,
           "max": 30,
           "min": 25,

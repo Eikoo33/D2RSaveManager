@@ -314,14 +314,6 @@
                 "rolls": [
                   {
                     "place": "properties",
-                    "line": 5,
-                    "value": 8,
-                    "min": 8,
-                    "max": 12,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
                     "line": 8,
                     "value": 30,
                     "min": 25,

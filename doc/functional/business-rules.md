@@ -1887,17 +1887,22 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | --- | --- | --- |
 | in general | the value of the property: its minimum. The tables read give a fixed value, except for a range of damage | |
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
-| 17 | its parameter (a value per character level) | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
+| 17 | its parameter, with one exception below | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
+
+The full set bonus `fade` of Natalya's Odium is the exception for the function 17. Its parameter is empty. Its minimum and its maximum are 1. This property is only a visual effect (`*Notes` of `properties.txt`). The application gives it the value 0. The statistics it shows do not use `fade`.
 
 **Parameter of each stat** (called the layer of the stat in the save).
 
 | Function | Parameter | Example |
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
-| 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 10 | class × 8 + tab, see below | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
+- A tab is a skill tree of a class. Its number goes from 0 to 2.
+- The function 10 changes the number of the skill tab. The parameter of the property is class × 3 + tab. The parameter of the statistic is class × 8 + tab.
+- Example: `skilltab` with the parameter 10 is the tab 1 of the Paladin (class 3). It gives `item_addskill_tab` with the parameter 25.
 - Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
@@ -2647,6 +2652,8 @@ A property is a roll when two conditions are met:
 1. its minimum differs from its maximum;
 2. its function reads these two columns as a range.
 
+There is one exception: the application leaves out the [values per level](#values-per-level).
+
 The function of a property is the column `func1` of its row in `properties.txt`.
 
 ```mermaid
@@ -2656,8 +2663,9 @@ flowchart TD
     B -- no --> C{Code in properties.txt?}
     C -- no --> N
     C -- yes --> D{Function func1}
-    D -- "1, 2, 5, 6, 7, 8, 10, 17, 21, 22" --> S[Roll, saved on a statistic]
+    D -- "1, 2, 5, 6, 7, 8, 10, 21, 22" --> S[Roll, saved on a statistic]
     D -- 14 --> K[Roll, the number of sockets]
+    D -- 17 --> L["Left out, see Values per level"]
     D -- another one --> N
 ```
 
@@ -2668,11 +2676,11 @@ Some functions do not have a range on every kind of item:
 | 5, 10, 21 | yes | no | no |
 | 6, 14 | yes | yes | no |
 | 8 | in Reign of the Warlock only, such as Gheed's Wager | no | four runewords, in both kinds of game: Dream, Grief, Spirit and Unbending Will |
-| 17 | no | no | one runeword, see "Value per level" below |
+| 17 | no | no | one runeword, left out, see [Values per level](#values-per-level) |
 
 #### Properties that are rolls
 
-The parameter of a statistic says what the statistic applies to: a skill, a class or a skill tree. The parameter is 0 when the table below gives none.
+The parameter of a statistic says what the statistic applies to: a skill, a class or a skill tab. The parameter is 0 when the table below gives none.
 
 | `func1` | Codes (examples) | Statistic that holds the value | Parameter of the statistic |
 |---|---|---|---|
@@ -2683,9 +2691,8 @@ The parameter of a statistic says what the statistic applies to: a skill, a clas
 | 6 | `dmg-max` (maximum damage) | one of the three maximum damages, see below | |
 | 7 | `dmg%` (enhanced damage) | `item_maxdamage_percent` and `item_mindamage_percent`, equal | |
 | 8 | `cast1`, `move1`, `balance1` (speeds) | `stat1` of the row | |
-| 10 | `skilltab` (a skill tree) | `item_addskill_tab` | the class and the tree, see below |
+| 10 | `skilltab` (a skill tree) | `item_addskill_tab` | the class and the tab, see below |
 | 14 | `sock` (sockets) | none: the value is the number of sockets of the item | |
-| 17, on a runeword only | `hp/lvl` (life per level) | `stat1` of the row | |
 | 21 | `sor`, `pal` (skills of a class) | `item_addclassskills` | `val1` of the row: the class |
 | 22 | `skill`, `oskill`, `aura` | `item_singleskill`, `item_nonclassskill`, `item_aura` | the parameter of the property: the skill |
 
@@ -2714,16 +2721,16 @@ The reference saves hold these properties with fixed values. They show which sta
 - No reference save holds a rolled minimum or maximum damage. A roll is saved like a fixed value. This is deduced from the game, to check.
 - Example: the bow Cliffkiller rolls `dmg-min` from 5 to 10. Its value should be on `secondary_mindamage`.
 
-**Skill tree.** The tables and the save do not number the skill trees in the same way:
+**Skill tab.** A tab is a skill tree of a class. The tables and the save do not number the tabs in the same way:
 
-| Where | Number of the tree |
+| Where | Number of the tab |
 |---|---|
-| parameter of `skilltab` in the tables | class × 3 + tree |
-| parameter of `item_addskill_tab` in the save | class × 8 + tree |
+| parameter of `skilltab` in the tables | class × 3 + tab |
+| parameter of `item_addskill_tab` in the save | class × 8 + tab |
 
 - The class is a number, its identifier. Examples: 0 for the Amazon, 3 for the Paladin.
-- The tree goes from 0 to 2.
-- Example: Seraph's Hymn has the parameter 11 (3 × 3 + 2). It is the tree 2 of the Paladin. The save holds 26 (3 × 8 + 2).
+- The tab goes from 0 to 2.
+- Example: Seraph's Hymn has the parameter 11 (3 × 3 + 2). It is the tab 2 of the Paladin. The save holds 26 (3 × 8 + 2).
 - The reference saves confirm these numbers on eleven uniques and set items, of six classes.
 
 **Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item.
@@ -2739,15 +2746,38 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 - The minimum of the table is always below this limit. So the minimum never changes.
 - The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). This second limit depends on the level of the item. `MaxSocketsLevelThreshold1` and `MaxSocketsLevelThreshold2` are the levels where it changes. This reading of the columns is deduced from the game, to check. At the level of each row (`lvl`), the second limit is never lower than the maximum shown. So the application does not read this second limit.
 
-**Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is not a roll. No unique nor set item has a range on this function.
+#### Values per level
 
-Only one row of the game has such a range: the runeword Fortitude (`runes.txt`).
+The properties per level have the function 17 in `func1`. Examples: `hp/lvl` (life), `str/lvl` (strength).
 
-- Its property `hp/lvl` goes from 8 to 12, without parameter.
-- A reference save holds a Fortitude with the value 8 on `item_hp_perlevel`.
+Three other properties have it in `func1` too. They do not depend on the level:
+
+| Property | What it gives |
+|---|---|
+| `rep-dur` | the item repairs its durability with time |
+| `rep-quant` | the item restores its quantity with time |
+| `fade` | a visual effect |
+
+Normally, the function 17 takes its value from the parameter of the property. The minimum and the maximum are then empty. So the property has no range.
+
+Four rows leave the parameter empty. Their value is in the minimum and the maximum:
+
+| Row | Property | Minimum and maximum |
+|---|---|---|
+| runeword Leaf | `ac/lvl` (defense per level) | 16 and 16 |
+| set item Griswold's Valor | `abs-cold/lvl` (cold absorb per level) | 2 and 2 |
+| full set bonus of Natalya's Odium | `fade` | 1 and 1 |
+| runeword Fortitude | `hp/lvl` (life per level) | 8 and 12 |
+
+So only Fortitude has a range:
+
+- Its property `hp/lvl` goes from 8 to 12.
+- A reference save holds a Fortitude with the value 8 on the statistic `item_hp_perlevel`.
 - The game picks the value in this range. This is deduced from the game, to check.
-- The value is in eighths of a point of life per level. The value 8 gives 1 point per level. The value 12 gives 1.5 points.
+- The value counts eighths of a point of life per level. The value 8 gives 1 point per level. The value 12 gives 1.5 points.
 - The card shows the life for the level of the character. Example: at level 90, the value 8 shows "+90 to Life (Based on Character Level)".
+
+The saved value and the number on the card do not have the same unit. So the application leaves out every range of the function 17. It keeps the other rolls of Fortitude, such as its resistances.
 
 #### Properties that are never rolls
 

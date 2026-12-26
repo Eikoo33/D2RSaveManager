@@ -2981,7 +2981,7 @@ components:
       properties:
         place: { type: string, enum: [properties, setBonuses, sockets], description: "where the card shows the value: a line of properties, a line of setBonuses, or the number of sockets" }
         line: { type: integer, format: int32, minimum: 0, description: "index of its line in the list named by place; absent when the card has no line for it (sockets, value null, damage hidden by a socketed item)" }
-        value: { type: [integer, 'null'], format: int32, description: "value of the item, as the save holds it, without what its sockets add nor, for a runeword, its superior base (deduced from the save format, to check); the life per level of Fortitude is in eighths of a point per level; null when the item does not hold this property" }
+        value: { type: [integer, 'null'], format: int32, description: "value of the item, as the save holds it, without what its sockets add nor, for a runeword, its superior base (deduced from the save format, to check); null when the item does not hold this property" }
         min: { type: integer, format: int32, description: "lowest value of the table" }
         max: { type: integer, format: int32, description: "highest value of the table, the best one; for sockets, never more than the base takes" }
         inRange: { type: boolean, description: "value between min and max; false when value is null" }
