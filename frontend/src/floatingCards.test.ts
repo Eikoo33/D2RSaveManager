@@ -261,15 +261,18 @@ describe('floating cards: closing', () => {
     expect(ids()).toEqual([])
   })
 
-  it('keeps its cards when Escape is pressed in a search field that holds a text, not in an empty one', async () => {
+  it('keeps its cards while Escape empties a search field, once, without the action of the browser', async () => {
     await page(['i1'])
     const field = document.body.appendChild(document.createElement('input'))
     field.type = 'search'
     field.value = 'ring'
     field.focus()
-    await escape()
-    expect(ids()).toEqual(['i1'])
-    field.value = ''
+    const typed = vi.fn()
+    field.addEventListener('input', typed)
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    field.dispatchEvent(key)
+    await flushPromises()
+    expect([ids(), field.value, typed.mock.calls.length, key.defaultPrevented]).toEqual([['i1'], '', 1, true])
     await escape()
     expect(ids()).toEqual([])
   })

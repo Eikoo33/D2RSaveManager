@@ -820,7 +820,7 @@ describe('search', () => {
         expect(state(w)).toEqual([false, false])
       })
 
-      it('leaves the card open while a window is open, or from a search field that holds a text', async () => {
+      it('leaves the card open while a window is open; a search field that holds a text is emptied first', async () => {
         const w = await chosen()
         void confirmDialog('Sure?', '')
         const dialogs = mount(DialogHost, { attachTo: document.body })
@@ -830,12 +830,13 @@ describe('search', () => {
         await press(dialogs.get('.dialog').element)
         expect([dialog.current, ...state(w)]).toEqual([null, true, true])
 
-        const field = w.get<HTMLInputElement>('input[type="search"]').element
-        field.value = 'ring'
-        await press(field)
-        expect(state(w)).toEqual([true, true])
-        field.value = ''
-        await press(field)
+        const field = w.get<HTMLInputElement>('input[type="search"]')
+        await field.setValue('ring')
+        expect(w.get('.filter-strip').text()).toContain('ring')
+        await press(field.element)
+        expect([field.element.value, ...state(w)]).toEqual(['', true, true])
+        expect(w.get('.filter-strip').text()).not.toContain('ring')
+        await press(field.element)
         expect(state(w)).toEqual([false, false])
       })
 

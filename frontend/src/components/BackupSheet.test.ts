@@ -144,13 +144,7 @@ describe('Escape in the window, with the real sheet', () => {
   it('empties a search field that holds a text first, and closes neither a card nor the window meanwhile', async () => {
     const w = await open()
     const field = w.get<HTMLInputElement>('input[type="search"]')
-    /** the browser empties the field, unless the default action of the key is prevented */
-    const pressInField = async () => {
-      const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-      field.element.dispatchEvent(key)
-      if (!key.defaultPrevented) await field.setValue('')
-      await flushPromises()
-    }
+    const pressInField = () => press(field.element)
     await field.setValue('shako')
     await pressInField()
     expect([field.element.value, ...state(w)]).toEqual(['', 0, 0])

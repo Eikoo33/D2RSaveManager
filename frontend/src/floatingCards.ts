@@ -11,7 +11,7 @@ import {
 } from 'vue'
 import { config } from './config'
 import type { Offset } from './draggableCard'
-import { floatingAround, inFilledSearch, openWindows } from './escape'
+import { emptiesSearch, floatingAround, openWindows } from './escape'
 import { floatingPlace, measureFloating, raisedPlace, type Place } from './floatingPlace'
 
 /** card open on a page: its item, whatever the page shows, told apart by its id */
@@ -230,7 +230,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   /**
    * Escape closes the front card, or what the page closes instead, unless a window is open over the page, even without
    * the focus, a menu above the page has the focus, or the page is out of the document (another tab). A search
-   * field that holds a text goes first: the browser empties it, and nothing closes. What listens after the page, the
+   * field that holds a text goes first: the key empties it, and nothing closes. What listens after the page, the
    * window that holds it included, does not hear the key that has been used.
    */
   function onEscape(e: KeyboardEvent) {
@@ -240,7 +240,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     // have the look of what floats: it is not above the page like a menu
     const above = floatingAround(e.target)
     if (above && !above.contains(page.origin()) && !elements().includes(above)) return
-    if (inFilledSearch(e.target) || (page.onEscape ?? closeFront)()) e.stopPropagation()
+    if (emptiesSearch(e) || (page.onEscape ?? closeFront)()) e.stopPropagation()
   }
 
   const isOutside = ({ target }: MouseEvent) =>

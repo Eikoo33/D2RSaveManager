@@ -11,20 +11,33 @@ export const openWindows = () => [...document.querySelectorAll('[aria-modal]')]
 export const floatingAround = (target: EventTarget | null) =>
   (target as Element).closest<HTMLElement>('[aria-modal], .floats:not(.toast)')
 
-/** the target of the key is a search field that holds a text: the browser empties it, and nothing else uses the key */
+/** the target of the key is a search field that holds a text: Escape empties it, and nothing else uses the key */
 export const inFilledSearch = (target: EventTarget | null) =>
   !!(target as Element).closest<HTMLInputElement>('input[type="search"]')?.value
 
 /**
+ * Escape in a search field that holds a text empties it, whatever the browser does with the key: its own action is
+ * prevented. Tells whether it was such a field
+ */
+export function emptiesSearch(e: KeyboardEvent): boolean {
+  if (!inFilledSearch(e.target)) return false
+  const field = e.target as HTMLInputElement
+  field.value = ''
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  e.preventDefault()
+  return true
+}
+
+/**
  * Escape on a tab of the application, kept alive behind the others: `close` is called when nothing else has a use for
  * the key: neither a card, a menu nor a window that has just closed (it stops the event, or prevents its default
- * action), nor a menu that has the focus, nor a window still open, nor a search field that holds a text. Listened to on
- * the window, after everything that listens to the page.
+ * action), nor a menu that has the focus, nor a window still open, nor a search field that holds a text, which it
+ * empties. Listened to on the window, after everything that listens to the page.
  */
 export function useTabEscape(close: () => void) {
   function onEscape(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented || openWindows().length || floatingAround(e.target)) return
-    if (!inFilledSearch(e.target)) close()
+    if (!emptiesSearch(e)) close()
   }
   const listen = () => window.addEventListener('keydown', onEscape)
   const ignore = () => window.removeEventListener('keydown', onEscape)

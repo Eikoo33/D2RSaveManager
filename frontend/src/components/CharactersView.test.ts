@@ -1,4 +1,4 @@
-import { type DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
 import { defineComponent, h, KeepAlive, ref } from 'vue'
 import {
@@ -1314,13 +1314,6 @@ describe('Escape beside the open sheet of a character', () => {
     return { w, shown }
   }
   type O = Awaited<ReturnType<typeof opened>>['w']
-  /** Escape in a search field: the browser then empties it, unless the default action is prevented */
-  const pressIn = async (field: Pick<DOMWrapper<HTMLInputElement>, 'element' | 'setValue'>) => {
-    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-    field.element.dispatchEvent(key)
-    if (!key.defaultPrevented) await field.setValue('')
-    await flushPromises()
-  }
   const sheetOpen = (w: O | W) => w.findComponent(CharacterDetail).exists()
 
   beforeEach(resetSheet)
@@ -1430,11 +1423,11 @@ describe('Escape beside the open sheet of a character', () => {
       await field.setValue('shako')
       const state = () => [sheetOpen(w), w.findAll('.drawer .card-column').length, field.element.value]
       expect(state()).toEqual([true, 1, 'shako'])
-      await pressIn(field)
+      await press(field.element)
       expect(state()).toEqual([true, 1, ''])
-      await pressIn(field)
+      await press(field.element)
       expect(state()).toEqual([true, 0, ''])
-      await pressIn(field)
+      await press(field.element)
       expect(sheetOpen(w)).toBe(false)
     })
 
@@ -1508,6 +1501,25 @@ describe('Escape beside the open sheet of a character', () => {
       await press(document.body)
       expect(sheetOpen(w)).toBe(false)
       clearPicks()
+    })
+
+    it('closes the menu alone from a filter that holds a text, which stays, then empties the filter', async () => {
+      const { w } = await opened()
+      await openTab(w, 'Items')
+      const field = w.get<HTMLInputElement>('.drawer input[type="search"]')
+      await field.setValue('shako')
+      await w.get('.favourite-buttons .star').trigger('click')
+      await flushPromises()
+      const pressed = async () => {
+        const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        field.element.dispatchEvent(key)
+        await flushPromises()
+        // the browser would empty the field too if its own action was not prevented
+        return [w.find('[role="menu"]').exists(), field.element.value, key.defaultPrevented]
+      }
+      expect(await pressed()).toEqual([false, 'shako', true])
+      expect(await pressed()).toEqual([false, '', true])
+      expect(sheetOpen(w)).toBe(true)
     })
 
     it('closes the menu, then the card, then the sheet, from a button of a toast', async () => {
@@ -1615,9 +1627,9 @@ describe('Escape beside the open sheet of a character', () => {
     await w.get('.list .item').trigger('click')
     const field = w.get<HTMLInputElement>('.body input[type="search"]')
     await field.setValue('shako')
-    await pressIn(field)
+    await press(field.element)
     expect([...state(), field.element.value]).toEqual([true, 1, ''])
-    await pressIn(field)
+    await press(field.element)
     expect(state()).toEqual([true, 0])
   })
 })
