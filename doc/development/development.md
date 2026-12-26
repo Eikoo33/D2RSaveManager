@@ -297,17 +297,24 @@ Open it in an ordinary browser:
 | the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
 | the Vite development server | `http://localhost:5173/overlay.html` |
 
-An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page always shows the band. The search or the settings open under the band. The card opens beside the search or the settings.
+An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page shows the band until the command `/quit`. The search or the settings open under the band. The cards open beside the search or the settings.
 
 | Action | What happens |
 |---|---|
 | a click on the band | the panel opens on its last view: the search or the settings |
 | a click on a result, or Enter on the chosen result | its card opens beside the panel |
-| the ✕ of the card | the card closes |
-| a second click on the band | the panel folds, and the card closes |
-| Escape | the panel folds, and the card closes |
+| a click on another result | its card takes the place of the last card that is not pinned. When every card is pinned, one more card opens |
+| the pin of a card | the card is pinned, or no longer pinned |
+| the ✕ of a card | this card closes |
+| a drag of the head of a card | nothing. Only the real window moves |
+| the command `/close` | the cards that are not pinned close |
+| the command `/quit` | everything disappears, the band included. Reload the page to start again |
+| a second click on the band | the panel folds. The cards that are not pinned close |
+| Escape | the same as a second click on the band |
 
-The addresses `overlay.html#/panel`, `#/settings` and `#/card/<key>` open the page on a view. They are useful to take a screenshot.
+While the panel is folded, a pinned card stays in view. The mouse does not reach it.
+
+The addresses `overlay.html#/panel`, `#/settings`, `#/card/<key>` and `#/card/<key>/pinned` open the page on a view. They are useful to take a screenshot.
 
 The page has no background of its own. The browser shows its default colour behind the surfaces.
 

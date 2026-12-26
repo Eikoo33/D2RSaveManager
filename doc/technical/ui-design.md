@@ -828,7 +828,8 @@ The card has up to four parts, from top to bottom:
 1. The head tells where the copy described is.
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
-   - The ✕ is in the corner.
+   - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
+   - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
 2. The description is the one of the item card of the application.
 3. Two text buttons are under the description.
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
@@ -856,6 +857,8 @@ A message can take the place of the item in three cases:
 - an error occurred.
 
 The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
+
+**Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The rest of the card does not change, whether the overlay is open or folded. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
@@ -921,6 +924,12 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 - The shortcut is a text button. During the capture, it says "Press the keys (Esc cancels)" / "Pressez les touches (Échap annule)".
   - A smaller button beside it gives the default shortcut back.
   - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
+  - A second line shows only when the saved shortcut does not open the overlay:
+
+    | Case | Colour of the line |
+    |---|---|
+    | the overlay has not taken the change yet | `--muted` |
+    | Windows refused the shortcut | `--error` |
 - The [mockup](../design/overlay-v1-mockup/README.md) also shows three checkboxes for the pinned cards, the mouse and the new finds. They do not exist yet.
 - There is no choice of the screen.
 - There is no "Save" button. A choice is saved as soon as it is made.

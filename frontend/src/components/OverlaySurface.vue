@@ -3,15 +3,16 @@ import OverlayTexture from './OverlayTexture.vue'
 
 /**
  * Framed surface of the overlay: its head (the title, or the slot `title` in its place, then the buttons of the slot
- * `tools`) and its content. The panel has the gold frame of a window, a card the rounded corners of what floats. Its
- * width is the one of its window.
+ * `tools`) and its content. The panel has the gold frame of a window, a card the rounded corners of what floats and a
+ * head that moves it (event `press`). Its width is the one of its window.
  */
 defineProps<{ kind: 'panel' | 'card'; title: string }>()
+const emit = defineEmits<{ press: [e: PointerEvent] }>()
 </script>
 
 <template>
   <section class="overlay-surface" :class="kind === 'panel' ? 'window' : 'floats'" :aria-label="title">
-    <header class="overlay-head">
+    <header class="overlay-head" :class="{ grip: kind === 'card' }" @pointerdown="emit('press', $event)">
       <OverlayTexture :tile="kind === 'panel' ? 'metal' : 'ornament'" />
       <slot name="title"
         ><h2 class="window-title">{{ title }}</h2></slot
@@ -50,6 +51,10 @@ defineProps<{ kind: 'panel' | 'card'; title: string }>()
   gap: 6px;
   min-height: 48px;
   padding: 6px 10px 6px 16px;
+}
+/* room for the mark of the grip */
+.overlay-head.grip {
+  padding-left: 20px;
 }
 /* no plate on hover: it would be an opaque surface over the game */
 .overlay-head :deep(button.ghost:hover:not(:disabled)) {

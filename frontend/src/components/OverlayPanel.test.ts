@@ -572,14 +572,14 @@ describe('commands', () => {
       ['/backup', 'Back up the saves now', ''],
       ['/scan', 'Read the saves again now', ''],
       ['/settings', 'Open the settings of the overlay', ''],
+      ['/close', 'Close the cards that are not pinned', ''],
+      ['/quit', 'Stop the overlay until the next start of the game', ''],
       ['/run', 'Count one more run', 'soon'],
       ['/room', 'Find a mule with room for an item', 'soon'],
       ['/spare', 'List the copies you can part with', 'soon'],
       ['/cube', 'List the runes you can upgrade', 'soon'],
       ['/goals', 'Open your goals', 'soon'],
       ['/char', 'Show the resistances, speeds and quests of a character', 'soon'],
-      ['/close', 'Close the cards that are not pinned', 'soon'],
-      ['/quit', 'Stop the overlay until the next start of the game', 'soon'],
       ['/buffer', 'List the items put in the buffer', 'soon'],
       ['/fav', 'Open your favourite lists', 'soon'],
       ['/rw', 'List the runewords you can make with your runes', 'soon'],
@@ -587,7 +587,7 @@ describe('commands', () => {
       ['/set', 'Show the owned and missing pieces of a set', 'soon'],
       ['/last', 'Show the last finds seen by the scans', 'soon'],
     ])
-    expect(greyed(w)).toEqual(commands(w).slice(4))
+    expect(greyed(w)).toEqual(commands(w).slice(6))
     expect(w.get('.section-title').text()).toBe('Commands')
     expect(w.get('[role="listbox"]').attributes('aria-label')).toBe('Commands')
     expect(w.find('.filters').exists()).toBe(false)
@@ -650,23 +650,27 @@ describe('commands', () => {
     const posted = nativeShell()
     const w = await open()
     await type(w, '/')
-    for (let n = 0; n < 5; n++) await press(w, 'ArrowDown')
-    expect(selected(w)).toEqual(['/settings'])
-    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[3].attributes('id'))
-    expect(rows(w)[3].text()).toContain('Enter')
+    for (let n = 0; n < 8; n++) await press(w, 'ArrowDown')
+    expect(selected(w)).toEqual(['/quit'])
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[5].attributes('id'))
+    expect(rows(w)[5].text()).toContain('Enter')
     await press(w, 'ArrowUp')
-    expect(selected(w)).toEqual(['/scan'])
-    await press(w, 'ArrowDown')
+    expect(selected(w)).toEqual(['/close'])
+    await press(w, 'ArrowUp')
     await press(w, 'Enter')
     expect(posted).toEqual([{ type: 'openSettings' }])
   })
 
-  it('opens the settings with /settings', async () => {
+  it.each([
+    ['/sett', 'openSettings'],
+    ['/close', 'closeCards'],
+    ['/quit', 'quit'],
+  ])('asks the window with %s: %s', async (text, message) => {
     const posted = nativeShell()
     const w = await open()
-    await type(w, '/sett')
+    await type(w, text)
     await press(w, 'Enter')
-    expect(posted).toEqual([{ type: 'openSettings' }])
+    expect(posted).toEqual([{ type: message }])
     expect(field(w).element.value).toBe('')
   })
 
@@ -702,7 +706,7 @@ describe('commands', () => {
     const posted = nativeShell()
     const w = await open()
     await type(w, '/')
-    await rows(w)[4].trigger('click')
+    await rows(w)[6].trigger('click')
     expect(field(w).element.value).toBe('/')
     expect(selected(w)).toEqual(['/fold'])
     expect(posted).toEqual([])
@@ -730,7 +734,7 @@ describe('commands', () => {
     store.status = { ...store.status!, language: 'fr' }
     await type(w, '/')
     expect(w.find('.command-hint').exists()).toBe(false)
-    expect(rows(w)[4].text()).toContain('bientôt')
+    expect(rows(w)[6].text()).toContain('bientôt')
     expect(rows(w)[1].text()).toContain('Faire un backup maintenant')
     expect(w.get('.section-title').text()).toBe('Commandes')
   })

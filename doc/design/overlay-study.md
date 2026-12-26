@@ -300,7 +300,7 @@ The overlay also stops when one of its windows is asked to close (see [developme
 
 ```mermaid
 flowchart TB
-    Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked?"}
+    Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked by the application?"}
     Ended -->|"yes"| Panel{"Does its exit code say that the player stopped it from the panel?"}
     Panel -->|"yes"| Told["Log it as information. Do not start it again"]
     Panel -->|"no"| Warn["Log a warning with its exit code. Do not start it again"]
@@ -425,7 +425,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 | `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |
-| `#/card/<key>/pinned` | the same card, pinned | written by the process. The page does not read it yet |
+| `#/card/<key>/pinned` | the same card, pinned | built |
 | `#/hud` (proposed name) | the goals | to build |
 
 The page reuses these parts of the front end:
@@ -483,8 +483,8 @@ While the overlay is folded, only these messages have an effect:
 
 1. A new card is not pinned. Its address is `#/card/<key>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
-3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`.
-4. The page shows the card as pinned. `unpinCard` works in the same way, in the other direction.
+3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
+4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
 
 The encoded key never holds a `/`. A `/pinned` at the end of the address is therefore never a part of the key.
 
@@ -496,6 +496,7 @@ The encoded key never holds a `/`. A `/pinned` at the end of the address is ther
 
 - The page takes `screenX` and `screenY`, not `clientX` and `clientY`. The page moves with its window. `clientX` therefore hardly changes.
 - The distances are integers, in logical pixels. The page rounds them.
+- The page does not send the same distances twice in a row. The window can move under a still pointer. The browser can then report a move.
 - Without `grabCard`, `moveCard` does nothing. A fold ends the move. Another item in the same card ends it too.
 
 **The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card sends it too. These rules apply:
@@ -813,7 +814,7 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 - When Windows refuses this step, the log records it.
 - A pinned card can close just after a fold. The overlay then leaves the hidden panel alone.
 
-A card was opened in the game, but nobody looked at the keyboard. Nobody has tried a pinned card in the game.
+A card of `d2r-overlay` was opened in the game, but nobody looked at the keyboard. Nobody has tried a pinned card of `d2r-overlay` in the game. Only the pinned card of the prototype was tried there.
 
 ### Automatic folding
 
@@ -1196,7 +1197,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
 | `card` | the search, the item card, the card of the overlay with its copies and its two buttons, buffer and favourite ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Four work: `/fold`, `/backup`, `/scan` and `/settings` | the 14 other commands. The list shows them greyed, with "soon" |
+| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Six work: `/fold`, `/backup`, `/scan`, `/settings`, `/close` and `/quit` | the 12 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup.
@@ -1213,8 +1214,8 @@ The front end reads the commands. Each command works once the view or the functi
 | `/fold` | folds the overlay | nothing: it works |
 | `/scan` | reads the saves again now | nothing: it works |
 | `/settings` | opens the settings of the overlay | nothing: it works |
-| `/close` | closes every card that is not pinned | the message `closeCards`. The overlay accepts it, but the page does not send it yet |
-| `/quit` | stops the overlay until the next start of the game | the message `quit`. The overlay accepts it, but the page does not send it yet |
+| `/close` | closes every card that is not pinned | nothing: it works |
+| `/quit` | stops the overlay until the next start of the game | nothing: it works |
 | `/buffer` | lists the items put in the buffer | the view of the buffer. The route `/buffer` exists |
 | `/fav` | opens the favourite lists | the view of the favourite lists |
 | `/rw` | lists the runewords that can be made with the runes in stock | the [runewords that can be made](#runewords-that-can-be-made), a rule to build |
@@ -1256,7 +1257,7 @@ The front end reads the commands. Each command works once the view or the functi
 
 | State | Exists | Missing |
 |---|---|---|
-| `pinned` | the item card and its window. This window stays when the overlay is folded | the button that pins it, in its page. The mouse going through it |
+| `pinned` | the item card, its window and the button that pins it. The window of a pinned card stays when the overlay is folded | the mouse going through it |
 | `hud` | nothing | the window of the goals, and the goals themselves |
 | `toast` | each scan records the new finds ([`EF-COL-03`](../functional/functional-specification.md#ef-col-03)) and marks them as new ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | the window, and showing each find once |
 
@@ -1337,7 +1338,7 @@ The work is cut into eight waves. Each wave is one Backlog task. The task holds 
 | TASK-182 | wave 4, store: free room, buffer, favourites, spare copies | TASK-181 |
 | TASK-183 | wave 5, craft: runes, runewords, cube | TASK-180 |
 | TASK-184 | wave 6, follow: character, breakpoints, collection, goals, session | TASK-183, TASK-178 |
-| TASK-185 | wave 7, while fighting: pinned card, goals on screen, alert | TASK-184 |
+| TASK-185 | wave 7, while fighting: the mouse going through a pinned card, goals on screen, alert | TASK-184 |
 | TASK-186 | wave 8, finish: several screens, measurements, user guide, release | TASK-182, TASK-185 |
 
 ```mermaid

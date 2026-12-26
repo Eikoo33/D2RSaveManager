@@ -3288,7 +3288,7 @@ The favourite lists keep their height.
 
 ### Buttons of a card (`CardTools`)
 
-`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn` and `CollectionEntryDetail` use it. The band of the card is positioned, so the buttons sit in its corner.
+`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail` and `OverlayCard` use it. The band of the card is positioned, so the buttons sit in its corner.
 
 | Prop | What it does |
 |---|---|
@@ -4445,15 +4445,16 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
+| `overlay.html#/card/<key>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
-- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
+- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address, so it holds no `/`. An empty or badly encoded key is not the address of a card. An address with anything other than `/pinned` after the key is not one either.
 - On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
-- The page follows a change of its address.
+- The page follows a change of its address. When only `/pinned` changes, the card stays. It does not read its item again.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there.
+`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there. Each press on the head gives the event `press`. Only the card listens to it. Only the head of a card has the class `grip`.
 
 ### Search of the overlay
 
@@ -4501,7 +4502,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 | Case | What the panel shows |
 |---|---|
 | the answer has not come yet | the rows already on screen |
-| the search failed | its message, in place of the rows, until a search succeeds, or the text becomes blank or a command |
+| the search failed | its message, in place of the rows. It stays until a search succeeds, or until the text becomes blank or a command |
 | only the status gets no answer (`store.offline`) | the text `offline`, above the rows |
 
 **The keyboard.** The field always keeps the keyboard.
@@ -4509,7 +4510,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 - The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
 - A click on a filter or on the ✕ gives the focus back to the field. A press on a row leaves the focus in the field.
 - The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen row.
-- The three lists share one `listbox`. `shown` holds the name of the list, its lines and the key of the chosen line. A line has an `id` and, when it can be chosen, a function `run`.
+- The three lists share one `listbox`. `shown` holds the name of the list, its lines and the key of the chosen line. Each line has an `id`. A line that can be chosen also has a function `run`.
 - `useListKeys` moves the choice among the lines that have a `run`.
 - `chosenLine` holds the key of the chosen recent search or of the chosen command. A change of the text empties it.
 - `overlaySearch.selected` holds the key of the chosen row.
@@ -4534,7 +4535,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
   - the user presses Enter on a search;
   - the user opens a card;
   - the user chooses a recent search.
-- The choice of a recent search writes its text in the field and sets the filter `all`. One watcher follows both, so the page sends one request only.
+- When the user chooses a recent search, the panel writes its text in the field and sets the filter `all`. One watcher follows both. So the page sends one request only.
 - The page keeps the list in its `localStorage`, under the key `d2r.overlay.recentSearches`. The value is a JSON list of texts. No route and no file of the application hold it. [Files of WebView2](storage.md#files-of-webview2) says where this storage is.
 - A value that is not a list of texts gives an empty list.
 - When the browser refuses the storage, the list lasts as long as the page.
@@ -4553,7 +4554,14 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 
 - To make a command available, add its `run`. It then goes up with the available ones by itself.
 - `matchingCommands(text)` gives the commands whose name starts with the first word of the text.
-- `defaultCommand(text)` gives the command that Enter runs without any other choice. This is the command typed in full, otherwise the first available one. When the command typed in full is not available, there is none.
+- `defaultCommand(text)` gives the command that Enter runs when the user has chosen no other one:
+
+  | Text | Command given |
+  |---|---|
+  | an available command, typed in full | this command |
+  | a command that is not available, typed in full | none |
+  | any other text | the first available command of `matchingCommands(text)` |
+
 - `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
 - A command without `run` has `aria-disabled`. When Enter finds no command to run, `refused` shows `overlay.commandNotYet`.
 - The list has the `key` of the `mode`. So the list of the commands starts from its top, even when the results were scrolled.
@@ -4562,8 +4570,12 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 |---|---|
 | `/fold` | sends the message `fold` |
 | `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
-| `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts`. `changed()` reads the status and raises `store.revision`. The field is empty by then, so the panel sends no search. If the user has typed a search during the scan, the panel sends it again |
+| `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts` |
 | `/settings` | sends the message `openSettings` |
+| `/close` | sends the message `closeCards` |
+| `/quit` | sends the message `quit` |
+
+**After a scan.** `changed()` reads the status and raises `store.revision`. The field is empty by then, so the panel sends no search. If the user has typed a search during the scan, the panel sends it again.
 
 **Result of `/backup` and of `/scan`.** `overlayBackup` and `overlayScan` hold these results. They are in a module, so the results outlive the panel. Both have the same fields:
 
@@ -4593,7 +4605,7 @@ What the card shows, from top to bottom:
 
 | Part | Component | Content |
 |---|---|---|
-| head | `OverlayPlace` | the owner and the place of the copy described, then the ✕ |
+| head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
 | description | `ItemTooltip` | the first copy of the row, in the item language |
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | copies, when there are two or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
@@ -4603,6 +4615,20 @@ What the card shows, from top to bottom:
 - A single copy has no list. The head already gives its owner and its place.
 - When there is no copy to describe, the head shows the title `itemCard.label`.
 - The list shows five copies and a half, then it scrolls.
+
+**Pin and ✕.** The property `pinned` comes from the address. The pin sends `pinCard`, or `unpinCard` on a pinned card. The ✕ sends `closeCard`. The page changes nothing by itself. The shell loads the new address, or closes the window.
+
+**Move.** `moveWindow(down, send)` of `overlayMove.ts` follows the pointer. The card calls it at each press on its head.
+
+1. `moveWindow` ignores a press on a button of the head. It also ignores a press with a mouse button other than the main one.
+2. The head captures the pointer. The page sends `grabCard`.
+3. At each move of the pointer, the page sends `moveCard` with the distance from the point of the press. It computes this distance from `screenX` and `screenY`, then rounds it.
+4. The page sends nothing when the distance is the same as in the last message. The window can move under a still pointer. The browser can then report a move.
+5. The page stops at `pointerup`, `pointercancel` or `lostpointercapture`. It sends no message.
+
+`useDraggableCard` does not fit here. It moves an element inside its page. Here, the whole window moves.
+
+**No keyboard.** The window of a card is made not to take the keyboard. So nothing in the card needs a key. The page can still get the keyboard by accident while the panel is open (see [The keyboard and the cards](../design/overlay-study.md#the-keyboard-and-the-cards)). `OverlayApp` therefore still listens to Escape in this view. Escape also serves in an ordinary browser.
 
 **When the card reads its item.** The card reads its item in four cases:
 
@@ -4662,7 +4688,7 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 | `.favourite` | ☆ or ★, then `overlay.cardFavourite` | always. It is disabled on a compact item | opens or closes the menu of the lists |
 
 - The menu is `FavouriteListMenu`, with `unmanaged`. It only ticks and unticks lists.
-  - It has no field to create a list. The window of the card never takes the keyboard, so a field would receive no key.
+  - It has no field to create a list. The window of the card is made not to take the keyboard, so a field would receive no key.
   - It has no link "Manage the lists", because the overlay has no view for them.
 - Without any list, a click on `.favourite` shows no menu. The line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
 - The buttons read the lists again when the menu opens. The user may have created one in the application.
@@ -4677,9 +4703,10 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 | Message | Source | When it leaves |
 |---|---|---|
 | a refused action, in `.error-text` | the error of the action | at the next action, or when `store.revision` changes |
-| a failed reading, in `.error-text` | `moveBuffer.loadError`, `favourites.loadError` | when the reading succeeds. Until then, each new `store.status` starts the reading again |
+| a failed reading, in `.error-text` | `moveBuffer.loadError`, `favourites.loadError` | when the reading succeeds |
 | an item that left the buffer, `buffer.removed` | the notices `removed` of `moveBuffer` | on its ✕ |
 
+- After a failed reading, each new `store.status` starts the reading again.
 - The same text shows once, even when two sources give it.
 - The backend gives a removed item only once, to the first page that reads the buffer. This page can be the card, so the card shows the message.
 - The card does not show the unverified references. The buffer keeps them, and the application shows them.
@@ -4694,7 +4721,7 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 |---|---|---|
 | a slider from 10 to 100 %, in steps of 5, with its value | [`overlayOpacity`](configuration.md#overlayopacity) | when the user releases the slider (event `change`) |
 | three radio buttons, `left`, `centre` and `right` (`OVERLAY_PLACES` of `api.ts`) | [`overlayPlace`](configuration.md#overlayplace) | at the choice |
-| `OverlayShortcut`: the shortcut, a button that gives the default back, and a line under them | [`overlayShortcut`](configuration.md#overlayshortcut) | at the end of the [capture](#capture-of-the-shortcut), or at the click on the button |
+| `OverlayShortcut`: the shortcut, a button that gives the default back, a line under them, and sometimes [the shortcut that works](#shortcut-that-works) | [`overlayShortcut`](configuration.md#overlayshortcut) | at the end of the [capture](#capture-of-the-shortcut), or at the click on the button |
 | a checkbox, with a line of help | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | at the click |
 
 - The view shows no field until the settings are read. If the backend does not answer during that time, the view shows the text `offline` in red.
@@ -4747,6 +4774,37 @@ flowchart TD
 - The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
 - The field shows the text of the setting with spaces. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
 
+#### Shortcut that works
+
+The saved shortcut is not always the one that opens the overlay. Another program may already use it. Or the overlay has not read it yet. Only the program of the overlay knows which shortcut works.
+
+1. `OverlayShortcut` sends `askShortcut` when it shows. It sends this message again each time the saved shortcut changes.
+2. The program answers with the order `shortcut`. It also sends this order by itself when something changes.
+3. `followShell` keeps the last order in `shortcutState` of `overlayShortcut.ts`. The order has two fields:
+   - `listened` is the shortcut that opens the overlay;
+   - `refused` is the one that Windows refused.
+4. `works` of `OverlayShortcut` compares this order with the saved shortcut. It gives the second line under the field, or no line.
+
+```mermaid
+flowchart TD
+    A["order shortcut, or new saved shortcut"] --> B{"is listened the saved shortcut?"}
+    B -->|yes| N["no line"]
+    B -->|no| C{"are listened and refused both null?"}
+    C -->|"yes: the overlay has not read its settings"| N
+    C -->|no| D{"is refused the saved shortcut?"}
+    D -->|yes| R["red line: Windows refused it"]
+    D -->|"no: the overlay has not read it yet"| W["discreet line: the change comes within about 5 s"]
+```
+
+| Line | `listened` is a shortcut | `listened` is `null` |
+|---|---|---|
+| refused, in `.error-text` | `overlay.shortcutRefused` | `overlay.shortcutRefusedNone` |
+| waiting | `overlay.shortcutWaiting` | `overlay.shortcutWaitingNone` |
+
+- The page has no timer for this. The waiting line goes away when an order says that the saved shortcut works or is refused.
+- As long as no order has come, the view shows no line.
+- In an ordinary browser, the [fake shell](#fake-shell) answers with the saved shortcut. So no line shows.
+
 ### Bridge to the window
 
 `overlayShell.ts` is the only module that talks to the native shell. The shell is the program that owns the windows.
@@ -4759,23 +4817,37 @@ flowchart TD
 | `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings, the command `/fold` |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
-| `{"type":"openCard","itemId":"…"}` | show the card of an item. The shell chooses between an open card and a new one ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The [fake shell](#fake-shell) has one card only | the choice of a result in the search |
-| `{"type":"closeCard"}` | close the card | the ✕ of the card |
+| `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search |
+| `{"type":"closeCards"}` | close every card that is not pinned | the command `/close` |
+| `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
+| `{"type":"quit"}` | stop the overlay | the command `/quit` |
+| `{"type":"closeCard"}` | close this card | the ✕ of the card |
+| `{"type":"pinCard"}` | pin this card | the pin of a card that is not pinned |
+| `{"type":"unpinCard"}` | unpin this card | the pin of a pinned card |
+| `{"type":"grabCard"}` | start a move of this card | a press on the head of the card |
+| `{"type":"moveCard","x":-16,"y":41}` | move this card with the pointer | the pointer that moves after this press |
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings and the card, when they are shown and when their height changes |
 
-The `itemId` of `openCard` is the key of a row of the search results.
+The `itemId` of `openCard` is the key of a row of the search results. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
 
-A view never changes by itself after a message. The shell answers with a new address or with an order.
+The `x` and `y` of `moveCard` are the distances from the point of the press, to the right and down. They are integers, in logical pixels.
 
-**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"showSettings"})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. The list of orders is closed too (type `ShellOrder`):
+The messages of a card do not name it. The shell knows which window sent them. The fake shell has every card in one page, so it cannot know. A card therefore gives its key as the second argument of `sendToShell`. This argument never goes into the message.
 
-| Order | View shown |
+A view never changes by itself after a message. The shell answers with a new address or with an order. It can also close the window.
+
+**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. The list of orders is closed too (type `ShellOrder`):
+
+| Order | What the page does |
 |---|---|
-| `{"type":"showSearch"}` | the search |
-| `{"type":"showSettings"}` | the settings |
-| `{"type":"showCard","itemId":"…"}` | the card of this item |
+| `{"type":"showSearch"}` | shows the search |
+| `{"type":"showSettings"}` | shows the settings |
+| `{"type":"showCard","itemId":"…"}` | shows the card of this item |
+| `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works). The view does not change |
 
-The page ignores any other order. An order does not change the address of the page.
+[Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
+
+The page ignores any other order. An order does not change the address of the page. The program of the overlay sends only `shortcut`. It changes the view with a new address.
 
 ### Fake shell
 
@@ -4785,17 +4857,25 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 
 | Surface | Place | When it shows |
 |---|---|---|
-| the band | at the top | always |
+| the band | at the top | until `quit` |
 | the search or the settings | under the band | when the panel is open |
-| the card | beside the panel | when a card is open |
+| the cards | side by side, at the right of the panel | when a card is open. A pinned card also shows while the overlay is folded |
 
 - `fakeShell` holds what is open. `receiveMessage` does what a message asks.
 - The fake shell follows the rules of the shell:
   - While the overlay is folded, only `toggle` does something.
-  - Folding closes the card.
+  - A new item takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When the card of an item is already open, choosing this item opens nothing.
+  - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
+  - `closeCards` closes the cards that are not pinned. The panel stays open.
+  - `askShortcut` gives the saved shortcut as the one that works. Nothing is ever refused here.
+  - `quit` removes every surface, the band and the pinned cards included (`stopped`). The page stays empty. A reload or a new address brings the surfaces back.
+  - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them.
   - The next opening shows the last view again: the search or the settings. The first opening shows the search.
 - An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
+- An address or an order shows its view alone. It closes every other card, even pinned.
 - `contentHeight` does nothing here. In one page, a surface already has the height of its content.
+- `grabCard` and `moveCard` do nothing here. The cards have no window to move.
+- The number of cards has no limit here.
 - The views are the same components as in the windows. They only know `sendToShell`.
 
 ### Opacity of the surfaces

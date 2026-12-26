@@ -1,10 +1,10 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BackupOverview, type ItemPage, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type BufferedItem, type ItemPage, type Settings, type Status } from '../api'
 import { config } from '../config'
 import { showView } from '../overlayFakeShell'
 import { overlaySearch } from '../overlaySearch'
-import type { ShellOrder } from '../overlayShell'
+import { sendToShell, type ShellOrder } from '../overlayShell'
 import { store } from '../store'
 import OverlayApp from './OverlayApp.vue'
 
@@ -95,6 +95,28 @@ describe('page of a window of the overlay', () => {
     expect(w.get('.overlay-surface').attributes('data-item')).toBe('stash:1')
   })
 
+  it('follows the pin of its address without reading the item again', async () => {
+    vi.mocked(api.items).mockResolvedValue({ entries: [] } as unknown as ItemPage)
+    nativeShell()
+    const w = await open('#/card/unique%3A248')
+    const pressed = () => w.get('.pin').attributes('aria-pressed')
+    expect(pressed()).toBe('false')
+    location.hash = '#/card/unique%3A248/pinned'
+    await vi.waitFor(() => expect(pressed()).toBe('true'))
+    location.hash = '#/card/unique%3A248'
+    await vi.waitFor(() => expect(pressed()).toBe('false'))
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }]])
+  })
+
+  it('opens pinned at the address of a pinned card, then takes another item', async () => {
+    nativeShell()
+    const w = await open('#/card/unique%3A248/pinned')
+    expect(w.get('.pin').attributes('aria-pressed')).toBe('true')
+    location.hash = '#/card/unique%3A7'
+    await vi.waitFor(() => expect(w.get('.pin').attributes('aria-pressed')).toBe('false'))
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:7' }]])
+  })
+
   it('follows its address and the orders of the window', async () => {
     nativeShell()
     const w = await open('#/panel')
@@ -114,10 +136,14 @@ describe('page of a window of the overlay', () => {
     ['#/settings', 'Search', { type: 'openSearch' }],
     ['#/settings', 'Fold (Esc)', { type: 'fold' }],
     ['#/card/a', 'Close', { type: 'closeCard' }],
+    ['#/card/a', 'Pin this card', { type: 'pinCard' }],
+    ['#/card/a/pinned', 'Unpin this card', { type: 'unpinCard' }],
   ])('at %s, the button "%s" asks the window and changes nothing itself', async (hash, label, message) => {
     const posted = nativeShell()
     const w = await open(hash)
     const before = surfaces(w)
+    // the settings ask for the shortcut when they show
+    posted.length = 0
     await button(w, label).trigger('click')
     expect(posted).toEqual([message])
     expect(surfaces(w)).toEqual(before)
@@ -203,6 +229,67 @@ describe('page in an ordinary browser', () => {
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     await press('Escape')
     expect(surfaces(w)).toEqual(['band'])
+  })
+
+  it('shows several cards beside the panel, each one with its own buttons', async () => {
+    const w = await open('#/card/a')
+    const cards = () => w.findAll('.card .overlay-surface').map((c) => c.attributes('data-item'))
+    await button(w, 'Pin this card').trigger('click')
+    sendToShell({ type: 'openCard', itemId: 'b' })
+    await flushPromises()
+    expect(cards()).toEqual(['a', 'b'])
+    expect(w.findAll('.card .pin').map((p) => p.attributes('aria-pressed'))).toEqual(['true', 'false'])
+    // each item is read once: neither the pin nor another card reads it again
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'a' }], [{ key: 'b' }]])
+    await w.findAll('.card .close')[0].trigger('click')
+    expect(cards()).toEqual(['b'])
+  })
+
+  it('marks in the buffer the item of the card whose button is clicked, and shows it on this card alone', async () => {
+    const record = (id: string) => ({
+      id,
+      ownerId: '/Eikar',
+      ownerName: 'Eikar',
+      location: 'equipped',
+      item: { name: id, quality: 'unique', category: 'helm', properties: [], setBonuses: [], socketed: [] },
+    })
+    vi.mocked(api.items).mockImplementation(({ key }) =>
+      Promise.resolve({ entries: [{ key, items: [record(String(key))] }] } as unknown as ItemPage),
+    )
+    const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue({
+      entries: [{ reference: '/Eikar.d2s|character|10-34|1|bb', itemId: 'b' } as BufferedItem],
+      removed: [],
+      unverified: [],
+    })
+    const w = await open('#/card/a/pinned')
+    sendToShell({ type: 'openCard', itemId: 'b' })
+    await flushPromises()
+    const buttons = () => w.findAll('.card .buffer')
+    await buttons()[1].trigger('click')
+    await flushPromises()
+    expect(add.mock.calls).toEqual([['b']])
+    expect(buttons().map((b) => b.attributes('aria-pressed'))).toEqual(['false', 'true'])
+  })
+
+  it('keeps a pinned card once folded, which the mouse and the keyboard no longer reach', async () => {
+    const w = await open('#/card/a/pinned')
+    const frozen = () => w.get('.card').element.closest('[inert]') !== null
+    expect(frozen()).toBe(false)
+    await press('Escape')
+    expect(surfaces(w)).toEqual(['band', 'Item card'])
+    expect(frozen()).toBe(true)
+    await button(w, 'Open or fold the overlay').trigger('click')
+    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
+    expect(frozen()).toBe(false)
+  })
+
+  it('shows nothing any more once the overlay is stopped, until the address changes', async () => {
+    const w = await open('#/card/a/pinned')
+    sendToShell({ type: 'quit' })
+    await flushPromises()
+    expect(surfaces(w)).toEqual([])
+    location.hash = '#/panel'
+    await vi.waitFor(() => expect(surfaces(w)).toEqual(['band', 'Search']))
   })
 
   it('obeys the same orders as in a window, even one that repeats its address', async () => {

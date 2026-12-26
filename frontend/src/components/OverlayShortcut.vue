@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { t } from '../i18n'
-import { DEFAULT_SHORTCUT, isModifier, shortcutOf } from '../overlayShortcut'
+import { sendToShell } from '../overlayShell'
+import { DEFAULT_SHORTCUT, isModifier, shortcutOf, shortcutState } from '../overlayShortcut'
 
 /**
  * Shortcut of the overlay, in its settings. A click on the field starts a capture: the field then takes every key,
- * until a combination that the overlay takes, Escape, or the loss of the keyboard.
+ * until a combination that the overlay takes, Escape, or the loss of the keyboard. A line under it tells which shortcut
+ * works, when it is not the saved one: only the overlay knows it.
  */
 const props = defineProps<{
   /** shortcut to show, in the form of the setting */
   shortcut: string
+  /** shortcut of the settings, which the overlay reads */
+  saved: string
   /** message of the backend that refused the last one, null when it did not */
   refusal: string | null
 }>()
@@ -28,6 +32,24 @@ const readable = (shortcut: string) =>
     .replaceAll('+', ' + ')
 
 const error = computed(() => (refused.value ? t('overlay.shortcutExpected') : props.refusal))
+
+// asked again at each change: an order sent before the page was there is lost
+watch(
+  () => props.saved,
+  () => sendToShell({ type: 'askShortcut' }),
+  { immediate: true },
+)
+/** the shortcut that works, when it is not the saved one; null when it is, or as long as the overlay tells none */
+const works = computed(() => {
+  const { listened, refused } = shortcutState.value ?? { listened: null, refused: null }
+  if (listened === props.saved || (!listened && !refused)) return null
+  const names = { shortcut: readable(props.saved), listened: readable(listened ?? '') }
+  if (refused === props.saved) {
+    return { refused: true, text: t(listened ? 'overlay.shortcutRefused' : 'overlay.shortcutRefusedNone', names) }
+  }
+  // saved a moment ago: the overlay has not read it yet
+  return { refused: false, text: t(listened ? 'overlay.shortcutWaiting' : 'overlay.shortcutWaitingNone', names) }
+})
 
 function start() {
   capturing.value = true
@@ -83,6 +105,14 @@ function onKeyup(e: KeyboardEvent) {
       </div>
       <p :id="`${id}-under`" class="under" :class="{ 'error-text': error }" :role="error ? 'alert' : undefined">
         {{ error ?? t('overlay.shortcutHint') }}
+      </p>
+      <p
+        v-if="works"
+        class="under works"
+        :class="{ 'error-text': works.refused }"
+        :role="works.refused ? 'alert' : 'status'"
+      >
+        {{ works.text }}
       </p>
     </div>
   </div>

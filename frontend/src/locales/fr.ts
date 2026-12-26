@@ -1163,6 +1163,13 @@ const messages: Record<Key, string> = {
     'Appuyez sur Ctrl ou Alt avec une lettre, un chiffre, F1 à F12, Espace ou Tab. ' +
     'Windows garde Alt + Tab et Alt + F4.',
   'overlay.shortcutDefault': 'Revenir à {shortcut}',
+  'overlay.shortcutRefused':
+    "Windows a refusé {shortcut} : un autre programme l'utilise. {listened} ouvre toujours l'overlay.",
+  'overlay.shortcutRefusedNone':
+    "Windows a refusé {shortcut} : un autre programme l'utilise. " +
+    "L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
+  'overlay.shortcutWaiting': "L'overlay prend ce changement en 5 s environ. D'ici là, {listened} l'ouvre.",
+  'overlay.shortcutWaitingNone': "L'overlay prend ce changement en 5 s environ.",
   'overlay.key.shift': 'Maj',
   'overlay.key.space': 'Espace',
   'overlay.startWithGame': "Lancer l'overlay avec le jeu",

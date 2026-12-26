@@ -61,10 +61,15 @@ describe('height of a surface of the overlay', () => {
   })
 
   it('does nothing in an ordinary browser, where the page has the height of its content', () => {
-    showView({ name: 'card', itemId: 'unique:1' })
+    showView({ name: 'card', itemId: 'unique:1', pinned: false })
     const { w, grow } = open()
     grow(300)
-    expect(fakeShell).toEqual({ open: true, content: 'panel', card: 'unique:1' })
+    expect(fakeShell).toEqual({
+      stopped: false,
+      open: true,
+      content: 'panel',
+      cards: [{ itemId: 'unique:1', pinned: false }],
+    })
     w.unmount()
   })
 })

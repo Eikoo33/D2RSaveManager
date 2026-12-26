@@ -681,7 +681,7 @@ When its log is full, the overlay renames its files one after the other. It star
 | the overlay renames its files between two reads | the same events twice. The export reads a file, then reads it again under its next number |
 
 - The export reads the files from the most recent to the oldest. So a file renamed between two reads is read twice. It is not left out.
-- These cases are rare and last an instant. A new export holds every file.
+- These cases are rare and last an instant. A new export holds every file, unless the overlay renames its files again at that moment.
 - The import accepts such a zip. It leaves out the logs of the overlay.
 
 ## Import of the data

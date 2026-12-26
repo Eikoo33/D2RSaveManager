@@ -114,6 +114,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       <OverlayShortcut
         class="setting field"
         :shortcut="shown.overlayShortcut"
+        :saved="config.settings!.overlayShortcut"
         :refusal="shortcutSent ? refusal : null"
         @capture="refusal = null"
         @choose="save({ overlayShortcut: $event })"

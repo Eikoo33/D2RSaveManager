@@ -1157,6 +1157,12 @@ const messages = {
   'overlay.shortcutExpected':
     'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt + Tab and Alt + F4.',
   'overlay.shortcutDefault': 'Back to {shortcut}',
+  'overlay.shortcutRefused':
+    'Windows refused {shortcut}: another program uses it. {listened} still opens the overlay.',
+  'overlay.shortcutRefusedNone':
+    'Windows refused {shortcut}: another program uses it. The overlay has no shortcut: click its band to open it.',
+  'overlay.shortcutWaiting': 'The overlay takes this change within about 5 s. Until then, {listened} opens it.',
+  'overlay.shortcutWaitingNone': 'The overlay takes this change within about 5 s.',
   'overlay.key.shift': 'Shift',
   'overlay.key.space': 'Space',
   'overlay.startWithGame': 'Start the overlay with the game',

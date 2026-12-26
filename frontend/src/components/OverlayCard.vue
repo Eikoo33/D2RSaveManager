@@ -3,7 +3,8 @@ import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { api, type ItemRecord } from '../api'
 import { t, tCount } from '../i18n'
 import { usePostedHeight } from '../overlayHeight'
-import { sendToShell } from '../overlayShell'
+import { moveWindow } from '../overlayMove'
+import { sendToShell, type PageMessage } from '../overlayShell'
 import { store } from '../store'
 import CardTools from './CardTools.vue'
 import ItemTooltip from './ItemTooltip.vue'
@@ -15,8 +16,11 @@ import OverlaySurface from './OverlaySurface.vue'
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
  * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
  * its buttons, then lists the copies when there are several. It is read again at each revision.
+ * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
+ * changes. The window is made not to take the keyboard: nothing here may need a key.
  */
-const props = defineProps<{ itemId: string }>()
+const props = defineProps<{ itemId: string; pinned: boolean }>()
+const send = (message: PageMessage) => sendToShell(message, props.itemId)
 
 /** copies of the item, null before the first answer, empty when the saves no longer hold any */
 const copies = shallowRef<ItemRecord[] | null>(null)
@@ -81,10 +85,22 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 </script>
 
 <template>
-  <OverlaySurface ref="surface" kind="card" :title="t('itemCard.label')" :data-item="itemId">
+  <OverlaySurface
+    ref="surface"
+    kind="card"
+    :title="t('itemCard.label')"
+    :data-item="itemId"
+    @press="moveWindow($event, send)"
+  >
     <template v-if="described" #title><OverlayPlace class="described" :copy="described" /></template>
     <template #tools>
-      <CardTools closable @close="sendToShell({ type: 'closeCard' })" />
+      <CardTools
+        pinnable
+        :pinned="pinned"
+        closable
+        @pin="send({ type: pinned ? 'unpinCard' : 'pinCard' })"
+        @close="send({ type: 'closeCard' })"
+      />
     </template>
     <p v-if="failure" class="note error-text">{{ failure }}</p>
     <p v-else-if="!copies" class="note faint">{{ t('loading') }}</p>
@@ -105,10 +121,10 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 </template>
 
 <style scoped>
-/* room for the ✕, in the corner of the head */
+/* room for the pin and the ✕, in the corner of the head */
 .described {
   flex: 1;
-  padding-right: 28px;
+  padding-right: 56px;
 }
 .note {
   margin: 0;

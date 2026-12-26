@@ -17,18 +17,23 @@ watch(() => props.view, showView, { immediate: true })
 </script>
 
 <template>
-  <div class="stage">
+  <div v-if="!fakeShell.stopped" class="stage">
     <OverlayBand />
     <template v-if="fakeShell.open">
       <OverlaySettings v-if="fakeShell.content === 'settings'" />
       <OverlayPanel v-else />
-      <div v-if="fakeShell.card" class="card"><OverlayCard :item-id="fakeShell.card" /></div>
     </template>
+    <!-- a pinned card stays once folded, but nothing reaches it any more -->
+    <div class="cards" :inert="!fakeShell.open">
+      <div v-for="card in fakeShell.cards" :key="card.itemId" class="card">
+        <OverlayCard :item-id="card.itemId" :pinned="card.pinned" />
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* the width of the panel, in the middle of the top edge; the card is beside it */
+/* the width of the panel, in the middle of the top edge; the cards are side by side, beside it */
 .stage {
   position: relative;
   display: grid;
@@ -36,9 +41,12 @@ watch(() => props.view, showView, { immediate: true })
   width: 640px;
   margin: 0 auto;
 }
-.card {
+.cards {
   position: absolute;
   top: 60px;
   left: calc(100% + 16px);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
 }
 </style>
