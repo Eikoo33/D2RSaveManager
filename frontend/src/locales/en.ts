@@ -1155,7 +1155,8 @@ const messages = {
   'overlay.shortcutHint': 'Ctrl or Alt, then a key.',
   'overlay.shortcutCapture': 'Press the keys (Esc cancels)',
   'overlay.shortcutExpected':
-    'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt + Tab and Alt + F4.',
+    'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. ' +
+    'Windows keeps Alt\u00a0+\u00a0Tab and Alt\u00a0+\u00a0F4.',
   'overlay.shortcutDefault': 'Back to {shortcut}',
   'overlay.shortcutRefused': 'Windows refused {shortcut}. {listened} still opens the overlay.',
   'overlay.shortcutRefusedNone': 'Windows refused {shortcut}. The overlay has no shortcut: click its band to open it.',

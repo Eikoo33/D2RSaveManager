@@ -1161,7 +1161,7 @@ const messages: Record<Key, string> = {
   'overlay.shortcutCapture': 'Pressez les touches (Échap annule)',
   'overlay.shortcutExpected':
     'Appuyez sur Ctrl ou Alt avec une lettre, un chiffre, F1 à F12, Espace ou Tab. ' +
-    'Windows garde Alt + Tab et Alt + F4.',
+    'Windows garde Alt\u00a0+\u00a0Tab et Alt\u00a0+\u00a0F4.',
   'overlay.shortcutDefault': 'Revenir à {shortcut}',
   'overlay.shortcutRefused': "Windows a refusé {shortcut}. {listened} ouvre toujours l'overlay.",
   'overlay.shortcutRefusedNone':

@@ -350,6 +350,12 @@ describe('elements that float', () => {
     expect(shared('.grip')).toContain('touch-action: none;')
   })
 
+  // the game shows through the head of the card: light dots with a dark rim show on snow as in a cave
+  it('draws the dots of the grip of an overlay card in light gold with a dark rim', () => {
+    const dots = rule('OverlaySurface', '.overlay-head.grip::before')
+    expect(dots).toMatch(/radial-gradient\(circle, var\(--gold-pale\) [\d.]+px, var\(--black\)/)
+  })
+
   it.each([
     ['MoveView', '.item-cards'],
     ['FavouritesView', '.item-cards'],

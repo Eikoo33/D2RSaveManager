@@ -56,6 +56,14 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
 .overlay-head.grip {
   padding-left: 20px;
 }
+/* the game shows through this head: light dots with a dark rim, bigger than on the cards of the application */
+.overlay-head.grip::before {
+  left: 4px;
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle, var(--gold-pale) 1.2px, var(--black) 1.7px 2.3px, transparent 2.8px) 0 0 /
+    6px 6px;
+}
 /* no plate on hover: it would be an opaque surface over the game */
 .overlay-head :deep(button.ghost:hover:not(:disabled)) {
   border-color: transparent;

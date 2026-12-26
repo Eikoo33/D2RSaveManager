@@ -3369,7 +3369,7 @@ The move is for the pointer only: there is no keyboard way.
 | `ItemCardColumn` with `floating` | the column | the top band `.where` |
 | `CollectionEntryDetail` | the detail | its head |
 
-The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
+The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor. `OverlaySurface` draws these dots in lighter colours on the cards of the overlay.
 
 The module also exports two functions, shared with `floatingPlace.ts`:
 
@@ -4564,7 +4564,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
   | a command that is not available, typed in full | none |
   | any other text | the first available command of `matchingCommands(text)` without `inFull`. None when there is no such command, for example for `/q` |
 
-- `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
+- `runCommand` of `OverlayPanel` empties the field, then calls `run`. The empty field also empties `chosenLine` and `overlaySearch.selected`: no row stays chosen. It does nothing for a command without `run`.
 - A command without `run` has `aria-disabled`.
 - `/quit` runs in three cases: typed in full then Enter, chosen with the arrows then Enter, or clicked.
 - When there is no command to run, the text shown depends on `matchingCommands(text)`:
@@ -4786,7 +4786,7 @@ flowchart TD
   - a combination that writes a character with AltGr, such as `€`. The browser then gives neither Ctrl nor Alt;
   - a key that the setting does not accept, such as Enter or Escape.
 - The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
-- The field shows the text of the setting with spaces. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
+- The field shows the text of the setting with no-break spaces. So a line break never cuts the name of a shortcut, in any text of this view. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
 - The button `overlay.shortcutDefault` saves the default shortcut (`DEFAULT_SHORTCUT`). It is in the page only when the saved shortcut is another one.
 
 #### Shortcut that works

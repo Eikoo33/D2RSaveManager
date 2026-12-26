@@ -830,6 +830,7 @@ The card has up to four parts, from top to bottom:
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
    - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
+   - The dots are `--gold-pale`, with a `--black` rim. The game shows through the head: the light dots show on a dark place, the rim shows on a light one. They are bigger than the dots of the application.
 2. The description is the one of the item card of the application.
 3. Two text buttons are under the description.
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
@@ -924,6 +925,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 - The shortcut is a text button. During the capture, it says "Press the keys (Esc cancels)" / "Pressez les touches (Échap annule)".
   - A smaller button beside it gives the default shortcut back. It shows only when the saved shortcut is not the default one.
   - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
+  - The name of a shortcut always stays on one line.
   - A second line shows only when the saved shortcut does not open the overlay:
 
     | Case | Colour of the line |

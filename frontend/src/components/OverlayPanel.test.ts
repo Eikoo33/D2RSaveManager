@@ -712,6 +712,24 @@ describe('commands', () => {
     expect(posted).toEqual([])
   })
 
+  it.each(['/close', '/backup', '/scan'])('leaves an empty field and no chosen row after %s', async (text) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    vi.spyOn(api, 'runBackup').mockReturnValue(new Promise(() => {}))
+    vi.spyOn(api, 'rescan').mockReturnValue(new Promise(() => {}))
+    nativeShell()
+    const w = await open()
+    await type(w, 'shako')
+    await rows(w)[1].trigger('click')
+    await type(w, text)
+    await press(w, 'Enter')
+    await flushPromises()
+    expect(field(w).element.value).toBe('')
+    expect(w.findAll('[aria-selected="true"]')).toHaveLength(0)
+    expect(overlaySearch.selected).toBeNull()
+    await type(w, 'shako')
+    expect(chosen(w)).toEqual([])
+  })
+
   it('shows its list from the top, whatever the scroll of the results', async () => {
     const w = await open()
     await type(w, 'shako')
