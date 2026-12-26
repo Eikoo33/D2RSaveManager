@@ -2155,7 +2155,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
 | Sheets | `CharacterDetail` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
 | Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
-| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage |
+| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
 | Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
 | Sheets | `SheetItems` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
@@ -2201,8 +2201,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
-| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage |
-| Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line |
+| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base, with its items and with its skills. With two weapons in hand, each weapon has its attack rating and its damage. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line. The lines that the skills change or add come last |
 | Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
