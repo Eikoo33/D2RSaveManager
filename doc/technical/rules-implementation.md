@@ -1056,7 +1056,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 | Function or type | What it does |
 |---|---|
-| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. No API field serves it yet |
+| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. |
 | `placement::attributes::character_counted_items` | the active items the character can use |
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
