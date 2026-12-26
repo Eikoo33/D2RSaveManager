@@ -290,7 +290,7 @@ Where: `scan/search_index.rs`, `scan/item_search.rs`.
 
 Where: `scan/item_search.rs` `group_key`.
 
-The group key is `item:<id>`: the item has no unique / set row and is not a runeword. Its `catalogue_key` is none, because the collection does not hold it.
+The group key is `item:<id>`: the item has no unique / set row and is not a runeword. Its `catalogue_key` is `None`: the collection has no entry for it.
 
 ### Export
 
@@ -477,7 +477,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    - an arm `(_, "mythic") => Sheet::Mythic`;
    - tests in `sheet.rs`'s `mod tests`: the `(QualityData, Sheet)` table of `the_other_items_are_in_the_sheet_of_their_quality`, and the keys and labels tests.
 3. **Counts**: `scan/stash_scan.rs`, `readable`, counts the uniques and sets of a shared stash by key. Nothing to do, unless the new quality must be counted there.
-4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies by `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`. `ItemGroup.catalogue_key` comes from `Catalogue::key_of` of `d2r-core` `collection_catalogue.rs`. Change `key_of` when the new quality has entries in the collection.
+4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies by `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`. `Catalogue::key_of` (`d2r-core` `collection_catalogue.rs`) gives `ItemGroup.catalogue_key`. Change `key_of` when the new quality has entries in the collection.
 5. **Search**: nothing to do. The label is already in the searched text (`search_index.rs` `append_item`).
 
 ### A5. Contract
