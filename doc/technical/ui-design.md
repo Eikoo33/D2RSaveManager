@@ -1893,7 +1893,7 @@ A boxed note closes the right column. It says that the scan settings are in the 
 
 When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.
 
-**Log tab.** It has two sub-tabs: Application, open first, and Overlay. They are a sub-tab bar (`.subtabs`, section 5), at the top of the tab. The bar does not scroll. Each sub-tab shows one log.
+**Log tab.** It has two sub-tabs, Application and Overlay. Application is open first. They are a sub-tab bar (`.subtabs`, section 5), at the top of the tab. The bar does not scroll. Each sub-tab shows one log.
 
 A sub-tab, top → bottom:
 
@@ -1909,8 +1909,8 @@ A sub-tab, top → bottom:
 
 The Overlay sub-tab has the same look. It leaves out what would be false or useless there:
 
-- no filter by category, and no column of the category in the table: every event of the overlay has the same category;
-- no level written at present, and no mark on the entries of the filter: the setting of the log level does not concern the overlay.
+- It has no filter by category, and no column of the category in the table. Every event of the overlay has the same category.
+- It has no level written at present, and no mark on the entries of the filter. The setting of the log level does not concern the overlay.
 
 The filter by level of the Log tab is a minimum, and says so:
 

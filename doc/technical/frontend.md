@@ -2258,7 +2258,7 @@ The window has three tabs:
 
 - The tab chosen is not remembered: the window always opens on General.
 - The form stays mounted under the other tabs (`v-show`). So it keeps what was typed and not saved. **Save**, in the foot, submits the form from every tab.
-- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`). So each opening of the Log tab reads the log again. It shows the log of the application, with its first filters.
+- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`). So each opening of the Log tab reads the log again. The tab then shows the log of the application, with its first filters.
 - On the Log tab, the `role="tabpanel"` has the class `fills`. It takes the height of the content, so only the table scrolls. Under 240 px, the tab scrolls too.
 
 ### Fields
@@ -2382,7 +2382,7 @@ flowchart TD
 
 (`LogPanel`, `LogList`, [`EF-JRN-03`](../functional/functional-specification.md#ef-jrn-03), [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04))
 
-`LogPanel` holds a sub-tab bar (`.subtabs`), one sub-tab per entry of `LOG_SOURCES` of `api.ts`:
+`LogPanel` holds a sub-tab bar (`.subtabs`). The bar has one sub-tab per entry of `LOG_SOURCES` of `api.ts`:
 
 | Sub-tab | Key | Log shown |
 |---|---|---|

@@ -683,7 +683,7 @@ The parsers check each file as follows:
 - the collections, the dated collections, the trophies, the favourite lists and the histories are read with their `version` 1 and their fields;
 - a newer version is refused.
 
-No parser reads the logs of the overlay. The import does not check their content. It checks their path, and it refuses an entry present twice, as for every other file.
+No parser reads the logs of the overlay. The import does not check their content. It still checks their path. It also refuses an entry present twice. These two checks are the same for every file.
 
 **What the import writes:**
 

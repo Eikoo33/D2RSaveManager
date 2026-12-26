@@ -1129,7 +1129,7 @@ The import reads a zip made by the export. It runs in two steps:
 
 **What the import writes:**
 
-- each file of the zip replaces the file at the same path, as it is in the zip. The logs of the overlay, the trophies and the dated collections are exceptions, described below;
+- each file of the zip replaces the file at the same path, as it is in the zip. The logs of the overlay, the trophies and the dated collections are exceptions. The next points describe them;
 - the import does not write the logs of the overlay. They are in the zip for a person to read. This computer keeps its own logs;
 - the files replaced are not copied first;
 - the files of the data folder that the zip does not hold are kept. Only one file can be deleted: the dated collection in progress, when a trophy of the zip already won it (below);

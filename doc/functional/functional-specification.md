@@ -2652,7 +2652,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | "Application" in both languages, open first | the log of the application |
   | "Overlay" in both languages | the log of the overlay |
 
-  Each sub-tab keeps its own filters while the Log tab stays open. It shows the last events of its log, the most recent on top, in a table.
+  Each sub-tab shows the last events of its log in a table, the most recent on top. It keeps its own filters while the Log tab stays open.
 
   | Column | Content |
   |---|---|
@@ -3366,7 +3366,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
   - When a file cannot be read, nothing is exported, and the error names the file.
   - Each export, done or failed, is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
-- <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. The log of the overlay is the exception: the import never writes it, and the window does not list it. What the zip does not hold is kept.
+- <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. The log of the overlay is the exception. The import never writes it. The window does not list it. What the zip does not hold is kept.
   1. **Inspection**: the application checks the whole zip and shows what it holds, without writing anything:
 
      | Shown | Detail |
