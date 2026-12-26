@@ -330,7 +330,7 @@ frontend/src/
                     Mercenary tab, loaded by SheetMercenary
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
-  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, itemMatch.ts and collectionWall.ts
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
   itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out. CharacterLayout and StashOverview dim them
   itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
@@ -2252,7 +2252,8 @@ flowchart LR
 ```
 
 1. **Walk.** `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port.
-   - It reads the root, then its direct subfolders that are archive folders, sorted by lower-case name (code-point order).
+   - It reads the root, then its direct subfolders that are archive folders.
+   - It sorts these subfolders by lower-case name, in code-point order. The sort reads [a ligature as its two letters](../functional/business-rules.md#ligatures-in-the-sorted-names).
    - An archive folder (`save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
    - Only the `.d2s` and `.d2i` are read.
 2. **Read through the cache** ([`EF-SCAN-06`](../functional/functional-specification.md#ef-scan-06)). Each save goes through `scan::cached_read`.

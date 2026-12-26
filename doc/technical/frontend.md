@@ -146,7 +146,7 @@ Nothing under an open window closes. `floatingAround` ignores a toast. A toast h
 
 | Control | State | Label |
 |---|---|---|
-| filter by name (`input type="search"`) | `filter` | its placeholder `chars.filter` |
+| filter by name (`input type="search"`), read by `nameFilter` (see [Shared helpers](#shared-helpers)) | `filter` | its placeholder `chars.filter` |
 | list of the classes | `classFilter`, -1 for all | its `title` `chars.classFilter` |
 | `SizeSelect`, see [Room search on mules](#room-search-on-mules) | `spaceSize` | `chars.spaceLabel` ("Free space" / « Place libre ») above it |
 | sort list | `sort`: `name`, `level` or `date` | `chars.sort` ("Sort" / « Trier ») above it |
@@ -1333,7 +1333,7 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 
 **The search.** The field "Find by name" (`collection.wall.search`, placeholder `collection.wall.searchPlaceholder`) keeps the entries whose name holds the text typed.
 
-- `filterByName(groups, text)` of `collectionWall.ts` prunes the tree that the filter left. It ignores case, accents and the outer spaces (`normalizeSearchText` of `searchText.ts`).
+- `filterByName(groups, text)` of `collectionWall.ts` prunes the tree that the filter left. `nameFilter` of `searchText.ts` tells which names match: see [Shared helpers](#shared-helpers).
 - The counts of the headings and of the filter do not follow the search.
 - `useCollapsedGroups` shows every group unfolded while a search runs. The groups remembered do not change.
 - The text is not remembered.
@@ -1386,7 +1386,7 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 |---|---|
 | `WallFilter` | `'all' \| 'missing' \| 'found' \| 'notOwned'` |
 | `filterGroups(groups, filter)` | the tree reduced to the entries the filter keeps; `all` returns the tree itself |
-| `filterByName(groups, text)` | the tree reduced to the entries whose name holds `text`; an empty text returns the tree itself |
+| `filterByName(groups, text)` | the tree reduced to the entries whose name holds `text` (`nameFilter`). A blank text returns the tree itself |
 | `CountKind` | `'found' \| 'missing' \| 'notOwned'`: what the heading of a group counts |
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
@@ -4117,7 +4117,8 @@ A function needed by several components lives in one module of `src/`, never cop
 
 | Function | Module | What it does | Used by |
 |---|---|---|---|
-| `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, `itemFilter`, the search by name of the collection wall (`collectionWall.ts`) |
+| `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case, `’` → `'`, no-break space → space, ligatures as two letters (`œ` → `oe`, `æ` → `ae`). The backend makes the same replacements for the item search. The function keeps the spaces. No sort uses it | `nameFilter`, `itemFilter` |
+| `nameFilter(text)` | `searchText.ts` | gives the filter by name for a text, see below | the character filter of `CharactersView`, the search by name of the collection wall (`filterByName` of `collectionWall.ts`) |
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
 | `leftOut(text, items)` | `itemMatch.ts` | gives the ids of the items that the filter leaves out. An empty text leaves none out | `CharacterLayout` and `StashOverview` (the dimmed tiles) |
 | `itemPlace(record)` | `itemPlace.ts` | gives the place of an item in its group, see below | `SheetItems` |
@@ -4129,6 +4130,23 @@ A function needed by several components lives in one module of `src/`, never cop
 | `notFoundText(entry)` | `ownerLabel.ts` | the mention of a favourite without a copy, see below | |
 | `startRecordDrag(event, record)` | `itemDrag.ts` | starts the drag of an `ItemRecord`: `startItemDrag` with its id, inventory size and equipment slots | `ItemGrid`, `EquipmentDoll`, which keep their own `drag` event |
 | `recordIcon(record)` | `itemTypeIcons.ts` | gives the icon of an `ItemRecord`: `itemTypeIcon` with its code, category and image hints | `ItemGrid`, `EquipmentDoll` |
+
+`nameFilter(text)` gives a function. This function tells whether a name holds the text. It works in these steps:
+
+1. It cuts the text into parts, at the spaces. A no-break space counts as a space.
+2. It turns each part, and the name, into words of letters and digits separated by one space. `l'oeil` becomes `l oeil`.
+3. It looks for each part anywhere in the name. The words of one part must follow each other. The parts can be in any order.
+
+A text without words keeps every name.
+
+The item search of the backend cuts the text in the same way (`word_list` and `parse_query` of `d2r-core` `search.rs`). Four things differ:
+
+| Text typed | Item search | `nameFilter` |
+|---|---|---|
+| `quin` | looks at the start of a word only. It does not find "Harlequin" | looks inside a word too. It finds "Harlequin" |
+| `-` before a word | leaves out what holds the word | ignores the `-` |
+| double quotes, or `\|` between words | looks for a phrase, or for one of the words | reads these signs as separators of words only |
+| a number, then a word of the sockets: `2 sockets` | joins them into one phrase (`join_socket_counts`, same file). It finds the items with exactly 2 sockets | reads two parts, as for any other text |
 
 `itemFilter(text)` gives a function. This function tells whether an item matches the text:
 

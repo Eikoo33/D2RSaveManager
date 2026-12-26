@@ -189,6 +189,15 @@ The interface is a web application, served on the user's machine by the backend,
   | size of the room search on the mules ([`EF-MULE-04`](#ef-mule-04)) | "Free space" / "Place libre" | "any" / "toutes", then each item size |
   | sort | "Sort" / "Trier" | "Name" / "Nom", "Level" / "Niveau", "Last played" / "Dernière partie" |
 
+  The list keeps the characters whose name holds the text typed:
+  - Case and accents do not count.
+  - "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+  - The spaces cut the text into parts. The name must hold every part, in any order.
+  - A part is found anywhere in the name, even in the middle of a word.
+  - The apostrophes `’` and `'` are the same.
+  - An apostrophe, a hyphen or an underscore in the name can also be typed as a space. So `l'oeil` and `l oeil` both find "L’Œil".
+  - An apostrophe cannot be left out: `loeil` does not find "L’Œil".
+
   The values of "Free space" and "Sort" are never cut. Beside an open sheet, these two controls stand side by side on one line.
 
 - <a id="ef-pers-03"></a>**EF-PERS-03** Left menu:
@@ -263,7 +272,7 @@ The interface is a web application, served on the user's machine by the backend,
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
     - The sheet opens on set I. It goes back to set I when another character is opened.
     - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
-  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
+  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
@@ -850,7 +859,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items / « Objets » | the list of the items of these tabs |
     | Runes / « Runes », Gems / « Gemmes », Materials / « Matériaux » | the stacks ([EF-COF-03](#ef-cof-03)). Only a stash of Reign of the Warlock has these tabs |
 
-  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)).
+  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)). "œ" and "oe" are the same text there too, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
@@ -955,7 +964,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique.
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
-  - The copies are sorted: active holders first, then by holder name.
+  - The copies are sorted: active holders first, then by holder name. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
 
 - <a id="rg-obj-06"></a>**RG-OBJ-06** Copies of a runeword. Two items are copies of the same runeword when they carry the same runeword and their bases are of the same kind: weapon, body armour, helm or shield.
   - An Insight made in a polearm and an Insight made in a staff are copies of each other (two weapons).
@@ -1055,6 +1064,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
+  - **Ligatures and apostrophes**: "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too. The rule is in [business-rules.md](business-rules.md#ligatures-in-the-searched-text).
   - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets, filled or empty. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
   - **Field**: a ✕, "Clear the search" / "Vider la recherche", empties it. The cursor then goes back to the field. The ✕ shows only while the field holds text.
   - **Help**: the syntax is written under the field.
@@ -1086,7 +1096,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Reset**: "Reset filters" is above the results ([EF-RECH-08](#ef-rech-08)).
 
 - <a id="ef-rech-04"></a>**EF-RECH-04** Sort, count and pages of the results.
-  - **Sort**: by name, quality, owner or required level.
+  - **Sort**: by name, quality, owner or required level. In the names of the items and of the owners, "œ" is sorted as "oe" and "æ" as "ae". So "Œil" is among the names in "O", not after "Z" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
   - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
@@ -2404,7 +2414,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     | the open list | when the open list takes a new name |
 
     A refused addition from "Add items" shows an error toast instead.
-  - **Window of the lists**. The lists are sorted by name regardless of case.
+  - **Window of the lists**. The lists are sorted by name regardless of case. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
     - Each list gives its number of items. When some are not found, it also gives their number: "3 items · 1 not found" / "3 objets · 1 introuvable".
     - A click opens a list. The first one is open when none is chosen. The open list has a gold line on its left.
     - ✎ ("Rename" / "Renommer") turns the name into a field. The name is selected in the field. The keys are written under it: "Enter renames, Escape cancels." / "Entrée renomme, Échap annule.".
@@ -2995,7 +3005,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
       | "Found" / "Trouvés" | the entries found |
       | "No longer owned" / "Plus possédés" | the entries found but no longer owned |
   - A field finds the entries by their name: "Find by name" / "Chercher par nom".
-    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents.
+    - The wall keeps the entries whose name holds the text typed. The text is read as in the filter of the characters ([EF-PERS-02](#ef-pers-02)). So `l'oeil` and `l oeil` both find "L’Œil d’Etlich".
     - The search and the filter apply together. A group left without any entry is hidden.
     - The numbers of the headings and of the filter buttons do not change with the search.
     - Every group is unfolded during the search. "Collapse all" is disabled. The folded groups come back when the field is empty.

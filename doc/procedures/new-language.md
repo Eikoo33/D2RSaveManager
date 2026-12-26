@@ -496,10 +496,36 @@ The rest of the search is the same for every language.
   - Unicode lower case;
   - `’` → `'`;
   - no-break space → space.
+- The backend then writes each ligature as two letters (`spell_ligatures`, same file): `œ` → `oe`, `æ` → `ae`. The other special letters, such as the German `ß`, stay as they are. The decision below is about them.
 - It matches each term against the **start of a word** (`matches`).
-- The front-end filters do the same (`frontend/src/searchText.ts`).
+- The front-end filters make the same replacements (`normalizeSearchText`, `frontend/src/searchText.ts`), ligatures included. Two of them filter by name: the filter of the characters and "Find by name" of the collection. These two also cut the text into words (`nameFilter`, same file). They find a part of the text anywhere in a name, not only at the start of a word.
 
-This suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
+*Decision* **A letter that players type in another way**, such as `ß` typed `ss`: ask whether the searches read both as the same text. If the answer is yes, the sorted lists read the letter in the same way too. Then follow these steps:
+
+1. **Backend, tests first**, in `backend/crates/d2r-core/src/search.rs`:
+   - a new test beside `words_writes_the_ligature_of_oe_as_two_letters` and `words_writes_the_ligature_of_ae_as_two_letters`;
+   - a text with the letter in `a_ligature_and_its_two_letters_find_each_other`;
+   - the letter, small and capital, in `a_ligature_is_spelled_as_its_two_letters_the_rest_unchanged`;
+   - a name with the letter in `a_name_is_sorted_normalized_its_ligatures_as_two_letters`.
+2. **Backend, code**: a `.replace(…)` for the small letter and one for the capital letter, in `spell_ligatures`, beside those of `œ` and `æ`. The search and the sorted lists both use this function. Do not change `normalize`: it also gives the keys of the runewords.
+3. **Front end, tests first**:
+
+   | Test | File |
+   |---|---|
+   | `writes a ligature as its two letters, whatever its case` | `frontend/src/searchText.test.ts` |
+   | `finds a ligature by its two letters, and the two letters by the ligature` | `frontend/src/itemMatch.test.ts` and `frontend/src/collectionWall.test.ts` |
+   | `filters by name, a ligature being the same as its two letters` | `frontend/src/components/CharactersView.test.ts` |
+   | `wants the words of one part one after the other` (`nameFilter`) | `frontend/src/searchText.test.ts` |
+   | `finds a part in the middle of a word, unlike the item search` (`nameFilter`) | `frontend/src/searchText.test.ts` |
+
+4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`.
+5. **Documents**, four sections:
+   - [Ligatures in the searched text](../functional/business-rules.md#ligatures-in-the-searched-text) of the business rules;
+   - [its implementation](../technical/rules-implementation.md#ligatures-in-the-searched-text);
+   - [Ligatures in the sorted names](../functional/business-rules.md#ligatures-in-the-sorted-names) of the business rules. Its last table tells how `ß` is read;
+   - [its implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
+
+The search suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
 
 ### F4. Names of the collection tiles
 
