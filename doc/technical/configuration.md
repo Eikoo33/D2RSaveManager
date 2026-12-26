@@ -172,9 +172,9 @@ Details of some keys:
 
 - Only this exact form is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
 - `Esc` is refused, because this key folds the panel. `Enter` is refused too.
-- The application does not check whether another program already uses the shortcut. The overlay finds it out when it takes the shortcut.
+- The application does not check whether another program already uses the shortcut. The overlay finds out when it tries to take the shortcut.
 - The overlay reads the setting at its start, then every 5 s. A change needs no restart.
-- When Windows refuses the new shortcut, the overlay keeps the former one. At the start, it goes on without a shortcut. It tries again at each reading.
+- When Windows refuses the new shortcut, the overlay keeps the former one. When Windows refuses the shortcut at the start, the overlay goes on without a shortcut. In both cases, it tries again at each reading.
 - The log of the overlay says which shortcut works and which one is refused (see [What the logs record](#what-the-logs-record)).
 
 ### Number of floating cards

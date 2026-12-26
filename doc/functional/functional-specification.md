@@ -3442,10 +3442,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Case | What happens |
     |---|---|
-    | the user changes the shortcut | the overlay keeps the former one. It still works |
+    | the user changes the shortcut | the overlay keeps the former one. The former one still works |
     | the overlay starts | the overlay goes on without a shortcut. The user opens it with a click on the band |
 
-    In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program has left it.
+    In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).

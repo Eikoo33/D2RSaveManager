@@ -270,7 +270,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | the game closes | the application asks the overlay to stop, even when the player started it from the menu or without the application |
 | the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
 | the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
-| the page of the panel asks for the stop (message `quit`) | the overlay stops by itself. The application is not told |
+| the page of the panel asks the overlay to stop (message `quit`) | the overlay stops by itself. The application is not told |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the application stops the overlay, then quits |
 
@@ -449,7 +449,7 @@ While the overlay is folded, only these messages have an effect:
 - `contentHeight` changes the height of the hidden panel. The panel stays hidden. This message also changes the height of a pinned card.
 - `closeCard` closes a pinned card. `unpinCard` closes it too: only a pinned card stays while the overlay is folded. The page sent these messages just before the fold.
 - `askShortcut` gets its answer. The panel stays hidden.
-- `quit` stops the overlay. A fold can come between the message and its reading.
+- `quit` stops the overlay. The page can send it just before a fold. The process then reads it after the fold.
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
@@ -549,7 +549,7 @@ flowchart TB
 ```
 
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
-- The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer. The first request goes at its start.
+- The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer. It sends the first request at its start.
 - A lower limit closes no card at once. It applies at the next opening of a card.
 
 **Place of a new card.** `Places` takes the first of these places:
@@ -604,17 +604,17 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it do not reach the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals, and later the pinned card | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. At the start, it has none yet: it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. At the start, it has no former shortcut. It then goes on without one. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
 
 **The shortcut follows the setting [`overlayShortcut`](../technical/configuration.md#overlayshortcut).** Its default is Ctrl + Space. While the overlay runs, no other program receives this shortcut.
 
 1. The overlay reads the setting in the answers of `GET /api/settings`. It already sends this request to know [whether the backend answers](#when-the-overlay-runs).
-2. The first request goes at the start. The next ones go every 5 s. A change therefore counts after about 5 s.
+2. The overlay sends the first request at its start, then one about every 5 s. A change of the setting therefore takes effect after about 5 s.
 3. The overlay takes the new shortcut first. It then gives the former one back.
 4. When Windows refuses the new shortcut, the overlay keeps the former one. It tries again at each reading of the settings. The log records the refusal once.
-5. At each change, the overlay tells the page which shortcut works and which one was refused. The page can also ask for it. The [order of the shortcut](../technical/architecture.md#order-of-the-shortcut) gives the exact form.
+5. The overlay tells the page which shortcut works and which one was refused. It does so each time one of the two changes. The page can also ask for them. The [order of the shortcut](../technical/architecture.md#order-of-the-shortcut) gives the exact form.
 
 An answer without a valid shortcut changes nothing.
 
