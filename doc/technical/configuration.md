@@ -172,7 +172,7 @@ Details of some keys:
 
 - Only this exact form is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
 - `Esc` is refused, because this key folds the panel. `Enter` is refused, because this key opens a result of the search.
-- The [settings view of the overlay](frontend.md#capture-of-the-shortcut) offers fewer shortcuts than this form. It refuses `Shift` without `Ctrl` or `Alt`, and `Alt` with `Tab` or `F4`. The API and the file accept them.
+- The [settings view of the overlay](frontend.md#capture-of-the-shortcut) accepts fewer shortcuts than this form. It refuses `Shift` without `Ctrl` or `Alt`. It also refuses `Alt` with `Tab` or `F4`. The API and the file accept these shortcuts.
 - The application does not check whether another program already uses the shortcut.
 
 ### Number of floating cards

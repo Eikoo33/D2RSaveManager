@@ -4569,13 +4569,14 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 - One save runs at a time, because each save sends the version of the settings.
 - A choice made during a save waits. The next save sends it, with the last value of each field.
 - When a save is refused, the view shows the message of the backend in `.error-text`. It shows the saved values again. The message disappears at the next save.
-- `shortcutSent` says whether the last save carried the shortcut. The message then shows under the field of the shortcut, not under the settings. It also disappears at the next capture.
-- The radio buttons are transparent, not removed. The arrows of the keyboard therefore go from one place to the next. Their labels show the state. The label of the chosen place has a gold veil of 28 %, like the chosen quick filter. The opacity does not change it.
-- The overlay does not read the place and the shortcut yet. It has no setting for the screen.
+- `shortcutSent` says whether the last save carried the shortcut. If it did, the message shows under the field of the shortcut, not under the settings. The message also disappears at the next capture.
+- The radio buttons are transparent, not removed. So the arrows of the keyboard go from one place to the next.
+- The labels of the radio buttons show the state. The label of the chosen place has a gold veil of 28 %, like the chosen quick filter. The opacity does not change this veil.
+- The overlay does not read the place nor the shortcut yet. It has no setting for the screen.
 
 #### Capture of the shortcut
 
-The field is a button. A click, Enter or Space starts the capture. The field then receives the keys and calls `preventDefault` and `stopPropagation` on each `keydown`. So Escape does not reach `OverlayApp`, which would fold the overlay.
+The field is a button. A click, Enter or Space starts the capture. The field then receives the keys. It calls `preventDefault` and `stopPropagation` on each `keydown`. So Escape does not reach `OverlayApp`. Otherwise, `OverlayApp` would fold the overlay.
 
 ```mermaid
 flowchart TD
@@ -4599,16 +4600,16 @@ flowchart TD
 | `shortcutOf(e)` | gives the text of the combination in the [form of the setting](configuration.md#shortcut-of-the-overlay), or `null` when it is refused |
 
 - A letter or a digit comes from `event.keyCode`. In the browser of the overlay, it is the virtual key of Windows: 65 to 90 for A to Z, 48 to 57 for 0 to 9. Windows listens to this same virtual key.
-  - It follows the letter marked on the key. On a French keyboard, the key marked A gives `A`, and the key marked M gives `M`.
+  - The virtual key follows the letter marked on the key. On a French keyboard, the key marked A gives `A`, and the key marked M gives `M`.
   - The digits of a French keyboard give 48 to 57 too, without Shift.
 - Space, Tab and F1 to F12 come from `event.code`. Their place is the same on every keyboard.
-- It refuses:
+- `shortcutOf` refuses:
   - a combination without Ctrl or Alt;
   - a combination with the Windows key;
   - Alt with Tab or F4;
   - a combination that writes a character with AltGr, such as `€`. The browser then gives neither Ctrl nor Alt;
   - a key that the setting does not accept, such as Enter or Escape.
-- A key held down (`event.repeat`) is ignored. The Enter that starts the capture is therefore not refused.
+- The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
 - The field shows the text of the setting with spaces. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
 
 ### Bridge to the window
