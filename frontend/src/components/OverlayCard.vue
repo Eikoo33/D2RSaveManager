@@ -4,6 +4,7 @@ import { api, type ItemRecord } from '../api'
 import { t, tCount } from '../i18n'
 import { usePostedHeight } from '../overlayHeight'
 import { moveWindow } from '../overlayMove'
+import { panelOpen } from '../overlayOrders'
 import { sendToShell, type PageMessage } from '../overlayShell'
 import { store } from '../store'
 import CardTools from './CardTools.vue'
@@ -17,7 +18,8 @@ import OverlaySurface from './OverlaySurface.vue'
  * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
  * its buttons, then lists the copies when there are several. It is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
- * changes. The window is made not to take the keyboard: nothing here may need a key.
+ * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
+ * mouse goes through the window to the game: the card then has no button.
  */
 const props = defineProps<{ itemId: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, props.itemId)
@@ -89,6 +91,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     ref="surface"
     kind="card"
     :title="t('itemCard.label')"
+    :bare="panelOpen === false"
     :data-item="itemId"
     @press="moveWindow($event, send)"
   >

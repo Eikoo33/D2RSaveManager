@@ -20,6 +20,7 @@ import {
   moveBuffer,
   readBuffer,
 } from '../moveBuffer'
+import { panelOpen } from '../overlayOrders'
 import { keepRefusal } from '../refusal'
 import { store } from '../store'
 import FavouriteListMenu from './FavouriteListMenu.vue'
@@ -67,6 +68,8 @@ watch(
 
 const root = ref<HTMLElement | null>(null)
 const { open, show, close } = useDropdown(root)
+// the card of a folded overlay draws no button, so no menu either
+watch(panelOpen, close)
 
 /** the lists are read again: one may have been created in the application since the card opened */
 function openLists() {

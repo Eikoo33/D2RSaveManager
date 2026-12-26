@@ -1220,6 +1220,14 @@ describe('rows of the Favourites sub-tab', () => {
 })
 
 describe('card of the overlay', () => {
+  // hidden, they keep their room: the text and the copies do not move when the panel folds or opens
+  it('draws none of its buttons while the panel is folded, and moves nothing', () => {
+    const source = scoped('OverlaySurface')
+    expect(rule(source, '.overlay-surface.bare :deep(button)')).toMatch(/^\s*visibility: hidden;\s*$/)
+    expect(rule(source, '.floats .overlay-head')).toContain('padding-left: 20px;')
+    expect(source).not.toContain('.overlay-head.grip {')
+  })
+
   // the shell makes the window of the card narrower on a screen under 960 logical px (`placement.rs` of d2r-overlay):
   // a card that kept its 304 px would have its close button cut
   it('is never wider than its window', () => {
