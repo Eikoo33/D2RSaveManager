@@ -1202,7 +1202,8 @@ How a property line is built (`backend/crates/d2r-core/src/describe/`):
 flowchart LR
   A[describe_stats] -->|special lines first| L[lines]
   A -->|every other stat| B[stat_text]
-  B --> C[describe]
+  B --> D[resolved_stat_text]
+  D --> C[describe]
   C --> L
   L -->|sorted by decreasing descpriority| R[card]
 ```
@@ -1220,11 +1221,19 @@ flowchart LR
 2. `stat_text` (`stat.rs`):
    1. drops a stat without row or with `descfunc` 0;
    2. applies the per-level value;
-   3. chooses `descstrneg` for a negative value and `descstrpos` otherwise;
-   4. calls `describe(func, key, str2, layer, value, language)`.
-3. `describe`:
+   3. calls `resolved_stat_text`.
+3. `resolved_stat_text` (`stat.rs`):
+   1. chooses `descstrneg` for a negative value and `descstrpos` otherwise;
+   2. calls `describe(func, key, str2, layer, value, language)`.
+4. `describe`:
    1. looks up the text of the key in the item language (`self.text`);
    2. formats it with `text_format::format`, which handles the game's printf-like formats (`%d`, `%+d`, `%0`, `%1`, `%%`) and the French gender variants.
+
+`summed_stat_text` (`stat.rs`) gives the text of a stat summed over several items. It also calls `resolved_stat_text`, with these differences:
+
+- It does not apply the per-level value: the sum is already resolved.
+- It gives nothing for the values by time (functions 17 and 18).
+- It tells whether the text shows a number (`SummedStatText.numbered`). It looks for a digit in the text. A new text with a digit but no value would be wrongly marked. The test `every_summed_text_is_numbered_when_its_number_changes_it` then fails.
 
 **`descval` is not read**. In D2R, the strings themselves carry the place of the value (`%+d to Strength`). Function 12 is the only one that appends the value itself.
 

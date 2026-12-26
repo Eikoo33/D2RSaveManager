@@ -574,7 +574,7 @@ Embedded tables of `donnees/`:
 |---|---|
 | `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
-| `stat` | the text of a stat |
+| `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
 | `stats` | the properties of an item: each stat described, the stats of a group paired into one line |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |

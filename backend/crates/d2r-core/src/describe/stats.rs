@@ -202,7 +202,7 @@ impl ItemDescriber<'_> {
                         &def.dgrp_str_pos,
                         &def.dgrp_str2,
                         0,
-                        value,
+                        i64::from(value),
                         language,
                     )
                     .expect("text of a group");
