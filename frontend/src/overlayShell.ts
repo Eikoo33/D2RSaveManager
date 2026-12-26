@@ -1,5 +1,5 @@
 import { receiveMessage } from './overlayFakeShell'
-import { shortcutState, type ShortcutState } from './overlayShortcut'
+import { receiveOrder, type ShellOrder } from './overlayOrders'
 
 /**
  * Bridge between a page of the overlay and its window (the native shell, `d2r-overlay.exe`). It is the only module that
@@ -34,9 +34,6 @@ export type PageMessage =
   /** height of the surface shown, in logical pixels: the window takes it (overlayHeight.ts) */
   | { type: 'contentHeight'; height: number }
 
-/** what the window tells its page: the shortcut that works, at each change and in answer to `askShortcut` */
-export type ShellOrder = { type: 'shortcut' } & ShortcutState
-
 declare global {
   interface Window {
     /** given by `wry` to the pages of its windows, missing in an ordinary browser */
@@ -55,12 +52,8 @@ export function sendToShell(message: PageMessage, sender?: string) {
   else receiveMessage(message, sender)
 }
 
-/** opens the entry point of the shell, which tells the shortcut that works. Returns the function that closes it */
+/** opens the entry point of the shell, which gives its orders there. Returns the function that closes it */
 export function followShell(): () => void {
-  window.overlayShell = {
-    receive(order) {
-      if (order.type === 'shortcut') shortcutState.value = order
-    },
-  }
+  window.overlayShell = { receive: receiveOrder }
   return () => delete window.overlayShell
 }

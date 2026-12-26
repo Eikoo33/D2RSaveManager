@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Settings } from './api'
 import { config } from './config'
 import { fakeShell, receiveMessage, showView } from './overlayFakeShell'
+import { overlaySearch } from './overlaySearch'
 import type { PageMessage } from './overlayShell'
 import { shortcutState } from './overlayShortcut'
 
@@ -139,6 +140,41 @@ describe('cards of the fake shell', () => {
     openCards('a!', 'b')
     receiveMessage({ type })
     expect(cards()).toEqual(['a!', 'b'])
+  })
+})
+
+describe('chosen row of the search, when a card of the fake shell closes', () => {
+  afterEach(() => (overlaySearch.selected = null))
+
+  it.each<[PageMessage, string | undefined]>([
+    [{ type: 'closeCard' }, 'a'],
+    [{ type: 'closeCards' }, undefined],
+    [{ type: 'fold' }, undefined],
+    [{ type: 'toggle' }, undefined],
+    [{ type: 'openCard', itemId: 'b' }, undefined],
+  ])('is left on %o', (message, sender) => {
+    openCards('a')
+    overlaySearch.selected = 'a'
+    receiveMessage(message, sender)
+    expect(overlaySearch.selected).toBeNull()
+  })
+
+  it.each<[PageMessage, string]>([
+    [{ type: 'closeCards' }, 'its card is pinned'],
+    [{ type: 'openCard', itemId: 'a' }, 'its card is already open'],
+    [{ type: 'quit' }, 'the overlay stops'],
+  ])('stays on %o when %s', (message) => {
+    openCards('a!')
+    overlaySearch.selected = 'a'
+    receiveMessage(message)
+    expect(overlaySearch.selected).toBe('a')
+  })
+
+  it('is the one of the new card, not the one of the card that it replaces', () => {
+    openCards('a')
+    overlaySearch.selected = 'b'
+    receiveMessage({ type: 'openCard', itemId: 'b' })
+    expect(overlaySearch.selected).toBe('b')
   })
 })
 

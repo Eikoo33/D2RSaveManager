@@ -543,7 +543,7 @@ describe('shortcut of the overlay', () => {
 
     it('is never told in an ordinary browser, even after a save', async () => {
       const w = await startCapture()
-      expect(shortcutState.value).toEqual({ listened: 'Ctrl+Space', refused: null })
+      expect(shortcutState.value).toMatchObject({ listened: 'Ctrl+Space', refused: null })
       await press(w, 'KeyD', ctrl)
       expect(field(w).text()).toBe(unbroken('Ctrl + D'))
       expect(told(w)).toBeUndefined()

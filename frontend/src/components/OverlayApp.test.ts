@@ -403,5 +403,8 @@ describe('card opened from the search', () => {
     expect(api.items).toHaveBeenLastCalledWith({ key: 'unique:248' })
     expect(w.get('.card .tooltip .name').text()).toBe('Harlequin Crest')
     expect(w.findAll('.card .copies li')).toHaveLength(2)
+    expect(w.findAll('[aria-selected="true"]')).toHaveLength(1)
+    await w.get('.card .close').trigger('click')
+    expect(w.findAll('[aria-selected="true"]')).toHaveLength(0)
   })
 })
