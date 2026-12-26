@@ -114,6 +114,32 @@
                   "Poison Resist +70%",
                   "Level 3 Venom (6/20 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 132,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 26,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -175,6 +201,32 @@
                   "Fire Resist -30%",
                   "Poison Resist +70%",
                   "Level 3 Venom (5/20 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 140,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 27,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -300,6 +352,16 @@
                   "+100% Enhanced Defense",
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (5/11 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 100,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -541,6 +603,48 @@
                   "Slows Target by 25%",
                   "Damage Reduced by 4"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 270,
+                    "min": 240,
+                    "max": 290,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 171,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 8,
+                    "value": 4,
+                    "min": 4,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 78,
+                    "min": 40,
+                    "max": 85,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 4,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -679,6 +783,16 @@
                   "Freezes target +3",
                   "Cold Resist +50%",
                   "+2 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 80,
+                    "min": 70,
+                    "max": 90,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

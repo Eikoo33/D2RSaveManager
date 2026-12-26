@@ -53,6 +53,16 @@
                   "Fire Resist +46%",
                   "+10% Damage Taken Goes To Mana"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 46,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 to Dexterity",
                   "+15 to Dexterity",
@@ -120,6 +130,15 @@
                   "5% Mana stolen per hit",
                   "10% Life stolen per hit"
                 ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 3,
+                    "min": 2,
+                    "max": 5,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 to Strength",
                   "+15 to Strength",
@@ -184,6 +203,15 @@
                   "Adds 50-75 lightning damage",
                   "5% Mana stolen per hit",
                   "10% Life stolen per hit"
+                ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 2,
+                    "min": 2,
+                    "max": 5,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 to Strength",
@@ -256,6 +284,16 @@
                   "Regenerate Mana 17%",
                   "Cold Resist +40%",
                   "+5 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 40,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 to Energy",

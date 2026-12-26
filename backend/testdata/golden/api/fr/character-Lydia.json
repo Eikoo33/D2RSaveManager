@@ -74,6 +74,24 @@
               "+5% au max. de résistance au Poison",
               "Résistance au Poison : +30%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 19,
+                "min": 15,
+                "max": 25,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 154,
+                "min": 130,
+                "max": 160,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -131,6 +149,16 @@
               "Dégâts réduits de 1",
               "Dégâts magiques réduits de 1",
               "-1 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 54,
+                "min": 50,
+                "max": 60,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -196,6 +224,24 @@
               "+20 à la Dextérité",
               "+20 à l’Énergie"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 162,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 7,
+                "min": 5,
+                "max": 8,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -256,6 +302,16 @@
               "+15 à la Dextérité",
               "Diminue de moitié la durée d’Immobilisation",
               "56% d’or suppl. sur les monstres"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 47,
+                "min": 45,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "Ajoute 131 à 252 pts de dégâts de Froid",
@@ -322,6 +378,48 @@
                 "stat": "lifeLeech",
                 "property": 2,
                 "value": 6
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 20,
+                "min": 10,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 3,
+                "min": 1,
+                "max": 5,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 6,
+                "min": 3,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 5,
+                "min": 3,
+                "max": 5,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -837,6 +935,16 @@
               "24% de chances suppl. d’obtenir des objets magiques",
               "Conditions requises : -30%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 6,
+                "min": 5,
+                "max": 12,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "Récupération très rapide après un coup : +30%"
             ],
@@ -1185,6 +1293,32 @@
                 "value": 36
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 36,
+                "min": 20,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 92,
+                "min": 80,
+                "max": 160,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1442,6 +1576,24 @@
                 "value": 40
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 19,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 240,
+                "min": 150,
+                "max": 250,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1500,6 +1652,16 @@
               "+15 à la défense",
               "+15 à la Dextérité",
               "L’adversaire subit des dégâts de 94 (Selon niv. du perso.)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 139,
+                "min": 120,
+                "max": 150,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1735,6 +1897,16 @@
             "properties": [
               "L’immunité au froid des monstres est brisée.",
               "Résistance au Froid : -70%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": -70,
+                "min": -90,
+                "max": -70,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -2128,6 +2300,24 @@
               "Augmente les points de mana max. de 10%",
               "+5 de mana après chaque victime",
               "+1 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 5,
+                "min": 3,
+                "max": 5,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 89,
+                "min": 80,
+                "max": 130,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

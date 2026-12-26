@@ -69,6 +69,7 @@ An item as the game describes it, in a given language.
   sockets: number,
   properties: string[],
   badges?: Badge[],
+  rolls?: RolledValue[],
   setBonuses: string[],
   socketed: DescribedItem[],
   setKey?: string, setItemId?: number,
@@ -88,6 +89,7 @@ An item as the game describes it, in a given language.
 | `requiredClass` | the class the type of the base is restricted to. `id` as `CharacterInfo.classId` (0 Amazon … 7 Warlock), `name` in the item language. Null when every class can use it |
 | `properties` | the lines as displayed in the game: the stats of the item, of its runeword and of its socketed items (gems, runes, jewels), merged |
 | `badges` | the statistics shown as icons in the item lists, see [Badge](#badge). Absent when there is none |
+| `rolls` | the values the game picked in a range when it made the unique or set item, see [RolledValue](#rolledvalue). Absent when there is none |
 | `socketed` | the socketed items, sorted in socket order |
 | `setKey`, `setItemId` | a set item |
 | `uniqueId` | a unique item (`uniqueitems.txt`) |
@@ -133,6 +135,48 @@ A statistic shown as an icon in the item lists.
 | `text` | `skillTab`: the line without its class, in the item language |
 
 The backend chooses the statistics and their order. The front end draws them (`itemBadges.ts`). No text of a property is read back, so the icons are the same in every language. Rules in [business-rules.md](../functional/business-rules.md).
+
+### RolledValue
+
+A value the game picked in a range when it made a unique or set item.
+
+```ts
+{ place: "properties" | "setBonuses" | "sockets", line?: number,
+  value: number | null, min: number, max: number, inRange: boolean, text?: string }
+```
+
+| Field | Meaning |
+|---|---|
+| `place` | the list of the item that holds the line of the value: `properties` or `setBonuses`. `sockets` stands for the number of sockets, the field `sockets` of the item |
+| `line` | the index of the line in that list. Absent when the card has no line for the value |
+| `value` | the value of the item, without what its sockets add. Null when the item does not hold the property |
+| `min`, `max` | the range of the game tables. `max` is the best value, also in a negative range (-90 to -70) |
+| `inRange` | true when `value` is between `min` and `max`, both included. False when `value` is null |
+| `text` | the text of the roll alone, in the item language. Present only without `line`, and never for `sockets` |
+
+The card has no line for the value in three cases:
+
+| Case | `value` | `text` |
+|---|---|---|
+| `place` is `sockets` | the number of sockets | absent |
+| the item does not hold the property | null | shows `min` |
+| the damage of a socketed jewel hides a two-handed damage | the value of the item | shows `value` |
+
+Examples:
+
+```json
+{ "place": "properties", "line": 7, "value": 34, "min": 30, "max": 50, "inRange": true }
+{ "place": "properties", "line": 1, "value": 207, "min": 250, "max": 300, "inRange": false }
+{ "place": "properties", "value": null, "min": 2, "max": 5, "inRange": false, "text": "+2 to Zeal (Paladin Only)" }
+{ "place": "sockets", "value": 2, "min": 1, "max": 2, "inRange": true }
+```
+
+- The order is that of the properties in the row of the game table. The bonuses of the set come last.
+- The two ends of a damage are two rolls that can have the same `line`.
+- The text of the line can show a higher number than `value`. The line adds the socketed items.
+- `value`, `min` and `max` are the numbers of the save. Some texts write a minus themselves. The roll shown as "-5% to Enemy Fire Resistance" has the `value` 5.
+- A socketed unique jewel has its own `rolls`, in `socketed`.
+- Rules: [Ranges of the variable values of an item](../functional/business-rules.md#ranges-of-the-variable-values-of-an-item).
 
 ## ItemRecord
 

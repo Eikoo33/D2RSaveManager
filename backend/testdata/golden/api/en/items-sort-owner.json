@@ -241,6 +241,16 @@
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (5/11 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 100,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -380,6 +390,16 @@
                   "Monster Fire Immunity is Sundered",
                   "Fire Resist -70%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -450,6 +470,32 @@
                     "value": 26
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 26,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 156,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -513,6 +559,32 @@
                     "stat": "magicFind",
                     "property": 1,
                     "value": 36
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 36,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 92,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -580,6 +652,32 @@
                     "value": 24
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 24,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 144,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -645,6 +743,32 @@
                     "value": 33
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 33,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 104,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 10,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -708,6 +832,32 @@
                     "stat": "magicFind",
                     "property": 1,
                     "value": 36
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 36,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 92,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1068,6 +1218,48 @@
                         "stat": "magicFind",
                         "property": 6,
                         "value": 35
+                      }
+                    ],
+                    "rolls": [
+                      {
+                        "place": "properties",
+                        "line": 1,
+                        "value": 49,
+                        "min": 30,
+                        "max": 50,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 3,
+                        "value": 9,
+                        "min": 5,
+                        "max": 10,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 4,
+                        "value": 3,
+                        "min": 3,
+                        "max": 5,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 6,
+                        "value": 35,
+                        "min": 15,
+                        "max": 35,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 5,
+                        "value": 25,
+                        "min": 25,
+                        "max": 50,
+                        "inRange": true
                       }
                     ],
                     "setBonuses": [],

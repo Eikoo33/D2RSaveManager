@@ -38,11 +38,15 @@ const POISON_MAX: i32 = 58;
 const POISON_LENGTH: i32 = 59;
 const FIRE_RESIST: i32 = 39;
 
-/// A property, its priority and the badge of its stat, if any.
+/// Identifier and layer of a stat.
+pub(super) type StatKey = (i32, i32);
+
+/// A property, its priority, the badge of its stat, if any, and the stats it describes.
 struct Line {
     text: String,
     priority: i32,
     badge: Option<Badge>,
+    stats: Vec<StatKey>,
 }
 
 /// Lines of properties, by decreasing priority, and the badges of their stats, each tied to its
@@ -50,6 +54,8 @@ struct Line {
 pub(super) struct Properties {
     pub(super) lines: Vec<String>,
     pub(super) badges: Vec<Badge>,
+    /// The stats each line describes.
+    pub(super) stats: Vec<Vec<StatKey>>,
 }
 
 /// Lines under construction and stats already described.
@@ -60,12 +66,14 @@ struct Lines {
 }
 
 impl Lines {
-    /// Adds `text` with `priority` and its `badge`, the stats `ids` being described by it.
+    /// Adds `text` with `priority` and its `badge`, the stats `ids`, without parameter, being
+    /// described by it.
     fn add(&mut self, text: String, priority: i32, ids: &[i32], badge: Option<Badge>) {
         self.lines.push(Line {
             text,
             priority,
             badge,
+            stats: ids.iter().map(|&id| (id, 0)).collect(),
         });
         self.consumed.extend_from_slice(ids);
     }
@@ -157,7 +165,12 @@ impl ItemDescriber<'_> {
                 self.stat_text(stat.id, stat.layer, stat.value, character_level, language)
             {
                 let badge = self.stat_badge(stat.id, stat.layer, stat.value, language);
-                lines.add(text, self.priority(stat.id), &[], badge);
+                lines.lines.push(Line {
+                    text,
+                    priority: self.priority(stat.id),
+                    badge,
+                    stats: vec![(stat.id, stat.layer)],
+                });
             }
         }
 
@@ -167,12 +180,14 @@ impl ItemDescriber<'_> {
         let mut properties = Properties {
             lines: Vec::with_capacity(lines.len()),
             badges: Vec::new(),
+            stats: Vec::with_capacity(lines.len()),
         };
         for (property, line) in lines.into_iter().enumerate() {
             if let Some(badge) = line.badge {
                 properties.badges.push(Badge { property, ..badge });
             }
             properties.lines.push(line.text);
+            properties.stats.push(line.stats);
         }
         properties
     }

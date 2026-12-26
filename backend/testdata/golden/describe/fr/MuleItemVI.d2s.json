@@ -170,6 +170,55 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 240,
+          "min": 190,
+          "place": "properties",
+          "value": 214
+        },
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 150,
+          "min": 100,
+          "place": "properties",
+          "value": 119
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 300,
+          "min": 200,
+          "place": "properties",
+          "value": 269
+        },
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 7,
+          "min": 3,
+          "place": "properties",
+          "value": 7
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 6,
+          "min": 3,
+          "place": "properties",
+          "value": 4
+        },
+        {
+          "inRange": true,
+          "max": 2,
+          "min": 1,
+          "place": "sockets",
+          "value": 1
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -254,6 +303,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 170,
+          "min": 150,
+          "place": "properties",
+          "value": 153
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -295,6 +354,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 11,
+          "min": 7,
+          "place": "properties",
+          "value": 9
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -340,6 +409,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 50,
+          "min": 30,
+          "place": "properties",
+          "value": 33
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -584,6 +663,40 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 130,
+          "min": 100,
+          "place": "properties",
+          "value": 117
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 11,
+          "min": 5,
+          "place": "properties",
+          "value": 5
+        },
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 8,
+          "min": 4,
+          "place": "properties",
+          "value": 6
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 18,
+          "min": 10,
+          "place": "properties",
+          "value": 16
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -667,6 +780,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 13
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -712,6 +835,15 @@
       "qualityLabel": "Ensemble",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "max": 5,
+          "min": 2,
+          "place": "sockets",
+          "value": 3
+        }
+      ],
       "runeword": false,
       "setBonuses": [
         "+15 à la Force",
@@ -761,6 +893,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 50,
+          "min": 25,
+          "place": "properties",
+          "value": 33
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -901,6 +1043,16 @@
         "id": 2,
         "name": "Nécromancien"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 150
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -993,6 +1145,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 120,
+          "min": 80,
+          "place": "properties",
+          "value": 102
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1038,6 +1200,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 120,
+          "min": 100,
+          "place": "properties",
+          "value": 102
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1085,6 +1257,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 200,
+          "min": 130,
+          "place": "properties",
+          "value": 162
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1126,6 +1308,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 180,
+          "min": 150,
+          "place": "properties",
+          "value": 173
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1171,6 +1363,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 180,
+          "min": 150,
+          "place": "properties",
+          "value": 162
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1254,6 +1456,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 100,
+          "min": 80,
+          "place": "properties",
+          "value": 93
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1299,6 +1511,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 151
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1344,6 +1566,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 162
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,

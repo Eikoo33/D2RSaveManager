@@ -71,6 +71,55 @@
               "4% de mana volé à chaque coup",
               "+7 à l’absorption de la Foudre"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 214,
+                "min": 190,
+                "max": 240,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 119,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 269,
+                "min": 200,
+                "max": 300,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 7,
+                "min": 3,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 4,
+                "min": 3,
+                "max": 6,
+                "inRange": true
+              },
+              {
+                "place": "sockets",
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -187,6 +236,16 @@
               "+1% de chances de coup mortel (Selon niv. du perso.)",
               "+40 à toutes les résistances"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 153,
+                "min": 150,
+                "max": 170,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -247,6 +306,16 @@
               "Dégâts magiques réduits de 9",
               "Ne peut pas être gelé"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 9,
+                "min": 7,
+                "max": 11,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -304,6 +373,16 @@
               "Ralentit l’adversaire de 25%",
               "+15 à la Force",
               "+8 à la Dextérité"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 33,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -648,6 +727,40 @@
               "Rend +16 PV",
               "+5 à l’absorption du Feu"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 117,
+                "min": 100,
+                "max": 130,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 5,
+                "min": 5,
+                "max": 11,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 6,
+                "min": 4,
+                "max": 8,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 16,
+                "min": 10,
+                "max": 18,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -763,6 +876,16 @@
               "+15% au max. de résistance au Feu",
               "Résistance au Feu : +45%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 13,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -820,6 +943,15 @@
               "Ajoute 50 à 75 pts de dégâts de Foudre",
               "5% de mana volé à chaque coup",
               "10% de vie volée à chaque coup"
+            ],
+            "rolls": [
+              {
+                "place": "sockets",
+                "value": 3,
+                "min": 2,
+                "max": 5,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "+15 à la Force",
@@ -885,6 +1017,16 @@
               "+10 à la Force",
               "+10 à la Dextérité",
               "+33 au Mana"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 33,
+                "min": 25,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1074,6 +1216,16 @@
               "+40 à toutes les résistances",
               "+5 de mana après chaque victime"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 150,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1198,6 +1350,16 @@
               "Résistance au Feu : +75%",
               "Dégâts magiques réduits de 5"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 102,
+                "min": 80,
+                "max": 120,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1258,6 +1420,16 @@
               "Dégâts réduits de 3",
               "Dégâts magiques réduits de 3",
               "100% d’or suppl. sur les monstres"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 102,
+                "min": 100,
+                "max": 120,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1322,6 +1494,16 @@
               "+25% de chances de blessures ouvertes",
               "Empêche les monstres de guérir"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 162,
+                "min": 130,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1382,6 +1564,16 @@
               "Défense augmentée de +173%",
               "+15 à la Dextérité"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 173,
+                "min": 150,
+                "max": 180,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1439,6 +1631,16 @@
               "Immobilise l’adversaire +3",
               "Ne peut pas être gelé",
               "Niveau 9 Orbe gelé (20/50 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 162,
+                "min": 150,
+                "max": 180,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1555,6 +1757,16 @@
               "6% de mana volé à chaque coup",
               "+80% de chances de blessures ouvertes"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 93,
+                "min": 80,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1616,6 +1828,16 @@
               "+250 pts de dégâts de Poison en 6 s",
               "Résistance au Poison : +50%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 151,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1676,6 +1898,16 @@
               "10% de vie volée à chaque coup",
               "+50% de chances de blessures ouvertes",
               "25% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 162,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

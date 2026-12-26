@@ -51,6 +51,16 @@
                   "+10 Defense",
                   "+40 to Life"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -393,6 +403,40 @@
                   "+10% to Lightning Skill Damage",
                   "+26 to Energy"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 3,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 13,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 26,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -460,6 +504,48 @@
                   "+11 Fire Absorb",
                   "+10 Life after each Demon Kill"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 158,
+                    "min": 220,
+                    "max": 260,
+                    "inRange": false
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 11,
+                    "min": 10,
+                    "max": 12,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 160,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 10,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 287,
+                    "min": 270,
+                    "max": 350,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -525,6 +611,16 @@
                   "Adds 29-501 lightning damage",
                   "Adds 176-397 cold damage",
                   "Increased Stack Size"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 206,
+                    "min": 160,
+                    "max": 210,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -592,6 +688,16 @@
                   "Magic Damage Reduced by 1",
                   "-1 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -649,6 +755,16 @@
                   "Damage Reduced by 1",
                   "Magic Damage Reduced by 1",
                   "-1 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1323,6 +1439,40 @@
                   "Poison Resist +47%",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 161,
+                    "min": 140,
+                    "max": 170,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 47,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 10,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1452,6 +1602,16 @@
                   "Cannot Be Frozen",
                   "Level 9 Frozen Orb (20/50 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 162,
+                    "min": 150,
+                    "max": 180,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1520,6 +1680,48 @@
                   "+2 to Redemption (Paladin Only)",
                   "+3 to Light Radius",
                   "Requirements -60%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 264,
+                    "min": 250,
+                    "max": 300,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 208,
+                    "min": 200,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 2,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 4,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 77,
+                    "min": 60,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

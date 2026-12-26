@@ -6,6 +6,7 @@ pub mod item_describer;
 mod name;
 pub(crate) mod required_attributes;
 mod required_level;
+pub mod rolls;
 mod stat;
 pub(crate) mod stats;
 pub mod text_format;

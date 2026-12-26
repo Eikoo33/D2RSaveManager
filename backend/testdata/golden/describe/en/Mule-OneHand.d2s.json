@@ -470,6 +470,32 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 270,
+          "min": 230,
+          "place": "properties",
+          "value": 256
+        },
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 13,
+          "min": 10,
+          "place": "properties",
+          "value": 11
+        },
+        {
+          "inRange": true,
+          "line": 6,
+          "max": 10,
+          "min": 5,
+          "place": "properties",
+          "value": 7
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -516,6 +542,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 160,
+          "min": 140,
+          "place": "properties",
+          "value": 160
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -563,6 +599,40 @@
         "id": 1,
         "name": "Sorceress"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 3,
+          "min": 1,
+          "place": "properties",
+          "value": 3
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 16
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 15
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 23
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -610,6 +680,40 @@
         "id": 1,
         "name": "Sorceress"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 3,
+          "min": 1,
+          "place": "properties",
+          "value": 3
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 19
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 13
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 23
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -749,6 +853,24 @@
         "id": 0,
         "name": "Amazon"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 171
+        },
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 4,
+          "min": 2,
+          "place": "properties",
+          "value": 4
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -796,6 +918,48 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 6,
+          "max": 15,
+          "min": 10,
+          "place": "properties",
+          "value": 12
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 3,
+          "min": 2,
+          "place": "properties",
+          "value": 2
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 3,
+          "min": 2,
+          "place": "properties",
+          "value": 3
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 3,
+          "min": 1,
+          "place": "properties",
+          "value": 1
+        },
+        {
+          "inRange": true,
+          "line": 7,
+          "max": 35,
+          "min": 20,
+          "place": "properties",
+          "value": 33
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -841,6 +1005,16 @@
       "qualityLabel": "Unique",
       "quantity": 37,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 210,
+          "min": 160,
+          "place": "properties",
+          "value": 206
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -887,6 +1061,16 @@
       "qualityLabel": "Unique",
       "quantity": 270,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 210,
+          "min": 150,
+          "place": "properties",
+          "value": 177
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -935,6 +1119,48 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 290,
+          "min": 240,
+          "place": "properties",
+          "value": 270
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 171
+        },
+        {
+          "inRange": true,
+          "line": 8,
+          "max": 7,
+          "min": 4,
+          "place": "properties",
+          "value": 4
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 85,
+          "min": 40,
+          "place": "properties",
+          "value": 78
+        },
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 4,
+          "min": 2,
+          "place": "properties",
+          "value": 4
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1024,6 +1250,40 @@
         "id": 1,
         "name": "Sorceress"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 3,
+          "min": 1,
+          "place": "properties",
+          "value": 3
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 15
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 19
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 25
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1071,6 +1331,40 @@
         "id": 1,
         "name": "Sorceress"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 3,
+          "min": 1,
+          "place": "properties",
+          "value": 3
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 15
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 15
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 25
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1118,6 +1412,40 @@
         "id": 1,
         "name": "Sorceress"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 3,
+          "min": 1,
+          "place": "properties",
+          "value": 3
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 13
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 10
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 26
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1216,6 +1544,40 @@
         "id": 1,
         "name": "Sorceress"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 3,
+          "min": 1,
+          "place": "properties",
+          "value": 3
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 11
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 16
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 28
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1347,6 +1709,32 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 230,
+          "min": 180,
+          "place": "properties",
+          "value": 201
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 13,
+          "min": 7,
+          "place": "properties",
+          "value": 11
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 20,
+          "min": 15,
+          "place": "properties",
+          "value": 17
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1393,6 +1781,32 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 230,
+          "min": 180,
+          "place": "properties",
+          "value": 181
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 13,
+          "min": 7,
+          "place": "properties",
+          "value": 11
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 20,
+          "min": 15,
+          "place": "properties",
+          "value": 17
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,

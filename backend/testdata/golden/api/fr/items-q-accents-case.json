@@ -224,6 +224,48 @@
                   "15% de mana volé à chaque coup",
                   "+46 à toutes les résistances"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 213,
+                    "min": 190,
+                    "max": 240,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 15,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 46,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 1,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 1,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -292,6 +334,32 @@
                   "+7 à toutes les caractéristiques",
                   "+3 à la portée lumineuse"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 256,
+                    "min": 230,
+                    "max": 270,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 11,
+                    "min": 10,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 7,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -359,6 +427,32 @@
                   "+12 à la Dextérité",
                   "+8 à la Vitalité"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 207,
+                    "min": 250,
+                    "max": 300,
+                    "inRange": false
+                  },
+                  {
+                    "place": "properties",
+                    "value": null,
+                    "min": 2,
+                    "max": 5,
+                    "inRange": false,
+                    "text": "+2 à Zèle (Paladin uniquement)"
+                  },
+                  {
+                    "place": "properties",
+                    "value": null,
+                    "min": 100,
+                    "max": 125,
+                    "inRange": false,
+                    "text": "+100 au score d’attaque"
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -425,6 +519,16 @@
                   "+250 pts de dégâts de Poison en 6 s",
                   "Résistance au Poison : +50%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 151,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -490,6 +594,16 @@
                   "Dégâts réduits de 3",
                   "Dégâts magiques réduits de 3",
                   "100% d’or suppl. sur les monstres"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 102,
+                    "min": 100,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

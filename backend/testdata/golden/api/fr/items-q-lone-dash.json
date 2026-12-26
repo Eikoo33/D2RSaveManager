@@ -217,6 +217,32 @@
                   "Résistance au Froid : +20%",
                   "Résistance à la Foudre : +24%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 115,
+                    "min": 75,
+                    "max": 125,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 20,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 24,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": "Natalya's Odium",

@@ -520,7 +520,8 @@ What the readers do:
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
-| `properties/ranges.rs` | whether a property of a unique or set item is a range, and the stat that holds its value |
+| `properties/ranges.rs` | which properties of a unique or set item have a range of values, and the stat that holds the value |
+| `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |
@@ -540,9 +541,10 @@ What the columns are:
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
 | `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle. The collection then leaves it out too, unless its base is a charm |
 | `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 never |
-| `prop1` … `prop12` (`uniqueitems.txt`), `prop1` … `prop9` (`setitems.txt`) | | codes of the properties of the item. An empty column is skipped. A code that `properties.txt` does not have is kept as written |
+| `prop1` … `prop12` | `uniqueitems.txt` | codes of the properties of a unique. An empty column is skipped. A code that `properties.txt` does not have is kept as written |
+| `prop1` … `prop9` | `setitems.txt` | codes of the properties of a set item, read in the same way |
 | `aprop1a` … `aprop5b` | `setitems.txt` | codes of the item's own set bonuses: five lists of two properties. The figure is the number of the list |
-| `par`, `apar` | `uniqueitems.txt`, `setitems.txt` | parameter of each property: a number, or the name of a skill (`skill` of `skills.txt`, in the same case). Another text gives 0 |
+| `par`, `apar` | `uniqueitems.txt`, `setitems.txt` | parameter of each property: a number, or the name of a skill (`skill` of `skills.txt`, whatever the case). Another text gives 0 |
 | `min`, `max`, `amin`, `amax` | `uniqueitems.txt`, `setitems.txt` | minimum and maximum of each property |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
@@ -1079,7 +1081,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)` (with its `properties` and `own_bonuses`), `set_members("<set index>")`, `set_bonuses("<set index>")` |
    | a unique or a set item, a changed `prop…` or `aprop…` | `the_rows_of_the_game_that_have_a_property` | `uniques_and_sets.rs` | the number of rows with a property, and of set items with an own set bonus |
    | a property code of a unique or a set item | `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` | `uniques_and_sets.rs` | the exact list of the codes missing from `properties.txt` |
-   | a skill named by a unique or a set item | `the_skill_names_of_the_game_that_skills_txt_writes_otherwise` | `uniques_and_sets.rs` | the exact list of the names missing from `skills.txt`. Today: `feral rage` of Cerebus, which `skills.txt` writes `Feral Rage` |
+   | a skill named by a unique or a set item | `every_skill_name_of_the_game_gives_its_skill` | `uniques_and_sets.rs` | every name is in `skills.txt`, whatever the case |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game(<kind>).runeword(<string id>)` gives the new `name_key` |
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md) |
    | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
@@ -1087,8 +1089,17 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
+   | a unique or a set item, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range, in each kind of game, and the three rules under this table |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
+
+   The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks three rules on each value with a range:
+
+   - its range does not hold 0;
+   - its text does not show it in another unit;
+   - no other property of the row adds to it.
+
+   When one of these rules fails, `describe/rolls.rs` must handle the new case.
 
 2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)). Replace the strings of `donnees/strings/` together with them:
    - a new unique or set item needs its **name string** (`index` → `item-names.json`);

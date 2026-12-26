@@ -2912,6 +2912,10 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Badge' }
           description: "status badges shown as icons in the item lists, each tied to its line of properties: the stats of charms, jewels, rings and amulets (cm1 cm2 cm3 jew cjw rin amu) and the skill tab of grand charms (cm3); first line of each stat, lines with a negative number left out; skill tab first, then the stats in the order of BadgeStat, then the resistances in the order of the properties; absent when empty"
+        rolls:
+          type: array
+          items: { $ref: '#/components/schemas/RolledValue' }
+          description: "values the game picked in a range when it made the item, in the order of its row of uniqueitems.txt or setitems.txt, the bonuses of the set last; unique and set items only; absent when empty"
         setBonuses: { type: array, items: { type: string } }
         socketed:
           type: array
@@ -2943,6 +2947,18 @@ components:
       enum: [skillTab, minDamage, maxDamage, enhancedDamage, attackSpeed, castRate, life, mana, manaPerKill, lifeLeech,
              manaLeech, runSpeed, poisonDamage, hitRecovery, goldFind, magicFind, fireResist, coldResist, lightningResist,
              poisonResist, allResist]
+    RolledValue:
+      type: object
+      additionalProperties: false
+      required: [place, value, min, max, inRange]
+      properties:
+        place: { type: string, enum: [properties, setBonuses, sockets], description: "where the card shows the value: a line of properties, a line of setBonuses, or the number of sockets" }
+        line: { type: integer, format: int32, minimum: 0, description: "index of its line in the list named by place; absent when the card has no line for it (sockets, value null, damage hidden by a socketed item)" }
+        value: { type: [integer, 'null'], format: int32, description: "value of the item, without what its sockets add; null when the item does not hold this property" }
+        min: { type: integer, format: int32, description: "lowest value of the table" }
+        max: { type: integer, format: int32, description: "highest value of the table, the best one" }
+        inRange: { type: boolean, description: "value between min and max; false when value is null" }
+        text: { type: string, description: "text of the value alone when line is absent, sockets left out: with value, or with min when value is null; in the item language" }
     RequiredClass:
       type: object
       additionalProperties: false

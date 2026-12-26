@@ -138,8 +138,8 @@ fn item_properties(
 }
 
 /// The parameter `text` of a property: its number, else the identifier of the skill of `skills`
-/// it names (`skill` of `skills.txt`, in the same case: `oskill` of Trang-Oul's Avatar and of
-/// Widowmaker), else 0.
+/// it names (`skill` of `skills.txt`, whatever the case: `oskill` of Trang-Oul's Avatar and of
+/// Widowmaker, `skill` of Cerebus), else 0.
 fn param(text: &str, skills: &SkillsAndClasses) -> i32 {
     text.parse()
         .ok()
@@ -831,22 +831,22 @@ mod tests {
         );
     }
 
-    /// The parameters of `table`, in the columns `columns`, that are neither a number nor the
-    /// name of a skill of the game `kind`, as `<*ID> <parameter>`.
-    fn unknown_parameters(kind: GameKind, table: &str, columns: &[String]) -> Vec<String> {
+    /// Checks that every parameter of `table`, in the columns `columns`, is a number or the name
+    /// of a skill of the game `kind`.
+    fn assert_known_parameters(kind: GameKind, table: &str, columns: &[String]) {
         let skills = SkillsAndClasses::game(kind);
         let table = TxtTable::parse(table);
-        (0..table.size())
+        let unknown: Vec<(&str, &str)> = (0..table.size())
             .flat_map(|row| columns.iter().map(move |column| (row, column)))
             .map(|(row, column)| (table.get(row, "*ID"), table.get(row, column)))
             .filter(|(_, text)| !text.is_empty() && text.parse::<i32>().is_err())
             .filter(|(_, text)| skills.skill_named(text).is_none())
-            .map(|(id, text)| format!("{id} {text}"))
-            .collect()
+            .collect();
+        assert_eq!(unknown, []);
     }
 
     #[test]
-    fn the_skill_names_of_the_game_that_skills_txt_writes_otherwise() {
+    fn every_skill_name_of_the_game_gives_its_skill() {
         let of_uniques: Vec<String> = (1..=12).map(|n| format!("par{n}")).collect();
         let of_set_items: Vec<String> = (1..=9)
             .map(|n| format!("par{n}"))
@@ -864,14 +864,11 @@ mod tests {
                 excel!("reign-of-the-warlock", "setitems"),
             ),
         ] {
-            // Cerebus: `skills.txt` writes `Feral Rage`, so the parameter of its property is 0
-            assert_eq!(
-                unknown_parameters(kind, uniqueitems, &of_uniques),
-                ["310 feral rage"]
-            );
-            assert_eq!(unknown_parameters(kind, setitems, &of_set_items), [""; 0]);
+            assert_known_parameters(kind, uniqueitems, &of_uniques);
+            assert_known_parameters(kind, setitems, &of_set_items);
+            // Cerebus writes `feral rage` the skill 232, `Feral Rage` in `skills.txt`
             let cerebus = UniquesAndSets::game(kind).unique(310).expect("a unique");
-            assert_eq!(cerebus.properties[5], range("skill", 0, 1, 2));
+            assert_eq!(cerebus.properties[5], range("skill", 232, 1, 2));
         }
     }
 

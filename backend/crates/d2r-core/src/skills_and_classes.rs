@@ -178,7 +178,7 @@ pub struct ClassDef {
 pub struct SkillsAndClasses {
     /// Skills by identifier.
     skills: HashMap<i32, SkillDef>,
-    /// Identifiers of the skills by name (`skill`).
+    /// Identifiers of the skills by name (`skill`), in lower case.
     ids_by_name: HashMap<String, i32>,
     /// Places of the skills in the trees, by identifier.
     cells: HashMap<i32, SkillTreeCell>,
@@ -205,9 +205,10 @@ impl SkillsAndClasses {
         self.skills.get(&id)
     }
 
-    /// Skill named `name` (`skill`), `None` if unknown.
+    /// Skill named `name` (`skill`) whatever its case, `None` if unknown: `uniqueitems.txt`
+    /// writes `feral rage` the skill `Feral Rage`.
     pub fn skill_named(&self, name: &str) -> Option<&SkillDef> {
-        self.skill(*self.ids_by_name.get(name)?)
+        self.skill(*self.ids_by_name.get(&name.to_lowercase())?)
     }
 
     /// Identifiers of the skills of class `class_id` in the order of the save: sorted by
@@ -277,7 +278,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         .iter()
         .map(|&row| {
             (
-                table.get(row, "skill").to_owned(),
+                table.get(row, "skill").to_lowercase(),
                 table.get_int(row, "*Id"),
             )
         })
@@ -304,7 +305,11 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
             required_level: level_req,
             requires: ["reqskill1", "reqskill2", "reqskill3"]
                 .iter()
-                .filter_map(|column| ids_by_name.get(table.get(row, column)).copied())
+                .filter_map(|column| {
+                    ids_by_name
+                        .get(&table.get(row, column).to_lowercase())
+                        .copied()
+                })
                 .collect(),
             icon: icon_key(name),
         };
@@ -494,7 +499,7 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_is_found_by_its_name_in_the_table() {
+    fn a_skill_is_found_by_its_name_in_the_table_whatever_the_case() {
         let tables = skills(
             "skill\t*Id\tcharclass\tskilldesc\n\
              Fire Arrow\t7\tama\tfire arrow\n\
@@ -505,8 +510,21 @@ mod tests {
         let id = |name| tables.skill_named(name).map(|skill| skill.id);
         assert_eq!(id("Fire Arrow"), Some(7));
         assert_eq!(id("Holy Freeze"), Some(114));
-        assert_eq!(id("fire arrow"), None);
+        // Cerebus writes `feral rage` the skill `Feral Rage`
+        assert_eq!(id("fire arrow"), Some(7));
+        assert_eq!(id("Ice Arrow"), None);
         assert_eq!(id(""), None);
+    }
+
+    #[test]
+    fn no_two_skills_of_the_game_differ_by_the_case_of_their_name_only() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let tables = SkillsAndClasses::game(kind);
+            for skill in tables.skills.values() {
+                let named = tables.skill_named(&skill.skill).map(|named| named.id);
+                assert_eq!(named, Some(skill.id), "{}", skill.skill);
+            }
+        }
     }
 
     #[test]

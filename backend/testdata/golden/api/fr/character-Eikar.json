@@ -67,6 +67,16 @@
               "L’immunité au feu des monstres est brisée.",
               "Résistance au Feu : -70%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": -70,
+                "min": -90,
+                "max": -70,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -486,6 +496,32 @@
                 "value": 26
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 26,
+                "min": 20,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 156,
+                "min": 80,
+                "max": 160,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -599,6 +635,16 @@
               "Défense augmentée de +25%",
               "+10 à la défense",
               "Rend 25% de mana"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 25,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -814,6 +860,32 @@
               "Drain d’Endurance ralenti de 40%",
               "L’adversaire subit des dégâts de 5",
               "34% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 34,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 178,
+                "min": 150,
+                "max": 190,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 5,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1061,6 +1133,16 @@
                 "stat": "allResist",
                 "property": 2,
                 "value": 21
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 21,
+                "min": 20,
+                "max": 30,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1402,6 +1484,40 @@
               "Résistance au Poison : +47%",
               "Répare 1 pts de durabilité en 20 s"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 161,
+                "min": 140,
+                "max": 170,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 47,
+                "min": 40,
+                "max": 70,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 14,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 10,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1459,6 +1575,16 @@
               "Défense augmentée de +100%",
               "Augmente les points de mana max. de 5%",
               "Niveau 3 Venin (5/11 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 100,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1750,6 +1876,40 @@
               "Dégâts magiques réduits de 6",
               "+5% au gain d’exp."
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 49,
+                "min": 40,
+                "max": 50,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 4,
+                "min": 2,
+                "max": 4,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 525,
+                "min": 450,
+                "max": 550,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 6,
+                "min": 5,
+                "max": 8,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1817,6 +1977,64 @@
               "+18 à la Vitalité",
               "+41 à toutes les résistances",
               "+3 pts de vie après chaque victime"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 154,
+                "min": 130,
+                "max": 180,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 1,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 2,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 2,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 18,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 9,
+                "value": 3,
+                "min": 3,
+                "max": 5,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 8,
+                "value": 22,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [
