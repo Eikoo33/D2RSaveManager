@@ -216,7 +216,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4409, in 174 files | 100% | empty |
+| Front end | 4450, in 175 files | 100% | empty |
 | Rust backend | 3691 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -428,7 +428,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/components/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
-- `src/components/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch` before each test, because this module outlives the panel.
+- `src/components/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
+- `src/overlayRecent.test.ts` loads its module again for each start of the page (`vi.resetModules`). The module reads the `localStorage` when it loads.
 - `src/components/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
 - `src/components/OverlaySettings.test.ts` tests the settings view in the page of the overlay. The mocks of the API keep the settings and their version, like the backend.
 - `src/overlay.test.ts` and `src/main.test.ts` import a whole page. The import is slow on `/mnt/c`. Each of these tests has a time limit of its own, 90 s.
@@ -458,7 +459,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
+| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
 | `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |

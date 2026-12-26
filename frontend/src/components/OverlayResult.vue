@@ -47,16 +47,6 @@ const owners = computed(() => {
   gap: 10px;
   min-height: 47px;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-}
-.result:hover {
-  background: color-mix(in srgb, var(--gold) 12%, transparent);
-}
-/* the same gold bar as every selection, over a light gold veil: the game shows through */
-.result[aria-selected='true'] {
-  background: color-mix(in srgb, var(--gold) 28%, transparent);
-  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
 }
 .cell {
   display: grid;

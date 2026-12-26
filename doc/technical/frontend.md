@@ -2114,7 +2114,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 | Composable | File | What it does |
 |---|---|---|
 | `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
-| `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
+| `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items, or of other lines that have an `id` |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
 | `useStatusPolling()` | `statusPolling.ts` | reads the status regularly, then updates what follows it: the settings and `store.revision` |
@@ -4448,6 +4448,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | any other address | `OverlayBand` | 148 × 26 px |
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
+- On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
@@ -4456,13 +4457,21 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 ### Search of the overlay
 
-(`OverlayPanel`, `OverlayResult`, `overlaySearch.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03))
+(`OverlayPanel`, `OverlayResult`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
+
+The text of the field decides which list the panel shows. `mode` of `OverlayPanel` names this list:
+
+| Text, without its outer spaces | `mode` | List shown |
+|---|---|---|
+| empty | `recent` | the [recent searches](#recent-searches-of-the-overlay) |
+| starts with "/" (`isCommand`) | `commands` | the [commands](#commands-of-the-overlay) |
+| any other text | `results` | the results of the search |
 
 `overlaySearch` holds the text, the filter, the chosen row, the results and the reason of a failure. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
 
 **The request.** `searchOverlay()` sends one request with `api.items`, like the Items tab. It asks for the first page of 100 rows.
 
-- A blank text sends no request.
+- A blank text and a command send no request.
 - `QUICK_FILTERS` gives the parameters that each filter adds:
 
   | Filter | `quality` | `category` | `sort` |
@@ -4481,8 +4490,8 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | When `OverlayPanel` searches | Why |
 |---|---|
 | 220 ms after the last key | the text changed |
-| at once, when the text becomes blank | the rows and the message of a failed search leave without delay |
-| at the click on a filter | the filter changed |
+| at once, when the text becomes blank or a command | nothing is asked. The rows and the message of a failed search leave without delay |
+| at once, when the filter alone changes | the user clicked on a filter |
 | when `store.revision` changes | the saves changed |
 | when the last search failed and the backend answers its status (`store.status`) | the backend may answer the search now |
 | when the panel shows | the saves may have changed while it was closed |
@@ -4492,7 +4501,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | Case | What the panel shows |
 |---|---|
 | the answer has not come yet | the rows already on screen |
-| the search failed | its message, in place of the rows, until a search succeeds or the text becomes blank |
+| the search failed | its message, in place of the rows, until a search succeeds, or the text becomes blank or a command |
 | only the status gets no answer (`store.offline`) | the text `offline`, above the rows |
 
 **The keyboard.** The field always keeps the keyboard.
@@ -4500,15 +4509,81 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 - The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
 - A click on a filter or on the ✕ gives the focus back to the field. A press on a row leaves the focus in the field.
 - The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen row.
-- `useListKeys` moves the choice. The first copy of a group stands for its row.
+- The three lists share one `listbox`. `shown` holds the name of the list, its lines and the key of the chosen line. A line has an `id` and, when it can be chosen, a function `run`.
+- `useListKeys` moves the choice among the lines that have a `run`.
+- `chosenLine` holds the key of the chosen recent search or of the chosen command. A change of the text empties it.
 - `overlaySearch.selected` holds the key of the chosen row.
   - `searchOverlay()` empties it when the new results do not hold this key.
-  - `searchOverlay()` also empties it when the text is blank.
+  - `searchOverlay()` also empties it when the text is blank or a command.
   - A failed search keeps it.
-- Enter sends the message `openCard` with the key of the chosen row. Without a chosen row, it sends nothing.
+- Enter calls the `run` of the chosen line. For a result, `run` sends the message `openCard` with the key of the row. Without a chosen line, Enter sends nothing.
 - The field has the type `text`, not `search`. Escape folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
 
 **The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too.
+
+### Recent searches of the overlay
+
+(`overlayRecent.ts`, [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06))
+
+| Name | Role |
+|---|---|
+| `recentSearches` | the texts of the last searches, the newest first |
+| `rememberSearch(text)` | puts a text at the top, without its outer spaces. It removes the same text in another case, then keeps the first 8 |
+
+- `OverlayPanel` calls `rememberSearch` in three cases:
+  - the user presses Enter on a search;
+  - the user opens a card;
+  - the user chooses a recent search.
+- The choice of a recent search writes its text in the field and sets the filter `all`. One watcher follows both, so the page sends one request only.
+- The page keeps the list in its `localStorage`, under the key `d2r.overlay.recentSearches`. The value is a JSON list of texts. No route and no file of the application hold it. [Files of WebView2](storage.md#files-of-webview2) says where this storage is.
+- A value that is not a list of texts gives an empty list.
+- When the browser refuses the storage, the list lasts as long as the page.
+
+### Commands of the overlay
+
+(`overlayCommands.ts`, [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
+
+`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has three fields:
+
+| Field | Role |
+|---|---|
+| `name` | what the user types, with its "/" |
+| `label` | the key of its text |
+| `run` | what it does. The field is missing while the command is not available |
+
+- To make a command available, add its `run`. It then goes up with the available ones by itself.
+- `matchingCommands(text)` gives the commands whose name starts with the first word of the text.
+- `defaultCommand(text)` gives the command that Enter runs without any other choice. This is the command typed in full, otherwise the first available one. When the command typed in full is not available, there is none.
+- `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
+- A command without `run` has `aria-disabled`. When Enter finds no command to run, `refused` shows `overlay.commandNotYet`.
+- The list has the `key` of the `mode`. So the list of the commands starts from its top, even when the results were scrolled.
+
+| Command | What its `run` does |
+|---|---|
+| `/fold` | sends the message `fold` |
+| `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
+| `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts`. `changed()` reads the status and raises `store.revision`. The field is empty by then, so the panel sends no search. If the user has typed a search during the scan, the panel sends it again |
+| `/settings` | sends the message `openSettings` |
+
+**Result of `/backup` and of `/scan`.** `overlayBackup` and `overlayScan` hold these results. They are in a module, so the results outlive the panel. Both have the same fields:
+
+| Field | Content |
+|---|---|
+| `running` | the request runs. The same command does nothing meanwhile |
+| `answer` | the answer of the API. A backup that failed is an answer too |
+| `refusal` | the message of a refused request |
+
+`reports` of `OverlayPanel` turns the results into lines above the list:
+
+| Case | `/backup` | `/scan` |
+|---|---|---|
+| `running` | `backup.running` | `overlay.scanning` |
+| `refusal` | this text, in `.error-text` | this text, in `.error-text` |
+| `answer` | `overlay.backedUp` with the time and the number of files, or `overlay.backedUpNothing` | `overlay.scanned`, with the time of the scan |
+| the run has an `error` | this text alone, in `.error-text` | – |
+| the `gitStatus` of the run is `ERROR` | its `gitMessage` in `.error-text`, under the result of the copy | – |
+
+`forgetAnswers()` removes the answers and the refusals. The panel calls it as soon as the field holds a new text. A new `/backup` or `/scan` calls it too.
 
 ### Card of an item in the overlay
 
@@ -4645,10 +4720,10 @@ flowchart TD
 | Message | What it asks | Who sends it |
 |---|---|---|
 | `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
-| `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings |
+| `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings, the command `/fold` |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
-| `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search |
-| `{"type":"openCard","itemId":"…"}` | open the card of an item, in place of the open card | the choice of a result in the search |
+| `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
+| `{"type":"openCard","itemId":"…"}` | show the card of an item. The shell chooses between an open card and a new one ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The [fake shell](#fake-shell) has one card only | the choice of a result in the search |
 | `{"type":"closeCard"}` | close the card | the ✕ of the card |
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings and the card, when they are shown and when their height changes |
 

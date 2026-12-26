@@ -246,6 +246,8 @@ frontend/src/
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlaySearch.ts  search of the overlay: text, filter, chosen row, results, reason of a failure. The page keeps them
                     until it closes. searchOverlay() searches. QUICK_FILTERS: what each filter asks
+  overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
+  overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
   overlayShortcut.ts  shortcutOf(): writes the shortcut of the overlay from the keys pressed. Used by OverlayShortcut
@@ -297,7 +299,7 @@ frontend/src/
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
-  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems, ItemsView and OverlayPanel
+  listKeys.ts       up / down arrows on a list of items or of other lines (useListKeys): previous or next one selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems, ItemsView and OverlayPanel
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   statusPolling.ts  regular reading of the status (useStatusPolling). It reads the settings again when their version
@@ -2557,7 +2559,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
 | Overlay | `OverlayStage` | the overlay in an ordinary browser, in one page: the band, then only what is open |
 | Overlay | `OverlayBand` | the folded band |
-| Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, messages, time of the data |
+| Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, recent searches, commands, messages, time of the data |
 | Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
