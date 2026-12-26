@@ -1,7 +1,18 @@
+import { shallowRef } from 'vue'
+
 /**
  * Shortcut that opens and folds the overlay (setting `overlayShortcut`), written from the keys that the user presses:
  * `Ctrl+Alt+F5`. The backend accepts this text only: the modifiers in this order, then one key.
  */
+
+/** what the overlay last told about its shortcut, in the form of the setting; null as long as it has told nothing */
+export const shortcutState = shallowRef<ShortcutState | null>(null)
+export interface ShortcutState {
+  /** shortcut that opens the overlay now, null when none does */
+  listened: string | null
+  /** shortcut of the settings that Windows refused, null when it refused none */
+  refused: string | null
+}
 
 /** shortcut of a user who has not chosen one */
 export const DEFAULT_SHORTCUT = 'Ctrl+Space'

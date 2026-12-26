@@ -142,6 +142,8 @@ describe('page of a window of the overlay', () => {
     const posted = nativeShell()
     const w = await open(hash)
     const before = surfaces(w)
+    // the settings ask for the shortcut when they show
+    posted.length = 0
     await button(w, label).trigger('click')
     expect(posted).toEqual([message])
     expect(surfaces(w)).toEqual(before)
@@ -279,6 +281,15 @@ describe('page in an ordinary browser', () => {
     await button(w, 'Open or fold the overlay').trigger('click')
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     expect(frozen()).toBe(false)
+  })
+
+  it('shows nothing any more once the overlay is stopped, until the address changes', async () => {
+    const w = await open('#/card/a/pinned')
+    sendToShell({ type: 'quit' })
+    await flushPromises()
+    expect(surfaces(w)).toEqual([])
+    location.hash = '#/panel'
+    await vi.waitFor(() => expect(surfaces(w)).toEqual(['band', 'Search']))
   })
 
   it('obeys the same orders as in a window, even one that repeats its address', async () => {

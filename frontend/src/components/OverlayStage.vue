@@ -17,7 +17,7 @@ watch(() => props.view, showView, { immediate: true })
 </script>
 
 <template>
-  <div class="stage">
+  <div v-if="!fakeShell.stopped" class="stage">
     <OverlayBand />
     <template v-if="fakeShell.open">
       <OverlaySettings v-if="fakeShell.content === 'settings'" />

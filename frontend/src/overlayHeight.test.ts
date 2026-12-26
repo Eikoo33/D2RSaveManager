@@ -64,7 +64,12 @@ describe('height of a surface of the overlay', () => {
     showView({ name: 'card', itemId: 'unique:1', pinned: false })
     const { w, grow } = open()
     grow(300)
-    expect(fakeShell).toEqual({ open: true, content: 'panel', cards: [{ itemId: 'unique:1', pinned: false }] })
+    expect(fakeShell).toEqual({
+      stopped: false,
+      open: true,
+      content: 'panel',
+      cards: [{ itemId: 'unique:1', pinned: false }],
+    })
     w.unmount()
   })
 })

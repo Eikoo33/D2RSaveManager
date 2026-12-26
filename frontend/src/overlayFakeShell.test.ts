@@ -1,6 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Settings } from './api'
+import { config } from './config'
 import { fakeShell, receiveMessage, showView } from './overlayFakeShell'
 import type { PageMessage } from './overlayShell'
+import { shortcutState } from './overlayShortcut'
 
 beforeEach(() => {
   // the panel keeps its last view once folded: back to the search
@@ -22,7 +25,7 @@ const cards = () => fakeShell.cards.map(({ itemId, pinned }) => itemId + (pinned
 describe('messages received by the fake shell', () => {
   it('opens the panel on the search, then folds it, at each toggle', () => {
     receiveMessage({ type: 'toggle' })
-    expect(fakeShell).toEqual({ open: true, content: 'panel', cards: [] })
+    expect(fakeShell).toEqual({ stopped: false, open: true, content: 'panel', cards: [] })
     receiveMessage({ type: 'toggle' })
     expect(fakeShell.open).toBe(false)
   })
@@ -54,7 +57,7 @@ describe('messages received by the fake shell', () => {
     openCards('a!')
     receiveMessage({ type: 'fold' })
     receiveMessage(message, 'a')
-    expect(fakeShell).toEqual({ open: false, content: 'panel', cards: [{ itemId: 'a', pinned: true }] })
+    expect(fakeShell).toEqual({ stopped: false, open: false, content: 'panel', cards: [{ itemId: 'a', pinned: true }] })
   })
 
   it('opens the settings in the panel, then the search again', () => {
@@ -63,6 +66,25 @@ describe('messages received by the fake shell', () => {
     expect(fakeShell).toMatchObject({ open: true, content: 'settings' })
     receiveMessage({ type: 'openSearch' })
     expect(fakeShell).toMatchObject({ open: true, content: 'panel' })
+  })
+})
+
+describe('shortcut and stop of the fake shell', () => {
+  afterEach(() => void Object.assign(config, { settings: null }))
+
+  it('listens to the shortcut of the settings', () => {
+    config.settings = { overlayShortcut: 'Alt+F5' } as Settings
+    receiveMessage({ type: 'toggle' })
+    receiveMessage({ type: 'askShortcut' })
+    expect(shortcutState.value).toEqual({ listened: 'Alt+F5', refused: null })
+  })
+
+  it('stops with every window, even the pinned cards, until a view is asked', () => {
+    openCards('a!', 'b')
+    receiveMessage({ type: 'quit' })
+    expect(fakeShell).toMatchObject({ stopped: true, open: false, cards: [] })
+    showView({ name: 'panel' })
+    expect(fakeShell).toMatchObject({ stopped: false, open: true })
   })
 })
 
@@ -97,6 +119,15 @@ describe('cards of the fake shell', () => {
     expect(cards()).toEqual(after)
   })
 
+  it('closeCards, from the panel, closes the cards that are not pinned and leaves the panel open', () => {
+    openCards('a!', 'c', 'b!')
+    receiveMessage({ type: 'unpinCard' }, 'b')
+    receiveMessage({ type: 'openCard', itemId: 'd' })
+    receiveMessage({ type: 'closeCards' })
+    expect(cards()).toEqual(['a!'])
+    expect(fakeShell.open).toBe(true)
+  })
+
   it.each(['closeCard', 'pinCard', 'unpinCard'] as const)('%s from the panel does nothing', (type) => {
     openCards('a!', 'b')
     receiveMessage({ type })
@@ -108,16 +139,16 @@ describe('view asked to the fake shell', () => {
   beforeEach(() => showView({ name: 'card', itemId: 'old', pinned: true }))
 
   it.each([
-    [{ name: 'band' }, { open: false, content: 'panel', cards: [] }],
-    [{ name: 'panel' }, { open: true, content: 'panel', cards: [] }],
-    [{ name: 'settings' }, { open: true, content: 'settings', cards: [] }],
+    [{ name: 'band' }, { stopped: false, open: false, content: 'panel', cards: [] }],
+    [{ name: 'panel' }, { stopped: false, open: true, content: 'panel', cards: [] }],
+    [{ name: 'settings' }, { stopped: false, open: true, content: 'settings', cards: [] }],
     [
       { name: 'card', itemId: 'a', pinned: false },
-      { open: true, content: 'panel', cards: [{ itemId: 'a', pinned: false }] },
+      { stopped: false, open: true, content: 'panel', cards: [{ itemId: 'a', pinned: false }] },
     ],
     [
       { name: 'card', itemId: 'a', pinned: true },
-      { open: true, content: 'panel', cards: [{ itemId: 'a', pinned: true }] },
+      { stopped: false, open: true, content: 'panel', cards: [{ itemId: 'a', pinned: true }] },
     ],
   ] as const)('opens what %o needs, and nothing else', (view, state) => {
     showView(view)

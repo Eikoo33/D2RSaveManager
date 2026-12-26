@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type BackupOverview, type Settings, type Status } from '../api'
 import { config } from '../config'
 import { showView } from '../overlayFakeShell'
+import { shortcutState } from '../overlayShortcut'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import OverlayApp from './OverlayApp.vue'
@@ -235,7 +236,7 @@ describe('window of the settings', () => {
     const surface = (await open()).get('.overlay-surface').element
     vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 230 } as DOMRect)
     resized(surface)
-    expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":230}']])
+    expect(postMessage.mock.calls).toContainEqual(['{"type":"contentHeight","height":230}'])
   })
 })
 
@@ -412,6 +413,113 @@ describe('shortcut of the overlay', () => {
     expect(under(w).text()).toBe(HINT)
     await press(w, 'Escape')
     expect(under(w).text()).toBe(HINT)
+  })
+
+  describe('that the overlay listens to', () => {
+    /** the page runs in a window of the overlay: returns the messages it posts */
+    function nativeShell() {
+      const posted: { type: string }[] = []
+      vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
+      return posted
+    }
+    const asked = (posted: { type: string }[]) => posted.filter(({ type }) => type === 'askShortcut').length
+    async function tell(listened: string | null, refused: string | null = null) {
+      window.overlayShell!.receive({ listened, refused, type: 'shortcut' })
+      await flushPromises()
+    }
+    /** line about the shortcut that works: its text, and whether it is an error; nothing when there is none */
+    function told(w: VueWrapper) {
+      const line = w.find('.shortcut .works')
+      return line.exists() ? [line.text(), line.classes('error-text')] : undefined
+    }
+    afterEach(() => (shortcutState.value = null))
+
+    it('is asked when the view shows it, then when the saved one changes', async () => {
+      const posted = nativeShell()
+      const w = await open()
+      expect(posted.filter(({ type }) => type !== 'contentHeight')).toEqual([{ type: 'askShortcut' }])
+      await choose(w, 70)
+      expect(asked(posted)).toBe(1)
+      await field(w).trigger('click')
+      await press(w, 'KeyD', ctrl)
+      expect(asked(posted)).toBe(2)
+    })
+
+    it('is not told when it is the saved one, nor before the overlay knows', async () => {
+      nativeShell()
+      const w = await open()
+      expect(told(w)).toBeUndefined()
+      await tell(null)
+      expect(told(w)).toBeUndefined()
+      await tell('Ctrl+Space')
+      expect(told(w)).toBeUndefined()
+      // the refused one has just been given up for the one that works
+      await tell('Ctrl+Space', 'Alt+F5')
+      expect(told(w)).toBeUndefined()
+    })
+
+    it.each([
+      [
+        'en',
+        'Ctrl+Space',
+        'Windows refused Ctrl + Shift + D: another program uses it. Ctrl + Space still opens the overlay.',
+      ],
+      [
+        'en',
+        null,
+        'Windows refused Ctrl + Shift + D: another program uses it. ' +
+          'The overlay has no shortcut: click its band to open it.',
+      ],
+      [
+        'fr',
+        'Ctrl+Space',
+        "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. Ctrl + Espace ouvre toujours l'overlay.",
+      ],
+      [
+        'fr',
+        null,
+        "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. " +
+          "L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
+      ],
+    ] as const)('is told when Windows refused the saved one: %s, %s', async (language, listened, text) => {
+      nativeShell()
+      const w = await open({ language, overlayShortcut: 'Ctrl+Shift+D' })
+      await tell(listened, 'Ctrl+Shift+D')
+      expect(told(w)).toEqual([text, true])
+      expect(w.get('.works').attributes('role')).toBe('alert')
+    })
+
+    it('stays the former one after a save, until the overlay takes the new one', async () => {
+      nativeShell()
+      const w = await open()
+      await tell('Ctrl+Space')
+      await field(w).trigger('click')
+      await press(w, 'KeyD', ctrl)
+      expect(told(w)).toEqual([
+        'The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it.',
+        false,
+      ])
+      expect(w.get('.works').attributes('role')).toBe('status')
+      await tell('Ctrl+D')
+      expect(told(w)).toBeUndefined()
+    })
+
+    it('is none after a save that follows a refusal, until the overlay takes the new one', async () => {
+      nativeShell()
+      const w = await open()
+      await tell(null, 'Ctrl+Space')
+      await field(w).trigger('click')
+      await press(w, 'KeyD', ctrl)
+      expect(told(w)).toEqual(['The overlay takes this change within about 5 s.', false])
+    })
+
+    it('is never told in an ordinary browser, even after a save', async () => {
+      const w = await startCapture()
+      expect(shortcutState.value).toEqual({ listened: 'Ctrl+Space', refused: null })
+      await press(w, 'KeyD', ctrl)
+      expect(field(w).text()).toBe('Ctrl + D')
+      expect(told(w)).toBeUndefined()
+    })
   })
 
   it('has nothing under its field when another setting is refused', async () => {
