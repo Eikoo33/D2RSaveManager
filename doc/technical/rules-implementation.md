@@ -1050,6 +1050,24 @@ The sources of a part:
 - `Cap`;
 - `Rounding`.
 
+### Advanced statistics
+
+`d2r-core` `statistics/advanced.rs` gives the lines of [Advanced statistics](../functional/business-rules.md#advanced-statistics).
+
+| Function or type | What it does |
+|---|---|
+| `statistics::advanced::character_advanced_lines` | the lines of a character, for a weapon set and a language |
+| `statistics::advanced::mercenary_advanced_lines` | the lines of its mercenary. None without a mercenary of known type and experience |
+| `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
+| `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
+| `StatTotals::layers` | the sums of a statistic, one per parameter |
+| `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text: it then gives no line |
+| `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
+
+- The language is the one of the items (`Languages.items`).
+- The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
+- `value` is in the unit of the save. For `item_howl` (monsters that flee), the text shows `value` × 100 / 128.
+
 ### Resistances
 
 **Where the scrolls are read**: `Character.anya_scrolls` (`d2r-save` `read_quests`):
