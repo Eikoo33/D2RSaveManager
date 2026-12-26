@@ -1253,6 +1253,10 @@ The searched text of an item with sockets holds these words, whatever the item l
 | `sockets 2` | the items with sockets that also have a word starting with 2. The number comes after the word, so it is not a number of sockets |
 | `20% sockets` | the items with sockets that also have a word starting with 20. A number with a sign is not a number of sockets |
 | `25 sockets` | nothing: no item has 25 sockets |
+| `0 sockets` | nothing: the items without sockets hold no word of the sockets |
+| `tab 2 sockets` | the items with exactly 2 sockets that also have a word starting with "tab". The number always goes with the word of the sockets that follows it |
+| `sockets tab 2` | the items with sockets that also have a word starting with "tab" and a word starting with 2 |
+| `2 sock` | the items with a word starting with 2 and a word starting with "sock". The word of the sockets must be whole to follow a number |
 
 **Known limit.** A word finds the words that start with it. So `chasse` also finds the French names that hold "Chasseur", such as "Arc de chasseur". `serti` also finds the French names that hold "serti de gemmes" or "sertie de gemmes".
 

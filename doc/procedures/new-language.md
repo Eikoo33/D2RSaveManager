@@ -458,7 +458,14 @@ The front end reads no game text:
 
 ### F3. Search text
 
-Nothing is language-specific in the search.
+Two sets of words are language-specific in the search. The searched text holds them in every language at once. Add the words of the new language to both:
+
+| Words | Where |
+|---|---|
+| the words of the sockets | `SOCKET_WORDS` of `backend/crates/d2r-core/src/search.rs`, in lower case and without accents |
+| the words of an ethereal item, "ethere ethereal" | `append_item` of `backend/crates/d2r-app/src/scan/search_index.rs` |
+
+The rest of the search is the same for every language.
 
 - The backend normalises the text (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`):
   - NFD decomposition, every combining mark removed;
