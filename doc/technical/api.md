@@ -479,15 +479,47 @@ It is null when its save could not be read.
 
 #### `mercenaryStats`
 
-The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the three fields below. The auras and the skills do not count in them.
+The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the fields below. The auras and the skills do not count in them.
 
 - **`defense`**: a `DetailedValue { base, withItems, sources }`. `withItems` is the defense that the mercenary panel of the game shows. The `SourceLine`s of `sources` add up to it. They come in this order: base, items and set bonuses, then the dexterity of the items.
 - **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line. The bonuses against demons and undead do not count.
-- **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic.
+- **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic. It is null with a usable weapon in each hand.
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. The poison damage can end with a rounding line too. See [data-model.md](data-model.md).
 
-When the mercenary holds two weapons, `attackRating` and `damage` are those of the weapon of the right hand.
+- **`twoWeapons`**: the attack rating and the damages of each weapon of a mercenary who holds two usable weapons. The field is absent in the other cases.
+
+`twoWeapons` is an array of two `WeaponStats`: the weapon of the right hand, then the one of the left hand. The mercenary has one weapon set. So the array has no level for the sets. Its elements are those of [`twoWeapons` of `stats`](#twoweapons-of-stats). Their `withSkills` is always null.
+
+| The mercenary holds | `attackRating` | `damage` | `twoWeapons` |
+|---|---|---|---|
+| no usable weapon, or one | the usual value | the damages | absent |
+| a usable weapon in each hand | it counts all the items, both weapons included | null | the values of each weapon |
+
+Example: a made-up mercenary with two swords. The example leaves out the other fields, the elemental damages and the lines of the sources.
+
+```json
+{
+  "attackRating": { "base": 2745, "withItems": 2745, "sources": [] },
+  "damage": null,
+  "twoWeapons": [
+    {
+      "name": "Grief",
+      "itemId": "044c2505",
+      "attackRating": { "base": 2745, "withItems": 2745, "sources": [] },
+      "damage": [{ "kind": "physical", "min": 734, "max": 760, "seconds": null, "sources": [] }],
+      "withSkills": null
+    },
+    {
+      "name": "Phase Blade",
+      "itemId": "f6382abc",
+      "attackRating": { "base": 2745, "withItems": 2745, "sources": [] },
+      "damage": [{ "kind": "physical", "min": 334, "max": 360, "seconds": null, "sources": [] }],
+      "withSkills": null
+    }
+  ]
+}
+```
 
 #### `defense`, `attackRating` and `damage` of `stats`
 

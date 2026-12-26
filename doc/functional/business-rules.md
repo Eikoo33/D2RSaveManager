@@ -2338,10 +2338,9 @@ The weapon:
 
 A Barbarian can hold two swords ([What each kind wears](#what-each-kind-wears)):
 
-- The weapon is then the one of the right hand.
-- The statistics of the other sword that act on the hits do not count. The rule is the same for a character with [two weapons](#two-weapons-in-hand).
-- The application gives one damage only. This is a choice of the application.
-- What the game shows for two swords is to check.
+- The mercenary holds two weapons when it can use the sword of each hand.
+- Each sword then has its own damage. There is no single damage.
+- The rules are those of [two weapons in hand](#two-weapons-of-a-mercenary).
 
 The base damage of the weapon, in `weapons.txt`:
 
@@ -2561,6 +2560,28 @@ The damages with the skills of weapon set I:
 | total | 541–632 | 136–202 |
 
 Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has no level in it. So no skill changes the values of weapon set II.
+
+###### Two weapons of a mercenary
+
+The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
+
+These rules are deduced from those of a character. They are all to check in the game.
+
+- The table "What counts for each weapon" applies to each sword.
+- The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of its type counts for each sword.
+- The normal damage of a sword counts for this sword alone. It is added after the percents.
+- The poison damage of a sword counts for this sword alone. The poison of the other items counts for both swords. It follows the same [rule](#poison-damage).
+- The [attack rating](#attack-rating-of-the-mercenary) of a sword has the base of the mercenary.
+- No skill counts. So a sword has no value with the skills.
+
+No reference save has a mercenary with two swords. The example below is made up. It is a Barbarian hired in Hell, at level 92, with the two swords of Picsou. It wears nothing else. Its strength is 222.
+
+| Sword | Attack rating | Physical damage | Fire damage |
+|---|---|---|---|
+| right hand: Grief | 2745 | (73–77 + 31–35) × 322 / 100 = 334–360, + 400 = 734–760 | 5–30 |
+| left hand: Phase Blade | 2745 | (73–77 + 31–35) × 322 / 100 = 334–360 | none |
+
+The attack rating is 1520 + 45 × 12 = 2060 for its type, and 5 × (144 − 7) = 685 for its dexterity.
 
 ##### Mastery of a weapon
 
@@ -3039,7 +3060,7 @@ The computation is the one of the [character](#computation-of-the-attack-rating)
 1. **Base**: the attack rating of its type at its level + 5 × (dexterity without items − 7).
 2. **Flat bonus, dexterity and percent**: the same steps as for the character, with the items of the mercenary.
 
-A Barbarian can hold two swords. The attack rating is then the one of the sword of the right hand, as for its [damage](#physical-damage).
+A Barbarian can hold two swords. Each sword then has its own attack rating, as for its [damage](#two-weapons-of-a-mercenary).
 
 | Term | Where it comes from |
 |---|---|

@@ -435,7 +435,7 @@ WeaponStats           { name, itemId, attackRating: DetailedValue, damage: Damag
 WeaponStatsWithSkills { attackRating: ValueWithSkills | null, damage: DamageLine[] | null }
 ```
 
-`twoWeapons` holds the values of each weapon of a character who can use one in each hand. Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand). `statistics::two_weapons` of `d2r-core` computes them.
+`twoWeapons` holds the values of each weapon of a character who can use one in each hand. `MercenaryStats` has a field of the same name, described below. Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand). `statistics::two_weapons` of `d2r-core` computes them.
 
 | Field | Meaning |
 |---|---|
@@ -448,7 +448,8 @@ WeaponStatsWithSkills { attackRating: ValueWithSkills | null, damage: DamageLine
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
                   advanced: AdvancedStatLine[], defense: DetailedValue, attackRating: DetailedValue,
-                  damage: DamageLine[], unusableItems: string[] }
+                  damage: DamageLine[] | null, unusableItems: string[],
+                  twoWeapons?: WeaponStats[] }
 ```
 
 | Field | Meaning |
@@ -459,9 +460,10 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
 | `equippedSources` | its detail by source |
 | `advanced` | its advanced statistics with the items it wears. `[]` when they give none. See `AdvancedStatLine` |
 | `defense` | its defense. The auras and the skills do not count. See `DetailedValue` |
-| `attackRating` | its attack rating. The auras, the skills and the bonuses against demons and undead do not count. See `DetailedValue` |
-| `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. The auras and the skills do not count. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
+| `attackRating` | its attack rating. The auras, the skills and the bonuses against demons and undead do not count. With two weapons, the bonuses of both count. See `DetailedValue` |
+| `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Null with a usable weapon in each hand: the damages of each weapon are then in `twoWeapons`. The auras and the skills do not count. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
 | `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
+| `twoWeapons` | the `WeaponStats` of the weapon of the right hand, then of the left hand. Absent without a usable weapon in each hand. There is no list of weapon sets, because the mercenary has one set. `withSkills` is always null, because its skills do not count. Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary). Computed by `d2r-core` `statistics::two_weapons` |
 
 ```ts
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }

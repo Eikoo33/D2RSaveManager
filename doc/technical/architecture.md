@@ -701,7 +701,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
-| `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::damage` |
+| `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
@@ -927,7 +927,7 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 **Submodule `statistics/damage.rs`.** It gives the damages of a wearer:
 
 - `damage::character_damage(kind, character, WeaponSet)` for a character. It gives none with a usable weapon in each hand;
-- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none without a mercenary of known type and experience.
+- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none without a mercenary of known type and experience, nor with a usable weapon in each hand.
 
 Both give a list of `Damage`:
 
@@ -942,7 +942,6 @@ It is computed from:
 - the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, `BARE_HANDS_DAMAGE` for a character without a usable weapon;
 - the attribute bonuses of a character without a usable weapon: `BARE_HANDS_BONUSES`. A mercenary without a weapon has none;
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
-- the bonuses of a mercenary with two weapons: `attributes::mercenary_hit_totals`. Its damage is the one of the weapon of its right hand;
 - the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
 
 **Submodule `statistics/advanced.rs`.** It gives the lines of the Advanced Stats screen of the game:
@@ -960,11 +959,13 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
-**Submodule `statistics/two_weapons.rs`.** `two_weapons::character_two_weapons(kind, character, WeaponSet)` gives a `HeldWeapon` for each of the two weapons of a character. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. The function returns `None` without a usable weapon in each hand. It reads:
+**Submodule `statistics/two_weapons.rs`.** `two_weapons::character_two_weapons(kind, character, WeaponSet)` gives a `HeldWeapon` for each of the two weapons of a character. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. The function returns `None` without a usable weapon in each hand. `two_weapons::mercenary_two_weapons(kind, character)` does the same for its mercenary, without the skills. They read:
 
-- `attributes::character_hit_totals` for the statistics that count for the hits of a weapon;
-- `passives::weapon_mastery` for the masteries of the weapon;
-- `attack::character_rating` and `damage::weapon_damage` for the values.
+| What | For the character | For the mercenary |
+|---|---|---|
+| the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
+| the masteries of the weapon | `passives::weapon_mastery` | none |
+| the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand).
 
@@ -979,7 +980,7 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 | the damages | `CharacterStats.damage` / `MercenaryStats.damage` (`SourceNames::damages`) |
 | the advanced statistics | `CharacterStats.advanced` / `MercenaryStats.advanced` (`AdvancedStatLine::new`) |
 | the values with the passive skills | `CharacterStats.with_skills` (`StatsWithSkills::new`) |
-| the values of each of two weapons | `CharacterStats.two_weapons` (`WeaponStats::new`) |
+| the values of each of two weapons | `CharacterStats.two_weapons` / `MercenaryStats.two_weapons` (`WeaponStats::new`) |
 | the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
 
 #### quest_names
@@ -1352,7 +1353,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `AdvancedStatLine` | a line of the advanced statistics (`CharacterStats.advanced`, `MercenaryStats.advanced`) |
 | `DetailedValue` | a defense or an attack rating of a wearer |
 | `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of a wearer (`CharacterStats.damage`, `MercenaryStats.damage`) |
-| `WeaponStats`, `WeaponStatsWithSkills` | the attack rating and the damages of each of two weapons (`CharacterStats.two_weapons`) |
+| `WeaponStats`, `WeaponStatsWithSkills` | the attack rating and the damages of each of two weapons (`CharacterStats.two_weapons`, `MercenaryStats.two_weapons`) |
 | `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
 
 - `AdvancedStatLine::new` makes a line from an `AdvancedLine` of `d2r_core::statistics::advanced`.
