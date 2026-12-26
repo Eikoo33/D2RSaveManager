@@ -103,7 +103,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
-[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. Their fields are in the same view. The overlay does not read the place yet.
+[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. Their fields are in the same view. The overlay follows a change of either one within about 5 s, without a restart.
 
 Each key has one anchor in the table below. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -133,7 +133,7 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of cards open at the same time, counted apart in [each place](#number-of-floating-cards); `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
 | settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. At the end of the game, the application asks the overlay to stop, whatever the value |
-| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property |
+| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay follows a change within about 5 s, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
 | settings of the overlay | "Open and fold" | <a id="overlayshortcut"></a>`overlayShortcut` | the keyboard shortcut that opens and folds the overlay; `Ctrl+Space` by default, no property. See [Shortcut of the overlay](#shortcut-of-the-overlay) |
 
 Details of some keys:
@@ -355,6 +355,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The pipe of the overlay cannot be opened or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
 | The page of the panel stops the overlay | `INFO` | `Order of the panel page received: quit` |
 | The overlay takes the shortcut of the settings, at its start or after a change | `INFO` | `The overlay listens to the shortcut <shortcut>` |
+| The overlay goes to another place of the top edge ([`overlayPlace`](#overlayplace)), after a change or at its start | `INFO` | `Overlay place: <left, centre or right>`, in the log of the overlay (detail under the table) |
 | Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The overlay remembers only the last refusal. It does not write the line again while the same shortcut stays refused. It writes the line again if the setting held another shortcut in between |
 | Windows refuses the shortcut to the overlay. Windows has granted it none since its start. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
@@ -388,7 +389,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The dated collections turned off or on ([`datedCollections`](#datedcollections), [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`). Nothing is logged when the value does not change |
 | The opacity of the overlay changes ([`overlayOpacity`](#overlayopacity)) | `INFO` | `Overlay opacity: <n>%` (category `settings`). Nothing is logged when the value does not change |
 | The start of the overlay with the game turned off or on ([`overlayStartWithGame`](#overlaystartwithgame)) | `INFO` | `Start of the overlay with the game turned off` / `Start of the overlay with the game turned on` (category `settings`). Nothing is logged when the value does not change |
-| The place of the overlay changes ([`overlayPlace`](#overlayplace)) | `INFO` | `Overlay place: <left, centre or right>` (category `settings`). Nothing is logged when the value does not change |
+| The place of the overlay changes ([`overlayPlace`](#overlayplace)) | `INFO` | `Overlay place: <left, centre or right>` (category `settings`), in the log of the application. Nothing is logged when the value does not change |
 | The shortcut of the overlay changes ([`overlayShortcut`](#overlayshortcut)) | `INFO` | `Overlay shortcut: <shortcut>` (category `settings`). Nothing is logged when the value does not change |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
 | `settings.json` that cannot be read just before a save | `WARN` | `Settings unreadable before their save, maxFloatingCards kept from memory: <reason>` (category `settings`). The save is made |
@@ -482,6 +483,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A dated collection in progress ended by a restore ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)) or an import ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)). The restore or the import brings a trophy with its start date, so the dated collection in progress was already won | `INFO` | `Dated collection of <mode> in progress ended: a trophy of <from> has its start date; the one in progress set aside in <file>` (or `; nothing set aside`), `<from>` as in the sentence after this table (category `collection`). Logged before the line of the dated collection brought, if any |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
+- The line `Overlay place` exists in two logs:
+  - The overlay writes it when it goes to another place. It starts at the centre. So it writes nothing at its start when the setting is the centre.
+  - The application writes it when the setting changes.
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.

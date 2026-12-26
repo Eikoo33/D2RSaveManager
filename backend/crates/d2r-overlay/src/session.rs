@@ -6,6 +6,7 @@ use std::cell::Cell;
 use std::ops::ControlFlow;
 use std::time::{Duration, Instant};
 
+use d2r_app::settings::overlay_place::OverlayPlace;
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 use global_hotkey::hotkey::HotKey;
 use tao::dpi::{LogicalSize, PhysicalPosition};
@@ -131,7 +132,9 @@ impl<S: System> Session<S> {
         let interface_url = &launch.interface_url;
         let chosen = chosen_screen(&system, target).ok_or("no main screen")?;
         let monitor = chosen.monitor;
-        let places = monitor.places();
+        // until the settings say another one
+        let place = OverlayPlace::default();
+        let places = monitor.places(place);
         let window = |system: &S, place: Place, visible: bool, focusable: bool| {
             let look = WindowLook::at(place, &monitor, visible, focusable);
             system.window(target, look)
@@ -172,6 +175,7 @@ impl<S: System> Session<S> {
                 button,
                 interface_url: interface_url.clone(),
                 places,
+                place,
                 monitor,
                 visible,
                 next_look: None,
@@ -233,10 +237,6 @@ struct Surface<S: System> {
 struct Card<S: System> {
     id: CardId,
     surface: Surface<S>,
-    /// The screen where it opened: it stays there when the overlay goes to another one.
-    monitor: Monitor,
-    /// Its width, in logical pixels.
-    width: f64,
 }
 
 /// The windows, then the system that they come from, closed after them.
@@ -244,12 +244,14 @@ struct Windows<S: System> {
     /// The cards, the oldest window first.
     cards: Vec<Card<S>>,
     panel: Surface<S>,
-    /// Kept open: no command changes it.
+    /// Kept open: it only moves.
     band: Surface<S>,
     button: S::Window,
     interface_url: String,
     places: Places,
-    /// The screen of the band and of the panel, where the next card opens.
+    /// Where the band and the panel stand on the top edge of their screen.
+    place: OverlayPlace,
+    /// The screen of every window.
     monitor: Monitor,
     /// Whether a card is visible at its opening.
     visible: bool,
@@ -282,6 +284,31 @@ impl<S: System> Windows<S> {
         } else {
             Some(Foreground::Other)
         }
+    }
+
+    /// Puts the band, its button and the panel at `place` of the top edge of `monitor`, and gives
+    /// the new places of the windows. The open cards are not moved here.
+    fn go_to(&mut self, monitor: Monitor, place: OverlayPlace) -> Places {
+        let places = monitor.places(place);
+        // on the same screen, they have their size already
+        let resized = monitor != self.monitor;
+        for (window, place) in [
+            (&self.band.window, places.band),
+            (&self.button, places.button),
+            (&self.panel.window, places.panel),
+        ] {
+            let corner = look::corner(place.left, place.top, &monitor);
+            self.system.move_to(window, corner);
+            if resized {
+                // after the move: a logical size follows the scale of the screen of its window
+                let size = LogicalSize::new(place.width, place.height);
+                self.system.resize(window, size);
+            }
+        }
+        self.monitor = monitor;
+        self.place = place;
+        self.places = places;
+        places
     }
 
     /// Whether `window`, in the foreground, is one of the game. Looking for its process is long:
@@ -330,22 +357,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         let chosen = chosen_screen(&windows.system, self.target)
             .filter(|chosen| chosen.monitor != windows.monitor)?;
         tracing::info!("Overlay moved to {chosen}");
-        let monitor = chosen.monitor;
-        let places = monitor.places();
-        for (window, place) in [
-            (&windows.band.window, places.band),
-            (&windows.button, places.button),
-            (&windows.panel.window, places.panel),
-        ] {
-            let corner = look::corner(place.left, place.top, &monitor);
-            windows.system.move_to(window, corner);
-            // after the move: a logical size follows the scale of the screen of its window
-            let size = LogicalSize::new(place.width, place.height);
-            windows.system.resize(window, size);
-        }
-        windows.monitor = monitor;
-        windows.places = places;
-        Some(places)
+        Some(windows.go_to(chosen.monitor, windows.place))
     }
 
     fn show_panel(&mut self) -> Result<bool, Failure> {
@@ -393,8 +405,6 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         cards.push(Card {
             id: card,
             surface: Surface { page, window },
-            monitor: *monitor,
-            width: place.width,
         });
         Ok(())
     }
@@ -415,7 +425,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
 
     fn move_card(&mut self, card: CardId, left: f64, top: f64) {
         self.windows.on_card(card, |windows, card| {
-            let corner = look::corner(left, top, &card.monitor);
+            let corner = look::corner(left, top, &windows.monitor);
             windows.system.move_to(&card.surface.window, corner);
         });
     }
@@ -444,7 +454,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
 
     fn resize_card(&mut self, card: CardId, height: f64) {
         self.windows.on_card(card, |windows, card| {
-            let size = LogicalSize::new(card.width, height);
+            let size = LogicalSize::new(windows.places.card.width, height);
             windows.system.resize(&card.surface.window, size);
         });
     }
@@ -454,6 +464,16 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
             shortcut, system, ..
         } = &mut *self.windows;
         shortcut.follow(wanted, |key| system.take_shortcut(key))
+    }
+
+    /// An open panel moves too.
+    fn take_place(&mut self, place: OverlayPlace) -> Option<Places> {
+        let windows = &mut *self.windows;
+        if windows.place == place {
+            return None;
+        }
+        tracing::info!("Overlay place: {}", place.key());
+        Some(windows.go_to(windows.monitor, place))
     }
 
     /// The order is lost when the page is not loaded yet: the page asks for it once it is.
@@ -481,6 +501,7 @@ mod tests {
     use std::sync::LazyLock;
     use std::time::{Duration, Instant};
 
+    use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
     use global_hotkey::hotkey::HotKey;
@@ -1081,7 +1102,7 @@ mod tests {
 
     /// The main screen is narrow: its cards are too.
     #[test]
-    fn a_pinned_card_stays_on_its_screen_when_the_overlay_goes_to_another() {
+    fn a_pinned_card_goes_with_the_overlay_to_another_screen_and_back() {
         let narrow = Some(Screen {
             width: 480,
             height: 800,
@@ -1101,30 +1122,33 @@ mod tests {
         done(from_card(PageMessage::PinCard), None);
         done(Event::ShortcutPressed, None);
 
-        let opened = done(Event::ShortcutPressed, GAME_ON_SECOND);
-        let of_card = |gesture: &&String| gesture.contains("card 0");
-        let of_card: Vec<_> = opened.iter().filter(of_card).collect();
-        assert_eq!(of_card, ["enable the page of card 0"]);
-        let created = done(open_card("8"), GAME_ON_SECOND);
-        assert_eq!(created[0], "create card 1 at 3872, 152, 304 x 474, visible");
-
-        done(from_card(PageMessage::GrabCard), GAME_ON_SECOND);
-        let moved = done(from_card(PageMessage::MoveCard(-20, 10)), GAME_ON_SECOND);
-        assert_eq!(moved, ["move card 0 to 308, 70"]);
-        let resized = done(height(CARD, 200), GAME_ON_SECOND);
-        assert_eq!(resized, ["resize card 0 to 152 x 200"]);
-
-        // no longer pinned, it closes for the next item, which opens where the overlay is
-        let close = Event::Page(Window::Card(CardId(1)), PageMessage::CloseCard);
-        done(close, GAME_ON_SECOND);
-        done(from_card(PageMessage::UnpinCard), GAME_ON_SECOND);
-        let replaced = done(open_card("9"), GAME_ON_SECOND);
+        let of_card = |gestures: Vec<String>| {
+            let mut gestures = gestures;
+            gestures.retain(|gesture| gesture.contains("card 0"));
+            gestures
+        };
         assert_eq!(
-            replaced[..3],
+            of_card(done(Event::ShortcutPressed, GAME_ON_SECOND)),
             [
-                "end of the page of card 0",
-                "end of card 0",
-                "create card 2 at 3872, 152, 304 x 474, visible",
+                "enable the page of card 0",
+                "move card 0 to 2576, 152",
+                "resize card 0 to 304 x 474",
+            ]
+        );
+        // it then moves and grows on this screen
+        done(from_card(PageMessage::GrabCard), GAME_ON_SECOND);
+        let moved = done(from_card(PageMessage::MoveCard(-20, 0)), GAME_ON_SECOND);
+        assert_eq!(moved, ["move card 0 to 2536, 152"]);
+        let resized = done(height(CARD, 200), GAME_ON_SECOND);
+        assert_eq!(resized, ["resize card 0 to 304 x 200"]);
+
+        done(Event::ShortcutPressed, None);
+        assert_eq!(
+            of_card(done(Event::ShortcutPressed, None)),
+            [
+                "enable the page of card 0",
+                "move card 0 to 308, 26",
+                "resize card 0 to 152 x 200",
             ]
         );
     }
@@ -1183,6 +1207,84 @@ mod tests {
                 follow(&mut session, &[Event::ShortcutPressed]);
             }
         }
+    }
+
+    /// The overlay starts at the centre. The windows keep their size, and an open panel moves too.
+    #[test]
+    fn a_new_place_moves_the_band_its_button_and_the_panel_once_folded_or_open() {
+        for opening in [&[][..], &[Event::ShortcutPressed]] {
+            let (mut session, gestures) = started("");
+            follow(&mut session, opening);
+            for (place, moved) in [
+                (OverlayPlace::Centre, None),
+                (OverlayPlace::Left, Some(["16, 0", "70, 0", "16, 26"])),
+                (OverlayPlace::Left, None),
+                (
+                    OverlayPlace::Right,
+                    Some(["1756, 0", "1810, 0", "1264, 26"]),
+                ),
+                (OverlayPlace::Centre, Some(["886, 0", "940, 0", "640, 26"])),
+            ] {
+                gestures.taken();
+                let chosen = Event::PlaceChosen(place);
+                let ((), logs) = captured(|| follow(&mut session, &[chosen]));
+                let moves = moved.map(|corners| {
+                    let windows = NAMES.iter().zip(corners);
+                    windows.map(|(name, corner)| format!("move {name} to {corner}"))
+                });
+                let moves: Vec<_> = moves.into_iter().flatten().collect();
+                assert_eq!(gestures.taken(), moves, "{place:?}");
+                let line = format!("Overlay place: {}", place.key());
+                let line = moved.map(|_| (Level::INFO, line));
+                assert_eq!(logs, Vec::from_iter(line));
+            }
+        }
+    }
+
+    #[test]
+    fn a_card_opens_beside_the_panel_at_its_new_place_and_the_open_one_stays() {
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            from_card(PageMessage::PinCard),
+            Event::PlaceChosen(OverlayPlace::Right),
+            open_card("8"),
+        ];
+        let (gestures, _) = after("", &events);
+        let moved = |gesture: &String| gesture.starts_with("move card");
+        assert!(!gestures.iter().any(moved), "{gestures:?}");
+        let second = "create card 1 at 944, 60, 304 x 728, visible".to_owned();
+        assert!(gestures.contains(&second), "{gestures:?}");
+    }
+
+    #[test]
+    fn the_overlay_keeps_its_place_on_the_screen_of_the_game() {
+        let (mut session, gestures) = started("");
+        follow(&mut session, &[Event::PlaceChosen(OverlayPlace::Left)]);
+        session.windows.system.game.set(GAME_ON_SECOND);
+        gestures.taken();
+        follow(&mut session, &[Event::ShortcutPressed]);
+        assert_eq!(
+            gestures.taken()[..6],
+            [
+                "move the band to 1952, 100",
+                "resize the band to 148 x 26",
+                "move the button to 2060, 100",
+                "resize the button to 40 x 26",
+                "move the panel to 1952, 152",
+                "resize the panel to 640 x 474",
+            ]
+        );
+        // changed there, it stays on that screen
+        follow(&mut session, &[Event::PlaceChosen(OverlayPlace::Right)]);
+        assert_eq!(
+            gestures.taken(),
+            [
+                "move the band to 4152, 100",
+                "move the button to 4260, 100",
+                "move the panel to 3168, 152",
+            ]
+        );
     }
 
     #[test]
