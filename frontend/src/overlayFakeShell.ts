@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import { config } from './config'
+import { receiveOrder } from './overlayOrders'
 import type { PageMessage } from './overlayShell'
-import { shortcutState } from './overlayShortcut'
 import type { OverlayView } from './overlayViews'
 
 /**
@@ -20,37 +20,52 @@ export const fakeShell = reactive({
   cards: [] as { itemId: string; pinned: boolean }[],
 })
 
-function closeCards() {
-  fakeShell.cards = fakeShell.cards.filter((c) => c.pinned)
+type Card = (typeof fakeShell.cards)[number]
+
+/** closes the cards that the test finds, and tells it to the panel */
+function closeCards(isClosed: (card: Card) => boolean) {
+  const closed = fakeShell.cards.filter(isClosed)
+  fakeShell.cards = fakeShell.cards.filter((c) => !closed.includes(c))
+  for (const { itemId } of closed) receiveOrder({ type: 'cardClosed', itemId })
+}
+const isUnpinned = (card: Card) => !card.pinned
+function tellPanel() {
+  receiveOrder({ type: 'panel', open: fakeShell.open })
+}
+function setOpen(open: boolean) {
+  fakeShell.open = open
+  tellPanel()
 }
 function fold() {
-  fakeShell.open = false
-  closeCards()
+  setOpen(false)
+  closeCards(isUnpinned)
 }
 
 /** a new item replaces the last card that is not pinned; its card is already there when it is open */
 function openCard(itemId: string) {
   if (fakeShell.cards.some((c) => c.itemId === itemId)) return
-  const replaced = fakeShell.cards.filter((c) => !c.pinned).at(-1)
-  fakeShell.cards = [...fakeShell.cards.filter((c) => c !== replaced), { itemId, pinned: false }]
+  const replaced = fakeShell.cards.filter(isUnpinned).at(-1)
+  closeCards((c) => c === replaced)
+  fakeShell.cards.push({ itemId, pinned: false })
 }
 
 /** shows a view alone, with what it needs around it: a card stands beside the open panel */
 export function showView(view: OverlayView) {
   fakeShell.stopped = false
-  fakeShell.open = view.name !== 'band'
+  setOpen(view.name !== 'band')
   fakeShell.cards = view.name === 'card' ? [{ itemId: view.itemId, pinned: view.pinned }] : []
   if (fakeShell.open) fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
 }
 
 /**
- * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something; folding
- * closes the cards not pinned, and the next opening shows the last view again, the search or the settings. `sender` is
+ * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something, and
+ * `askPanel` gets its answer; folding closes the cards not pinned, and the next opening shows the last view again, the search or the settings. `sender` is
  * the item of the card that sends the message: what a card asks for itself does nothing without it.
  */
 export function receiveMessage(message: PageMessage, sender?: string) {
+  if (message.type === 'askPanel') return tellPanel()
   if (!fakeShell.open) {
-    fakeShell.open = message.type === 'toggle'
+    if (message.type === 'toggle') setOpen(true)
     return
   }
   switch (message.type) {
@@ -66,16 +81,17 @@ export function receiveMessage(message: PageMessage, sender?: string) {
     case 'openCard':
       return openCard(message.itemId)
     case 'closeCards':
-      return closeCards()
+      return closeCards(isUnpinned)
     case 'askShortcut':
+    case 'settingsSaved':
       // it takes the shortcut of the settings at once, whatever Windows would say; the view asks once it has read them
-      shortcutState.value = { listened: config.settings!.overlayShortcut, refused: null }
+      receiveOrder({ type: 'shortcut', listened: config.settings!.overlayShortcut, refused: null })
       break
     case 'quit':
       Object.assign(fakeShell, { stopped: true, open: false, cards: [] })
       break
     case 'closeCard':
-      fakeShell.cards = fakeShell.cards.filter((c) => c.itemId !== sender)
+      closeCards((c) => c.itemId === sender)
       break
     case 'pinCard':
     case 'unpinCard':

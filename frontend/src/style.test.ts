@@ -1220,6 +1220,41 @@ describe('rows of the Favourites sub-tab', () => {
 })
 
 describe('card of the overlay', () => {
+  it('is never higher than its window: its head and its buttons stay, its copies give their height, then its text', () => {
+    const surface = scoped('OverlaySurface')
+    const card = scoped('OverlayCard')
+    const height = rule(surface, '.overlay-surface.floats')
+    // one more pixel: the window rounds its height down to a pixel of the screen, which would call a scroll bar
+    expect(height).toContain('max-height: calc(var(--screen-height) + 1px);')
+    expect(height).toContain('overflow: clip;')
+    expect(rule(surface, '.floats .overlay-head')).toContain('flex: none;')
+    expect(rule(surface, '.floats .overlay-content')).toContain('min-height: 0;')
+    expect(rule(scoped('OverlayCardActions'), '.card-actions')).toContain('flex: none;')
+    expect(rule(card, '.copies')).toContain('flex: 0 1000000 auto;')
+    expect(rule(card, '.copies')).toContain('min-height: 104px;')
+    expect(rule(card, '.copies .scroll')).toContain('max-height: 240px;')
+    expect(rule(card, '.text')).toContain('overflow: hidden auto;')
+  })
+
+  // a bar that took some width would cut the lines elsewhere: the text would need another height, and call it again
+  it('keeps the lines of its text whether they scroll or not', () => {
+    expect(rule(scoped('OverlaySurface'), '.floats .overlay-content')).toContain('container-type: inline-size;')
+    expect(rule(scoped('OverlayCard'), '.text > .tooltip')).toContain('width: 100cqw;')
+  })
+
+  it('never scrolls the page of its window, which the panel still does on a low screen', () => {
+    expect(rule(css, ':root:has(> body > #app > .overlay-surface.floats)')).toContain('overflow: hidden;')
+    expect(rule(css, ':root.overlay')).not.toContain('overflow')
+  })
+
+  // hidden, they keep their room: the text and the copies do not move when the panel folds or opens
+  it('draws none of its buttons while the panel is folded, and moves nothing', () => {
+    const source = scoped('OverlaySurface')
+    expect(rule(source, '.overlay-surface.bare :deep(button)')).toMatch(/^\s*visibility: hidden;\s*$/)
+    expect(rule(source, '.floats .overlay-head')).toContain('padding-left: 20px;')
+    expect(source).not.toContain('.overlay-head.grip {')
+  })
+
   // the shell makes the window of the card narrower on a screen under 960 logical px (`placement.rs` of d2r-overlay):
   // a card that kept its 304 px would have its close button cut
   it('is never wider than its window', () => {

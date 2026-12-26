@@ -241,7 +241,6 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     </template>
     <template #tools>
       <OverlayButton icon="settings" :label="t('settings')" @click="sendToShell({ type: 'openSettings' })" />
-      <OverlayButton icon="fold" :label="t('overlay.fold')" @click="sendToShell({ type: 'fold' })" />
     </template>
 
     <div v-if="mode !== 'commands'" class="filters" role="group" :aria-label="t('items.quality')">

@@ -149,8 +149,8 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--gold-deep` | `#6e5630` | the thin lines of the frames: text buttons, item cards, scroll bars |
 | `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items; "Unidentified". Never for the text of an error message |
 | `--game-red` | `#ff4d4d` | the red of the texts of the game |
-| `--error` | `#ff6b5e` | text of an error message only |
-| `--ok` / `--ok-border` | `#9fd49a` / `#35603a` | what went well, and the border of its badge |
+| `--error` | `#ff6b5e` | text of an error message; the dot of the band of the overlay while the game does not run |
+| `--ok` / `--ok-border` | `#9fd49a` / `#35603a` | what went well, and the border of its badge; the dot of the band of the overlay while the game runs |
 | `--warn` / `--warn-border` | `#ffcc66` / `#6b5320` | a warning that does not stop the action, and the border of its badge |
 | `--automatic` / `--automatic-border` | `#9fc7e8` / `#2f4a61` | what the application does by itself, and the border of its badge |
 | `--duplicate` | `#ff9a3c` | something duplicated |
@@ -188,8 +188,14 @@ Where each one is used:
   - a failed run of the history of the backups: the causes of the failure, the bar on the left of the row and its faint background (7 % of `--game-red`);
   - a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip` (the item card);
   - the Warlock class: the name of a Warlock and the border of its portrait (`CLASS_COLOR` of `classIcons.ts`).
-- **`--error`**: the text of an error message (`.error-text`). Its ratios are in [Contrast of the texts](#contrast-of-the-texts) ([`ENF-06`](../functional/functional-specification.md#enf-06)).
-- **`--ok`**: the detected git repository of the Backups settings, the result of a backup that copied files, the outcome of a restore, a history run that changed something, the bar and the percentage of a complete collection or category. A soft green, paler than the green of sets.
+- **`--error`**: the text of an error message (`.error-text`), and the dot of the [band of the overlay](#surfaces-of-the-overlay) while the game does not run. Its ratios are in [Contrast of the texts](#contrast-of-the-texts) ([`ENF-06`](../functional/functional-specification.md#enf-06)).
+- **`--ok`**: a soft green, paler than the green of sets. It is used for:
+  - the detected git repository of the Backups settings;
+  - the result of a backup that copied files;
+  - the outcome of a restore;
+  - a history run that changed something;
+  - the bar and the percentage of a complete collection or category;
+  - the dot of the [band of the overlay](#surfaces-of-the-overlay) while the game runs.
 - **`--warn`**: the text of a notice, of a `warn` badge and of a warning line; the ★ of a quest reward still to collect. It is never the gold of what is chosen.
 - **`--duplicate`**:
   - *(TASK-49)* the duplicated identifier mark ⧉ (`DuplicateMark`);
@@ -821,6 +827,19 @@ The panel shows the search or the settings.
 | the head of the card | the ornament band |
 | the content of the card | very dark stone |
 
+**Band.** A dot is on its left, an arrow in the middle and the place of a count on its right.
+
+| Dot | Colour | Tip |
+|---|---|---|
+| the game runs | `--ok` | "The game is running." / "Le jeu est lancé." |
+| the game does not run | `--error` | "The game is not running." / "Le jeu n'est pas lancé." |
+| nothing is known yet | `--muted` | none |
+
+- The dot is 8 px wide.
+- `--error` is the red that goes with `--ok`. It is the lighter red. So the dot stays visible above a dark scene. `--red` is for the borders.
+- The tips of the band show only when the page is open in a browser.
+- In the real overlay, the mouse goes through the band. Its tips never show. The colour of the dot is then the only signal on the screen.
+
 **Card of an item.** The card is 304 px wide.
 
 The card has up to four parts, from top to bottom:
@@ -852,6 +871,11 @@ The copy described stands out in the list of the copies:
 
 The list of the copies shows five copies and a half, then scrolls. The half copy tells that the list goes on.
 
+**Fixed card.** The card never slides inside its window. Its head and its two buttons always stay in view. When the window is too low:
+
+1. The list of the copies gets shorter first, down to a copy and a half.
+2. If this is not enough, the description scrolls in its own area, between the head and the buttons. Its bar is over its right padding.
+
 A message can take the place of the item in three cases:
 
 - the item is loading;
@@ -860,7 +884,9 @@ A message can take the place of the item in three cases:
 
 The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
 
-**Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The rest of the card does not change, whether the overlay is open or folded. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
+**Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
+
+**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. So nothing moves in the card when the overlay folds or opens. There is one exception. An open menu of the lists closes, and the card gets shorter.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
@@ -914,7 +940,13 @@ The row of a command has three parts:
 
 The head, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Four parts scroll with a bar: the list of the panel, a long result of a command, the copies of a card and its menu of the favourite lists. A card higher than its window scrolls with the wheel, without a bar.
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Five parts scroll with a bar:
+
+- the list of the panel;
+- a long result of a command;
+- the copies of a card;
+- the description of a card, when the window is too low;
+- the menu of the favourite lists of a card.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 
@@ -927,14 +959,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
   - A smaller button beside it gives the default shortcut back. It shows only when the saved shortcut is not the default one.
   - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
   - The name of a shortcut always stays on one line.
-  - A second line shows only when the saved shortcut does not open the overlay:
-
-    | Case | Colour of the line |
-    |---|---|
-    | the overlay has not taken the change yet | `--muted` |
-    | Windows refused the shortcut | `--error` |
-
-    This line does not show as long as the overlay has said nothing about its shortcut.
+  - A second line shows only when Windows refused the saved shortcut. It is in `--error`.
 - The [mockup](../design/overlay-v1-mockup/README.md) also shows three checkboxes for the pinned cards, the mouse and the new finds. They do not exist yet.
 - There is no choice of the screen.
 - There is no "Save" button. A choice is saved as soon as it is made.
@@ -944,10 +969,12 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 
 | Where the arrow is | Direction |
 |---|---|
-| the band | down, whether the panel is folded or open |
-| the button "Fold (Esc)" / "Replier (Échap)", in the head of the search and of the settings | up |
+| the band, while the panel is folded | down. The tip says "Open the overlay" / "Ouvrir l'overlay" |
+| the band, while the panel is open | up. The tip says "Fold the overlay (Esc)" / "Replier l'overlay (Échap)" |
 
-The page of the band does not know whether the panel is open. So its arrow does not turn.
+These two tips show only in a browser, like the tips of the dot.
+
+The band is the only place with an arrow. The search and the settings have no button that folds.
 
 **Buttons.** The band and the icon buttons have no plate, even under the pointer. A plate would be an opaque surface above the game.
 

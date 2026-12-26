@@ -47,6 +47,8 @@ async function sendWaiting() {
     waiting = null
     shortcutSent.value = 'overlayShortcut' in sent
     const saved = await saveSettings(sent)
+    // the overlay reads its settings again at once
+    sendToShell({ type: 'settingsSaved' })
     // a value changed again during the save stays shown
     const isSaved = ([name, value]: [string, unknown]) => saved[name as keyof Choice] === value
     chosen.value = Object.fromEntries(Object.entries(chosen.value).filter((entry) => !isSaved(entry)))
@@ -77,7 +79,6 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   <OverlaySurface ref="surface" kind="panel" :title="t('settings')">
     <template #tools>
       <OverlayButton icon="search" :label="t('items.searchLabel')" @click="sendToShell({ type: 'openSearch' })" />
-      <OverlayButton icon="fold" :label="t('overlay.fold')" @click="sendToShell({ type: 'fold' })" />
     </template>
     <template v-if="shown">
       <div class="setting field opacity">

@@ -350,6 +350,11 @@ describe('elements that float', () => {
     expect(shared('.grip')).toContain('touch-action: none;')
   })
 
+  it('draws the dot of the band in the green of a success while the game runs, in the red of an error otherwise', () => {
+    expect(rule('OverlayBand', '.dot.on')).toContain('background: var(--ok);')
+    expect(rule('OverlayBand', '.dot.off')).toContain('background: var(--error);')
+  })
+
   // the game shows through the head of the card: light dots with a dark rim show on snow as in a cave
   it('draws the dots of the grip of an overlay card in light gold with a dark rim', () => {
     const dots = rule('OverlaySurface', '.overlay-head.grip::before')

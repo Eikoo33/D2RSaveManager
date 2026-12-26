@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Settings } from './api'
 import { config } from './config'
 import { fakeShell, receiveMessage, showView } from './overlayFakeShell'
+import { panelOpen } from './overlayOrders'
+import { overlaySearch } from './overlaySearch'
 import type { PageMessage } from './overlayShell'
 import { shortcutState } from './overlayShortcut'
 
@@ -76,7 +78,14 @@ describe('shortcut and stop of the fake shell', () => {
     config.settings = { overlayShortcut: 'Alt+F5' } as Settings
     receiveMessage({ type: 'toggle' })
     receiveMessage({ type: 'askShortcut' })
-    expect(shortcutState.value).toEqual({ listened: 'Alt+F5', refused: null })
+    expect(shortcutState.value).toMatchObject({ listened: 'Alt+F5', refused: null })
+  })
+
+  it('takes at once the shortcut that has just been saved', () => {
+    config.settings = { overlayShortcut: 'Alt+F7' } as Settings
+    receiveMessage({ type: 'toggle' })
+    receiveMessage({ type: 'settingsSaved' })
+    expect(shortcutState.value).toMatchObject({ listened: 'Alt+F7', refused: null })
   })
 
   it('stops with every window, even the pinned cards, until a view is asked', () => {
@@ -132,6 +141,69 @@ describe('cards of the fake shell', () => {
     openCards('a!', 'b')
     receiveMessage({ type })
     expect(cards()).toEqual(['a!', 'b'])
+  })
+})
+
+describe('state of the panel told by the fake shell', () => {
+  it('follows each opening and each fold', () => {
+    const told = (type: 'toggle' | 'fold') => {
+      receiveMessage({ type })
+      return panelOpen.value
+    }
+    expect([told('toggle'), told('fold'), told('toggle'), told('toggle')]).toEqual([true, false, true, false])
+  })
+
+  it.each([
+    [{ name: 'band' }, false],
+    [{ name: 'settings' }, true],
+  ] as const)('follows the address: %o', (view, open) => {
+    showView(view)
+    expect(panelOpen.value).toBe(open)
+  })
+
+  it.each([
+    ['band', false],
+    ['panel', true],
+  ] as const)('is the answer to askPanel, folded or not: %s', (name, open) => {
+    showView({ name })
+    panelOpen.value = null
+    receiveMessage({ type: 'askPanel' })
+    expect(panelOpen.value).toBe(open)
+  })
+})
+
+describe('chosen row of the search, when a card of the fake shell closes', () => {
+  afterEach(() => (overlaySearch.selected = null))
+
+  it.each<[PageMessage, string | undefined]>([
+    [{ type: 'closeCard' }, 'a'],
+    [{ type: 'closeCards' }, undefined],
+    [{ type: 'fold' }, undefined],
+    [{ type: 'toggle' }, undefined],
+    [{ type: 'openCard', itemId: 'b' }, undefined],
+  ])('is left on %o', (message, sender) => {
+    openCards('a')
+    overlaySearch.selected = 'a'
+    receiveMessage(message, sender)
+    expect(overlaySearch.selected).toBeNull()
+  })
+
+  it.each<[PageMessage, string]>([
+    [{ type: 'closeCards' }, 'its card is pinned'],
+    [{ type: 'openCard', itemId: 'a' }, 'its card is already open'],
+    [{ type: 'quit' }, 'the overlay stops'],
+  ])('stays on %o when %s', (message) => {
+    openCards('a!')
+    overlaySearch.selected = 'a'
+    receiveMessage(message)
+    expect(overlaySearch.selected).toBe('a')
+  })
+
+  it('is the one of the new card, not the one of the card that it replaces', () => {
+    openCards('a')
+    overlaySearch.selected = 'b'
+    receiveMessage({ type: 'openCard', itemId: 'b' })
+    expect(overlaySearch.selected).toBe('b')
   })
 })
 

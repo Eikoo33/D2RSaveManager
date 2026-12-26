@@ -3369,7 +3369,7 @@ The move is for the pointer only: there is no keyboard way.
 | `ItemCardColumn` with `floating` | the column | the top band `.where` |
 | `CollectionEntryDetail` | the detail | its head |
 
-The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor. `OverlaySurface` draws these dots in lighter colours on the cards of the overlay.
+The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor. `OverlaySurface` changes this mark on the cards of the overlay. Its dots are bigger and lighter, with a dark rim. `OverlaySurface` also gives the pin and the ✕ of these cards a light colour and a dark outline.
 
 The module also exports two functions, shared with `floatingPlace.ts`:
 
@@ -4441,7 +4441,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 | Address | Component | Width × height |
 |---|---|---|
-| `overlay.html#/band` | `OverlayBand`: a dot, an arrow that points down and the place of a count | 148 × 26 px |
+| `overlay.html#/band` | `OverlayBand`: the [band](#band-of-the-overlay) | 148 × 26 px |
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
@@ -4451,10 +4451,36 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address, so it holds no `/`. An empty or badly encoded key is not the address of a card. An address with anything other than `/pinned` after the key is not one either.
 - On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
-- The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address. When only `/pinned` changes, the card stays. It does not read its item again.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there. Each press on the head gives the event `press`. Only the card listens to it. Only the head of a card has the class `grip`.
+`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there. Each press on the head gives the event `press`. Only the card listens to it. Only the head of a card has the class `grip`. The property `bare` hides every button of the surface and removes the class `grip`. The card gives it [while the panel is folded](#card-while-the-panel-is-folded).
+
+### Band of the overlay
+
+(`OverlayBand`, [`EF-OVL-02`](../functional/functional-specification.md#ef-ovl-02))
+
+The band is one button, with three parts: a dot, an arrow and the place of a count. A click sends the message `toggle`. The count is not read yet. The band shows "–" in its place.
+
+**The arrow.** It follows `panelOpen` of `overlayOrders.ts`:
+
+| `panelOpen` | Arrow | Tip and `aria-label` of the button |
+|---|---|---|
+| `true` | up | `overlay.fold` |
+| `false` | down | `overlay.open` |
+| `null`: the shell has not answered yet | down | `overlay.open` |
+
+**The dot.** It follows `gameRunning` of the status (`store.status`):
+
+| Status | Class of the dot | Tip of the dot |
+|---|---|---|
+| the game runs | `on`: green | `overlay.gameRunning` |
+| the game does not run | `off`: red | `overlay.gameStopped` |
+| no status yet | none: muted | none |
+
+- The band has no timer of its own. [`useStatusPolling`](#shared-composables) reads the status every 2 s while the game runs, every 10 s otherwise. The delay starts again after each answer. So the dot turns red about 2 s after the end of the game. It turns green about 10 s after its start, often sooner. It can take longer when the answer waits for a scan.
+- When the backend does not answer, the dot keeps the last known state.
+- `aria-describedby` gives the tip of the dot to a screen reader, after the name of the button.
+- In the real overlay, the mouse goes through the window of the band ([windows of the overlay](../design/overlay-study.md#one-small-window-per-surface)). So the two tips only show in an ordinary browser.
 
 ### Search of the overlay
 
@@ -4626,7 +4652,7 @@ What the card shows, from top to bottom:
 | Part | Component | Content |
 |---|---|---|
 | head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
-| description | `ItemTooltip` | the first copy of the row, in the item language |
+| description (`.text`) | `ItemTooltip` | the first copy of the row, in the item language |
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | copies, when there are two or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
 
@@ -4634,7 +4660,7 @@ What the card shows, from top to bottom:
 - `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
 - A single copy has no list. The head already gives its owner and its place.
 - When there is no copy to describe, the head shows the title `itemCard.label`.
-- The list shows five copies and a half, then it scrolls.
+- The list shows five copies and a half, then it scrolls. It shows fewer copies in a [low window](#height-of-a-card).
 
 **Pin and ✕.** The property `pinned` comes from the address. The pin sends `pinCard`, or `unpinCard` on a pinned card. The ✕ sends `closeCard`. The page changes nothing by itself. The shell loads the new address, or closes the window.
 
@@ -4688,7 +4714,43 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 - A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
 - A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
 
-**Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
+#### Card while the panel is folded
+
+Only a pinned card stays while the panel is folded. The mouse then goes through it, to the game. So the card shows no button.
+
+- The card follows `panelOpen` of `overlayOrders.ts`. `null` counts as open.
+- While `panelOpen` is `false`, the card gives `bare` to `OverlaySurface`:
+  - every button of the card has `visibility: hidden`: the pin, the ✕, "Put in the buffer", "Favourite" and the ✕ of a message;
+  - the head has no grip.
+- The hidden buttons keep their room. So the text, the copies and the window do not move. The place of the two buttons under the description stays empty.
+- `OverlayCardActions` closes the menu of the lists at each change of `panelOpen`. The card gets shorter only if this menu was open. The menu stays closed when the panel opens again.
+- The messages under the buttons stay.
+
+#### Height of a card
+
+The page of a card never scrolls. The head and the two buttons always stay in view.
+
+`OverlaySurface` limits the card to the height of its window (`--screen-height`). It adds one pixel. The window can round its height down to a pixel of the screen. Without this pixel, a scroll bar would then show for nothing.
+
+When the window is too low, the parts give their height in this order:
+
+```mermaid
+flowchart TD
+    A["the card needs more height than its window has"] --> B["the list of the copies shrinks and scrolls, down to a copy and a half"]
+    B --> C{"is it enough?"}
+    C -->|yes| D["the description shows whole"]
+    C -->|no| E["the description shrinks too, and scrolls in its own area"]
+```
+
+- Each of the two areas has its own scroll bar.
+- The bar of the description is over its padding (`100cqw` in `OverlayCard`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
+- A card without a list of copies only shrinks its description.
+- An open menu of the lists keeps its height. On a very low screen, a long menu can cut the copies below it. They come back when the menu closes.
+
+**The height sent to the window.** `usePostedHeight(surface, contents)` of `overlayHeight.ts` posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
+
+- The function measures the surface without its limit of height. It puts the limit back at once, with the scroll of each area. Otherwise, a card limited by its window would send the height of this window. The window could then never grow again.
+- A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list.
 
 **No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for the card. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
@@ -4696,7 +4758,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 2. So a horizontal bar shows too. It takes some of the height.
 3. Both bars then stay.
 
-In a window that is really too low, the page still scrolls, without a bar. The lists inside a surface keep their own bar.
+In a window too low for the search or the settings, the page still scrolls, without a bar. The page of a card does not (`overflow: hidden`). The lists inside a surface keep their own bar.
 
 #### Buttons of the card
 
@@ -4712,8 +4774,8 @@ In a window that is really too low, the page still scrolls, without a bar. The l
   - It has no link "Manage the lists", because the overlay has no view for them.
 - Without any list, a click on `.favourite` shows no menu. The line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
 - The buttons read the lists again when the menu opens. The user may have created one in the application.
-- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, the page scrolls.
-- The menu closes after each choice and on a click outside the buttons. In a browser, Escape closes it too, without folding the overlay.
+- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, [the copies then the description shrink](#height-of-a-card).
+- The menu closes after each choice, on a click outside the buttons, and when the panel folds or opens. In a browser, Escape closes it too, without folding the overlay.
 - When the copy described changes, the card gets new buttons. The menu closes and the refusal leaves.
 
 **Reading.** The buttons call `followBuffer()` and `followFavourites()`. They read the buffer and the lists when they show, then at each change of `store.revision`. They also read the lists when the menu opens. After a refusal, they read both again, because another window may have changed them.
@@ -4741,7 +4803,7 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 |---|---|---|
 | a slider from 10 to 100 %, in steps of 5, with its value | [`overlayOpacity`](configuration.md#overlayopacity) | when the user releases the slider (event `change`) |
 | three radio buttons, `left`, `centre` and `right` (`OVERLAY_PLACES` of `api.ts`) | [`overlayPlace`](configuration.md#overlayplace) | at the choice |
-| `OverlayShortcut`: the shortcut, a button that gives the default back, a line under them, and sometimes [the shortcut that works](#shortcut-that-works) | [`overlayShortcut`](configuration.md#overlayshortcut) | at the end of the [capture](#capture-of-the-shortcut), or at the click on the button |
+| `OverlayShortcut`: the shortcut, a button that gives the default back, a line under them, and a second line when [Windows refused the shortcut](#shortcut-that-works) | [`overlayShortcut`](configuration.md#overlayshortcut) | at the end of the [capture](#capture-of-the-shortcut), or at the click on the button |
 | a checkbox, with a line of help | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | at the click |
 
 - The view shows no field until the settings are read. If the backend does not answer during that time, the view shows the text `offline` in red.
@@ -4749,11 +4811,12 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 - The view saves with `saveSettings` of `config.ts`. It sends only the values chosen.
 - One save runs at a time, because each save sends the version of the settings.
 - A choice made during a save waits. The next save sends it, with the last value of each field.
+- After each successful save, the view sends the message `settingsSaved`. The program of the overlay then reads its settings again at once. A refused save sends nothing.
 - When a save is refused, the view shows the message of the backend in `.error-text`. It shows the saved values again. The message disappears at the next save.
 - `shortcutSent` says whether the last save carried the shortcut. If it did, the message shows under the field of the shortcut, not under the settings. The message also disappears at the next capture.
 - The radio buttons are transparent, not removed. So the arrows of the keyboard go from one place to the next.
 - The labels of the radio buttons show the state. The label of the chosen place has a gold veil of 28 %, like the chosen quick filter. The opacity does not change this veil.
-- The page only saves the place and the shortcut. The program of the overlay reads them by itself. It follows a change within about 5 s. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) and [Keyboard and mouse](../design/overlay-study.md#keyboard-and-mouse).
+- The page only saves the place and the shortcut. The program of the overlay applies them, right after `settingsSaved`. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) and [Keyboard and mouse](../design/overlay-study.md#keyboard-and-mouse).
 - There is no setting for the screen.
 
 #### Capture of the shortcut
@@ -4798,33 +4861,26 @@ flowchart TD
 
 #### Shortcut that works
 
-The saved shortcut is not always the one that opens the overlay. Another program may already use it. Or the overlay has not read it yet. Only the program of the overlay knows which shortcut works.
+The saved shortcut is not always the one that opens the overlay. Another program may already use it. Only the program of the overlay knows which shortcut works.
 
 1. `OverlayShortcut` sends `askShortcut` when it shows. It sends this message again each time the saved shortcut changes.
 2. The program answers with the order `shortcut`. It also sends this order by itself when something changes.
-3. `followShell` keeps the last order in `shortcutState` of `overlayShortcut.ts`. The order has two fields:
+3. `receiveOrder` of `overlayOrders.ts` keeps the last order in `shortcutState` of `overlayShortcut.ts`. The order has two fields:
    - `listened` is the shortcut that opens the overlay;
    - `refused` is the one that Windows refused.
-4. `works` of `OverlayShortcut` compares this order with the saved shortcut. It gives the second line under the field, or no line.
+4. When `refused` is the saved shortcut, `works` of `OverlayShortcut` gives a second line under the field, in `.error-text`. Otherwise, there is no second line.
 
 ```mermaid
 flowchart TD
-    A["order shortcut, or new saved shortcut"] --> B{"is listened the saved shortcut?"}
-    B -->|yes| N["no line"]
-    B -->|no| C{"are listened and refused both null?"}
-    C -->|"yes: no order has come, or the overlay has not read its settings"| N
-    C -->|no| D{"is refused the saved shortcut?"}
-    D -->|yes| R["red line: Windows refused it"]
-    D -->|"no: the overlay has not read it yet"| W["discreet line: the change comes within about 5 s"]
+    A["order shortcut, or new saved shortcut"] --> B{"is refused the saved shortcut?"}
+    B -->|"no, or no order has come"| N["no second line"]
+    B -->|yes| C{"is listened a shortcut?"}
+    C -->|yes| R["overlay.shortcutRefused: the former one still opens the overlay"]
+    C -->|"no: it is null"| S["overlay.shortcutRefusedNone: the overlay has no shortcut"]
 ```
 
-| Line | `listened` is a shortcut | `listened` is `null` |
-|---|---|---|
-| refused, in `.error-text` | `overlay.shortcutRefused` | `overlay.shortcutRefusedNone` |
-| waiting | `overlay.shortcutWaiting` | `overlay.shortcutWaitingNone` |
+**After a save.** The field shows the new shortcut at once, before the request. If the backend refuses it, the field shows the saved shortcut again. If the backend accepts it, the program of the overlay reads the settings, then sends the order `shortcut`. Until this order, the view shows no second line. The former shortcut still works. If Windows refuses the new one, the red line shows when the order comes.
 
-- The page has no timer for this. The waiting line goes away when an order says that the saved shortcut works or is refused.
-- As long as no order has come, the view shows no line.
 - In an ordinary browser, the [fake shell](#fake-shell) answers with the saved shortcut. So no line shows.
 
 ### Bridge to the window
@@ -4836,12 +4892,14 @@ flowchart TD
 | Message | What it asks | Who sends it |
 |---|---|---|
 | `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
-| `{"type":"fold"}` | fold the overlay | Escape in any view, the arrow of the search and of the settings, the command `/fold` |
+| `{"type":"fold"}` | fold the overlay | Escape in any view, the command `/fold` |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search |
 | `{"type":"closeCards"}` | close every card that is not pinned | the command `/close` |
 | `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
+| `{"type":"settingsSaved"}` | read the settings of the overlay again at once | the settings, after each successful save |
+| `{"type":"askPanel"}` | tell whether the panel is open. The answer is the order `panel` | the band and the card, once, when `window.overlayShell` is ready |
 | `{"type":"quit"}` | stop the overlay | the command `/quit` |
 | `{"type":"closeCard"}` | close this card | the ✕ of the card |
 | `{"type":"pinCard"}` | pin this card | the pin of a card that is not pinned |
@@ -4860,13 +4918,17 @@ The messages of a card do not name it. The shell knows which window sent them. T
 
 A view never changes by itself after a message. The shell changes it with a new address. It can also close the window.
 
-**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. There is one order (type `ShellOrder`):
+**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. `receiveOrder` of `overlayOrders.ts` does what the order asks. There are three orders (type `ShellOrder`):
 
 | Order | What the page does |
 |---|---|
-| `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works). The view does not change |
+| `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
+| `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` when it holds this key. The row is then no longer chosen. The page of the panel receives this order |
+| `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
-[Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
+- [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
+- `cardClosed` also comes when a card takes another item. It then holds the key of the former item. The row just chosen has another key, so it stays chosen.
+- `panelOpen` is `null` until the first order `panel`.
 
 The page ignores any other order. An order never changes the view. Only a new address does.
 
@@ -4884,17 +4946,20 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 
 - `fakeShell` holds what is open. `receiveMessage` does what a message asks.
 - The fake shell follows the rules of the shell:
-  - While the overlay is folded, only `toggle` does something.
+  - While the overlay is folded, only `toggle` does something. `askPanel` still gets its answer.
+  - Each opening and each fold gives the order `panel`.
+  - Each card that closes or takes another item gives the order `cardClosed`. There are two exceptions: `quit`, and a new address that replaces the cards.
   - A new item takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When the card of an item is already open, choosing this item opens nothing.
   - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
   - `closeCards` closes the cards that are not pinned. The panel stays open.
-  - `askShortcut` gives the saved shortcut as the one that works. Nothing is ever refused here.
+  - `askShortcut` and `settingsSaved` give the saved shortcut as the one that works. Nothing is ever refused here.
   - `quit` removes every surface, the band and the pinned cards included (`stopped`). The page stays empty. A reload or a new address brings the surfaces back.
-  - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them.
+  - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them. Their buttons are hidden.
   - The next opening shows the last view again: the search or the settings. The first opening shows the search.
 - An address opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
 - An address shows its view alone. It closes every other card, even pinned.
 - `contentHeight` does nothing here. In one page, a surface already has the height of its content.
+- A card never goes below the bottom of the page. To see a card in a window too low, make the browser window lower.
 - `grabCard` and `moveCard` do nothing here. The cards have no window to move.
 - The number of cards has no limit here.
 - The views are the same components as in the windows. They only know `sendToShell`.

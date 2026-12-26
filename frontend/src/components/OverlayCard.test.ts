@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { api, ApiError, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
+import { panelOpen } from '../overlayOrders'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import OverlayCard from './OverlayCard.vue'
@@ -84,7 +85,10 @@ beforeEach(() => {
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   items = vi.spyOn(api, 'items').mockResolvedValue(found(copy(), inStash, onMule))
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  panelOpen.value = null
+})
 
 describe('item of the card', () => {
   it('is asked by the key of its group, and described as on the card of the application', async () => {
@@ -161,8 +165,8 @@ describe('buttons of the card', () => {
   it('are between the description and the copies, for the copy described', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockReturnValue(new Promise(() => {}))
     const w = await open()
-    const [description, buttons, copies] = w.findAll('.overlay-content > :is(.tooltip, .card-actions, .copies)')
-    expect([description.classes('tooltip'), copies.classes('copies')]).toEqual([true, true])
+    const [description, buttons, copies] = w.findAll('.overlay-content > :is(.text, .card-actions, .copies)')
+    expect([description.find('.tooltip').exists(), copies.classes('copies')]).toEqual([true, true])
     expect(buttons.findAll('button').map((b) => b.text())).toEqual(['Put in the buffer', '☆ Favourite'])
     await buttons.get('button').trigger('click')
     expect(add.mock.calls).toEqual([['1a2b3c4d']])
@@ -413,6 +417,52 @@ describe('pin and closing of the card', () => {
   })
 })
 
+// the clicks then go through the card, to the game: a button would do nothing
+describe('card while the panel is folded', () => {
+  /** the marks of a card that nothing reaches: its buttons are not drawn, its head is no grip */
+  const isBare = (w: VueWrapper) => {
+    const [surface, head] = [w.get('.overlay-surface'), w.get('.overlay-head')]
+    return [surface.classes('bare'), !head.classes('grip')]
+  }
+
+  it('has its buttons and its grip until the window says that the panel is folded, then when it opens again', async () => {
+    const w = await open('unique:248', true)
+    expect(isBare(w)).toEqual([false, false])
+    panelOpen.value = false
+    await flushPromises()
+    expect(isBare(w)).toEqual([true, true])
+    panelOpen.value = true
+    await flushPromises()
+    expect(isBare(w)).toEqual([false, false])
+  })
+
+  it('keeps its item, its copies and the message of a refusal', async () => {
+    vi.spyOn(api, 'addToBuffer').mockRejectedValue(new ApiError(409, 'ITEM_CHANGED', 'The save has changed.'))
+    const w = await open('unique:248', true)
+    await w.get('.card-actions .buffer').trigger('click')
+    panelOpen.value = false
+    await flushPromises()
+    expect(w.get('.tooltip .name').text()).toBe('Harlequin Crest')
+    expect(w.findAll('.copies li')).toHaveLength(3)
+    expect(w.get('.card-actions .error-text').text()).toBe('Harlequin Crest: The save has changed.')
+  })
+
+  it('has no menu of the lists any more, not even when the panel opens again', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [{ name: 'Build', entries: [] }] })
+    const w = await open('unique:248', true)
+    await w.get('.card-actions .favourite').trigger('click')
+    await flushPromises()
+    expect(w.find('.menu').exists()).toBe(true)
+    panelOpen.value = false
+    await flushPromises()
+    expect(w.find('.menu').exists()).toBe(false)
+    panelOpen.value = true
+    await flushPromises()
+    expect(w.find('.menu').exists()).toBe(false)
+  })
+})
+
 describe('window of the card', () => {
   it('receives the height of the card', async () => {
     const postMessage = vi.fn()
@@ -423,5 +473,20 @@ describe('window of the card', () => {
     vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 520 } as DOMRect)
     resized(surface)
     expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":520}']])
+  })
+
+  // once the window is too low, the card keeps its size whatever its content does
+  it.each([
+    ['its description', '.text > .tooltip'],
+    ['its buttons, with their menu and their messages', '.card-actions'],
+    ['its copies', '.copies .scroll > ul'],
+  ])('receives the height of the card again when the size of %s changes', async (_, content) => {
+    const postMessage = vi.fn()
+    vi.stubGlobal('ipc', { postMessage })
+    const { resized } = stubResizeObserver()
+    const w = await open()
+    vi.spyOn(w.get('.overlay-surface').element, 'getBoundingClientRect').mockReturnValue({ height: 610 } as DOMRect)
+    resized(w.get(content).element)
+    expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":610}']])
   })
 })

@@ -241,8 +241,9 @@ frontend/src/
                     style sheets (see frontend.md, Page of the overlay)
   overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
-                    followShell() opens window.overlayShell.receive(), the entry point of the shell. receive()
-                    writes in shortcutState what the shell tells about the shortcut
+                    followShell() opens window.overlayShell.receive(), the entry point of the shell
+  overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open. Used by
+                    overlayShell.ts, overlayFakeShell.ts, OverlayBand, OverlayCard and OverlayCardActions
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlaySearch.ts  search of the overlay: text, filter, chosen row, results, reason of a failure. The page keeps them
@@ -2550,8 +2551,14 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 | `itemId` | text | the key of the row, as `openCard` gave it |
 
 - The order goes to the page of the panel only.
-- It goes for every reason: the ✕, `closeCards`, a fold, the limit of the cards, a card that cannot be shown.
-- It also goes when an open card takes another item.
+- It goes each time a card closes:
+  - the user closes it with the ✕;
+  - the page sends `closeCards`;
+  - the overlay folds and the card is not pinned;
+  - `unpinCard` arrives after a fold;
+  - the limit of the cards is passed;
+  - the card cannot be shown, or cannot load its new address.
+- It also goes when an open card takes another item. `itemId` is then the key of the former item.
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
 
@@ -2726,7 +2733,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
 | Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
 | Overlay | `OverlayStage` | the overlay in an ordinary browser, in one page: the band, then only what is open |
-| Overlay | `OverlayBand` | the folded band |
+| Overlay | `OverlayBand` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
 | Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, recent searches, commands, messages, time of the data |
 | Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |

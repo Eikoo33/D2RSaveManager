@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch, type Ref } from 'vue'
 import { api, type ItemRecord } from '../api'
 import { t, tCount } from '../i18n'
 import { usePostedHeight } from '../overlayHeight'
 import { moveWindow } from '../overlayMove'
+import { panelOpen } from '../overlayOrders'
 import { sendToShell, type PageMessage } from '../overlayShell'
 import { store } from '../store'
 import CardTools from './CardTools.vue'
@@ -17,7 +18,10 @@ import OverlaySurface from './OverlaySurface.vue'
  * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
  * its buttons, then lists the copies when there are several. It is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
- * changes. The window is made not to take the keyboard: nothing here may need a key.
+ * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
+ * mouse goes through the window to the game: the card then has no button.
+ * The card is never higher than its window. The copies give their height first, then the text of the item: both scroll
+ * inside the card, whose head and buttons stay.
  */
 const props = defineProps<{ itemId: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, props.itemId)
@@ -81,7 +85,13 @@ watch(
 )
 
 const surface = useTemplateRef('surface')
-usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
+const text = useTemplateRef('text')
+const actions = useTemplateRef('actions')
+const list = useTemplateRef<HTMLElement>('list')
+/** root element of a component of the card */
+const rootOf = (component: Readonly<Ref<{ $el: HTMLElement } | null>>) =>
+  computed(() => component.value?.$el)
+usePostedHeight(rootOf(surface), [rootOf(text), rootOf(actions), list])
 </script>
 
 <template>
@@ -89,6 +99,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     ref="surface"
     kind="card"
     :title="t('itemCard.label')"
+    :bare="panelOpen === false"
     :data-item="itemId"
     @press="moveWindow($event, send)"
   >
@@ -106,15 +117,17 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     <p v-else-if="!copies" class="note faint">{{ t('loading') }}</p>
     <p v-else-if="!described" class="note">{{ t('overlay.itemGone') }}</p>
     <template v-else>
-      <ItemTooltip :item="described.item" />
-      <OverlayCardActions :key="described.id" :item="described" />
+      <div class="text"><ItemTooltip ref="text" :item="described.item" /></div>
+      <OverlayCardActions ref="actions" :key="described.id" :item="described" />
       <section v-if="copies.length > 1" class="copies">
         <h3 class="sub-title">{{ tCount('unique.copies', copies.length, { n: copies.length }) }}</h3>
-        <ul class="scroll">
-          <li v-for="copy in copies" :key="copy.id" :aria-current="copy === described || undefined">
-            <OverlayPlace :copy="copy" />
-          </li>
-        </ul>
+        <div class="scroll">
+          <ul ref="list">
+            <li v-for="copy in copies" :key="copy.id" :aria-current="copy === described || undefined">
+              <OverlayPlace :copy="copy" />
+            </li>
+          </ul>
+        </div>
       </section>
     </template>
   </OverlaySurface>
@@ -131,21 +144,37 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   padding: 14px 16px;
   text-align: center;
 }
+/* the last part to give its height: the head and the buttons stay in view */
+.text {
+  min-height: 0;
+  overflow: hidden auto;
+}
+/* the width of the card, with or without a scroll bar: the bar is over the padding, and never cuts the lines elsewhere */
+.text > .tooltip {
+  width: 100cqw;
+}
+/* it gives nearly the whole missing height, down to its title and a copy and a half */
 .copies {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1000000 auto;
+  min-height: 104px;
   border-top: 1px solid var(--gold-deep);
   padding: 8px 0 6px;
 }
 .copies h3 {
+  flex: none;
   padding: 0 14px 4px;
   font-size: 13px;
   color: var(--gold);
 }
 /* five copies and a half, which tells that the list scrolls: the number of copies never makes the card too high */
-.copies ul {
+.copies .scroll {
   max-height: 240px;
+}
+.copies ul {
   margin: 0;
   padding: 0 8px;
-  overflow-y: auto;
   list-style: none;
 }
 .copies li {

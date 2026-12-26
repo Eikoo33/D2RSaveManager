@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeShell, showView } from './overlayFakeShell'
-import { followShell, hasNativeShell, sendToShell, type PageMessage, type ShellOrder } from './overlayShell'
+import type { ShellOrder } from './overlayOrders'
+import { overlaySearch } from './overlaySearch'
+import { followShell, hasNativeShell, sendToShell, type PageMessage } from './overlayShell'
 import { shortcutState } from './overlayShortcut'
 
 /** the window of the overlay gives its page an `ipc` object; returns what the page posts */
@@ -31,6 +33,8 @@ describe('messages from the page to its window', () => {
     [{ type: 'moveCard', x: -16, y: 41 }, '{"type":"moveCard","x":-16,"y":41}'],
     [{ type: 'closeCards' }, '{"type":"closeCards"}'],
     [{ type: 'askShortcut' }, '{"type":"askShortcut"}'],
+    [{ type: 'askPanel' }, '{"type":"askPanel"}'],
+    [{ type: 'settingsSaved' }, '{"type":"settingsSaved"}'],
     [{ type: 'quit' }, '{"type":"quit"}'],
     [{ type: 'contentHeight', height: 520 }, '{"type":"contentHeight","height":520}'],
   ])('posts %o as JSON text', (message, text) => {
@@ -70,6 +74,19 @@ describe('orders from the window to its page', () => {
     expect(shortcutState.value).toMatchObject({ listened: null, refused: null })
     stop()
     expect(window.overlayShell).toBeUndefined()
+  })
+
+  // the order also comes when another item takes the place of the one of a card, with the former key
+  it.each([
+    ['is that card', 'unique:248', null],
+    ['is another one', 'set:12', 'set:12'],
+  ])('leaves the chosen row of a card that closed only when it %s', (_, selected, left) => {
+    overlaySearch.selected = selected
+    const stop = followShell()
+    window.overlayShell!.receive({ itemId: 'unique:248', type: 'cardClosed' })
+    expect(overlaySearch.selected).toBe(left)
+    overlaySearch.selected = null
+    stop()
   })
 
   it('ignores an order out of the list', () => {

@@ -1112,8 +1112,10 @@ const messages: Record<Key, string> = {
   'tip.setBonuses': "Bonus d'ensemble",
   'tip.socketedItems': 'Enchâssé',
   // overlay above the game (overlay.html)
-  'overlay.toggle': "Ouvrir ou replier l'overlay",
-  'overlay.fold': 'Replier (Échap)',
+  'overlay.open': "Ouvrir l'overlay",
+  'overlay.fold': "Replier l'overlay (Échap)",
+  'overlay.gameRunning': 'Le jeu est lancé.',
+  'overlay.gameStopped': "Le jeu n'est pas lancé.",
   'overlay.filter.unique': 'Unique',
   'overlay.filter.set': 'Ensemble',
   'overlay.filter.runeword': 'Mot runique',
@@ -1166,8 +1168,6 @@ const messages: Record<Key, string> = {
   'overlay.shortcutRefused': "Windows a refusé {shortcut}. {listened} ouvre toujours l'overlay.",
   'overlay.shortcutRefusedNone':
     "Windows a refusé {shortcut}. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
-  'overlay.shortcutWaiting': "L'overlay prend ce changement en 5 s environ. D'ici là, {listened} l'ouvre.",
-  'overlay.shortcutWaitingNone': "L'overlay prend ce changement en 5 s environ.",
   'overlay.key.shift': 'Maj',
   'overlay.key.space': 'Espace',
   'overlay.startWithGame': "Lancer l'overlay avec le jeu",

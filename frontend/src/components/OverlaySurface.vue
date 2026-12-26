@@ -4,15 +4,16 @@ import OverlayTexture from './OverlayTexture.vue'
 /**
  * Framed surface of the overlay: its head (the title, or the slot `title` in its place, then the buttons of the slot
  * `tools`) and its content. The panel has the gold frame of a window, a card the rounded corners of what floats and a
- * head that moves it (event `press`). Its width is the one of its window.
+ * head that moves it (event `press`). Its width is the one of its window. `bare`: nothing reaches the surface, so it
+ * draws neither its buttons nor its grip.
  */
-defineProps<{ kind: 'panel' | 'card'; title: string }>()
+defineProps<{ kind: 'panel' | 'card'; title: string; bare?: boolean }>()
 const emit = defineEmits<{ press: [e: PointerEvent] }>()
 </script>
 
 <template>
-  <section class="overlay-surface" :class="kind === 'panel' ? 'window' : 'floats'" :aria-label="title">
-    <header class="overlay-head" :class="{ grip: kind === 'card' }" @pointerdown="emit('press', $event)">
+  <section class="overlay-surface" :class="[kind === 'panel' ? 'window' : 'floats', { bare }]" :aria-label="title">
+    <header class="overlay-head" :class="{ grip: kind === 'card' && !bare }" @pointerdown="emit('press', $event)">
       <OverlayTexture :tile="kind === 'panel' ? 'metal' : 'ornament'" />
       <slot name="title"
         ><h2 class="window-title">{{ title }}</h2></slot
@@ -36,9 +37,13 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
 /* the rounded corners cut the textures */
 .overlay-surface.floats {
   width: 304px;
-  /* never wider than its window */
+  /* never wider nor higher than its window: what its content cannot show scrolls inside it (OverlayCard). The window
+     rounds its height down to a pixel of the screen: without one more pixel, a scroll bar would show for nothing */
   max-width: 100%;
-  overflow: hidden;
+  max-height: calc(var(--screen-height) + 1px);
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
 }
 .overlay-head,
 .overlay-content {
@@ -52,8 +57,9 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
   min-height: 48px;
   padding: 6px 10px 6px 16px;
 }
-/* room for the mark of the grip */
-.overlay-head.grip {
+/* room for the mark of the grip, drawn or not */
+.floats .overlay-head {
+  flex: none;
   padding-left: 20px;
 }
 /* the game shows through this head: light dots with a dark rim, bigger than on the cards of the application */
@@ -77,6 +83,10 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
   border-color: transparent;
   background: none;
 }
+/* hidden, a button keeps its room: neither the text nor the copies of a card move when the panel folds or opens */
+.overlay-surface.bare :deep(button) {
+  visibility: hidden;
+}
 .window-title {
   flex: 1;
   font-size: 15px;
@@ -89,6 +99,9 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
 }
 /* a card is as high as its text, whose blocks have their own margins */
 .floats .overlay-content {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   padding: 0;
 }

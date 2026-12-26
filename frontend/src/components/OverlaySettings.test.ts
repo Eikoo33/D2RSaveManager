@@ -141,6 +141,24 @@ describe('choice of the user', () => {
     expect(checkbox(w).element.checked).toBe(false)
   })
 
+  // the overlay reads its settings again at this message: before the answer, it would read the former ones
+  it('tells the overlay each saved change, once the backend has answered, whichever setting it is', async () => {
+    vi.mocked(api.saveSettings).mockImplementation(
+      (patch) => new Promise((resolve) => answers.push(() => resolve(accept(patch)))),
+    )
+    const told: string[] = []
+    vi.stubGlobal('ipc', { postMessage: (message: string) => told.push(message) })
+    const savings = () => told.filter((message) => message === '{"type":"settingsSaved"}').length
+    const w = await open()
+    await choose(w, 70)
+    await checkbox(w).setValue(false)
+    expect(savings()).toBe(0)
+    await answer()
+    expect(savings()).toBe(1)
+    await answer()
+    expect(savings()).toBe(2)
+  })
+
   it('then follows a value saved elsewhere', async () => {
     const w = await open()
     await choose(w, 70)
@@ -179,10 +197,13 @@ describe('choices made while a save is running', () => {
 })
 
 describe('refused save', () => {
-  it('shows the message of the backend and puts the previous values back', async () => {
+  it('shows the message of the backend, puts the previous values back and tells the overlay nothing', async () => {
     vi.mocked(api.saveSettings).mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Refused by the backend'))
+    const postMessage = vi.fn()
+    vi.stubGlobal('ipc', { postMessage })
     const w = await open()
     await choose(w, 70)
+    expect(postMessage).not.toHaveBeenCalledWith('{"type":"settingsSaved"}')
     expect(w.get('.error-text').text()).toBe('Refused by the backend')
     expect(shownOpacity(w)).toEqual(['50', '50%'])
     expect(pageOpacity()).toBe('0.5')
@@ -441,10 +462,10 @@ describe('shortcut of the overlay', () => {
       window.overlayShell!.receive({ listened, refused, type: 'shortcut' })
       await flushPromises()
     }
-    /** line about the shortcut that works: its text, and whether it is an error; nothing when there is none */
+    /** line about the shortcut that Windows refused; nothing when there is none */
     function told(w: VueWrapper) {
       const line = w.find('.shortcut .works')
-      return line.exists() ? [line.text(), line.classes('error-text')] : undefined
+      return line.exists() ? line.text() : undefined
     }
     afterEach(() => (shortcutState.value = null))
 
@@ -497,37 +518,32 @@ describe('shortcut of the overlay', () => {
       nativeShell()
       const w = await open({ language, overlayShortcut: 'Ctrl+Shift+D' })
       await tell(listened, 'Ctrl+Shift+D')
-      expect(told(w)).toEqual([unbroken(text), true])
+      expect(told(w)).toBe(unbroken(text))
+      expect(w.get('.works').classes()).toContain('error-text')
       expect(w.get('.works').attributes('role')).toBe('alert')
     })
 
-    it('stays the former one after a save, until the overlay takes the new one', async () => {
+    // the overlay reads the settings again as soon as they are saved, then tells which shortcut works
+    it.each([
+      ['another one worked', 'Ctrl+Space', null],
+      ['Windows had refused the former one', null, 'Ctrl+Space'],
+    ])('is not told after a save, as long as the overlay has not tried it, when %s', async (_, listened, refused) => {
       nativeShell()
       const w = await open()
-      await tell('Ctrl+Space')
+      await tell(listened, refused)
       await field(w).trigger('click')
       await press(w, 'KeyD', ctrl)
-      expect(told(w)).toEqual([
-        unbroken('The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it.'),
-        false,
-      ])
-      expect(w.get('.works').attributes('role')).toBe('status')
+      expect(field(w).text()).toBe(unbroken('Ctrl + D'))
+      expect(told(w)).toBeUndefined()
+      await tell(listened, 'Ctrl+D')
+      expect(told(w)).toContain(unbroken('Windows refused Ctrl + D.'))
       await tell('Ctrl+D')
       expect(told(w)).toBeUndefined()
     })
 
-    it('is none after a save that follows a refusal, until the overlay takes the new one', async () => {
-      nativeShell()
-      const w = await open()
-      await tell(null, 'Ctrl+Space')
-      await field(w).trigger('click')
-      await press(w, 'KeyD', ctrl)
-      expect(told(w)).toEqual(['The overlay takes this change within about 5 s.', false])
-    })
-
     it('is never told in an ordinary browser, even after a save', async () => {
       const w = await startCapture()
-      expect(shortcutState.value).toEqual({ listened: 'Ctrl+Space', refused: null })
+      expect(shortcutState.value).toMatchObject({ listened: 'Ctrl+Space', refused: null })
       await press(w, 'KeyD', ctrl)
       expect(field(w).text()).toBe(unbroken('Ctrl + D'))
       expect(told(w)).toBeUndefined()
