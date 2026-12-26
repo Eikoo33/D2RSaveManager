@@ -283,6 +283,24 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 - `BACKEND_URL` is the backend address, `http://127.0.0.1:8080` by default.
 - It must run where it can reach that address: from WSL, Windows' `127.0.0.1` is not reachable.
 
+### Size of the JavaScript files
+
+`npm run build` lists every file of `frontend/dist/assets/` with its size, then its size once compressed (`gzip`).
+
+- Each tab and the character sheet have a file of their own (see [Views loaded on demand](../technical/frontend.md#views-loaded-on-demand)).
+- Vite warns when a JavaScript file is over 500 kB: `Some chunks are larger than 500 kB after minification`. The build must not print this warning.
+- Do not raise the limit (`build.chunkSizeWarningLimit`). Load the new view on demand instead: add it to `frontend/src/views.ts`.
+- A view imported directly by a file of the start goes back into the main file. Vite then warns that its dynamic import has no effect.
+
+The main files, for reference:
+
+| File | Holds | Size |
+|---|---|---|
+| `_plugin-vue_export-helper-*.js` | Vue, the texts of the interface, the shared code | 200 kB |
+| `CharacterDetail-*.js` | the character sheet | 63 kB |
+| `index-*.js` | the header, the settings, the dialogs | 51 kB |
+| `TransferView-*.js` | the largest tab | 36 kB |
+
 ### The two executables
 
 The crate `d2r-server` builds **two executables**. Both run the same code, `startup::launch`, which runs the backend until it stops.

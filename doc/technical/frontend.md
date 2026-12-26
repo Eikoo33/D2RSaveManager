@@ -35,6 +35,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [About](#about)
 - [New version](#new-version)
 - [Navigation](#navigation)
+- [Views loaded on demand](#views-loaded-on-demand)
 - [Archive badges](#archive-badges)
 - [Header](#header)
 - [Buttons](#buttons)
@@ -2714,6 +2715,50 @@ It holds:
 - In the read-only sheet of a backup, it is plain text, with its `plain` prop (see the [backup mode](frontend-character-sheet.md#backup-mode) of the character sheet).
 - `openOwner(type, id, itemId?)` opens the sheet, selects the item and expands its group or tab.
 
+## Views loaded on demand
+
+([`ENF-09`](../functional/functional-specification.md#enf-09))
+
+A build puts each tab and the character sheet in a JavaScript file of its own. The browser reads this file the first time the view is shown.
+
+| Module | What it does |
+|---|---|
+| `views` (`views.ts`) | names the file of each view, as an `import()`: `characters`, `items`, `collection`, `transfer`, `backup`, `scans`, `characterSheet` |
+| `onDemand(loader)` (`onDemand.ts`) | makes a component from one of these entries, with `defineAsyncComponent` of Vue. The component takes the props and the events of the view |
+| `ViewLoading` | the text "Loading…" (`loading`) |
+| `ViewFailed` | the error (`view.failed`) and the button "Reload the page" (`view.reload`) |
+
+```mermaid
+flowchart TD
+  A[A view is shown for the first time] --> B[Its file is asked]
+  B --> C{Loaded within 200 ms?}
+  C -- yes --> D[The view]
+  C -- not yet --> E[ViewLoading]
+  E -- loaded --> D
+  B -- failed --> F[ViewFailed]
+  E -- failed --> F
+  F -- Reload the page --> G[The page starts again on the same tab]
+```
+
+**Where they are used.** `App` makes the six tabs. `CharactersView` makes the character sheet. `BackupSheet` imports `CharacterDetail` directly: the file of the sheet then comes with the Backups tab.
+
+**First tab.** The tab shown at the start is the last one chosen. So no tab is in the main file. The file of the first tab is asked as soon as the application starts. A load from the same machine ends well before the 200 ms, so "Loading…" does not show.
+
+**Failure.** The usual cause is an update of the application while the page is open. The files of the former build are gone, and the page still asks for them. Asking again would fail again. Only a new page knows the new names. So the button reloads the page (`location.reload()`). The server never lets the browser keep `index.html` without asking for it again (`cache_rule` of `d2r-server`).
+
+**Opening a view on a target.** `store.navigate` and `store.openFavourites` keep the request until the view reads it (see [Global state](#global-state)). A view that is not loaded yet reads it when it is mounted. The character sheet gets the item to select in its prop `focus`. It applies it once its items are read.
+
+**Tab left before its file is loaded.** The `KeepAlive` of `App` has `include="/./"`. This pattern matches every name. A view has no name before its file is loaded, so it is not kept alive yet. Leaving the tab removes it. Without this, the view would be mounted behind the tab shown, and the Collection tab would mark its finds as seen. A loaded view is kept alive like before.
+
+**Styles.** The style sheets are not split with the views. `vite.config.ts` puts them in two files, both loaded with the page, in this order:
+
+1. `component-styles`, the scoped styles of the components;
+2. `global-styles`, `style.css` then `textures.css`.
+
+A rule of `style.css` or `textures.css` therefore wins over a rule of a component that is as specific. Loaded with its view, the sheet of a component would come last and win. The development server does load it with its view. A page can then look different there: the build is right.
+
+**Shared code.** The code that several views use goes into files of its own, named by the build after one of their modules. The largest one holds Vue and the texts of the interface. It is named `_plugin-vue_export-helper`.
+
 ## Archive badges
 
 (`FolderBadge`, `FolderIcon`)
@@ -2770,7 +2815,8 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 | Scans | `ScansView` | `tab.scans` |
 
 - Each tab is a `role="tab"` button. The tab shown has `aria-selected="true"`, which gives it the look of the open tab (see [Tabs and sub-tabs](#tabs-and-sub-tabs)).
-- The views stay alive between two tabs (`KeepAlive`).
+- The file of a view is loaded the first time its tab opens (see [Views loaded on demand](#views-loaded-on-demand)).
+- The loaded views stay alive between two tabs (`KeepAlive`).
 - The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters.

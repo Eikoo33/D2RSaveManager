@@ -3499,6 +3499,11 @@ API errors are rendered in the interface language.
 
 - <a id="enf-08"></a>**ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 
+- <a id="enf-09"></a>**ENF-09 Loading of the screens**: each tab and the character sheet are loaded the first time they are shown.
+  - **Long load**: "Loading…" / « Chargement… » shows in their place. A short load shows nothing.
+  - **Failure**: "This view could not be loaded." / « Cette vue n'a pas pu être chargée. » shows in their place, with the button "Reload the page" / « Recharger la page ». This happens when the application was updated while the page was open. The page then starts again on the same tab.
+  - **Link to a sheet or to the favourites**: it opens its target, even when the tab is not loaded yet.
+
 ## 7. Known limitations
 
 - The statistics of a character and of its mercenary leave out passive skills and auras ([`RG-PERS-03`](#rg-pers-03)).

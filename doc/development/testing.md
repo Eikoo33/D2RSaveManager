@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4115, in 163 files | 100% | empty |
+| Front end | 4134, in 164 files | 100% | empty |
 | Rust backend | 3490 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -410,6 +410,9 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - We test what the user sees or receives (rendering, events, API calls), not the internal state.
 - Test files are also checked by `vue-tsc`.
 - Test data shared by several test files lives in a `src/<name>.fixture.ts` module. Only tests import it: it stays outside the application.
+- **A view loaded on demand** (`onDemand`) is not there right after the click that opens it. The test waits for it with `await flushPromises()`.
+  - `vi.spyOn(views, '<view>')` holds its load or makes it fail.
+  - A `stubs` entry by name replaces the component of `onDemand`, which has no props. To read the props, the test gives its own stub component (`SheetStub` of `CharactersView.test.ts`).
 - `src/statValues.fixture.ts` serves every `CharacterDetail` fixture:
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
