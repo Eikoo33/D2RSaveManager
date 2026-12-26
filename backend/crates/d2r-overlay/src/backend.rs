@@ -7,8 +7,6 @@ use std::num::NonZeroUsize;
 use std::thread;
 use std::time::Duration;
 
-use serde::Deserialize;
-
 use crate::overlay::Event;
 
 /// The requests in a row without an answer after which the backend is lost.
@@ -89,18 +87,12 @@ fn answer(authority: &str, patience: Duration) -> io::Result<Option<NonZeroUsize
     Ok(card_limit(&answer))
 }
 
-/// The settings of the backend that the windows need.
-#[derive(Deserialize)]
-struct Settings {
-    #[serde(rename = "maxFloatingCards")]
-    max_floating_cards: NonZeroUsize,
-}
-
 /// The limit of the cards in the text of an answer, none if it is not that of the settings.
 fn card_limit(answer: &[u8]) -> Option<NonZeroUsize> {
     let (_, body) = std::str::from_utf8(answer).ok()?.split_once("\r\n\r\n")?;
-    let settings: Settings = serde_json::from_str(body).ok()?;
-    Some(settings.max_floating_cards)
+    let settings: serde_json::Value = serde_json::from_str(body).ok()?;
+    let limit = settings.get("maxFloatingCards")?.as_u64()?;
+    NonZeroUsize::new(limit.try_into().ok()?)
 }
 
 #[cfg(test)]
@@ -169,7 +161,7 @@ mod tests {
     fn logs_until_lost(address: SocketAddr, pace: Pace) -> Vec<Logged> {
         let (lost, logs) = mpsc::channel();
         thread::spawn(move || {
-            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &|_| {}));
+            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &drop));
             let _ = lost.send(logs);
         });
         awaited(&logs, "the loss of the backend")
