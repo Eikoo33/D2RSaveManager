@@ -4,8 +4,8 @@
 //! These rules hold on the keyboard. [`Command::ShowPanel`] is the only command that gives it to
 //! a window, and only a gesture of the player produces it: the shortcut, a click on the band
 //! or the order "open the settings" of the notification-area icon. Hiding the panel is what gives
-//! the keyboard back to the game. The panel hides by itself once the player goes back to another
-//! application. A pinned card stays then: it is frozen, so that no click gives it the keyboard.
+//! the keyboard back to the game. The panel hides by itself once the player goes back to the game.
+//! A pinned card stays then: it is frozen, so that no click gives it the keyboard.
 
 use std::num::NonZeroUsize;
 
@@ -41,7 +41,9 @@ pub enum Event {
 pub enum Foreground {
     /// A window of the overlay.
     Overlay,
-    /// A window of another application: the game, most often.
+    /// The window of the game.
+    Game,
+    /// A window of another application.
     Other,
     /// None, for an instant while it changes.
     None,
@@ -121,9 +123,9 @@ enum State {
 enum Held {
     /// The overlay has not had the foreground yet: Windows gives it late, or refused it.
     NotYet,
-    /// The overlay had it at the last look.
+    /// The overlay had it, and the game has not taken it back.
     Yes,
-    /// Another application has had it for one look: it may be for an instant.
+    /// The game has had it for one look: it may be for an instant.
     Doubtful,
 }
 
@@ -140,6 +142,8 @@ pub struct Overlay {
     panel_view: View,
     /// Whether the open panel holds the foreground.
     foreground: Held,
+    /// The height of the content of the panel, in logical pixels, once its page has given it.
+    panel_content: Option<f64>,
     /// The cards shown, the oldest one first.
     cards: Vec<Card>,
     /// How many cards can be open at once.
@@ -153,6 +157,9 @@ pub struct Overlay {
 #[derive(Debug)]
 struct Card {
     id: CardId,
+    /// The places on the screen where it opened: it stays there when the overlay goes to
+    /// another one.
+    places: Places,
     /// The key of the row of the search that it shows.
     key: String,
     /// Whether it stays when the panel folds.
@@ -163,6 +170,11 @@ struct Card {
 }
 
 impl Card {
+    /// Whether it is on the screen of `places`.
+    fn is_on_screen_of(&self, places: &Places) -> bool {
+        self.places.corner == places.corner
+    }
+
     /// The address of its page, on the backend whose interface is at `interface_url`.
     fn address(&self, interface_url: &str) -> String {
         View::Card {
@@ -192,11 +204,22 @@ impl Overlay {
             state: State::Folded,
             panel_view: View::Search,
             foreground: Held::NotYet,
+            panel_content: None,
             cards: vec![],
             card_limit: CARD_LIMIT,
             next_card: 0,
             places: *places,
         }
+    }
+
+    /// The overlay goes to `places`, on another screen: the panel and the next cards never grow
+    /// higher than there. The cards already open keep their place on their own screen. Gives
+    /// the height that the panel takes there, none while its page has not given that of its
+    /// content.
+    pub(crate) fn fit(&mut self, places: &Places) -> Option<f64> {
+        self.places = *places;
+        self.panel_content
+            .map(|height| height.min(places.panel.height))
     }
 
     /// The commands to apply, in their order, after `event`.
@@ -239,6 +262,7 @@ impl Overlay {
             // from a hidden window too, which then opens at the right size
             (_, Event::Page(Window::Panel, PageMessage::ContentHeight(height))) => {
                 let height = f64::from(height.get());
+                self.panel_content = Some(height);
                 vec![Command::ResizePanel(height.min(self.places.panel.height))]
             }
             (_, Event::Page(Window::Card(id), message)) => self.card_asks(id, message),
@@ -270,14 +294,17 @@ impl Overlay {
         commands
     }
 
-    /// Folds the open panel once another application has had the foreground, taken from the
-    /// overlay, for two looks in a row: the panel would take the clicks meant for the game.
+    /// Folds the open panel once the game has had the foreground for two looks in a row, after
+    /// the overlay had it: the panel would take the clicks meant for the game. Another
+    /// application leaves the panel open.
     fn look_at(&mut self, foreground: Foreground) -> Vec<Command> {
         self.foreground = match (foreground, self.foreground) {
             (Foreground::Overlay, _) => Held::Yes,
-            (Foreground::Other, Held::Yes) => Held::Doubtful,
-            (Foreground::Other, Held::Doubtful) => return self.fold(),
-            (Foreground::Other, Held::NotYet) | (Foreground::None, _) => return vec![],
+            (Foreground::Game, Held::Yes) => Held::Doubtful,
+            (Foreground::Game, Held::Doubtful) => return self.fold(),
+            // the two looks at the game have to be in a row
+            (Foreground::Other, Held::Doubtful) => Held::Yes,
+            (_, held) => held,
         };
         vec![]
     }
@@ -303,7 +330,9 @@ impl Overlay {
 
     /// Opens the card of the row `key`, by the rule of the floating cards of the application. A
     /// card already open goes above the others. A new one takes the window of the card not
-    /// pinned that was opened last. Beyond the limit, the oldest cards close, even pinned.
+    /// pinned that was opened last, unless that one is on another screen: it closes then, and
+    /// the new card opens where the player looks. Beyond the limit, the oldest cards close,
+    /// even pinned.
     fn open_card(&mut self, key: String) -> Vec<Command> {
         if let Some(card) = self.cards.iter().find(|card| card.key == key) {
             return vec![Command::RaiseCard(card.id)];
@@ -311,6 +340,14 @@ impl Overlay {
         let not_pinned = self.cards.iter().rposition(|card| !card.pinned);
         let replaced = not_pinned.map(|index| self.cards.remove(index));
         let mut commands = vec![];
+        let elsewhere = |card: &Card| !card.is_on_screen_of(&self.places);
+        let replaced = match replaced {
+            Some(card) if elsewhere(&card) => {
+                commands.push(Command::CloseCard(card.id));
+                None
+            }
+            replaced => replaced,
+        };
         while self.cards.len() >= self.card_limit {
             tracing::info!(
                 "Oldest card closed: at most {} cards are open",
@@ -331,9 +368,12 @@ impl Overlay {
             ));
             card
         } else {
-            let open: Vec<Place> = self.cards.iter().map(|card| card.place).collect();
+            let here = |card: &&Card| card.is_on_screen_of(&self.places);
+            let open = self.cards.iter().filter(here).map(|card| card.place);
+            let open: Vec<Place> = open.collect();
             let card = Card {
                 id: CardId(self.next_card),
+                places: self.places,
                 key,
                 pinned: false,
                 place: self.places.next_card(&open),
@@ -378,12 +418,12 @@ impl Overlay {
                     top,
                     ..card.place
                 };
-                let to = self.places.moved(from, x, y);
+                let to = card.places.moved(from, x, y);
                 card.go_to(to)
             }
             (_, PageMessage::ContentHeight(height)) => {
                 let height = f64::from(height.get());
-                let to = self.places.resized(card.place, height);
+                let to = card.places.resized(card.place, height);
                 let mut commands = card.go_to(to);
                 commands.push(Command::ResizeCard(id, to.height));
                 commands
@@ -454,6 +494,7 @@ mod tests {
     const TRAY_SETTINGS: Event = Event::Tray(TrayOrder::OpenSettings);
     const TRAY_STOP: Event = Event::Tray(TrayOrder::Stop);
     const OURS: Event = Event::Foreground(Foreground::Overlay);
+    const GAME: Event = Event::Foreground(Foreground::Game);
     const OTHER: Event = Event::Foreground(Foreground::Other);
     const NOBODY: Event = Event::Foreground(Foreground::None);
     const ASK_SHORTCUT: Event = page(Window::Panel, PageMessage::AskShortcut);
@@ -858,6 +899,80 @@ mod tests {
         );
     }
 
+    /// A lower screen at the right of the one of [`started`], where the overlay goes.
+    fn second_screen() -> Places {
+        Places {
+            corner: (1920, 0),
+            ..Places::on(Screen {
+                width: 1920,
+                height: 500,
+                scale_factor: 1.0,
+            })
+        }
+    }
+
+    /// The opening of the card of this rank on [`second_screen`], where no other card is.
+    fn show_on_second(rank: u32, address: &str) -> Command {
+        Command::ShowCard {
+            card: CardId(rank),
+            address: address.to_owned(),
+            place: second_screen().card,
+        }
+    }
+
+    /// An overlay open on [`second_screen`], whose first card was pinned on the first screen.
+    fn moved_with_a_pinned_card() -> Overlay {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_card("/Eikar#1"), PIN, FOLD] {
+            overlay.handle(event);
+        }
+        overlay.fit(&second_screen());
+        assert_eq!(
+            overlay.handle(SHORTCUT),
+            [Command::UnfreezeCard(CardId(0)), Command::ShowPanel]
+        );
+        overlay
+    }
+
+    #[test]
+    fn a_pinned_card_keeps_its_screen_and_the_next_ones_open_on_that_of_the_overlay() {
+        let mut overlay = moved_with_a_pinned_card();
+        // the pinned card is on the other screen: it takes no room on this one
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [show_on_second(1, CARD_2)]
+        );
+        // it moves and grows within the limits of its own screen
+        overlay.handle(GRAB);
+        assert_eq!(
+            overlay.handle(drag(0, 9999)),
+            [Command::MoveCard(CardId(0), 1296.0, 352.0)]
+        );
+        assert_eq!(
+            overlay.handle(content_height(CARD, 700)),
+            [Command::ResizeCard(CardId(0), 700.0)]
+        );
+        // back on the first screen, it takes its room again
+        overlay.handle(FOLD);
+        overlay.fit(&started().places);
+        overlay.handle(SHORTCUT);
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [show_nth_card(2, CARD_2, (1616.0, 60.0))]
+        );
+    }
+
+    /// The item just chosen shows where the player looks.
+    #[test]
+    fn a_result_does_not_go_into_the_window_of_a_card_of_another_screen() {
+        let mut overlay = moved_with_a_pinned_card();
+        overlay.handle(UNPIN);
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [close_card(0), show_on_second(1, CARD_2)]
+        );
+    }
+
     /// The window of the card is still the one that the player has moved.
     #[test]
     fn a_card_that_replaces_another_keeps_its_place() {
@@ -1044,6 +1159,30 @@ mod tests {
         );
     }
 
+    #[test]
+    fn on_another_screen_the_windows_take_the_height_of_their_content_up_to_its_limits() {
+        let mut overlay = started();
+        let on = |width, height| {
+            Places::on(Screen {
+                width,
+                height,
+                scale_factor: 1.0,
+            })
+        };
+        assert_eq!(overlay.fit(&on(800, 400)), None);
+        assert_eq!(
+            overlay.handle(content_height(Window::Panel, 300)),
+            [Command::ResizePanel(300.0)]
+        );
+        assert_eq!(
+            overlay.handle(content_height(Window::Panel, 500)),
+            [Command::ResizePanel(374.0)]
+        );
+        // the whole height of the content is kept for a higher screen
+        assert_eq!(overlay.fit(&on(1920, 1080)), Some(500.0));
+        assert_eq!(overlay.fit(&on(800, 300)), Some(274.0));
+    }
+
     /// The hidden panel loads its page before its first opening: it then opens at the right size.
     #[test]
     fn a_folded_overlay_takes_the_height_of_its_contents_too() {
@@ -1084,20 +1223,20 @@ mod tests {
     }
 
     #[test]
-    fn the_panel_folds_with_its_card_when_another_application_takes_the_foreground() {
+    fn the_panel_folds_with_its_card_when_the_player_goes_back_to_the_game() {
         for gesture in [SHORTCUT, TOGGLE] {
             assert_eq!(
-                last_commands(&[gesture, OURS, OTHER, OTHER]),
+                last_commands(&[gesture, OURS, GAME, GAME]),
                 [Command::HidePanel]
             );
         }
         assert_eq!(
-            last_commands(&[TRAY_SETTINGS, OURS, open_card("/Eikar#1"), OTHER, OTHER]),
+            last_commands(&[TRAY_SETTINGS, OURS, open_card("/Eikar#1"), GAME, GAME]),
             [close_card(0), Command::HidePanel]
         );
         // folded for good: the shortcut opens it again
         assert_eq!(
-            last_commands(&[SHORTCUT, OURS, OTHER, OTHER, OTHER, SHORTCUT]),
+            last_commands(&[SHORTCUT, OURS, GAME, GAME, GAME, SHORTCUT]),
             [Command::ShowPanel]
         );
     }
@@ -1105,10 +1244,12 @@ mod tests {
     #[test]
     fn a_foreground_lost_for_an_instant_does_not_fold_the_panel() {
         for looks in [
-            &[OURS, OTHER, OURS, OTHER][..],
+            &[OURS, GAME, OURS, GAME][..],
             &[OURS, OURS, OURS],
-            &[OURS, OTHER, NOBODY],
+            &[OURS, GAME, NOBODY],
             &[OURS, NOBODY, NOBODY, NOBODY],
+            // two looks at the game, but not in a row
+            &[OURS, GAME, OTHER, GAME],
         ] {
             // still open: the shortcut folds it
             let events = [&[SHORTCUT], looks, &[SHORTCUT]].concat();
@@ -1123,12 +1264,23 @@ mod tests {
         for before in [
             &[SHORTCUT][..],
             // opened again: what was seen before no longer counts
-            &[SHORTCUT, OURS, OTHER, SHORTCUT, SHORTCUT],
-            &[SHORTCUT, OURS, OTHER, TRAY_SETTINGS],
+            &[SHORTCUT, OURS, GAME, SHORTCUT, SHORTCUT],
+            &[SHORTCUT, OURS, GAME, TRAY_SETTINGS],
         ] {
-            let events = [before, &[OTHER, OTHER, OTHER, SHORTCUT]].concat();
+            let events = [before, &[GAME, GAME, GAME, SHORTCUT]].concat();
             assert_eq!(last_commands(&events), [Command::HidePanel], "{before:?}");
         }
+    }
+
+    #[test]
+    fn another_application_than_the_game_leaves_the_panel_open_until_the_game_comes_back() {
+        assert_eq!(last_commands(&[SHORTCUT, OURS, OTHER, OTHER, OTHER]), []);
+        assert_eq!(
+            last_commands(&[SHORTCUT, OURS, OTHER, OTHER, GAME, GAME]),
+            [Command::HidePanel]
+        );
+        // the overlay has not had the foreground: the player folds the panel
+        assert_eq!(last_commands(&[SHORTCUT, OTHER, GAME, GAME, GAME]), []);
     }
 
     #[test]
@@ -1220,6 +1372,7 @@ mod tests {
             TRAY_STOP,
             Event::BackendLost,
             OURS,
+            GAME,
             OTHER,
             NOBODY,
             shortcut_chosen(),

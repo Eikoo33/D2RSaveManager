@@ -9,6 +9,7 @@ use global_hotkey::hotkey::HotKey;
 use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::Event as LoopEvent;
 use tao::event_loop::{EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
+use tao::monitor::MonitorHandle;
 use tao::platform::run_return::EventLoopExtRunReturn;
 use tao::platform::windows::{
     EventLoopBuilderExtWindows, WindowBuilderExtWindows, WindowExtWindows,
@@ -22,6 +23,7 @@ use wry::{
 
 use crate::backend;
 use crate::channel;
+use crate::game_window::{self, Area, Monitor, UserWindows};
 use crate::look::{PageLook, WindowLook};
 use crate::overlay::Event;
 use crate::page_guard::refuse_new_window;
@@ -62,6 +64,15 @@ pub(crate) fn handle(window: &Window) -> HWND {
     HWND(window.hwnd() as *mut _)
 }
 
+/// The size and the scale of `monitor`.
+fn screen(monitor: &MonitorHandle) -> Screen {
+    Screen {
+        width: monitor.size().width,
+        height: monitor.size().height,
+        scale_factor: monitor.scale_factor(),
+    }
+}
+
 /// Creates the windows of the overlay on `desktop`, then runs them until the overlay stops.
 pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
     let mut event_loop = EventLoopBuilder::<Event>::with_user_event()
@@ -77,6 +88,7 @@ pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<(), Failure> {
         // one folder and one set of processes of WebView2 for every window
         context: WebContext::new(Some(launch.webview_dir.clone())),
         events: event_loop.create_proxy(),
+        windows: UserWindows::new(),
     };
     let mut session = Session::start(system, &event_loop, launch, D::VISIBLE)?;
     let events = event_loop.create_proxy();
@@ -102,6 +114,8 @@ struct Native<D> {
     desktop: D,
     context: WebContext,
     events: EventLoopProxy<Event>,
+    /// The windows of every program, among which is the one of the game.
+    windows: UserWindows,
 }
 
 impl<D: Desktop> System for Native<D> {
@@ -112,11 +126,22 @@ impl<D: Desktop> System for Native<D> {
     type Shortcut = D::Shortcut;
 
     fn screen(&self, target: &Self::Target) -> Option<Screen> {
-        target.primary_monitor().map(|screen| Screen {
-            width: screen.size().width,
-            height: screen.size().height,
-            scale_factor: screen.scale_factor(),
-        })
+        target.primary_monitor().as_ref().map(screen)
+    }
+
+    fn monitors(&self, target: &Self::Target) -> Vec<Monitor> {
+        target
+            .available_monitors()
+            .map(|monitor| Monitor {
+                left: monitor.position().x,
+                top: monitor.position().y,
+                screen: screen(&monitor),
+            })
+            .collect()
+    }
+
+    fn area_of_game(&self) -> Option<Area> {
+        game_window::area_of_game(&self.windows)
     }
 
     fn window(&self, target: &Self::Target, look: WindowLook) -> Result<Window, Failure> {
@@ -218,5 +243,9 @@ impl<D: Desktop> System for Native<D> {
 
     fn foreground(&self) -> Option<isize> {
         win32::foreground()
+    }
+
+    fn is_of_game(&self, window: isize) -> bool {
+        game_window::is_of_game(&self.windows, window)
     }
 }

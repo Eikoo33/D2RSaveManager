@@ -49,21 +49,37 @@ The overlay is a set of small windows above the game. The player searches an ite
 
 | Constraint | Consequence |
 |---|---|
-| The overlay reads nothing from the game: no process, no memory, no window, no network | all its data come from the backend of the application |
+| The overlay reads nothing inside the game: no memory, no content of its window, no network | all its data come from the backend of the application. The overlay only asks Windows [which window is the one of the game](#questions-to-windows) |
 | The overlay never simulates a key press | the panel gets the keyboard by another way than `set_focus` of `tao`: see [A key sent by the window library](#a-key-sent-by-the-window-library) |
 | The overlay only talks to our backend | its page loads nothing from the internet |
 | An item never moves while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the overlay prepares a move. The player does it once the game is closed |
 | Every surface is transparent | one opacity setting drives them all. It goes from 10 to 100 %. The default is 50 % |
 | The overlay follows the look of the application | it uses the [textures](../technical/ui-design.md#textures) and the components of the front end |
 
-The backend already looks for the process `D2R.exe` to know whether the game runs. It reads nothing inside that process. The overlay only reads the answer of the backend.
+The backend looks for the process `D2R.exe` to know whether the game runs. The overlay looks for the same name to recognise the window of the game. Neither reads anything inside that process.
 
-**One question to Windows is accepted.** The question is "which window is in the foreground?". That window can be the one of the game. Whoever asks only compares the answer with the windows of the overlay. It reads nothing of the game. It keeps nothing.
+### Questions to Windows
+
+**The window in the foreground.** The question is "which window is in the foreground?". That window can be the one of the game. The window library and the overlay both ask it. Each one first compares the answer with the windows of the overlay.
 
 | Who asks | When | Why |
 |---|---|---|
 | the window library | in its function `set_focus`. The overlay never calls it | to know whether its window is already in front |
 | the overlay | every 100 ms, only while the panel is open | to [fold the panel](#automatic-folding) when the player goes back to the game |
+
+**The overlay also asks which window is the one of the game.** A window is the one of the game when its process is `D2R.exe`. The table lists all that the overlay asks:
+
+| Question | About which windows | When | Why |
+|---|---|---|---|
+| which process owns the window? What is the name of this process? | the window in the foreground, when it is not one of the overlay | while the panel is open, each time this window changes | to fold the panel only towards the game |
+| which windows exist? Is each one visible? Is it minimised? | the windows of every program | at the start of the overlay and at each opening of the panel | to find the window of the game |
+| which process owns the window? What is the name of this process? | the visible windows that are not minimised | at the same moments | the same |
+| where is the window? | the window of the game | at the same moments | to go [to its screen](#screen-of-the-overlay) |
+
+- The overlay asks neither the title nor the content of a window.
+- It reads nothing in the memory of the game.
+- It never changes the window of the game.
+- The crate `sysinfo` gives the names of the processes, as in the backend. To do so, this crate opens the process of each window looked at. It reads the start time of the process. The rights it asks for would also allow reading the memory. The crate reads no memory with the options used here (read in the sources).
 
 The data are as old as the last save written by the game. The overlay always shows when the saves were read.
 
@@ -493,7 +509,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
-| band | the folded overlay, at the top centre of the main screen. TASK-180 adds the choice of the place and of the screen | never | goes through it |
+| band | the folded overlay, at the top centre of the [screen of the game](#screen-of-the-overlay). TASK-180 adds the choice of the place | never | goes through it |
 | button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
 | card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. A pinned card receives nothing while the overlay is folded. Later, the mouse goes through it, according to a setting |
@@ -539,7 +555,10 @@ flowchart TB
     Asked["A row of the search is chosen"] --> Same{"Is its card already open?"}
     Same -->|"yes"| Raise["Put this card above the others"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
-    Unpinned -->|"yes"| Take["The card not pinned that was opened last will show the new item"]
+    Unpinned -->|"yes"| Where{"Is the one opened last on the screen of the overlay?"}
+    Where -->|"yes"| Take["This card will show the new item"]
+    Where -->|"no"| Leave["Close this card"]
+    Leave --> New
     Unpinned -->|"no"| New["The new item will have its own window"]
     Take --> Limit
     New --> Limit{"Would there be more cards than maxFloatingCards?"}
@@ -549,7 +568,7 @@ flowchart TB
 ```
 
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
-- The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer. It sends the first request at its start.
+- The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer that holds a valid limit. It sends the first request at its start.
 - A lower limit closes no card at once. It applies at the next opening of a card.
 
 **Place of a new card.** `Places` takes the first of these places:
@@ -565,13 +584,49 @@ flowchart TB
 
 **A moved card.**
 
-- The whole card stays inside the screen.
+- The whole card stays inside its screen.
 - It keeps its place until it closes. The overlay does not remember this place afterwards.
 - When a growing card would pass the bottom of the screen, it goes up.
 - The card can take the item of another row. It then stays where the player has put it.
 - When the player grabs a card, it goes above the others.
 
-The cards can use the whole main screen. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.
+The cards can use the whole screen of the overlay. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.
+
+### Screen of the overlay
+
+The overlay goes by itself to the screen of the game. No setting chooses the screen.
+
+```mermaid
+flowchart TB
+    When["Start of the overlay, or opening of the folded panel"] --> Found{"Does the game have a visible window that is not minimised?"}
+    Found -->|"no"| Main["Main screen"]
+    Found -->|"yes"| On{"Is a part of this window on a screen?"}
+    On -->|"no"| Main
+    On -->|"yes"| Largest["Screen that holds the largest part of the window"]
+    Main --> Same{"Is the overlay already there?"}
+    Largest --> Same
+    Same -->|"yes"| Stay["Nothing moves"]
+    Same -->|"no"| Move["The band, its button and the panel go there. The open cards stay where they are"]
+```
+
+- The rules of the places are the same on every screen. They use the size and the scale of the screen of the overlay.
+- A card already open keeps its place and its screen. Only a pinned card can be in this case. The other cards close when the panel folds.
+- A card opened afterwards goes to the new screen. The pinned cards of another screen take no room there.
+- A card of another screen moves and grows inside its own screen. It does not come to the new one.
+- The player can unpin such a card, then choose another item. This card then closes. The new item opens on the screen of the overlay.
+- The player can choose the item of a card already open on another screen. This card goes above the others there. It does not change screen.
+- The panel keeps the height of its content. If the screen is not high enough, the panel is shorter.
+- The overlay moves before the panel shows.
+- An open panel stays where it is. The order "open the settings" does not move it either.
+- A folded overlay does not follow the game. The band goes to the new screen of the game at the next opening.
+- The overlay can start before the window of the game exists. It then starts on the main screen. It goes to the game at the first opening.
+- A screen whose size or scale changed counts as another screen. The band, its button and the panel then take their new places. The open cards do not.
+- A pinned card on such a screen keeps the limits of the old size until it closes. It still takes room for the new cards.
+- The player can unplug a screen that holds a pinned card. The overlay does not handle this case. This is an [open point](#open-points).
+- If the game has several windows, the front one counts.
+- The log gives the screen at the start, then at each change.
+
+The overlay looks at all the windows, not only at the one in the foreground. The player can open the panel from a browser, or from the menu of the icon. The game is then not in the foreground. The overlay still finds its screen.
 
 ### Window properties
 
@@ -582,7 +637,7 @@ The cards can use the whole main screen. `tao` does not say which part the taskb
 | not in the taskbar | `with_skip_taskbar(true)` | the taskbar does not list the window |
 | never the keyboard | `with_focusable(false)` | style `WS_EX_NOACTIVATE`. It is not enough: see [The keyboard pitfall](#the-keyboard-pitfall) |
 | mouse going through the band | `set_ignore_cursor_events(true)` | styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` |
-| place on the main screen | `with_position`, in physical pixels | the window opens on the main screen |
+| place on the screen of the game | `with_position`, then `set_outer_position`, in physical pixels of the desktop | the window opens on this screen, then moves without being activated |
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `set_outer_position`, at each message `moveCard` | the window moves without being activated |
 | put above the other cards | none. `SetWindowPos` of Win32, in `win32` | the window goes above without being activated |
@@ -604,16 +659,16 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it do not reach the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals, and later the pinned card | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. At the start, it has no former shortcut. It then goes on without one. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
 
-**The shortcut follows the setting [`overlayShortcut`](../technical/configuration.md#overlayshortcut).** Its default is Ctrl + Space. While the overlay runs, no other program receives this shortcut.
+**The shortcut follows the setting [`overlayShortcut`](../technical/configuration.md#overlayshortcut).** Its default is Ctrl + Space. Once Windows has granted the shortcut to the overlay, no other program receives it.
 
 1. The overlay reads the setting in the answers of `GET /api/settings`. It already sends this request to know [whether the backend answers](#when-the-overlay-runs).
-2. The overlay sends the first request at its start, then one about every 5 s. A change of the setting therefore takes effect after about 5 s.
+2. The overlay sends the first request at its start, then one about every 5 s. A change of the setting therefore takes effect within about 5 s.
 3. The overlay takes the new shortcut first. It then gives the former one back.
-4. When Windows refuses the new shortcut, the overlay keeps the former one. It tries again at each reading of the settings. The log records the refusal once.
+4. When Windows refuses the new shortcut, the overlay keeps the former one, if it has one. It tries again at each reading of the settings. While the same refusal goes on, the log records it once.
 5. The overlay tells the page which shortcut works and which one was refused. It does so each time one of the two changes. The page can also ask for them. The [order of the shortcut](../technical/architecture.md#order-of-the-shortcut) gives the exact form.
 
 An answer without a valid shortcut changes nothing.
@@ -634,7 +689,7 @@ flowchart TB
     Tell --> Wait
 ```
 
-The overlay does not remember which window had the keyboard. That would mean keeping a trace of the window of the game. In the test, hiding the panel was enough while the panel had the keyboard.
+The overlay never gives the keyboard to the window of the game. In the test, hiding the panel was enough while the panel had the keyboard.
 
 ```mermaid
 sequenceDiagram
@@ -667,7 +722,7 @@ sequenceDiagram
         Player->>Game: clicks
         Game-->>Win: takes the foreground
         Shell->>Win: which window is in the foreground?
-        Win-->>Shell: another application, twice in a row
+        Win-->>Shell: the window of the game, twice in a row
     end
     Shell->>Win: hide the panel
     Win-->>Game: gets the keyboard back, or keeps it
@@ -697,18 +752,34 @@ A card was opened in the game, but nobody looked at the keyboard. Nobody has tri
 
 The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game. It folds as with Escape. The cards that are not pinned close too.
 
-While the panel is open, the overlay asks Windows every 100 ms which window is in the foreground. It folds the panel when two looks in a row find another application. A click in the game therefore folds the panel after 100 to 200 ms.
+While the panel is open, the overlay asks Windows every 100 ms which window is in the foreground. It folds the panel when two looks in a row find the game. A click in the game therefore folds the panel after 100 to 200 ms.
+
+```mermaid
+flowchart TB
+    Look["Every 100 ms while the panel is open: which window is in the foreground?"] --> Which{"Whose window is it?"}
+    Which -->|"the overlay"| Ours["The overlay has the foreground. The count goes back to zero"]
+    Which -->|"none"| Nothing["This look does not count"]
+    Which -->|"another application"| Reset["The count goes back to zero"]
+    Which -->|"the game"| Had{"Has the overlay had the foreground since the opening?"}
+    Had -->|"no"| Nothing
+    Had -->|"yes"| Count{"Is it the second look at the game in a row?"}
+    Count -->|"no"| One["Count one look"]
+    Count -->|"yes"| Fold["Fold the panel"]
+```
 
 | Window in the foreground | What happens |
 |---|---|
 | the panel, a card, the band or the button of the band | the panel stays open |
-| a window of another application, at one look only | the panel stays open. The loss may last an instant |
-| a window of another application, at two looks in a row | the panel folds |
+| the game, at one look only | the panel stays open. The loss may last an instant |
+| the game, at two looks in a row | the panel folds |
+| another application, such as a browser | the panel stays open. The count of the looks at the game goes back to zero |
 | none | this look does not count. Windows gives this answer while the foreground changes |
-| always another application since the opening of the panel | the panel stays open. The player folds it |
+| never the overlay since the opening of the panel | the panel stays open. The player folds it |
 
-- Any other application counts, not only the game. Alt + Tab folds the panel too.
-- The last case has two causes. Windows has not given the foreground to the panel yet, or has refused it.
+- Only the game folds the panel. Alt + Tab to the game folds it too.
+- The player can go to a browser, then to the game. The panel folds once the game is in front.
+- The overlay looks for the process of a window once. This takes about 10 ms. The overlay keeps the answer while this window stays in front. It forgets the answer at the next opening of the panel.
+- The last case of the table has two causes. Windows has not given the foreground to the panel yet, or has refused it.
 - At each opening, the overlay forgets what it saw before. The order "open the settings" of the icon counts as an opening.
 - A folded overlay does not look at the foreground.
 - The overlay cannot use the message `Focused` of `tao` for this. `tao` sends `Focused(false)` at the opening of the panel, when its page takes the keyboard (seen with the prototype). It sends nothing when the panel then loses the foreground (read in the sources).
@@ -737,7 +808,7 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | number of open cards | the key [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), shared with the application |
 | shortcut | the key [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json` |
 | place | the key [`overlayPlace`](../technical/configuration.md#overlayplace) of `settings.json`. The overlay does not read it yet |
-| screen, mouse going through, alert | new keys of `settings.json` |
+| mouse going through, alert | new keys of `settings.json` |
 | place of a moved card, pin of a card | the memory of the overlay, until the card closes |
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
@@ -753,7 +824,7 @@ The player edits these settings in a view of the overlay.
 | Settings | Task |
 |---|---|
 | opacity, start with the game | TASK-179 |
-| place, screen, shortcut | TASK-180 |
+| place, shortcut | TASK-180 |
 
 **The folder of WebView2.** WebView2 keeps a cache and the local storage of the pages in a folder.
 
@@ -799,6 +870,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
 | real windows | one integration test, `native_windows.rs`, alone in its process |
 | automatic folding (`overlay.rs`, `session.rs`) | the fake system gives the time and the window in the foreground. No real click was tried |
+| window and screen of the game (`game_window.rs`) | fake windows and fake screens. The real questions to Windows are tested on the desktop, on a hidden window and on the process of the test. No real game nor second screen was tried |
 | opening of the panel, shortcut | no automatic test. It would take the keyboard of the user. They are tried by hand |
 | no simulated key, `unsafe` code in one module | a test reads the sources (`sources.rs`) |
 | front end | Vitest, with the fake bridge |
@@ -1205,14 +1277,15 @@ flowchart LR
 
 | Part | TASK-179 | TASK-180 |
 |---|---|---|
-| windows | band and panel, at the top centre of the main screen | choice of the place and of the screen |
+| windows | band and panel, at the top centre of the main screen | choice of the place. The overlay goes to the screen of the game by itself |
+| folding | by Escape, the shortcut or the arrow. Also by itself, towards any other application | by itself towards the game only |
 | shortcut | Ctrl + Space, fixed | choice of the shortcut |
 | search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, commands |
 | card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |
 | freshness | time of the last reading, content read again when it changes | |
 | menu of the icon | start, stop, settings | |
 | start | with the game, according to a setting | |
-| settings view | opacity, start with the game | place, screen, shortcut |
+| settings view | opacity, start with the game | place, shortcut |
 | installation | tried from a local build | the setup installs the overlay, and offers to install WebView2 |
 
 ### Dependencies between the parts
@@ -1247,12 +1320,12 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Point | Proposal | Task |
 |---|---|---|
 | choice of the shortcut | Ctrl + Space stays the default | TASK-180 |
-| choice of the screen | the main screen stays the default | TASK-180 |
 | score of a roll | the plain mean of the variable values, runewords included | TASK-181 |
 | source of the speed breakpoints | the tables known to the players, cited and validated by the user | TASK-184 |
 | detection rule of a run | none before the capture | TASK-178 |
 | how long a session lasts | it is lost when the application stops | TASK-184 |
 | mouse on the alert | none yet | TASK-185 |
+| a screen unplugged while a card is pinned on it | the overlay does not handle this case. Nobody has tried it | TASK-180 |
 
 ## Risks
 

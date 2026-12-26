@@ -174,7 +174,7 @@ Details of some keys:
 - `Esc` is refused, because this key folds the panel. `Enter` is refused too.
 - The application does not check whether another program already uses the shortcut. The overlay finds out when it tries to take the shortcut.
 - The overlay reads the setting at its start, then every 5 s. A change needs no restart.
-- When Windows refuses the new shortcut, the overlay keeps the former one. When Windows refuses the shortcut at the start, the overlay goes on without a shortcut. In both cases, it tries again at each reading.
+- When Windows refuses the new shortcut, the overlay keeps the former one. If Windows has granted it no shortcut since its start, the overlay goes on without one. In both cases, it tries again at each reading.
 - The log of the overlay says which shortcut works and which one is refused (see [What the logs record](#what-the-logs-record)).
 
 ### Number of floating cards
@@ -341,6 +341,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | Event | Level | Line |
 |---|---|---|
 | The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
+| The screen of the overlay at its start | `INFO` | `Overlay on the screen of the game: <width> x <height> at <left>, <top>`. When no window of the game is found, the line is `Overlay on the main screen, no window of the game found: <width> x <height> at 0, 0`. The figures are in physical pixels, from the corner of the main screen |
+| The overlay goes to another screen when its panel opens | `INFO` | `Overlay moved to the screen of the game: …` or `Overlay moved to the main screen, no window of the game found: …`, with the same figures. Nothing is logged when the screen does not change |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
 | The backend no longer answers. The overlay stops | `INFO` | `The backend no longer answers, the overlay stops: <error of the last request>` |
 | A second overlay starts on the same data folder. It ends without any window | `INFO` | `The overlay already runs on this data folder` |
@@ -350,8 +352,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The pipe of the overlay cannot be opened or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
 | The page of the panel stops the overlay | `INFO` | `Order of the panel page received: quit` |
 | The overlay takes the shortcut of the settings, at its start or after a change | `INFO` | `The overlay listens to the shortcut <shortcut>` |
-| Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The line is written once per shortcut refused |
-| Windows refuses the shortcut at the start of the overlay. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
+| Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The overlay remembers only the last refusal. It does not write the line again while the same shortcut stays refused. It writes the line again if the setting held another shortcut in between |
+| Windows refuses the shortcut to the overlay. Windows has granted it none since its start. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
 | The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
 | Windows refuses the foreground to the panel. The panel is shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |

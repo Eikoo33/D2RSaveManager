@@ -1900,7 +1900,7 @@ The outbound adapters.
 | `json_file` | — | the read and the write of a JSON file of the data folder, whatever its format (below) |
 | `versioned_json` | — | the files that start with `"version": 1` (below) |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
-| `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
+| `game_probe` | `ProcessProbe` | the game process, through `sysinfo`. The overlay gives some processes to `among`. It answers with those that are the game |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
 | `rolling_file` | — | the log file, rolled by size; `numbered` names the current file and the rolled ones |
 | `log_folder` | `LogFolder` | the adapter of `LogFiles`: reads the lines of a log file of the folder `logs` |
@@ -2125,7 +2125,7 @@ The task starts even if Windows refuses the icon.
 
 ### d2r-overlay modules
 
-This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing from the game. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
+This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing inside the game. It only asks Windows which window is the one of the game and where this window is. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
 
 ```mermaid
 flowchart LR
@@ -2139,6 +2139,10 @@ flowchart LR
   backend -->|"shortcut of the settings, limit of the cards, loss of the backend"| native
   session -->|"click, closing"| event
   win32 -->|"window in the foreground"| native
+  win32 -->|"windows of every program"| gamewindow["game_window"]
+  probe["ProcessProbe of d2r-infra"] -->|"process of the game"| gamewindow
+  gamewindow -->|"window of the game"| native
+  gamewindow -->|"screen of the game"| session
   session -->|"Event"| shell
   shell --> overlay
   overlay -->|"Command"| shell
@@ -2162,7 +2166,8 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay and its cards. The overlay is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the screen of the overlay, in logical pixels. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
+| `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The address of a pinned card ends with `/pinned` |
 | `event` | functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
@@ -2193,16 +2198,39 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 - the gestures on a window: create it, show it, hide it, resize it, move it, put it above the other ones, put it in the foreground, let the mouse go through it, make it refuse the activation by a click;
 - the gestures on a page: create it, load an address, run a script, give it the keyboard, disable it, enable it again;
 - the gesture on the keyboard: take a shortcut. This gesture returns a value. Dropping this value gives the shortcut back;
-- the questions: the main screen, the time, the identifier of a window, its handle, the handle of the window in the foreground.
+- the questions: the main screen, every screen, the place of the window of the game, the time, the identifier of a window, its handle, the handle of the window in the foreground, whether a window is one of the game.
 
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
 
 1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
 2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the cards.
-3. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Other` or `None`.
-4. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
+3. If the window is not one of these, `Session` asks whether it is one of the game. It keeps the answer while this window stays in the foreground. The next opening forgets it.
+4. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Game`, `Other` or `None`.
+5. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
 
 `Overlay` decides whether the panel folds. The study gives [the rules](../design/overlay-study.md#automatic-folding).
+
+**Window and screen of the game.** `game_window` asks its questions through the trait `AllWindows`. `UserWindows` implements it with `win32` and with `ProcessProbe` of `d2r-infra`. `ProcessProbe` holds the only definition of the name of the game, `D2R.exe`.
+
+1. `area_of_game` lists the windows of every program. It keeps those that are visible and not minimised.
+2. It asks which of their processes are the game, in one question (`ProcessProbe::among`).
+3. It gives the place of the first window of these processes. The list goes from the front to the back.
+4. `chosen` compares this place with the screens. It gives the screen that holds the largest part of the window. Without such a screen, it gives the main one.
+
+`Session` chooses the screen before it creates the windows. It chooses it again at each opening of a folded panel:
+
+1. `Shell` receives the command `ShowPanel`. It first calls `follow_game` of `OverlayWindows`.
+2. When the screen changed, `follow_game` moves the band, its button and the panel. It gives their new places.
+3. `Overlay::fit` takes the places of the new screen. It gives the height of the panel there.
+4. `Shell` resizes the panel, then shows it.
+
+A card already open keeps its screen:
+
+- `Overlay` keeps with each card the `Places` of its screen. They limit the moves and the height of this card.
+- `Session` keeps with each card its `Monitor` and its width.
+- The field `corner` of `Places` tells a screen from the others. `Places::next_card` only receives the cards of the screen of the overlay.
+
+`Monitor` holds the place of a screen on the desktop. `Monitor::places` gives the places of the windows on this screen. `look::corner` adds this place to the place of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
 
 `startup` starts the overlay in this order:
 
@@ -2226,7 +2254,7 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 
 - The request is `GET /api/settings`. This route does not wait for a scan.
 - The first byte of any answer is enough to know that the backend answers.
-- `until_lost` reads the rest of the answer too. `settings_answer::read` finds the shortcut and the limit of the cards in it.
+- `answer` reads the rest of the answer too, up to 65 536 bytes (`LONGEST_ANSWER`). `settings_answer::read` finds the shortcut and the limit of the cards in it.
 - The first request goes without a pause. Its failure does not count.
 - `PACE` holds two times of 5 s: the pause before each of the next requests and the longest wait for an answer. The wait for an answer starts once the connection is made. The connection has no longest wait of its own.
 - `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
@@ -2245,7 +2273,7 @@ The windows:
 |---|---|---|
 | `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`, with `tao` for the windows and `wry` for their pages. It decides nothing |
 | `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcuts with `global-hotkey` |
-| `win32` | functions `take_foreground`, `foreground`, `enable`, `raise`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
+| `win32` | functions `take_foreground`, `foreground`, `top_level_windows`, `owner`, `is_shown`, `area`, `enable`, `raise`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
 | `build.rs` + `resources.rc` | | the icon embedded in `d2r-overlay.exe`, through the crate `embed-resource`. It is the file `icons/d2r-save-manager.ico` of `d2r-server`, not a copy |
 
@@ -2254,7 +2282,7 @@ The windows:
 | Code | Tests |
 |---|---|
 | every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand. Those of `channel` use real named pipes, named after a temporary folder. Those of `backend` use a fake backend on a free port |
-| `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows. The test of `foreground` only reads the handle of the window in the foreground |
+| `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows. The tests of `foreground`, `top_level_windows`, `is_shown` and `area` only read the windows of the desktop |
 | `native` | one test, ignored by default. It keeps its windows hidden |
 | `desktop`, `take_foreground`, `main` | no automatic test. Running this code would take the keyboard of the user |
 
@@ -2281,10 +2309,11 @@ The panel and the cards start at their height in `Places`. This height is also t
 |---|---|---|
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed |
 | open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel |
-| open | two looks in a row find another application in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel |
+| open | two looks in a row find the game in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel |
 | open | `openCard`, when the card of this key is open | put this card above the others |
-| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it |
-| open | `openCard`, in the other cases | close the oldest cards beyond the limit, then show a new card |
+| open | `openCard`, when a card is not pinned. The one opened last is on the screen of the overlay | close the oldest cards beyond the limit. Take this card. Put it above the others, then load the new address in it |
+| open | `openCard`, when a card is not pinned. The one opened last is on another screen | close this card, close the oldest cards beyond the limit, then show a new card |
+| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
 | open | `grabCard` | put the card above the others |
 | open | `moveCard`, after `grabCard` | move the card, unless it is there already |
@@ -2365,7 +2394,7 @@ window.overlayShell?.receive({"listened":"Ctrl+Space","refused":"Ctrl+Alt+F5","t
 | `null` | `null` | the overlay has not read its settings yet |
 | X | `null` | the overlay listens to X |
 | Y | X | X was refused. The overlay still listens to Y |
-| `null` | X | X was refused at the start. The overlay has no shortcut |
+| `null` | X | X was refused. The overlay has no shortcut. Windows has granted it none since its start |
 
 The order goes to the page of the panel only. It goes in two cases:
 
@@ -2374,7 +2403,7 @@ The order goes to the page of the panel only. It goes in two cases:
 
 An order sent before the page is loaded is lost. A view that shows the shortcut therefore sends `askShortcut` when it appears.
 
-After a change of the setting, the order comes at the next reading of the settings. This reading comes about 5 s later. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
+After a change of the setting, the order comes at the next reading of the settings. This reading comes within about 5 s. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
 
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from five states:
 
