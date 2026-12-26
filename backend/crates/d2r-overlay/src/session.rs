@@ -504,17 +504,14 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
 
     /// The order is lost when the page is not loaded yet: the page asks for it once it is.
     fn tell_shortcut(&mut self) -> Result<(), Failure> {
-        let Windows {
-            panel,
-            shortcut,
-            system,
-            ..
-        } = &*self.windows;
-        let order = shortcut.order();
-        system.run_script(
-            &panel.page,
-            &format!("window.overlayShell?.receive({order})"),
-        )
+        let order = self.windows.shortcut.order();
+        self.tell(Window::Panel, &order)
+    }
+
+    fn tell(&mut self, _: Window, order: &str) -> Result<(), Failure> {
+        let Windows { panel, system, .. } = &*self.windows;
+        let script = format!("window.overlayShell?.receive({order})");
+        system.run_script(&panel.page, &script)
     }
 
     fn read_settings(&mut self) {
@@ -889,6 +886,14 @@ mod tests {
         format!(
             "run in the page of the panel: window.overlayShell?.receive(\
              {{\"listened\":{listened},\"refused\":{refused},\"type\":\"shortcut\"}})"
+        )
+    }
+
+    /// The gesture that tells the page of the panel that the card of the row `key` has closed.
+    fn told_closed(key: &str) -> String {
+        format!(
+            "run in the page of the panel: window.overlayShell?.receive(\
+             {{\"itemId\":\"{key}\",\"type\":\"cardClosed\"}})"
         )
     }
 
@@ -1452,6 +1457,7 @@ mod tests {
                 "resize card 0 to 304 x 200",
                 "end of the page of card 0",
                 "end of card 0",
+                &told_closed("7"),
                 "create card 1 at 1296, 60, 304 x 728, visible",
                 "never activate card 1",
                 "create the page of card 1, Page(Card(CardId(1)), Fold): \
@@ -1469,6 +1475,7 @@ mod tests {
             [
                 "raise card 0",
                 "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/8",
+                &told_closed("7"),
             ]
         );
     }
@@ -1495,6 +1502,7 @@ mod tests {
                 "disable the page of card 0",
                 "end of the page of card 1",
                 "end of card 1",
+                &told_closed("8"),
                 "hide the panel",
                 "enable the page of card 0",
                 "show the panel",
@@ -1538,14 +1546,15 @@ mod tests {
         let pin = from_card(PageMessage::PinCard);
         let close = from_card(PageMessage::CloseCard);
         let front = "bring the panel to the front";
+        let told = &*told_closed("7");
         for (events, made) in [
             (
                 &[close][..],
-                &[front, "end of the page of card 0", "end of card 0"][..],
+                &[front, "end of the page of card 0", "end of card 0", told][..],
             ),
             (
                 &[Event::Page(Window::Panel, PageMessage::CloseCards)],
-                &[front, "end of the page of card 0", "end of card 0"],
+                &[front, "end of the page of card 0", "end of card 0", told],
             ),
             (
                 &[Event::ShortcutPressed],
@@ -1553,6 +1562,7 @@ mod tests {
                     front,
                     "end of the page of card 0",
                     "end of card 0",
+                    told,
                     "hide the panel",
                 ],
             ),
@@ -1594,7 +1604,11 @@ mod tests {
         follow(&mut session, &[from_card(PageMessage::CloseCard)]);
         assert_eq!(
             gestures.taken(),
-            ["end of the page of card 0", "end of card 0"]
+            [
+                "end of the page of card 0",
+                "end of card 0",
+                &told_closed("7"),
+            ]
         );
     }
 
@@ -1640,6 +1654,7 @@ mod tests {
             assert_eq!(
                 gestures[3 + tried.len()..],
                 [
+                    &told_closed("7"),
                     "create card 1 at 1296, 60, 304 x 728, visible",
                     "never activate card 1",
                     "create the page of card 1, Page(Card(CardId(1)), Fold): \
@@ -1662,7 +1677,9 @@ mod tests {
                 "raise card 0",
                 refused,
                 "end of the page of card 0",
-                "end of card 0"
+                "end of card 0",
+                &told_closed("8"),
+                &told_closed("7"),
             ]
         );
         let failure = "Cannot change a card of the overlay: refused";
@@ -1738,6 +1755,7 @@ mod tests {
             [
                 "end of the page of card 0",
                 "end of card 0",
+                &told_closed("7"),
                 "hide the panel"
             ]
         );
