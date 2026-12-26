@@ -83,19 +83,22 @@ function filterBy(id: QuickFilter) {
 }
 
 const rows = computed(() => search.results?.entries ?? [])
+/** the rows of an entry: a runeword has one per family of bases, a rune is an item like any other */
+const rowsOf = ({ key, kind, code }: CatalogueMatch) =>
+  rows.value.filter(
+    (g) => g.key === key || g.key.startsWith(`${key}:`) || (kind === 'rune' && g.items[0].item.code === code),
+  )
+const matches = computed(() => search.catalogue.map((entry) => ({ entry, keys: rowsOf(entry).map((g) => g.key) })))
+/** the entry of each row that is alone to show it: the row says what the line of the entry would */
+const merged = computed(
+  () => new Map(matches.value.filter(({ keys }) => keys.length === 1).map(({ entry, keys }) => [keys[0], entry])),
+)
 /** lines above the rows, a few: whether the player has what the text names. The panel keeps room for the rows */
 const MAX_ANSWERS = 5
-const answers = computed(() => search.catalogue.slice(0, MAX_ANSWERS))
-const moreAnswers = computed(() => search.catalogue.length - answers.value.length)
-/** key of the row of an entry: a runeword has one per family of bases, a rune is an item like any other */
-const rowOf = ({ key, kind, code }: CatalogueMatch) =>
-  rows.value.find(
-    (g) => g.key === key || g.key.startsWith(`${key}:`) || (kind === 'rune' && g.items[0].item.code === code),
-  )?.key
-function openAnswer(entry: CatalogueMatch) {
-  const row = rowOf(entry)
-  if (row) openCard(row)
-}
+/** the entries that are not one row: the player has no copy to show, or several rows share them */
+const unmerged = computed(() => matches.value.filter(({ keys }) => keys.length !== 1))
+const answers = computed(() => unmerged.value.slice(0, MAX_ANSWERS))
+const moreAnswers = computed(() => unmerged.value.length - answers.value.length)
 
 /** a line of the list shown: its key, and what it does once chosen. Without `run`, it cannot be chosen */
 interface Line {
@@ -289,11 +292,11 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     >
       <ul v-if="answers.length" class="answers" :aria-label="t('overlay.answers')">
         <OverlayAnswer
-          v-for="entry in answers"
+          v-for="{ entry, keys } in answers"
           :key="entry.key"
           :entry="entry"
-          :opens="!!rowOf(entry)"
-          @click="openAnswer(entry)"
+          :opens="keys.length > 0"
+          @click="keys.length && openCard(keys[0])"
         />
         <li v-if="moreAnswers" class="more">{{ tCount('overlay.answers.more', moreAnswers, { n: moreAnswers }) }}</li>
       </ul>
@@ -305,6 +308,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
             :key="g.key"
             class="option"
             :group="g"
+            :entry="merged.get(g.key)"
             :selected="i === chosenIndex"
             @click="openCard(g.key)"
           />
