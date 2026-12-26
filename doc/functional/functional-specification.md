@@ -2623,8 +2623,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
-  | a log of the overlay that cannot be read, so left out of an export of the data ([EF-DON-01](#ef-don-01)) | warning |
-  | an export of the data that fails on another file that cannot be read | error |
+  | a log of the overlay left out of an export of the data, because it cannot be read ([EF-DON-01](#ef-don-01)) | warning |
+  | an export of the data that fails, because another file cannot be read | error |
   | an import of the data inspected, with its number of files and the version that exported it ([EF-DON-02](#ef-don-02)) | information |
   | an import of the data done, with the number of files of each kind, and the finds of each collection before and after | information |
   | an import of the data refused: not an export, a file that cannot be read, a backup, a deletion of a backup, another import or a restore of the collection running | information |
@@ -3366,8 +3366,8 @@ The data of the application live in its data folder ([storage.md](../technical/s
   - The Data tab lists what the export holds and what it does not hold. The log of the overlay is in the first list. The log of the application and the saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
   - Each file is exported as it is, only when it exists. The export changes nothing.
-  - A log of the overlay that cannot be read is left out of the zip. The rest is exported. The window does not say it. The log of the application records it as a warning.
-  - When any other file cannot be read, nothing is exported, and the error names the file.
+  - The export leaves out a log of the overlay that cannot be read. The rest is exported. The window does not say that a log is left out. The log of the application records it as a warning.
+  - When any other file cannot be read, nothing is exported. The error names the file.
   - Each export, done or failed, is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. The log of the overlay is the exception. The import never writes it. The window does not list it. What the zip does not hold is kept.

@@ -57,7 +57,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | <a id="collection-copy-unreadable"></a>`COLLECTION_COPY_UNREADABLE` | 409 | the collection kept in the backup named cannot be read: see [Collection](#collection) | [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) |
 | <a id="dated-collection-choice-required"></a>`DATED_COLLECTION_CHOICE_REQUIRED` | 409 | the backup to restore, or the zip to import, holds another dated collection than the one in progress, and no choice was sent: see [Collection](#collection) and [Import of the data](#import-of-the-data) | [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 | codes of the dated collections | 404, 409 | [`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off), [`DATED_COLLECTION_IN_PROGRESS`](#dated-collection-in-progress), [`DATED_COLLECTION_NOT_TROPHY_YET`](#dated-collection-not-trophy-yet), [`DATED_COLLECTION_UNREADABLE_SAVE`](#dated-collection-unreadable-save), [`DATED_COLLECTION_NO_SAVES`](#dated-collection-no-saves), [`DATED_COLLECTION_NOT_FOUND`](#dated-collection-not-found), [`TROPHY_NOT_FOUND`](#trophy-not-found), [`TROPHIES_UNREADABLE`](#trophies-unreadable): see [Collection](#collection) | [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
-| <a id="data-export-failed"></a>`DATA_EXPORT_FAILED` | 500 | a file of the data folder other than a log of the overlay could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | [`EF-DON-01`](../functional/functional-specification.md#ef-don-01) |
+| <a id="data-export-failed"></a>`DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, a log of the overlay excepted. The data are not exported: see [Export of the data](#export-of-the-data) | [`EF-DON-01`](../functional/functional-specification.md#ef-don-01) |
 | <a id="data-import-not-an-export"></a>`DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 | <a id="data-import-unreadable-file"></a>`DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 | <a id="data-import-running"></a>`DATA_IMPORT_RUNNING` | 409 | a backup to delete, a collection to restore, or another import, while an import of the data writes | [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
@@ -895,7 +895,7 @@ Tests:
 `GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists, the histories and the log of the overlay ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
 
 - Nothing is written: the files are read as they are on the disk.
-- A log of the overlay that cannot be read is left out of the zip. The answer is still 200, and only the log of the application says it.
+- A log of the overlay that cannot be read is left out of the zip. The answer is still 200. Only the log of the application says it.
 - The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`.
 - The file name is dated by the local time of the export. It is the same in every language.
 
@@ -903,7 +903,7 @@ Errors, in the single format:
 
 | Case | Status | Code | Message (en / fr) |
 |---|---|---|---|
-| a file of the data folder other than a log of the overlay, or the folder of the favourite lists of a mode, that cannot be read (held by another program, refused) | 500 | [`DATA_EXPORT_FAILED`](#data-export-failed) | `The data could not be exported: the file {path} could not be read.` / `Les données n'ont pas pu être exportées : le fichier {path} n'a pas pu être lu.`, `{path}` being its path in the data folder (`history/scans.json`) |
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read (held by another program, refused). A log of the overlay is excepted | 500 | [`DATA_EXPORT_FAILED`](#data-export-failed) | `The data could not be exported: the file {path} could not be read.` / `Les données n'ont pas pu être exportées : le fichier {path} n'a pas pu être lu.`, `{path}` being its path in the data folder (`history/scans.json`) |
 | another method than GET | 405 | [`METHOD_NOT_ALLOWED`](#method-not-allowed) | header `Allow: GET,HEAD` |
 
 The reason of the failed read is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)), not in the message.
