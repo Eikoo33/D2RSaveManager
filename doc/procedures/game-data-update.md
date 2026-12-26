@@ -493,8 +493,8 @@ The table below gives the format of the files of Reign of the Warlock. The files
 
 | File | Read by (`backend/crates/d2r-core/src/`) | Columns read | Key | Format kept |
 |---|---|---|---|---|
-| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1`, `disableChronicle` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
-| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func`, `disableChronicle` | `*ID` | whole game file |
+| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1`, `disableChronicle`, `prop1` … `prop12` with their `par`, `min`, `max` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
+| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func`, `disableChronicle`, `prop1` … `prop9` with their `par`, `min`, `max`, `aprop1a` … `aprop5b` with their `apar`, `amin`, `amax` | `*ID` | whole game file |
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
 | `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
@@ -514,7 +514,7 @@ What the readers do:
 
 | Reader | What it does |
 |---|---|
-| `uniques_and_sets.rs` | unique items, set items, set names and set bonuses |
+| `uniques_and_sets.rs` | unique items and set items with their properties, set names and set bonuses |
 | `runewords.rs` | runewords, found by the string id of their name |
 | `collection_catalogue.rs` | the catalogue of the collection, built from the readers above and the codec tables: no table of its own |
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
@@ -539,6 +539,10 @@ What the columns are:
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
 | `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle. The collection then leaves it out too, unless its base is a charm |
 | `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 never |
+| `prop1` … `prop12` (`uniqueitems.txt`), `prop1` … `prop9` (`setitems.txt`) | | codes of the properties of the item. An empty column is skipped. A code that `properties.txt` does not have is kept as written |
+| `aprop1a` … `aprop5b` | `setitems.txt` | codes of the item's own set bonuses: five lists of two properties. The figure is the number of the list |
+| `par`, `apar` | `uniqueitems.txt`, `setitems.txt` | parameter of each property: a number, or the name of a skill (`skill` of `skills.txt`, in the same case). Another text gives 0 |
+| `min`, `max`, `amin`, `amax` | `uniqueitems.txt`, `setitems.txt` | minimum and maximum of each property |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
 | `FCode1` … `FCode8` | `sets.txt` | full set bonuses, when every item of the set is worn |
@@ -1070,8 +1074,11 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
    | New content | Test | File (`backend/crates/d2r-core/src/`) | What it checks |
    |---|---|---|---|
-   | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game(<kind>).unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
-   | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
+   | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game(<kind>).unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group`, `properties` |
+   | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)` (with its `properties` and `own_bonuses`), `set_members("<set index>")`, `set_bonuses("<set index>")` |
+   | a unique or a set item, a changed `prop…` or `aprop…` | `the_rows_of_the_game_that_have_a_property` | `uniques_and_sets.rs` | the number of rows with a property, and of set items with an own set bonus |
+   | a property code of a unique or a set item | `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` | `uniques_and_sets.rs` | the exact list of the codes missing from `properties.txt` |
+   | a skill named by a unique or a set item | `the_skill_names_of_the_game_that_skills_txt_writes_otherwise` | `uniques_and_sets.rs` | the exact list of the names missing from `skills.txt`. Today: `feral rage` of Cerebus, which `skills.txt` writes `Feral Rage` |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game(<kind>).runeword(<string id>)` gives the new `name_key` |
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md) |
    | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
