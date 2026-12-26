@@ -3592,9 +3592,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
-  - **What enters the list**: a search on which the user acts. The user opens the card of a result, or presses Enter in the field. Typing alone keeps nothing.
+  - **What enters the list**: a search joins the list when the user opens the card of a result or presses Enter in the field. Typing alone keeps nothing.
   - **Order**: the newest search is the first one. A search made again goes back to the top. Upper and lower case count as the same search.
-  - **Number**: 8 at most. The oldest one leaves.
+  - **Number**: 8 at most. Beyond that, the oldest one leaves.
   - **What is kept**: the text only, without the quick filter.
   - **Choice**: a click, or ↑ / ↓ then Enter. The text goes into the field and the search starts, with the filter "All" / "Tous".
   - The list is still there when the overlay starts again. It is not part of the export of the data ([EF-DON-01](#ef-don-01)).
@@ -3625,10 +3625,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
-  - **Names listed**: the ones that start with the first word typed. Upper and lower case are the same.
+  - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
   - **Long list**: the list scrolls inside the panel. It always starts from its top.
-  - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command, and the field becomes empty.
-  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. For example, `/set` never runs `/settings`. The same is true when the list holds no available command. The panel then says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty.
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. For example, `/set` never runs `/settings`. Enter also runs nothing when the list holds no available command. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
   - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
   - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search.
@@ -3650,7 +3650,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | it is refused, it fails, or the backend does not answer | the reason, in red |
     | the files are copied, but git fails ([RG-GIT-01](#rg-git-01)) | the result of the copy, then the reason of git, in red |
 
-  - The result of `/scan` or of `/backup` leaves when the user types a text or runs one of the two again. Until then, it is still there when the overlay opens again.
+  - The result of `/scan` or of `/backup` leaves when the user types a text or runs one of the two again. Until then, it stays, even when the overlay closes and opens again.
 
 ## 5. Interface: screens
 

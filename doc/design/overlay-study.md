@@ -1019,7 +1019,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
 | `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | the list of the 18 commands, of which `/fold`, `/backup`, `/scan` and `/settings` work ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)) | the 14 other commands. The list shows them greyed, with "soon" |
+| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Four work: `/fold`, `/backup`, `/scan` and `/settings` | the 14 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup.
@@ -1183,7 +1183,7 @@ flowchart LR
 |---|---|---|
 | windows | band and panel, at the top centre of the main screen | choice of the place and of the screen |
 | shortcut | Ctrl + Space, fixed | choice of the shortcut |
-| search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches. The list of the commands, of which `/fold`, `/backup`, `/scan` and `/settings` work |
+| search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, list of the commands. Four commands work: `/fold`, `/backup`, `/scan` and `/settings` |
 | card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |
 | freshness | time of the last reading, content read again when it changes | |
 | menu of the icon | start, stop, settings | |

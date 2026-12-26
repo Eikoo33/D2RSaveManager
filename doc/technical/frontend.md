@@ -4424,7 +4424,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | any other address | `OverlayBand` | 148 × 26 px |
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address. An empty or badly encoded key is not the address of a card.
-- On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. The card then takes the width of its window (`max-width: 100%` in `OverlaySurface`), so its ✕ is never cut.
+- On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
 - The band shows "–" in place of its count. Its dot has no meaning yet.
 - The page follows a change of its address.
@@ -4435,7 +4435,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 (`OverlayPanel`, `OverlayResult`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
 
-The text of the field decides what the panel shows. `mode` of `OverlayPanel` gives it:
+The text of the field decides which list the panel shows. `mode` of `OverlayPanel` names this list:
 
 | Text, without its outer spaces | `mode` | List shown |
 |---|---|---|
@@ -4506,9 +4506,12 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 | `recentSearches` | the texts of the last searches, the newest first |
 | `rememberSearch(text)` | puts a text at the top, without its outer spaces. It removes the same text in another case, then keeps the first 8 |
 
-- `OverlayPanel` calls `rememberSearch` when Enter is pressed on a search, when a card opens and when a recent search is chosen.
-- The choice of a recent search writes its text in the field and sets the filter `all`. One watcher follows the text and the filter, so one request leaves.
-- The page keeps the list in its `localStorage`, under the key `d2r.overlay.recentSearches`, as a JSON list of texts. No route and no file of the application hold it. [Files of WebView2](storage.md#files-of-webview2) says where this storage is.
+- `OverlayPanel` calls `rememberSearch` in three cases:
+  - the user presses Enter on a search;
+  - the user opens a card;
+  - the user chooses a recent search.
+- The choice of a recent search writes its text in the field and sets the filter `all`. One watcher follows both, so the page sends one request only.
+- The page keeps the list in its `localStorage`, under the key `d2r.overlay.recentSearches`. The value is a JSON list of texts. No route and no file of the application hold it. [Files of WebView2](storage.md#files-of-webview2) says where this storage is.
 - A value that is not a list of texts gives an empty list.
 - When the browser refuses the storage, the list lasts as long as the page.
 
@@ -4526,7 +4529,7 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 
 - To make a command available, add its `run`. It then goes up with the available ones by itself.
 - `matchingCommands(text)` gives the commands whose name starts with the first word of the text.
-- `defaultCommand(text)` gives the command that Enter runs without any other choice. It is the one typed in full, otherwise the first available one. It is none when the one typed in full is not available.
+- `defaultCommand(text)` gives the command that Enter runs without any other choice. This is the command typed in full, otherwise the first available one. When the command typed in full is not available, there is none.
 - `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
 - A command without `run` has `aria-disabled`. When Enter finds no command to run, `refused` shows `overlay.commandNotYet`.
 - The list has the `key` of the `mode`. So the list of the commands starts from its top, even when the results were scrolled.
@@ -4535,10 +4538,10 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 |---|---|
 | `/fold` | sends the message `fold` |
 | `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
-| `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts`: the panel searches again and reads the status |
+| `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts`. The panel then searches again and reads the status |
 | `/settings` | sends the message `openSettings` |
 
-**Result of `/backup` and of `/scan`.** `overlayBackup` and `overlayScan` hold them in a module, so they outlive the panel. Both have the same fields:
+**Result of `/backup` and of `/scan`.** `overlayBackup` and `overlayScan` hold these results. They are in a module, so the results outlive the panel. Both have the same fields:
 
 | Field | Content |
 |---|---|
@@ -4546,7 +4549,7 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 | `answer` | the answer of the API. A backup that failed is an answer too |
 | `refusal` | the message of a refused request |
 
-`reports` of `OverlayPanel` turns them into lines above the list:
+`reports` of `OverlayPanel` turns the results into lines above the list:
 
 | Case | `/backup` | `/scan` |
 |---|---|---|

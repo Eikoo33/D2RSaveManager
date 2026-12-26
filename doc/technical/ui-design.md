@@ -874,7 +874,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - The owner is in the middle.
    - The number of copies is on the right, when there are at least two.
    - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
-   - While the field is blank, the rows are the recent searches. Each one is a line of plain text. A row is about 35 px high, so the 8 of them show without scrolling.
+   - While the field is blank, the rows are the recent searches. Each one is a line of plain text, about 35 px high. All 8 show without scrolling.
    - A text that is too long ends with "…".
 4. The foot says when the saves were read. When the search finds more rows than the list shows, the number of rows shown is on its right.
 
@@ -888,10 +888,10 @@ The row of a command has three parts:
 | what it does | the colour of the text |
 | a mention on the right | small, in `--muted`: "Enter" / "Entrée" on the chosen row, "soon" / "bientôt" on a command that is not available |
 
-- A command that is not available is greyed: its name and its text are at 45 % opacity, like a disabled button. Its mention stays readable, because it gives the reason. The row has the default cursor and no veil under the pointer.
+- A command that is not available is greyed. Its name and its text are at 45 % opacity, like a disabled button. Its mention stays readable, because it gives the reason. The row has the default cursor and no veil under the pointer.
 - While the commands show, the quick filters are hidden.
-- The list of the commands is longer than the panel. It shows ten rows and a half, then scrolls. The half row tells that the list goes on.
-- The result of the commands `/backup` and `/scan` is a line above the list. A reason is in the error red. A long one scrolls inside a height of 56 px.
+- The list of the commands is too long for the panel. It shows ten rows and a half, then scrolls. The half row shows that the list goes on.
+- The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
 **Marks of a row.** Two rows stand out. The game shows through both.
 
