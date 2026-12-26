@@ -1506,7 +1506,7 @@ describe('sheet of the character', () => {
       expect(rows(w)).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Statistiques avancées']])
       expect(w.get('table.resistances thead th').text()).toBe('avec objets (base)')
       expect(w.findAll('.legend-row .sample').map((s) => s.element.parentElement!.textContent)).toEqual([
-        'Augmenté par les objets',
+        'Augmenté par les objets ou les compétences',
         'Diminué par les objets',
         'À son maximum',
       ])

@@ -1,7 +1,16 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { DamageKind, DamageLine, DamageSourceKind, SourceKind, SourceLine, Status } from '../api'
-import { breakdown, statValues } from '../statValues.fixture'
+import type {
+  DamageKind,
+  DamageLine,
+  DamageSourceKind,
+  SourceKind,
+  SourceLine,
+  StatsWithSkills,
+  Status,
+  WeaponStats,
+} from '../api'
+import { breakdown, skillLine, statsWithSkills, statValues, TWO_WEAPONS } from '../statValues.fixture'
 import { store } from '../store'
 import StatsPanel from './StatsPanel.vue'
 
@@ -450,7 +459,7 @@ describe('statistics of a wearer', () => {
     ]
     /** row of the damage, under the defence */
     const damageRow = (w: ReturnType<typeof mount>) => w.get('table.combat tbody tr:nth-child(2)')
-    const mountDamage = (damage: DamageLine[] | null) =>
+    const mountDamage = (damage: DamageLine[]) =>
       mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage, only: 'main' } })
     /** lines of the detail shown: [label, values…] */
     const tip = (w: ReturnType<typeof mount>) =>
@@ -467,15 +476,6 @@ describe('statistics of a wearer', () => {
       // share
       expect(cell.classes()).toEqual(['detailed', 'damage', 'lightning'])
       expect(cell.attributes('colspan')).toBe('2')
-    })
-
-    it('shows a dash for the damage of two weapons, with a tip that says why, in English and in French', () => {
-      const cell = () => damageRow(mountDamage(null)).get('td')
-      expect(cell().text()).toBe('—')
-      expect(cell().attributes('title')).toBe('The damage with two weapons is not computed yet.')
-      expect(cell().find('button').exists()).toBe(false)
-      store.status = { language: 'fr' } as Status
-      expect(cell().attributes('title')).toBe('Les dégâts avec deux armes ne sont pas encore calculés.')
     })
 
     describe('colour of the row of the damage: the one of its largest elemental share, as in the game', () => {
@@ -653,6 +653,240 @@ describe('statistics of a wearer', () => {
           'Dégâts de poison (5 s)',
           '75',
           '75',
+        ])
+      })
+    })
+  })
+
+  describe('values with the skills', () => {
+    const DEFENSE = { base: 132, withItems: 197, sources: [] }
+    const ATTACK_RATING = { base: 500, withItems: 968, sources: [] }
+    const physical = (min: number, max: number, sources: DamageLine['sources'] = []): DamageLine[] => [
+      { kind: 'physical', min, max, seconds: null, sources },
+    ]
+    const main = (withSkills: StatsWithSkills | null) =>
+      mount(StatsPanel, {
+        props: {
+          base: BASE,
+          equipped: EQUIPPED,
+          points: { stat: 0, skill: 0 },
+          defense: DEFENSE,
+          attackRating: ATTACK_RATING,
+          damage: physical(10, 20),
+          withSkills,
+          only: 'main',
+        },
+      })
+    /** detail shown: [label, share…] */
+    const tip = (w: ReturnType<typeof mount>) =>
+      w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+
+    it('adds a column to the two tables, filled in the rows that a skill changes', () => {
+      const w = main(
+        statsWithSkills({
+          stamina: { value: 1059, sources: [] },
+          defense: { value: 354, sources: [] },
+          attackRating: { value: 1742, sources: [] },
+          damage: physical(1541, 1632),
+        }),
+      )
+      expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual([
+        '',
+        'Base',
+        'With items',
+        'With skills',
+      ])
+      expect(w.findAll('table').map((t) => t.classes('with-skills'))).toEqual([true, true])
+      expect(rows(w)).toEqual([
+        ['Strength', '30', '45', ''],
+        ['Dexterity', '20', '15', ''],
+        ['Vitality', '25', '25', ''],
+        ['Energy', '10', '10', ''],
+        ['Stat points remaining', '0', ''],
+        ['Skill points remaining', '0', ''],
+        ['Stamina', '84', '84', '1,059'],
+        ['Life', '55', '1,234', ''],
+        ['Mana', '10', '10', ''],
+        ['Defense', '132', '197', '354'],
+        ['Attack rating', '500', '968', '1,742'],
+        // the damage with the items keeps the two columns that it takes, for want of a base
+        ['Damage', '10–20', '1,541–1,632'],
+      ])
+      expect(row(w, 'Damage').get('td').attributes('colspan')).toBe('2')
+    })
+
+    it.each([
+      ['stamina', { stamina: { value: 1059, sources: [] } }],
+      ['defense', { defense: { value: 354, sources: [] } }],
+      ['attack rating', { attackRating: { value: 1742, sources: [] } }],
+      ['damage', { damage: physical(1, 2) }],
+    ] as [string, Partial<StatsWithSkills>][])('shows the column for the %s alone', (_, over) => {
+      const w = main(statsWithSkills(over))
+      expect(w.findAll('table.stats thead th')).toHaveLength(4)
+      expect(rows(w).filter((r) => r.at(-1) !== '')).toHaveLength(1)
+    })
+
+    it('has no more column than before when the skills change none of these values', () => {
+      for (const withSkills of [null, statsWithSkills({ resistances: { ...statsWithSkills().resistances, fire: [] } })]) {
+        const w = main(withSkills)
+        expect(w.findAll('table.stats thead th')).toHaveLength(3)
+        expect(w.findAll('table').map((t) => t.classes('with-skills'))).toEqual([false, false])
+        expect(rows(w)[9]).toEqual(['Defense', '132', '197'])
+      }
+    })
+
+    it('colours a value raised by the skills over the one with the items, and the damage by its elements', () => {
+      const cold: DamageLine = { kind: 'cold', min: 5, max: 9, seconds: null, sources: [] }
+      const w = main(
+        statsWithSkills({ defense: { value: 354, sources: [] }, damage: [...physical(20, 30), cold] }),
+      )
+      expect(row(w, 'Defense').get('td.skilled').classes()).toContain('raised')
+      expect(row(w, 'Damage').get('td.skilled').classes()).toEqual(['detailed', 'skilled', 'damage', 'cold'])
+    })
+
+    it('details a value with the skills: each skill is named with its level, and an item stays a link', async () => {
+      const shako: SourceLine = { kind: 'item', name: 'Shako', pieces: null, itemId: 'shako', value: 468 }
+      const w = main(
+        statsWithSkills({
+          attackRating: { value: 1355, sources: [shako, skillLine('Levitate', 5, 387)] },
+          damage: physical(141, 182, [
+            { kind: 'skill', name: 'Levitate', pieces: null, itemId: null, level: 5, min: 141, max: 182 },
+          ]),
+        }),
+      )
+      const rating = row(w, 'Attack rating').get('td.skilled button.value')
+      await rating.trigger('focusin')
+      expect(tip(w)).toEqual([
+        ['Shako', '+468'],
+        ['Levitate (level 5)', '+387'],
+        ['Total', '1,355'],
+      ])
+      await w.get('.sources button.link').trigger('click')
+      expect(w.emitted('pick')).toEqual([['shako']])
+      await rating.trigger('focusout')
+      await row(w, 'Damage').get('td.skilled').trigger('mouseenter')
+      expect(tip(w)).toEqual([
+        ['', 'Min', 'Max'],
+        ['Physical damage', '141', '182'],
+        ['Levitate (level 5)', '+141', '+182'],
+        ['Total', '141', '182'],
+      ])
+    })
+
+    it('names the column in French', () => {
+      store.status = { language: 'fr' } as Status
+      const w = main(statsWithSkills({ stamina: { value: 1059, sources: [] } }))
+      expect(w.findAll('table.stats thead th').at(-1)!.text()).toBe('Avec compétences')
+    })
+
+    describe('resistances', () => {
+      const mountResistances = (over: Partial<StatsWithSkills['resistances']>) => {
+        const none = statsWithSkills()
+        const withSkills = { ...none, resistances: { ...none.resistances, ...over } }
+        return mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, withSkills, only: 'resistances' } })
+      }
+      const values = (...all: number[]) => all.map((value) => ({ value, sources: [] }))
+      const texts = (w: ReturnType<typeof mount>) =>
+        w.findAll('table.resistances tbody tr').map((tr) => tr.findAll('.label, td').map((c) => c.text()))
+
+      it('adds a row under each resistance that a skill raises, and no row under the others', () => {
+        const w = mountResistances({ cold: values(75, 34, -26) })
+        expect(texts(w)).toEqual([
+          ['Fire resistance', '75 (0)', '75 (-40)', '15 (-100)'],
+          ['Cold resistance', '30 (0)', '-10 (-40)', '-70 (-100)'],
+          ['With skills', '75', '34', '-26'],
+          ['Lightning resistance', '0 (0)', '-40 (-40)', '-100 (-100)'],
+          ['Poison resistance', '-10 (0)', '-50 (-40)', '-110 (-100)'],
+        ])
+      })
+
+      it('has four rows, as before, when no skill raises a resistance', () => {
+        expect(texts(mountResistances({}))).toHaveLength(4)
+      })
+
+      it('colours a value with the skills: raised over the one with the items, at its maximum', () => {
+        const w = mountResistances({ cold: values(75, 34, -70) })
+        expect(w.findAll('tr.skilled td').map((td) => ['raised', 'capped'].filter((c) => td.classes(c)))).toEqual([
+          ['raised', 'capped'],
+          ['raised'],
+          [],
+        ])
+      })
+
+      it('details a value with the skills, and asks to show the item clicked in it', async () => {
+        const ring: SourceLine = { kind: 'item', name: 'Ring', pieces: null, itemId: 'ring', value: 30 }
+        const cap: SourceLine = { kind: 'cap', name: null, pieces: null, itemId: null, value: -4 }
+        const sources = [ring, skillLine('Natural Resistance', 6, 49), cap]
+        const w = mountResistances({ cold: [{ value: 75, sources }, ...values(34, -26)] })
+        await w.get('tr.skilled button.value').trigger('focusin')
+        expect(tip(w)).toEqual([
+          ['Ring', '+30'],
+          ['Natural Resistance (level 6)', '+49'],
+          ['Cap', '-4'],
+          ['Total', '75'],
+        ])
+        await w.get('.sources button.link').trigger('click')
+        expect(w.emitted('pick')).toEqual([['ring']])
+      })
+    })
+
+    describe('two weapons in hand', () => {
+      const hold = (weapons: WeaponStats[], withSkills: StatsWithSkills | null = null) =>
+        mount(StatsPanel, {
+          props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, withSkills, weapons, only: 'main' },
+        })
+      const combat = (w: ReturnType<typeof mount>) =>
+        w.findAll('table.combat tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+      const withoutSkills = TWO_WEAPONS.map((weapon) => ({ ...weapon, withSkills: null }))
+
+      it('shows the attack rating and the damage of each weapon under its name, the right hand first', () => {
+        const w = hold(TWO_WEAPONS)
+        expect(combat(w)).toEqual([
+          ['Defense', '132', '197', ''],
+          ['Grief'],
+          ['Attack rating', '500', '968', '1,742'],
+          ['Damage', '524–613', '541–632'],
+          ['Phase Blade'],
+          ['Attack rating', '500', '968', '1,742'],
+          ['Damage', '119–183', '136–202'],
+        ])
+        // the name of the weapon takes the whole row
+        expect(w.findAll('tr.weapon th').map((th) => th.attributes('colspan'))).toEqual(['4', '4'])
+      })
+
+      it('has no column of the skills when they change no value', () => {
+        const w = hold(withoutSkills)
+        expect(combat(w).slice(0, 4)).toEqual([
+          ['Defense', '132', '197'],
+          ['Grief'],
+          ['Attack rating', '500', '968'],
+          ['Damage', '524–613'],
+        ])
+        expect(w.get('tr.weapon th').attributes('colspan')).toBe('3')
+      })
+
+      it('leaves the values of the weapons that no skill changes empty beside a defence that one raises', () => {
+        const w = hold(withoutSkills, statsWithSkills({ defense: { value: 394, sources: [] } }))
+        expect(combat(w).slice(0, 4)).toEqual([
+          ['Defense', '132', '197', '394'],
+          ['Grief'],
+          ['Attack rating', '500', '968', ''],
+          ['Damage', '524–613', ''],
+        ])
+      })
+
+      it('asks to show the weapon whose name is clicked', async () => {
+        const w = hold(TWO_WEAPONS)
+        await w.findAll('tr.weapon button.link')[1].trigger('click')
+        expect(w.emitted('pick')).toEqual([['phase-blade']])
+      })
+
+      it('names the mastery of the weapon in the detail of its attack rating', async () => {
+        const w = hold(TWO_WEAPONS)
+        await w.findAll('table.combat td.skilled')[0].trigger('mouseenter')
+        expect(tip(w)).toEqual([
+          ['Blade Mastery (level 6)', '+774'],
+          ['Total', '1,742'],
         ])
       })
     })

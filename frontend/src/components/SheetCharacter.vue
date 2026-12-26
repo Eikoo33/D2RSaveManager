@@ -63,7 +63,6 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
         />
         <div class="stats-column panel stats-main">
           <h4 class="panel-title">{{ t('stats.main') }}</h4>
-          <!-- a save that could not be read has no class: its damage is unknown, not the one of two weapons -->
           <StatsPanel
             only="main"
             :base="stats.base"
@@ -71,7 +70,9 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
             :sources="stats.equippedSources[weaponSet]"
             :defense="stats.defense[weaponSet]"
             :attack-rating="stats.attackRating[weaponSet]"
-            :damage="character.classId < 0 ? [] : stats.damage[weaponSet]"
+            :damage="stats.damage[weaponSet] ?? []"
+            :with-skills="stats.withSkills[weaponSet]"
+            :weapons="stats.twoWeapons?.[weaponSet]"
             :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
             @pick="emit('pick', $event)"
           />
@@ -84,12 +85,17 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               :base="stats.base"
               :equipped="stats.equipped[weaponSet]"
               :sources="stats.equippedSources[weaponSet]"
+              :with-skills="stats.withSkills[weaponSet]"
               @pick="emit('pick', $event)"
             />
           </div>
           <div class="stats-column panel stats-advanced">
             <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
-            <AdvancedStats :lines="stats.advanced[weaponSet]" @pick="emit('pick', $event)" />
+            <AdvancedStats
+              :lines="stats.advanced[weaponSet]"
+              :with-skills="stats.withSkills[weaponSet]?.advanced"
+              @pick="emit('pick', $event)"
+            />
           </div>
         </div>
       </section>

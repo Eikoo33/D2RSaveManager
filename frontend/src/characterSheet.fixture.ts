@@ -197,11 +197,15 @@ export const WEARER_STATS: CharacterStats = {
   unusableItems: [['Shako'], ['Épée']],
   defense: [detailedValue(5, 383), detailedValue(5, 259)],
   attackRating: [detailedValue(70, 209), detailedValue(70, 180)],
-  damage: [[{ kind: 'physical', min: 1, max: 4, seconds: null, sources: [] }], null],
+  damage: [
+    [{ kind: 'physical', min: 1, max: 4, seconds: null, sources: [] }],
+    [{ kind: 'physical', min: 2, max: 6, seconds: null, sources: [] }],
+  ],
   advanced: [
     [advancedLine()],
     [advancedLine({ stat: 'item_fastercastrate', text: '+20% Faster Cast Rate', value: 20 })],
   ],
+  withSkills: [null, null],
 }
 export const MERC: MercenaryStats = {
   level: 72,

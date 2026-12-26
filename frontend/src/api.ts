@@ -696,10 +696,47 @@ export interface CharacterStats {
   /** defence, attack rating and damage of each weapon set, always two: I, II */
   defense: DetailedValue[]
   attackRating: DetailedValue[]
-  /** null: a usable weapon in each hand, whose damage is not computed yet, or a save that could not be read */
+  /** null: a usable weapon in each hand, whose damage is in `twoWeapons`, or a save that could not be read */
   damage: (DamageLine[] | null)[]
   /** advanced statistics, always two lists: weapon set I, weapon set II */
   advanced: AdvancedStatLine[][]
+  /** values that the passive skills change, parallel to `equipped`; null: they change none with this weapon set */
+  withSkills: (StatsWithSkills | null)[]
+  /**
+   * weapon of the right hand then of the left one, parallel to `equipped`; null for a weapon set without two usable
+   * weapons, absent when neither weapon set has them
+   */
+  twoWeapons?: (WeaponStats[] | null)[]
+}
+
+/** value with the items and the passive skills; `sources` add up to `value` */
+export interface ValueWithSkills {
+  value: number
+  sources: SourceLine[]
+}
+
+/** values of a character that its passive skills change; null for a value that no skill changes */
+export interface StatsWithSkills {
+  stamina: ValueWithSkills | null
+  /** [normal, nightmare, hell] */
+  resistances: Record<'fire' | 'cold' | 'lightning' | 'poison', ValueWithSkills[] | null>
+  defense: ValueWithSkills | null
+  attackRating: ValueWithSkills | null
+  damage: DamageLine[] | null
+  /** only the lines changed or added, in the order of the game */
+  advanced: AdvancedStatLine[]
+}
+
+/** values of a character with one of the two weapons it holds */
+export interface WeaponStats {
+  /** name of the weapon, in the language of the items */
+  name: string
+  /** its `ItemRecord.id` */
+  itemId: string
+  attackRating: DetailedValue
+  damage: DamageLine[]
+  /** null: no passive skill changes a value */
+  withSkills: Pick<StatsWithSkills, 'attackRating' | 'damage'> | null
 }
 
 /** `level`: for the requirements of its items */
@@ -744,15 +781,21 @@ export type DamageSourceKind =
   | 'percent'
   | 'strength'
   | 'dexterity'
+  | 'skill'
   | 'rounding'
 
 /** share of a source in the damage of a type: its minimum and its maximum */
 export interface DamageSourceLine {
   kind: DamageSourceKind
-  /** name of the item (item, ownSetBonus) or of the set (setBonus), in the language of the items; null otherwise */
+  /**
+   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the language of the items;
+   * null otherwise
+   */
   name: string | null
   /** setBonus only: number of pieces worn */
   pieces: number | null
+  /** skill only: level of the skill with the items */
+  level?: number
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   min: number
@@ -766,6 +809,7 @@ export type SourceKind =
   | 'item'
   | 'ownSetBonus'
   | 'setBonus'
+  | 'skill'
   | 'percent'
   | 'dexterity'
   | 'rounding'
@@ -775,10 +819,15 @@ export type SourceKind =
 /** share of a source in a value; the lines of a statistic add up to its value with items */
 export interface SourceLine {
   kind: SourceKind
-  /** name of the item (item, ownSetBonus) or of the set (setBonus), in the language of the items; null otherwise */
+  /**
+   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the language of the items;
+   * null otherwise
+   */
   name: string | null
   /** setBonus only: number of pieces worn */
   pieces: number | null
+  /** skill only: level of the skill with the items */
+  level?: number
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number

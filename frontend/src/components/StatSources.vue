@@ -6,7 +6,7 @@ import { useSourceTone } from '../charmTones'
 
 /**
  * Tooltip of the detail of a value with items: one line per source, in the order received (label, then signed share;
- * the base without a sign), then the total, equal to the value. The names of items and sets come in the language of the
+ * the base without a sign), then the total, equal to the value. The line of a skill gives its name and its level. The names of items and sets come in the language of the
  * items. For damage, two columns of shares, the minimum and the maximum, under their header; with `damage`, one section
  * per type: its title (name, with the duration of the poison, then minimum and maximum in their columns, in the colour
  * of the type), the sources of the physical type only (class `sub`: indented label, muted), then the total of all. Its
@@ -53,7 +53,7 @@ const ranged = computed(() => totals.value.length > 1)
 const label = (l: SourceLine | DamageSourceLine) =>
   l.kind === 'percent' && props.enhanced
     ? tr(`stats.source.enhanced.${props.enhanced}`)
-    : tr(`stats.source.${l.kind}`, { name: l.name, pieces: l.pieces })
+    : tr(`stats.source.${l.kind}`, { name: l.name, pieces: l.pieces, level: l.level ?? null })
 /** shares of a line: its value, or its minimum and its maximum */
 const parts = (l: SourceLine | DamageSourceLine) => {
   if (props.total === null) return []

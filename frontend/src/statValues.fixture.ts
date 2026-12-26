@@ -1,5 +1,15 @@
 // Shared test data: statistics of a bearer (character sheets of the tests). Outside the application.
-import type { AdvancedStatLine, CharacterStats, DetailedValue, StatBreakdown, StatValues } from './api'
+import type {
+  AdvancedStatLine,
+  CharacterStats,
+  DamageLine,
+  DetailedValue,
+  SourceLine,
+  StatBreakdown,
+  StatsWithSkills,
+  StatValues,
+  WeaponStats,
+} from './api'
 
 /** statistics of a bearer; `over` replaces the given fields */
 export const statValues = (over: Partial<StatValues> = {}): StatValues => ({
@@ -62,6 +72,58 @@ export const advancedLine = (over: Partial<AdvancedStatLine> = {}): AdvancedStat
 /** defence or attack rating that no item changes, without a detail */
 export const detailedValue = (base = 0, withItems = base): DetailedValue => ({ base, withItems, sources: [] })
 
+/** line of a passive skill in the detail of a value */
+export const skillLine = (name: string, level: number, value: number): SourceLine => ({
+  kind: 'skill',
+  name,
+  pieces: null,
+  itemId: null,
+  level,
+  value,
+})
+
+/** values that the passive skills change, none here; `over` replaces the given fields */
+export const statsWithSkills = (over: Partial<StatsWithSkills> = {}): StatsWithSkills => ({
+  stamina: null,
+  resistances: { fire: null, cold: null, lightning: null, poison: null },
+  defense: null,
+  attackRating: null,
+  damage: null,
+  advanced: [],
+  ...over,
+})
+
+const damageLine = (kind: DamageLine['kind'], min: number, max: number): DamageLine => ({
+  kind,
+  min,
+  max,
+  seconds: kind === 'poison' ? 4 : null,
+  sources: [],
+})
+/** the two weapons of the reference character Picsou, with the weapon set I: the right hand, then the left one */
+export const TWO_WEAPONS: WeaponStats[] = (
+  [
+    ['Grief', 'grief', 17, 63, [445, 451], [462, 470]],
+    ['Phase Blade', 'phase-blade', 12, 33, [45, 51], [62, 70]],
+  ] as const
+).map(([name, itemId, fireMin, fireMax, items, skills]) => {
+  const damage = ([min, max]: readonly [number, number]) => [
+    damageLine('physical', min, max),
+    damageLine('fire', fireMin, fireMax),
+    damageLine('cold', 15, 45),
+    damageLine('lightning', 1, 8),
+    damageLine('poison', 46, 46),
+  ]
+  const attackRating = { value: 1742, sources: [skillLine('Blade Mastery', 6, 774)] }
+  return {
+    name,
+    itemId,
+    attackRating: detailedValue(500, 968),
+    damage: damage(items),
+    withSkills: { attackRating, damage: damage(skills) },
+  }
+})
+
 /** statistics of a character without points to spend, same values for the base and the two weapon sets */
 export const characterStats = (damage: CharacterStats['damage'] = [[], []]): CharacterStats => ({
   unusedStatPoints: 0,
@@ -74,4 +136,5 @@ export const characterStats = (damage: CharacterStats['damage'] = [[], []]): Cha
   attackRating: [detailedValue(), detailedValue()],
   damage,
   advanced: [[], []],
+  withSkills: [null, null],
 })

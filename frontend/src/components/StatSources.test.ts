@@ -1,8 +1,10 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
-import type { ItemRecord, SourceLine } from '../api'
+import type { DamageLine, ItemRecord, SourceLine, Status } from '../api'
 import { provideSourceTones } from '../charmTones'
+import { skillLine } from '../statValues.fixture'
+import { store } from '../store'
 import StatSources from './StatSources.vue'
 
 /** item record with only its identifier and what the tone reads */
@@ -16,6 +18,10 @@ const line = (over: Partial<SourceLine>): SourceLine => ({
   itemId: null,
   value: 1,
   ...over,
+})
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
 })
 
 describe('StatSources', () => {
@@ -41,6 +47,28 @@ describe('StatSources', () => {
       ['tone-annihilus'],
       [],
       [],
+    ])
+  })
+
+  it('names the skill that gives a part of a value, with its level, in English and in French', () => {
+    const lines = [line({ kind: 'base', value: 100 }), skillLine('Levitate', 5, 60)]
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 160, enhanced: 'attackRating' } })
+        .findAll('tbody tr')
+        .map((tr) => tr.findAll('th, td').map((c) => c.text()))
+    expect(labels()[1]).toEqual(['Levitate (level 5)', '+60'])
+    store.status = { language: 'fr' } as Status
+    expect(labels()[1]).toEqual(['Levitate (niveau 5)', '+60'])
+  })
+
+  it('names the skill that gives a part of a damage, with its level', () => {
+    const { value: _, ...skill } = skillLine('Levitate', 5, 0)
+    const damage = [
+      { kind: 'physical', min: 41, max: 82, seconds: null, sources: [{ ...skill, min: 41, max: 82 }] },
+    ] as DamageLine[]
+    const w = mount(StatSources, { props: { damage, total: { min: 41, max: 82 }, enhanced: 'damage' } })
+    expect(w.findAll('tbody tr.sub').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+      ['Levitate (level 5)', '+41', '+82'],
     ])
   })
 })

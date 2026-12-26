@@ -12,6 +12,7 @@ import {
   chooseWeaponSet,
   sheet,
   answer,
+  WEARER_STATS,
   wearer,
   rows,
   column,
@@ -19,7 +20,7 @@ import {
   advanced,
   combat,
 } from '../characterSheet.fixture'
-import { characterStats } from '../statValues.fixture'
+import { advancedLine, characterStats, statsWithSkills, TWO_WEAPONS } from '../statValues.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
@@ -59,11 +60,40 @@ describe('Character tab', () => {
     expect(combat(w, 'character')).toEqual([
       ['Defense', '5', '259'],
       ['Attack rating', '70', '180'],
-      ['Damage', '—'],
+      ['Damage', '2–6'],
     ])
   })
 
-  it('Character: no damage for a save that could not be read, rather than the reason of the two weapons', async () => {
+  it('Character: the values with the skills and those of its two weapons, for the weapon set shown', async () => {
+    const values = (n: number) => [n, n, n].map((value) => ({ value, sources: [] }))
+    const none = statsWithSkills()
+    const withSkills = statsWithSkills({
+      stamina: { value: 1059, sources: [] },
+      resistances: { ...none.resistances, cold: values(32) },
+      advanced: [advancedLine({ text: 'Regenerate Mana 183%' })],
+    })
+    const stats = { ...WEARER_STATS, withSkills: [withSkills, null], twoWeapons: [TWO_WEAPONS, null] }
+    answer({ items: [...ITEMS, SECOND_WEAPON], stats })
+    const w = await sheet(CHARACTER, {}, 'Character')
+    const skilled = () => tabPanel(w).findAll('td.skilled, tr.skilled td').map((td) => td.text())
+    expect(combat(w, 'character').map((r) => r[0])).toEqual([
+      'Defense',
+      'Grief',
+      'Attack rating',
+      'Damage',
+      'Phase Blade',
+      'Attack rating',
+      'Damage',
+    ])
+    expect(skilled()).toEqual(['1,059', '1,742', '541–632', '1,742', '136–202', '32', '32', '32'])
+    expect(advanced(w, 'character')).toEqual(['74% Better Chance of Getting Magic Items', 'Regenerate Mana 183%'])
+    await chooseWeaponSet(w, 'II')
+    expect(combat(w, 'character').map((r) => r[0])).toEqual(['Defense', 'Attack rating', 'Damage'])
+    expect(skilled()).toEqual([])
+    expect(advanced(w, 'character')).toEqual(['+20% Faster Cast Rate'])
+  })
+
+  it('Character: no damage for a save that could not be read', async () => {
     answer({ items: [], stats: characterStats([null, null]) })
     const w = await sheet({ ...CHARACTER, classId: -1, error: 'Unexpected end of file' }, {}, 'Character')
     expect(combat(w, 'character')).toEqual([
@@ -110,7 +140,7 @@ describe('Character tab', () => {
     const legend = w.getComponent({ name: 'LegendRow' })
     expect(legend.element.nextElementSibling).toBe(wearer(w, 'character').element)
     expect(legend.findAll('.sample').map((s) => [s.classes()[1], s.element.parentElement!.textContent])).toEqual([
-      ['raised', 'Raised by items'],
+      ['raised', 'Raised by items or skills'],
       ['lowered', 'Lowered by items'],
       ['capped', 'At its maximum'],
     ])
