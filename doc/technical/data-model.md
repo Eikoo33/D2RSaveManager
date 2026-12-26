@@ -418,7 +418,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 |---|---|
 | an element of `withSkills` | null when the skills change no value with this weapon set. Both elements are null when the save could not be read |
 | `resistances` | the resistances with the skills, capped. Null for an element that no skill raises |
-| `stamina`, `defense`, `attackRating` | the value with the skills. `stamina` is the maximum stamina. Null when no skill changes it |
+| `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `stamina` is the maximum stamina |
 | `advanced` | only the lines that the skills change or add. Each one replaces the line of `CharacterStats.advanced` with the same `stat` and `layer`. When `CharacterStats.advanced` has no such line, the line comes from the skills alone |
 | `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each skill has its own `skill` line |
 

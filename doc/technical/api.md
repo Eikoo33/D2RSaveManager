@@ -511,13 +511,13 @@ This field gives the values that the passive skills of the character change ([`R
 | the save could not be read | null |
 | a skill changes a value | `StatsWithSkills { stamina, resistances, defense, attackRating, advanced }` |
 
-- `stamina` (the maximum stamina), `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it.
+- `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. `stamina` is the maximum stamina.
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - `mercenaryStats` has no such field.
 
-Example: the reference character Valhara, an Amazon whose Penetrate is at level 8. The lines of the items are cut: they add up to 507.
+Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element.
 
 ```json
 "withSkills": [

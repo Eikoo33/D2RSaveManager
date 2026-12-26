@@ -611,8 +611,8 @@ The interface is a web application, served on the user's machine by the backend,
     - the effects without a number on the sheet, such as Critical Strike or Dodge (Backlog task TASK-206);
     - Increased Speed: the sheet has no value that it changes;
     - the skills for the summoned creatures, such as Summon Resist or Skeleton Mastery;
-    - the skills whose table gives no passive statistic, such as Lycanthropy.
-  - **Known difference**: the mana regeneration with Warmth is higher than the one of the game. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
+    - the skills without a passive statistic in the game data, such as Lycanthropy.
+  - **Known difference**: with Warmth, the application gives a higher mana regeneration than the game. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its statistics count no skill.
   - **Interface**: the tabs of the sheet do not show the values with the skills yet (Backlog task TASK-27).
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).

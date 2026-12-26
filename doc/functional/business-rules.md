@@ -2134,13 +2134,14 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 
 | Part | Source |
 | --- | --- |
-| the base value | the maximum life, mana and stamina saved with the character, with their fraction (the save counts in 256ths of a point); for the mercenary, see [Mercenaries](#mercenaries) |
+| the base value | the maximum life, mana and stamina saved with the character, with their fraction. For the mercenary, see [Mercenaries](#mercenaries) |
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)) |
+| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana). None for the stamina |
 
 - The percent applies to the base value only. This comes from `op` 11 of `itemstatcost.txt`: a percentage of the base stat of the wearer. Checked in the game on 2026-12-14: with Eikar's Arachnid Mesh, 5 %, the mana is 325, as the game shows.
-- The fraction of the base value counts. Confirmed by a capture of the game: Valhara has 148.5 of mana in her save. Her items give 221 points, and 25 points of energy × 6 / 4 = 37.5. The game shows 407. Without the fraction, the sum would give 406.
+- The items give no percent of the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)).
+- The fraction of the base value counts. The save counts in 256ths of a point. A capture of the game confirms this rule. Valhara has 148.5 of mana in her save. Her items give 221 points of mana. They also give 25 points of energy, so 25 × 6 / 4 = 37.5 of mana. The game shows 407. Without the fraction, the sum would give 406.
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
 
 #### Resistances
@@ -2360,7 +2361,7 @@ The base damage of the weapon, in `weapons.txt`:
 
 - This percent is lost. It does not raise the damage that the item adds either.
 - Deduced from one capture of the game, on Valhara. The jewel in her helm has 49 % enhanced damage and adds 10–30 damage. The 49 % do not count. The 300 % of her armour Fortitude count.
-- A possible reason is in `itemstatcost.txt`. The `op` 13 of the two enhanced damages makes them a percent of the `mindamage` and of the `maxdamage` of the item that carries them. Each bound has its own statistic there, so the rule takes each bound apart. This is to check.
+- A possible reason is in `itemstatcost.txt`. The two enhanced damages have the `op` 13. One is a percent of the `mindamage` of the item that carries it. The other is a percent of its `maxdamage`. Each bound has its own statistic, so the rule takes each bound apart. This is to check.
 
 Other readings give the same damage of Valhara. They are to check in the game:
 
@@ -2368,7 +2369,7 @@ Other readings give the same damage of Valhara. They are to check in the game:
 |---|---|
 | the enhanced damage of a jewel never counts outside a weapon | a jewel with enhanced damage alone |
 | the percent is lost on both bounds as soon as the item adds any damage | a jewel with enhanced damage and maximum damage alone |
-| only the damage of the jewel itself counts, not the one of the item that holds it | a jewel with enhanced damage alone, in an item that adds damage |
+| only the damage that the jewel itself adds cancels its percent. The damage that the item adds does not | a jewel with enhanced damage alone, in an item that adds damage |
 
 **Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
 
@@ -2472,9 +2473,9 @@ What supports the rules of this computation:
 | the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
 | the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow |
 | the bonus of a weapon by the strength | deduced from the game, to check |
-| the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the same capture |
+| the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the capture of Valhara |
 | the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items. The exact limits of the exception are to check |
-| the maximum damage per level counts as flat damage | confirmed by the same capture: the bow of Valhara has 270 at level 90 |
+| the maximum damage per level counts as flat damage | confirmed by the capture of Valhara. Her bow has 270 at level 90 |
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
 
@@ -2494,7 +2495,7 @@ A damage line of the game includes the elemental damages:
 |---|---|---|---|
 | Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | together with the fire damage of the next row |
 | | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II. It is the sum of the two lines |
-| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 902–6219: sum 108–744, × 836 % (dexterity 436, enhanced damage of Fortitude 300) | together with the three next rows |
+| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 902–6219: sum 108–744, × 836 % (dexterity 436, enhanced damage of Fortitude 300) | together with the next three rows |
 | | fire | 13–46 | the same |
 | | cold | 3–7 | the same |
 | | lightning | 1–30 | the game shows 919–6302 (capture). It is the sum of the four lines |
@@ -2851,7 +2852,7 @@ So the 5 points, the 7 points and the bonus of the class are only confirmed toge
 
 Other rules:
 
-- The bonus of the class is negative for some classes. The total of Valhara, an Amazon, checks the bonus 5 of her class ([with Penetrate](#examples-of-values-with-the-skills)). No total of the game checks the other classes.
+- The bonus of the class is negative for some classes. Valhara is an Amazon. Her total checks the bonus 5 of her class ([with Penetrate](#examples-of-values-with-the-skills)). No total of the game checks the classes other than the Warlock and the Amazon.
 - The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Its column `op stat1` of `itemstatcost.txt` names this target. That the game counts it in this line is deduced from the game, to check.
 - The percents of the items are added. This is deduced from the game, to check.
 
@@ -3504,7 +3505,7 @@ The last three pairs come from the descriptions of the parameters in `skills.txt
 | Summon Goatman | `ln21` | 11 and 12: an attack speed and its increase per level |
 | Bind Demon | `ln43` | 13 and 14: a flat damage and its increase per level |
 
-**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It stays at 100 up to level 67. It goes on above 100: 101 at level 68, 103 at level 99. So the value can pass Y from level 68. The division that drops the remainder can delay it. Natural Resistance (0, 80) still gives 80 at level 76, and 81 at level 77. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
+**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It stays at 100 up to level 67. It goes on above 100: 101 at level 68, 103 at level 99. So the value can pass Y from level 68. The dropped remainder can delay it. Natural Resistance (0, 80) still gives 80 at level 76. It gives 81 at level 77. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
 
 #### Examples
 
@@ -3523,12 +3524,12 @@ These values follow from the table and the symbols. Captures of the game confirm
 
 A formula has no value in these cases:
 
-- it has another symbol;
+- it has a symbol other than those above;
 - its parentheses do not match;
 - it divides by zero;
 - it asks for the level of a skill that does not exist.
 
-The passive skills of the classes have none of these formulas. The auras of the Paladin have ten, the same in both kinds of game:
+The passive skills of the classes have no such formula. The auras of the Paladin have ten. They are the same in both kinds of game:
 
 | Aura | Statistic | Formula |
 |---|---|---|
@@ -3558,7 +3559,7 @@ A skill counts when all these conditions are met:
 | its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
 | the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
-- A skill without a point invested counts as soon as the items raise it to level 1. Confirmed by a capture of the game: Ilda has no point in Fire Mastery nor in Cold Mastery. The game shows what they give at levels 11 and 10.
+- A skill without a point invested counts as soon as the items raise it to level 1. A capture of the game confirms it. Ilda has no point in Fire Mastery nor in Cold Mastery. The game shows what Fire Mastery gives at level 11 and what Cold Mastery gives at level 10.
 - Blade Mastery, Axe Mastery and Mace Mastery also have the column `aura` at 1. They ask for a type of weapon, so they do not count.
 - The level can change with the weapon set. So the values with the skills are computed for each weapon set.
 
@@ -3584,10 +3585,10 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | maximum stamina | its percent of the stamina of the save and of the flat bonus of the items | `itemstatcost.txt`, `op` 1 of `skill_passive_staminapercent` towards `maxstamina`. Confirmed by a capture of the game (Picsou) |
 | resistances | its points, to those of the items | confirmed by a capture of the game (Picsou) |
 | defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
-| attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara) for a character without a percent from its items. The sum of the two percents is to check |
+| attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the two percents is to check |
 | advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. The game [does not agree for Warmth](#warmth-does-not-agree-with-the-game) |
 
-- **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The stamina that the vitality of the items gives is added after, without the percent. The whole is rounded down once. The items have no such percent: `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11, a percent of the base value alone.
+- **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. It is a percent of the base value alone.
 - **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
 - **Defense**: `floor(defense with the items × (100 + percent) / 100)`. The [defense with the items](#defense-of-the-character) includes the flat defense and the dexterity. It is already a whole number.
 - **Attack rating**: the sum of the percents multiplies the whole once. The result is rounded down.
@@ -3630,16 +3631,16 @@ A value that no skill changes has no value with the skills. A resistance that is
 
 | Left out | Why |
 |---|---|
-| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | they give chances, which are no statistic of this rule |
+| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | they give chances. These chances are not statistics of this rule |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
-| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). It is another statistic than `item_fastermovevelocity` (faster run/walk of the items) |
+| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | the masteries of the Barbarian, Claw Mastery, Weapon Block (Assassin), Levitate (Warlock) | they ask for a type of weapon |
 | the auras and the skills that are cast | they are not passive skills |
 
 #### Examples of values with the skills
 
-The game shows the values marked "yes" in captures of the Character screen and of the Advanced Stats screen, in Hell, with weapon set I. The others follow from the same rules.
+A "yes" means that a capture of the game shows the value. The captures show the Character screen and the Advanced Stats screen, in Hell, with weapon set I. The other values follow from the same rules.
 
 | Character | Skill and level | With the items | With the skills | Shown by the game |
 |---|---|---|---|---|

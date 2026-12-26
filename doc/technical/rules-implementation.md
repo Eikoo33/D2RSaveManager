@@ -1078,7 +1078,7 @@ Names in the code and the API:
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
-| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`: `value` for the value, `part` and `percent_of_the_base` for the lines of the detail |
+| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_of_the_base` give the lines of the detail |
 | a part of a detail | `Contribution { source, value }` |
 | the sources of a part | the variants of the source (below) |
 | a statistic without value | `None` |
@@ -1116,7 +1116,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
 | `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
-| `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound: nothing when the item adds damage to this bound |
+| `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound (the minimum or the maximum). It gives nothing when the item adds damage to this bound |
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
 
@@ -1131,7 +1131,7 @@ Rules: [Defense of the character](../functional/business-rules.md#defense-of-the
 | `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set. The values per level are not resolved |
 | `Wearer` | what the computation needs besides the statistics: its own defense (0 for a character), its level, its dexterity without and with the items, its items |
 | `Wearer::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
-| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level. |
+| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level |
 
 ### Attack rating of the character
 
@@ -1281,14 +1281,14 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
-| `with_skills::raised_defense` | the defense with the skills. It takes the lines of `defense::character_defense` and adds a line per skill: its percent of their sum |
-| `Maximum`, `MaximumPercent` | the computation of a maximum. `MaximumPercent::OfTheWhole` is the percent of Increased Stamina, `OfTheBase` the one of the life and of the mana |
+| `with_skills::raised_defense` | the defense with the skills. It takes the lines of `defense::character_defense`. It adds one line per skill: the percent of the skill, applied to the sum of the lines taken |
+| `Maximum`, `MaximumPercent` | the computation of a maximum. `MaximumPercent::OfTheWhole` is the percent of Increased Stamina. `OfTheBase` is the percent of the life and of the mana |
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills`, one element per weapon set |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
 - The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
   - `Base::breakdown` for the stamina and the resistances;
-  - `character_defense` for the defense. `raised_defense` then adds the skills;
+  - `character_defense` for the defense, before `raised_defense` adds the skills;
   - `character_rating` for the attack rating;
   - `advanced_lines` for the advanced statistics.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
