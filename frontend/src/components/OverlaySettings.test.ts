@@ -302,7 +302,8 @@ describe('shortcut of the overlay', () => {
   /** presses a key of the keyboard; true when the page kept it for itself */
   async function press(w: VueWrapper, code: string, held: KeyboardEventInit = {}) {
     const key = code === 'Escape' ? 'Escape' : ''
-    const e = new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true, ...held })
+    const keyCode = code.startsWith('Key') ? code.charCodeAt(3) : 0
+    const e = new KeyboardEvent('keydown', { code, key, keyCode, bubbles: true, cancelable: true, ...held })
     field(w).element.dispatchEvent(e)
     await flushPromises()
     return e.defaultPrevented

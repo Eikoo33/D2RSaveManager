@@ -4584,7 +4584,7 @@ flowchart TD
     C -->|"modifier alone, pressed"| B
     C -->|"modifier released without a key"| E["red line: what is expected"]
     C -->|"Escape alone, or loss of the keyboard"| A
-    C -->|"other keys"| D{"does shortcutOf give a text?"}
+    C -->|"other keys"| D{"does shortcutOf give a text, from the letter marked on the key?"}
     D -->|no| E
     E --> B
     D -->|yes| F["the shortcut is saved"]
@@ -4598,11 +4598,15 @@ flowchart TD
 | `isModifier(e)` | says whether the key is Ctrl, Alt, Shift or the Windows key |
 | `shortcutOf(e)` | gives the text of the combination in the [form of the setting](configuration.md#shortcut-of-the-overlay), or `null` when it is refused |
 
-- `shortcutOf` reads the key in `event.code`, for example `KeyA` or `Digit1`. This code names the place of the key on an American keyboard, not the character written on it. On a French keyboard, the key marked A gives `KeyQ`, so the shortcut holds `Q`. The key marked M gives `Semicolon`, so the capture refuses it.
+- A letter or a digit comes from `event.keyCode`. In the browser of the overlay, it is the virtual key of Windows: 65 to 90 for A to Z, 48 to 57 for 0 to 9. Windows listens to this same virtual key.
+  - It follows the letter marked on the key. On a French keyboard, the key marked A gives `A`, and the key marked M gives `M`.
+  - The digits of a French keyboard give 48 to 57 too, without Shift.
+- Space, Tab and F1 to F12 come from `event.code`. Their place is the same on every keyboard.
 - It refuses:
   - a combination without Ctrl or Alt;
   - a combination with the Windows key;
   - Alt with Tab or F4;
+  - a combination that writes a character with AltGr, such as `€`. The browser then gives neither Ctrl nor Alt;
   - a key that the setting does not accept, such as Enter or Escape.
 - A key held down (`event.repeat`) is ignored. The Enter that starts the capture is therefore not refused.
 - The field shows the text of the setting with spaces. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
