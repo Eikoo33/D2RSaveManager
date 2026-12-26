@@ -401,7 +401,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 - `GET /api/status` does not suit, because it can wait for a scan.
 - The overlay stops about 20 s after the end of the backend. Windows takes about 2 s to refuse each request.
 - It stops about 30 s after the last answer of a frozen backend.
-- The overlay sends a first request as soon as its hidden panel is created. It needs its [place](#place-on-the-top-edge) to show, and its [shortcut](#keyboard-and-mouse). A failure of this request does not count.
+- The overlay sends a first request as soon as its hidden panel is created. The answer gives its [place](#place-on-the-top-edge) and its [shortcut](#keyboard-and-mouse). The overlay needs its place to show. A failure of this request does not count.
 - The next requests follow the rule of the table. A backend that is not ready yet has at least 15 s to answer.
 - A thread of its own sends the requests. The windows never wait for it.
 
@@ -649,7 +649,7 @@ flowchart TB
 - An answer without a valid place shows nothing either. The overlay waits for the next one. The application always gives a valid place with its settings.
 - Without any answer, the overlay stops by the [rule of the lost backend](#when-the-overlay-runs). It has then shown nothing.
 - Before the band shows, the shortcut and the order "open the settings" of the icon open nothing. The log says so. The overlay does not open later by itself: its panel would take the keyboard from the game.
-- The band is created visible, at its place. Its window is never shown again after having been hidden: `tao` would activate it.
+- The overlay creates the band visible, at its place. It never hides the band to show it again later: `tao` would activate its window.
 - If the band cannot be created, the overlay stops. The log gives the reason.
 - The overlay keeps its place when it goes to another screen. The open cards follow it there (see [Screen of the overlay](#screen-of-the-overlay)).
 
@@ -675,7 +675,7 @@ flowchart TB
 - The overlay moves before the band shows for the first time, and before the panel shows.
 - An open panel stays on its screen. The order "open the settings" does not move it either.
 - A folded overlay does not follow the game. The band goes to the new screen of the game at the next opening.
-- The overlay can start before the window of the game exists. The band then shows on the main screen, unless the window of the game has come in the meantime. The overlay goes to the game at the first opening.
+- The overlay can start before the window of the game exists. It looks for this window again just before the band shows. If there is still none, the band shows on the main screen. The overlay then goes to the game at the first opening.
 - The log gives the screen at the start, then at each change.
 
 **Which window of the game counts.**
@@ -728,7 +728,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 
 | Situation | Behaviour | Means |
 |---|---|---|
-| before the first place read in the settings | nothing shows. The shortcut opens nothing | see [Place on the top edge](#place-on-the-top-edge) |
+| before the overlay has read its place | nothing shows. The shortcut opens nothing | see [Place on the top edge](#place-on-the-top-edge) |
 | band folded | visible, never takes the keyboard. A click on its button opens the panel | three measures: see [The keyboard pitfall](#the-keyboard-pitfall) |
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
@@ -1397,7 +1397,7 @@ The rules of the backend do not need the window. They can be built before it.
 | Task | Events |
 |---|---|
 | TASK-179 | overlay started, stopped, ended by force or crashed. Program of the overlay not installed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
-| TASK-180 | shortcut taken or refused. Place taken. Band shown for the first time, or that cannot be shown. Opening ignored before the band shows. Stop asked in the panel. Settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay (nothing to add). The backend already logs each addition (`Item added to the buffer`, category `move`) |
+| TASK-180 | shortcut taken or refused. Place taken. Band shown for the first time. Band that cannot be shown. Opening ignored before the band shows. Stop asked in the panel. Settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay (nothing to add). The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 

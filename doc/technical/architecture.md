@@ -2182,7 +2182,7 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay and its cards. The overlay does not know its place yet, or it is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay and its cards. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
@@ -2238,7 +2238,7 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 `Session` chooses the screen before it creates the panel. It chooses it again before the band shows for the first time, and at each opening of a folded panel:
 
 1. `Shell` receives the command `ShowBand` or `ShowPanel`. It first calls `follow_game` of `OverlayWindows`.
-2. When the screen changed, `follow_game` moves the panel. It also moves the band and its button when they exist. It also gives them their size on the new screen. It returns their new places.
+2. When the screen changed, `follow_game` moves the panel. It also moves the band and its button when they exist. It gives these windows their size on the new screen. It then returns their new places.
 3. `Overlay::fit` takes the places of the new screen. It gives the height of the panel there.
 4. `Shell` resizes the panel.
 5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player.
@@ -2254,7 +2254,7 @@ All the windows are on one screen. `Session` keeps one `Monitor` for all of them
 2. `until_lost` gives `Event::PlaceChosen` at each answer that holds a valid place.
 3. `Overlay` answers with the command `TakePlace`. For the first place, it adds the command `ShowBand` (below).
 4. `Shell` calls `take_place` of `OverlayWindows`.
-5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the panel, and the band and its button when they exist. It then returns their new places.
+5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the panel. It also moves the band and its button when they exist. It then returns their new places.
 6. `Overlay::fit` takes these places for the next cards. The open cards keep theirs.
 
 `Session` holds the present place. It starts at `OverlayPlace::default()`, the centre. Only the hidden panel exists then. `follow_game` uses the present place on the new screen. `follow_game` and `take_place` both move the windows with `Windows::go_to`. This function resizes the windows only when the screen changes. The study gives [the rules](../design/overlay-study.md#place-on-the-top-edge).
@@ -2283,7 +2283,7 @@ sequenceDiagram
   Session->>Session: create the band and its button, visible
 ```
 
-- `Overlay` knows whether the place is known. It gives `ShowBand` only once.
+- `Overlay` remembers that it knows its place. It therefore gives `ShowBand` only once.
 - `show_band` creates the windows inside the event loop, like `show_card`. They are visible from their creation. No call shows them later.
 - When `show_band` fails, `Shell` logs the failure and calls `Overlay::band_failed`. The event loop then ends.
 
@@ -2345,8 +2345,8 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 
 **Windows created by `session`.**
 
-- The panel is created at the start, hidden, on the search.
-- The band and its button are created at the first `Event::PlaceChosen`, visible. The mouse goes through the band. Its page is disabled.
+- The panel is created hidden at the start, on the search.
+- The band and its button are created visible, at the first `Event::PlaceChosen`. The mouse goes through the band. Its page is disabled.
 - The button of the band is a transparent window without a page. A left click on it gives the same event as the message `toggle`.
 - The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
 
@@ -2388,7 +2388,11 @@ The panel and the cards start at their height in `Places`. This height is also t
 | folded | the panel is asked to close (`PanelClosed`) | stop, for another cause |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
 
-Before the place is known, the overlay treats these events as when it is folded: the shortcut of the settings, `contentHeight` and `askShortcut` of the panel, and every stop. The page of the panel is loaded before the band shows.
+Before the place is known, the overlay treats these events as when it is folded:
+
+- the shortcut of the settings;
+- `contentHeight` and `askShortcut` of the panel, whose page is loaded before the band shows;
+- every stop.
 
 The looks at the foreground come from the module `session`.
 

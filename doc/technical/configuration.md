@@ -488,9 +488,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - The line `Overlay place` exists in two logs:
-  - The overlay writes it when the overlay goes to another place. Its first place is the centre, while nothing shows. So it writes nothing at its start when the setting is the centre.
+  - The overlay writes it when the overlay goes to another place. Before it shows, its place is the centre. So it writes nothing at its start when the setting is the centre.
   - The application writes it when the setting changes.
-- The time between the lines `Overlay started on` and `Overlay shown` is above all the wait for the settings. A long wait means that the backend was late to answer.
+- Between the lines `Overlay started on` and `Overlay shown`, the overlay mostly waits for the settings. A long time between them means that the backend was late to answer.
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.
