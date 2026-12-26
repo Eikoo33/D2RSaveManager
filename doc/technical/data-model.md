@@ -437,7 +437,7 @@ A line of the Advanced Stats screen of the game: the sum of one statistic over t
 | `stat` | the name of the statistic, column `Stat` of `itemstatcost.txt` (`item_magicbonus` is the magic find). It does not depend on the language |
 | `layer` | the parameter of the statistic: the skill of an aura, the skill × 64 + the level of a chance to cast, the monster of a reanimation. 0 without parameter |
 | `text` | the text of the game with the sum, in the item language |
-| `value` | the sum, in the unit of the text |
+| `value` | the sum, in the unit of the text and with the sign it shows: -18 for "-18% to Enemy Physical Damage Resistance" |
 | `numbered` | whether the text shows a number |
 | `sources` | the parts of `value`, adding up to it: `item`, `ownSetBonus`, `setBonus` and `rounding` lines. There is no `base` line. A part at 0 is left out |
 

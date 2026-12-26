@@ -2190,6 +2190,8 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 
 **Text.** The text of a line is the text of the game for the statistic, with the sum. The columns `descfunc`, `descstrpos` and `descstrneg` of `itemstatcost.txt` give it.
 
+**Sign.** The value of a line and the values of its parts have the sign that the text shows: two items with 9 give "-18% to Enemy Physical Damage Resistance", the value -18 and the parts -9 and -9.
+
 **Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. The per level values are rounded down source by source. A rounding part appears when they do not add up to the sum.
 
 **How it was checked in the game.** Eikar with weapon set II has exactly 12 lines, in this order:
