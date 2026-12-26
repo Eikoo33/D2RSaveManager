@@ -4598,7 +4598,7 @@ flowchart TD
 | `isModifier(e)` | says whether the key is Ctrl, Alt, Shift or the Windows key |
 | `shortcutOf(e)` | gives the text of the combination in the [form of the setting](configuration.md#shortcut-of-the-overlay), or `null` when it is refused |
 
-- `shortcutOf` reads the key in `event.code`, for example `KeyA` or `Digit1`. This code names the place of the key on an American keyboard, not the character written on it. On a French keyboard, the key marked A gives `KeyQ`, so the shortcut holds `Q`.
+- `shortcutOf` reads the key in `event.code`, for example `KeyA` or `Digit1`. This code names the place of the key on an American keyboard, not the character written on it. On a French keyboard, the key marked A gives `KeyQ`, so the shortcut holds `Q`. The key marked M gives `Semicolon`, so the capture refuses it.
 - It refuses:
   - a combination without Ctrl or Alt;
   - a combination with the Windows key;

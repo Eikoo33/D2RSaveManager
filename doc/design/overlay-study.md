@@ -528,7 +528,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
 | folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The card closes too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken | the log records the refusal. The overlay goes on without its shortcut. The settings view saves another shortcut, but the overlay does not read it yet | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken | the log records the refusal. The overlay goes on without its shortcut. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
 

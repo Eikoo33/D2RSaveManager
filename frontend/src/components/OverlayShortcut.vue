@@ -4,8 +4,8 @@ import { t } from '../i18n'
 import { DEFAULT_SHORTCUT, isModifier, shortcutOf } from '../overlayShortcut'
 
 /**
- * Shortcut of the overlay, in its settings. A click on the field starts a capture: the field then takes every key, until
- * a combination that the overlay takes, Escape, or the loss of the keyboard.
+ * Shortcut of the overlay, in its settings. A click on the field starts a capture: the field then takes every key,
+ * until a combination that the overlay takes, Escape, or the loss of the keyboard.
  */
 const props = defineProps<{
   /** shortcut to show, in the form of the setting */
