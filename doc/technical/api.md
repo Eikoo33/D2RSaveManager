@@ -499,7 +499,65 @@ Each field is an array of two elements, one per weapon set, parallel to `equippe
 | the character has a weapon in each hand and can use both | null for this weapon set | the usual values |
 | the save could not be read | null for both weapon sets | 0, without sources |
 
-The application does not compute the damages of two weapons (Backlog task TASK-196). The interface shows a dash instead.
+With a weapon in each hand, `attackRating` holds the sum of the items, both weapons included. The attack rating and the damages of each weapon are in [`twoWeapons`](#twoweapons-of-stats). The interface does not read `twoWeapons` yet. It shows a dash instead of the damage.
+
+#### `twoWeapons` of `stats`
+
+This field gives the attack rating and the damages of each weapon of a character who holds two ([`RG-PERS-07`](../functional/functional-specification.md#rg-pers-07)). It is an array of two elements, one per weapon set, parallel to `equipped`.
+
+| Case | What the field holds |
+|---|---|
+| neither weapon set has a usable weapon in each hand | the field is absent |
+| the save could not be read | the field is absent |
+| one of the two weapon sets has them, the other has not | null for the other one |
+| the weapon set has them | two `WeaponStats { name, itemId, attackRating, damage, withSkills }`: the weapon of the right hand, then the one of the left hand |
+
+- `name` is the name of the weapon in the item language. `itemId` is its `ItemRecord.id`.
+- `attackRating` is a `DetailedValue`. `damage` is a list of `DamageLine`. Neither counts the skills.
+- `withSkills` is `WeaponStatsWithSkills { attackRating, damage }`, or null when no skill changes a value.
+  - `attackRating` is a `ValueWithSkills`, or null.
+  - `damage` is the full list of the `DamageLine`s, or null. A mastery only changes the physical one.
+- The line of a mastery has the kind `skill`, its `name` and its `level`. The other lines of a damage have no `level`.
+- The game shows the values with the skills. Without `withSkills`, it shows those with the items.
+- The attack rating of `withSkills` of the weapon counts every passive skill, Penetrate included. It replaces the attack rating of `withSkills` of `stats`.
+
+Example: the reference character Picsou, with weapon set I. The example shows the weapon of the left hand. It leaves out the `withSkills` lines that are the same as without the skills, and the cold, lightning and poison damages.
+
+```json
+{
+  "name": "Phase Blade",
+  "itemId": "f6382abc",
+  "attackRating": { "base": 500, "withItems": 968, "sources": [] },
+  "damage": [
+    {
+      "kind": "physical", "min": 45, "max": 51, "seconds": null,
+      "sources": [
+        { "kind": "item", "name": "Phase Blade", "itemId": "f6382abc", "pieces": null, "min": 31, "max": 35 },
+        { "kind": "strength", "name": null, "itemId": null, "pieces": null, "min": 14, "max": 16 }
+      ]
+    }
+  ],
+  "withSkills": {
+    "attackRating": {
+      "value": 1742,
+      "sources": [
+        { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "value": 774 }
+      ]
+    },
+    "damage": [
+      {
+        "kind": "physical", "min": 62, "max": 70, "seconds": null,
+        "sources": [
+          { "kind": "item", "name": "Phase Blade", "itemId": "f6382abc", "pieces": null, "min": 31, "max": 35 },
+          { "kind": "strength", "name": null, "itemId": null, "pieces": null, "min": 14, "max": 16 },
+          { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "min": 16, "max": 18 },
+          { "kind": "rounding", "name": null, "itemId": null, "pieces": null, "min": 1, "max": 1 }
+        ]
+      }
+    ]
+  }
+}
+```
 
 #### `withSkills` of `stats`
 

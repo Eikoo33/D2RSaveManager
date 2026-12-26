@@ -442,7 +442,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 | File | Read by | Columns read | Key |
 |---|---|---|---|
 | `itemstatcost.txt` | `d2r-save` `parse_stats` (reading) | `*ID` (else `ID`, else the row number: `stat_id`), `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` | stat identifier (9 bits in the save, 0 to 511; 511 ends a list) |
-| `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay` | same identifier; the last row of an identifier wins |
+| `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay`, `damagerelated` | same identifier; the last row of an identifier wins |
 | `itemtypes.txt` | `ItemTypes::parse` (both crates) | `Code`, `Equiv1`, `Equiv2`; `d2r-core` `placement/equipment.rs` also reads `BodyLoc1`, `BodyLoc2`, `Class` | type code |
 | `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
 | same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `StrBonus`, `DexBonus`, `invwidth`, `invheight` | same |
@@ -478,6 +478,7 @@ What the columns are:
 | `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2` | `itemstatcost.txt` | description group (several stats shown on one line, such as "all resistances"), its function and its strings |
 | `op`, `op param`, `op stat1` | `itemstatcost.txt` | the operation that makes this stat change another one (2: a value per character level), its parameter, the first stat it changes |
 | `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows |
+| `damagerelated` | `itemstatcost.txt` | whether the stat acts on the hits. On one of two weapons, such a stat counts for this weapon alone |
 | `Code` | `itemtypes.txt` | type code |
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
 | `BodyLoc1`, `BodyLoc2` | `itemtypes.txt` | body slots the type can be worn on |

@@ -593,7 +593,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Two values**: the values "with its items" never count the skills. The passive skills of the character give a second value, "with the skills".
   - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
   - **When it exists**: a statistic has a value with the skills only when a skill changes it.
-  - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
+  - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it. The mastery of a weapon asks for a type of weapon. It only counts for a character who holds two weapons ([`RG-PERS-07`](#rg-pers-07)).
   - **What they change**:
 
     | Statistic | Passive skill |
@@ -601,18 +601,20 @@ The interface is a web application, served on the user's machine by the backend,
     | maximum stamina | Increased Stamina |
     | the four resistances | Natural Resistance |
     | defense | Iron Skin |
-    | attack rating | Penetrate |
+    | attack rating | Penetrate. With two weapons, the mastery of each weapon too |
+    | damage | with two weapons only: the mastery of each weapon |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
   - **Left out** (limits of the application, see § 7):
-    - the skills that ask for a type of weapon: the masteries of a weapon, Weapon Block and Levitate;
+    - the masteries of a weapon, for a character with one weapon;
+    - Weapon Block and Levitate, which ask for a type of weapon too;
     - the auras: those of the character, of its items and of its mercenary;
     - the skills that are cast, such as Battle Orders (Backlog task TASK-205);
-    - the effects without a number on the sheet, such as Critical Strike or Dodge (Backlog task TASK-206);
+    - the chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206);
     - Increased Speed: the sheet has no value that it changes;
-    - the skills for the summoned creatures, such as Summon Resist or Skeleton Mastery;
-    - the skills without a passive statistic in the game data, such as Lycanthropy.
-  - **Known difference**: with Warmth, the application gives a higher mana regeneration than the game. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
+    - the skills that give a statistic to the summoned creatures, such as Summon Resist;
+    - the skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
+  - **Known difference**: the application gives a higher mana regeneration than the game to one character, Ilda. Her items raise her skill Warmth. No other character with Warmth was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its statistics count no skill.
   - **Interface**: the tabs of the sheet do not show the values with the skills yet (Backlog task TASK-27).
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
@@ -623,6 +625,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the life, mana and stamina bonuses of the items are added;
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
     - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina)).
+  - **With the skills**: the maximum stamina has a second value when the character has the skill Increased Stamina ([`RG-PERS-03`](#rg-pers-03)). The skill gives a percent of the stamina of the save and of the stamina bonus of the items. It does not raise the stamina that the vitality of the items gives. No passive skill changes the maximum life nor the maximum mana.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
@@ -678,7 +681,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics, one line each. They follow the weapon set displayed.
-  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense and the attack rating have a second value when a passive skill changes them ([`RG-PERS-03`](#rg-pers-03)). The damage has none.
+  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense and the attack rating have a second value when a passive skill changes them ([`RG-PERS-03`](#rg-pers-03)). The damage has one with two weapons only.
   - **Defense and attack rating**: base and with its items. Their detail gives, in this order:
     1. the base;
     2. each item, followed by its own set bonuses;
@@ -688,20 +691,30 @@ The interface is a web application, served on the user's machine by the backend,
     6. in a value with the skills, each passive skill, with its level;
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)).
-  - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. The application shows one of each.
+  - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each.
   - **Bare hands**: a character without a weapon has the damage of its bare hands.
-  - **Two weapons**: when the character holds a weapon in each hand and can use both, the line shows a dash instead of the damage. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
+  - **Two weapons**: the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first.
+    - What a weapon adds to the hits counts for this weapon alone.
+    - The mastery of a weapon counts for the weapons of its type. It gives a second value to the attack rating and to the damage of the weapon, "with the skills". This is the value that the game shows.
+    - The detail of these values has the same lines as with one weapon, with a line for the mastery and its level.
+    - **Interface**: the tab does not show these values yet (Backlog task TASK-196). The line of the damage shows a dash. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
   - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
   - **To check in the game**:
 
     | Value | What is to check |
     |---|---|
     | defense | the base of the classes other than the Warlock and the Barbarian |
-    | attack rating | the bonus of the classes other than the Warlock and the Amazon |
+    | attack rating | the bonus of the classes other than the Warlock, the Amazon and the Barbarian |
     | attack rating | each term of the base. The game only confirms them together |
     | attack rating | the percent bonus of the items |
     | damage with bare hands | the base, the bonus of the strength, the rounding and the fire damage in the line. The game only confirms them together |
-    | damage with a weapon | the bonus of the strength, and the weapons other than a bow |
+    | damage with one weapon | the weapons other than a bow |
+    | damage with one weapon | the masteries and the bonus "+400 Damage" of Grief. The application does not count them. The game counts them with two weapons |
+    | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
+    | poison damage | with one weapon: how the poison of several items adds up. The rule confirmed with two weapons is another one |
+    | magic damage | its place in the line of the damage |
+    | damage with two weapons | the masteries other than Blade Mastery |
+    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage and the bonus "+400 Damage" |
 
   - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
 
@@ -3530,7 +3543,17 @@ API errors are rendered in the interface language.
 
 ## 7. Known limitations
 
-- The statistics of a character leave out the masteries of a weapon, the auras and the skills that are cast. Those of its mercenary leave out every skill and every aura ([`RG-PERS-03`](#rg-pers-03)).
+- The statistics of a character leave out these skills ([`RG-PERS-03`](#rg-pers-03)):
+  - the masteries of a weapon, for a character with one weapon;
+  - Weapon Block and Levitate;
+  - the auras;
+  - the skills that are cast;
+  - the skills whose chance the sheet does not show, such as Critical Strike or Dodge;
+  - Increased Speed;
+  - the skills that give a statistic to the summoned creatures, such as Summon Resist;
+  - the skills without a passive statistic in the game data, such as Skeleton Mastery.
+- The statistics of a mercenary leave out every skill and every aura ([`RG-PERS-03`](#rg-pers-03)).
+- The mana regeneration of one character with Warmth, Ilda, is higher than in the game. Her items raise this skill ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
 - The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 

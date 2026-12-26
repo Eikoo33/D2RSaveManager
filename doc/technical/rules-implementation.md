@@ -1106,7 +1106,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 | Function or type | What it does |
 |---|---|
-| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. Served as `CharacterStats.damage` |
+| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand: see [Two weapons in hand](#two-weapons-in-hand). Served as `CharacterStats.damage` |
 | `placement::attributes::character_counted_items` | the active items the character can use |
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
@@ -1114,11 +1114,34 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
-| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, percents of the skills. `two_weapons` turns on the rules seen with two weapons only |
 | `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
 | `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound (the minimum or the maximum). It gives nothing when the item adds damage to this bound |
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
+
+### Two weapons in hand
+
+Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand). These functions are in `d2r-core`, `statistics`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `two_weapons::character_two_weapons(kind, character, weapon_set)` | the values of the weapon of the right hand, then of the left hand. `None` without a usable weapon in each hand |
+| `two_weapons::HeldWeapon` | the result for a weapon: its index in the items of the character, `attack_rating`, `damage` and `with_skills` |
+| `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
+| `damage::character_weapons` | the usable weapon of each hand |
+| `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It drops the statistics of the other weapon that act on the hits, before the values per level are resolved |
+| `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
+| `passives::weapon_bonuses` | the passive skills that ask for the type of a weapon, each with its statistics |
+| `CodecTables::is_type` | whether an item type is another one, or descends from it (`itemtypes.txt`) |
+| `damage::held_weapon_damage` | the damages of a weapon, with the percents of the skills given |
+| `damage::averaged_poison` | the poison damage with two weapons |
+| `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |
+
+- `physical` adds the normal damage (`item_normaldamage`) after the percents. It puts it in the line of its source.
+- The normal damage and `averaged_poison` only apply when `Wearer.two_weapons` is true. A character with one weapon and the mercenary keep the function `poison`.
+- `held_weapon` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
+- The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
 
 ### Defense of the character
 
@@ -1276,13 +1299,13 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | Function or type | What it does |
 |---|---|
 | `with_skills::character_with_skills(kind, character, weapon_set, language)` | the values that the skills change with a `WeaponSet`. `None` when they change none |
-| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `defense`, `attack_rating` and `advanced`. One of the first four that no skill changes is `None`. An advanced line that no skill changes is not in `advanced` |
+| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `defense`, `attack_rating` and `advanced`. `stamina`, `defense` and `attack_rating` are each `None` when no skill changes them. `resistances` is never `None`. Each of its four elements is `None` when no skill raises it. An advanced line that no skill changes is not in `advanced` |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
 | `with_skills::raised_defense` | the defense with the skills. It takes the lines of `defense::character_defense`. It adds one line per skill: the percent of the skill, applied to the sum of the lines taken |
-| `Maximum`, `MaximumPercent` | the computation of a maximum. `MaximumPercent::OfTheWhole` is the percent of Increased Stamina. `OfTheBase` is the percent of the life and of the mana |
+| `Maximum`, `MaximumPercent` | the computation of a maximum. `MaximumPercent::OfTheWhole` is the percent of Increased Stamina. It applies to the base value and to the flat bonus of the items. The part from the vitality of the items stays out. `OfTheBase` is the percent of the life and of the mana. It applies to the base value alone |
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills`, one element per weapon set |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
@@ -1292,7 +1315,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
   - `character_rating` for the attack rating;
   - `advanced_lines` for the advanced statistics.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
-- `passive_bonuses` leaves out a statistic whose formula has no value.
+- `passive_bonuses` and `weapon_bonuses` leave out a statistic whose formula has no value.
 - For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.
 
 | Test | File | What it checks |

@@ -527,7 +527,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
    - expect **no** change in the values of the existing characters;
    - any other difference is a bug.
 
-   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). That README counts the reference saves in two places. The introduction says "18 `.d2s` and 3 `.d2i`" and "the 13 characters". The section "Server conditions" says "the 21 reference saves". Update these counts.
+   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). That README counts the reference saves in two places. The introduction says "18 `.d2s` and 3 `.d2i`" for all the reference saves. It then says "the 13 characters" for the characters of Reign of the Warlock softcore only: the folders `parse/` and `describe/` hold no other character. The section "Server conditions" says "the 21 reference saves". Update these counts. The README also says "231 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes only when you add a request, not when you add a save.
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical. Check with:
 
    ```bash
