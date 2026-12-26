@@ -152,7 +152,7 @@ A value the game picked in a range when it made a unique item, a set item or a r
 |---|---|
 | `place` | the list of the item that holds the line of the value: `properties` or `setBonuses`. `sockets` stands for the number of sockets, the field `sockets` of the item |
 | `line` | the index of the line in that list. Absent when the card has no line for the value |
-| `value` | the value of the item, without what its sockets or the superior base of a runeword add. Null when the item does not hold the property |
+| `value` | the value of the item, without what its sockets add. For a runeword, it also leaves out what a superior base adds. This last point is deduced from the save format, to check. Null when the item does not hold the property |
 | `min`, `max` | the range of the game tables. `max` is the best value, also in a negative range (-90 to -70). For `sockets`, `max` is never above what the base takes |
 | `inRange` | true when `value` is between `min` and `max`, both included. False when `value` is null |
 | `text` | the text of the roll alone, in the item language. Present only without `line`, and never for `sockets` |
@@ -181,7 +181,7 @@ The last example is the life per level of Fortitude.
 - An item that is not identified has its rolls too, like its `properties`.
 - A socketed item can split "All Resistances" into four lines. `line` is then the line of the fire resistance.
 - A minimum damage and a maximum damage are two rolls that can have the same `line`.
-- The text of the line can show a higher number than `value`. The line also counts the socketed items and the superior base of a runeword.
+- The text of the line can show a higher number than `value`. The line also counts the socketed items. For a runeword, it also counts what a superior base adds. This last point is deduced from the save format, to check: no reference save holds a runeword in a superior base.
 - `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
 - The life per level of the runeword Fortitude is in eighths of a point per level. Its line has another unit. Example: `value` is 8, for 8 eighths of a point per level. At level 90, the line shows "+90 to Life (Based on Character Level)".
 - Some texts write a minus themselves. The roll shown as "-5% to Enemy Magic Resistance" has the `value` 5.
@@ -1097,7 +1097,7 @@ The tree of the wall:
 
 | `state` | When |
 |---|---|
-| `missing` | never found. A rune made in the Horadric Cube stays `missing` too, though the last scan holds it: it is not a find |
+| `missing` | never found. A rune can stay `missing` though the last scan holds it, see the two cases under [`copyCount`](#catalogue-match-missing) |
 | `owned` | found, and the last scan sees a copy |
 | `notOwned` | found, but no copy in the last scan |
 
@@ -1134,9 +1134,9 @@ Example: one copy in a socket and one copy outside give `copyCount` 2 and `socke
 | `notOwned` | 0 |
 | `missing` | 0 without a copy. 1 or more when the collection did not record the copy |
 
-The collection does not record a rune in two cases:
+<a id="catalogue-match-missing"></a>The collection does not record a rune in two cases:
 
-- the rune was made in the Horadric Cube;
+- the scan takes the rune as made in the Horadric Cube. It does so when the runes just below that are gone are enough to make it. This is a guess: a rune that was picked up can be left out too;
 - the last scan could not read every save. The rune waits for a scan that reads them all.
 
 **`EntryFind`**:

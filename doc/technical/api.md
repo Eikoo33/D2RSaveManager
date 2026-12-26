@@ -1555,7 +1555,7 @@ The parameter `q`:
 - The route searches the name of the entry. It does not search the name of its base.
 - The route searches the catalogue of the kind of game shown. It never finds an item outside this catalogue, even when a save holds it.
 - The route searches and gives the name in the item language ([`itemLanguage`](configuration.md#itemlanguage)).
-- The entries whose whole name is `q` come first. This comparison ignores accents and capitals. The others follow in the order of the catalogue.
+- The entries whose whole name is `q` come first. This comparison ignores accents, capitals and punctuation: it only reads the letters and the numbers. The others follow in the order of the catalogue.
 - The answer holds every match, without page nor limit. The whole catalogue holds 676 entries at most.
 - `copyCount` counts the copies of the last scan. It includes the copies in a socket.
 - `socketedCount` tells how many of these copies are in a socket.

@@ -87,7 +87,7 @@ The inventory export is there for its JSON form and its two parameter errors onl
   - `catalogue-isenhart`: the four items of a set;
   - `catalogue-fortitude`: a runeword owned;
   - `catalogue-rune-jah`: a rune with three copies, two of them in sockets (`copyCount` 3, `socketedCount` 2);
-  - `catalogue-socketed`: a unique jewel whose only copy is in a socket (`state` `owned`, `copyCount` 1, `socketedCount` 1);
+  - `catalogue-socketed`: two unique jewels. The only copy of Protector's Stone (`unique:424`) is in a socket (`state` `owned`, `copyCount` 1, `socketedCount` 1). Protector's Frost (`unique:422`) is no longer owned (`state` `notOwned`, `copyCount` 0, `socketedCount` 0);
   - `catalogue-missing`: a unique never found;
   - `catalogue-no-result` and `catalogue-blank` (`q=`): `[]`;
   - `error-catalogue-missing-q`: no `q` (`MISSING_PARAMETER`).

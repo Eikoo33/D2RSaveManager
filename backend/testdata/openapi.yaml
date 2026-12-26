@@ -1436,7 +1436,7 @@ paths:
       description: |
         Built from the catalogue of the kind of game of the mode shown, the items of the last scan and the global
         collection of the mode. The name is read in the language of the items. Every match is given, without a page: the
-        entries whose whole name is `q` first (accents and capitals ignored), then the order of the catalogue. Records nothing; served while the game runs.
+        entries whose whole name is `q` first (accents, capitals and punctuation ignored), then the order of the catalogue. Records nothing; served while the game runs.
       parameters:
         - name: q
           in: query

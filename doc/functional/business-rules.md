@@ -2627,7 +2627,7 @@ Exile allows the item type `pala` (paladin items). This type descends from no ca
 
 ### Ranges of the variable values of an item
 
-Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt`, `weapons.txt` and `armor.txt` (`gemsockets`), `itemtypes.txt` (`MaxSockets1` to `MaxSockets3`); reference saves.
+Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt`, `weapons.txt` and `armor.txt` (`gemsockets`), `itemtypes.txt` (`MaxSockets1` to `MaxSockets3`, `MaxSocketsLevelThreshold1` and `MaxSocketsLevelThreshold2`); reference saves.
 
 Two copies of the same unique can have different values. So can two copies of the same runeword. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
 
@@ -2661,13 +2661,14 @@ flowchart TD
     D -- another one --> N
 ```
 
-Some functions have a range in a few tables only:
+Some functions do not have a range on every kind of item:
 
-| Function | Where it has a range |
-|---|---|
-| 5, 6, 10, 14, 21 | on a unique or set item only |
-| 8, on a unique or set item | in Reign of the Warlock only |
-| 17 | on one runeword only, see "Value per level" below |
+| Function | On a unique item | On a set item | On a runeword |
+|---|---|---|---|
+| 5, 10, 21 | yes | no | no |
+| 6, 14 | yes | yes | no |
+| 8 | in Reign of the Warlock only, such as Gheed's Wager | no | four runewords, in both kinds of game: Dream, Grief, Spirit and Unbending Will |
+| 17 | no | no | one runeword, see "Value per level" below |
 
 #### Properties that are rolls
 
@@ -2736,7 +2737,7 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 
 - The game never gives more sockets than the base takes. This is deduced from the game, to check. The two copies of Aldur's Rhythm in the reference saves have 3 and 2 sockets.
 - The minimum of the table is always below this limit. So the minimum never changes.
-- The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). This second limit depends on the level of the item. At the level of each row (`lvl`), it is never lower than the maximum shown. So the application does not read this second limit.
+- The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). This second limit depends on the level of the item. `MaxSocketsLevelThreshold1` and `MaxSocketsLevelThreshold2` are the levels where it changes. This reading of the columns is deduced from the game, to check. At the level of each row (`lvl`), the second limit is never lower than the maximum shown. So the application does not read this second limit.
 
 **Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is not a roll. No unique nor set item has a range on this function.
 
@@ -2767,7 +2768,7 @@ Their minimum and maximum can differ, but they mean something else.
 Two other cases are never rolls:
 
 - The functions 20 (`indestruct`), 23 (`ethereal`) and 24 (`reanimate`, `state`) give a fixed property. Their minimum and maximum are equal in every row.
-- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. `runes.txt` has one such code: `eternity-update`, on the runeword Eternity. The tables do not say what they do.
+- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. `runes.txt` has one such code, in Reign of the Warlock only: `eternity-update`, on the runeword Eternity. The tables do not say what they do.
 
 No unique item, set item nor runeword gives a range to another function.
 
@@ -2840,10 +2841,6 @@ A missing value cannot be a value of 0. No range holds 0.
   - Example: a jewel of fire resistance changes the fire resistance alone. The card then shows four lines.
   - The range goes with the line of the first statistic only. This statistic is the fire resistance or the strength.
 - A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. How the save holds these rolls is deduced from the game, to check.
-
-#### Item not identified
-
-An item that is not identified shows its rolls with their range. The application already shows its properties.
 
 #### Rolls without a line on the card
 
