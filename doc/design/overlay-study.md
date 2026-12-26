@@ -175,7 +175,8 @@ flowchart TB
     Cards --> Engine
     Hud --> Engine
     Engine -->|"page and /api, 127.0.0.1"| Backend
-    Watch -->|"does it still answer?"| Backend
+    Watch -->|"does it still answer? which shortcut?"| Backend
+    Watch -->|"shortcut of the settings"| Loop
     Watch -->|"no longer: stop"| Loop
     Game -->|"writes"| Saves
     Backend -->|"reads"| Saves
@@ -269,6 +270,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | the game closes | the application asks the overlay to stop, even when the player started it from the menu or without the application |
 | the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
 | the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
+| the page of the panel asks for the stop (message `quit`) | the overlay stops by itself. The application is not told |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the application stops the overlay, then quits |
 
@@ -344,6 +346,7 @@ flowchart TB
 Such an end has one of these causes:
 
 - a crash;
+- a stop asked in the panel (message `quit`);
 - a window closed from outside;
 - a process ended from outside, for example by the Task Manager;
 - a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
@@ -371,7 +374,8 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 - `GET /api/status` does not suit, because it can wait for a scan.
 - The overlay stops about 20 s after the end of the backend. Windows takes about 2 s to refuse each request.
 - It stops about 30 s after the last answer of a frozen backend.
-- The rule is the same at the start. The overlay sends its first request 5 s after the creation of the windows. A backend that is not ready yet has at least 15 s to answer.
+- The overlay sends a first request as soon as its windows are created. It needs its [shortcut](#keyboard-and-mouse) at once. A failure of this request does not count.
+- The next requests follow the rule of the table. A backend that is not ready yet has at least 15 s to answer.
 - A thread of its own sends the requests. The windows never wait for it.
 
 `--quit` keeps its rule. It targets the backend of a data folder, not the overlay.
@@ -418,7 +422,7 @@ The page reuses these parts of the front end:
 
 The fake lets the front end of the overlay be written, tested and captured without any window.
 
-**The messages.** The page sends a JSON text. `PageMessage` of `d2r-overlay` reads it. It accepts only the messages of this table, which are those of the first wave. It refuses any other text.
+**The messages.** The page sends a JSON text. `PageMessage` of `d2r-overlay` reads it. It accepts only the messages of this table. It refuses any other text.
 
 | Message | What the page asks or says | Windows that may send it |
 |---|---|---|
@@ -429,13 +433,17 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel |
 | `{"type":"closeCard"}` | close the card | panel, card |
 | `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card |
+| `{"type":"askShortcut"}` | which shortcut the overlay listens to. The process answers with [an order](../technical/architecture.md#order-of-the-shortcut) | panel |
+| `{"type":"quit"}` | stop the overlay | panel |
 
 The process knows which window sent a message. A page cannot act for another window. A message has no effect when its window may not send it.
 
-While the overlay is folded, only `toggle` and `contentHeight` have an effect:
+While the overlay is folded, only these messages have an effect:
 
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
 - `contentHeight` changes the height of a hidden window. The window stays hidden.
+- `askShortcut` gets its answer. The panel stays hidden.
+- `quit` stops the overlay. A fold can come between the message and its reading.
 
 **The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card sends it too. These rules apply:
 
@@ -528,11 +536,35 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
 | folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The card closes too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken | the log records the refusal. The overlay goes on without its shortcut. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. At the start, it has none yet: it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
 
-The shortcut is Ctrl + Space. It is fixed in the first wave. While the overlay runs, no other program receives this shortcut.
+**The shortcut follows the setting [`overlayShortcut`](../technical/configuration.md#overlayshortcut).** Its default is Ctrl + Space. While the overlay runs, no other program receives this shortcut.
+
+1. The overlay reads the setting in the answers of `GET /api/settings`. It already sends this request to know [whether the backend answers](#when-the-overlay-runs).
+2. The first request goes at the start. The next ones go every 5 s. A change therefore counts after about 5 s.
+3. The overlay takes the new shortcut first. It then gives the former one back.
+4. When Windows refuses the new shortcut, the overlay keeps the former one. It tries again at each reading of the settings. The log records the refusal once.
+5. At each change, the overlay tells the page which shortcut works and which one was refused. The page can also ask for it. The [order of the shortcut](../technical/architecture.md#order-of-the-shortcut) gives the exact form.
+
+An answer without a valid shortcut changes nothing.
+
+```mermaid
+flowchart TB
+    Read["The settings are read"] --> Same{"Is it the shortcut that already works?"}
+    Same -->|"yes"| Forget["Forget the last refusal, if there is one"]
+    Same -->|"no"| Take{"Does Windows give the new shortcut?"}
+    Take -->|"yes"| Back["Give the former one back. Log the new one"]
+    Take -->|"no"| Keep["Keep the former one, if there is one"]
+    Keep --> Known{"Is this refusal already known?"}
+    Known -->|"no"| Log["Log the refusal"]
+    Known -->|"yes"| Wait["Wait for the next reading"]
+    Forget --> Tell["Tell the page, if something changed"]
+    Back --> Tell
+    Log --> Tell
+    Tell --> Wait
+```
 
 The overlay does not remember which window had the keyboard. That would mean keeping a trace of the window of the game. In the test, hiding the panel was enough while the panel had the keyboard.
 
@@ -545,7 +577,7 @@ sequenceDiagram
     participant Api as Backend
     participant Game
     Note over Game: the game has the keyboard
-    Player->>Win: Ctrl + Space
+    Player->>Win: presses the shortcut
     Win->>Shell: global shortcut
     Shell->>Win: show the panel and ask for the foreground
     alt Windows accepts
@@ -561,7 +593,7 @@ sequenceDiagram
         Player->>Page: folds
         Page->>Shell: message "fold"
     else the shortcut
-        Player->>Win: Ctrl + Space
+        Player->>Win: presses it again
         Win->>Shell: global shortcut
     else a click in the game
         Player->>Game: clicks
@@ -615,7 +647,8 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | Data | Where |
 |---|---|
 | opacity, start with the game | the keys [`overlayOpacity`](../technical/configuration.md#overlayopacity) and [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) of `settings.json` |
-| place, shortcut | the keys [`overlayPlace`](../technical/configuration.md#overlayplace) and [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json`. The overlay does not read them yet |
+| shortcut | the key [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json` |
+| place | the key [`overlayPlace`](../technical/configuration.md#overlayplace) of `settings.json`. The overlay does not read it yet |
 | screen, pinned cards kept, mouse going through, alert | new keys of `settings.json` |
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
@@ -671,7 +704,8 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
 | calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
-| loss of the backend (`backend.rs`) | a fake backend on a free port, which answers, answers too late or closes the connection |
+| shortcut of the settings (`shortcut.rs`, `settings_answer.rs`) | every key and every set of modifiers. A fake system gives or refuses the shortcuts. No test takes a real one |
+| loss of the backend, reading of the settings (`backend.rs`) | a fake backend on a free port, which answers, answers too late or closes the connection |
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
 | real windows | one integration test, `native_windows.rs`, alone in its process |
@@ -1106,7 +1140,7 @@ The rules of the backend do not need the window. They can be built before it.
 | Task | Events |
 |---|---|
 | TASK-179 | overlay started, stopped, ended by force or crashed. Program of the overlay not installed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
-| TASK-180 | settings of the overlay written. Item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
+| TASK-180 | shortcut taken or refused. Stop asked in the panel. Settings of the overlay written. Item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 

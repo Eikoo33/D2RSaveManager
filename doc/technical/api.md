@@ -264,7 +264,7 @@ Rules of `PUT /settings`:
   - it accepts only a text in the [fixed form](configuration.md#shortcut-of-the-overlay);
   - a blank value is unchanged;
   - any other text is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Invalid overlay shortcut: Space. Write one or more of Ctrl, Alt and Shift, in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. Examples: Ctrl+Space, Ctrl+Alt+F5`;
-  - a shortcut that another program already uses is accepted;
+  - a shortcut that another program already uses is accepted. The overlay then keeps [its former shortcut](configuration.md#shortcut-of-the-overlay);
   - the check is `d2r-app` `settings::overlay_shortcut_update`;
 - a change of [`overlayOpacity`](configuration.md#overlayopacity), [`overlayStartWithGame`](configuration.md#overlaystartwithgame), [`overlayPlace`](configuration.md#overlayplace) or [`overlayShortcut`](configuration.md#overlayshortcut) does not scan the saves;
 - a change of [`gameKind`](configuration.md#gamekind) or [`hardcore`](configuration.md#hardcore) scans the saves again before the answer;
