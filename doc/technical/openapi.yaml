@@ -2484,7 +2484,7 @@ components:
       required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
-          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength / dexterity: the damage the attribute gives with the weapon (StrBonus / DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
+          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands of a character; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
           type: string
           enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, rounding]
         name:

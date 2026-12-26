@@ -134,6 +134,7 @@ flowchart TD
   mercenary --> values
   character --> advanced["AdvancedStats: each line in a SourcedValue"]
   mercenary --> advanced
+  mercenary --> skilllevel["MercenaryCard: the level of the skill in a SourcedValue"]
   right --> rquests["Quests tab: QuestDetails"]
   right --> rskills["Skills tab: SkillDetails or SkillsSummary"]
   right --> raura["Mercenary tab: MercenaryAuras, then SkillDetails of the chosen aura"]
@@ -1271,11 +1272,11 @@ The statistics are rendered once the sheet is read.
 
 | Column | Key | Data |
 |---|---|---|
-| Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `defense[weaponSet]`, `attackRating[weaponSet]`, `damage[weaponSet]`, unused stat and skill points |
-| Resistances | `stats.resistances` | the same, without the points |
+| Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `defense[weaponSet]`, `attackRating[weaponSet]`, `damage[weaponSet]`, unused stat and skill points |
+| Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]` |
 | Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `defense`, `attackRating`, `damage` and `advanced`. They hold no points (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage` and `advanced`. They hold no points (see [Wearer blocks](#wearer-blocks)).
 
 The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one.
 
@@ -1412,7 +1413,7 @@ A value and its detail by source. Three components use it:
 |---|---|
 | `tag` | the element of the cell: `td` (default) or `span` |
 | `lines` | the sources. Without any line, the value is plain text |
-| `damage` | the damage of the mercenary, by type. It replaces `lines` |
+| `damage` | the damage of the wearer, character or mercenary, by type. It replaces `lines` |
 | `total` | the value, or `{ min, max }` for damage. Null for a text without a number |
 | `enhanced: 'defense' \| 'attackRating' \| 'damage'` | chooses the label of the `percent` line, see [Lines of `StatSources`](#lines-of-statsources) |
 | default slot | the value |
@@ -1497,12 +1498,14 @@ The three props draw `table.stats.combat`, under the main table:
 
 - `SourceLine` or `DamageSourceLine` lines;
 - or `damage: DamageLine[]`, one section per type;
-- and a `total` that is a number or `{ min, max }`. A `{ min, max }` total switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
+- and a `total`: a number, `{ min, max }` or null.
+  - A `{ min, max }` total switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
+  - A null total shows no value and no total row.
 
 Each damage section:
 
 1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
-2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. Both are shown even when equal;
+2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. The physical kind has no such colour and keeps the one of the text. Both are shown even when equal;
 3. its sources, for the physical section only. The elemental and magic sections show their title alone.
 
 Style of the sections:

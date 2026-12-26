@@ -929,7 +929,8 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
 | Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail. Served as `MercenaryStats.defense` |
 | Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
-| Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
+| Detail of a level or of the defense | `d2r-core` | `statistics::Contribution` | one part of a detail, the same type as for the statistics |
+| Detail of a level or of the defense | `d2r-app` | `scan/statistics_dto.rs` `SourceLine` | the line of the API made from this part |
 | Horadric Cube | | `hasCube` | the field that says a character has a cube grid |
 | Horadric Cube | | [`NO_CUBE`](api.md#no-cube) | the API code of a move to a cube that is not there |
 | One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
@@ -1084,7 +1085,7 @@ Rules: [Defense of the character](../functional/business-rules.md#defense-of-the
 | `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set. The values per level are not resolved |
 | `Wearer` | what the computation needs besides the statistics: its own defense (0 for a character), its level, its dexterity without and with the items, its items |
 | `Wearer::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
-| `Wearer::item_lines` | what each source gives: its flat defense, its defense per level and the enhanced defense of an armour |
+| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level |
 
 ### Attack rating of the character
 
@@ -1133,7 +1134,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 - `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
   - the string of the game contains `-%d`. The minus is written before the number. This is the case of `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
   - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is the case of `damageresist`. A sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
-- The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers every advanced statistic, both kinds of game and both languages.
+- The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers the advanced statistics whose text shows a number, both kinds of game and both languages.
 
 ### Resistances
 

@@ -2167,6 +2167,8 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 
 **Which statistics.** A statistic is on the screen when its column `advdisplay` of `itemstatcost.txt` is neither empty nor 0. 97 statistics have one. The strength, the life and the resistances have none.
 
+The values come from the table. That this column chooses the lines of the screen is deduced from the game, to check. The 12 lines of Eikar support it. They do not prove it for the 97 statistics.
+
 **Order.** The lines follow the order of the rows of `itemstatcost.txt`. The lines of one statistic follow the order of its parameter. The order of the parameter is a choice of the application.
 
 **Value.** The value of a line is the total of the active items, as for every statistic of a wearer. The items count. The own set bonuses and the bonuses of the whole set count too. That these bonuses count is deduced from the game, to check. An item whose requirements are not met gives nothing.
@@ -2176,21 +2178,29 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 | Kind | Statistics | Lines | Source of the rule |
 |---|---|---|---|
 | plain | most of them, such as `item_magicbonus` (magic find) | one line, the sum | deduced from the game. The 12 lines of Eikar confirm it |
-| per level | those with `op` 2, such as `item_find_magic_perlevel` (magic find per level) | no line of their own. Their value counts in the line of their target | `itemstatcost.txt` `op`, `op param`, `op stat1`. See [Per character level stats](#per-character-level-stats). The single line is deduced from the game, to check |
+| per level | those with `op` 2, such as `item_find_magic_perlevel` (magic find per level) | no line of their own. Their value counts in the line of their target | `itemstatcost.txt` `op`, `op param`, `op stat1`. See [Per character level stats](#per-character-level-stats). That this value and its target share one line is deduced from the game, to check |
 | aura | `item_aura` ("Level 12 Meditation Aura When Equipped") | one line per skill. The levels of the same aura are added | the parameter of the statistic is the skill (save format). The lines are deduced from the game, to check |
 | chance to cast | `item_skillonattack`, `item_skillonkill`, `item_skillondeath`, `item_skillonhit`, `item_skillonlevelup`, `item_skillongethit`: a chance to cast a skill when the wearer attacks, kills, dies, strikes, gains a level or is struck | one line per skill and level. The chances of the same skill at the same level are added | the parameter is the skill × 64 + its level (save format). The lines are deduced from the game, to check |
 | reanimation | `item_reanimate` ("4% Reanimate as: Returned") | one line per monster. The chances for the same monster are added | the parameter is the monster (save format). The lines are deduced from the game, to check |
-| by time of the game | those with `op` 6, such as `item_absorb_cold_bytime` (cold absorbed, by time) | no line. The saved value packs several numbers, so a sum has no meaning | `itemstatcost.txt` `op` and `descfunc` 18. The missing line is a choice of the application |
+| by time of the game | those with `op` 6, such as `item_absorb_cold_bytime` (cold absorbed, by time) | no line. The saved value packs several numbers, so a sum has no meaning | `itemstatcost.txt` `op`. The missing line is a choice of the application |
 
 **What gives no line.**
 
-- A sum of 0 gives no line. This is deduced from the game, to check.
-- A sum that the text would show as 0 gives no line either, such as 1/128 of `item_howl` (monsters that flee).
+- A sum of 0 gives no line. This is a choice of the application.
+- A sum that the text would show as 0 gives no line either, such as 1/128 of `item_howl` (monsters that flee). This is a choice of the application too.
 - A statistic without text gives no line. Its column `descfunc` is empty.
 
 **Text.** The text of a line is the text of the game for the statistic, with the sum. The columns `descfunc`, `descstrpos` and `descstrneg` of `itemstatcost.txt` give it.
 
-**Sign.** The value of a line and the values of its parts have the sign that the text shows. Example: two items have 9 each. The text is "-18% to Enemy Physical Damage Resistance". The value is -18. The parts are -9 and -9.
+**Sign.** The value of a line and the values of its parts have the sign that the text shows. This is a choice of the application. The sum chooses the text. So it also chooses the sign of all the parts.
+
+| Case | Two items have | Text | Value | Parts |
+|---|---|---|---|---|
+| the text writes a minus before the number | 9 and 9 | "-18% to Enemy Physical Damage Resistance" | -18 | -9 and -9 |
+| the sum of `damageresist` (physical damage reduced, in percent) is negative | 5 and -15 | "Physical Damage Received Increased by 10%" | 10 | -5 and 15 |
+| the others | 10 and 15 | "25% Better Chance of Getting Magic Items" | 25 | 10 and 15 |
+
+The strings of the game hold the words of these texts. The column `descstrneg` of `itemstatcost.txt` names the string of a negative sum. That the second text shows no minus is deduced from the game, to check.
 
 **Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. The per level values are rounded down source by source. A rounding part appears when they do not add up to the sum.
 
@@ -2322,7 +2332,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
-| a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`. Its use is deduced from the game, to check |
+| a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. The choice of the columns is deduced from the game, to check |
 | a two-handed sword (`1or2handed`) held by a Barbarian | `mindam` / `maxdam`, even with the other hand empty | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | two weapons the character can use, one in each hand | no damage shown | none | Backlog task TASK-196 |
@@ -2332,7 +2342,19 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 
 ##### What the game confirms for the bare hands
 
-The game confirms the result of the two values for one character, Eikar ([Reference values](#reference-values-of-the-character)). It shows 2–10 for him, as the computation does. It does not confirm each value alone. Other pairs of a base and a strength bonus give the same total.
+The game shows 2–10 for one character with bare hands, Eikar ([Reference values](#reference-values-of-the-character)). The computation gives the same total. It is the sum of two damages:
+
+- his physical damage, 1–4. It comes from his bare hands, from the +1 maximum damage of a ring and from his strength;
+- his fire damage, 1–6. It comes from his gloves.
+
+So the game only confirms these rules together:
+
+- the base 1–2;
+- the strength bonus of 100;
+- the rounding down;
+- the fire damage in the line of the game.
+
+It confirms none of them alone. Other values can give the same total. Each rule stays deduced from the game, to check.
 
 ##### Computation
 
@@ -2347,9 +2369,9 @@ What supports the rules of this computation:
 
 | Rule | Source |
 |---|---|
-| the damage is rounded down | the damage of Eikar confirms it: 1.54 gives 1 |
+| the damage is rounded down | deduced from the game, to check. The damage of Eikar, where 1.54 gives 1, only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
 | the rounding comes once, after the three percents | deduced from the game, to check |
-| the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it together with the base 1–2 |
+| the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
 | the bonuses of a weapon, by the strength and by the dexterity | deduced from the game, to check |
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | deduced from the game, to check |
 | the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum | deduced from the game, to check |
@@ -2357,7 +2379,14 @@ What supports the rules of this computation:
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
 
-The game shows a single damage line. This line includes the fire damage. The damage of Eikar confirms it. The line also includes the cold, the lightning, the poison and the magic damage. This second rule is deduced from the game, to check. The application keeps one line per kind.
+The Character screen of the game shows two damage lines, one per skill button. The application shows one line, without the skills. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line is the total of every kind. Its detail gives each kind.
+
+A damage line of the game includes the elemental damages:
+
+| Kind | Source |
+|---|---|
+| fire | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
+| cold, lightning, poison, magic | deduced from the game, to check |
 
 ##### Reference values of the character
 
@@ -2365,7 +2394,7 @@ The game shows a single damage line. This line includes the fire damage. The dam
 |---|---|---|---|
 | Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | together with the fire damage of the next row |
 | | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II. It is the sum of the two lines |
-| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 955–6584: sum 108–744, × 885 % (dexterity 436, enhanced damage of the other items 349) | by hand, from the cards of her items. It is deduced from the game, to check |
+| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 955–6584: sum 108–744, × 885 % (dexterity 436, enhanced damage of the other items 349) | computed by hand from the cards of her items. To check in the game |
 
 #### Limits
 
@@ -2701,16 +2730,27 @@ The same items count as for the statistics of the character ([Active items](#act
 
 | Term | Where it comes from |
 |---|---|
-| 5 points per point of dexterity | deduced from the game. The attack rating of Eikar confirms it |
-| 7 points of dexterity taken away | deduced from the game. The attack rating of Eikar confirms it |
-| the bonus of the class | `charstats.txt`, column `ToHitFactor` |
+| 5 points per point of dexterity | deduced from the game, to check |
+| 7 points of dexterity taken away | deduced from the game, to check |
+| the bonus of the class | `charstats.txt`, column `ToHitFactor`. Its use is deduced from the game, to check |
 | the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
-| the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. It counts in `tohit`. See [Per character level stats](#per-character-level-stats). This is deduced from the game, to check |
+| the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. Its column `op stat1` names `tohit`. See [Per character level stats](#per-character-level-stats). That the game counts it in this line is deduced from the game, to check |
 | the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent` |
 | the percent applies to the whole, the base included | deduced from the game, to check |
 
-- The bonus of the class is negative for some classes. The game confirms this bonus for the Warlock. For the other classes, its use is deduced from the game, to check.
-- The percents of the items are added. The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Both rules are deduced from the game, to check.
+The game confirms three terms together, for one character. It shows 209 for Eikar, a Warlock. This total is 5 × (27 − 7) + 5 + 104:
+
+- 27 is his dexterity with his items;
+- the last 5 is the bonus of his class;
+- 104 is the attack rating of his two rings.
+
+So the 5 points, the 7 points and the bonus of the class are only confirmed together. None of them is confirmed alone.
+
+Other rules:
+
+- The bonus of the class is negative for some classes. No total of the game checks it for a class other than the Warlock.
+- The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Its column `op stat1` of `itemstatcost.txt` names this target. That the game counts it in this line is deduced from the game, to check.
+- The percents of the items are added. This is deduced from the game, to check.
 
 #### What gives no attack rating
 

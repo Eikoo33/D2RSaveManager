@@ -479,19 +479,19 @@ It is null when its save could not be read.
 
 #### `mercenaryStats`
 
-The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds:
+The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the three fields below. The auras and the skills do not count in them.
 
 - **`defense`**: a `DetailedValue { base, withItems, sources }`. `withItems` is the defense that the mercenary panel of the game shows. The `SourceLine`s of `sources` add up to it. They come in this order: base, items and set bonuses, then the dexterity of the items.
-- **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line.
+- **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line. The bonuses against demons and undead do not count.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic.
-  - `seconds` is the length of the poison.
+  - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. See [data-model.md](data-model.md).
 
 #### `defense`, `attackRating` and `damage` of `stats`
 
 Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count.
 
-- **`defense`** and **`attackRating`**: each element is a `DetailedValue`, as for the mercenary.
+- **`defense`** and **`attackRating`**: each element is a `DetailedValue`, as for the mercenary. The bonuses against demons and undead do not count in `attackRating`.
 - **`damage`**: each element is a list of `DamageLine`, as for the mercenary. It can also be null.
 
 | Case | `damage` | `defense` and `attackRating` |

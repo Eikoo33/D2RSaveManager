@@ -121,10 +121,10 @@ pub enum SourceKind {
     OwnSetBonus,
     /// The bonuses of a whole set.
     SetBonus,
-    /// The percent bonuses of the maximum life or mana, or the enhanced damage of the items
-    /// other than the weapon.
+    /// The percent bonuses of the maximum life or mana or of the attack rating, or the
+    /// enhanced damage of the items other than the weapon.
     Percent,
-    /// The damage the strength gives with the weapon.
+    /// The damage the strength gives with the weapon, or with the bare hands of a character.
     Strength,
     /// The damage the dexterity gives with the weapon, or what the dexterity of the items
     /// adds to the defense or to the attack rating of the character or of its mercenary.
@@ -458,7 +458,7 @@ pub struct CharacterStats {
     pub attack_rating: [DetailedValue; 2],
     /// Damages without the skills, parallel to `equipped`: the kinds that are not 0, in the
     /// order of the damages of a mercenary. None with a weapon it can use in each hand, whose
-    /// damages are not computed.
+    /// damages are not computed, and when the save could not be read.
     pub damage: [Option<Vec<DamageLine>>; 2],
     /// Ids (`ItemRecord.id`) of the active items that do not count, their requirements not
     /// met, parallel to `equipped`.

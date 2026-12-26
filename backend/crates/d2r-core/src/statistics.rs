@@ -158,7 +158,8 @@ pub enum Source {
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
     /// enhanced damage of the items other than the weapon.
     Percent,
-    /// The damage the strength gives with the weapon (`StrBonus` of `weapons.txt`).
+    /// The damage the strength gives with the weapon (`StrBonus` of `weapons.txt`), or with
+    /// the bare hands of a character.
     Strength,
     /// The damage the dexterity gives with the weapon (`DexBonus` of `weapons.txt`), or what
     /// the dexterity of the items adds to the defense or to the attack rating.

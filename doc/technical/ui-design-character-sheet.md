@@ -607,7 +607,7 @@ The statistics of the mercenary, its defense, its attack rating and its damage a
   - the total of every type, "min–max", spanning both value columns;
   - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it. Example: Zanarhi's 591–3048 in poison green;
   - in the normal text colour without an elemental part;
-  - a faint `—` for a character with a weapon in each hand. Its tooltip says that this damage is not computed yet.
+  - a faint `—` for a character with a weapon it can use in each hand. Its tooltip says that this damage is not computed yet.
 
 How the largest elemental part is chosen:
 
@@ -620,10 +620,11 @@ How the largest elemental part is chosen:
 
 **The damage** opens the same block, in two value columns with "Min" and "Max" headers:
 
-- For each type, a section title row, in the colour of its type (`--dmg-*`). It holds:
+- For each type, a section title row. It holds:
   - its name: "Physical damage", "Fire damage", "Poison damage (5 s)". The length of the poison is in its name;
   - its minimum in the Min column;
   - its maximum in the Max column.
+- The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
 - Only the physical section lists its source lines under it: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding.
 - The other types show their title row alone. An item repeated under each type (Insight three times) would be confusing.
 - The title rows are semi-bold.
@@ -641,7 +642,7 @@ How the largest elemental part is chosen:
 - labels on the left;
 - "Base" (muted) and "With items" columns, right-aligned;
 - headers 11 px, muted;
-- a fixed layout (each value column 27 % of the width), so that their columns line up;
+- a fixed layout (each value column 27 % of the width), so that its columns line up with those of the table of the defense, the attack rating and the damage;
 - the points still to spend, stat and skill, are written once, in the "With items" column. They are `--gold` and semi-bold above 0.
 
 **Resistances table** (6 px above and below):
@@ -655,7 +656,7 @@ How the largest elemental part is chosen:
 
 **Advanced statistics list:**
 
-- one line per statistic, in one column. Its text is the text of the game;
+- one line per statistic and parameter, in one column. So each aura, each skill cast at a level and each reanimated monster has its own line. The text of a line is the text of the game;
 - 2 px above and below the text, 4 px on its sides;
 - the text in `--text`. It is never blue, because every line comes from the items;
 - the text underlined with muted dots, like any value that has a detail. The whole line opens the detail;
