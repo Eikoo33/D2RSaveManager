@@ -547,6 +547,23 @@ describe('Characters tab', () => {
       expect(found).toEqual({ oeil: ['Œillade'], œil: ['Œillade'], OEIL: ['Œillade'], bœuf: ['Boeuf'], zed: ['Zed'] })
     })
 
+    it('filters by name, an apostrophe or a hyphen being the same as a space', async () => {
+      vi.mocked(api.characters).mockResolvedValue([character('L’Œil'), character('Mule-Une'), character('Zed')])
+      const w = await page()
+      const found: Record<string, string[]> = {}
+      for (const text of ['l oeil', "l'oeil", 'l’œil', 'mule une', 'mule-une']) {
+        await w.get('input[type="search"]').setValue(text)
+        found[text] = names(w)
+      }
+      expect(found).toEqual({
+        'l oeil': ['L’Œil'],
+        "l'oeil": ['L’Œil'],
+        'l’œil': ['L’Œil'],
+        'mule une': ['Mule-Une'],
+        'mule-une': ['Mule-Une'],
+      })
+    })
+
     it('filters by class: every class of the saves, counted in the folder shown', async () => {
       const w = await page()
       const options = classSelect(w).findAll('option')

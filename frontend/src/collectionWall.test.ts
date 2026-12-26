@@ -124,6 +124,19 @@ describe('search of a name on the collection wall', () => {
     ])
   })
 
+  it('finds a name with an apostrophe by a space in its place, and by each kind of apostrophe', () => {
+    const eyes = [
+      group('sets', [
+        { ...entry('set:1', 'missing'), name: 'L’Œil d’Etlich' },
+        { ...entry('set:2', 'missing'), name: 'Oeuvre' },
+      ]),
+    ]
+    const found = (text: string) => keys(filterByName(eyes, text))
+    expect(['l oeil', "l'oeil", 'l’œil', 'l\u00A0oeil', 'etlich oeil'].map(found)).toEqual(
+      Array(5).fill(['sets', 'set:1']),
+    )
+  })
+
   it('searches the names of the entries, not the headings', () => {
     expect(filterByName(named, 'weapons')).toEqual([])
   })

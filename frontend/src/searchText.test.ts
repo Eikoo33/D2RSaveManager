@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeSearchText } from './searchText'
+import { nameFilter, normalizeSearchText } from './searchText'
 
 describe('normalised search text', () => {
   it('puts in lower case', () => {
@@ -24,5 +24,32 @@ describe('normalised search text', () => {
 
   it('keeps the spaces, the digits and the punctuation', () => {
     expect(normalizeSearchText('  +2 à  Sorcière ')).toBe('  +2 a  sorciere ')
+  })
+})
+
+describe('filter by name', () => {
+  const NAMES = ['L’Œil d’Etlich', 'Harlequin Crest', 'Mule-12']
+  const found = (text: string) => NAMES.filter(nameFilter(text))
+
+  it('wants every part of the text, in any order', () => {
+    expect(found('crest harle')).toEqual(['Harlequin Crest'])
+    expect(found('crest etlich')).toEqual([])
+  })
+
+  it('wants the words of one part one after the other', () => {
+    expect(found("oeil d'etlich")).toEqual(['L’Œil d’Etlich'])
+    expect(found("d'oeil")).toEqual([])
+  })
+
+  it('finds a part in the middle of a word, unlike the item search', () => {
+    expect(['quin', 'eil', 'ule-1'].map(found)).toEqual([['Harlequin Crest'], ['L’Œil d’Etlich'], ['Mule-12']])
+  })
+
+  it('does not find words written as one, like the item search', () => {
+    expect(['loeil', 'mule12'].map(found)).toEqual([[], []])
+  })
+
+  it('keeps every name without a word in the text', () => {
+    expect(['', '  ', "'", ' - '].map(found)).toEqual([NAMES, NAMES, NAMES, NAMES])
   })
 })
