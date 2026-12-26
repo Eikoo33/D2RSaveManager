@@ -921,6 +921,8 @@ mod tests {
 
     /// The class of the paladin (`Character.class_id`).
     const PALADIN: u8 = 3;
+    /// The class of the warlock (`Character.class_id`).
+    const WARLOCK: u8 = 7;
 
     /// A barbarian of level 90, strength 200 and dexterity 60, wearing `items`.
     fn barbarian(items: Vec<Item>) -> Character {
@@ -1071,6 +1073,29 @@ mod tests {
         assert_eq!(
             physical_of(&barbarian(vec![axe(), shield()])),
             physical_of(&barbarian(vec![axe()]))
+        );
+    }
+
+    #[test]
+    fn a_two_handed_weapon_of_a_warlock_keeps_its_damage_beside_a_grimoire() {
+        let class = SkillsAndClasses::game(GameKind::Warlock)
+            .class_def(i32::from(WARLOCK))
+            .map(|class| &class.class_only[..]);
+        assert_eq!(class, Some("WarOnly"));
+        // War Staff: 12–28 in both hands, 1 % per point of strength; the grimoire counts, its
+        // +5 maximum damage shows it, but not as a weapon: 12 × 300 %, (28 + 5) × 300 %
+        let items = vec![worn("wst", 4, &[]), worn("wa1", 5, &[(MAX_DAMAGE, 5)])];
+        assert_eq!(
+            physical_of(&of_class(WARLOCK, barbarian(items))),
+            (
+                36,
+                99,
+                vec![
+                    part(Source::Item { index: 0 }, 12, 28),
+                    part(Source::Item { index: 1 }, 0, 5),
+                    part(Source::Strength, 24, 66),
+                ]
+            )
         );
     }
 
