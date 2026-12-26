@@ -312,6 +312,9 @@ frontend/src/
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
+  setInfo.ts        pieces of a set and their owners (useSetInfo). It keeps one answer per set until the next scan.
+                    It drops a late answer. It gives a failure to the caller. ownedPieces() counts the pieces
+                    owned. Shared by SetPanel and OverlayCard
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted). Shared
@@ -359,7 +362,8 @@ frontend/src/
                     Used by AboutDialog and App
   components/       the views, see "Front-end components" below. itemRow.css: the columns of a row of the results,
                     shared by ItemsView and ItemResultRow. wearer.css: the doll and the statistics columns of the
-                    Mercenary tab, loaded by SheetMercenary
+                    Mercenary tab, loaded by SheetMercenary. overlayCardPart.css: the content of a tab of a card of
+                    the overlay, shared by OverlayCard and OverlayCardSet
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, itemMatch.ts and collectionWall.ts
@@ -2668,7 +2672,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |
-| Items | `CopyList` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel and SetPanel |
+| Items | `CopyList` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel, SetPanel and OverlayCardSet |
 | Items | `OwnerLink` | name of an owner, link to its sheet |
 | Items | `ItemBadges` | status icons of an item |
 | Items | `ItemTypeIcon` | icon of an item type |
@@ -2757,8 +2761,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
-| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, then its copies. `CardTools` draws its ✕ |
+| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies or the pieces of its set. `CardTools` draws its ✕ |
 | Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
+| Overlay | `OverlayCardTabs` | the tab bar of the card. A single tab has no bar |
+| Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |
 | Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |

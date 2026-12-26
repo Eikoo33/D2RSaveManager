@@ -1173,6 +1173,8 @@ const messages: Record<Key, string> = {
   'overlay.startWithGame': "Lancer l'overlay avec le jeu",
   'overlay.stopsWithGame': "L'overlay s'arrête à la fermeture du jeu.",
   'overlay.itemGone': "Cet objet n'est plus dans les sauvegardes.",
+  'overlay.cardTab.copies': 'Exemplaires',
+  'overlay.cardTab.set': 'Ensemble',
   'overlay.cardFavourite': 'Favori',
   'overlay.noFavouriteList': "Aucune liste de favoris. Créez-en une dans l'application.",
 }

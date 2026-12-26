@@ -6,22 +6,26 @@ import { usePostedHeight } from '../overlayHeight'
 import { moveWindow } from '../overlayMove'
 import { panelOpen } from '../overlayOrders'
 import { sendToShell, type PageMessage } from '../overlayShell'
+import { useSetInfo } from '../setInfo'
 import { store } from '../store'
 import CardTools from './CardTools.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import OverlayCardActions from './OverlayCardActions.vue'
+import OverlayCardSet from './OverlayCardSet.vue'
+import OverlayCardTabs, { type CardTab } from './OverlayCardTabs.vue'
 import OverlayPlace from './OverlayPlace.vue'
 import OverlaySurface from './OverlaySurface.vue'
 
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
  * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
- * its buttons, then lists the copies when there are several. It is read again at each revision.
+ * its buttons, then the part of the open tab: the copies when there are several, the pieces of the set of the item.
+ * There is no tab bar for a single part. The card is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
  * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
  * mouse goes through the window to the game: the card then has no button.
- * The card is never higher than its window. The copies give their height first, then the text of the item: both scroll
- * inside the card, whose head and buttons stay.
+ * The card is never higher than its window. The open tab gives its height first, then the text of the item: both scroll
+ * inside the card, whose head, buttons and tabs stay.
  */
 const props = defineProps<{ itemId: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, props.itemId)
@@ -75,23 +79,48 @@ watch(
   { immediate: true },
 )
 watch(() => store.revision, read)
+
+/** the same set while its item is read again */
+const setKey = computed(() => described.value?.item.setKey)
+const { info: set, failure: setFailure, load: readSet } = useSetInfo(() => setKey.value)
+
 // a failed reading is tried again at each status that the backend answers: the revision does not change when it comes
 // back with the same saves
 watch(
   () => store.status,
   () => {
     if (failure.value) void read()
+    if (setFailure.value) void readSet()
   },
 )
+
+/** tabs that have something to show: a single copy has no list, the head already tells where it is */
+const tabs = computed(() => {
+  const shown: CardTab[] = []
+  if (copies.value && copies.value.length > 1) shown.push('copies')
+  if (described.value?.item.setKey) shown.push('set')
+  return shown
+})
+/** tab chosen last. It stays chosen when the card takes another item, or for the time that its tab is gone */
+const chosen = ref<CardTab>('copies')
+const tab = computed(() => (tabs.value.includes(chosen.value) ? chosen.value : tabs.value[0]))
+/** what a tab shows is a panel for the screen readers; without a bar, it is a part of the card like the others */
+const panelRole = computed(() => (tabs.value.length > 1 ? 'tabpanel' : undefined))
 
 const surface = useTemplateRef('surface')
 const text = useTemplateRef('text')
 const actions = useTemplateRef('actions')
 const list = useTemplateRef<HTMLElement>('list')
+const setPart = useTemplateRef('setPart')
 /** root element of a component of the card */
 const rootOf = (component: Readonly<Ref<{ $el: HTMLElement } | null>>) =>
   computed(() => component.value?.$el)
-usePostedHeight(rootOf(surface), [rootOf(text), rootOf(actions), list])
+usePostedHeight(rootOf(surface), [
+  rootOf(text),
+  rootOf(actions),
+  list,
+  computed(() => setPart.value?.pieces),
+])
 </script>
 
 <template>
@@ -119,7 +148,8 @@ usePostedHeight(rootOf(surface), [rootOf(text), rootOf(actions), list])
     <template v-else>
       <div class="text"><ItemTooltip ref="text" :item="described.item" /></div>
       <OverlayCardActions ref="actions" :key="described.id" :item="described" />
-      <section v-if="copies.length > 1" class="copies">
+      <OverlayCardTabs :model-value="tab" :tabs="tabs" @update:model-value="chosen = $event!" />
+      <section v-if="tab === 'copies'" :role="panelRole" class="card-part copies">
         <h3 class="sub-title">{{ tCount('unique.copies', copies.length, { n: copies.length }) }}</h3>
         <div class="scroll">
           <ul ref="list">
@@ -129,20 +159,24 @@ usePostedHeight(rootOf(surface), [rootOf(text), rootOf(actions), list])
           </ul>
         </div>
       </section>
+      <OverlayCardSet
+        v-else-if="tab === 'set'"
+        ref="setPart"
+        :role="panelRole"
+        :item="described"
+        :info="set"
+        :failure="setFailure"
+      />
     </template>
   </OverlaySurface>
 </template>
 
+<style scoped src="./overlayCardPart.css"></style>
 <style scoped>
 /* room for the pin and the ✕, in the corner of the head */
 .described {
   flex: 1;
   padding-right: 56px;
-}
-.note {
-  margin: 0;
-  padding: 14px 16px;
-  text-align: center;
 }
 /* the last part to give its height: the head and the buttons stay in view */
 .text {
@@ -153,40 +187,7 @@ usePostedHeight(rootOf(surface), [rootOf(text), rootOf(actions), list])
 .text > .tooltip {
   width: 100cqw;
 }
-/* it gives nearly the whole missing height, down to its title and a copy and a half */
-.copies {
-  display: flex;
-  flex-direction: column;
-  flex: 0 1000000 auto;
-  min-height: 104px;
-  border-top: 1px solid var(--gold-deep);
-  padding: 8px 0 6px;
-}
-.copies h3 {
-  flex: none;
-  padding: 0 14px 4px;
-  font-size: 13px;
-  color: var(--gold);
-}
-/* five copies and a half, which tells that the list scrolls: the number of copies never makes the card too high */
-.copies .scroll {
-  max-height: 240px;
-}
-.copies ul {
-  margin: 0;
-  padding: 0 8px;
-  list-style: none;
-}
-.copies li {
-  padding: 4px 8px;
-}
-.copies li + li {
-  border-top: 1px solid var(--border);
-}
-/* the copy described: the gold bar of a selection, no background over the game */
-.copies li[aria-current] {
-  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
-}
+/* the copy described */
 .copies li[aria-current] :deep(.owner) {
   color: var(--gold-pale);
 }

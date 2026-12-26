@@ -459,6 +459,8 @@ The page reuses these parts of the front end:
 | `api.ts` | the client of the API |
 | `i18n.ts` | the texts in English and French |
 | `ItemTooltip` | the text of an item, as in the game |
+| `setInfo.ts` | the reading of the pieces of a set |
+| `CopyList` | the list of the owners of a piece |
 | `itemBadges.ts`, `itemTypeIcons.ts` | the status icons and the type icons |
 | `UniquePanel`, `SetPanel`, `RunewordPanel` | the copies of an item, or the pieces of a set, with their owners |
 | `copyDifferences.ts` | the lines that differ between the copies of an item |
@@ -540,7 +542,7 @@ The encoded key never holds a `/`. A `/pinned` at the end of the address is ther
 - The page sends the height that its content needs, not the height of the window.
 - The page sends the height once its view is drawn. It sends it again each time the height changes. A hidden page sends it too.
 - The band and its button keep their height.
-- The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. A card taller than its window [scrolls its copies, then its description](../technical/frontend.md#height-of-a-card). The search and the settings scroll as a whole.
+- The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. A card taller than its window [scrolls its open tab, then its description](../technical/frontend.md#height-of-a-card). The search and the settings scroll as a whole.
 
 ### One small window per surface
 
@@ -1259,7 +1261,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
-| `card` | the search, the item card, the card of the overlay with its copies and its two buttons, buffer and favourite ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
+| `card` | the search, the item card, the card of the overlay with its copies, its buffer button and its favourite button ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
 | `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Six work: `/fold`, `/backup`, `/scan`, `/settings`, `/close` and `/quit` | the 12 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
@@ -1294,7 +1296,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `reference` | the name, the base and the required level of each unique and set item | the description of an item from the game tables alone, with its ranges. The button "Set as a goal" |
 | `rolls` | the minimums and the maximums are in the embedded files | reading these columns, the rule of the score, the values left out |
 | `tryon` | the statistics with and without items, the requirements of an item ([`EF-OBJ-05`](../functional/functional-specification.md#ef-obj-05)) and whether its wearer meets them ([`RG-OBJ-05`](../functional/functional-specification.md#rg-obj-05)) | computing the statistics again with one item in place of another |
-| `set` | the pieces of a set, their holders and their places (`SetInfo` of `/set`, [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) | the display |
+| `set` | the pieces of a set, their holders and their places (`SetInfo` of `/set`, [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) | nothing: the tab "Set" of the card shows them ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) |
 
 ### States that craft and tidy
 
