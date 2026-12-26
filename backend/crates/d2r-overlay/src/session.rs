@@ -120,9 +120,11 @@ pub(crate) struct Session<S: System> {
 }
 
 impl<S: System> Session<S> {
-    /// Creates the windows of the overlay `launch`. The band and its button are visible at once
-    /// if `visible`, and so is a card at its opening. The shortcut waits for the settings
-    /// ([`Event::ShortcutChosen`]). Fails without a screen, or if a window cannot be created.
+    /// Creates the hidden panel of the overlay `launch`. The band and its button wait for the
+    /// first place of the settings ([`Event::PlaceChosen`]), and the shortcut for that of the
+    /// settings ([`Event::ShortcutChosen`]). The band, its button and the cards are visible as
+    /// soon as they are created if `visible`. Fails without a screen, or if the panel cannot be
+    /// created.
     pub(crate) fn start(
         mut system: S,
         target: &S::Target,
@@ -132,30 +134,11 @@ impl<S: System> Session<S> {
         let interface_url = &launch.interface_url;
         let chosen = chosen_screen(&system, target).ok_or("no main screen")?;
         let monitor = chosen.monitor;
-        // until the settings say another one
+        // the panel is hidden there until the settings say where to go
         let place = OverlayPlace::default();
         let places = monitor.places(place);
-        let window = |system: &S, place: Place, visible: bool, focusable: bool| {
-            let look = WindowLook::at(place, &monitor, visible, focusable);
-            system.window(target, look)
-        };
-
-        // created visible: shown later, a window would be activated by `tao`
-        let band = window(&system, places.band, visible, false)?;
-        system.let_mouse_through(&band)?;
-        let address = View::Band.address(interface_url);
-        let look = PageLook::of(Window::Band, &address, interface_url);
-        let page = system.page(&band, look)?;
-        let band = Surface { page, window: band };
-        system.enable(&band.page, false);
-        let button = window(&system, places.button, visible, false)?;
-        for window in [&band.window, &button] {
-            system
-                .never_activate(window)
-                .then_some(())
-                .ok_or("a window of the band can take the keyboard")?;
-        }
-        let panel = window(&system, places.panel, false, true)?;
+        let look = WindowLook::at(places.panel, &monitor, false, true);
+        let panel = system.window(target, look)?;
         let address = View::Search.address(interface_url);
         let look = PageLook::of(Window::Panel, &address, interface_url);
         let page = system.page(&panel, look)?;
@@ -171,8 +154,7 @@ impl<S: System> Session<S> {
             windows: Windows {
                 cards: vec![],
                 panel,
-                band,
-                button,
+                band: None,
                 interface_url: interface_url.clone(),
                 places,
                 place,
@@ -193,7 +175,8 @@ impl<S: System> Session<S> {
             Happened::Event(event) => Some(event),
             Happened::OfWindow(id, event) => {
                 let id_of = |window| self.windows.system.id(window);
-                let about = if id == id_of(&self.windows.button) {
+                let mut band = self.windows.band.iter();
+                let about = if band.any(|band| id == id_of(&band.button)) {
                     About::Button
                 } else if id == id_of(&self.windows.panel.window) {
                     About::Panel
@@ -233,6 +216,12 @@ struct Surface<S: System> {
     window: S::Window,
 }
 
+/// The band shown, and the button over it that receives the clicks.
+struct Band<S: System> {
+    surface: Surface<S>,
+    button: S::Window,
+}
+
 /// A card shown.
 struct Card<S: System> {
     id: CardId,
@@ -244,16 +233,15 @@ struct Windows<S: System> {
     /// The cards, the oldest window first.
     cards: Vec<Card<S>>,
     panel: Surface<S>,
-    /// Kept open: it only moves.
-    band: Surface<S>,
-    button: S::Window,
+    /// None until its place is known. It then only moves.
+    band: Option<Band<S>>,
     interface_url: String,
     places: Places,
     /// Where the band and the panel stand on the top edge of their screen.
     place: OverlayPlace,
     /// The screen of every window.
     monitor: Monitor,
-    /// Whether a card is visible at its opening.
+    /// Whether the band, its button and a card are visible at their creation.
     visible: bool,
     /// When to look at the foreground, only while the panel is shown.
     next_look: Option<Instant>,
@@ -274,8 +262,10 @@ impl<S: System> Windows<S> {
             return Some(Foreground::None);
         };
         let cards = self.cards.iter().map(|card| &card.surface.window);
-        let mut ours = [&self.band.window, &self.button, &self.panel.window]
-            .into_iter()
+        let band = self.band.iter();
+        let mut ours = band
+            .flat_map(|band| [&band.surface.window, &band.button])
+            .chain([&self.panel.window])
             .chain(cards);
         if ours.any(|window| self.system.handle(window) == foreground) {
             Some(Foreground::Overlay)
@@ -287,16 +277,19 @@ impl<S: System> Windows<S> {
     }
 
     /// Puts the band, its button and the panel at `place` of the top edge of `monitor`, and gives
-    /// the new places of the windows. The open cards are not moved here.
+    /// the new places of the windows. A band not created yet is left out. The open cards are not
+    /// moved here.
     fn go_to(&mut self, monitor: Monitor, place: OverlayPlace) -> Places {
         let places = monitor.places(place);
         // on the same screen, they have their size already
         let resized = monitor != self.monitor;
-        for (window, place) in [
-            (&self.band.window, places.band),
-            (&self.button, places.button),
-            (&self.panel.window, places.panel),
-        ] {
+        let band = self.band.iter().flat_map(|band| {
+            [
+                (&band.surface.window, places.band),
+                (&band.button, places.button),
+            ]
+        });
+        for (window, place) in band.chain([(&self.panel.window, places.panel)]) {
             let corner = look::corner(place.left, place.top, &monitor);
             self.system.move_to(window, corner);
             if resized {
@@ -358,6 +351,36 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
             .filter(|chosen| chosen.monitor != windows.monitor)?;
         tracing::info!("Overlay moved to {chosen}");
         Some(windows.go_to(chosen.monitor, windows.place))
+    }
+
+    /// Created visible, like a card (see [`OnTarget::show_card`]).
+    fn show_band(&mut self) -> Result<(), Failure> {
+        let Windows {
+            interface_url,
+            places,
+            monitor,
+            visible,
+            system,
+            ..
+        } = &mut *self.windows;
+        let look = |place| WindowLook::at(place, monitor, *visible, false);
+        let window = system.window(self.target, look(places.band))?;
+        system.let_mouse_through(&window)?;
+        let address = View::Band.address(interface_url);
+        let page = system.page(&window, PageLook::of(Window::Band, &address, interface_url))?;
+        system.enable(&page, false);
+        let button = system.window(self.target, look(places.button))?;
+        for window in [&window, &button] {
+            system
+                .never_activate(window)
+                .then_some(())
+                .ok_or("a window of the band can take the keyboard")?;
+        }
+        self.windows.band = Some(Band {
+            surface: Surface { page, window },
+            button,
+        });
+        Ok(())
     }
 
     fn show_panel(&mut self) -> Result<bool, Failure> {
@@ -549,7 +572,7 @@ mod tests {
 
     /// The windows of the overlay, in the order of their creation.
     /// Each card then has a name of its own, `card 0` for the first one.
-    const NAMES: [&str; 3] = ["the band", "the button", "the panel"];
+    const NAMES: [&str; 3] = ["the panel", "the band", "the button"];
 
     /// The handle of the first card: see [`FakeSystem::handle`].
     const FIRST_CARD: isize = 3;
@@ -814,11 +837,15 @@ mod tests {
         (Session::start(system, &screen, &launch, visible), gestures)
     }
 
-    /// A session started, whose gestures of the start are forgotten.
+    const CENTRE: Event = Event::PlaceChosen(OverlayPlace::Centre);
+
+    /// A session whose band is shown at the centre, and whose gestures until then are forgotten.
     fn started(refused: &'static str) -> (Session<FakeSystem>, Gestures) {
         let (session, gestures) = started_on(Some(SCREEN), true, refused);
+        let mut session = session.expect("the panel");
+        follow(&mut session, &[CENTRE]);
         gestures.taken();
-        (session.expect("the windows"), gestures)
+        (session, gestures)
     }
 
     /// Follows `events`, none of which stops the loop.
@@ -867,28 +894,81 @@ mod tests {
     }
 
     #[test]
-    fn the_windows_are_created_in_order_and_the_shortcut_waits_for_the_settings() {
+    fn the_start_creates_the_hidden_panel_and_shows_nothing() {
         let ((session, gestures), logs) = captured(|| started_on(Some(SCREEN), true, ""));
         assert!(session.is_ok());
-        assert_eq!(
-            gestures.taken(),
-            [
-                CREATE_BAND,
-                "let the mouse through the band",
-                CREATE_BAND_PAGE,
-                "disable the page of the band",
-                CREATE_BUTTON,
-                "never activate the band",
-                "never activate the button",
-                CREATE_PANEL,
-                CREATE_PANEL_PAGE,
-            ]
-        );
+        assert_eq!(gestures.taken(), [CREATE_PANEL, CREATE_PANEL_PAGE]);
         let started = "Overlay started on http://127.0.0.1:8080/";
         let screen = "Overlay on the main screen, no window of the game found: 1920 x 1080 at 0, 0";
         assert_eq!(
             logs,
             [started, screen].map(|line| (Level::INFO, line.to_owned()))
+        );
+    }
+
+    /// Created visible at its place, the band is neither moved nor shown again.
+    #[test]
+    fn the_band_is_created_visible_once_its_place_is_known() {
+        let (session, gestures) = started_on(Some(SCREEN), true, "");
+        let mut session = session.unwrap();
+        gestures.taken();
+        follow(
+            &mut session,
+            &[Event::ShortcutPressed, height(Window::Panel, 300)],
+        );
+        assert_eq!(gestures.taken(), ["resize the panel to 640 x 300"]);
+        let ((), logs) = captured(|| {
+            follow(&mut session, &[Event::PlaceChosen(OverlayPlace::Left)]);
+        });
+        assert_eq!(
+            gestures.taken(),
+            [
+                "move the panel to 16, 26",
+                "create the band at 16, 0, 148 x 26, visible",
+                "let the mouse through the band",
+                CREATE_BAND_PAGE,
+                "disable the page of the band",
+                "create the button at 70, 0, 40 x 26, visible",
+                "never activate the band",
+                "never activate the button",
+            ]
+        );
+        assert_eq!(
+            logs,
+            ["Overlay place: left", "Overlay shown"].map(|line| (Level::INFO, line.to_owned()))
+        );
+    }
+
+    #[test]
+    fn the_band_is_shown_at_the_centre_too_only_once_the_settings_say_it() {
+        let (session, gestures) = started_on(Some(SCREEN), true, "");
+        let mut session = session.unwrap();
+        gestures.taken();
+        follow(&mut session, &[CENTRE]);
+        let made = gestures.taken();
+        assert_eq!(
+            (made[0].as_str(), made[4].as_str()),
+            (CREATE_BAND, CREATE_BUTTON)
+        );
+        follow(&mut session, &[CENTRE]);
+        assert_eq!(gestures.taken(), Vec::<String>::new());
+    }
+
+    /// The window of the game may come while the backend has not answered yet.
+    #[test]
+    fn the_band_is_shown_on_the_screen_where_the_game_is_by_then() {
+        let (session, gestures) = started_on(Some(SCREEN), true, "");
+        let mut session = session.unwrap();
+        gestures.taken();
+        session.windows.system.game.set(GAME_ON_SECOND);
+        follow(&mut session, &[CENTRE]);
+        assert_eq!(
+            gestures.taken()[..3],
+            [
+                "move the panel to 2560, 152",
+                "resize the panel to 640 x 474",
+                "create the band at 3052, 100, 148 x 26, visible",
+            ]
         );
     }
 
@@ -898,7 +978,7 @@ mod tests {
             captured(|| started_beside(GAME_ON_SECOND, Some(SCREEN), true, ""));
         follow(
             &mut session.unwrap(),
-            &[Event::ShortcutPressed, open_card("7")],
+            &[CENTRE, Event::ShortcutPressed, open_card("7")],
         );
         let gestures = gestures.taken();
         let created = |gesture: &&String| gesture.contains(" at ");
@@ -906,9 +986,9 @@ mod tests {
         assert_eq!(
             created,
             [
+                "create the panel at 2560, 152, 640 x 474, hidden, focusable",
                 "create the band at 3052, 100, 148 x 26, visible",
                 "create the button at 3160, 100, 40 x 26, visible",
-                "create the panel at 2560, 152, 640 x 474, hidden, focusable",
                 "create card 0 at 3872, 152, 304 x 474, visible",
             ]
         );
@@ -925,7 +1005,7 @@ mod tests {
         });
         let (session, gestures) = started_on(screen, true, "");
         let mut session = session.unwrap();
-        for event in [Event::ShortcutPressed, open_card("7")] {
+        for event in [CENTRE, Event::ShortcutPressed, open_card("7")] {
             session.follow(Happened::Event(event), &screen);
         }
         let gestures = gestures.taken();
@@ -947,7 +1027,7 @@ mod tests {
         let (session, gestures) = started_on(Some(SCREEN), false, "");
         follow(
             &mut session.unwrap(),
-            &[Event::ShortcutPressed, open_card("7")],
+            &[CENTRE, Event::ShortcutPressed, open_card("7")],
         );
         let gestures = gestures.taken();
         let hidden = |gesture: &&String| gesture.contains(", hidden");
@@ -961,8 +1041,23 @@ mod tests {
         assert_eq!(gestures.taken(), Vec::<String>::new());
     }
 
+    /// The last gesture of `made` before the windows already created are closed.
+    fn last_before_the_end(made: &[String]) -> Option<&str> {
+        let last = made.iter().rfind(|made| !made.starts_with("end of "));
+        last.map(String::as_str)
+    }
+
     #[test]
-    fn a_window_that_cannot_be_created_stops_the_start() {
+    fn a_panel_that_cannot_be_created_stops_the_start() {
+        for gesture in [CREATE_PANEL, CREATE_PANEL_PAGE] {
+            let (session, gestures) = started_on(Some(SCREEN), true, gesture);
+            assert_eq!(session.err().expect(gesture).to_string(), "refused");
+            assert_eq!(last_before_the_end(&gestures.taken()), Some(gesture));
+        }
+    }
+
+    #[test]
+    fn a_band_that_cannot_be_created_whole_ends_the_loop_with_a_failure() {
         let activated = "a window of the band can take the keyboard";
         for (gesture, reason) in [
             (CREATE_BAND, "refused"),
@@ -971,15 +1066,15 @@ mod tests {
             (CREATE_BUTTON, "refused"),
             ("never activate the band", activated),
             ("never activate the button", activated),
-            (CREATE_PANEL, "refused"),
-            (CREATE_PANEL_PAGE, "refused"),
         ] {
             let (session, gestures) = started_on(Some(SCREEN), true, gesture);
-            assert_eq!(session.err().expect(gesture).to_string(), reason);
-            let made = gestures.taken();
-            // then the windows already created are closed
-            let last = made.iter().rfind(|made| !made.starts_with("end of "));
-            assert_eq!(last.map(String::as_str), Some(gesture));
+            let mut session = session.unwrap();
+            let chosen = Happened::Event(CENTRE);
+            let (flow, logs) = captured(|| session.follow(chosen, &Some(SCREEN)));
+            assert_eq!(flow, ControlFlow::ExitWithCode(1), "{gesture}");
+            let failure = format!("Cannot show the band of the overlay: {reason}");
+            assert_eq!(logs, [(Level::ERROR, failure)]);
+            assert_eq!(last_before_the_end(&gestures.taken()), Some(gesture));
         }
     }
 
@@ -1060,6 +1155,7 @@ mod tests {
     fn each_opening_follows_the_game_to_its_screen_before_the_panel_is_shown() {
         let (session, gestures) = started_beside(GAME_ON_MAIN, Some(SCREEN), true, "");
         let mut session = session.unwrap();
+        follow(&mut session, &[CENTRE]);
         gestures.taken();
         for (game, moved, line) in [
             (GAME_ON_MAIN, &[][..], None),
@@ -1116,6 +1212,7 @@ mod tests {
             session.follow(Happened::Event(event), &narrow);
             gestures.taken()
         };
+        done(CENTRE, None);
         done(Event::ShortcutPressed, None);
         let created = done(open_card("7"), None);
         assert_eq!(created[0], "create card 0 at 328, 60, 152 x 728, visible");
@@ -1209,7 +1306,7 @@ mod tests {
         }
     }
 
-    /// The overlay starts at the centre. The windows keep their size, and an open panel moves too.
+    /// The overlay is at the centre first. The windows keep their size, and an open panel moves too.
     #[test]
     fn a_new_place_moves_the_band_its_button_and_the_panel_once_folded_or_open() {
         for opening in [&[][..], &[Event::ShortcutPressed]] {
@@ -1229,7 +1326,7 @@ mod tests {
                 let chosen = Event::PlaceChosen(place);
                 let ((), logs) = captured(|| follow(&mut session, &[chosen]));
                 let moves = moved.map(|corners| {
-                    let windows = NAMES.iter().zip(corners);
+                    let windows = ["the band", "the button", "the panel"].iter().zip(corners);
                     windows.map(|(name, corner)| format!("move {name} to {corner}"))
                 });
                 let moves: Vec<_> = moves.into_iter().flatten().collect();
@@ -1399,6 +1496,7 @@ mod tests {
         let (session, gestures) = started_on(screen, true, "");
         let mut session = session.unwrap();
         for event in [
+            CENTRE,
             Event::ShortcutPressed,
             open_card("7"),
             from_card(PageMessage::GrabCard),
@@ -1587,7 +1685,7 @@ mod tests {
     const GAME: Option<isize> = Some(77);
     /// The handle of a window of another application.
     const BROWSER: Option<isize> = Some(88);
-    const PANEL: Option<isize> = Some(2);
+    const PANEL: Option<isize> = Some(0);
 
     #[test]
     fn the_loop_wakes_up_again_and_again_while_the_panel_is_open_only() {

@@ -83,8 +83,9 @@ const PAGE: &str = "<script>
     setTimeout(() => fetch('/loaded/' + view), 500)
 </script>";
 
-/// The settings of the backend: the overlay takes its shortcut once it has read them.
-const SETTINGS: &str = r#"{"overlayShortcut":"Ctrl+Space"}"#;
+/// The settings of the backend: the overlay takes its shortcut and creates its band once it has
+/// read them.
+const SETTINGS: &str = r#"{"overlayShortcut":"Ctrl+Space","overlayPlace":"left"}"#;
 
 /// Serves [`SETTINGS`], and [`PAGE`] at any other address; the views loaded are sent to `loaded`.
 fn serve(loaded: Sender<String>) -> SocketAddr {
