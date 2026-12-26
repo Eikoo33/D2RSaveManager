@@ -3,7 +3,8 @@
 # installed application), and serves the built front end on http://127.0.0.1:$D2R_PORT.
 # Builds what is missing or out of date first: the Rust release build (cargo is incremental) and the
 # front end (npm ci if node_modules is missing, npm run build if dist is missing or older than the sources).
-# Variables: D2R_SAVES_DIR (saves folder, Windows path), D2R_PORT (default 8080), REBUILD=1 (rebuild the front end).
+# Variables: D2R_SAVES_DIR (saves folder, Windows path), D2R_PORT (default 8080), REBUILD=1 (rebuild the front end),
+# D2R_OVERLAY=1 (also build the overlay and put it beside the server: start-overlay.sh sets it).
 # Extra arguments are passed to the server (for example --d2r.settings-file=C:\\tmp\\settings.json --d2r.tray=false).
 # The server runs in the foreground, in a console: Ctrl+C stops it cleanly.
 set -euo pipefail
@@ -25,7 +26,9 @@ command -v npm >/dev/null || { echo "Node.js not found"; exit 1; }
 D2R_PORT="${D2R_PORT:-8080}"
 
 echo "▸ Building the backend (cargo build --release)…"
-(cd "$ROOT/backend" && cargo.exe build --release --locked -p d2r-server)
+PACKAGES=(-p d2r-server)
+[ "${D2R_OVERLAY:-}" = 1 ] && PACKAGES+=(-p d2r-overlay)
+(cd "$ROOT/backend" && cargo.exe build --release --locked "${PACKAGES[@]}")
 
 DIST="$ROOT/frontend/dist"
 if [ ! -d "$ROOT/frontend/node_modules" ]; then
@@ -42,6 +45,10 @@ fi
 
 # Run copies, so that a rebuild while the server runs does not disturb it
 cp "$ROOT/backend/target/release/d2r-server.exe" "$RUN/d2r-server.exe"
+# The server starts the overlay with the game only when d2r-overlay.exe is beside it: without
+# D2R_OVERLAY=1, a copy left by an earlier start-overlay.sh is removed.
+rm -f "$RUN/d2r-overlay.exe"
+[ "${D2R_OVERLAY:-}" = 1 ] && cp "$ROOT/backend/target/release/d2r-overlay.exe" "$RUN/d2r-overlay.exe"
 rm -rf "$RUN/web"
 cp -r "$DIST" "$RUN/web"
 
