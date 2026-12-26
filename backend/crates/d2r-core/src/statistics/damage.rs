@@ -2,12 +2,13 @@
 //! and the elemental damages of the items it wears, each with the detail of its sources.
 
 use d2r_save::character::Character;
+use d2r_save::item::Item;
 
 use super::Source;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
 use crate::describe::stats;
 use crate::game_mode::GameKind;
-use crate::mercenaries::{Mercenaries, MercenaryAttributes};
+use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
 };
@@ -64,17 +65,44 @@ pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Dam
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
     let detailed = mercenary_items_detailed_totals(kind, character, (mercenary_type, level));
-    let mut damages = vec![physical(
-        tables,
-        (level, attributes),
-        &detailed,
-        weapon(kind, character, (mercenary_type, level)),
-    )];
+    let counted = mercenary_counted(kind, character, (mercenary_type, level));
+    // a mercenary holds one weapon
+    let weapon = weapons(tables, &counted, HANDS).into_iter().next();
+    let wearer = Wearer {
+        level,
+        strength: attributes.strength,
+        dexterity: attributes.dexterity,
+        damage: attributes.damage,
+        attribute_bonuses: weapon.as_ref().map_or((0, 0), Weapon::attribute_bonuses),
+        weapon: weapon.map(|weapon| (weapon.index, weapon.damage())),
+    };
+    Some(damages(tables, &wearer, &detailed))
+}
+
+/// What the damages of a wearer come from, besides the bonuses of its items.
+struct Wearer {
+    level: u8,
+    /// Strength without the items.
+    strength: u32,
+    /// Dexterity without the items.
+    dexterity: u32,
+    /// Its own minimum and maximum damage, added to those of its weapon.
+    damage: (u32, u32),
+    /// The percents of damage 100 points of strength and of dexterity give.
+    attribute_bonuses: (u32, u32),
+    /// The weapon in its hands: its index in the items of the wearer, and its base damage.
+    weapon: Option<(usize, (i64, i64))>,
+}
+
+/// The damages of `wearer` with the bonuses `detailed` of its items, the stats read in
+/// `tables`: those that are not 0, in the order of the game.
+fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Vec<Damage> {
+    let mut damages = vec![physical(tables, wearer, detailed)];
     let [fire, cold, lightning, magic] =
-        ELEMENTS.map(|(kind, min, max)| elemental(tables, &detailed, kind, (min, max)));
-    damages.extend([fire, cold, lightning, poison(tables, &detailed), magic]);
+        ELEMENTS.map(|(kind, min, max)| elemental(tables, detailed, kind, (min, max)));
+    damages.extend([fire, cold, lightning, poison(tables, detailed), magic]);
     damages.retain(|damage| damage.min != 0 || damage.max != 0);
-    Some(damages)
+    damages
 }
 
 /// The elemental damages without length, in the order of the game (the poison between the
@@ -118,8 +146,7 @@ fn elemental(
     }
 }
 
-/// The weapon a mercenary holds among the items of `character`: its index in
-/// `Character.merc_items` and its base.
+/// A weapon in a hand of a wearer: its index in the items of the wearer and its base.
 struct Weapon<'a> {
     index: usize,
     base: &'a ItemBase,
@@ -146,18 +173,26 @@ impl Weapon<'_> {
         };
         (ethereal(min), ethereal(max))
     }
+
+    /// The percents of damage 100 points of strength and of dexterity give with the weapon
+    /// (`StrBonus` and `DexBonus` of `weapons.txt`).
+    fn attribute_bonuses(&self) -> (u32, u32) {
+        (self.base.strength_bonus, self.base.dexterity_bonus)
+    }
 }
 
-/// The weapon the mercenary of `character`, of type and level `mercenary`, holds: a weapon on
-/// a hand (slot 4 or 5; a mercenary only has worn items) that counts for it (see
-/// [`mercenary_counted`]), `None` if it holds none; its base read in the tables of the kind of
-/// game `kind`.
-fn weapon(kind: GameKind, character: &Character, mercenary: (u16, u8)) -> Option<Weapon<'static>> {
-    mercenary_counted(kind, character, mercenary)
-        .into_iter()
-        .filter(|(_, item)| HANDS.contains(&item.body_location))
-        .find_map(|(index, item)| {
-            CodecTables::game(kind)
+/// The weapons on the slots `hands` among the items `counted` of a wearer (those it can use,
+/// with their index), their base read in `tables`.
+fn weapons<'a>(
+    tables: &'a CodecTables,
+    counted: &[(usize, &Item)],
+    hands: [u8; 2],
+) -> Vec<Weapon<'a>> {
+    counted
+        .iter()
+        .filter(|(_, item)| hands.contains(&item.body_location))
+        .filter_map(|&(index, item)| {
+            tables
                 .item(&item.code)
                 .filter(|base| base.category == Category::Weapon)
                 .map(|base| Weapon {
@@ -166,19 +201,15 @@ fn weapon(kind: GameKind, character: &Character, mercenary: (u16, u8)) -> Option
                     ethereal: item.flags.is_ethereal(),
                 })
         })
+        .collect()
 }
 
-/// The physical damage of a mercenary of `level` and `attributes` wearing items of bonuses
-/// `detailed`, holding `weapon`, the stats read in `tables`: its damage of `hireling.txt`,
-/// then each source with its flat damage (its maximum damage per level resolved; the weapon
-/// with its base damage raised by its own enhanced damage), all raised by the strength and dexterity bonuses of the weapon and by the
-/// enhanced damage of the other sources, rounded down once.
-fn physical(
-    tables: &CodecTables,
-    (level, attributes): (u8, MercenaryAttributes),
-    detailed: &DetailedTotals,
-    weapon: Option<Weapon<'_>>,
-) -> Damage {
+/// The physical damage of `wearer` with the bonuses `detailed` of its items, the stats read
+/// in `tables`: its own damage, then each source with its flat damage (its maximum damage per
+/// level resolved; the weapon with its base damage raised by its own enhanced damage), all
+/// raised by the strength and dexterity bonuses and by the enhanced damage of the sources
+/// other than the weapon, rounded down once.
+fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("mindamage"), id("maxdamage"));
     let (enhanced_min, enhanced_max) = (id("item_mindamage_percent"), id("item_maxdamage_percent"));
@@ -188,8 +219,8 @@ fn physical(
         .expect("a stat of the game");
     let mut lines = vec![(
         Source::Base,
-        i64::from(attributes.damage.0),
-        i64::from(attributes.damage.1),
+        i64::from(wearer.damage.0),
+        i64::from(wearer.damage.1),
     )];
     // the enhanced damage of the sources other than the weapon, on the minimum and the maximum
     let mut percent = (0, 0);
@@ -198,17 +229,15 @@ fn physical(
         let (mut min, mut max) = (
             totals.get(min_id),
             totals.get(max_id)
-                + (totals.get(per_level.id) * i64::from(level)).div_euclid(1 << per_level.op_param),
+                + (totals.get(per_level.id) * i64::from(wearer.level))
+                    .div_euclid(1 << per_level.op_param),
         );
         let enhanced = (totals.get(enhanced_min), totals.get(enhanced_max));
-        match weapon.as_ref().filter(|weapon| {
-            source.source
-                == (ItemSource::Item {
-                    index: weapon.index,
-                })
-        }) {
-            Some(weapon) => {
-                let (base_min, base_max) = weapon.damage();
+        match wearer
+            .weapon
+            .filter(|&(index, _)| source.source == ItemSource::Item { index })
+        {
+            Some((_, (base_min, base_max))) => {
                 min += enhance(base_min, enhanced.0);
                 max += enhance(base_max, enhanced.1);
             }
@@ -216,19 +245,14 @@ fn physical(
         }
         lines.push((Source::from(source.source.clone()), min, max));
     }
-    // the percent an attribute gives with the weapon: its bonus × the attribute / 100
-    let bonus = |bonus: fn(&ItemBase) -> u32, base: u32, name: &str| {
+    // the percent an attribute gives: its bonus × the attribute with the items / 100
+    let percent_of = |bonus: u32, base: u32, name: &str| {
         let attribute = i64::from(base) + detailed.total.get(id(name));
-        weapon.as_ref().map_or(0, |weapon| {
-            (i64::from(bonus(weapon.base)) * attribute).div_euclid(100)
-        })
+        (i64::from(bonus) * attribute).div_euclid(100)
     };
-    let strength = bonus(|base| base.strength_bonus, attributes.strength, "strength");
-    let dexterity = bonus(
-        |base| base.dexterity_bonus,
-        attributes.dexterity,
-        "dexterity",
-    );
+    let (strength_bonus, dexterity_bonus) = wearer.attribute_bonuses;
+    let strength = percent_of(strength_bonus, wearer.strength, "strength");
+    let dexterity = percent_of(dexterity_bonus, wearer.dexterity, "dexterity");
     let (sum_min, sum_max) = sums(&lines);
     let share = |(min, max): (i64, i64)| {
         (
