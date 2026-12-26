@@ -4,7 +4,7 @@ title: 'Requirements of a runeword: the percent of its runes is not applied'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T14:06:37Z'
-updated_date: '2026-12-26T15:16:26Z'
+updated_date: '2026-12-26T15:29:42Z'
 labels:
   - backend
   - game-data
@@ -36,3 +36,13 @@ Found by the game check TASK-30 (2026-12-26). The application does not apply the
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision or fact | By |
+|---|---|---|
+| 2026-12-26 | Cause: the requirements summed the statistic 91 of the saved statistics only; the bonus of a rune comes from gems.txt (property ease of the Hel rune). Fix: one list of the statistics an item gives (given_stats), read by the card, the requirements and the statistics of the wearer. Branch feature/runeword-requirements: fix 4df5bf06, documents 427a95bb, wording 630f3a9a, facts b585714b. Runner: GATES OK at 427a95bb, 3407 passed, 2 ignored (documents only after). No golden file changed: no reference save holds a socketed Hel rune. | developer, orchestrator |
+| 2026-12-26 | A Hel rune alone in a socketed item is fixed too; its -15 % in a helm, an armour or a shield comes from the table and is marked to check. | developer |
+| 2026-12-26 | Waiting for the user's word to merge into main. For the release note: items with a Hel rune may become usable for their wearer. | orchestrator |
+<!-- SECTION:NOTES:END -->
