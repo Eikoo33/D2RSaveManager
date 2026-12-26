@@ -247,9 +247,13 @@ What they do, in order:
 | `D2R_PORT` | the port, 8080 by default |
 | `D2R_SAVES_DIR` | the saves folder |
 | extra arguments | passed to the server |
+| `D2R_OVERLAY=1` | `start.sh` only: it also builds `d2r-overlay.exe` and copies it into `.run/` |
 
 - To run it on a copy: `./start.sh --d2r.settings-file='C:\tmp\settings.json' --d2r.tray=false`, with `D2R_PORT` and `D2R_SAVES_DIR`.
 - Ctrl+C stops it.
+- `start-overlay.sh` (from WSL) runs `start.sh` with `D2R_OVERLAY=1`. The server then finds the overlay beside it and starts it with the game. It takes the same variables and arguments.
+- `start.sh` alone removes the `d2r-overlay.exe` left in `.run/`. The server then runs without the overlay.
+- With `--d2r.tray=false`, the server never starts the overlay, even with `start-overlay.sh`.
 - If the application already runs on the same data folder, its interface opens instead.
 - `start.sh` finds Node.js in `~/.local/opt/node-v*` and `cargo.exe` in the Windows profile.
 - `node_modules` is platform-specific: Linux from WSL, Windows from `start.cmd`.

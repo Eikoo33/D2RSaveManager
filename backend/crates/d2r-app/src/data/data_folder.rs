@@ -173,6 +173,15 @@ pub struct UnreadableDataFile {
     pub reason: String,
 }
 
+/// What an export of the data reads from the data folder.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ExportedFiles {
+    /// The files read, with their bytes.
+    pub files: Vec<DataFileBytes>,
+    /// The logs of the overlay that cannot be read, left out of `files`.
+    pub unreadable_logs: Vec<UnreadableDataFile>,
+}
+
 /// What the manifest of an export says, besides the version of its format.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Manifest {
@@ -237,8 +246,9 @@ pub trait DataFolder {
     /// disk: `settings.json`, the collection, the dated collection and the trophies of each
     /// game mode, the favourite lists of each game mode, the two histories and the logs of the
     /// overlay (the current one, then the rolled ones from 1 up to the first missing number), each
-    /// only when it exists; the first one that cannot be read otherwise.
-    fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile>;
+    /// only when it exists. A log of the overlay that cannot be read is told apart; the first
+    /// other file that cannot be read is the error.
+    fn exported_files(&self) -> Result<ExportedFiles, UnreadableDataFile>;
 
     /// The bytes of the zip holding the manifest `manifest` and `files`, each at its path.
     fn zip(&self, manifest: &Manifest, files: &[DataFileBytes]) -> Vec<u8>;

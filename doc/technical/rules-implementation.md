@@ -572,7 +572,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 |---|---|---|
 | `d2r-app` | `data::data_export` (`export_data`) | the use case of the export: the files of the data folder, a manifest dated by the clock, the zip named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` in local time |
 | `d2r-app` | `data::data_folder` (`DataFolder`, `DataFile`) | the port to the data folder as a whole, and the files an export holds, each with its path |
-| `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the files from the disk as they are, a missing one skipped, and writes the zip, its `manifest.json` first |
+| `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the files from the disk as they are, a missing one skipped. It lists separately the logs of the overlay that cannot be read (`ExportedFiles`). It writes the zip, its `manifest.json` first |
 | `d2r-app` | `data::data_import` (`DataImport`, `CheckedImport`) | the use case of the import: `check`, `inspect` and `write` (below) |
 | `d2r-app` | `data::data_folder` (`DataFolder::unzip`, `read_manifest`, `check`, `exists`, `write`) | the port reads the entries of a zip, its manifest and each file by the reader of its kind. It also writes a file |
 | `d2r-app` | `data::data_folder` (`DataFolder::trophies`, `write_trophies`) | the port reads the trophies of a mode, and replaces them with the list the import merged |
@@ -664,7 +664,7 @@ Then:
 
 | Refusal | Error | API code |
 |---|---|---|
-| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read | `UnreadableDataFile` | [`DATA_EXPORT_FAILED`](api.md#data-export-failed) (500) |
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read. A log of the overlay is excepted | `UnreadableDataFile` | [`DATA_EXPORT_FAILED`](api.md#data-export-failed) (500) |
 | an import that is not an export (below) | `DataImportError::NotAnExport` | [`DATA_IMPORT_NOT_AN_EXPORT`](api.md#data-import-not-an-export) (400) |
 | an import: a file its reader refuses | `DataImportError::UnreadableFile` | [`DATA_IMPORT_UNREADABLE_FILE`](api.md#data-import-unreadable-file) (400) |
 | an import: a file that cannot be written | `DataImportError::WriteFailed` | [`DATA_IMPORT_WRITE_FAILED`](api.md#data-import-write-failed) (500) |
@@ -690,6 +690,7 @@ The lines logged, category `data`:
 | Level | Line |
 |---|---|
 | `INFO` | `Data exported: <n> files, <n> bytes` |
+| `WARN` | `Log of the overlay left out of the data export: <path>: <reason>` |
 | `ERROR` | `The data cannot be exported: <path>: <reason>` |
 | `INFO` | `Data import inspected: <n> files, exported by version <version>` |
 | `INFO` | `The data import is refused: <reason>` |

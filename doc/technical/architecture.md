@@ -1522,10 +1522,11 @@ Types of `data_folder`:
 |---|---|
 | `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`, `OverlayLog(number)`), with its `path` in the data folder and in the zip |
 | `DataFileBytes` | a file of the data folder and its bytes |
+| `ExportedFiles` | what an export reads: the files with their bytes, and the logs of the overlay that cannot be read |
 | `UnreadableDataFile` | the path and the reason of a file that cannot be read |
 | `Manifest` | the version of the application and the date of an export |
 
-`export_data` gives a `DataExportFile` named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip`, in local time. It is logged (category `data`).
+`export_data` gives a `DataExportFile` named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip`, in local time. It leaves out each log of the overlay that cannot be read, and logs a warning for it. It fails on any other file that cannot be read. The export is logged (category `data`).
 
 `DataImport`:
 
@@ -1929,7 +1930,11 @@ The outbound adapters.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
   - Its submodule `dated` serves the port `DatedCollectionStore`: the dated collection and the trophies of each mode. The finds are written as in the file of the global collection. Being a submodule, it logs in the category `collection`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
-  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories, then the logs of the overlay. A missing file is skipped. The current log of the overlay can be missing like any other file. Its rolled files stop at the first missing number, from 1;
+  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories, then the logs of the overlay:
+    - a missing file is skipped. The current log of the overlay can be missing like any other file;
+    - the rolled logs of the overlay are read from 1. The reading stops at the first missing number;
+    - a log of the overlay that cannot be read goes to `ExportedFiles::unreadable_logs`;
+    - any other file that cannot be read is the error;
   - it writes the zip in memory, deflated, its `manifest.json` first.
 - **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
   - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;
