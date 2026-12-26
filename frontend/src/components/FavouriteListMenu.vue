@@ -12,7 +12,8 @@ import { t, tCount } from '../i18n'
  *   is in its list (`toggle`);
  * - without it (several items): a line is a button (`add`);
  * - then the field that creates a list (`create`, name without spaces around it, empty refused);
- * - with `checked`, then the link "Manage the lists" (`manage`), unless `unmanaged`: the overlay has no view for it;
+ * - with `checked`, then the link "Manage the lists" (`manage`);
+ * - `unmanaged`: neither the field nor the link, for the overlay, which only ticks lists;
  * - Escape emits `escape`. The keys typed in the menu do not reach the list behind it, and the up and down arrows do
  *   nothing. A click on its band gives it the focus, which would otherwise go to that list.
  * When it opens, it comes whole into view and its first element takes the focus. It keeps the focus, and gives it back
@@ -99,7 +100,7 @@ function create() {
         </button>
       </template>
     </div>
-    <form class="create-form" @submit.prevent="create">
+    <form v-if="!unmanaged" class="create-form" @submit.prevent="create">
       <input
         v-model="name"
         type="text"

@@ -4,7 +4,6 @@ import type { ItemRecord } from '../api'
 import { useDropdown } from '../dropdown'
 import {
   changeFavourite,
-  createListWith,
   favouriteHint,
   favourites,
   followFavourites,
@@ -27,7 +26,8 @@ import FavouriteListMenu from './FavouriteListMenu.vue'
 
 /**
  * Buttons of the copy described on the card of the overlay: the buffer, then the favourite lists, whose menu opens
- * under them, in the card. They follow the rules of the buttons of a row (BufferToggle, FavouriteButtons). The page has
+ * under them, in the card. A list is created in the application only: the window of the card never takes the keyboard
+ * from the game, so the card has no field. They follow the rules of the buttons of a row (BufferToggle, FavouriteButtons). The page has
  * no toast: a refusal is under the buttons, until the next action or the next change of the saves. The items that have
  * left the buffer are there too: the backend tells them once, to the first page that reads the buffer.
  */
@@ -67,13 +67,14 @@ watch(
 const root = ref<HTMLElement | null>(null)
 const { open, show, close } = useDropdown(root)
 
+/** the lists are read again: one may have been created in the application since the card opened */
+function openLists() {
+  show()
+  void readFavourites()
+}
 function toggleList(list: string, on: boolean) {
   close()
   void act(() => changeFavourite(list, props.item, on))
-}
-function create(name: string) {
-  close()
-  void act(() => createListWith(name, props.item))
 }
 </script>
 
@@ -99,7 +100,7 @@ function create(name: string) {
         :disabled="item.compact"
         aria-haspopup="menu"
         :aria-expanded="open"
-        @click="open ? close() : show()"
+        @click="open ? close() : openLists()"
       >
         {{ inLists.length ? '★' : '☆' }} {{ t('overlay.cardFavourite') }}
       </button>
@@ -112,15 +113,15 @@ function create(name: string) {
       </button>
     </p>
     <FavouriteListMenu
-      v-if="open"
+      v-if="open && favourites.lists.length"
       class="lists-menu"
       :lists="favourites.lists"
       :checked="inLists"
       unmanaged
       @toggle="toggleList"
-      @create="create"
       @escape="close"
     />
+    <p v-else-if="open && !favourites.loadError" class="message no-list">{{ t('overlay.noFavouriteList') }}</p>
   </section>
 </template>
 
@@ -182,8 +183,5 @@ function create(name: string) {
 }
 .card-actions .lists-menu :deep(.line.on) {
   background: color-mix(in srgb, var(--gold) 28%, transparent);
-}
-.card-actions .lists-menu :deep(input[type='text']) {
-  background: var(--overlay-veil);
 }
 </style>

@@ -13,7 +13,7 @@ import { store, toast, toastError } from './store'
  *   item, the lists that hold it;
  * - `toggleFavourite(list, item, ticked)`, `createFavouriteList(name, item?)`: what the rows change; each failure is an
  *   error toast that gives the message of the backend;
- * - `changeFavourite`, `createListWith`: the same changes for the card of the overlay; each refusal is thrown;
+ * - `changeFavourite`: the change of `toggleFavourite`, for the card of the overlay; each refusal is thrown;
  * - `createList`, `renameList`, `deleteList`, `addToList`, `putBackInList`, `removeFromList`, `favouritesToBuffer`:
  *   what the views of the favourites change; each refusal is thrown, for the view to show it in its place;
  *   `favouritesToBuffer` gives what became of the items, for the view to write it (`outcomeParts`);
@@ -108,22 +108,23 @@ export async function changeFavourite(list: string, record: ItemRecord, on: bool
   await removeFromList(list, entries.find((e) => e.copies.some((c) => c.id === record.id))!.id)
 }
 
-/** creates the list, then adds the item to it. A refusal is thrown; a refused list receives nothing */
-export async function createListWith(name: string, record: ItemRecord): Promise<void> {
-  await createList(name)
-  await addToList(name, record.id)
-}
-
 /** `changeFavourite` for the star of a row: a refusal is an error toast, the message of the backend */
 export const toggleFavourite = (list: string, record: ItemRecord, on: boolean): Promise<void> =>
   changeFavourite(list, record, on).catch(toastError)
 
 /**
- * Field of a new list in the menu of the star of a row: creates the list, then adds the item to it if there is one. A
- * refusal (name invalid or already taken, item refused) is an error toast, the message of the backend.
+ * Creates the list, then adds the item to it if there is one (field of a new list in the menu of the star of a row). A
+ * refusal (name invalid or already taken, item refused) is an error toast, the message of the backend; a refused list
+ * receives nothing.
  */
-export const createFavouriteList = (name: string, record?: ItemRecord): Promise<void> =>
-  (record ? createListWith(name, record) : createList(name)).catch(toastError)
+export async function createFavouriteList(name: string, record?: ItemRecord): Promise<void> {
+  try {
+    await createList(name)
+    if (record) await addToList(name, record.id)
+  } catch (e) {
+    toastError(e)
+  }
+}
 
 /**
  * Adds several items to a list ("Add to a list…" of the selection bar), after creating it if `create`. The items are

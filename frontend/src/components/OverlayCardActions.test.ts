@@ -136,18 +136,45 @@ describe('button of the favourite lists', () => {
     expect(star(w).text()).toBe('☆ Favourite')
   })
 
-  it('creates a list for the item', async () => {
-    const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(view(list('New')))
-    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(view(list('New', '1a2b3c4d')))
+  // the window of the card never takes the keyboard from the game: a field would receive no key
+  it('has no field in its menu, so no way to create a list', async () => {
     const w = await show()
     await press(w, 'button.favourite')
-    await w.get('.menu input[type=text]').setValue('New')
-    await w.get('.menu form').trigger('submit')
-    await flushPromises()
-    expect(create.mock.calls).toEqual([['New']])
-    expect(add.mock.calls).toEqual([['New', '1a2b3c4d']])
+    expect(lines(w)).toHaveLength(2)
+    expect(w.findAll('.menu form, .menu input[type=text]')).toHaveLength(0)
+  })
+
+  it.each([
+    ['en', 'No favourite list yet. Create one in the application.'],
+    ['fr', "Aucune liste de favoris. Créez-en une dans l'application."],
+  ])('says in place of the menu that there is no list and where to create one (%s)', async (language, text) => {
+    store.status = { language } as Status
+    vi.mocked(api.favourites).mockResolvedValue(view())
+    const w = await show()
+    expect(w.find('.no-list').exists()).toBe(false)
+    await press(w, 'button.favourite')
+    expect(w.get('.no-list').text()).toBe(text)
     expect(w.find('.menu').exists()).toBe(false)
-    expect(star(w).attributes('title')).toBe('In: New')
+    await press(w, 'button.favourite')
+    expect(w.find('.no-list').exists()).toBe(false)
+  })
+
+  it('reads the lists again when its menu opens: one may have been created in the application', async () => {
+    vi.mocked(api.favourites).mockResolvedValue(view())
+    const w = await show()
+    vi.mocked(api.favourites).mockResolvedValue(view(list('New')))
+    await press(w, 'button.favourite')
+    expect(lines(w).map((l) => l.text())).toEqual(['New0 items'])
+    await press(w, 'button.favourite')
+    expect(api.favourites).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not say that there is no list when the lists could not be read', async () => {
+    vi.mocked(api.favourites).mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Unreadable'))
+    const w = await show()
+    await press(w, 'button.favourite')
+    expect(w.find('.no-list').exists()).toBe(false)
+    expect(w.get('.error-text').text()).toBe('Unreadable')
   })
 
   it('closes its menu on a second click, and on Escape, which does not reach the overlay', async () => {
@@ -217,20 +244,14 @@ describe('refusals and failures', () => {
     expect(errors(w)).toEqual([])
   })
 
-  it('says why a list refuses the item, and why a list is not created', async () => {
+  it('says why a list refuses the item', async () => {
     vi.mocked(api.favourites).mockResolvedValue(view(list('Build')))
     vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'List not found: Build'))
-    vi.spyOn(api, 'createFavouriteList').mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Name reserved by Windows'))
     const w = await show()
     await press(w, 'button.favourite')
     await lines(w)[0].get('input').setValue(true)
     await flushPromises()
     expect(errors(w)).toEqual(['List not found: Build'])
-    await press(w, 'button.favourite')
-    await w.get('.menu input[type=text]').setValue('CON')
-    await w.get('.menu form').trigger('submit')
-    await flushPromises()
-    expect(errors(w)).toEqual(['Name reserved by Windows'])
   })
 
   it('says once that the backend does not answer', async () => {

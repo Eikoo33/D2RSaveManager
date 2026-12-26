@@ -182,6 +182,7 @@ describe('buttons of the card', () => {
 
   it('close the menu of the lists when a save makes the card describe another copy', async () => {
     Element.prototype.scrollIntoView = vi.fn()
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [{ name: 'Build', entries: [] }] })
     const w = await open()
     await w.get('.card-actions .favourite').trigger('click')
     await reread()
