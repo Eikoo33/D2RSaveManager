@@ -6,6 +6,7 @@ use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
 use super::stats::{Properties, StatKey};
+use crate::codec_tables::ItemBase;
 use crate::language::Language;
 use crate::properties::Property;
 use crate::properties::ranges::{Carrier, Roll};
@@ -37,7 +38,8 @@ pub struct RolledValue {
     pub value: Option<i32>,
     /// Lowest value the game picks.
     pub min: i32,
-    /// Highest value the game picks, the best one.
+    /// Highest value the game picks, the best one; for the sockets, never more than the base
+    /// takes.
     pub max: i32,
     /// Whether `value` is between `min` and `max`; false without value.
     pub in_range: bool,
@@ -60,11 +62,12 @@ struct Held<'a> {
 }
 
 impl ItemDescriber<'_> {
-    /// The rolls of `item`, whose card shows `properties`, then the lists of bonuses
-    /// `set_bonuses` one after another, in `language`.
+    /// The rolls of `item`, of the base `base`, whose card shows `properties`, then the lists of
+    /// bonuses `set_bonuses` one after another, in `language`.
     pub(super) fn rolls(
         &self,
         item: &Item,
+        base: &ItemBase,
         properties: &Properties,
         set_bonuses: &[Properties],
         language: Language,
@@ -91,24 +94,30 @@ impl ItemDescriber<'_> {
             .iter()
             .map(|(list, property)| (property, set_bonus_list(item, set_bonuses, *list)));
         own.chain(bonuses)
-            .filter_map(|(property, held)| {
-                self.rolled_value(property, item.total_sockets, held, language)
-            })
+            .filter_map(|(property, held)| self.rolled_value(property, item, base, held, language))
             .collect()
     }
 
-    /// The roll of `property`, whose value is in `held`, or is the number `sockets` of sockets.
+    /// The roll of `property`, whose value is in `held`, or is the number of sockets of `item`:
+    /// its range then stops at what `base` takes.
     fn rolled_value(
         &self,
         property: &Property,
-        sockets: u32,
+        item: &Item,
+        base: &ItemBase,
         held: Held,
         language: Language,
     ) -> Option<RolledValue> {
-        let Roll { carrier, min, max } = self.properties.roll(self.codec, property)?;
+        let Roll {
+            carrier,
+            min,
+            mut max,
+        } = self.properties.roll(self.codec, property)?;
         let (place, line, value, text) = match carrier {
             Carrier::Sockets => {
-                let sockets = i32::try_from(sockets).expect("a number of sockets");
+                let sockets = i32::try_from(item.total_sockets).expect("a number of sockets");
+                // the table can give more: Aldur's Rhythm, 2 to 5 on a base that takes 3
+                max = max.min(base.max_sockets);
                 (RollPlace::Sockets, None, Some(sockets), None)
             }
             Carrier::Stats { ids, layer } => {
@@ -192,9 +201,9 @@ fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemStat, QualityData};
+    use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemFlags, ItemStat, QualityData};
 
-    use super::{Carrier, Property, RollPlace, RolledValue};
+    use super::{Carrier, Property, Roll, RollPlace, RolledValue};
     use crate::describe::described_item::DescribedItem;
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
@@ -381,6 +390,71 @@ mod tests {
     }
 
     #[test]
+    fn the_range_of_the_sockets_stops_at_what_the_base_takes() {
+        let of_sockets = |item: Item| {
+            let mut rolls = describe(&item).rolls;
+            rolls.retain(|roll| roll.place == RollPlace::Sockets);
+            rolls
+        };
+        let sockets = |value, min, max, in_range| {
+            [RolledValue {
+                place: RollPlace::Sockets,
+                line: None,
+                in_range,
+                ..roll(0, value, min, max)
+            }]
+        };
+        // Aldur's Rhythm: 2 to 5 sockets in the table, 3 at most in a Jagged Star
+        let aldurs_rhythm = |total_sockets| Item {
+            total_sockets,
+            ..item("9mt", QualityData::Set { row: 68 }, &[])
+        };
+        assert_eq!(of_sockets(aldurs_rhythm(3)), sockets(3, 2, 3, true));
+        assert_eq!(of_sockets(aldurs_rhythm(4)), sockets(4, 2, 3, false));
+        // Heaven's Light: 1 to 3 sockets in the table, 2 at most in a Mighty Scepter
+        let heavens_light = Item {
+            total_sockets: 1,
+            ..unique("7sc", 371, &[])
+        };
+        assert_eq!(of_sockets(heavens_light), sockets(1, 1, 2, true));
+    }
+
+    #[test]
+    fn every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let ItemDescriber {
+                codec,
+                properties,
+                uniques_and_sets,
+                ..
+            } = ItemDescriber::game(kind);
+            let uniques = uniques_and_sets.uniques().into_iter();
+            let uniques = uniques.map(|row| (&row.name_key, &row.code, &row.properties));
+            let set_items = uniques_and_sets.set_items().into_iter();
+            let set_items = set_items.map(|row| (&row.name_key, &row.code, &row.properties));
+            let mut beyond_the_base = Vec::new();
+            for (name, code, list) in uniques.chain(set_items) {
+                let rolls = list
+                    .iter()
+                    .filter_map(|property| properties.roll(codec, property))
+                    .filter(|roll| roll.carrier == Carrier::Sockets);
+                for Roll { min, max, .. } in rolls {
+                    let taken = codec.item(code).expect("a base").max_sockets;
+                    // so the range is never empty nor a single value
+                    assert!(min < taken, "{name}");
+                    if max > taken {
+                        beyond_the_base.push((name.as_str(), max, taken));
+                    }
+                }
+            }
+            assert_eq!(
+                beyond_the_base,
+                [("Heaven's Light", 3, 2), ("Aldur's Gauntlet", 5, 3)]
+            );
+        }
+    }
+
+    #[test]
     fn a_set_item_has_rolls_too() {
         // Tal Rasha's Lidless Eye: 1 or 2 levels of three masteries
         let eye = item(
@@ -482,7 +556,16 @@ mod tests {
             socketed: vec![jewel],
             ..amulet
         });
-        assert_eq!(socketed.properties[2], "Fire Resist +35%");
+        // the range goes with one of the four lines, that of the first statistic
+        assert_eq!(
+            socketed.properties,
+            [
+                "Cold Resist +25%",
+                "Lightning Resist +25%",
+                "Fire Resist +35%",
+                "Poison Resist +25%",
+            ]
+        );
         assert_eq!(socketed.rolls, [roll(2, 25, 20, 30)]);
         assert_eq!(socketed.socketed[0].rolls, []);
     }
@@ -540,6 +623,19 @@ mod tests {
         ] {
             assert_eq!(describe(&item("xtb", quality, &magic_find)).rolls, []);
         }
+    }
+
+    #[test]
+    fn an_unidentified_item_shows_its_rolls_as_it_shows_its_properties() {
+        let mut nagelring = unique("rin", 120, &[(ITEM_MAGICBONUS, 0, 28)]);
+        nagelring.flags = ItemFlags::new(0);
+        let nagelring = describe(&nagelring);
+        assert!(!nagelring.identified);
+        assert_eq!(
+            nagelring.properties,
+            ["28% Better Chance of Getting Magic Items"]
+        );
+        assert!(nagelring.rolls.contains(&roll(0, 28, 15, 30)));
     }
 
     #[test]

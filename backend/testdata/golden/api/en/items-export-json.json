@@ -15682,7 +15682,7 @@
                   "place": "sockets",
                   "value": 3,
                   "min": 2,
-                  "max": 5,
+                  "max": 3,
                   "inRange": true
                 }
               ],
@@ -15986,7 +15986,7 @@
                   "place": "sockets",
                   "value": 2,
                   "min": 2,
-                  "max": 5,
+                  "max": 3,
                   "inRange": true
                 }
               ],

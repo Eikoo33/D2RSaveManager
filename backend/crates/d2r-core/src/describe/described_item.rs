@@ -168,7 +168,7 @@ impl ItemDescriber<'_> {
         });
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
         let properties = self.describe_properties(&stats, character_level, language);
-        let rolls = self.rolls(item, &properties, &set_bonuses, language);
+        let rolls = self.rolls(item, base, &properties, &set_bonuses, language);
         let Properties { lines, badges, .. } = properties;
 
         DescribedItem {
