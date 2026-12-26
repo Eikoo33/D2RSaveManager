@@ -1124,7 +1124,7 @@ const messages: Record<Key, string> = {
   'overlay.place.right': 'Droite',
   'overlay.shortcut': 'Ouvrir et replier',
   'overlay.shortcutHint': 'Ctrl ou Alt, puis une touche.',
-  'overlay.shortcutCapture': 'Appuyez sur les touches (Échap annule)',
+  'overlay.shortcutCapture': 'Pressez les touches (Échap annule)',
   'overlay.shortcutExpected':
     'Appuyez sur Ctrl ou Alt avec une lettre, un chiffre, F1 à F12, Espace ou Tab. ' +
     'Windows garde Alt + Tab et Alt + F4.',
