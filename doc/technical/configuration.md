@@ -133,7 +133,7 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of cards open at the same time, counted apart in [each place](#number-of-floating-cards); `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
 | settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. At the end of the game, the application asks the overlay to stop, whatever the value |
-| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay follows a change within about 5 s, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
+| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay shows only once it has read this place. It follows a change within about 5 s, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
 | settings of the overlay | "Open and fold" | <a id="overlayshortcut"></a>`overlayShortcut` | the keyboard shortcut that opens and folds the overlay; `Ctrl+Space` by default, no property. See [Shortcut of the overlay](#shortcut-of-the-overlay) |
 
 Details of some keys:
@@ -343,9 +343,11 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 
 | Event | Level | Line |
 |---|---|---|
-| The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
+| The start of the overlay, once its hidden panel is created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
 | The screen of the overlay at its start | `INFO` | `Overlay on the screen of the game: <width> x <height> at <left>, <top>`. When no window of the game is found, the line is `Overlay on the main screen, no window of the game found: <width> x <height> at 0, 0`. The figures are in physical pixels, from the corner of the main screen |
-| The overlay goes to another screen when its panel opens | `INFO` | `Overlay moved to the screen of the game: …` or `Overlay moved to the main screen, no window of the game found: …`, with the same figures. Nothing is logged when the screen does not change |
+| The overlay goes to another screen when its panel opens, or just before its band shows for the first time | `INFO` | `Overlay moved to the screen of the game: …` or `Overlay moved to the main screen, no window of the game found: …`, with the same figures. Nothing is logged when the screen does not change |
+| The band shows for the first time. The overlay has just read its place in the settings | `INFO` | `Overlay shown` (detail under the table) |
+| The shortcut or the icon asks to open the overlay before the band shows. Nothing opens | `INFO` | `Opening of the overlay ignored: its place is not known yet` |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
 | The backend no longer answers. The overlay stops | `INFO` | `The backend no longer answers, the overlay stops: <error of the last request>` |
 | A second overlay starts on the same data folder. It ends without any window | `INFO` | `The overlay already runs on this data folder` |
@@ -359,7 +361,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The overlay remembers only the last refusal. It does not write the line again while the same shortcut stays refused. It writes the line again if the setting held another shortcut in between |
 | Windows refuses the shortcut to the overlay. Windows has granted it none since its start. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
-| The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
+| The panel of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
+| The band of the overlay or its button cannot be created. The overlay stops | `ERROR` | `Cannot show the band of the overlay: <error>` |
 | Windows refuses the foreground to the panel. The panel is shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |
 | A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
@@ -484,8 +487,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - The line `Overlay place` exists in two logs:
-  - The overlay writes it when the overlay goes to another place. The overlay starts at the centre. So it writes nothing at its start when the setting is the centre.
+  - The overlay writes it when the overlay goes to another place. Its first place is the centre, while nothing shows. So it writes nothing at its start when the setting is the centre.
   - The application writes it when the setting changes.
+- The time between the lines `Overlay started on` and `Overlay shown` is above all the wait for the settings. A long wait means that the backend was late to answer.
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.

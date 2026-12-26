@@ -2177,7 +2177,7 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay and its cards. The overlay is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay and its cards. The overlay does not know its place yet, or it is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
@@ -2188,9 +2188,9 @@ The logic, without any window:
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
 | `backend` | `Pace`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. It gives `Event::ShortcutChosen` at each answer that holds a valid shortcut. It gives `Event::PlaceChosen` at each answer that holds a valid place. It gives `Event::CardLimit` when the limit of the cards changes. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
-| `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
+| `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on. Only a band that cannot be created stops the overlay |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
-| `session` | `Session`, `Happened`, trait `System` | creates the windows in their order, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
+| `session` | `Session`, `Happened`, trait `System` | creates the hidden panel, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
 | `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
 
 Three functions of `Places` give the place of a card:
@@ -2230,14 +2230,14 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 3. It gives the place of the first window of these processes. The list goes from the front to the back.
 4. `chosen` compares this place with the screens. It gives the screen that holds the largest part of the window. Without such a screen, it gives the main one.
 
-`Session` chooses the screen before it creates the windows. It chooses it again at each opening of a folded panel:
+`Session` chooses the screen before it creates the panel. It chooses it again before the band shows for the first time, and at each opening of a folded panel:
 
-1. `Shell` receives the command `ShowPanel`. It first calls `follow_game` of `OverlayWindows`.
-2. When the screen changed, `follow_game` moves the band, its button and the panel. It also gives them their size on the new screen. It returns their new places.
+1. `Shell` receives the command `ShowBand` or `ShowPanel`. It first calls `follow_game` of `OverlayWindows`.
+2. When the screen changed, `follow_game` moves the panel. It also moves the band and its button when they exist. It also gives them their size on the new screen. It returns their new places.
 3. `Overlay::fit` takes the places of the new screen. It gives the height of the panel there.
 4. `Shell` resizes the panel.
 5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player.
-6. `Shell` moves each card, then resizes it. It then shows the panel.
+6. `Shell` moves each card, then resizes it. It then shows the band or the panel.
 
 All the windows are on one screen. `Session` keeps one `Monitor` for all of them. `Overlay` keeps one `Places`. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
 
@@ -2247,12 +2247,40 @@ All the windows are on one screen. `Session` keeps one `Monitor` for all of them
 
 1. `settings_answer::read` reads it with `OverlayPlace::from_key`. The field `place` of `Settings` holds it.
 2. `until_lost` gives `Event::PlaceChosen` at each answer that holds a valid place.
-3. `Overlay` answers with the command `TakePlace`.
+3. `Overlay` answers with the command `TakePlace`. For the first place, it adds the command `ShowBand` (below).
 4. `Shell` calls `take_place` of `OverlayWindows`.
-5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the band, its button and the panel, then returns their new places.
+5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the panel, and the band and its button when they exist. It then returns their new places.
 6. `Overlay::fit` takes these places for the next cards. The open cards keep theirs.
 
-`Session` holds the present place. It starts at `OverlayPlace::default()`, the centre. `follow_game` uses the present place on the new screen. `follow_game` and `take_place` both move the windows with `Windows::go_to`. This function resizes the windows only when the screen changes. The study gives [the rules](../design/overlay-study.md#place-on-the-top-edge).
+`Session` holds the present place. It starts at `OverlayPlace::default()`, the centre. Only the hidden panel exists then. `follow_game` uses the present place on the new screen. `follow_game` and `take_place` both move the windows with `Windows::go_to`. This function resizes the windows only when the screen changes. The study gives [the rules](../design/overlay-study.md#place-on-the-top-edge).
+
+**First show of the band.** The overlay stays unseen until it knows its place:
+
+```mermaid
+sequenceDiagram
+  participant native
+  participant backend
+  participant Shell
+  participant Overlay
+  participant Session
+  native->>Session: Session::start
+  Session->>Session: create the hidden panel
+  native->>backend: watch
+  loop until an answer holds a valid place
+    backend->>backend: GET /api/settings
+  end
+  backend->>Shell: PlaceChosen, through the event loop
+  Shell->>Overlay: handle
+  Overlay-->>Shell: TakePlace, ShowBand
+  Shell->>Session: take_place
+  Shell->>Session: follow_game
+  Shell->>Session: show_band
+  Session->>Session: create the band and its button, visible
+```
+
+- `Overlay` knows whether the place is known. It gives `ShowBand` only once.
+- `show_band` creates the windows inside the event loop, like `show_card`. They are visible from their creation. No call shows them later.
+- When `show_band` fails, `Shell` logs the failure and calls `Overlay::band_failed`. The event loop then ends.
 
 `startup` starts the overlay in this order:
 
@@ -2268,7 +2296,7 @@ All the windows are on one screen. `Session` keeps one `Monitor` for all of them
 `native::run` then does this:
 
 1. It listens on the pipe of the overlay (`channel::listen`). The overlay goes on without the pipe if it cannot be opened. It also goes on if the pipe stops working later.
-2. It creates the windows (`Session::start`).
+2. It creates the hidden panel (`Session::start`).
 3. It watches the backend (`backend::watch`).
 4. It runs the event loop.
 
@@ -2312,14 +2340,14 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 
 **Windows created by `session`.**
 
-- The band is created visible. The mouse goes through it. Its page is disabled.
+- The panel is created at the start, hidden, on the search.
+- The band and its button are created at the first `Event::PlaceChosen`, visible. The mouse goes through the band. Its page is disabled.
 - The button of the band is a transparent window without a page. A left click on it gives the same event as the message `toggle`.
-- The panel is created hidden, on the search.
 - The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
 
 While the panel is shown, `session` looks at the foreground before it closes a card or hides the panel. When a card is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
 
-`session` takes no shortcut while it creates the windows. It takes the shortcut at the first `Event::ShortcutChosen`.
+`session` takes no shortcut while it creates the panel. It takes the shortcut at the first `Event::ShortcutChosen`.
 
 A request to close any window stops the overlay. This request comes from Alt + F4, from another program or from Windows. `of_window` gives `Event::PanelClosed` for the panel and the order "stop" for the other windows.
 
@@ -2329,6 +2357,8 @@ The panel and the cards start at their height in `Places`. This height is also t
 
 | State | Event | Commands, in their order |
 |---|---|---|
+| place not known yet | the first place of the settings (`PlaceChosen`) | take this place, then show the band. The overlay is then folded |
+| place not known yet | the shortcut, or "open the settings" from the notification-area icon | none. `Overlay` logs that it ignores the opening |
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed |
 | open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel |
 | open | two looks in a row find the game in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel |
@@ -2352,6 +2382,8 @@ The panel and the cards start at their height in `Places`. This height is also t
 | open | the panel is asked to close (`PanelClosed`) | stop, asked in the panel |
 | folded | the panel is asked to close (`PanelClosed`) | stop, for another cause |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
+
+Before the place is known, the overlay treats these events as when it is folded: the shortcut of the settings, `contentHeight` and `askShortcut` of the panel, and every stop. The page of the panel is loaded before the band shows.
 
 The looks at the foreground come from the module `session`.
 
@@ -2407,6 +2439,7 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 | `StopCause` | Exit code |
 |---|---|
 | `AskedInPanel` | 10, the constant `STOPPED_FROM_PANEL` of `overlay_link` |
+| `BandFailed` | 1 |
 | `Other` | 0 |
 
 1. `Session::follow` ends the event loop with this code.
@@ -2444,9 +2477,10 @@ An order sent before the page is loaded is lost. A view that shows the shortcut 
 
 After a change of the setting, the order comes at the next reading of the settings. This reading comes within about 5 s. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
 
-**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from five states:
+**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from six states:
 
-- the start of the overlay;
+- the start of the overlay, whose place is not known yet;
+- the folded overlay, without any card;
 - one card;
 - two cards, one of them pinned;
 - the same, folded;
@@ -2456,6 +2490,7 @@ The rules:
 
 - `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
 - Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
+- Neither the panel nor a card opens before the band shows.
 - Folding always hides the panel. Hiding it gives the keyboard back to the game.
 - The folded overlay shows no card but the pinned ones. All of them are frozen.
 

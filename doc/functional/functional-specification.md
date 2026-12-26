@@ -3500,6 +3500,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
+  - When the overlay starts, nothing shows until it knows its place. The band then shows at once at this place. It never jumps from one place to another at the start.
+    - This wait is short when the application answers. If the application does not answer, nothing shows. The overlay then stops by itself ([EF-OVL-05](#ef-ovl-05)).
+    - During this wait, the shortcut and the menu of the icon do not open the overlay.
   - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
   - The open cards go to the new screen with the overlay ([EF-OVL-04](#ef-ovl-04)).
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).

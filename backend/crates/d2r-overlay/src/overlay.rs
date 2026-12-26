@@ -76,6 +76,8 @@ pub enum Window {
 pub enum StopCause {
     /// The player asked for it in the panel.
     AskedInPanel,
+    /// The band could not be created: nothing of the overlay would be seen.
+    BandFailed,
     /// Anything else: an order of the application, the loss of the backend, a window closed from
     /// outside.
     Other,
@@ -86,6 +88,7 @@ impl StopCause {
     pub(crate) fn exit_code(self) -> u8 {
         match self {
             StopCause::AskedInPanel => STOPPED_FROM_PANEL,
+            StopCause::BandFailed => 1,
             StopCause::Other => 0,
         }
     }
@@ -131,6 +134,8 @@ pub enum Command {
     /// Puts the band, its button and the panel at this place of the top edge of the screen. The
     /// open cards stay where they are.
     TakePlace(OverlayPlace),
+    /// Shows the band and its button for the first time, without giving them the keyboard.
+    ShowBand,
     /// Tells the page of the panel which shortcut the overlay listens to.
     TellShortcut,
     /// Closes every window and ends the process.
@@ -140,6 +145,8 @@ pub enum Command {
 /// Where the overlay is.
 #[derive(Clone, Copy, Debug)]
 enum State {
+    /// Nothing is shown: the settings have not said the place yet.
+    Unplaced,
     /// The band, with the pinned cards.
     Folded,
     /// The panel is shown, with or without cards.
@@ -163,7 +170,8 @@ enum Held {
 /// setting `maxFloatingCards`.
 const CARD_LIMIT: usize = 10;
 
-/// The overlay. It starts folded, its hidden panel on [`View::Search`].
+/// The overlay. Nothing of it is shown until the settings say its place. It is then folded, its
+/// hidden panel on [`View::Search`].
 #[derive(Debug)]
 pub struct Overlay {
     interface_url: String,
@@ -225,7 +233,7 @@ impl Overlay {
     pub fn new(interface_url: &str, places: &Places) -> Overlay {
         Overlay {
             interface_url: interface_url.to_owned(),
-            state: State::Folded,
+            state: State::Unplaced,
             panel_view: View::Search,
             foreground: Held::NotYet,
             panel_content: None,
@@ -273,6 +281,11 @@ impl Overlay {
             (_, Event::Tray(TrayOrder::Stop) | Event::BackendLost | Event::PanelClosed) => {
                 self.stop(StopCause::Other)
             }
+            // not kept for later: the panel would take the keyboard without a gesture
+            (State::Unplaced, Event::ShortcutPressed | Event::Tray(TrayOrder::OpenSettings)) => {
+                tracing::info!("Opening of the overlay ignored: its place is not known yet");
+                vec![]
+            }
             (_, Event::Tray(TrayOrder::OpenSettings)) => {
                 let mut commands = self.navigate(View::Settings);
                 commands.extend(self.open());
@@ -313,8 +326,12 @@ impl Overlay {
                 vec![]
             }
             // looked at before the fold
-            (State::Folded, Event::Foreground(_)) => vec![],
+            (_, Event::Foreground(_)) => vec![],
             (_, Event::ShortcutChosen(shortcut)) => vec![Command::TakeShortcut(shortcut)],
+            (State::Unplaced, Event::PlaceChosen(place)) => {
+                self.state = State::Folded;
+                vec![Command::TakePlace(place), Command::ShowBand]
+            }
             (_, Event::PlaceChosen(place)) => vec![Command::TakePlace(place)],
             (_, Event::Page(Window::Panel, PageMessage::AskShortcut)) => {
                 vec![Command::TellShortcut]
@@ -486,6 +503,13 @@ impl Overlay {
         vec![Command::NavigateCard(card.id, address)]
     }
 
+    /// The band could not be created: no event changes anything any more. Gives why the overlay
+    /// stops.
+    pub(crate) fn band_failed(&mut self) -> StopCause {
+        self.state = State::Stopped;
+        StopCause::BandFailed
+    }
+
     /// Forgets the card `id`, whose window could not be created or changed: its row can be
     /// chosen again.
     pub(crate) fn forget(&mut self, id: CardId) {
@@ -545,6 +569,7 @@ mod tests {
     const NOBODY: Event = Event::Foreground(Foreground::None);
     const ASK_SHORTCUT: Event = page(Window::Panel, PageMessage::AskShortcut);
     const QUIT: Event = page(Window::Panel, PageMessage::Quit);
+    const CENTRE: Event = Event::PlaceChosen(OverlayPlace::Centre);
 
     fn shortcut_chosen() -> Event {
         Event::ShortcutChosen(OverlayShortcut::default())
@@ -617,12 +642,20 @@ mod tests {
         [SHORTCUT, open_card("/Eikar#1"), PIN, open_card("/Eikar#2")]
     }
 
+    /// An overlay just started, which knows its place.
     fn started() -> Overlay {
         started_on(1920, 1080)
     }
 
-    /// An overlay just started on a screen of this size, without scaling.
+    /// An overlay that knows its place, on a screen of this size without scaling.
     fn started_on(width: u32, height: u32) -> Overlay {
+        let mut overlay = unplaced(width, height);
+        overlay.handle(CENTRE);
+        overlay
+    }
+
+    /// An overlay that does not know its place yet, on a screen of this size without scaling.
+    fn unplaced(width: u32, height: u32) -> Overlay {
         let places = places_at(OverlayPlace::Centre, width, height);
         Overlay::new("http://127.0.0.1:8080/", &places)
     }
@@ -637,7 +670,7 @@ mod tests {
         Places::on(screen, place)
     }
 
-    /// The commands of the last of `events`, received by an overlay just started.
+    /// The commands of the last of `events`, received by [`started`].
     fn last_commands(events: &[Event]) -> Vec<Command> {
         let mut overlay = started();
         events
@@ -645,6 +678,57 @@ mod tests {
             .map(|event| overlay.handle(event.clone()))
             .last()
             .unwrap()
+    }
+
+    #[test]
+    fn the_band_waits_for_the_first_place_of_the_settings_then_shows_once() {
+        for place in OverlayPlace::ALL {
+            let mut overlay = unplaced(1920, 1080);
+            let chosen = Event::PlaceChosen(place);
+            let take = Command::TakePlace(place);
+            assert_eq!(
+                overlay.handle(chosen.clone()),
+                [take.clone(), Command::ShowBand]
+            );
+            assert_eq!(overlay.handle(chosen), [take]);
+            assert_eq!(overlay.handle(SHORTCUT), [Command::ShowPanel]);
+        }
+    }
+
+    #[test]
+    fn an_opening_asked_before_the_place_is_known_is_logged_and_forgotten() {
+        for gesture in [SHORTCUT, TRAY_SETTINGS] {
+            let mut overlay = unplaced(1920, 1080);
+            let (commands, logs) = captured(|| overlay.handle(gesture.clone()));
+            assert_eq!(commands, [], "{gesture:?}");
+            let line = "Opening of the overlay ignored: its place is not known yet";
+            assert_eq!(logs, [(Level::INFO, line.to_owned())]);
+            // neither the panel nor its settings open once the place is known
+            let shown = [Command::TakePlace(OverlayPlace::Centre), Command::ShowBand];
+            assert_eq!(overlay.handle(CENTRE), shown);
+            assert_eq!(overlay.handle(SHORTCUT), [Command::ShowPanel]);
+        }
+    }
+
+    #[test]
+    fn an_overlay_without_its_place_hears_its_page_its_shortcut_and_the_orders_to_stop() {
+        for (event, command) in [
+            (
+                shortcut_chosen(),
+                Command::TakeShortcut(OverlayShortcut::default()),
+            ),
+            (ASK_SHORTCUT, Command::TellShortcut),
+            (
+                content_height(Window::Panel, 300),
+                Command::ResizePanel(300.0),
+            ),
+            (TRAY_STOP, STOP),
+            (Event::BackendLost, STOP),
+            (Event::PanelClosed, STOP),
+        ] {
+            let commands = unplaced(1920, 1080).handle(event.clone());
+            assert_eq!(commands, [command], "{event:?}");
+        }
     }
 
     #[test]
@@ -1576,6 +1660,7 @@ mod tests {
             | Command::ResizeCard(..)
             | Command::TakeShortcut(_)
             | Command::TakePlace(_)
+            | Command::ShowBand
             | Command::TellShortcut
             | Command::Stop(_) => None,
         }
@@ -1599,6 +1684,7 @@ mod tests {
     /// The windows, as the commands leave them.
     #[derive(Clone, Debug, PartialEq)]
     struct Windows {
+        band_shown: bool,
         panel_shown: bool,
         panel_address: String,
         /// The last one is above the others.
@@ -1612,6 +1698,7 @@ mod tests {
     impl Windows {
         fn at_start() -> Windows {
             Windows {
+                band_shown: false,
                 panel_shown: false,
                 panel_address: SEARCH.to_owned(),
                 cards: vec![],
@@ -1664,6 +1751,7 @@ mod tests {
                 Command::ResizePanel(height) => self.panel_height = *height,
                 Command::ResizeCard(id, height) => self.card(*id).place.height = *height,
                 Command::TakeShortcut(_) | Command::TakePlace(_) | Command::TellShortcut => {}
+                Command::ShowBand => self.band_shown = true,
                 Command::Stop(_) => self.stopped = true,
             }
         }
@@ -1673,12 +1761,21 @@ mod tests {
     /// with the windows before it, its commands and the windows after it.
     fn at_each_event(check: impl Fn(&Event, &Windows, &[Command], &Windows)) {
         let sequences = sequences(3);
-        let one_card = [SHORTCUT, open_card("/Eikar#1")];
-        let folded = [&two_cards()[..], &[FOLD]].concat();
-        let two_unpinned = [&two_cards()[..], &[UNPIN]].concat();
-        for start in [&[][..], &one_card, &two_cards(), &folded, &two_unpinned] {
+        let placed = [CENTRE];
+        let one_card = [CENTRE, SHORTCUT, open_card("/Eikar#1")];
+        let two_cards = [&placed[..], &two_cards()].concat();
+        let folded = [&two_cards[..], &[FOLD]].concat();
+        let two_unpinned = [&two_cards[..], &[UNPIN]].concat();
+        for start in [
+            &[][..],
+            &placed,
+            &one_card,
+            &two_cards,
+            &folded,
+            &two_unpinned,
+        ] {
             for sequence in &sequences {
-                let mut overlay = started();
+                let mut overlay = unplaced(1920, 1080);
                 let mut windows = Windows::at_start();
                 for event in start.iter().chain(sequence) {
                     let before = windows.clone();
@@ -1698,6 +1795,16 @@ mod tests {
         at_each_event(|event, _, commands, _| {
             let given = commands.iter().filter_map(keyboard_given_to).count();
             assert!(given <= usize::from(gestures.contains(event)), "{event:?}");
+        });
+    }
+
+    #[test]
+    fn nothing_opens_before_the_band_is_shown() {
+        at_each_event(|event, before, _, after| {
+            if !after.band_shown {
+                let opened = (after.panel_shown, after.cards.len());
+                assert_eq!(opened, (false, 0), "{event:?} from {before:?}");
+            }
         });
     }
 
