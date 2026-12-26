@@ -97,8 +97,8 @@ describe('keyboard navigation', () => {
     total: 2,
     entryTotal: 2,
     entries: [
-      { key: 'item:a', items: [record('a')] },
-      { key: 'item:b', items: [record('b')] },
+      { key: 'item:a', catalogueKey: null, items: [record('a')] },
+      { key: 'item:b', catalogueKey: null, items: [record('b')] },
     ],
   }
 
@@ -188,7 +188,7 @@ function page(groups: ItemRecord[][], extra: Partial<ItemPage> = {}): ItemPage {
     ...EMPTY,
     total: groups.flat().length,
     entryTotal: groups.length,
-    entries: groups.map((items) => ({ key: 'g:' + items[0].id, items })),
+    entries: groups.map((items) => ({ key: 'g:' + items[0].id, catalogueKey: null, items })),
     ...extra,
   }
 }
