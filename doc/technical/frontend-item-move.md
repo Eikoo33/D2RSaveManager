@@ -366,7 +366,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 
 #### Windows of the sub-tab
 
-`MoveView` fills the height left under the strip. Each window scrolls its own content. The cards lie over the windows, not inside them. So the page scrolls when a card passes the bottom of the window ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)).
+`MoveView` fills the height left under the strip. Each window scrolls its own content. The sub-tab never scrolls as a whole. The cards lie over the windows, not inside them. A tall card [scrolls inside itself](frontend.md#card-kept-inside-its-page-in-view) ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)).
 
 From top to bottom, `MoveView` holds:
 
@@ -819,9 +819,10 @@ What a hover does (`hover` of `useHoverCards`):
 
 - The width of a card is 300 px, or 268 px when the sub-tab is 1300 px wide or less.
 - `.item-cards` has `z-index: 5`. So the cards are drawn above the frames of the windows.
-- The cards never pass the top of the sub-tab.
+- The cards never pass the top of the sub-tab, nor the bottom of the window.
+- A card is never higher than the sub-tab: see [Card kept inside its page](frontend.md#card-kept-inside-its-page-in-view).
 
-**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile.
+**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile. It goes up when it would pass the bottom of the window.
 
 | What moves it | How `MoveView` knows |
 |---|---|
@@ -831,7 +832,7 @@ What a hover does (`hover` of `useHoverCards`):
 | another tab of a shared stash opens | the event `moved` of `StashTabs`, relayed by `OwnerPanel` |
 
 - A card that the user has moved keeps its place.
-- The card of an item in a closed tab of the stash stays where it is. Its tile is not visible, so `tilesOf` leaves it out. The card goes back beside the grid when the tab opens again.
+- The card of an item in a closed tab of the stash stays where it is. It only goes up when the window becomes too low for it. Its tile is not visible, so `tilesOf` leaves it out. The card goes back beside the grid when the tab opens again.
 - Scrolling a window does not move the cards.
 
 #### Band of a card
@@ -1412,7 +1413,7 @@ The button "Show every list" is in `.item-filter`, in the strip of `TransferView
 
 (`FavouritesView`, [`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02), [`EF-FAV-07`](../functional/functional-specification.md#ef-fav-07), [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08))
 
-The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left under the strip. Each window scrolls its own content. The page scrolls only when a card passes the bottom of the window, as in Move. Its sizes are in [ui-design.md, Favourites sub-tab](ui-design.md#favourites-sub-tab).
+The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left under the strip. Each window scrolls its own content. The sub-tab never scrolls as a whole. A tall card scrolls inside itself, as in Move. Its sizes are in [ui-design.md, Favourites sub-tab](ui-design.md#favourites-sub-tab).
 
 `FavouritesView` keeps what the windows share:
 
