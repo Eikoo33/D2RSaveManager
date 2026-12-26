@@ -103,6 +103,8 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
+[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. They have no field in the interface yet. The overlay does not read them yet. The user changes them through the API or in the file.
+
 Each key has one anchor in the table below. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
 | Where in the interface | Label in the interface (en) | Key | Meaning |
@@ -131,6 +133,8 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating cards open at the same time, on the sheet of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)), on the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) and in the Move ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) and Favourites ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) sub-tabs of the Transfer tab, each counted apart; `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
 | settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. The overlay stops when the game closes |
+| none | none | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property |
+| none | none | <a id="overlayshortcut"></a>`overlayShortcut` | the keyboard shortcut that opens and folds the overlay; `Ctrl+Space` by default, no property. See [Shortcut of the overlay](#shortcut-of-the-overlay) |
 
 Details of some keys:
 
@@ -152,7 +156,23 @@ Details of some keys:
 | [`overlayStartWithGame`](#overlaystartwithgame) | read at each start of the game. A change during a game counts from the next one |
 | [`overlayStartWithGame`](#overlaystartwithgame) | no effect when [`d2r.tray`](#notification-area-icon) is `false`, or without `d2r-overlay.exe` |
 | [`overlayStartWithGame`](#overlaystartwithgame) | turning the key off or on is logged at `INFO` |
-| [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame) | not inputs of the scan: a change does not scan the saves again |
+| [`overlayPlace`](#overlayplace), [`overlayShortcut`](#overlayshortcut) | an unknown value of the file is ignored, with a warning in the log |
+| [`overlayPlace`](#overlayplace), [`overlayShortcut`](#overlayshortcut) | the API refuses an unknown value (see [api.md](api.md#settings)) |
+| [`overlayPlace`](#overlayplace), [`overlayShortcut`](#overlayshortcut) | a change is logged at `INFO` |
+| [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame), [`overlayPlace`](#overlayplace), [`overlayShortcut`](#overlayshortcut) | not inputs of the scan: a change does not scan the saves again |
+
+### Shortcut of the overlay
+
+[`overlayShortcut`](#overlayshortcut) is one text. Its parts are joined by `+`, without spaces.
+
+| Part | Values |
+|---|---|
+| modifiers, at least one | `Ctrl`, `Alt`, `Shift`, always in this order |
+| key, exactly one | `Space`, `Tab`, `A` to `Z`, `0` to `9`, `F1` to `F12` |
+
+- Only this exact form is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
+- `Esc` is refused, because this key folds the panel. `Enter` is refused too.
+- The application does not check whether another program already uses the shortcut.
 
 ### Number of floating cards
 
@@ -221,7 +241,7 @@ An import of the data ([`EF-DON-02`](../functional/functional-specification.md#e
 | [`datedCollections`](#datedcollections) | at once: the version of the settings goes up by 1. A change from the interface starts a scan at once, and that scan follows the new value. It is not an input of the scan |
 | [`logLevel`](#loglevel) | at once |
 | [`maxFloatingCards`](#maxfloatingcards) | at once: the version of the settings goes up by 1 when the value changes. Without the key in the zip, the value is `10` |
-| [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame) | at once: the version of the settings goes up by 1 when a value changes. Without the key in the zip, the value is the default one |
+| [`overlayOpacity`](#overlayopacity), [`overlayStartWithGame`](#overlaystartwithgame), [`overlayPlace`](#overlayplace), [`overlayShortcut`](#overlayshortcut) | at once: the version of the settings goes up by 1 when a value changes. Without the key in the zip, the value is the default one |
 | [`scanIntervalMinutes`](#scanintervalminutes), [`liveScanSeconds`](#livescanseconds) | at once: the next scheduled scan is planned again |
 | [`backupDailyTime`](#backupdailytime) | at once: the next daily backup is planned again |
 | the other backup settings | at the next backup, which reads them |
@@ -235,6 +255,8 @@ The port and the address are not in `settings.json`, so an import never changes 
 - Unknown keys are not kept.
 - A value of the wrong type is ignored.
 - An unknown [`logLevel`](#loglevel) is ignored, with a warning in the log (`Unknown log level ignored: <value>`): the level stays `info`.
+- An unknown [`overlayPlace`](#overlayplace) is ignored, with a warning in the log (`Unknown overlay place ignored: <value>`). The place stays `centre`.
+- An unknown [`overlayShortcut`](#overlayshortcut) is ignored, with a warning in the log (`Unknown overlay shortcut ignored: <value>`). The shortcut stays `Ctrl+Space`.
 - A mule pattern is validated by the `regex` crate: a pattern with lookaround or a back-reference is refused.
 - An entered path is used as typed. Only the Unicode whitespace around it is trimmed (`str::trim`): no-break spaces are trimmed, control characters are kept.
 
@@ -344,6 +366,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The dated collections turned off or on ([`datedCollections`](#datedcollections), [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`). Nothing is logged when the value does not change |
 | The opacity of the overlay changes ([`overlayOpacity`](#overlayopacity)) | `INFO` | `Overlay opacity: <n>%` (category `settings`). Nothing is logged when the value does not change |
 | The start of the overlay with the game turned off or on ([`overlayStartWithGame`](#overlaystartwithgame)) | `INFO` | `Start of the overlay with the game turned off` / `Start of the overlay with the game turned on` (category `settings`). Nothing is logged when the value does not change |
+| The place of the overlay changes ([`overlayPlace`](#overlayplace)) | `INFO` | `Overlay place: <left, centre or right>` (category `settings`). Nothing is logged when the value does not change |
+| The shortcut of the overlay changes ([`overlayShortcut`](#overlayshortcut)) | `INFO` | `Overlay shortcut: <shortcut>` (category `settings`). Nothing is logged when the value does not change |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
 | `settings.json` that cannot be read just before a save | `WARN` | `Settings unreadable before their save, maxFloatingCards kept from memory: <reason>` (category `settings`). The save is made |
 | The old value `warlock` of [`gameKind`](#gamekind) found in `settings.json` at start-up | `INFO` | `The old game kind warlock of the settings is read as rotw` (category `settings`); the file is rewritten with `rotw` at the next save of the settings |
@@ -376,6 +400,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A deletion of a dated collection refused ([`EF-COL-15`](../functional/functional-specification.md#ef-col-15)) | `INFO` | `Deletion of the dated collection of <mode> refused: ` then `the dated collections are turned off`, `there is no dated collection`, `a backup is running`, `a backup deletion is running`, `a restore of the collection is running` or `an import of the data is running` (category `collection`). With the dated collections turned off, a deletion is refused when the dated collection can be read or when there is none. An unreadable dated collection is still deleted |
 | A deletion of a dated collection that fails, nothing deleted ([`EF-COL-15`](../functional/functional-specification.md#ef-col-15)) | `ERROR` | `Deletion of the dated collection of <mode> failed: ` then `it cannot be set aside in <file>: <error>` or `it cannot be deleted: <error>` (category `collection`) |
 | An unknown kind of game in `settings.json` at start-up (`classic` included) | `WARN` | `Unknown game kind ignored: <value>` |
+| An unknown place of the overlay in `settings.json` ([`overlayPlace`](#overlayplace)) | `WARN` | `Unknown overlay place ignored: <value>` (category `settings`) |
+| An unknown shortcut of the overlay in `settings.json` ([`overlayShortcut`](#overlayshortcut)) | `WARN` | `Unknown overlay shortcut ignored: <value>` (category `settings`) |
 | A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | An item of a base unknown to the kind of game of its save, ignored ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)): the Crafted Sunder Charm `cs2` in a save of the Expansion | `WARN` | `<save>: item <number> (<code>) ignored, its base is unknown to the <kind> tables`, `<save>` as `Character <name>` or `Shared stash <file>`, `<kind>` as `expansion` (category `scan`). Written when the save is read: at start-up, then each time its file changes |
 | A shared stash file found in an archive folder | `WARN` | `Shared stash ignored in the archive folder <folder>: <file> (the game only keeps shared stashes in the saves folder)` (category `scan`). Written once while the file stays there, and again if it disappears then comes back |

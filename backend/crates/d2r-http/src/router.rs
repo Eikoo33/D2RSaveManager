@@ -504,6 +504,8 @@ fn settings_view(
         max_floating_cards: settings.max_floating_cards,
         overlay_opacity: settings.overlay_opacity,
         overlay_start_with_game: settings.overlay_start_with_game,
+        overlay_place: settings.overlay_place.key(),
+        overlay_shortcut: settings.overlay_shortcut.to_string(),
         settings_version: version,
     }
 }

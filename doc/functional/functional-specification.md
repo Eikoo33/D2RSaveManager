@@ -2590,6 +2590,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the dated collections turned off or on ([EF-COL-16](#ef-col-16)) | information |
   | the opacity of the overlay changed | information |
   | the start of the overlay with the game, turned off or on | information |
+  | the place or the shortcut of the overlay changed | information |
+  | an unknown place or shortcut of the overlay in the settings file | warning |
   | the start and the stop of the overlay, in a file of its own | information |
   | the overlay started or stopped by the application, with the reason: the menu of the icon, the game or Quit ([EF-OVL-05](#ef-ovl-05)) | information |
   | a start of the application without the program of the overlay | information |
