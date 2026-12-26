@@ -485,7 +485,7 @@ The free cells come from `stashSpace` of `freeSpace.ts`. This function counts ea
 | `read` | the stash has been read. The free cells show only then |
 | `alone` | the key of the only tab shown (`stash-tab-N`). Without it, or empty, the overview is shown |
 | `refusedAt` | the tab that refused the last drop |
-| `selectedId` | the item of the front card, or of the last card closed by itself |
+| `selectedId` | the item of the front card. When this card has closed by itself, still its item |
 | `dimmed` | the ids of the items that a filter leaves out. Their tiles are dimmed |
 | `movable` | the items can be dragged and dropped. `StashTabs` sets it. The shared stash sheet does not |
 
@@ -855,7 +855,7 @@ Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded ca
 
 #### Mark of the item shown
 
-The item of the front card has the gold mark wherever the sub-tab draws it. When this card closes by itself, its item keeps the mark. `useHoverCards` gives the API id of this item (`shownId`). `MoveView` passes it to the panels.
+The item of the front card has the gold mark wherever the sub-tab draws it. When this card closes by itself, its item keeps the mark. A card that closes behind the front card leaves no mark. `useHoverCards` gives the API id of this item (`shownId`). `MoveView` passes it to the panels.
 
 | Panel | What is marked |
 |---|---|
@@ -1480,7 +1480,7 @@ From top to bottom:
 |---|---|
 | `list?` | the open list. Without it, the window shows `favourites.noneOpen` |
 | `askedId?` | the item of the filter: its row has the class `target` |
-| `shownId?` | the item of the front card, or of the last card closed by itself: its row has the class `shown` and `aria-current` |
+| `shownId?` | the item of the front card. When this card has closed by itself, still its item. Its row has the class `shown` and `aria-current` |
 | model `refusal` | the refusal of the last action on the items, kept by `FavouritesView` |
 | event `hover(entry)` | a row is hovered, found or not |
 | event `openMove` | the Move sub-tab is asked |
@@ -1592,7 +1592,7 @@ What `FavouritesView` adds:
   | a search result | it keeps the same record |
 
 - The cards follow their rows (`followRows`) when `.layout` changes its size, when the open list changes, and when the refusal above the items shows or goes. A `ResizeObserver` watches `.layout` only, not each window.
-- A card closes by itself 2 seconds after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown`.
+- A card closes by itself 2 seconds after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown` when the card was the front one.
 - The cards go when another sub-tab is shown, and come back with this one.
 
 ### Search of items to add
@@ -1603,7 +1603,7 @@ What `FavouritesView` adds:
 |---|---|---|
 | `marked?` | the reason to mark an item | none |
 | `disabled?` | the field takes nothing | false |
-| `shownId?` | the id of the item of the front card, or of the last card closed by itself: its row has the class `shown` and `aria-current` | none |
+| `shownId?` | the id of the item of the front card. When this card has closed by itself, still the id of its item. Its row has the class `shown` and `aria-current` | none |
 | event `pick(record)` | a result was chosen | |
 | event `hover(record)` | a result is hovered or focused | |
 

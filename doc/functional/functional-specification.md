@@ -1676,7 +1676,7 @@ Moving items between saves, and inside one save.
     - Every box of the list stays visible while one of its items is picked.
     - Ctrl+click on a movable row picks or unpicks it without showing its card.
   - **In the Transfer tab**: a click on an item tile picks or unpicks it.
-  - **Marks**: gold marks the item shown and the picked items. The item shown is the one whose card is displayed.
+  - **Marks**: gold marks the item shown and the picked items. The item shown is the one whose card is displayed. In the Transfer tab, it can keep the mark after its card has closed ([EF-DEP-04](#ef-dep-04)).
 
     | Item | Its row in a list | Its tile in a grid or on a doll |
     |---|---|---|
@@ -1814,12 +1814,12 @@ Moving items between saves, and inside one save.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
-    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When this card closes by itself, its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front.
+    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When this card closes by itself, its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front. A card that closes by itself behind another one leaves no mark.
     - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 2 seconds. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
       - The mouse can come back on the item or on the card within the 2 seconds. The card then stays. The 2 seconds start again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. The focus that a click of the mouse leaves there does not count.
-      - The item keeps its gold mark. It also keeps its tick for a move.
+      - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
       - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
       - A keyboard focus outside the card does not move. A focus that a click left inside the card is lost with it.
       - The 2 seconds do not run while another tab or sub-tab is shown. They start again at the return.
@@ -2454,7 +2454,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
     - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
-    - It closes by itself once the mouse has been off the row and off the card for 2 seconds, as in Move. The row keeps its gold background.
+    - It closes by itself once the mouse has been off the row and off the card for 2 seconds, as in Move. The row keeps its gold background when its card was in front.
     - It stays while the keyboard focus is on the row or inside the card.
     - The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.

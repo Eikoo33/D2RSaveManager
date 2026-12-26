@@ -3280,8 +3280,8 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `folded`, `offset`, `onPin`, `onFold`, `onClose` |
 | `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
 | `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
-| `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives. The `place` of a buffer entry comes from `bufferPlace` |
-| `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useFloatingCards` gives |
+| `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
+| `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
 
 #### Folded card
 
@@ -3488,7 +3488,10 @@ flowchart TD
   held -- no --> running{"is its timer already running?"}
   running -- yes --> go["the timer goes on"]
   running -- no --> start["its timer starts, for 2 seconds"]
-  start --> close["at the end, the card closes and its item keeps the mark"]
+  start --> close["at the end, the card closes"]
+  close --> front{"was it the front card?"}
+  front -- yes --> mark["its item keeps the mark"]
+  front -- no --> same["the mark does not change"]
 ```
 
 | What calls `update` | When |
@@ -3503,7 +3506,7 @@ flowchart TD
 - When the page is unmounted, the timers stop.
 - The timer of a card closed in another way stops too.
 
-**Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item. `useHoverCards` keeps this item in `left`. `shownId` leaves it in three cases:
+**Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item. `useHoverCards` keeps this item in `left`. A card that closes behind the front card does not change `left`. So its item gets no mark. `shownId` leaves the item in `left` in three cases:
 
 - the card of a hovered item opens;
 - an open card comes to the front: its item is hovered, or the card is pressed or focused;
@@ -3698,11 +3701,12 @@ The element that opens a card is the one of `openers` whose `data-item-id` is th
 2. the closest element around it that matches `anchor`;
 3. `root`.
 
-**What it returns:** it passes on `cards`, `closeUnpinned`, `follow` and `bind` of `useFloatingCards`. It adds:
+**What it returns:** it passes on `cards`, `closeUnpinned` and `follow` of `useFloatingCards`. It wraps `bind`. It adds the other results:
 
 | Result | What it is |
 |---|---|
 | `shownId` | the id of the item to mark. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
+| `bind(card)` | what `bind` of `useFloatingCards` gives, with its own `onFocusin` and `onMousedown`. Both call `take(card)`. `take` empties `left` and brings the card to the front |
 | `hover(source)` | decides whether a card opens (diagram below). No other function decides it |
 | `refresh()` | to call after a new read of the items. It calls `describe` again for each card. The card shows the item given, or closes without one. The card of a search result never changes nor closes here, since `describe` gives the same record |
 
@@ -3722,7 +3726,7 @@ flowchart TD
 ```
 
 - The dragged item is `itemDrag.item`.
-- `onMousedown` of `bind(card)` brings an open card to the front. `open` would also give it the focus.
+- `take` brings an open card to the front. `open` would also give it the focus.
 
 **Key of a card.** The page draws the cards with the key `card.item.key`. This key is a number of the card, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card would then fail.
 
@@ -3786,7 +3790,7 @@ The item is kept when `idAt` does not find it at its new place. This happens in 
 Two more facts:
 
 - While the pointer is over a window above the page, such as "Move to…", no item is forgotten. This window is outside `root`.
-- `pointAt` uses no timer.
+- `pointAt` of `hoverCards.ts` uses no timer. `cardAutoClose.ts` has another function named `pointAt`: it starts and stops the timers of the [cards that close by themselves](#card-that-closes-by-itself-usecardautoclose).
 
 ### Item found again after a read (`rereadItem.ts`)
 
