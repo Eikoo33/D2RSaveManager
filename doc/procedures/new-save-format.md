@@ -153,7 +153,8 @@ Found by reading the code. Nothing refuses a version above 105:
    Every error up to and including the skills section is fatal:
    - `read_d2s` returns `Err`;
    - the scan builds an "unreadable" character (`d2r-app/src/scan/character_scan.rs`: class `?`, level 0, no item, `error` set);
-   - it is shown in the Characters view and the Scans tab ([`EF-SCAN-03`](../functional/functional-specification.md#ef-scan-03)).
+   - it is shown in the Characters view and the Scans tab ([`EF-SCAN-03`](../functional/functional-specification.md#ef-scan-03));
+   - the backup copies none of its files. It ends with an error, and its history names the save ([`EF-COP-01`](../functional/functional-specification.md#ef-cop-01)). The oldest backups are still deleted beyond the number kept ([`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)). The last copies made before the patch can disappear this way.
 4. The items are read with the 105 rules (quantity bit, stack-size bit, chronicle). An error there is **not** fatal:
    - it goes into `Character.item_error` (`character.rs`, `read_d2s`);
    - the item lists read before the failing one are kept;

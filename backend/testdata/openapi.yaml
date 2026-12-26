@@ -2096,7 +2096,7 @@ components:
           type: string
           description: 'default commit message template in the interface language, used when gitMessage is sent empty'
         gitSshKey: { type: string, description: 'SSH private key for the push, "" = the machine''s ssh' }
-        keptCopies: { type: integer, format: int32, minimum: 0, description: 'number of dated backups kept of each game mode (and of the dated folders without a mode) after a backup without error, the oldest deleted for good; 0 = all kept' }
+        keptCopies: { type: integer, format: int32, minimum: 0, description: 'number of dated backups kept of each game mode, and of the dated folders without a mode. The oldest are deleted for good after a backup without error. They are also deleted when the only failures are saves whose content cannot be read. 0 = all kept' }
         running: { type: boolean }
         gameRunning: { type: boolean }
         nextDailyAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
@@ -2144,7 +2144,7 @@ components:
         targetDirs:
           type: array
           items: { type: string }
-          description: 'the dated folders filled, one per game mode that has saves (`<backup folder>/YYYYMMDD-<suffix of the mode>`), in the order of the modes; empty when no mode has any. A backup recorded before the backups by mode has its single dated folder'
+          description: 'the dated folders filled (`<backup folder>/YYYYMMDD-<suffix of the mode>`), in the order of the modes. One per game mode that had something to copy: a readable character, a shared stash, a collection, a dated collection or trophies, each file copied, already up to date or failed. An empty collection of a mode without character is not copied, so it does not count. Empty when no mode had anything to copy. A backup recorded before the backups by mode has its single dated folder'
         createdFolder: { type: boolean, description: 'at least one dated folder was created by this backup' }
         copiedFiles: { type: integer, format: int32, minimum: 0 }
         unchangedFiles: { type: integer, format: int32, minimum: 0 }

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
+  type CollectionEntry,
   type CollectionGroup,
   type CollectionView as View,
   type DatedCollections,
@@ -178,6 +179,46 @@ describe('page of the Collection tab', () => {
     expect(error.text()).toBe('The collection of this game mode cannot be read.')
     expect(w.find('.found').exists()).toBe(false)
     expect(w.find('.to-find').exists()).toBe(false)
+  })
+
+  it('keeps the wall, the summary, the statistics and the open card while a scan has the collection read again', async () => {
+    const entry = (key: string, name: string): CollectionEntry => ({
+      key,
+      name,
+      code: 'uap',
+      category: 'helm',
+      uniqueId: 1,
+      setItemId: null,
+      runes: [],
+      state: 'owned',
+      find: { foundAt: Date.UTC(2026, 11, 2), origin: 'scan', source: null, novelty: false },
+      copies: [],
+    })
+    const read = (found: number, ...entries: CollectionEntry[]) =>
+      view({ state: 'started', found, categories: [{ ...category('uniques', 'Uniques', 421, found), entries }] })
+    const shako = entry('unique:1', 'Harlequin Crest')
+    const w = mount(CollectionView, { attachTo: document.body })
+    vi.spyOn(api, 'collection').mockResolvedValue(read(1, shako))
+    await flushPromises()
+    await w.get('button.tile').trigger('click')
+    expect(w.get('.entry-detail').text()).toContain('Harlequin Crest')
+    const page = w.get('.collection-view').html()
+    const kept = () =>
+      ['.collections', '.collection-summary', '.wall > .body', 'button.tile', '.entry-detail', '.collection-stats'].map(
+        (part) => w.get(part).element,
+      )
+    const before = kept()
+
+    let answer!: (v: View) => void
+    vi.spyOn(api, 'collection').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    store.revision++
+    await flushPromises()
+    expect(w.get('.collection-view').html()).toBe(page)
+    answer(read(2, shako, entry('unique:2', 'Tyrael')))
+    await flushPromises()
+    expect(w.get('.found').text()).toContain('2 / 688')
+    expect(w.findAll('button.tile')).toHaveLength(2)
+    expect(kept().every((el, i) => el === before[i])).toBe(true)
   })
 
   it('failed reading: the message of the error, in place of the collection read before', async () => {

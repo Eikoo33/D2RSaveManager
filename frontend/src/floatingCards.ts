@@ -59,9 +59,9 @@ const GAP = 10
  * `v-bind="bind(card)"`.
  * `front` is the card that had the focus last: it is drawn above the others and Escape closes it. A click outside
  * closes the cards that are not pinned. A page that no longer draws its cards keeps them open, and finds them again as
- * they were; meanwhile neither Escape nor a click closes them. A page that reads its items again calls `hold` before,
- * then `refresh`: the cards of the items still there stay as they were. A card that grows goes up to stay in the
- * window. A page that moves its items calls `follow`: the cards stay beside them.
+ * they were; meanwhile neither Escape nor a click closes them. A page that has read its items again calls `refresh`: the
+ * cards of the items still there stay as they were. It calls `hold` before a reading that takes the cards away. A card
+ * that grows goes up to stay in the window. A page that moves its items calls `follow`: the cards stay beside them.
  */
 export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   /** open cards, the oldest one first */

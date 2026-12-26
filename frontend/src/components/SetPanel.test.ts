@@ -49,8 +49,9 @@ const OTHER: SetInfo = { key: '4', name: "Sigon's Complete Steel", members: [mem
 /** promise resolved later, to watch the loading */
 function deferred<T>() {
   let resolve!: (v: T) => void
-  const promise = new Promise<T>((r) => (resolve = r))
-  return { promise, resolve }
+  let reject!: (e: Error) => void
+  const promise = new Promise<T>((r, f) => ([resolve, reject] = [r, f]))
+  return { promise, resolve, reject }
 }
 
 enableAutoUnmount(afterEach)
@@ -197,6 +198,106 @@ describe('items of a set', () => {
     await w.setProps({ item: item('3') })
     expect(w.get('.title .q-set').text()).toBe("Cathan's Traps")
     expect(set).toHaveBeenCalledTimes(2)
+  })
+
+  describe('another set', () => {
+    /** the pieces of the set 3 are shown, then an item of the set 4, whose answer is awaited */
+    async function otherSet() {
+      const answer = deferred<SetInfo>()
+      vi.spyOn(api, 'set').mockResolvedValueOnce(SIGHT).mockReturnValueOnce(answer.promise)
+      const w = mount(SetPanel, { props: { item: item('3') } })
+      await flushPromises()
+      await w.setProps({ item: item('4') })
+      return { w, answer }
+    }
+
+    it('says "Loading…" in place of the pieces of the former set', async () => {
+      const { w } = await otherSet()
+      expect(w.get('.set-panel').text()).toBe('Loading…')
+    })
+
+    it('shows no piece when it cannot be read, and those of the former set again with its item', async () => {
+      const { w, answer } = await otherSet()
+      answer.reject(new Error('unreadable'))
+      await flushPromises()
+      expect(w.get('.set-panel').text()).toBe('')
+      await w.setProps({ item: item('3') })
+      expect(w.get('.title .q-set').text()).toBe("Cathan's Traps")
+      expect(api.set).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('crossed answers', () => {
+    /** set 3 read twice: the item is shown, then the saves change before the first answer */
+    async function twoReads() {
+      const [older, newer] = [deferred<SetInfo>(), deferred<SetInfo>()]
+      const set = vi.spyOn(api, 'set').mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
+      const w = mount(SetPanel, { props: { item: item('3') } })
+      store.revision++
+      await flushPromises()
+      expect(set).toHaveBeenCalledTimes(2)
+      return { w, set, older, newer }
+    }
+    const NEWER = { ...SIGHT, members: SIGHT.members.slice(1) }
+    const owned = (w: Awaited<ReturnType<typeof twoReads>>['w']) => w.get('.title .faint').text()
+
+    it('shows and keeps the answer of the last request, when an older one of the same set comes after', async () => {
+      const { w, set, older, newer } = await twoReads()
+      newer.resolve(NEWER)
+      await flushPromises()
+      older.resolve(SIGHT)
+      await flushPromises()
+      expect(owned(w)).toBe('1 of 2 owned')
+      set.mockResolvedValueOnce(OTHER)
+      await w.setProps({ item: item('4') })
+      await flushPromises()
+      await w.setProps({ item: item('3') })
+      expect(owned(w)).toBe('1 of 2 owned')
+      expect(set).toHaveBeenCalledTimes(3)
+    })
+
+    it('says "Loading…" until the answer of the last request, an older one of the same set coming first', async () => {
+      const { w, older, newer } = await twoReads()
+      older.resolve(SIGHT)
+      await flushPromises()
+      expect(w.get('.set-panel').text()).toBe('Loading…')
+      newer.resolve(NEWER)
+      await flushPromises()
+      expect(owned(w)).toBe('1 of 2 owned')
+    })
+
+    it('says nothing of the failure of an older request of the same set', async () => {
+      const { w, older } = await twoReads()
+      older.reject(new Error('older'))
+      await flushPromises()
+      expect(store.toasts).toEqual([])
+      expect(w.get('.set-panel').text()).toBe('Loading…')
+    })
+
+    it('says "Loading…" for the set shown when the answer for another one comes first', async () => {
+      const [former, shown] = [deferred<SetInfo>(), deferred<SetInfo>()]
+      vi.spyOn(api, 'set').mockReturnValueOnce(former.promise).mockReturnValueOnce(shown.promise)
+      const w = mount(SetPanel, { props: { item: item('3') } })
+      await w.setProps({ item: item('4') })
+      former.resolve(SIGHT)
+      await flushPromises()
+      expect(w.get('.set-panel').text()).toBe('Loading…')
+    })
+
+    it('forgets the answer asked before a change of the saves for a set no longer shown', async () => {
+      const former = deferred<SetInfo>()
+      const set = vi.spyOn(api, 'set').mockReturnValueOnce(former.promise).mockResolvedValue(OTHER)
+      const w = mount(SetPanel, { props: { item: item('3') } })
+      await w.setProps({ item: item('4') })
+      store.revision++
+      await flushPromises()
+      former.resolve(SIGHT)
+      await flushPromises()
+      set.mockResolvedValue(NEWER)
+      await w.setProps({ item: item('3') })
+      await flushPromises()
+      expect(owned(w)).toBe('1 of 2 owned')
+    })
   })
 
   it('empties when the item shown is no longer of a set', async () => {
