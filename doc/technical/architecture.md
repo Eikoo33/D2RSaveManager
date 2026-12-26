@@ -317,6 +317,8 @@ frontend/src/
                     has been on it and has left it, or has been on another item. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
                     useHoverCards() is used by MoveView and FavouritesView
+  cardAutoClose.ts  useCardAutoClose(): closes a card 2 seconds after the pointer and the keyboard focus have left
+                    its item and the card. A pinned card stays. Used by hoverCards.ts
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of

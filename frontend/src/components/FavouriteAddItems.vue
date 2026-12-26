@@ -12,7 +12,7 @@ import ItemSearchPicker from './ItemSearchPicker.vue'
 const props = defineProps<{
   /** none when no list is open: the field is disabled */
   list?: FavouriteList
-  /** API id of the item whose card is shown: its result is marked */
+  /** API id of the item whose card was shown last: its result is marked */
   shownId?: string
 }>()
 const emit = defineEmits<{

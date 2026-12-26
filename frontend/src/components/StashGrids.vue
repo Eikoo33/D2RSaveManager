@@ -29,7 +29,7 @@ const props = defineProps<{
   alone?: string
   /** tab that refused the last drop: "refused here" is written next to its title */
   refusedAt?: string
-  /** item whose card is shown: its tile is marked in gold */
+  /** item whose card was shown last: its tile is marked in gold */
   selectedId?: string
   /** ids of the items left out by a filter: dimmed, still clickable */
   dimmed?: string[]

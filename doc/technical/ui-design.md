@@ -2332,7 +2332,7 @@ A card holds:
 
 It has no block of copies.
 
-The sub-tab marks the item of the front card in gold, everywhere it draws this item:
+The sub-tab marks the item of the front card in gold. The mark stays when this card closes by itself. The sub-tab shows it everywhere it draws this item:
 
 | Where | Mark |
 |---|---|
@@ -3533,6 +3533,11 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
+- the card closes by itself once the pointer has been off the item and off the card for 2 seconds;
+- a pinned card does not close by itself. A card also stays while its item or its content has the keyboard focus;
+- when the front card closes by itself, its item keeps the gold mark. The mark stays until another card opens or comes to the front;
+- a card that closes by itself behind another one leaves no mark;
+- Escape closes one card at a time, the one focused last. Its item loses the gold mark;
 - a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it, unless the user has moved the card;
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer or of the favourites panel, the card opens beside its tile;
@@ -3553,6 +3558,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - it scrolls with its tile;
 - a resize, a fold, the filter or the search can move the tiles. The card then stays beside its tile, unless the user has moved the card;
 - a click on a last find opens a card too;
+- Escape closes one card at a time, the one focused last;
 - the cards of the wall and those of the character sheet are counted apart.
 
 ### Favourite lists

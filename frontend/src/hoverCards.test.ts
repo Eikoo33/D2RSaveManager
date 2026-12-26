@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, reactive } from 'vue'
 import { justMoved, useHoverCards, type ItemSpot } from './hoverCards'
 import { endItemDrag, itemDrag } from './itemDrag'
@@ -67,7 +67,7 @@ const cards = (w: Page) => w.findAll<HTMLElement>('.card-column')
 const names = (w: Page) => cards(w).map((c) => c.text())
 const pin = (w: Page, i: number) => cards(w)[i].get('.pin').trigger('click')
 /** name of the card drawn above the others */
-const front = (w: Page) => w.vm.front?.item.name
+const front = (w: Page) => w.vm.cards.find((c) => c.item.id === w.vm.shownId)?.item.name
 /** the mouse moves over this row, or over the page between the lists */
 const moveOver = (w: Page, row?: string) => w.get(row ? `[data-row="${row}"]` : '.page').trigger('mousemove')
 /** this item in this row, as the page finds it again */
@@ -252,5 +252,294 @@ describe('cards of the hovered items: item just moved', () => {
     justMoved([{ to: spot('left-1', RING) }])
     await hover(w, 'left-1')
     expect(names(w)).toEqual(['Ring'])
+  })
+})
+
+describe('cards of the hovered items: card that closes by itself', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  /** the pointer goes on this element: the browser fires `mouseover` before `mouseenter` */
+  async function pointAt(el: { trigger: (event: string) => Promise<void> }) {
+    await el.trigger('mouseover')
+    await el.trigger('mouseenter')
+  }
+  const goOn = (w: Page, row: string) => pointAt(w.get(`[data-row="${row}"]`))
+  /** the pointer goes on the empty ground of the page */
+  const leave = (w: Page) => pointAt(w.get('.page'))
+  async function wait(ms: number) {
+    vi.advanceTimersByTime(ms)
+    await flushPromises()
+  }
+
+  it('closes the card 2 seconds after the pointer has left its item, not before', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await wait(5000)
+    expect(names(w)).toEqual(['Ring'])
+    await leave(w)
+    await wait(1999)
+    expect(names(w)).toEqual(['Ring'])
+    await wait(1)
+    expect(names(w)).toEqual([])
+  })
+
+  it('keeps the card when the pointer comes back on its item in time, and counts again at the next leave', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    await wait(1500)
+    await goOn(w, 'left-1')
+    await wait(5000)
+    expect(names(w)).toEqual(['Ring'])
+    await leave(w)
+    await wait(1999)
+    expect(names(w)).toEqual(['Ring'])
+    await wait(1)
+    expect(names(w)).toEqual([])
+  })
+
+  it('counts from the leave, whatever the pointer goes over afterwards', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    await wait(1500)
+    await pointAt(w.get('.right'))
+    await wait(500)
+    expect(names(w)).toEqual([])
+  })
+
+  it('keeps the card while the pointer is on the card itself, and counts from the leave of the card', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    await wait(1500)
+    await pointAt(cards(w)[0].get('.pin'))
+    await wait(5000)
+    expect(names(w)).toEqual(['Ring'])
+    await leave(w)
+    await wait(1999)
+    expect(names(w)).toEqual(['Ring'])
+    await wait(1)
+    expect(names(w)).toEqual([])
+  })
+
+  it('keeps a pinned card, and counts from the moment it is no longer pinned', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    await wait(1500)
+    await pin(w, 0)
+    await wait(5000)
+    expect(names(w)).toEqual(['Ring'])
+    await pin(w, 0)
+    await wait(1999)
+    expect(names(w)).toEqual(['Ring'])
+    await wait(1)
+    expect(names(w)).toEqual([])
+  })
+
+  it('counts when the pointer goes out of the page straight from the item', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await w.get('.page').trigger('mouseleave')
+    await wait(2000)
+    expect(names(w)).toEqual([])
+  })
+
+  it('keeps the card while the keyboard focus is on its item or inside it, and counts afterwards', async () => {
+    const w = page({ 'left-1': RING })
+    const row = w.get<HTMLElement>('[data-row="left-1"]').element
+    row.focus()
+    // opened by the focus: the pointer is nowhere
+    await hover(w, 'left-1')
+    row.focus()
+    await wait(5000)
+    expect(names(w)).toEqual(['Ring'])
+    cards(w)[0].get<HTMLElement>('.cross').element.focus()
+    await wait(5000)
+    expect(names(w)).toEqual(['Ring'])
+    w.get<HTMLElement>('[data-row="right-1"]').element.focus()
+    await wait(1999)
+    expect(names(w)).toEqual(['Ring'])
+    await wait(1)
+    expect(names(w)).toEqual([])
+  })
+
+  it('counts when the focus goes nowhere', async () => {
+    const w = page({ 'left-1': RING })
+    w.get<HTMLElement>('[data-row="left-1"]').element.focus()
+    await hover(w, 'left-1')
+    ;(document.activeElement as HTMLElement).blur()
+    await wait(2000)
+    expect(names(w)).toEqual([])
+  })
+
+  it('does not count the focus left by a click of the mouse as the one of the keyboard', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    // happy-dom takes any focus for the one of the keyboard: a browser tells them apart
+    const row = w.get<HTMLElement>('[data-row="left-1"]').element
+    const matches = row.matches.bind(row)
+    vi.spyOn(row, 'matches').mockImplementation((selector) => selector !== ':focus-visible' && matches(selector))
+    row.focus()
+    await leave(w)
+    await wait(2000)
+    expect(document.activeElement).toBe(row)
+    expect(names(w)).toEqual([])
+  })
+
+  it('leaves the focus where it is', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    const field = document.body.appendChild(document.createElement('input'))
+    field.focus()
+    await wait(2000)
+    expect(names(w)).toEqual([])
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('leaves the item of the closed card marked as the one shown, until another card opens', async () => {
+    const w = page({ 'left-1': RING, 'left-2': HELM })
+    expect(w.vm.shownId).toBeUndefined()
+    await goOn(w, 'left-1')
+    expect(w.vm.shownId).toBe(RING.id)
+    await leave(w)
+    await wait(2000)
+    expect(names(w)).toEqual([])
+    expect(w.vm.shownId).toBe(RING.id)
+    await goOn(w, 'left-2')
+    expect(w.vm.shownId).toBe(HELM.id)
+    await cards(w)[0].get('.cross').trigger('click')
+    expect(w.vm.shownId).toBeUndefined()
+  })
+
+  it('leaves the mark on the item of the card in front when another card closes behind it', async () => {
+    const w = page({ 'left-1': RING, 'left-2': HELM })
+    await goOn(w, 'left-1')
+    await pin(w, 0)
+    await goOn(w, 'left-2')
+    await pin(w, 1)
+    // the ring is no longer pinned, behind the helm
+    await pin(w, 0)
+    await wait(2000)
+    expect(names(w)).toEqual(['Helm'])
+    expect(w.vm.shownId).toBe(HELM.id)
+  })
+
+  it('gives the mark to the pinned card that the user takes, by a press or by the focus', async () => {
+    const w = page({ 'left-1': RING, 'left-2': HELM })
+    await goOn(w, 'left-1')
+    await pin(w, 0)
+    for (const event of ['mousedown', 'focusin']) {
+      await goOn(w, 'left-2')
+      await leave(w)
+      await wait(2000)
+      expect(w.vm.shownId).toBe(HELM.id)
+      await cards(w)[0].trigger(event)
+      expect(w.vm.shownId).toBe(RING.id)
+    }
+  })
+
+  it('keeps the mark on the item read again under another id, and removes it when the item is gone', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    await wait(2000)
+    shown['left-1'] = { ...RING, id: 'c1:7' }
+    w.vm.refresh()
+    expect(w.vm.shownId).toBe('c1:7')
+    shown['left-1'] = undefined
+    w.vm.refresh()
+    shown['left-1'] = RING
+    w.vm.refresh()
+    expect(w.vm.shownId).toBeUndefined()
+  })
+
+  it('counts no longer once the page is gone', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    expect(vi.getTimerCount()).toBe(1)
+    w.unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('counts no longer for a card that has closed otherwise', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
+    await leave(w)
+    // a row without an item closes it
+    await goOn(w, 'right-1')
+    expect(names(w)).toEqual([])
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('counts no longer for a card closed by Escape: the next card is not closed in its place', async () => {
+    const w = page({ 'left-1': RING, 'left-2': HELM })
+    await goOn(w, 'left-1')
+    await leave(w)
+    await wait(1500)
+    // like a tile of the buffer: it cannot take the focus that Escape gives back
+    vi.spyOn(w.get<HTMLElement>('[data-row="left-1"]').element, 'focus').mockImplementation(() => {})
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+    expect(names(w)).toEqual([])
+    expect(w.vm.shownId).toBeUndefined()
+    expect(vi.getTimerCount()).toBe(0)
+    await goOn(w, 'left-2')
+    await leave(w)
+    await wait(1999)
+    expect(names(w)).toEqual(['Helm'])
+  })
+
+  describe('page taken away by another tab', () => {
+    /** the page in a `KeepAlive` like the one of the application; `visible` false: another tab is shown */
+    const Tabs = defineComponent({
+      components: { Page },
+      props: { visible: { type: Boolean, default: true } },
+      template: '<KeepAlive><Page v-if="visible" /></KeepAlive>',
+    })
+    function tabs(items: typeof shown) {
+      Object.assign(shown, items)
+      const w = mount(Tabs, { attachTo: document.body })
+      return { w, inner: w.getComponent(Page) as unknown as Page }
+    }
+
+    it('counts no longer meanwhile, and starts again when the page comes back', async () => {
+      const { w, inner } = tabs({ 'left-1': RING })
+      await goOn(inner, 'left-1')
+      await leave(inner)
+      await wait(1500)
+      await w.setProps({ visible: false })
+      await wait(5000)
+      await w.setProps({ visible: true })
+      await wait(1999)
+      expect(names(inner)).toEqual(['Ring'])
+      await wait(1)
+      expect(names(inner)).toEqual([])
+    })
+
+    it('forgets where the pointer was: it is on the tabs when the page comes back', async () => {
+      const { w, inner } = tabs({ 'left-1': RING })
+      await goOn(inner, 'left-1')
+      await pointAt(cards(inner)[0])
+      await w.setProps({ visible: false })
+      await w.setProps({ visible: true })
+      await wait(2000)
+      expect(names(inner)).toEqual([])
+    })
+
+    it('does not count either when the items are read again meanwhile', async () => {
+      const { w, inner } = tabs({ 'left-1': RING })
+      await goOn(inner, 'left-1')
+      await w.setProps({ visible: false })
+      inner.vm.refresh()
+      await flushPromises()
+      await wait(5000)
+      await w.setProps({ visible: true })
+      expect(names(inner)).toEqual(['Ring'])
+    })
   })
 })
