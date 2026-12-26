@@ -257,7 +257,10 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | "Tick items to move them. Click a row to see the item and where it sits." / « Cochez des objets pour les déplacer. Cliquez sur une ligne pour voir l'objet et son emplacement. » | beside the filter |
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
-  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it. It is shown only when the second set holds an item. It is never shown for a mule.
+  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it.
+    - It is always shown, even when the second set is empty. The equipment doll then shows empty hands, and the values are those with bare hands.
+    - It is never shown for a mule.
+    - The set chosen stays chosen when another character is opened.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
 
     | Tab | Items that do not match |
@@ -391,6 +394,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
   - **Advanced statistics**: one line of text per statistic. They have no base column. Every line comes from the items. A click on a line opens its detail by source.
   - **Weapon set**: the "with its items" column, the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
+  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The error stays at the top of the sheet.
+  - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Colours**: a legend at the top of the tab explains them.
@@ -662,7 +667,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. The application shows one of each.
   - **Bare hands**: a character without a weapon has the damage of its bare hands.
   - **Two weapons**: when the character holds a weapon in each hand and can use both, the line shows a dash instead of the damage. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
-  - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
+  - **Save that cannot be read**: the sheet does not show these lines ([`EF-PERS-08`](#ef-pers-08)).
   - **To check in the game**:
 
     | Value | What is to check |
