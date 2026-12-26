@@ -4,7 +4,7 @@ title: 'Search: find items by their number of sockets, in both languages'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T12:31:48Z'
-updated_date: '2026-12-26T13:26:21Z'
+updated_date: '2026-12-26T13:43:12Z'
 labels:
   - backend
   - game-data
@@ -52,8 +52,9 @@ Found during TASK-180 (search index of d2r-app, indexed text of the sockets).
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Waits for | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|---|
-| A | 1 | rust-developer | Indexed text of the sockets: the words of both languages, singular and plural, and the count; `business-rules.md`, `rules-implementation.md`, golden files if an output changes | | | | in progress |
-| A | 2 | orchestrator | rust-test-runner, doc-reviewer, merge into `feature/overlay` | 1 | | | to do |
+| A | 1 | rust-developer | Indexed text of the sockets: eight words of both languages with the count before each; a number just before one of these words in the query becomes a phrase; `business-rules.md`, `rules-implementation.md`, `EF-RECH-02`, user guide | | `eff43137`, `83833c5e` | developer: GATES OK, 3409 passed, 2 ignored; runner running | checking |
+| A | 2 | orchestrator | rust-test-runner, frontend-test-runner (the contract description of `q` changed), doc-reviewer, merge into `feature/search-sockets` | 1 | | | in progress |
+| B | 3 | developers | PDF of the user guide regenerated, then merge into `main` when the user says the feature is finished | 2 | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
