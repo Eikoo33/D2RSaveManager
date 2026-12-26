@@ -675,6 +675,8 @@ The zip of an export can be imported into the data folder ([`EF-DON-02`](../func
 
 The inflated size is counted twice. It is first counted from the sizes the entries declare. It is counted again while each entry is read, through a reader bounded by what is left: a declared size may lie or be missing.
 
+The logs of the overlay count in the inflated size, though the import leaves them out. They take 60 MiB at most by default: six files of 10 MiB. A larger [`d2r.log.max-size-mb` or `d2r.log.max-files`](configuration.md#rolling) can take an export over 256 MiB. Its import is then refused.
+
 The parsers check each file as follows:
 
 - the settings are read as `settings.json` is read;

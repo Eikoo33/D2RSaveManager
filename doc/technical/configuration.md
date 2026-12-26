@@ -480,7 +480,7 @@ What becomes of a dated collection brought back by a restore or an import: one l
 
 - **Folder of the Windows user.** In every line, in the file and on the console, the folder of the user is written `%USERPROFILE%`, whatever its case. This folder is the value of `USERPROFILE` read at start-up. It is replaced only as a whole folder name: with `C:\Users\Me`, the path `C:\Users\Me2` is left as it is. The short form of a path (`C:\Users\ALEXAN~1`) is not recognised.
 - **git.** A user name, a password or a token in an `http://` or `https://` address is removed from the arguments and from the output of git before they are written (`https://me:token@host/…` becomes `https://host/…`).
-- The names of the characters and the other paths are written as they are: the logs stay on the machine.
+- The names of the characters and the other paths are written as they are: the application never sends the logs anywhere. The zip of an [export of the data](storage.md#export-of-the-data) holds the log of the overlay.
 
 ### Rolling
 
