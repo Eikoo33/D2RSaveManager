@@ -223,8 +223,7 @@ The interface is a web application, served on the user's machine by the backend,
       - every item card, even pinned ([`EF-PERS-12`](#ef-pers-12));
       - the pinned detail of a value ([`RG-PERS-05`](#rg-pers-05)).
     - A detail that only the mouse shows does not count as open.
-    - After this Escape, the item of the card is no longer selected.
-    - The next Escape closes the sheet.
+    - When Escape closes everything open in the sheet, the item of the card is no longer selected. The next Escape closes the sheet.
     - The Skills tab and the Quests and Waypoints tab show no item card. There, Escape closes the sheet at once, even when cards are open on another tab.
     - A message of the last action does not change this order, even when one of its buttons has the focus.
     - The sheet of a shared stash follows the same rule. But Escape never closes this sheet ([`EF-COF-01`](#ef-cof-01)).
@@ -2277,7 +2276,12 @@ Moving items between saves, and inside one save.
     - Its rows and tiles have no buffer mark and no favourite mark.
     - The card of an item has no box of the favourite lists under it.
     - Its owners have no links.
-    - The cross of the sheet or a click outside the window closes it. Escape first empties the filter of the sheet, when the focus is there and it holds a text. It then closes what is open in the sheet: the item cards and the detail of a value ([EF-PERS-05](#ef-pers-05)). When nothing is open there, Escape closes the window. The characters of the backup are still listed.
+    - The cross of the sheet or a click outside the window closes it.
+    - Each press of Escape does the first of these steps that applies:
+      1. empty the filter of the sheet, when it has the focus and holds a text;
+      2. close what is open in the sheet: the item cards and the detail of a value ([EF-PERS-05](#ef-pers-05));
+      3. close the window.
+    - After the window closes, the characters of the backup are still listed.
   - **Restore.** The button asks for a confirmation. The current character is set aside, not deleted. The result is then written in the sheet, under its header:
     - after a restore: where the character was restored, and the full path of the folder where the current one was set aside;
     - on a refusal: the reason.
@@ -3057,8 +3061,10 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | Action | Cards closed |
     |---|---|
     | ✕ of the band | this card, even pinned |
-    | Escape | the card focused last, even pinned. With the focus in a search field that holds a text, the field empties first and no card closes |
+    | Escape | the card focused last, even pinned |
     | click outside the cards | the cards without a pin |
+
+    When the focus is in a search field that holds a text, Escape empties the field. No card closes.
 
     The focus after the closing:
 

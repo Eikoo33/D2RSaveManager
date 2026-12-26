@@ -101,7 +101,7 @@ The text stays while the lists are read again. In an archive folder, without a f
 
 ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
 
-A first Escape closes everything open in the sheet. The next one closes the sheet. A search field that has the focus and holds a text goes before both.
+A first Escape closes everything open in the sheet. The next one closes the sheet. Before both, Escape empties a search field that has the focus and holds a text.
 
 ```mermaid
 flowchart TD
@@ -117,11 +117,12 @@ flowchart TD
   which -- backup --> window["PopWindow emits close: BackupSheet closes"]
 ```
 
-**The search field first.** `inFilledSearch(target)` of `escape.ts` tells that the target of the key is an `input type="search"` with a text.
+**The search field first.** `inFilledSearch(target)` of `escape.ts` tells whether the target of the key is an `input type="search"` that holds a text. When it is one:
 
-- `useFloatingCards` then closes nothing. It stops the event, so neither the window of a backup nor the sheet closes.
+- `useFloatingCards` closes nothing. It stops the event, so neither the window of a backup nor the sheet closes.
 - It does not prevent the default action, so the browser empties the field. No code of the application does it.
-- An empty field changes nothing: Escape closes the cards at once.
+
+When the field is empty, Escape closes the cards at once.
 
 **What is open in the sheet.** One listener of [`useFloatingCards`](#several-floating-cards-usefloatingcards) hears the key for the sheet. It calls `closeOpened` of `useSheetCards`, for `CharacterDetail` and for `StashDetail`. `closeOpened` works in this order:
 
@@ -160,7 +161,7 @@ The code that uses the key can mark the event in two ways:
 |---|---|---|
 | everything open in a sheet | `useFloatingCards`, with `closeOpened` | stops the event |
 | a floating card of another page | `useFloatingCards` | stops the event |
-| nothing: the key goes to a search field that holds a text, on a page with floating cards | `useFloatingCards` | stops the event |
+| nothing: on a page with floating cards, a search field that holds a text uses the key | `useFloatingCards` | stops the event |
 | a menu of the favourite lists that has the focus | `FavouriteListMenu` | stops the event |
 | a menu that does not have the focus | `useDropdown` | stops the event |
 | the menu of the export that has the focus | `ExportMenu` | none: `floatingAround` finds the menu |

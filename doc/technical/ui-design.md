@@ -3428,7 +3428,7 @@ A toast is the message of the last action.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
 - **Escape closes what is on top first.** Each press does one step:
   1. the window that has the focus, or the open menu or list, with or without the focus;
-  2. the text of the search field that has the focus. The field empties, and nothing closes;
+  2. the text of the search field that has the focus. The field empties. Nothing closes;
   3. on the sheet of a character, of the shared stash or of a backup, everything open in the sheet at once;
   4. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
 - Step 3 closes every item card, floating or docked, even pinned. It also closes the pinned detail of a value. The item is no longer selected.
@@ -3514,9 +3514,10 @@ The floating card of an item can be moved, so that it never hides what the user 
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |
-| Escape | closes every card, even pinned. It closes no card while another window is open. A search field that has the focus and holds a text empties first |
+| Escape | closes every card, even pinned. It closes no card while another window is open |
 | click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
+- A search field that has the focus and holds a text empties first.
 - The move of a replaced card is forgotten.
 - On another tab of the sheet, each open card finds a new place, unless the user has moved it:
   - beside the grid or the doll that holds its item;

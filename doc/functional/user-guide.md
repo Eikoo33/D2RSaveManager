@@ -52,7 +52,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 - **Messages:** a short message at the bottom right tells the result of an action. It leaves by itself after a few seconds. A few messages stay until you close them with ✕.
 - **Escape key:** each press closes the next thing, in this order:
   1. the window open over the page, or an open menu;
-  2. the text of the search field you are in. The field empties, and nothing closes;
+  2. the text of the search field you are in. The field empties. Nothing closes;
   3. in a sheet, all the item cards at once, even pinned, with the detail of a value that you opened with a click;
   4. the sheet of the character. The cards of the characters come back.
 
