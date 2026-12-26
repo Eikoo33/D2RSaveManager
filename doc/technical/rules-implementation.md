@@ -729,6 +729,8 @@ The lines logged, category `data`:
 3. those of its jewels;
 4. those of its runes and gems (`gems.txt`).
 
+It leaves the set bonuses out.
+
 Three computations read this list:
 
 - `required_attributes`, for the requirement percent;

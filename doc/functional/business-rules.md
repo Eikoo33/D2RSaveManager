@@ -1302,7 +1302,7 @@ The same computation gives the required strength and the required dexterity.
 |---|---|---|
 | 1 | the requirement of the base | `weapons.txt` / `armor.txt` / `misc.txt`, columns `reqstr`, `reqdex` |
 | 2 | plus `requirement × percent / 100`, truncated toward 0 (the C integer division of the game) | `itemstatcost.txt`, statistic 91 `item_req_percent` |
-| 3 | 10 less for an ethereal item, **after** the percent | deduced from the game, on the ethereal items below |
+| 3 | 10 less for an ethereal item, **after** the percent | confirmed by the game, on the ethereal items below |
 | 4 | at least 0 | |
 | 5 | the highest with the requirements of its socketed items, by the same rule | no socketable item of the game has one |
 
@@ -1322,22 +1322,42 @@ The card of the item shows the percent of step 2 as "Requirements ±x%". This pe
 
 Only the rune Hel (base code `r15`) has the property `ease` in `gems.txt`. It gives −20 % in a weapon. It gives −15 % in a helm, a body armour or a shield. A runeword made with a Hel rune gets its percent from that rune. Breath of the Dying is an example.
 
+The game confirms the −20 % of the Hel rune of a runeword in a weapon. Two cases are deduced from the game, to check:
+
+- a Hel rune in the socket of an item without a runeword;
+- the −15 % in a helm, a body armour or a shield. This value comes from `gems.txt` only.
+
 `gems.txt` has no property `levelreq`. So no rune nor gem changes the required level through a statistic.
 
 Examples checked against the game:
 
 | Item | Base | Percent | Ethereal | Required |
 |---|---|---|---|---|
-| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | no | 114 strength, 89 dexterity, as the game shows |
-| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | yes | 104 / 79, not 107 / 81 |
-| The Redeemer (a Mighty Scepter) | 125 strength, 65 dexterity | −60 % | yes | 40 / 16 |
+| The Redeemer (a Mighty Scepter) | 125 strength, 65 dexterity | −60 % | yes | 40 strength, 16 dexterity |
+| Dreadfang (a Legend Sword) | 175 strength, 100 dexterity | −33 % | yes | 108 / 57 |
 | Breath of the Dying on a War Pike | 165 strength, 106 dexterity | −20 %, from its Hel rune | yes | 122 / 75 |
 
-The War Pike shows each step for the dexterity:
+These values hold for the item alone. A Warlock sees lower requirements on weapons. Dreadfang was seen on a Warlock: the game showed lower values than 108 / 57.
+
+The dexterity of the War Pike confirms the order and the rounding:
 
 1. The reduction is 106 × 20 / 100 = 21.2, truncated to 21.
 2. The requirement becomes 106 − 21 = 85.
-3. The ethereal item requires 10 less: 75.
+3. The ethereal item requires 10 less: 75, as the game shows.
+
+Two other computations give a value that the game does not show:
+
+- Removing the 10 points first gives 77.
+- Rounding down the result instead of the reduction gives 74.
+
+Examples computed by the rule, not checked in the game:
+
+| Item | Base | Percent | Ethereal | Required |
+|---|---|---|---|---|
+| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | no | 114 strength, 89 dexterity |
+| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | yes | 104 / 79 |
+
+Two more rules:
 
 - 0 is shown as no requirement.
 - The strength and dexterity warnings of the move use the same values ([`RG-DEP-08`](functional-specification.md#rg-dep-08), see [Requirements](#requirements)).
