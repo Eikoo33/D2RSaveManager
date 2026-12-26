@@ -1,5 +1,6 @@
 //! The backend of the overlay, asked again and again for the settings: the overlay follows its
-//! shortcut and how many cards can be open, and stops once the backend no longer answers.
+//! shortcut, its place and how many cards can be open. It stops once the backend no longer
+//! answers.
 
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
@@ -13,9 +14,9 @@ use crate::settings_answer;
 const LIMIT: u32 = 3;
 
 /// Watches the backend whose interface is at `interface_url` (`http://127.0.0.1:8080/`), on a
-/// thread of its own: gives [`Event::ShortcutChosen`] to `send` at each answer that holds the
-/// settings, [`Event::CardLimit`] each time they hold another limit, then [`Event::BackendLost`]
-/// once it no longer answers. The thread ends with the process.
+/// thread of its own: gives [`Event::ShortcutChosen`] and [`Event::PlaceChosen`] to `send` at each
+/// answer that holds the settings, [`Event::CardLimit`] each time they hold another limit, then
+/// [`Event::BackendLost`] once it no longer answers. The thread ends with the process.
 pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl Fn(Event) + Send + 'static) {
     let authority = interface_url
         .trim_start_matches("http://")
@@ -30,7 +31,7 @@ pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl Fn(Event) + Send
 /// The times of the requests.
 #[derive(Clone, Copy)]
 pub(crate) struct Pace {
-    /// The wait before each request, the first one included.
+    /// The wait before each request after the first one, which goes at once.
     pub(crate) pause: Duration,
     /// The longest wait for an answer.
     pub(crate) patience: Duration,
@@ -42,15 +43,19 @@ pub(crate) const PACE: Pace = Pace {
     patience: Duration::from_secs(5),
 };
 
-/// Asks the backend at `authority` at this `pace`, until it no longer answers. Each shortcut read
-/// and each new limit of the cards are given to `send`. A first request goes without any pause, so that the overlay has its
-/// shortcut at once: its failure does not count, the backend may not be ready yet.
+/// Asks the backend at `authority` at this `pace`, until it no longer answers. Each shortcut and
+/// each place read and each new limit of the cards are given to `send`. A first request goes
+/// without any pause, so that the overlay has its shortcut at once: its failure does not count,
+/// the backend may not be ready yet.
 fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
     let mut known = None;
     let mut ask = || {
         let settings = settings_answer::read(&answer(authority, pace.patience)?);
         if let Some(shortcut) = settings.shortcut {
             send(Event::ShortcutChosen(shortcut));
+        }
+        if let Some(place) = settings.place {
+            send(Event::PlaceChosen(place));
         }
         let limit = settings.card_limit;
         if let Some(changed) = limit.filter(|limit| known.replace(*limit) != Some(*limit)) {
@@ -102,6 +107,7 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
+    use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::bounded_wait::received as awaited;
     use d2r_app::testing::log_capture::{Logged, captured};
@@ -280,6 +286,29 @@ mod tests {
                 "}"
             ))
         };
+    }
+
+    #[test]
+    fn the_place_of_each_answer_is_said_to_the_overlay_unless_it_is_not_one() {
+        let (address, _) = fake(&[
+            settings!(r#""overlayPlace":"left""#),
+            OK,
+            settings!(r#""overlayPlace":"top""#),
+            settings!(r#""overlayPlace":"right""#),
+            settings!(r#""overlayPlace":"right""#),
+        ]);
+        let (sent, events) = mpsc::channel();
+        watch(&format!("http://{address}/"), QUICK, move |event| {
+            let _ = sent.send(event);
+        });
+        for event in [
+            Event::PlaceChosen(OverlayPlace::Left),
+            Event::PlaceChosen(OverlayPlace::Right),
+            Event::PlaceChosen(OverlayPlace::Right),
+            Event::BackendLost,
+        ] {
+            assert_eq!(awaited(&events, "an event"), event);
+        }
     }
 
     #[test]
