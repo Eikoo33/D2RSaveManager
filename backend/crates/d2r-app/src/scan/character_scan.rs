@@ -310,7 +310,6 @@ fn wearers(
             .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
         [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
             advanced_stat_lines(
-                kind,
                 character_advanced_lines(kind, character, weapon_set, languages.items),
                 &character_names,
             )
@@ -345,7 +344,7 @@ fn wearers(
             MercenaryStats::new(
                 statistics,
                 StatBreakdown::new(breakdown, &mercenary_names),
-                advanced_stat_lines(kind, advanced, &mercenary_names),
+                advanced_stat_lines(advanced, &mercenary_names),
                 MercenaryDefense::new(defense, &mercenary_names),
                 damage
                     .into_iter()
@@ -379,16 +378,11 @@ fn wearers(
     (stats, mercenary_stats, mercenary)
 }
 
-/// The advanced statistics `lines` of a wearer, their sources named by `names`, with the tables
-/// of the kind of game `kind`.
-fn advanced_stat_lines(
-    kind: GameKind,
-    lines: Vec<AdvancedLine>,
-    names: &SourceNames<'_>,
-) -> Vec<AdvancedStatLine> {
+/// The advanced statistics `lines` of a wearer, their sources named by `names`.
+fn advanced_stat_lines(lines: Vec<AdvancedLine>, names: &SourceNames<'_>) -> Vec<AdvancedStatLine> {
     lines
         .into_iter()
-        .map(|line| AdvancedStatLine::new(kind, line, names))
+        .map(|line| AdvancedStatLine::new(line, names))
         .collect()
 }
 

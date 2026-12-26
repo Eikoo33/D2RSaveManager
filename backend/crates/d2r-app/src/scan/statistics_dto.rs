@@ -2,8 +2,6 @@
 //! and the values with the active items (`d2r_core::statistics`), and the detail of these
 //! values by source.
 
-use d2r_core::codec_tables::CodecTables;
-use d2r_core::game_mode::GameKind;
 use d2r_core::statistics::advanced::AdvancedLine;
 use d2r_core::statistics::damage::{Damage, DamageKind as CoreDamageKind, DamagePart};
 use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
@@ -423,53 +421,18 @@ pub struct AdvancedStatLine {
     pub sources: Vec<SourceLine>,
 }
 
-/// The description function (`descfunc` of `itemstatcost.txt`) that shows a value in 128ths as a
-/// percentage, that of the monsters that flee (`item_howl`).
-const PERCENT_OF_128THS: i32 = 5;
-
 impl AdvancedStatLine {
-    /// The line of the API, its sources named by `names`, with the tables of the kind of game
-    /// `kind`.
-    pub fn new(kind: GameKind, line: AdvancedLine, names: &SourceNames<'_>) -> Self {
-        let in_128ths = CodecTables::game(kind)
-            .stat(line.stat_id)
-            .is_some_and(|stat| stat.desc_func == PERCENT_OF_128THS);
-        let (value, detail) = if in_128ths {
-            in_percent(line.value, line.detail)
-        } else {
-            (line.value, line.detail)
-        };
+    /// The line of the API, its sources named by `names`.
+    pub fn new(line: AdvancedLine, names: &SourceNames<'_>) -> Self {
         AdvancedStatLine {
             stat: line.stat,
             layer: line.layer,
             text: line.text,
-            value,
+            value: line.value,
             numbered: line.numbered,
-            sources: names.lines(detail),
+            sources: names.lines(line.detail),
         }
     }
-}
-
-/// The value and the parts of a line in 128ths, `value` and `detail`, in percent as the text of
-/// the game shows it: each number rounded toward 0, then the difference as a rounding part, the
-/// parts at 0 left out.
-fn in_percent(value: i64, detail: Detail) -> (i64, Detail) {
-    let percent = |value: i64| value * 100 / 128;
-    let value = percent(value);
-    let mut parts: Detail = detail
-        .into_iter()
-        .map(|part| Contribution {
-            value: percent(part.value),
-            ..part
-        })
-        .collect();
-    let sum: i64 = parts.iter().map(|part| part.value).sum();
-    parts.push(Contribution {
-        source: Source::Rounding,
-        value: value - sum,
-    });
-    parts.retain(|part| part.value != 0);
-    (value, parts)
 }
 
 /// The statistics of a character.
@@ -592,7 +555,6 @@ impl MercenaryDefense {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::GameKind;
     use d2r_core::statistics::advanced::AdvancedLine;
     use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
     use d2r_core::statistics::{
@@ -941,8 +903,7 @@ mod tests {
             ],
         };
         assert_eq!(
-            serde_json::to_string(&AdvancedStatLine::new(GameKind::Warlock, line, &NAMES))
-                .expect("serializable"),
+            serde_json::to_string(&AdvancedStatLine::new(line, &NAMES)).expect("serializable"),
             concat!(
                 r#"{"stat":"item_magicbonus","layer":0,"#,
                 r#""text":"25% Better Chance of Getting Magic Items","value":25,"numbered":true,"#,
@@ -951,48 +912,6 @@ mod tests {
                 r#"{"kind":"rounding","name":null,"itemId":null,"pieces":null,"value":1}]}"#
             )
         );
-    }
-
-    /// The line of the monsters that flee (`item_howl`, in 128ths), its items giving `parts`:
-    /// its value, then the kind and the value of its sources.
-    fn howl(parts: &[i64]) -> (i64, Vec<(SourceKind, i64)>) {
-        let line = AdvancedLine {
-            stat_id: 112,
-            stat: "item_howl",
-            layer: 0,
-            value: parts.iter().sum(),
-            text: String::new(),
-            numbered: true,
-            detail: parts
-                .iter()
-                .enumerate()
-                .map(|(index, &value)| Contribution {
-                    source: Source::Item { index },
-                    value,
-                })
-                .collect(),
-        };
-        let line = AdvancedStatLine::new(GameKind::Warlock, line, &NAMES);
-        let sources = line.sources.iter().map(|part| (part.kind, part.value));
-        (line.value, sources.collect())
-    }
-
-    #[test]
-    fn a_line_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
-        // 20 / 128 is 15 %, 10 / 128 is 7 %
-        assert_eq!(
-            howl(&[10, 10]),
-            (
-                15,
-                vec![
-                    (SourceKind::Item, 7),
-                    (SourceKind::Item, 7),
-                    (SourceKind::Rounding, 1)
-                ]
-            )
-        );
-        // 1 / 128 is 0 %: neither its part nor a rounding at 0
-        assert_eq!(howl(&[64, 1]), (50, vec![(SourceKind::Item, 50)]));
     }
 
     #[test]

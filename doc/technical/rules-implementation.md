@@ -1113,8 +1113,8 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 
 - The language is the one of the items (`Languages.items`).
 - The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
-- `value` of `AdvancedLine` is in the unit of the save. For `item_howl` (monsters that flee), the text shows `value` × 100 / 128.
-- `AdvancedStatLine::new` converts this value and its parts to the percentage of the text. It recognises the statistic by its `descfunc`, 5. `in_percent` rounds each number toward 0 and adds the rounding part.
+- `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
+- `shown_value` of `describe/stat.rs` converts such a value, by the `descfunc` of the statistic (5 and 10). The text and the lines both use it.
 
 ### Resistances
 
