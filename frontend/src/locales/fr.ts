@@ -1118,6 +1118,19 @@ const messages: Record<Key, string> = {
   'overlay.readAt': 'Sauvegardes lues à {time}',
   'overlay.readOn': 'Sauvegardes lues le {date}',
   'overlay.opacity': 'Opacité',
+  'overlay.place': 'Place sur le bord haut',
+  'overlay.place.left': 'Gauche',
+  'overlay.place.centre': 'Centre',
+  'overlay.place.right': 'Droite',
+  'overlay.shortcut': 'Ouvrir et replier',
+  'overlay.shortcutHint': 'Ctrl ou Alt, puis une touche.',
+  'overlay.shortcutCapture': 'Pressez les touches (Échap annule)',
+  'overlay.shortcutExpected':
+    'Appuyez sur Ctrl ou Alt avec une lettre, un chiffre, F1 à F12, Espace ou Tab. ' +
+    'Windows garde Alt + Tab et Alt + F4.',
+  'overlay.shortcutDefault': 'Revenir à {shortcut}',
+  'overlay.key.shift': 'Maj',
+  'overlay.key.space': 'Espace',
   'overlay.startWithGame': "Lancer l'overlay avec le jeu",
   'overlay.stopsWithGame':
     "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.",

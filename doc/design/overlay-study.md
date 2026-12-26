@@ -821,6 +821,8 @@ The setup does not set the keys of the overlay. Its list `IsSetupKey` therefore 
 
 The player edits these settings in a view of the overlay.
 
+There is no setting for the screen. The overlay goes by itself to the screen of the game window. If it does not find this window, it goes to the main screen. This part is to build (TASK-180).
+
 | Settings | Task |
 |---|---|
 | opacity, start with the game | TASK-179 |
@@ -1126,7 +1128,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
 | `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
 | `commands` | nothing | the eight commands below |
-| `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
+| `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command arrives with the view or the function it needs.
 
@@ -1319,7 +1321,6 @@ Each point is asked at the start of its wave. The proposal is the starting point
 
 | Point | Proposal | Task |
 |---|---|---|
-| choice of the shortcut | Ctrl + Space stays the default | TASK-180 |
 | score of a roll | the plain mean of the variable values, runewords included | TASK-181 |
 | source of the speed breakpoints | the tables known to the players, cited and validated by the user | TASK-184 |
 | detection rule of a run | none before the capture | TASK-178 |

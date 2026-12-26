@@ -248,6 +248,7 @@ frontend/src/
                     until it closes. searchOverlay() searches. QUICK_FILTERS: what each filter asks
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
+  overlayShortcut.ts  shortcutOf(): writes the shortcut of the overlay from the keys pressed. Used by OverlayShortcut
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by
                     OverlayPanel, OverlaySettings and OverlayCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
@@ -2557,7 +2558,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayBand` | the folded band |
 | Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, messages, time of the data |
 | Overlay | `OverlayResult` | row of a result of the overlay |
-| Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its start with the game |
+| Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
+| Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), then its copies. `CardTools` draws its ✕ |
 | Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |

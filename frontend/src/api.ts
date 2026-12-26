@@ -85,12 +85,20 @@ export interface Settings {
   overlayOpacity: number
   /** the overlay starts with the game */
   overlayStartWithGame: boolean
+  /** where the band and the panel of the overlay sit at the top of the screen */
+  overlayPlace: OverlayPlace
+  /** shortcut that opens and folds the overlay, in the only form that the backend accepts: `Ctrl+Alt+F5` */
+  overlayShortcut: string
   /**
    * version of the settings returned; sent by a save of the settings, refused (SETTINGS_CHANGED) when they have changed
    * since
    */
   settingsVersion: number
 }
+
+/** places of the overlay on the top edge of the screen, from left to right */
+export const OVERLAY_PLACES = ['left', 'centre', 'right'] as const
+export type OverlayPlace = (typeof OVERLAY_PLACES)[number]
 
 /** levels of the logs, from the most serious to the most detailed */
 export const LOG_LEVELS = ['error', 'warn', 'info', 'debug'] as const
