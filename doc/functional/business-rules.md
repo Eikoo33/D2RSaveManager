@@ -1232,29 +1232,34 @@ The properties of an item are merged into one list, from four origins:
 
 ### Ligatures in the searched text
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COL-05`](functional-specification.md#ef-col-05))
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05))
 
-The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". A keyboard has no key for it. The rule is a choice of the application.
+The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". Most keyboards have no key for it. Nearly all the names with an apostrophe have the curly one, `’`, such as "L’Œil d’Etlich". Most keyboards type `'`. The rule is a choice of the application.
 
 - The search reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`.
-- The rule holds for the searched text and for the words typed.
-- Capitals do not matter.
+- It reads the curly apostrophe `’` as the straight one `'`.
+- It reads a no-break space as a space.
+- Accents and capitals do not matter.
+- The rule holds for the searched text and for the text typed.
 
-The rule holds for every search:
+The rule holds for every search. The searches differ in how they read the text typed:
 
-- the item search;
-- the filter of the characters by name;
-- the filter of a sheet;
-- the search of the collection wall.
+| Search | Is the text typed cut into words? | Where a word or the text is found |
+|---|---|---|
+| the item search, in the Items tab and in "Add items" of the favourite lists | yes, but a text in quotes stays whole | at the start of a word |
+| the filter of the sheet of a character or of the shared stash | yes. Every word must be found | anywhere in the name, the base or the properties |
+| the filter of the characters | no. The whole text is searched, its inner spaces included | anywhere in the name |
+| "Find by name" of the collection wall | no. The whole text is searched, its inner spaces included | anywhere in the name |
 
 In the item search:
 
 | Search | What it finds |
 |---|---|
 | `oeil`, `OEIL` or `œil` | the items with a word starting with "Œil" or "Oeil" |
+| `l'oeil` or `l’œil` | the items with "L’Œil" in their texts, such as "L’Œil d’Etlich" |
 | `eil` | not "Œil": a word is found by its start |
 
-The other searches find the text anywhere in a word. There, `eil` finds "Œil".
+In the other searches, `eil` finds "Œil".
 
 The order of the names does not follow this rule. In the results of the item search sorted by name, "Œ" comes after "Z". In the list of the characters sorted by name, "Œ" is beside "Oe".
 

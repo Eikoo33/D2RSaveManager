@@ -260,7 +260,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
   - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it. It is shown only when the second set holds an item. It is never shown for a mule.
-  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
@@ -845,7 +845,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items / « Objets » | the list of the items of these tabs |
     | Runes / « Runes », Gems / « Gemmes », Materials / « Matériaux » | the stacks ([EF-COF-03](#ef-cof-03)). Only a stash of Reign of the Warlock has these tabs |
 
-  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)).
+  - **Filter**: a text, shared by every tab. It follows the rules of the filter of the character sheet ([EF-PERS-05](#ef-pers-05)). "œ" and "oe" are the same text there too, and so are "æ" and "ae", and the apostrophes `’` and `'` ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
@@ -1050,7 +1050,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
-  - **Ligatures**: "œ" and "oe" are the same text, and so are "æ" and "ae". The rule is in [business-rules.md](business-rules.md#ligatures-in-the-searched-text).
+  - **Ligatures and apostrophes**: "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too. The rule is in [business-rules.md](business-rules.md#ligatures-in-the-searched-text).
   - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets, filled or empty. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
   - **Field**: a ✕, "Clear the search" / "Vider la recherche", empties it. The cursor then goes back to the field. The ✕ shows only while the field holds text.
   - **Help**: the syntax is written under the field.
@@ -2991,7 +2991,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
       | "Found" / "Trouvés" | the entries found |
       | "No longer owned" / "Plus possédés" | the entries found but no longer owned |
   - A field finds the entries by their name: "Find by name" / "Chercher par nom".
-    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents. "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
     - The search and the filter apply together. A group left without any entry is hidden.
     - The numbers of the headings and of the filter buttons do not change with the search.
     - Every group is unfolded during the search. "Collapse all" is disabled. The folded groups come back when the field is empty.

@@ -434,11 +434,14 @@ Classic, the game without its expansions, is not supported: the application exis
 
 Every search ignores the accents and the capitals:
 - this search, in the Items tab;
+- **Add items**, in the favourite lists of the Transfer tab;
 - the filter of the characters;
-- the filter of a sheet;
+- the filter of the sheet of a character or of the shared stash;
 - **Find by name** in the Collection tab.
 
 In all of them, you can type `oeil` or `œil`. Both find "Œil". It is the same for `ae` and `æ`.
+
+Most French names of the game are written with a curly apostrophe, as in "L’Œil d’Etlich". You can type the straight one of your keyboard: `l'oeil` finds this name.
 
 Search covers:
 - the name, base type and quality;
