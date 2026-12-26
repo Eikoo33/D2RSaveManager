@@ -403,6 +403,32 @@
               "+7 à toutes les caractéristiques",
               "+3 à la portée lumineuse"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 256,
+                "min": 230,
+                "max": 270,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 11,
+                "min": 10,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 7,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -464,6 +490,16 @@
               "+10% au max. de résistance au Feu",
               "Résistance au Feu : +25%",
               "Niveau 6 Hydre (36/36 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 160,
+                "min": 140,
+                "max": 160,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -528,6 +564,40 @@
               "+15% aux dégâts de Foudre",
               "+23 à l’Énergie"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 16,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 23,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -590,6 +660,40 @@
               "+19% aux dégâts de Feu",
               "+13% aux dégâts de Foudre",
               "+23 à l’Énergie"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 19,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 13,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 23,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -778,6 +882,24 @@
               "-15% à la résistance à la Foudre de l’ennemi",
               "+3 à Feu foudroyant (Amazone uniquement)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 171,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 4,
+                "min": 2,
+                "max": 4,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -841,6 +963,48 @@
               "Augmente les points de vie max. de 12%",
               "33% de chances suppl. d’obtenir des objets magiques"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 12,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 2,
+                "min": 2,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 3,
+                "min": 2,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 1,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 33,
+                "min": 20,
+                "max": 35,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -901,6 +1065,16 @@
               "Ajoute 29 à 501 pts de dégâts de Foudre",
               "Ajoute 176 à 397 pts de dégâts de Froid",
               "Quantité maximale augmentée"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 206,
+                "min": 160,
+                "max": 210,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -963,6 +1137,16 @@
               "Empêche les monstres de guérir",
               "Le monstre touché s’enfuit à +50%",
               "Auto-approvisionnement"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 177,
+                "min": 150,
+                "max": 210,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1027,6 +1211,48 @@
               "+33% de chances de coup écrasant",
               "Ralentit l’adversaire de 25%",
               "Dégâts réduits de 4"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 270,
+                "min": 240,
+                "max": 290,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 171,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 8,
+                "value": 4,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 78,
+                "min": 40,
+                "max": 85,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 4,
+                "min": 2,
+                "max": 4,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1149,6 +1375,40 @@
               "+19% aux dégâts de Foudre",
               "+25 à l’Énergie"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 19,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 25,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1212,6 +1472,40 @@
               "+15% aux dégâts de Foudre",
               "+25 à l’Énergie"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 25,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1274,6 +1568,40 @@
               "+13% aux dégâts de Feu",
               "+10% aux dégâts de Foudre",
               "+26 à l’Énergie"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 13,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 10,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 26,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1404,6 +1732,40 @@
               "+11% aux dégâts de Feu",
               "+16% aux dégâts de Foudre",
               "+28 à l’Énergie"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 11,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 16,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 28,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1568,6 +1930,32 @@
               "Niveau 23 Enchanter (5/20 charges)",
               "Répare 1 pts de durabilité en 20 s"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 201,
+                "min": 180,
+                "max": 230,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 7,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 17,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1629,6 +2017,32 @@
               "Résistance au Feu : +17%",
               "Niveau 23 Enchanter (20/20 charges)",
               "Répare 1 pts de durabilité en 20 s"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 181,
+                "min": 180,
+                "max": 230,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 7,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 17,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

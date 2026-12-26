@@ -8,6 +8,7 @@ use serde::Serialize;
 use super::badges::{Badge, item_badges};
 use super::item_describer::ItemDescriber;
 use super::required_attributes::{RequiredAttributes, required_attributes};
+use super::rolls::RolledValue;
 use super::stats::Properties;
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
@@ -71,6 +72,10 @@ pub struct DescribedItem {
     /// `properties`; left out of the JSON when empty.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub badges: Vec<Badge>,
+    /// Values the game picked in a range when it made the unique or set item, in the order of
+    /// the columns of its row; left out of the JSON when empty.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub rolls: Vec<RolledValue>,
     /// Bonuses of the set.
     pub set_bonuses: Vec<String>,
     /// Socketed items, in the order of the sockets.
@@ -143,8 +148,8 @@ impl ItemDescriber<'_> {
         let set_bonuses = item
             .set_bonus_stats
             .iter()
-            .flat_map(|bonus| self.describe_stats(bonus, character_level, language))
-            .collect();
+            .map(|bonus| self.describe_properties(bonus, character_level, language))
+            .collect::<Vec<Properties>>();
         // in the order of the sockets: the column of a socketed item is the index of its socket
         let mut children: Vec<&Item> = item.socketed.iter().collect();
         children.sort_by_key(|child| child.x);
@@ -162,8 +167,9 @@ impl ItemDescriber<'_> {
             name: class_name(self.strings, id, language),
         });
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
-        let Properties { lines, badges } =
-            self.describe_properties(&stats, character_level, language);
+        let properties = self.describe_properties(&stats, character_level, language);
+        let rolls = self.rolls(item, &properties, &set_bonuses, language);
+        let Properties { lines, badges, .. } = properties;
 
         DescribedItem {
             name: self.name(item, language),
@@ -193,7 +199,11 @@ impl ItemDescriber<'_> {
             sockets: item.total_sockets,
             properties: lines,
             badges: item_badges(&item.code, badges),
-            set_bonuses,
+            rolls,
+            set_bonuses: set_bonuses
+                .into_iter()
+                .flat_map(|list| list.lines)
+                .collect(),
             socketed,
             set_key: set_item.map(|set_item| set_item.set_key.clone()),
             set_item_id: set_item.map(|set_item| set_item.id),
@@ -385,6 +395,7 @@ mod tests {
             sockets: 2,
             properties: Vec::new(),
             badges: Vec::new(),
+            rolls: Vec::new(),
             set_bonuses: Vec::new(),
             socketed: Vec::new(),
             set_key: None,

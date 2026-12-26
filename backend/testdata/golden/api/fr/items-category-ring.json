@@ -56,6 +56,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 59,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -120,6 +138,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 58,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -182,6 +218,24 @@
                     "stat": "magicFind",
                     "property": 3,
                     "value": 30
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 75,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -427,6 +481,24 @@
                     "value": 40
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 18,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 182,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -491,6 +563,24 @@
                     "stat": "mana",
                     "property": 3,
                     "value": 40
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 16,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 223,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -559,6 +649,24 @@
                     "value": 40
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 15,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 231,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -623,6 +731,24 @@
                     "stat": "mana",
                     "property": 3,
                     "value": 40
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 18,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 224,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -691,6 +817,24 @@
                     "value": 40
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 19,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 164,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -757,6 +901,24 @@
                     "value": 40
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 19,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 240,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -821,6 +983,24 @@
                     "stat": "mana",
                     "property": 3,
                     "value": 40
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 19,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 240,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -894,6 +1074,24 @@
                     "value": 19
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 11,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 19,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -960,6 +1158,24 @@
                     "value": 10
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 18,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 10,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1024,6 +1240,24 @@
                     "stat": "magicFind",
                     "property": 2,
                     "value": 17
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 16,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 17,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1102,6 +1336,32 @@
                     "value": 20
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 5,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 15,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 20,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1171,6 +1431,32 @@
                     "stat": "magicFind",
                     "property": 5,
                     "value": 11
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 4,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 13,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 11,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1253,6 +1539,24 @@
                     "value": 6
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 6,
+                    "min": 4,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 8,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1320,6 +1624,24 @@
                     "stat": "manaLeech",
                     "property": 0,
                     "value": 6
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 6,
+                    "min": 4,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 6,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1391,6 +1713,24 @@
                     "value": 6
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 6,
+                    "min": 4,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 6,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1460,6 +1800,24 @@
                     "value": 4
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 4,
+                    "min": 4,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 5,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1527,6 +1885,24 @@
                     "stat": "manaLeech",
                     "property": 0,
                     "value": 4
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 4,
+                    "min": 4,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 5,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1759,6 +2135,24 @@
                     "value": 21
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 7,
+                    "max": 11,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 21,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1822,6 +2216,24 @@
                     "stat": "poisonResist",
                     "property": 2,
                     "value": 29
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 7,
+                    "max": 11,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 29,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -2293,6 +2705,24 @@
                     "stat": "poisonResist",
                     "property": 4,
                     "value": 55
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 109,
+                    "min": 100,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 7,
+                    "min": 6,
+                    "max": 9,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],

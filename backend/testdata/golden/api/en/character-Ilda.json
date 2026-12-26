@@ -395,6 +395,24 @@
                 "value": 6
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 6,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 6,
+                "min": 5,
+                "max": 8,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -453,6 +471,16 @@
               "+25% Enhanced Defense",
               "+10 Defense",
               "Regenerate Mana 25%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 25,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -597,6 +625,16 @@
               "15% Better Chance of Getting Magic Items",
               "Requirements -20%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "+60 Defense",
               "+10% Faster Cast Rate"
@@ -660,6 +698,40 @@
               "50% Slower Stamina Drain",
               "Poison Resist +50%",
               "Repairs 1 durability in 20 seconds"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 154,
+                "min": 140,
+                "max": 170,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 50,
+                "min": 40,
+                "max": 70,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 10,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -901,6 +973,24 @@
               "38% Better Chance of Getting Magic Items",
               "+2 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 38,
+                "min": 25,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 30,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -967,6 +1057,24 @@
                 "stat": "manaLeech",
                 "property": 0,
                 "value": 6
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 6,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 6,
+                "min": 5,
+                "max": 8,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1573,6 +1681,32 @@
               "+57 to Life",
               "+77 to Mana"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 2,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 2,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "+1 to Sorceress Skill Levels",
               "-15% to Enemy Fire Resistance",
@@ -1841,6 +1975,32 @@
               "Fire Resist -30%",
               "Poison Resist +70%",
               "Level 3 Venom (6/20 Charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 132,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 26,
+                "min": 25,
+                "max": 30,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 9,
+                "min": 8,
+                "max": 10,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

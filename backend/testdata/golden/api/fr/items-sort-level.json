@@ -324,6 +324,32 @@
                   "+7 à toutes les caractéristiques",
                   "+3 à la portée lumineuse"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 256,
+                    "min": 230,
+                    "max": 270,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 11,
+                    "min": 10,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 7,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -394,6 +420,32 @@
                   "Résistance au Poison : +70%",
                   "Niveau 3 Venin (6/20 charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 132,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 26,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -455,6 +507,32 @@
                   "Résistance au Feu : -30%",
                   "Résistance au Poison : +70%",
                   "Niveau 3 Venin (5/20 charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 140,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 27,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -525,6 +603,32 @@
                     "value": 27
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 340,
+                    "min": 300,
+                    "max": 350,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 27,
+                    "min": 25,
+                    "max": 35,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 433,
+                    "min": 400,
+                    "max": 450,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -587,6 +691,16 @@
                   "Défense augmentée de +100%",
                   "Augmente les points de mana max. de 5%",
                   "Niveau 3 Venin (5/11 charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 100,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -658,6 +772,24 @@
                     "value": 19
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 11,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 19,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -724,6 +856,24 @@
                     "value": 10
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 18,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 10,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -788,6 +938,24 @@
                     "stat": "magicFind",
                     "property": 2,
                     "value": 17
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 16,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 17,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1213,6 +1381,48 @@
                         "stat": "magicFind",
                         "property": 6,
                         "value": 35
+                      }
+                    ],
+                    "rolls": [
+                      {
+                        "place": "properties",
+                        "line": 1,
+                        "value": 49,
+                        "min": 30,
+                        "max": 50,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 3,
+                        "value": 9,
+                        "min": 5,
+                        "max": 10,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 4,
+                        "value": 3,
+                        "min": 3,
+                        "max": 5,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 6,
+                        "value": 35,
+                        "min": 15,
+                        "max": 35,
+                        "inRange": true
+                      },
+                      {
+                        "place": "properties",
+                        "line": 5,
+                        "value": 25,
+                        "min": 25,
+                        "max": 50,
+                        "inRange": true
                       }
                     ],
                     "setBonuses": [],

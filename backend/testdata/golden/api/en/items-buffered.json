@@ -115,6 +115,24 @@
                   "+5% to Maximum Poison Resist",
                   "Poison Resist +30%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 19,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 154,
+                    "min": 130,
+                    "max": 160,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,

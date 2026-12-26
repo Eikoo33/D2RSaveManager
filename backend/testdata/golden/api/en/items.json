@@ -50,6 +50,16 @@
                   "Fire Resist +46%",
                   "+10% Damage Taken Goes To Mana"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 46,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 to Dexterity",
                   "+15 to Dexterity",
@@ -117,6 +127,15 @@
                   "5% Mana stolen per hit",
                   "10% Life stolen per hit"
                 ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 3,
+                    "min": 2,
+                    "max": 5,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 to Strength",
                   "+15 to Strength",
@@ -181,6 +200,15 @@
                   "Adds 50-75 lightning damage",
                   "5% Mana stolen per hit",
                   "10% Life stolen per hit"
+                ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 2,
+                    "min": 2,
+                    "max": 5,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 to Strength",
@@ -253,6 +281,16 @@
                   "Regenerate Mana 17%",
                   "Cold Resist +40%",
                   "+5 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 40,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 to Energy",
@@ -813,6 +851,32 @@
                   "Poison Resist +70%",
                   "Level 3 Venom (6/20 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 132,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 26,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -874,6 +938,32 @@
                   "Fire Resist -30%",
                   "Poison Resist +70%",
                   "Level 3 Venom (5/20 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 140,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 27,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -999,6 +1089,16 @@
                   "+100% Enhanced Defense",
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (5/11 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 100,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1240,6 +1340,48 @@
                   "Slows Target by 25%",
                   "Damage Reduced by 4"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 270,
+                    "min": 240,
+                    "max": 290,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 171,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 8,
+                    "value": 4,
+                    "min": 4,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 78,
+                    "min": 40,
+                    "max": 85,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 4,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1379,6 +1521,16 @@
                   "Cold Resist +50%",
                   "+2 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 80,
+                    "min": 70,
+                    "max": 90,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1447,6 +1599,32 @@
                   "+7 to all Attributes",
                   "+3 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 256,
+                    "min": 230,
+                    "max": 270,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 11,
+                    "min": 10,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 7,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1513,6 +1691,16 @@
                   "+100 to Mana",
                   "Lightning Resist +25%",
                   "Level 15 Nova (14/80 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 192,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2214,6 +2402,16 @@
                   "+20 Lightning Absorb",
                   "Attacker Takes Lightning Damage of 25"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 214,
+                    "min": 180,
+                    "max": 220,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2278,6 +2476,16 @@
                   "Damage Reduced by 3",
                   "Attacker Takes Damage of 8"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 96,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2341,6 +2549,16 @@
                   "+15 to Life",
                   "All Resistances +15",
                   "+4 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 64,
+                    "min": 60,
+                    "max": 80,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2532,6 +2750,16 @@
                   "+10 Defense",
                   "+40 to Life"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2589,6 +2817,16 @@
                   "+14% Enhanced Defense",
                   "+10 Defense",
                   "+40 to Life"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2654,6 +2892,48 @@
                   "Slows Target by 25%",
                   "Increase Maximum Life 12%",
                   "33% Better Chance of Getting Magic Items"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 12,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 2,
+                    "min": 2,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 3,
+                    "min": 2,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 1,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 33,
+                    "min": 20,
+                    "max": 35,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2906,6 +3186,16 @@
                   "Prevent Monster Heal",
                   "Level 14 Corpse Explosion (15/30 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 273,
+                    "min": 270,
+                    "max": 320,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2974,6 +3264,16 @@
                   "+8 to Strength",
                   "Level 20 Holy Bolt (172/200 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 202,
+                    "min": 180,
+                    "max": 220,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3039,6 +3339,24 @@
                   "11% Mana stolen per hit",
                   "+25 to Mana",
                   "+4 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 10,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 60,
+                    "min": 50,
+                    "max": 80,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -3568,6 +3886,24 @@
                   "+110 Defense",
                   "+35 to Dexterity"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 110,
+                    "min": 75,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 173,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3688,6 +4024,16 @@
                   "+35% Deadly Strike",
                   "+25% Chance of Open Wounds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 170,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3753,6 +4099,16 @@
                   "+5 to Strength",
                   "Fire Resist +75%",
                   "Magic Damage Reduced by 5"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 102,
+                    "min": 80,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -3831,6 +4187,24 @@
                     "stat": "poisonResist",
                     "property": 4,
                     "value": 55
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 109,
+                    "min": 100,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 7,
+                    "min": 6,
+                    "max": 9,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -4023,6 +4397,24 @@
                   "200% Extra Gold from Monsters",
                   "38% Better Chance of Getting Magic Items",
                   "+2 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 38,
+                    "min": 25,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 30,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -4831,6 +5223,16 @@
                   "Monster Cold Immunity is Sundered",
                   "Cold Resist -70%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -4882,6 +5284,16 @@
                 "properties": [
                   "Monster Cold Immunity is Sundered",
                   "Cold Resist -70%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -4944,6 +5356,16 @@
                   "+40 cold damage",
                   "+15% to Maximum Cold Resist",
                   "Cold Resist +15%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 160,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -5010,6 +5432,16 @@
                   "+50% Deadly Strike",
                   "Hit Blinds Target",
                   "Slows Target by 30%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 205,
+                    "min": 200,
+                    "max": 250,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -5146,6 +5578,16 @@
                   "+10 to Vitality",
                   "Cold Resist +35%",
                   "Level 5 Corpse Explosion (17/40 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 179,
+                    "min": 150,
+                    "max": 180,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -5453,6 +5895,24 @@
                     "value": 12
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 12,
+                    "min": 11,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 5,
+                    "min": 3,
+                    "max": 6,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -5741,6 +6201,16 @@
                   "+173% Enhanced Defense",
                   "+15 to Dexterity"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 173,
+                    "min": 150,
+                    "max": 180,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -5803,6 +6273,16 @@
                   "+200% Damage to Demons",
                   "+200 to Attack Rating against Demons",
                   "+15 Life after each Demon Kill"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 25,
+                    "min": 20,
+                    "max": 25,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -5872,6 +6352,16 @@
                   "+5% to Maximum Fire Resist",
                   "All Resistances +10",
                   "+3 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 88,
+                    "min": 70,
+                    "max": 100,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -6364,6 +6854,32 @@
                   "Level 23 Enchant (5/20 Charges)",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 201,
+                    "min": 180,
+                    "max": 230,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 7,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 17,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -6426,6 +6942,32 @@
                   "Level 23 Enchant (20/20 Charges)",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 181,
+                    "min": 180,
+                    "max": 230,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 7,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 17,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -6487,6 +7029,32 @@
                   "Fire Resist +19%",
                   "Level 23 Enchant (14/20 Charges)",
                   "Repairs 1 durability in 20 seconds"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 216,
+                    "min": 180,
+                    "max": 230,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 12,
+                    "min": 7,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 19,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -6671,6 +7239,16 @@
                   "-8 Defense",
                   "+15 to Dexterity"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 100,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -6736,6 +7314,55 @@
                   "Adds 250-500 fire damage",
                   "4% Mana stolen per hit",
                   "+7 Lightning Absorb"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 214,
+                    "min": 190,
+                    "max": 240,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 119,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 269,
+                    "min": 200,
+                    "max": 300,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 7,
+                    "min": 3,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 4,
+                    "min": 3,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "sockets",
+                    "value": 1,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -7016,6 +7643,16 @@
                   "+35% Piercing Attack",
                   "+87% Enhanced Damage",
                   "+15 to Life"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 87,
+                    "min": 60,
+                    "max": 100,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

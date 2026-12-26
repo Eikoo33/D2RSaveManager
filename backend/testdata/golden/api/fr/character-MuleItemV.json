@@ -186,6 +186,48 @@
               "+11 à l’absorption du Feu",
               "+10 points de vie après chaque démon tué"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 158,
+                "min": 220,
+                "max": 260,
+                "inRange": false
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 11,
+                "min": 10,
+                "max": 12,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 160,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 10,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 287,
+                "min": 270,
+                "max": 350,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -303,6 +345,16 @@
               "Regain d’endurance augmenté de 32%",
               "Résistance au Feu : +46%",
               "+10% des dégâts subis sont soustraits au mana"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 46,
+                "min": 40,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "+15 à la Dextérité",
@@ -422,6 +474,24 @@
               "+15 à toutes les résistances",
               "Dégâts réduits de 7",
               "-2 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 17,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 49,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -651,6 +721,16 @@
               "Regain d’endurance augmenté de 25%",
               "Conditions requises : -50%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 207,
+                "min": 150,
+                "max": 250,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -769,6 +849,32 @@
               "Résistance au Froid : +20%",
               "Résistance à la Foudre : +24%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 115,
+                "min": 75,
+                "max": 125,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 20,
+                "min": 15,
+                "max": 25,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 24,
+                "min": 15,
+                "max": 25,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": "Natalya's Odium",
@@ -826,6 +932,16 @@
               "Dégâts réduits de 1",
               "Dégâts magiques réduits de 1",
               "-1 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 52,
+                "min": 50,
+                "max": 60,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1004,6 +1120,16 @@
               "+30% de chances de coup mortel",
               "+10 à toutes les résistances"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 51,
+                "min": 40,
+                "max": 60,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1066,6 +1192,24 @@
               "+40 d’Endurance maximale",
               "Regain d’endurance augmenté de 50%",
               "+5% au max. de résistance au Feu"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 181,
+                "min": 180,
+                "max": 210,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 53,
+                "min": 45,
+                "max": 65,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1180,6 +1324,16 @@
               "Empêche les monstres de guérir",
               "Niveau 14 Explosion macabre (15/30 charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 273,
+                "min": 270,
+                "max": 320,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1242,6 +1396,16 @@
               "+5 au score d’attaque contre les Morts-vivants (Selon niv. du perso.)",
               "+8 à la Force",
               "Niveau 20 Trait sacré (172/200 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 202,
+                "min": 180,
+                "max": 220,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1362,6 +1526,16 @@
               "+10 à la défense",
               "+40 aux points de vie"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 14,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1476,6 +1650,16 @@
               "+35% de chances de coup mortel",
               "+25% de chances de blessures ouvertes"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 170,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1535,6 +1719,16 @@
               "Renversement",
               "Résistance à la Foudre : +60%",
               "Résistance au Feu : +20%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 79,
+                "min": 70,
+                "max": 80,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1666,6 +1860,32 @@
                 "value": 24
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 24,
+                "min": 20,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 144,
+                "min": 80,
+                "max": 160,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1730,6 +1950,24 @@
                 "stat": "manaLeech",
                 "property": 0,
                 "value": 4
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 4,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 5,
+                "min": 5,
+                "max": 8,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1799,6 +2037,24 @@
                 "stat": "manaLeech",
                 "property": 0,
                 "value": 4
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 4,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 5,
+                "min": 5,
+                "max": 8,
+                "inRange": true
               }
             ],
             "setBonuses": [],

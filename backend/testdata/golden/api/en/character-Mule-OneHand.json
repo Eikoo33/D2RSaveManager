@@ -403,6 +403,32 @@
               "+7 to all Attributes",
               "+3 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 256,
+                "min": 230,
+                "max": 270,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 11,
+                "min": 10,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 7,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -464,6 +490,16 @@
               "+10% to Maximum Fire Resist",
               "Fire Resist +25%",
               "Level 6 Hydra (36/36 Charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 160,
+                "min": 140,
+                "max": 160,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -528,6 +564,40 @@
               "+15% to Lightning Skill Damage",
               "+23 to Energy"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 16,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 23,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -590,6 +660,40 @@
               "+19% to Fire Skill Damage",
               "+13% to Lightning Skill Damage",
               "+23 to Energy"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 19,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 13,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 23,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -778,6 +882,24 @@
               "-15% to Enemy Lightning Resistance",
               "+3 to Lightning Bolt (Amazon Only)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 171,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 4,
+                "min": 2,
+                "max": 4,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -841,6 +963,48 @@
               "Increase Maximum Life 12%",
               "33% Better Chance of Getting Magic Items"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 12,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 2,
+                "min": 2,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 3,
+                "min": 2,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 1,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 33,
+                "min": 20,
+                "max": 35,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -901,6 +1065,16 @@
               "Adds 29-501 lightning damage",
               "Adds 176-397 cold damage",
               "Increased Stack Size"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 206,
+                "min": 160,
+                "max": 210,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -963,6 +1137,16 @@
               "Prevent Monster Heal",
               "Hit Causes Monster to Flee +50%",
               "Replenishes quantity"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 177,
+                "min": 150,
+                "max": 210,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1027,6 +1211,48 @@
               "+33% Chance of Crushing Blow",
               "Slows Target by 25%",
               "Damage Reduced by 4"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 270,
+                "min": 240,
+                "max": 290,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 171,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 8,
+                "value": 4,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 78,
+                "min": 40,
+                "max": 85,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 4,
+                "min": 2,
+                "max": 4,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1149,6 +1375,40 @@
               "+19% to Lightning Skill Damage",
               "+25 to Energy"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 19,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 25,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1212,6 +1472,40 @@
               "+15% to Lightning Skill Damage",
               "+25 to Energy"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 25,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1274,6 +1568,40 @@
               "+13% to Fire Skill Damage",
               "+10% to Lightning Skill Damage",
               "+26 to Energy"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 13,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 10,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 26,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1404,6 +1732,40 @@
               "+11% to Fire Skill Damage",
               "+16% to Lightning Skill Damage",
               "+28 to Energy"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 3,
+                "min": 1,
+                "max": 3,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 11,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 16,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 28,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1568,6 +1930,32 @@
               "Level 23 Enchant (5/20 Charges)",
               "Repairs 1 durability in 20 seconds"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 201,
+                "min": 180,
+                "max": 230,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 7,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 17,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1629,6 +2017,32 @@
               "Fire Resist +17%",
               "Level 23 Enchant (20/20 Charges)",
               "Repairs 1 durability in 20 seconds"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 181,
+                "min": 180,
+                "max": 230,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 7,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 17,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

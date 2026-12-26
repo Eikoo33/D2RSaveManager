@@ -214,6 +214,32 @@
                   "Résistance au Froid : +20%",
                   "Résistance à la Foudre : +24%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 115,
+                    "min": 75,
+                    "max": 125,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 20,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 24,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": "Natalya's Odium",
@@ -853,6 +879,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 59,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -915,6 +959,24 @@
                     "stat": "magicFind",
                     "property": 3,
                     "value": 30
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 58,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -981,6 +1043,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 75,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1045,6 +1125,16 @@
                   "+30% de chances de coup mortel",
                   "+10 à toutes les résistances"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 51,
+                    "min": 40,
+                    "max": 60,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1105,6 +1195,16 @@
                   "Dégâts contre les Morts-vivants : +100%",
                   "+30% de chances de coup mortel",
                   "+10 à toutes les résistances"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 45,
+                    "min": 40,
+                    "max": 60,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1402,6 +1502,16 @@
                   "+100% de dégâts supplémentaires",
                   "-8 à la défense",
                   "+15 à la Dextérité"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 100,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1780,6 +1890,16 @@
                   "+10 à la Dextérité",
                   "Dégâts réduits de 3",
                   "L’adversaire subit des dégâts de 8"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 96,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2163,6 +2283,16 @@
                   "Dégâts réduits de 2",
                   "+50% des dégâts subis sont soustraits au mana"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 47,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2220,6 +2350,16 @@
                   "+10 à toutes les résistances",
                   "Dégâts réduits de 2",
                   "+50% des dégâts subis sont soustraits au mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 47,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2285,6 +2425,16 @@
                   "+20% de chances de coup mortel",
                   "+25% de chances de blessures ouvertes",
                   "Empêche les monstres de guérir"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 162,
+                    "min": 130,
+                    "max": 200,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2353,6 +2503,24 @@
                   "Immobilise l’adversaire +3",
                   "+110 à la défense",
                   "+35 à la Dextérité"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 110,
+                    "min": 75,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 173,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2585,6 +2753,15 @@
                   "5% de mana volé à chaque coup",
                   "10% de vie volée à chaque coup"
                 ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 3,
+                    "min": 2,
+                    "max": 5,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 à la Force",
                   "+15 à la Force",
@@ -2649,6 +2826,15 @@
                   "Ajoute 50 à 75 pts de dégâts de Foudre",
                   "5% de mana volé à chaque coup",
                   "10% de vie volée à chaque coup"
+                ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 2,
+                    "min": 2,
+                    "max": 5,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 à la Force",

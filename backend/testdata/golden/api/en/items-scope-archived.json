@@ -312,6 +312,16 @@
                   "Monster Cold Immunity is Sundered",
                   "Cold Resist -70%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -792,6 +802,32 @@
                     "value": 36
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 36,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 92,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -852,6 +888,16 @@
                   "Damage Reduced by 1",
                   "Magic Damage Reduced by 1",
                   "-1 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1316,6 +1362,24 @@
                   "+5 to Mana after each Kill",
                   "+1 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 5,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 89,
+                    "min": 80,
+                    "max": 130,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1387,6 +1451,24 @@
                   "+20% Enhanced Defense",
                   "+20 to Dexterity",
                   "+20 to Energy"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 162,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 7,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1560,6 +1642,16 @@
                   "24% Better Chance of Getting Magic Items",
                   "Requirements -30%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 6,
+                    "min": 5,
+                    "max": 12,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+30% Faster Hit Recovery"
                 ],
@@ -1658,6 +1750,16 @@
                   "+15 to Dexterity",
                   "Half Freeze Duration",
                   "56% Extra Gold from Monsters"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 47,
+                    "min": 45,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "Adds 131-252 cold damage",
@@ -1895,6 +1997,24 @@
                     "value": 40
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 19,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 240,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2021,6 +2141,16 @@
                   "+15 Defense",
                   "+15 to Dexterity",
                   "Attacker Takes Damage of 94 (Based on Character Level)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 139,
+                    "min": 120,
+                    "max": 150,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2494,6 +2624,48 @@
                     "value": 6
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 20,
+                    "min": 10,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 3,
+                    "min": 1,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 6,
+                    "min": 3,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 1,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 5,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2557,6 +2729,24 @@
                   "+19 Defense",
                   "+5% to Maximum Poison Resist",
                   "Poison Resist +30%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 19,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 154,
+                    "min": 130,
+                    "max": 160,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

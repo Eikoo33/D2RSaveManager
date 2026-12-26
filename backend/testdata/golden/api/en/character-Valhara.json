@@ -73,6 +73,24 @@
               "+110 Defense",
               "+35 to Dexterity"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 110,
+                "min": 75,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 173,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -818,6 +836,32 @@
               "Poison Resist +70%",
               "Level 3 Venom (5/20 Charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 140,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 27,
+                "min": 25,
+                "max": 30,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 10,
+                "min": 8,
+                "max": 10,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -876,6 +920,32 @@
               "Fire Resist +19%",
               "Level 23 Enchant (14/20 Charges)",
               "Repairs 1 durability in 20 seconds"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 216,
+                "min": 180,
+                "max": 230,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 12,
+                "min": 7,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 19,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -938,6 +1008,16 @@
               "+185% Enhanced Defense",
               "+20 Maximum Stamina",
               "Requirements -25%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 185,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1318,6 +1398,16 @@
               "+60 to Life",
               "Physical Damage Received Reduced by 30%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 185,
+                "min": 180,
+                "max": 220,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1505,6 +1595,24 @@
                 "value": 15
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 20,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1672,6 +1780,48 @@
                     "stat": "magicFind",
                     "property": 6,
                     "value": 35
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 49,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 3,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 35,
+                    "min": 15,
+                    "max": 35,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 25,
+                    "min": 25,
+                    "max": 50,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -2170,6 +2320,16 @@
               "+15 to Dexterity",
               "Attacker Takes Damage of 90 (Based on Character Level)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 125,
+                "min": 120,
+                "max": 150,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -2230,6 +2390,32 @@
               "Attacker Takes Damage of 5",
               "48% Better Chance of Getting Magic Items"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 48,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 176,
+                "min": 150,
+                "max": 190,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 5,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -2287,6 +2473,16 @@
               "+181% Enhanced Defense",
               "Fire Resist +24%",
               "Half Freeze Duration"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 181,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

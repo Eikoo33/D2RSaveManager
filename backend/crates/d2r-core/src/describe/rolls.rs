@@ -1,0 +1,634 @@
+//! Rolls of a unique or set item: for each value the game picked when it made the item, the
+//! value the item holds and the range the tables give it.
+
+use d2r_save::item::{Item, ItemStat, QualityData};
+use serde::Serialize;
+
+use super::item_describer::ItemDescriber;
+use super::stats::{Properties, StatKey};
+use crate::language::Language;
+use crate::properties::Property;
+use crate::properties::ranges::{Carrier, Roll};
+
+/// Where the card of the item shows a value picked by the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RollPlace {
+    /// A line of `DescribedItem.properties`.
+    Properties,
+    /// A line of `DescribedItem.setBonuses`.
+    SetBonuses,
+    /// The number of sockets, `DescribedItem.sockets`.
+    Sockets,
+}
+
+/// A value the game picked between two bounds when it made the item.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RolledValue {
+    /// Where the card shows the value.
+    pub place: RollPlace,
+    /// Index of its line in the list `place` names; absent when the card has none: the sockets,
+    /// a roll the item does not hold, a damage that a socketed item hides.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line: Option<usize>,
+    /// Value the item holds, without what its sockets add; `None` when it holds none, as an
+    /// item made with older tables.
+    pub value: Option<i32>,
+    /// Lowest value the game picks.
+    pub min: i32,
+    /// Highest value the game picks, the best one.
+    pub max: i32,
+    /// Whether `value` is between `min` and `max`; false without value.
+    pub in_range: bool,
+    /// Text of the roll alone when no line shows it, the sockets left out: with `value`, or with
+    /// the lowest value when the item holds none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+/// Where the values of some properties are looked for: the stats the item saves for them, and
+/// the lines the card shows for these stats.
+#[derive(Clone, Copy)]
+struct Held<'a> {
+    place: RollPlace,
+    stats: &'a [ItemStat],
+    /// The stats each line describes.
+    lines: &'a [Vec<StatKey>],
+    /// Index of the first of these lines in the list `place` names.
+    first_line: usize,
+}
+
+impl ItemDescriber<'_> {
+    /// The rolls of `item`, whose card shows `properties`, then the lists of bonuses
+    /// `set_bonuses` one after another, in `language`.
+    pub(super) fn rolls(
+        &self,
+        item: &Item,
+        properties: &Properties,
+        set_bonuses: &[Properties],
+        language: Language,
+    ) -> Vec<RolledValue> {
+        let tables = self.uniques_and_sets;
+        let (own, bonuses): (&[Property], &[(u8, Property)]) = match item.quality {
+            QualityData::Unique { row } => (
+                tables.unique(row).map_or(&[], |unique| &unique.properties),
+                &[],
+            ),
+            QualityData::Set { row } => tables
+                .set_item(row)
+                .map_or((&[], &[]), |item| (&item.properties, &item.own_bonuses)),
+            _ => (&[], &[]),
+        };
+        let held = Held {
+            place: RollPlace::Properties,
+            stats: &item.stats,
+            lines: &properties.stats,
+            first_line: 0,
+        };
+        let own = own.iter().map(|property| (property, held));
+        let bonuses = bonuses
+            .iter()
+            .map(|(list, property)| (property, set_bonus_list(item, set_bonuses, *list)));
+        own.chain(bonuses)
+            .filter_map(|(property, held)| {
+                self.rolled_value(property, item.total_sockets, held, language)
+            })
+            .collect()
+    }
+
+    /// The roll of `property`, whose value is in `held`, or is the number `sockets` of sockets.
+    fn rolled_value(
+        &self,
+        property: &Property,
+        sockets: u32,
+        held: Held,
+        language: Language,
+    ) -> Option<RolledValue> {
+        let Roll { carrier, min, max } = self.properties.roll(self.codec, property)?;
+        let (place, line, value, text) = match carrier {
+            Carrier::Sockets => {
+                let sockets = i32::try_from(sockets).expect("a number of sockets");
+                (RollPlace::Sockets, None, Some(sockets), None)
+            }
+            Carrier::Stats { ids, layer } => {
+                let stat = ids.iter().find_map(|&id| {
+                    held.stats
+                        .iter()
+                        .find(|stat| (stat.id, stat.layer) == (id, layer))
+                });
+                let value = stat.map(|stat| stat.value);
+                // no text: the card never shows this value (the durability)
+                let text = self.roll_text(property, value.unwrap_or(min), layer, language)?;
+                let line = stat.and_then(|stat| {
+                    held.lines
+                        .iter()
+                        .position(|line| line.contains(&(stat.id, layer)))
+                });
+                let text = line.is_none().then_some(text);
+                (
+                    held.place,
+                    line.map(|line| held.first_line + line),
+                    value,
+                    text,
+                )
+            }
+        };
+        Some(RolledValue {
+            place,
+            line,
+            value,
+            min,
+            max,
+            in_range: value.is_some_and(|value| (min..=max).contains(&value)),
+            text,
+        })
+    }
+
+    /// Text of the roll `property` alone, of value `value`, its stats on the layer `layer`.
+    fn roll_text(
+        &self,
+        property: &Property,
+        value: i32,
+        layer: i32,
+        language: Language,
+    ) -> Option<String> {
+        let stats: Vec<ItemStat> = self
+            .properties
+            .stats(self.codec, property)
+            .into_iter()
+            .map(|stat| ItemStat {
+                layer,
+                value,
+                ..stat
+            })
+            .collect();
+        // no roll of a unique or set item is a value per level: any level gives the same text
+        self.describe_stats(&stats, 1, language).into_iter().next()
+    }
+}
+
+/// The list `list`, from 1 to 5, of the set bonuses of `item`, whose lists saved are shown by
+/// `set_bonuses`; empty when the item does not save it (its bit of the mask is 0).
+fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -> Held<'a> {
+    let saved = |list: u8| item.set_bonus_mask & (1 << (list - 1)) != 0;
+    // only the lists saved are in the item: their rank is not their number
+    let rank = (1..list).filter(|&before| saved(before)).count();
+    let (stats, lines) = saved(list)
+        .then_some(rank)
+        .and_then(|rank| item.set_bonus_stats.get(rank).zip(set_bonuses.get(rank)))
+        .map_or((&[][..], &[][..]), |(stats, shown)| (stats, &shown.stats));
+    Held {
+        place: RollPlace::SetBonuses,
+        stats,
+        lines,
+        first_line: set_bonuses
+            .iter()
+            .take(rank)
+            .map(|shown| shown.lines.len())
+            .sum(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemStat, QualityData};
+
+    use super::{Carrier, Property, RollPlace, RolledValue};
+    use crate::describe::described_item::DescribedItem;
+    use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
+    use crate::language::Language::En;
+
+    // itemstatcost.txt
+    const MINDAMAGE: i32 = 21;
+    const MAXMANA: i32 = 9;
+    const ITEM_ARMOR_PERCENT: i32 = 16;
+    const ITEM_MAXDAMAGE_PERCENT: i32 = 17;
+    const ITEM_MINDAMAGE_PERCENT: i32 = 18;
+    const SECONDARY_MINDAMAGE: i32 = 23;
+    const SECONDARY_MAXDAMAGE: i32 = 24;
+    const FIRERESIST: i32 = 39;
+    const POISONRESIST: i32 = 45;
+    const MAXDURABILITY: i32 = 73;
+    const ITEM_ATTACKERTAKESDAMAGE: i32 = 78;
+    const ITEM_MAGICBONUS: i32 = 80;
+    const ITEM_SINGLESKILL: i32 = 107;
+
+    // skills.txt
+    const FIRE_MASTERY: i32 = 61;
+    const LIGHTNING_MASTERY: i32 = 63;
+    const COLD_MASTERY: i32 = 65;
+
+    /// Identified item of the base `code` and of the row `quality`, holding the stats
+    /// `(id, layer, value)`.
+    fn item(code: &str, quality: QualityData, stats: &[(i32, i32, i32)]) -> Item {
+        Item {
+            code: code.to_owned(),
+            quality,
+            stats: self::stats(stats),
+            ..Item::new(FLAG_IDENTIFIED)
+        }
+    }
+
+    fn stats(stats: &[(i32, i32, i32)]) -> Vec<ItemStat> {
+        stats
+            .iter()
+            .map(|&(id, layer, value)| ItemStat { id, layer, value })
+            .collect()
+    }
+
+    /// Unique `row` of `uniqueitems.txt`, of the base `code`.
+    fn unique(code: &str, row: u16, stats: &[(i32, i32, i32)]) -> Item {
+        item(code, QualityData::Unique { row }, stats)
+    }
+
+    fn describe(item: &Item) -> DescribedItem {
+        ItemDescriber::game(GameKind::Warlock).describe_item(item, 50, En)
+    }
+
+    /// The roll of the line `line` of the properties, in its range from `min` to `max`.
+    fn roll(line: usize, value: i32, min: i32, max: i32) -> RolledValue {
+        RolledValue {
+            place: RollPlace::Properties,
+            line: Some(line),
+            value: Some(value),
+            min,
+            max,
+            in_range: true,
+            text: None,
+        }
+    }
+
+    #[test]
+    fn each_roll_of_a_unique_gives_its_line_its_value_and_its_range() {
+        // War Traveler: 30 to 50 % of magic find, 150 to 190 % of defense, 5 to 10 damage to the
+        // attacker; its other values are fixed
+        let war_traveler = describe(&unique(
+            "xtb",
+            240,
+            &[
+                (ITEM_ARMOR_PERCENT, 0, 190),
+                (ITEM_ATTACKERTAKESDAMAGE, 0, 5),
+                (ITEM_MAGICBONUS, 0, 38),
+            ],
+        ));
+        assert_eq!(
+            war_traveler.properties,
+            [
+                "+190% Enhanced Defense",
+                "Attacker Takes Damage of 5",
+                "38% Better Chance of Getting Magic Items",
+            ]
+        );
+        // in the order of the columns of the table
+        assert_eq!(
+            war_traveler.rolls,
+            [
+                roll(2, 38, 30, 50),
+                roll(0, 190, 150, 190),
+                roll(1, 5, 5, 10)
+            ]
+        );
+    }
+
+    #[test]
+    fn a_value_outside_its_range_is_served_and_marked() {
+        // The Atlantian of a reference save, made with older tables: 207 % of damage, where the
+        // table now gives 250 to 300
+        let [low, best, high] = [207, 300, 301].map(|value| {
+            let damage = [
+                (ITEM_MAXDAMAGE_PERCENT, 0, value),
+                (ITEM_MINDAMAGE_PERCENT, 0, value),
+            ];
+            describe(&unique("9wd", 161, &damage)).rolls.remove(0)
+        });
+        assert_eq!(best, roll(0, 300, 250, 300));
+        for (value, roll_held) in [(207, low), (301, high)] {
+            let expected = RolledValue {
+                in_range: false,
+                ..roll(0, value, 250, 300)
+            };
+            assert_eq!(roll_held, expected);
+        }
+    }
+
+    /// The roll from `min` to `max` of a property the item does not hold, of text `text`.
+    fn missing(text: &str, min: i32, max: i32) -> RolledValue {
+        RolledValue {
+            place: RollPlace::Properties,
+            line: None,
+            value: None,
+            min,
+            max,
+            in_range: false,
+            text: Some(text.to_owned()),
+        }
+    }
+
+    #[test]
+    fn a_roll_the_item_does_not_hold_is_served_with_its_text_at_its_lowest_value() {
+        // Seraph's Hymn: a skill tree, whose layer in the table is not that of the save; the
+        // percents and the attack ratings against the demons and the undead
+        assert_eq!(
+            describe(&unique("amu", 302, &[])).rolls,
+            [
+                missing("+1 to Defensive Auras (Paladin Only)", 1, 2),
+                missing("+25% Damage to Demons", 25, 50),
+                missing("+25% Damage to Undead", 25, 50),
+                missing("+150 to Attack Rating against Demons", 150, 250),
+                missing("+150 to Attack Rating against Undead", 150, 250),
+            ]
+        );
+        // a property of several stats has the text of all of them: Mara's Kaleidoscope
+        assert_eq!(
+            describe(&unique("amu", 272, &[])).rolls,
+            [missing("All Resistances +20", 20, 30)]
+        );
+    }
+
+    #[test]
+    fn a_roll_of_a_stat_the_game_does_not_describe_is_left_out() {
+        // Umbral Disk: 40 to 50 % of defense, and 10 to 15 durability, which has no text
+        let umbral_disk = |stats: &[(i32, i32, i32)]| describe(&unique("sml", 95, stats)).rolls;
+        assert_eq!(
+            umbral_disk(&[(ITEM_ARMOR_PERCENT, 0, 45), (MAXDURABILITY, 0, 12)]),
+            [roll(0, 45, 40, 50)]
+        );
+        assert_eq!(umbral_disk(&[]), [missing("+40% Enhanced Defense", 40, 50)]);
+    }
+
+    #[test]
+    fn a_roll_of_sockets_is_the_number_of_sockets_of_the_item() {
+        // Crown of Ages: 1 or 2 sockets, its last property
+        let sockets = |total_sockets| {
+            let crown = Item {
+                total_sockets,
+                ..unique("urn", 344, &[])
+            };
+            describe(&crown).rolls.pop()
+        };
+        let expected = |value, in_range| {
+            Some(RolledValue {
+                place: RollPlace::Sockets,
+                line: None,
+                in_range,
+                ..roll(0, value, 1, 2)
+            })
+        };
+        assert_eq!(sockets(2), expected(2, true));
+        assert_eq!(sockets(0), expected(0, false));
+    }
+
+    #[test]
+    fn a_set_item_has_rolls_too() {
+        // Tal Rasha's Lidless Eye: 1 or 2 levels of three masteries
+        let eye = item(
+            "oba",
+            QualityData::Set { row: 78 },
+            &[
+                (ITEM_SINGLESKILL, FIRE_MASTERY, 2),
+                (ITEM_SINGLESKILL, LIGHTNING_MASTERY, 1),
+                (ITEM_SINGLESKILL, COLD_MASTERY, 1),
+            ],
+        );
+        let eye = describe(&eye);
+        assert_eq!(
+            eye.properties,
+            [
+                "+2 to Fire Mastery (Sorceress Only)",
+                "+1 to Lightning Mastery (Sorceress Only)",
+                "+1 to Cold Mastery (Sorceress Only)",
+            ]
+        );
+        assert_eq!(
+            eye.rolls,
+            [roll(0, 2, 1, 2), roll(1, 1, 1, 2), roll(2, 1, 1, 2)]
+        );
+    }
+
+    /// Civerb's Ward holding `own` and, with the other items of its set, the lists `bonuses`:
+    /// 21 or 22 mana is the list 1 (bit 0 of `mask`), 25 or 26 % of poison resistance the list 2.
+    fn civerbs_ward(
+        own: &[(i32, i32, i32)],
+        mask: u8,
+        bonuses: &[(i32, i32, i32)],
+    ) -> DescribedItem {
+        describe(&Item {
+            set_bonus_mask: mask,
+            set_bonus_stats: bonuses.iter().map(|&bonus| stats(&[bonus])).collect(),
+            ..item("lrg", QualityData::Set { row: 0 }, own)
+        })
+    }
+
+    #[test]
+    fn the_roll_of_a_set_bonus_is_read_in_its_list_and_shown_on_a_line_of_the_set_bonuses() {
+        let on_bonus = |expected: RolledValue| RolledValue {
+            place: RollPlace::SetBonuses,
+            ..expected
+        };
+        let ward = civerbs_ward(&[], 0b11, &[(MAXMANA, 0, 22), (POISONRESIST, 0, 26)]);
+        assert_eq!(ward.set_bonuses, ["+22 to Mana", "Poison Resist +26%"]);
+        assert_eq!(
+            ward.rolls,
+            [on_bonus(roll(0, 22, 21, 22)), on_bonus(roll(1, 26, 25, 26))]
+        );
+        // the list 2 alone: the mana the item holds itself is not that of its bonus
+        let ward = civerbs_ward(&[(MAXMANA, 0, 22)], 0b10, &[(POISONRESIST, 0, 25)]);
+        assert_eq!(
+            ward.rolls,
+            [
+                on_bonus(missing("+21 to Mana", 21, 22)),
+                on_bonus(roll(0, 25, 25, 26))
+            ]
+        );
+    }
+
+    #[test]
+    fn a_roll_is_written_with_the_names_of_the_api() {
+        assert_eq!(
+            serde_json::to_string(&roll(2, 38, 30, 50)).expect("serializable"),
+            r#"{"place":"properties","line":2,"value":38,"min":30,"max":50,"inRange":true}"#
+        );
+        assert_eq!(
+            serde_json::to_string(&missing("+21 to Mana", 21, 22)).expect("serializable"),
+            r#"{"place":"properties","value":null,"min":21,"max":22,"inRange":false,"text":"+21 to Mana"}"#
+        );
+        let places = [RollPlace::SetBonuses, RollPlace::Sockets];
+        assert_eq!(
+            serde_json::to_string(&places).expect("serializable"),
+            r#"["setBonuses","sockets"]"#
+        );
+    }
+
+    #[test]
+    fn a_property_of_the_sockets_is_no_part_of_a_roll() {
+        // Mara's Kaleidoscope with a jewel of 10 % of fire resistance, for the rule: the card
+        // shows their sum, the roll is the value of the amulet
+        let resistances = [39, 41, 43, 45].map(|id| (id, 0, 25));
+        let jewel = item(
+            "jew",
+            QualityData::Magic {
+                prefix: 0,
+                suffix: 0,
+            },
+            &[(FIRERESIST, 0, 10)],
+        );
+        let amulet = unique("amu", 272, &resistances);
+        let plain = describe(&amulet);
+        assert_eq!(plain.properties, ["All Resistances +25"]);
+        assert_eq!(plain.rolls, [roll(0, 25, 20, 30)]);
+        let socketed = describe(&Item {
+            socketed: vec![jewel],
+            ..amulet
+        });
+        assert_eq!(socketed.properties[2], "Fire Resist +35%");
+        assert_eq!(socketed.rolls, [roll(2, 25, 20, 30)]);
+        assert_eq!(socketed.socketed[0].rolls, []);
+    }
+
+    #[test]
+    fn the_two_ends_of_a_damage_are_two_rolls_on_one_line() {
+        // Cliffkiller, a bow: its damages are those of a weapon held in both hands
+        let cliffkiller = describe(&unique(
+            "8l8",
+            193,
+            &[
+                (ITEM_MAXDAMAGE_PERCENT, 0, 200),
+                (ITEM_MINDAMAGE_PERCENT, 0, 200),
+                (SECONDARY_MINDAMAGE, 0, 7),
+                (SECONDARY_MAXDAMAGE, 0, 22),
+            ],
+        ));
+        assert_eq!(
+            cliffkiller.properties,
+            ["+200% Enhanced Damage", "Adds 7-22 damage"]
+        );
+        assert_eq!(
+            cliffkiller.rolls,
+            [
+                roll(0, 200, 190, 230),
+                roll(1, 7, 5, 10),
+                roll(1, 22, 20, 30)
+            ]
+        );
+    }
+
+    #[test]
+    fn a_negative_range_keeps_the_order_of_the_table() {
+        // the sunder charm Flame Rift
+        let charm = |value| describe(&unique("cm3", 402, &[(FIRERESIST, 0, value)])).rolls;
+        assert_eq!(charm(-75), [roll(0, -75, -90, -70)]);
+        let out = RolledValue {
+            in_range: false,
+            ..roll(0, -69, -90, -70)
+        };
+        assert_eq!(charm(-69), [out]);
+    }
+
+    #[test]
+    fn an_item_without_a_known_row_or_of_another_quality_has_no_roll() {
+        let magic_find = [(ITEM_MAGICBONUS, 0, 38)];
+        for quality in [
+            QualityData::Unique { row: 9999 },
+            QualityData::Set { row: 9999 },
+            QualityData::Magic {
+                prefix: 0,
+                suffix: 0,
+            },
+            QualityData::Superior { row: 0 },
+        ] {
+            assert_eq!(describe(&item("xtb", quality, &magic_find)).rolls, []);
+        }
+    }
+
+    #[test]
+    fn a_property_unknown_to_the_tables_has_no_roll() {
+        // Crow Caw: `*charged`, from 3 to 5, is not in `properties.txt`
+        assert_eq!(
+            describe(&unique("xcl", 214, &[(ITEM_ARMOR_PERCENT, 0, 160)])).rolls,
+            [roll(0, 160, 150, 180)]
+        );
+    }
+
+    #[test]
+    fn the_rolls_of_the_game_are_read_as_the_item_saves_them() {
+        for (kind, expected) in [(GameKind::Expansion, 690), (GameKind::Warlock, 810)] {
+            let ItemDescriber {
+                codec,
+                properties,
+                uniques_and_sets,
+                ..
+            } = ItemDescriber::game(kind);
+            let bonus = |(_, bonus): &(u8, Property)| bonus.clone();
+            // the lists saved together: the properties of each row, its own set bonuses
+            let mut lists: Vec<Vec<Property>> = Vec::new();
+            lists.extend(
+                uniques_and_sets
+                    .uniques()
+                    .iter()
+                    .map(|row| row.properties.clone()),
+            );
+            for row in uniques_and_sets.set_items() {
+                lists.push(row.properties.clone());
+                lists.push(row.own_bonuses.iter().map(bonus).collect());
+            }
+            let mut rolls = 0;
+            for list in &lists {
+                for (rank, property) in list.iter().enumerate() {
+                    let roll = properties.roll(codec, property);
+                    let carrier = roll.as_ref().map(|roll| &roll.carrier);
+                    let Some(Carrier::Stats { ids, layer }) = carrier else {
+                        continue;
+                    };
+                    rolls += 1;
+                    // a missing roll is never a value of 0, which an item does not save
+                    let bounds = (property.value.signum(), property.max.signum());
+                    assert!([(1, 1), (-1, -1)].contains(&bounds), "{property:?}");
+                    for id in ids {
+                        // the text shows the value saved: neither a value per level nor a
+                        // description function that converts it
+                        let stat = codec.stat(*id).expect("a stat");
+                        assert!(!stat.name.contains("perlevel"), "{property:?}");
+                        assert!(
+                            ![5, 10, 11, 17, 18].contains(&stat.desc_func),
+                            "{property:?}"
+                        );
+                    }
+                    // no other property of the list adds to the value saved
+                    let twins = list.iter().filter(|other| {
+                        (&other.code, other.param) == (&property.code, property.param)
+                    });
+                    assert_eq!(twins.count(), 1, "{property:?}");
+                    let others = list.iter().enumerate().filter(|&(other, _)| other != rank);
+                    for stat in others.flat_map(|(_, other)| properties.stats(codec, other)) {
+                        let same = ids.contains(&stat.id) & (stat.layer == *layer);
+                        assert!(!same, "{property:?}");
+                    }
+                }
+            }
+            assert_eq!(rolls, expected, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_value_whose_line_is_hidden_is_served_with_its_own_text() {
+        // Cliffkiller with a jewel of 3 minimum damage: the card then shows the damages of a
+        // weapon held in one hand only
+        let quality = QualityData::Magic {
+            prefix: 0,
+            suffix: 0,
+        };
+        let jewel = item("jew", quality, &[(MINDAMAGE, 0, 3)]);
+        let mut cliffkiller = unique("8l8", 193, &[(SECONDARY_MINDAMAGE, 0, 7)]);
+        cliffkiller.socketed = vec![jewel];
+        let cliffkiller = describe(&cliffkiller);
+        assert_eq!(cliffkiller.properties, ["+3 to Minimum Damage"]);
+        let expected = RolledValue {
+            line: None,
+            text: Some("+7 to Minimum Damage".to_owned()),
+            ..roll(0, 7, 5, 10)
+        };
+        assert_eq!(cliffkiller.rolls[1], expected);
+    }
+}

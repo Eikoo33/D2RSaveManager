@@ -127,6 +127,24 @@
               "Adds 1-10 lightning damage",
               "+10 to Strength"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 134,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 105,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -187,6 +205,16 @@
               "Slows Target by 25%",
               "+15 to Strength",
               "+8 to Dexterity"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 38,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -308,6 +336,15 @@
               "Adds 50-75 lightning damage",
               "5% Mana stolen per hit",
               "10% Life stolen per hit"
+            ],
+            "rolls": [
+              {
+                "place": "sockets",
+                "value": 2,
+                "min": 2,
+                "max": 5,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "+15 to Strength",
@@ -486,6 +523,16 @@
               "Cold Resist +15%",
               "Cannot Be Frozen"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 99,
+                "min": 80,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -543,6 +590,16 @@
               "+50% Deadly Strike",
               "Hit Blinds Target",
               "Slows Target by 30%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 205,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -782,6 +839,16 @@
               "+20 Lightning Absorb",
               "Attacker Takes Lightning Damage of 25"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 214,
+                "min": 180,
+                "max": 220,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -838,6 +905,16 @@
               "Poison Resist +90%",
               "Poison Length Reduced by 50%",
               "+2 to Light Radius"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 88,
+                "min": 60,
+                "max": 100,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -955,6 +1032,24 @@
               "+245 to Attack Rating",
               "Prevent Monster Heal",
               "Replenish Life +20"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 245,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 181,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1135,6 +1230,16 @@
               "All Resistances +15",
               "+4 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 64,
+                "min": 60,
+                "max": 80,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1196,6 +1301,16 @@
               "+30 to Mana",
               "+3 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 72,
+                "min": 60,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1256,6 +1371,16 @@
               "+100% Damage to Undead",
               "+30% Deadly Strike",
               "All Resistances +10"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 45,
+                "min": 40,
+                "max": 60,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1375,6 +1500,16 @@
               "Damage Reduced by 2",
               "+50% Damage Taken Goes To Mana"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 47,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1433,6 +1568,16 @@
               "+175% Enhanced Defense",
               "Poison Resist +75%",
               "Level 6 Poison Explosion (30/40 Charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 175,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1493,6 +1638,16 @@
               "+37% Damage Taken Goes To Mana",
               "10% Better Chance of Getting Magic Items",
               "Requirements -20%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 10,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "+60 Defense",
@@ -1557,6 +1712,16 @@
               "Cold Resist +40%",
               "+5 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 40,
+                "min": 40,
+                "max": 50,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "+15 to Energy",
               "+15 to Energy",
@@ -1616,6 +1781,16 @@
               "+100% Enhanced Damage",
               "-8 Defense",
               "+15 to Dexterity"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 100,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

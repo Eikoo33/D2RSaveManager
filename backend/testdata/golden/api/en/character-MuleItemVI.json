@@ -71,6 +71,55 @@
               "4% Mana stolen per hit",
               "+7 Lightning Absorb"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 214,
+                "min": 190,
+                "max": 240,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 119,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 269,
+                "min": 200,
+                "max": 300,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 7,
+                "min": 3,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 4,
+                "min": 3,
+                "max": 6,
+                "inRange": true
+              },
+              {
+                "place": "sockets",
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -187,6 +236,16 @@
               "+1% Deadly Strike (Based on Character Level)",
               "All Resistances +40"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 153,
+                "min": 150,
+                "max": 170,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -247,6 +306,16 @@
               "Magic Damage Reduced by 9",
               "Cannot Be Frozen"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 9,
+                "min": 7,
+                "max": 11,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -304,6 +373,16 @@
               "Slows Target by 25%",
               "+15 to Strength",
               "+8 to Dexterity"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 33,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -648,6 +727,40 @@
               "Replenish Life +16",
               "+5 Fire Absorb"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 117,
+                "min": 100,
+                "max": 130,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 5,
+                "min": 5,
+                "max": 11,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 6,
+                "min": 4,
+                "max": 8,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 16,
+                "min": 10,
+                "max": 18,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -763,6 +876,16 @@
               "+15% to Maximum Fire Resist",
               "Fire Resist +45%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 13,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -820,6 +943,15 @@
               "Adds 50-75 lightning damage",
               "5% Mana stolen per hit",
               "10% Life stolen per hit"
+            ],
+            "rolls": [
+              {
+                "place": "sockets",
+                "value": 3,
+                "min": 2,
+                "max": 5,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "+15 to Strength",
@@ -885,6 +1017,16 @@
               "+10 to Strength",
               "+10 to Dexterity",
               "+33 to Mana"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 33,
+                "min": 25,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1074,6 +1216,16 @@
               "All Resistances +40",
               "+5 to Mana after each Kill"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 150,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1198,6 +1350,16 @@
               "Fire Resist +75%",
               "Magic Damage Reduced by 5"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 102,
+                "min": 80,
+                "max": 120,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1258,6 +1420,16 @@
               "Damage Reduced by 3",
               "Magic Damage Reduced by 3",
               "100% Extra Gold from Monsters"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 102,
+                "min": 100,
+                "max": 120,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1322,6 +1494,16 @@
               "+25% Chance of Open Wounds",
               "Prevent Monster Heal"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 162,
+                "min": 130,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1382,6 +1564,16 @@
               "+173% Enhanced Defense",
               "+15 to Dexterity"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 173,
+                "min": 150,
+                "max": 180,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1439,6 +1631,16 @@
               "Freezes target +3",
               "Cannot Be Frozen",
               "Level 9 Frozen Orb (20/50 Charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 162,
+                "min": 150,
+                "max": 180,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1555,6 +1757,16 @@
               "6% Mana stolen per hit",
               "+80% Chance of Open Wounds"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 93,
+                "min": 80,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1616,6 +1828,16 @@
               "+250 poison damage over 6 seconds",
               "Poison Resist +50%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 151,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1676,6 +1898,16 @@
               "10% Life stolen per hit",
               "+50% Chance of Open Wounds",
               "25% Better Chance of Getting Magic Items"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 162,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

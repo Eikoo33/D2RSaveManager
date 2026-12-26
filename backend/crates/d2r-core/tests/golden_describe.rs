@@ -37,8 +37,8 @@ fn tier_name(tier: Tier) -> &'static str {
 }
 
 /// JSON of a described item: one key per field of `DescribedItem`, `null` for an
-/// absent value, the badges left out when there are none (as in the API), the socketed items
-/// described the same way.
+/// absent value, the badges and the rolls left out when there are none (as in the API), the
+/// socketed items described the same way.
 fn described_value(item: &DescribedItem) -> Value {
     let socketed: Vec<Value> = item.socketed.iter().map(described_value).collect();
     let mut value = json!({
@@ -76,6 +76,9 @@ fn described_value(item: &DescribedItem) -> Value {
     });
     if !item.badges.is_empty() {
         value["badges"] = json!(item.badges);
+    }
+    if !item.rolls.is_empty() {
+        value["rolls"] = json!(item.rolls);
     }
     sorted(value)
 }
