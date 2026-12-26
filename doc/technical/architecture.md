@@ -678,13 +678,14 @@ Two values decide which own set bonus lists the active pieces unlock:
 
 | Function | Visibility | What it does |
 |---|---|---|
-| `character_totals(tables, character, WeaponSet)`, `mercenary_totals` | public | the totals of every stat of the active items (`StatTotals`), weapon set I or II. Per level stats resolved by `op` 2 of `itemstatcost.txt` (`StatDef.op` / `op_stat1`) |
+| `character_totals(tables, character, WeaponSet)`, `mercenary_totals` | public | the totals of every stat of the active items (`StatTotals`), weapon set I or II. The totals are kept by stat and by layer. Per level stats resolved by `op` 2 of `itemstatcost.txt` (`StatDef.op` / `op_stat1`) |
 | `character_detailed_totals`, `mercenary_items_detailed_totals` | crate-internal | the same total and the totals of each source (`DetailedTotals`). The two functions above are taken from them. Read by `statistics` for the detail by source |
 | `mercenary_skill_bonuses(tables, character, skill_id)` | crate-internal | the levels each source of the mercenary adds to a skill (`item_allskills` and `item_nonclassskill` of that skill), from the raw stats of the sources (`source_stats`, shared with the totals). Read by `statistics::mercenary_variant_skill_level` |
 | `mercenary_source_stats(tables, character)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
 | `character_source_stats(tables, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
+| `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals and the raw stats of the sources |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
 | `character_unusable(tables, character, WeaponSet)`, `mercenary_unusable(tables, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
 | `known` | private | the items that the tables of the kind know (`CodecTables::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |

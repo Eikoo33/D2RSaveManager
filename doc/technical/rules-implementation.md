@@ -1028,7 +1028,9 @@ Names in the code and the API:
 |---|---|
 | the statistics of an item, of its runeword | `stats`, `runeword_stats` of the item |
 | the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
-| the totals of every statistic | `StatTotals`: statistic identifier → sum of the active items |
+| the totals of every statistic | `StatTotals`: statistic identifier and layer → sum of the active items |
+| the total of a statistic | `StatTotals::get`: the sum of its layers |
+| the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. The layer is the skill of an aura (`item_aura`). It is the skill and the level of a chance to cast |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
 | a part of a detail | `Contribution { source, value }` |
