@@ -80,7 +80,7 @@ Build, run and test.
 
 Windows delivery only.
 
-- [Windows delivery](doc/installation/windows-installer.md): the two executables, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary, published with each release.
+- [Windows delivery](doc/installation/windows-installer.md): the executables of the application, the overlay and WebView2 in the setup, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary, published with each release.
 
 ### Procedures ([doc/procedures/](doc/procedures/))
 
@@ -102,7 +102,7 @@ Manual procedures, one file each, followed by hand.
 - [Supporting a new save format version](doc/procedures/new-save-format.md): versions read today with their code branches, section offsets, `.d2i` tab header, what a version above 105 does today, steps (codec tables, header, items, stash, errors, graft, reference saves and golden files), checklist.
 - [New game mode](doc/procedures/new-game-mode.md): a kind of game after Reign of the Warlock (its softcore and hardcore modes): facts to collect in the game, decisions to ask, where a kind is named in each layer, steps (reference saves, `GameKind`, texts, personal stash size, contract, front end), checks, pitfalls (keys never renamed, files without a suffix), checklist.
 - [Adding a language](doc/procedures/new-language.md): what each of the two languages covers, decisions to ask first, steps for the backend (enum, translations, game string column), contract, golden files, front end (locales, class names, status icon patterns) and installer, what an unknown language code does today, checklist.
-- [Manual test of the Windows installer](doc/procedures/installer-manual-test.md): to follow on a Windows test account after every change of `installer/windows/D2RSaveManager.iss`: prerequisites, how to read the user variable `D2R_SETTINGS_FILE` and the log, then the cases with their steps and expected results (pages and options, data folder page, refused folders, data move, silent installation, uninstallation, updates), each with the requirement it checks.
+- [Manual test of the Windows installer](doc/procedures/installer-manual-test.md): to follow on a Windows test account after every change of `installer/windows/D2RSaveManager.iss`: prerequisites, how to read the user variable `D2R_SETTINGS_FILE` and the log, then the cases with their steps and expected results (pages and options, data folder page, refused folders, data move, silent installation, uninstallation, updates, game mode, overlay and WebView2), each with the requirement it checks.
 
 ### Versions ([doc/versions/](doc/versions/))
 

@@ -2787,6 +2787,8 @@ The data folder is the folder where the application keeps its settings, its hist
   |---|---|
   | the settings, when the new folder has settings too | merged: each setting of the old folder keeps its value, and the settings only the new folder has are kept |
   | the settings, otherwise | copied |
+  | the locks of the application and of the overlay | not copied. Each program creates its own again |
+  | the files of WebView2 | not copied. The overlay creates them again. Its recent searches are lost |
   | any other file, sub-folders included, that the new folder does not hold | copied |
   | any other file that the new folder already holds | replaced or kept, by the answer to the question below |
   | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
@@ -2844,6 +2846,22 @@ The data folder is the folder where the application keeps its settings, its hist
 
   - The lock of the game mode ([`EF-MOD-03`](#ef-mod-03)) is never changed by the installer.
   - A silent installation shows no page ([`EF-INS-03`](#ef-ins-03)). It writes a game mode only when the settings hold none. It writes the mode given as parameters, or Reign of the Warlock softcore without them.
+
+- <a id="ef-ins-06"></a>**EF-INS-06** Overlay and WebView2. The installer installs the overlay above the game with the application. The overlay needs WebView2, a component of Microsoft. Windows 11 already has it. When WebView2 is missing, the installer offers to install it with a box. The box is ticked. Its text is: "Download and install Microsoft Edge WebView2. It is missing from this computer. The overlay needs it. The rest of the application works without it." / "Télécharger et installer Microsoft Edge WebView2. Il manque sur cet ordinateur. L'overlay en a besoin. Le reste de l'application fonctionne sans lui."
+
+  | Case | What happens |
+  |---|---|
+  | WebView2 is there | no box. The installer downloads nothing |
+  | box ticked | the installer downloads WebView2 from Microsoft, then installs it for the user |
+  | box unticked, or download stopped by the user | WebView2 is not installed. The installation goes on |
+  | the download or the installation of WebView2 fails | a message says so and gives the address of WebView2. A silent installation shows no message. The installation goes on |
+  | silent installation | WebView2 is not installed, unless a parameter asks for it |
+
+  - Without WebView2, the application works and the overlay does not start.
+  - The box is offered at each installation while WebView2 is missing.
+  - An update or an uninstallation stops the overlay of the installation folder before it touches its files. It stops it even when the user started it by hand.
+  - An overlay started from another folder goes on.
+  - The uninstaller leaves WebView2 on the computer.
 
 ### 4.20 Collection
 
@@ -3389,7 +3407,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 ### 4.22 Overlay above the game
 
-The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The setup does not install it yet. Its program comes from a local build. Its page also runs in a browser.
+The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The installer installs it with the application ([`EF-INS-06`](#ef-ins-06)). Its page also runs in a browser.
 
 - <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
 
@@ -3502,6 +3520,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the overlay stops, then the application stops |
   | a window of the overlay is closed | the overlay stops |
+  | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
 
@@ -3574,6 +3593,7 @@ API errors are rendered in the interface language.
   - **Reinstallation**: it keeps the settings made in the interface.
   - **Data folder**: the installer lets the user choose it, updates included, and offers to move the data when it changes ([`EF-INS-01`](#ef-ins-01), [`EF-INS-02`](#ef-ins-02)).
   - **Game mode**: the installer asks the mode shown at the first start, and never changes a mode the settings already hold ([`EF-INS-05`](#ef-ins-05)).
+  - **Overlay**: the installer installs it, and offers to install WebView2 when it is missing ([`EF-INS-06`](#ef-ins-06)).
   - **Uninstaller**: it asks whether to delete the data, and keeps them by default ([`EF-INS-04`](#ef-ins-04)).
   - **Installation folder**: the installer lets the user choose it, updates included.
   - **A version already installed**, in that folder or another one:
