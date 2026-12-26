@@ -1,6 +1,8 @@
 //! Properties of the game (`properties.txt`): the stats a property code of the other tables
 //! (`gems.txt`, `sets.txt`…) gives to an item.
 
+pub mod ranges;
+
 use std::collections::HashMap;
 
 use d2r_save::item::ItemStat;
