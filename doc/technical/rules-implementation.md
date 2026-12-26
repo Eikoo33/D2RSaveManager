@@ -751,6 +751,8 @@ Both sides of the search go through `word_list`:
 
 `normalize` itself keeps the ligatures. It also gives the order of the names and the key of a runeword, which the search must not change.
 
+The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It writes the ligatures as two letters too. No sort uses it. Its callers are in [frontend.md](frontend.md#shared-helpers).
+
 ### Sockets in the searched text
 
 `SOCKET_WORDS` of `d2r-core` `search` is the only list of the words of the sockets. Its words are in lower case, without accents. `search::normalize` puts the searched text and the query in this form. So `châsse` and `chasse` are the same search.

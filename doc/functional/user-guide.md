@@ -423,7 +423,7 @@ Classic, the game without its expansions, is not supported: the application exis
 
 | Example | Meaning |
 |---|---|
-| `harlequin` | items with a word starting with "harlequin" (accents and case ignored) |
+| `harlequin` | items with a word starting with "harlequin" |
 | `fire resist` | both terms (AND) |
 | `ber\|jah` | either one (OR), without spaces around `\|` |
 | `ring -magic` | excludes "magic" |
@@ -432,7 +432,7 @@ Classic, the game without its expansions, is not supported: the application exis
 | `2 sockets` | items with exactly 2 sockets, filled or empty |
 | `"2 sockets\|3 sockets"` | items with exactly 2 or exactly 3 sockets |
 
-You can type `oeil` or `œil`: both find "Œil". It is the same for `ae` and `æ`.
+Every search ignores the accents and the capitals: this one, the filter of the characters, the filter of a sheet and **Find by name** in the Collection tab. In all of them, you can type `oeil` or `œil`: both find "Œil". It is the same for `ae` and `æ`.
 
 Search covers:
 - the name, base type and quality;

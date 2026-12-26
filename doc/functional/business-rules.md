@@ -1232,18 +1232,23 @@ The properties of an item are merged into one list, from four origins:
 
 ### Ligatures in the searched text
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02))
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COL-05`](functional-specification.md#ef-col-05))
 
 The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". A keyboard has no key for it. The rule is a choice of the application.
 
 - A ligature is searched as its two letters: `œ` as `oe`, `æ` as `ae`.
 - The rule holds for the searched text and for the words typed.
 - Capitals do not matter.
+- The rule holds for every search: the item search, the filter of the characters by name, the filter of a sheet and the search of the collection wall.
+
+In the item search:
 
 | Search | What it finds |
 |---|---|
 | `oeil`, `OEIL` or `œil` | the items with a word starting with "Œil" or "Oeil" |
 | `eil` | not "Œil": a word is found by its start |
+
+The other searches find the text anywhere in a word. There, `eil` finds "Œil".
 
 The order of the names does not follow this rule. In a list sorted by name, "Œ" comes after "Z".
 

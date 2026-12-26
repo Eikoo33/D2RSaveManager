@@ -189,6 +189,8 @@ The interface is a web application, served on the user's machine by the backend,
   | size of the room search on the mules ([`EF-MULE-04`](#ef-mule-04)) | "Free space" / "Place libre" | "any" / "toutes", then each item size |
   | sort | "Sort" / "Trier" | "Name" / "Nom", "Level" / "Niveau", "Last played" / "Dernière partie" |
 
+  The list keeps the characters whose name holds the text typed. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
+
   The values of "Free space" and "Sort" are never cut. Beside an open sheet, these two controls stand side by side on one line.
 
 - <a id="ef-pers-03"></a>**EF-PERS-03** Left menu:
@@ -258,7 +260,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
   - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it. It is shown only when the second set holds an item. It is never shown for a mule.
-  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count.
+  - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
     |---|---|
@@ -2989,7 +2991,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
       | "Found" / "Trouvés" | the entries found |
       | "No longer owned" / "Plus possédés" | the entries found but no longer owned |
   - A field finds the entries by their name: "Find by name" / "Chercher par nom".
-    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents.
+    - The wall keeps the entries whose name holds the text typed. Upper and lower case do not matter, nor do accents. "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
     - The search and the filter apply together. A group left without any entry is hidden.
     - The numbers of the headings and of the filter buttons do not change with the search.
     - Every group is unfolded during the search. "Collapse all" is disabled. The folded groups come back when the field is empty.

@@ -1332,7 +1332,7 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 
 **The search.** The field "Find by name" (`collection.wall.search`, placeholder `collection.wall.searchPlaceholder`) keeps the entries whose name holds the text typed.
 
-- `filterByName(groups, text)` of `collectionWall.ts` prunes the tree that the filter left. It ignores case, accents and the outer spaces (`normalizeSearchText` of `searchText.ts`).
+- `filterByName(groups, text)` of `collectionWall.ts` prunes the tree that the filter left. It ignores case, accents and the outer spaces. It reads a ligature as its two letters (`normalizeSearchText` of `searchText.ts`).
 - The counts of the headings and of the filter do not follow the search.
 - `useCollapsedGroups` shows every group unfolded while a search runs. The groups remembered do not change.
 - The text is not remembered.
@@ -4049,7 +4049,7 @@ A function needed by several components lives in one module of `src/`, never cop
 
 | Function | Module | What it does | Used by |
 |---|---|---|---|
-| `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, `itemFilter`, the search by name of the collection wall (`collectionWall.ts`) |
+| `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case, `œ` written `oe` and `æ` written `ae`; spaces kept. No sort uses it | the character filter of `CharactersView`, `itemFilter`, the search by name of the collection wall (`collectionWall.ts`) |
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
 | `leftOut(text, items)` | `itemMatch.ts` | gives the ids of the items that the filter leaves out. An empty text leaves none out | `CharacterLayout` and `StashOverview` (the dimmed tiles) |
 | `itemPlace(record)` | `itemPlace.ts` | gives the place of an item in its group, see below | `SheetItems` |
