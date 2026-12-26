@@ -832,7 +832,7 @@ What a hover does (`hover` of `useHoverCards`):
 | another tab of a shared stash opens | the event `moved` of `StashTabs`, relayed by `OwnerPanel` |
 
 - A card that the user has moved keeps its place.
-- The card of an item in a closed tab of the stash stays where it is. It only goes up when the window becomes too low for it. Its tile is not visible, so `tilesOf` leaves it out. The card goes back beside the grid when the tab opens again.
+- The card of an item in a closed tab of the stash stays where it is. The card goes up only when the window becomes too low for it. Its tile is not visible, so `tilesOf` leaves it out. The card goes back beside the grid when the tab opens again.
 - Scrolling a window does not move the cards.
 
 #### Band of a card

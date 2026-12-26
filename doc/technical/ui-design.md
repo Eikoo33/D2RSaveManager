@@ -2952,9 +2952,9 @@ The description is never cut and has no scroll bar of its own, except on two kin
 - a card beside a list, in the Items tab (section 7.5) and in the Items tab of the character sheet;
 - a floating card of the Transfer tab, when it is higher than the sub-tab.
 
-**The tall card of the Transfer tab.** The card stays inside the window. Its blocks shrink, and each one scrolls inside its frame, with the thin gold scroll bar.
+**The tall card of the Transfer tab.** The card stays inside the window. Its blocks shrink. Each one scrolls inside its frame, with the thin gold scroll bar.
 
-- The rolls shrink first, down to their band and one roll. The description comes next, then the favourite lists.
+- The rolls shrink first, down to their band and one roll. The description shrinks next, then the favourite lists.
 - The bands never scroll. So the owner, the place, the size, the grip and the buttons of the card stay in view.
 - The name of the item scrolls with the description.
 

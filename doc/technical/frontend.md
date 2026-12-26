@@ -3344,18 +3344,21 @@ The favourite lists keep their height.
 
 `MoveView` and `FavouritesView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`.
 
-- The root of each view is a size container (`container-type: size`). The card has the `max-height` `100cqh`: the height of this container, without its padding. No script computes it, and the zoom of the page does not change it.
-- When the blocks are higher than this height, they shrink in this order:
+- The root of each view is a size container (`container-type: size`). The `max-height` of the card is `100cqh`. This is the height of the container without its padding. No script computes it. The zoom of the page does not change it.
+- When the blocks are higher than this height, they shrink in this order. Each block has two lowest heights. The smaller one applies:
 
-  | Order | Block | Lowest height |
-  |---|---|---|
-  | 1 | the rolls | 93 px: the band and one roll. 25 % of the container when this is less |
-  | 2 | the description | 160 px, or 40 % of the container when this is less. A folded card has no lowest height |
-  | 3 | the favourite lists | 78 px: the band and one line of lists. 20 % of the container when this is less |
+  | Order | Block | Lowest height in px | Lowest height in % of the container |
+  |---|---|---|---|
+  | 1 | the rolls | 93 px: the band and one roll | 25 % |
+  | 2 | the description | 160 px | 40 % |
+  | 3 | the favourite lists | 78 px: the band and one line of lists | 20 % |
 
+- The description of a folded card has no lowest height.
 - The three percentages leave room for the gaps. So the card fits in a very low window too.
-- Each block scrolls under its band (`.tooltip`, `ul`). The band of the description (`.where`) stays in view, with the owner, the grip and the buttons. The name of the item is in `ItemTooltip`: it scrolls with the description.
-- `useHoverCards` keeps the place of the card inside the window (`still`, see [Several floating cards](#several-floating-cards-usefloatingcards)).
+- Each block scrolls under its band. The element that scrolls is `.tooltip` in the description, and `ul` in the other blocks.
+- The band of the description (`.where`) stays in view, with the owner, the grip and the buttons.
+- The name of the item is in `ItemTooltip`. So it scrolls with the description.
+- `useHoverCards` keeps the card inside the window, with the option `still` (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
 ### Rolls of an item (`RollsList`)
 
@@ -3623,11 +3626,13 @@ While the card is not folded, `bind` gives `folded` as `undefined`. The card of 
 | Direction | Place |
 |---|---|
 | across | the side of the anchor that has room, as at the opening |
-| down | the card moves as much as its anchor, even out of view. It never passes the top of the page. On a `still` page, `raisedPlace` then puts it back in the window |
+| down | the card moves as much as its anchor, even out of view. It never passes the top of the page |
+
+On a `still` page, `raisedPlace` then puts the card back in the window.
 
 A card keeps its place in two cases:
 
-- the page does not draw its opener. On a `still` page, the card still goes up when it passes the bottom of the window;
+- the page does not draw its opener. On a `still` page, the card goes up all the same when it passes the bottom of the window;
 - the page is out of the document (another tab).
 
 **A card closes:**

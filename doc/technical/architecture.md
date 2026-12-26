@@ -342,7 +342,7 @@ frontend/src/
   floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit
                     (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside
                     closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
-                    that its page moves. It stays in the window on a page that never scrolls as a whole.
+                    that its page moves. On a page that never scrolls as a whole, the card stays in the window.
                     Used by sheetCards.ts, by CollectionWall and by hoverCards.ts
   sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item. The tabs of the sheet share them.
                     The cards float over the tabs that draw the items. They are docked on the Items tab.

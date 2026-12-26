@@ -924,7 +924,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     - No reference save shows a runeword in a superior base. This case is still to check ([Value of the item and line of its card](business-rules.md#value-of-the-item-and-line-of-its-card)).
 
-  - **Value per level**: the roll of a value that grows with the level of the character does not show. The game keeps it in a unit of its own. Only the runeword Fortitude has one, its life. The description still shows its line, for example "+90 to Life (Based on Character Level)".
+  - **Value per level**: some values grow with the level of the character. The roll of such a value does not show. The game keeps this roll in a unit of its own. Only the runeword Fortitude has such a roll, on its life. The description still shows the line of this life. Example: "+90 to Life (Based on Character Level)".
   - **Sockets**: when their number is a roll, they have their own line, "Sockets" / "Châsses".
   - **Cases without a bar**:
 
@@ -1808,7 +1808,7 @@ Moving items between saves, and inside one save.
     - **Band**: it gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it, inside the window. A card moved by the user keeps its place. A scroll does not move the cards.
-    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. It only goes up when the window becomes too low for it. When the tab opens again, the card is beside its grid.
+    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. The card goes up only when the window becomes too low for it. When the tab opens again, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last.
     - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. A tall card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)). Each tab counts its own cards.
 
@@ -3621,7 +3621,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message in red takes the place of the other messages of this table. The search shows only one message in red at a time. The result of a command has its own lines above it. A failed command writes its reason there, in red too ([EF-OVL-07](#ef-ovl-07)).
+    - A message in red takes the place of the other messages of this table. The search shows only one message in red at a time. The result of a command has its own lines, above this message. A failed command writes its reason in these lines, in red too ([EF-OVL-07](#ef-ovl-07)).
     - The search asks for two things: the items, and the entries of the Collection that the text names ([EF-OVL-08](#ef-ovl-08)). Each one can fail alone:
 
       | What fails | Message in red | What stays under it |
